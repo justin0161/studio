@@ -28,7 +28,7 @@ Add these in Vercel → your project → **Settings → Environment Variables**,
 | `ANTHROPIC_API_KEY` | To turn on real AI | Switches generation and editing from demo mode to Claude. Create one at console.anthropic.com → API keys. Mark it **Sensitive**. |
 | `ANALYTICS_SALT` | Recommended | Any long random string; anonymises visitor counts. |
 | `AI_MODEL` | No | Overrides the model chosen in `/admin`. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Already default to the connected Supabase project. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `..._ANON_KEY`) | No | Default to the connected Supabase project. The Vercel ↔ Supabase integration sets these automatically; they must point at the project **rfonpwclxkgoiolmzyqk**, which has the database tables. |
 | `STRIPE_SECRET_KEY` | Not yet | Billing isn't built yet; this only removes the "not connected" notice. Leave it empty for now. |
 
 ## 4. Branches
