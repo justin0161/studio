@@ -1,0 +1,33 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { canEdit, getContext } from "@/lib/data";
+import { normalizeDoc } from "@/lib/site/schema";
+import { aiLive } from "@/lib/config";
+import { Editor } from "./Editor";
+
+export const metadata: Metadata = { title: "Editor" };
+
+export default async function EditorPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const ctx = await getContext();
+  const supabase = await createClient();
+  const { data: site } = await supabase.from("sites").select("id,name,slug,status,draft,workspace_id").eq("id", id).maybeSingle();
+  if (!site) notFound();
+  // Editing a site from another workspace you belong to: use your role there.
+  const role = ctx.workspaces.find((w) => w.id === site.workspace_id)?.role ?? (ctx.profile.is_admin ? "viewer" : null);
+  if (!role) notFound();
+  const { data: ws } = await supabase.from("workspaces").select("plan_id, plans(remove_branding)").eq("id", site.workspace_id).single();
+  const showBranding = !(ws?.plans as unknown as { remove_branding: boolean } | null)?.remove_branding;
+  return (
+    <Editor
+      site={{ id: site.id, name: site.name, slug: site.slug, status: site.status, workspaceId: site.workspace_id }}
+      initialDoc={normalizeDoc(site.draft)}
+      canEdit={canEdit(role as "owner")}
+      live={aiLive()}
+      isNew={sp.new === "1"}
+      showBranding={showBranding}
+    />
+  );
+}

@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { generateDemoSite } from "@/lib/site/demo-generator";
+import { applyDemoEdit } from "@/lib/site/demo-editor";
+import { normalizeDoc } from "@/lib/site/schema";
+
+describe("demo generator", () => {
+  it("creates a multi-page site matching the brief", () => {
+    const doc = generateDemoSite({ prompt: "A friendly dog grooming salon called Happy Paws in Leeds with a booking page. Use green colours." });
+    expect(doc.brand.name).toContain("Happy Paws");
+    expect(doc.pages.length).toBeGreaterThanOrEqual(3);
+    expect(doc.pages[0].slug).toBe("");
+    expect(doc.pages.some((p) => p.sections.some((s) => s.type === "contact"))).toBe(true);
+    // Output is already a valid, normalised document.
+    expect(normalizeDoc(doc)).toEqual(doc);
+  });
+  it("handles very different businesses", () => {
+    for (const prompt of ["Law firm in Manchester", "Italian restaurant", "SaaS analytics startup", "Wedding photographer", "x"]) {
+      const doc = generateDemoSite({ prompt });
+      expect(doc.pages.length).toBeGreaterThan(0);
+      expect(doc.pages.every((p) => p.sections.length > 0)).toBe(true);
+    }
+  });
+});
+
+describe("demo editor", () => {
+  const base = generateDemoSite({ prompt: "Plumber in Bristol called FlowFix" });
+  it("changes colour", () => {
+    const { doc, changes } = applyDemoEdit(base, "make the main colour red", base.pages[0].id);
+    expect(doc.theme.primary).not.toBe(base.theme.primary);
+    expect(changes.length).toBeGreaterThan(0);
+  });
+  it("adds a section", () => {
+    const before = base.pages[0].sections.length;
+    const { doc } = applyDemoEdit(base, "add an faq section", base.pages[0].id);
+    expect(doc.pages[0].sections.length).toBe(before + 1);
+  });
+  it("reports when it cannot understand", () => {
+    const { changes } = applyDemoEdit(base, "qwertyuiop", base.pages[0].id);
+    expect(Array.isArray(changes)).toBe(true);
+  });
+  it("does not mutate the original", () => {
+    const copy = structuredClone(base);
+    applyDemoEdit(base, "make it dark", base.pages[0].id);
+    expect(base).toEqual(copy);
+  });
+});

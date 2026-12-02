@@ -1,0 +1,12 @@
+import type { Metadata } from "next";
+import { getContext } from "@/lib/data";
+import { aiLive } from "@/lib/config";
+import { CreateWizard } from "./CreateWizard";
+
+export const metadata: Metadata = { title: "Create with AI" };
+
+export default async function CreatePage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+  const { mode } = await searchParams;
+  await getContext();
+  return <CreateWizard initialMode={mode === "url" || mode === "image" ? mode : "prompt"} live={aiLive()} />;
+}

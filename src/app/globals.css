@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fbfbfd;
+  --panel: #ffffff;
+  --ink: #0d0d12;
+  --ink-2: #4a4a57;
+  --ink-3: #8a8a98;
+  --line: #ececf1;
+  --line-2: #dedee6;
+  --soft: #f4f4f8;
+  --accent: #4f3ff0;
+  --accent-ink: #3a2bd6;
+  --accent-soft: #efedff;
+  --good: #0f9f6e;
+  --good-soft: #e7f7f0;
+  --warn: #b7791f;
+  --warn-soft: #fdf5e6;
+  --bad: #d93a3a;
+  --bad-soft: #fdecec;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
