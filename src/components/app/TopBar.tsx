@@ -18,9 +18,10 @@ type Props = {
 
 const TABS = [
   { href: "/app", label: "Websites", match: ["/app", "/app/sites", "/app/create", "/app/templates"] },
+  { href: "/app/hosting", label: "Hosting", match: ["/app/hosting", "/app/domains"] },
   { href: "/app/leads", label: "Enquiries", match: ["/app/leads"], badge: true },
   { href: "/app/analytics", label: "Analytics", match: ["/app/analytics"] },
-  { href: "/app/settings", label: "Settings", match: ["/app/settings", "/app/team", "/app/billing", "/app/domains"] },
+  { href: "/app/settings", label: "Settings", match: ["/app/settings", "/app/team", "/app/billing"] },
 ] as const;
 
 function isActive(path: string, match: readonly string[]) {

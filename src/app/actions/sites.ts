@@ -188,7 +188,7 @@ export async function addDomain(siteId: string, hostname: string): Promise<Actio
   const supabase = await createClient();
   const { error } = await supabase.from("domains").insert({ site_id: siteId, workspace_id: ctx.workspace.id, hostname: host });
   if (error) return { ok: false, error: error.code === "23505" ? "That domain is already connected to a website." : friendly(error) };
-  revalidatePath("/app/domains");
+  revalidatePath("/app/hosting", "layout");
   return { ok: true };
 }
 
@@ -198,7 +198,7 @@ export async function removeDomain(domainId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("domains").delete().eq("id", domainId);
   if (error) return { ok: false, error: friendly(error) };
-  revalidatePath("/app/domains");
+  revalidatePath("/app/hosting", "layout");
   return { ok: true };
 }
 

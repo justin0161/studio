@@ -8,7 +8,6 @@ const TABS = [
   { href: "/app/settings", label: "Account" },
   { href: "/app/team", label: "Team" },
   { href: "/app/billing", label: "Plan & billing" },
-  { href: "/app/domains", label: "Domains" },
 ];
 
 export function SettingsTabs() {

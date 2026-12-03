@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, FileText, History, ImageIcon, Loader2, Monitor, MousePointerClick,
   Palette, Plus, Redo2, Rocket, Smartphone, Sparkles, Tablet, Trash2, Undo2, X, ExternalLink, CloudOff, Wand2, Type, PartyPopper,
-  ShieldCheck, AlertTriangle, CircleCheck, CircleX,
+  ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, Server,
 } from "lucide-react";
 import { assessSite, polishSite, type QualityReport } from "@/lib/site/quality";
 import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRenderer";
@@ -340,6 +340,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
           <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
           <button onClick={() => setHistoryOpen(true)} className={cn(iconBtn, "hidden sm:inline-flex")} title="Version history" aria-label="Version history"><History className="size-4" /></button>
+          <Link href={`/app/hosting/${site.id}`} className={cn(iconBtn, "hidden sm:inline-flex")} title="Hosting & domain" aria-label="Hosting and domain"><Server className="size-4" /></Link>
           <button onClick={() => { setAutoFixed(null); setCheckOpen(true); }} title="Site check"
             className={cn("ml-1 hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition lg:inline-flex",
               designIssues.length ? "bg-warn-soft text-warn hover:brightness-95" : "text-ink-2 hover:bg-soft")}>
@@ -468,6 +469,10 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
               <button onClick={() => setPublished(null)} className="h-11 rounded-xl border border-line-2 text-sm font-medium hover:bg-soft">Keep editing</button>
               <a href={published} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-sm font-semibold text-white hover:bg-black"><ExternalLink className="size-4" />Visit site</a>
             </div>
+            <Link href={`/app/hosting/${site.id}?tab=domains`} className="mt-3 flex items-center justify-between rounded-2xl border border-line p-3.5 text-left transition hover:border-accent/40 hover:bg-accent-soft/40">
+              <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it and manage hosting</span></span></span>
+              <ArrowUpRight className="size-4 text-ink-3" />
+            </Link>
             <button className="mt-5 inline-flex items-center gap-1 text-xs text-ink-3 hover:text-bad" onClick={() => start(async () => { const r = await unpublishSite(site.id); if (r.ok) { setStatus("draft"); setPublished(null); } })}><CloudOff className="size-3" />Take it offline</button>
           </div>
         </Modal>
