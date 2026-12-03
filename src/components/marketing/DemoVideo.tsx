@@ -46,7 +46,7 @@ export function DemoVideo() {
         muted loop playsInline preload="metadata"
         poster="/video/caspa-studio-demo-poster.jpg"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        aria-label="Demo: a florist's website is described, named, built by AI, restyled by asking, and published"
+        aria-label="Demo: an Italian restaurant's website is described, named and built by AI, shown on desktop and phone, restyled by asking, and published live"
       >
         <source src="/video/caspa-studio-demo.webm" type="video/webm" />
         <source src="/video/caspa-studio-demo.mp4" type="video/mp4" />
