@@ -66,7 +66,7 @@ async function inspect(page) {
       if (cs.display === "none" || cs.visibility === "hidden" || el.closest("details:not([open])")) continue;
       if (el.scrollWidth > el.clientWidth + 2 && cs.overflow === "visible" && cs.display !== "inline" && !cs.textOverflow.includes("ellipsis")) problems.push(`Text spills out of its box: “${label(el)}”`);
       const r = el.getBoundingClientRect();
-      if (r.width && (r.right > vw + 1 || r.left < -1) && !el.closest("[aria-hidden]")) problems.push(`Element runs off screen: “${label(el)}”`);
+      if (r.width && (r.right > vw + 1 || r.left < -1) && !el.closest("[aria-hidden], .s-marquee")) problems.push(`Element runs off screen: “${label(el)}”`);
     }
 
     for (const b of document.querySelectorAll("main a[class*='rounded'], header a[class*='rounded'], main button")) {
@@ -109,7 +109,7 @@ for (const prompt of PROMPTS) {
   await ctx.close();
 
   for (const vp of VIEWPORTS) {
-    const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+    const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     const page = await c.newPage();
     const errors = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 120)); });

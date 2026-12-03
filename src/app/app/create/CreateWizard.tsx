@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUp, Check, ChevronDown, Globe, ImageIcon, Loader2, MessageSquareText, Upload, AlertTriangle, Sparkles, X } from "lucide-react";
 import { Alert, ButtonLink } from "@/components/ui";
@@ -149,7 +149,7 @@ const MODES: { id: Mode; label: string; icon: typeof Globe }[] = [
   { id: "image", label: "From a screenshot", icon: ImageIcon },
 ];
 
-export function CreateWizard({ initialMode, live, initialPrompt = "" }: { initialMode: Mode; live: boolean; initialPrompt?: string }) {
+export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }: { initialMode: Mode; live: boolean; initialPrompt?: string; backdrop?: ReactNode }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [prompt, setPrompt] = useState(initialPrompt);
@@ -257,6 +257,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "" }: { initia
 
   return (
     <div className="relative">
+      {backdrop && <div className="fixed inset-0 -z-10 hidden md:block">{backdrop}</div>}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,.2),rgba(79,63,240,.08),transparent)] blur-2xl" />
       <div className="relative mx-auto max-w-3xl pt-2 sm:pt-8 animate-fade-up">
         <div className="text-center">

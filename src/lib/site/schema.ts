@@ -16,6 +16,7 @@ export const SECTION_TYPES = [
   "faq",
   "cta",
   "contact",
+  "marquee",
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
@@ -53,10 +54,12 @@ export type SectionStyle = { tone: Tone; padding: Padding; align: "left" | "cent
 export type HeroProps = {
   eyebrow: string; heading: string; subheading: string;
   primaryCta: Link; secondaryCta: Link; image: string;
-  layout: "split" | "centered" | "image-bg";
+  layout: "split" | "centered" | "image-bg" | "editorial";
 };
 export type FeaturesProps = {
   heading: string; subheading: string; columns: 2 | 3 | 4;
+  /** cards: icon cards · list: editorial numbered rows · bento: one feature tile plus a mosaic */
+  variant: "cards" | "list" | "bento";
   items: { icon: IconKey; title: string; text: string }[];
 };
 export type TextImageProps = {
@@ -65,7 +68,9 @@ export type TextImageProps = {
 };
 export type StatsProps = { heading: string; items: { value: string; label: string }[] };
 export type GalleryProps = { heading: string; subheading: string; images: { src: string; caption: string }[] };
-export type TestimonialsProps = { heading: string; items: { quote: string; name: string; role: string }[] };
+export type TestimonialsProps = { heading: string; variant: "cards" | "spotlight"; items: { quote: string; name: string; role: string }[] };
+/** A moving ticker of short phrases (services, promises, places). */
+export type MarqueeProps = { items: string[] };
 export type PricingProps = {
   heading: string; subheading: string;
   plans: { name: string; price: string; period: string; description: string; features: string[]; cta: Link; highlighted: boolean }[];
@@ -81,7 +86,7 @@ export type ContactProps = {
 export type SectionPropsMap = {
   hero: HeroProps; features: FeaturesProps; textImage: TextImageProps; stats: StatsProps;
   gallery: GalleryProps; testimonials: TestimonialsProps; pricing: PricingProps; team: TeamProps;
-  faq: FaqProps; cta: CtaProps; contact: ContactProps;
+  faq: FaqProps; cta: CtaProps; contact: ContactProps; marquee: MarqueeProps;
 };
 
 export type Section<T extends SectionType = SectionType> = {
@@ -198,13 +203,14 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
         return {
           eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160, "Welcome"), subheading: str(p.subheading, 400),
           primaryCta: link(p.primaryCta), secondaryCta: link(p.secondaryCta), image: safeImage(p.image),
-          layout: oneOf(p.layout, ["split", "centered", "image-bg"] as const, "split"),
+          layout: oneOf(p.layout, ["split", "centered", "image-bg", "editorial"] as const, "split"),
         } satisfies HeroProps;
       case "features": {
         const cols = Number(p.columns);
         return {
           heading: str(p.heading, 160), subheading: str(p.subheading, 400),
           columns: (cols === 2 || cols === 4 ? cols : 3) as 2 | 3 | 4,
+          variant: oneOf(p.variant, ["cards", "list", "bento"] as const, "cards"),
           items: arr(p.items, 12, (x) => { const o = obj(x); return { icon: oneOf(o.icon, ICONS, "sparkles"), title: str(o.title, 80), text: str(o.text, 400) }; }),
         } satisfies FeaturesProps;
       }
@@ -222,7 +228,7 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
           images: arr(p.images, 24, (x) => { const o = obj(x); const src = safeImage(o.src); return src ? { src, caption: str(o.caption, 120) } : null; }),
         } satisfies GalleryProps;
       case "testimonials":
-        return { heading: str(p.heading, 160), items: arr(p.items, 9, (x) => { const o = obj(x); return { quote: str(o.quote, 600), name: str(o.name, 80), role: str(o.role, 80) }; }) } satisfies TestimonialsProps;
+        return { heading: str(p.heading, 160), variant: oneOf(p.variant, ["cards", "spotlight"] as const, "cards"), items: arr(p.items, 9, (x) => { const o = obj(x); return { quote: str(o.quote, 600), name: str(o.name, 80), role: str(o.role, 80) }; }) } satisfies TestimonialsProps;
       case "pricing":
         return {
           heading: str(p.heading, 160), subheading: str(p.subheading, 400),
@@ -240,6 +246,8 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
         return { heading: str(p.heading, 160), items: arr(p.items, 15, (x) => { const o = obj(x); return { q: str(o.q, 200), a: str(o.a, 1000) }; }) } satisfies FaqProps;
       case "cta":
         return { heading: str(p.heading, 160), text: str(p.text, 400), button: link(p.button, "Get in touch") } satisfies CtaProps;
+      case "marquee":
+        return { items: arr(p.items, 12, (x) => str(x, 60) || null) } satisfies MarqueeProps;
       case "contact":
         return {
           heading: str(p.heading, 160, "Get in touch"), text: str(p.text, 600), email: str(p.email, 254), phone: str(p.phone, 40),

@@ -39,6 +39,7 @@
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-build-in: build-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -89,3 +90,28 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* ---------------------------------------------------------------- published-site motion */
+@keyframes s-reveal { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes s-kenburns { from { transform: scale(1.1); } to { transform: scale(1.02); } }
+@keyframes s-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .s-kenburns { animation: s-kenburns 14s cubic-bezier(.2,.6,.3,1) both; }
+  .s-marquee { animation: s-marquee 38s linear infinite; }
+  .s-marquee:hover { animation-play-state: paused; }
+  @supports (animation-timeline: view()) {
+    .s-reveal > * { animation: s-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  }
+}
+
+/* ---------------------------------------------------------------- app motion */
+.thumb-pan { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(.4,0,.2,1); }
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .thumb-pan { transform: translateY(var(--thumb-pan)); transition-duration: var(--thumb-time); transition-timing-function: linear; }
+  .studio-drift { animation: studio-drift 80s linear infinite; }
+  .studio-drift-rev { animation: studio-drift 80s linear infinite reverse; }
+  .studio-orb { animation: studio-orb 16s ease-in-out infinite alternate; }
+}
+@keyframes studio-drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes studio-orb { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.12); } }

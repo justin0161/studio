@@ -5,7 +5,7 @@
 
 import { createSection } from "./sections";
 import { PhotoPicker } from "./photos";
-import { detectIndustry, INDUSTRIES, type Industry } from "./industries";
+import { detectIndustry, INDUSTRIES, lookFor, type Industry } from "./industries";
 import { mix, luminance } from "./theme";
 import { newId, normalizeDoc, type FontKey, type Page, type Section, type SiteDoc, type Theme } from "./schema";
 
@@ -205,9 +205,16 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
 
   const ctaBlock = (heading = ind.ctaHeading, text = copy.ctaText ?? "") =>
     createSection("cta", { heading, text, button: { label: ind.ctaLabel, href: "/contact" } }, { tone: "primary" });
-  const proof = (padding: "md" | "lg" = "md") => createSection("testimonials", { heading: copy.proof ?? "Kind words from our clients", items: ind.testimonials.slice(0, 3) }, { padding });
+  const proof = (padding: "md" | "lg" = "md") => createSection("testimonials", { heading: copy.proof ?? "Kind words from our clients", items: ind.testimonials.slice(0, 3), variant: proofVariant }, { padding });
   const statsBlock = () => createSection("stats", { heading: "", items: ind.stats.slice(0, 3) }, { tone: "dark", padding: "sm" });
   const faqBlock = () => createSection("faq", { heading: copy.faq ?? "Questions we're often asked", items: ind.faq });
+
+  // Design personality: chosen by business type, nudged by words in the brief.
+  const look = style === "bold" ? "bold" : style === "premium" ? "editorial" : style === "minimal" || style === "friendly" ? "soft" : lookFor(ind);
+  const featureVariant = (n: number): "cards" | "list" | "bento" =>
+    look === "editorial" && n >= 3 && n <= 6 ? "list" : look === "bold" && n >= 3 && n <= 6 ? "bento" : "cards";
+  const proofVariant: "cards" | "spotlight" = look === "soft" ? "cards" : "spotlight";
+  const tickerItems = (look === "bold" ? [...services.map((x) => x.title), ...ind.bullets] : []).map((b) => b.replace(/[.!]$/, "")).filter((b) => b.length <= 34).slice(0, 6);
 
   const pages: Page[] = [];
   const mk = (slug: string, title: string, sections: Section[], desc?: string): Page => {
@@ -231,13 +238,14 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
           eyebrow: ind.eyebrow + (location ? ` · ${location}` : ""), heading: headline, subheading: intro,
           primaryCta: { label: ind.ctaLabel, href: "/contact" },
           secondaryCta: servicesSlug ? { label: copy.secondaryCta ?? servicesTitle, href: `/${servicesSlug}` } : has("portfolio") ? { label: "See our work", href: "/portfolio" } : { label: "", href: "#" },
-          image: heroImg, layout: style === "minimal" ? "split" : "image-bg",
-        }, { padding: "lg", align: premium ? "center" : "left" }),
+          image: heroImg, layout: style === "minimal" ? "split" : look === "editorial" ? "editorial" : "image-bg",
+        }, { padding: "lg", align: premium && look !== "editorial" ? "center" : "left" }),
       ];
+      if (tickerItems.length >= 3) home.push(createSection("marquee", { items: tickerItems }, { tone: "primary", padding: "sm" }));
       for (const block of homeBlocks) {
         if (block === "services") {
           const items = services.length >= 6 ? services.slice(0, 3) : services;
-          home.push(createSection("features", { heading: copy.services ?? "What we do", subheading: copy.servicesSub ?? "", items, columns: cols(items.length) }));
+          home.push(createSection("features", { heading: copy.services ?? "What we do", subheading: copy.servicesSub ?? "", items, columns: cols(items.length), variant: featureVariant(items.length) }));
         } else if (block === "about") {
           home.push(createSection("textImage", { eyebrow: copy.aboutEyebrow ?? "About us", heading: copy.aboutHeading ?? `About ${name}`, text: aboutText.split("\n\n")[0], bullets: ind.bullets, image: homeAboutImg, imageSide: "right", cta: { label: has("about") ? "Our story" : ind.ctaLabel, href: aboutHref } }));
         } else if (block === "stats") home.push(statsBlock());
@@ -253,7 +261,7 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
       const isMenu = p === "menu";
       pages.push(mk(p, isMenu ? "Menu" : servicesTitle, [
         createSection("hero", { eyebrow: ind.eyebrow, heading: copy.servicesHero ?? (isMenu ? "On the menu" : `How we can help${location ? ` in ${location}` : ""}`), subheading: copy.servicesHeroSub ?? intro, primaryCta: { label: ind.ctaLabel, href: "/contact" }, secondaryCta: { label: "", href: "#" }, image: innerHeroImg, layout: innerHeroImg ? "image-bg" : "centered" }, { padding: "md", align: innerHeroImg ? "left" : "center" }),
-        createSection("features", { heading: copy.services ?? "What we do", subheading: "", items: services, columns: cols(services.length) }),
+        createSection("features", { heading: copy.services ?? "What we do", subheading: "", items: services, columns: cols(services.length), variant: featureVariant(services.length) }),
         ...(ind.pricing && !has("pricing") ? [createSection("pricing", { heading: "Prices", subheading: "Clear prices, agreed before we start.", plans: plans() })] : []),
         faqBlock(),
         ctaBlock(),

@@ -116,3 +116,34 @@ describe("polishSite repairs typical AI output", () => {
     expect(doc.pages[0].sections.at(-1)!.type).toBe("cta");
   });
 });
+
+describe("design personalities", () => {
+  const home = (prompt: string) => generateDemoSite({ prompt }).pages[0].sections;
+  it("gives editorial businesses big type, numbered lists and a spotlight review", () => {
+    const s = home("A neighbourhood bakery in Brighton selling sourdough");
+    expect((s[0].props as { layout: string }).layout).toBe("editorial");
+    expect(s.filter((x) => x.type === "features").every((x) => (x.props as { variant: string }).variant === "list")).toBe(true);
+    expect(s.some((x) => x.type === "testimonials" && (x.props as { variant: string }).variant === "spotlight")).toBe(true);
+  });
+  it("gives bold businesses a ticker band and a bento grid", () => {
+    const s = home("A barbershop in Glasgow doing skin fades");
+    expect(s[1].type).toBe("marquee");
+    expect((s[1].props as { items: string[] }).items.length).toBeGreaterThanOrEqual(3);
+    expect(s.some((x) => x.type === "features" && (x.props as { variant: string }).variant === "bento")).toBe(true);
+  });
+  it("keeps calm card layouts for soft businesses", () => {
+    const s = home("A family dental practice in Leeds");
+    expect(s.some((x) => x.type === "marquee")).toBe(false);
+    expect(s.filter((x) => x.type === "features").every((x) => (x.props as { variant: string }).variant === "cards")).toBe(true);
+  });
+  it("removes a ticker with too few phrases and passes every variant site", () => {
+    const doc = generateDemoSite({ prompt: "A barbershop in Glasgow" });
+    (doc.pages[0].sections[1].props as { items: string[] }).items = ["One"];
+    const { doc: fixed } = polishSite(doc, { structural: true });
+    expect(fixed.pages[0].sections.some((x) => x.type === "marquee")).toBe(false);
+    for (const p of ["A bakery in Brighton", "A barbershop in Glasgow", "A yoga studio in Bath"]) {
+      const r = assessSite(polishSite(generateDemoSite({ prompt: p }), { structural: true }).doc);
+      expect(r.checks.filter((c) => c.status === "fail")).toEqual([]);
+    }
+  });
+});

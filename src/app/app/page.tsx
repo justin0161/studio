@@ -8,6 +8,18 @@ import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
+import { Showcase } from "@/components/app/Showcase";
+
+function Orbs() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="studio-orb absolute -right-24 -top-32 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.6),transparent_62%)]" />
+      <div className="studio-orb absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(236,72,153,.32),transparent_62%)] [animation-delay:-6s]" />
+      <div className="studio-orb absolute -bottom-40 right-1/4 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(34,197,148,.22),transparent_62%)] [animation-delay:-11s]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />
+    </div>
+  );
+}
 
 export const metadata: Metadata = { title: "Websites" };
 
@@ -84,24 +96,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   // First run: one clear thing to do.
   if (sites.length === 0) {
     return (
-      <div className="relative">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,.22),rgba(79,63,240,.10),transparent)] blur-2xl" />
-        <div className="relative mx-auto max-w-3xl pt-6 text-center sm:pt-14 animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white px-3 py-1 text-[13px] font-medium text-accent shadow-sm">
-            <Sparkles className="size-3.5" /> Your website, ready in under a minute
-          </span>
-          <h1 className="mt-6 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.6rem]">
-            {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we building today?</> : <>What are we<br className="hidden sm:block" /> building today?</>}
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] text-ink-2">Tell us about your business in a sentence. We&apos;ll design the pages, write the words and pick the photos.</p>
-          <div className="mt-9"><PromptBar hero /></div>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {IDEAS.map((i) => (
-              <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] text-ink-2 transition hover:border-accent/30 hover:text-accent">{i}</Link>
-            ))}
+      <div className="animate-fade-up">
+        <div className="relative overflow-hidden rounded-[32px] bg-[#0d0c1d] px-5 pb-14 pt-12 text-center text-white sm:px-10 sm:pb-20 sm:pt-20">
+          <Orbs />
+          <div className="relative mx-auto max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] font-medium text-white/85 backdrop-blur">
+              <Sparkles className="size-3.5" /> Your website, ready in under a minute
+            </span>
+            <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[4rem]">
+              {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we <em className="bg-gradient-to-r from-[#a78bfa] via-[#f0abfc] to-[#fda4af] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</> : <>What are we<br className="hidden sm:block" /> <em className="bg-gradient-to-r from-[#a78bfa] via-[#f0abfc] to-[#fda4af] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</>}
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-[17px] text-white/70">Tell us about your business in a sentence. We&apos;ll design the pages, write the words and pick the photos.</p>
+            <div className="mt-9 text-left"><PromptBar hero /></div>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {IDEAS.map((i) => (
+                <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] text-white/80 transition hover:border-white/40 hover:text-white">{i}</Link>
+              ))}
+            </div>
           </div>
         </div>
-        <div className="relative mx-auto mt-16 max-w-4xl animate-fade-up">
+        <Showcase />
+        <div className="mx-auto mt-12 max-w-4xl">
           <p className="mb-3 text-center text-[13px] font-medium text-ink-3">Or start another way</p>
           <StartOptions />
         </div>
@@ -111,27 +126,29 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   return (
     <div className="animate-fade-up">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-[2rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{firstName ? `Welcome back, ${firstName}` : "Your websites"}</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">
-            {liveCount > 0 ? `${liveCount} live website${liveCount === 1 ? "" : "s"}` : "Nothing live yet. Publish a website to get visitors."}
-            {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-accent hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
-          </p>
+      <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c1d] px-5 py-8 text-white sm:px-9 sm:py-10">
+        <Orbs />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{firstName ? <>Welcome back, <em className="bg-gradient-to-r from-[#a78bfa] to-[#f0abfc] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">{firstName}</em></> : "Your websites"}</h1>
+            <p className="mt-1.5 text-[15px] text-white/65">
+              {liveCount > 0 ? `${liveCount} live website${liveCount === 1 ? "" : "s"}` : "Nothing live yet. Publish a website to get visitors."}
+              {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-[#c4b5fd] hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
+            </p>
+          </div>
+          <div className="flex gap-2.5">
+            <Link href="/app/analytics" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-white/12 bg-white/[.06] px-4 py-3 backdrop-blur transition hover:bg-white/10">
+              <Eye className="size-4 text-white/60" />
+              <span><span className="block text-lg font-semibold leading-tight tabular-nums">{visitors.toLocaleString("en-GB")}</span><span className="block text-[12px] text-white/55">visitors, 30 days</span></span>
+            </Link>
+            <Link href="/app/leads" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-white/12 bg-white/[.06] px-4 py-3 backdrop-blur transition hover:bg-white/10">
+              <Inbox className={cn("size-4", unread ? "text-[#c4b5fd]" : "text-white/60")} />
+              <span><span className="block text-lg font-semibold leading-tight tabular-nums">{unread}</span><span className="block text-[12px] text-white/55">new enquiries</span></span>
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-2.5">
-          <Link href="/app/analytics" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 transition hover:border-line-2">
-            <Eye className="size-4 text-ink-3" />
-            <span><span className="block text-lg font-semibold leading-tight tabular-nums">{visitors.toLocaleString("en-GB")}</span><span className="block text-[12px] text-ink-3">visitors, 30 days</span></span>
-          </Link>
-          <Link href="/app/leads" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 transition hover:border-line-2">
-            <Inbox className={cn("size-4", unread ? "text-accent" : "text-ink-3")} />
-            <span><span className="block text-lg font-semibold leading-tight tabular-nums">{unread}</span><span className="block text-[12px] text-ink-3">new enquiries</span></span>
-          </Link>
-        </div>
+        <div className="relative mt-7"><PromptBar /></div>
       </div>
-
-      <div className="mt-8"><PromptBar /></div>
 
       <div className="mt-12 flex items-center justify-between">
         <h2 className="text-lg font-semibold tracking-tight">{archivedView ? "Archived" : "Websites"}</h2>
@@ -153,7 +170,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
                 <span className="ml-2 flex-1 truncate rounded bg-white px-2 py-0.5 text-center text-[10.5px] text-ink-3">/s/{s.slug}</span>
               </div>
-              <Thumbnail aspect={0.62}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+              <Thumbnail aspect={0.62} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
               {!archived && (
                 <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/25 group-hover:opacity-100">
                   <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg"><Pencil className="size-3.5" />Open editor</span>
@@ -198,6 +215,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         )}
         {archivedView && list.length === 0 && <p className="text-sm text-ink-3">No archived websites.</p>}
       </div>
+
+      {!archivedView && <Showcase />}
 
       {!archivedView && liveCount === 0 && list.length > 0 && (
         <div className="mt-12 flex flex-col items-start gap-4 rounded-3xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:p-8">

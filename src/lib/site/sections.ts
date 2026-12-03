@@ -23,7 +23,7 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
       { key: "secondaryCta", label: "Second button", kind: "link" },
       { key: "image", label: "Image", kind: "image" },
       { key: "layout", label: "Layout", kind: "select", options: [
-        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" } ] },
+        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" }, { value: "editorial", label: "Editorial (big type, wide photo)" } ] },
     ],
     defaults: () => ({
       eyebrow: "Welcome", heading: "A headline that says what you do", subheading: "One or two sentences that explain who you help and why they should choose you.",
@@ -36,7 +36,8 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     fields: [
       { key: "heading", label: "Heading", kind: "text" },
       { key: "subheading", label: "Intro", kind: "textarea" },
-      { key: "columns", label: "Columns", kind: "select", options: [{ value: "2", label: "2" }, { value: "3", label: "3" }, { value: "4", label: "4" }] },
+      { key: "variant", label: "Style", kind: "select", options: [{ value: "cards", label: "Cards with icons" }, { value: "list", label: "Numbered list" }, { value: "bento", label: "Feature mosaic" }] },
+      { key: "columns", label: "Columns (cards style)", kind: "select", options: [{ value: "2", label: "2" }, { value: "3", label: "3" }, { value: "4", label: "4" }] },
       { key: "items", label: "Cards", kind: "list", itemLabel: "Card", newItem: { icon: "sparkles", title: "New item", text: "Describe this item." }, fields: [
         { key: "icon", label: "Icon", kind: "select", options: iconOptions },
         { key: "title", label: "Title", kind: "text" },
@@ -44,7 +45,7 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
       ] },
     ],
     defaults: () => ({
-      heading: "What we offer", subheading: "", columns: 3,
+      heading: "What we offer", subheading: "", columns: 3, variant: "cards",
       items: [
         { icon: "sparkles", title: "First service", text: "A short description of this service." },
         { icon: "shield", title: "Second service", text: "A short description of this service." },
@@ -92,10 +93,11 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     description: "Quotes from happy customers",
     fields: [
       { key: "heading", label: "Heading", kind: "text" },
+      { key: "variant", label: "Style", kind: "select", options: [{ value: "cards", label: "Cards" }, { value: "spotlight", label: "One big quote" }] },
       { key: "items", label: "Testimonials", kind: "list", itemLabel: "Testimonial", newItem: { quote: "A great experience.", name: "Customer name", role: "" }, fields: [
         { key: "quote", label: "Quote", kind: "textarea" }, { key: "name", label: "Name", kind: "text" }, { key: "role", label: "Role / location", kind: "text" } ] },
     ],
-    defaults: () => ({ heading: "What our clients say", items: [
+    defaults: () => ({ heading: "Kind words from our customers", variant: "cards", items: [
       { quote: "Professional, friendly and the results speak for themselves.", name: "Sarah M.", role: "Customer" },
       { quote: "I wouldn't hesitate to recommend them to anyone.", name: "James T.", role: "Customer" },
       { quote: "Fantastic service from start to finish.", name: "Priya K.", role: "Customer" } ] }),
@@ -150,6 +152,12 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     ],
     defaults: () => ({ heading: "Ready to get started?", text: "Tell us what you need and we'll get back to you quickly.", button: { label: "Get in touch", href: "/contact" } }),
   },
+  marquee: {
+    label: "Moving ticker",
+    description: "A band of short phrases that scrolls across the page",
+    fields: [{ key: "items", label: "Phrases", kind: "stringList", itemLabel: "Phrase" }],
+    defaults: () => ({ items: ["Free quotes", "Fully insured", "Local and friendly", "Fast turnaround"] }),
+  },
   contact: {
     label: "Contact form",
     description: "Enquiry form and contact details",
@@ -174,6 +182,6 @@ export function createSection(type: SectionType, overrides?: Record<string, unkn
     id: newId("s"),
     type,
     props,
-    style: { tone: "default", padding: "md", align: type === "hero" || type === "cta" || type === "stats" ? "center" : "left", ...(style ?? {}) },
+    style: { tone: "default", padding: "md", align: type === "hero" || type === "cta" || type === "stats" || type === "marquee" ? "center" : "left", ...(style ?? {}) },
   } as Section;
 }

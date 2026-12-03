@@ -53,7 +53,7 @@ export default async function HostingPage() {
                 <div className="relative border-b border-line bg-soft p-3">
                   <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                     <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>
-                    <Thumbnail aspect={0.5}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                    <Thumbnail aspect={0.5} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   </div>
                 </div>
                 <div className="p-5">

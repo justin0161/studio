@@ -272,6 +272,7 @@ export function polishSite(input: SiteDoc, opts: PolishOptions = {}): { doc: Sit
           const items = p.items as unknown[];
           if (items.length > 6) { p.items = items.slice(0, 6); fixes.add("Trimmed long lists so grids stay tidy"); }
           const n = (p.items as unknown[]).length;
+          if (p.variant === "bento" && n < 3) { p.variant = "cards"; fixes.add("Switched a feature block to cards so it has enough tiles"); }
           const want = n % 3 === 0 ? 3 : 2;
           if (p.columns !== want && n !== 4) { p.columns = want; fixes.add("Balanced grid columns so no row is left half-empty"); }
           if (n === 4 && p.columns === 3) { p.columns = 2; fixes.add("Balanced grid columns so no row is left half-empty"); }
@@ -284,7 +285,12 @@ export function polishSite(input: SiteDoc, opts: PolishOptions = {}): { doc: Sit
         }
         if (s.type === "testimonials") {
           const items = p.items as unknown[];
-          if (items.length > 3 && items.length % 3 !== 0) { p.items = items.slice(0, 3); fixes.add("Kept the strongest three reviews so the row is balanced"); }
+          if (p.variant !== "spotlight" && items.length > 3 && items.length % 3 !== 0) { p.items = items.slice(0, 3); fixes.add("Kept the strongest three reviews so the row is balanced"); }
+        }
+        if (s.type === "marquee" && (p.items as unknown[]).length < 3) {
+          page.sections = page.sections.filter((x) => x !== s);
+          fixes.add("Removed a ticker band with too few phrases");
+          break;
         }
         if (s.type === "pricing") {
           const plans = p.plans as { highlighted: boolean }[];
@@ -355,8 +361,8 @@ export function assessSite(doc: SiteDoc): QualityReport {
   add("Layout", "home-hero", "Home page opens with a banner", doc.pages[0]?.sections[0]?.type === "hero", "The home page doesn't start with a hero.");
   const gridIssues = sections.filter((s) => {
     const p = s.props as unknown as Record<string, unknown>;
-    if (s.type === "features") { const n = (p.items as unknown[]).length; return n > 6 || n === 1 || (n % 3 === 0 ? p.columns !== 3 : n === 4 ? p.columns === 3 : p.columns !== 2); }
-    if (s.type === "testimonials") { const n = (p.items as unknown[]).length; return n > 3 && n % 3 !== 0; }
+    if (s.type === "features") { const n = (p.items as unknown[]).length; if (p.variant === "list") return n > 8; if (p.variant === "bento") return n < 3 || n > 7; return n > 6 || n === 1 || (n % 3 === 0 ? p.columns !== 3 : n === 4 ? p.columns === 3 : p.columns !== 2); }
+    if (s.type === "testimonials") { const n = (p.items as unknown[]).length; return p.variant !== "spotlight" && n > 3 && n % 3 !== 0; }
     if (s.type === "pricing") { const n = (p.plans as unknown[]).length; return n < 2 || n > 4; }
     return false;
   });
@@ -391,7 +397,7 @@ export function assessSite(doc: SiteDoc): QualityReport {
   add("Copy", "specific-headings", "Headings are specific to the business", generic.length === 0 ? true : "warn", `Generic headings: ${[...new Set(generic.map((g) => `“${g.get()}”`))].slice(0, 3).join(", ")}.`);
   const heroH = doc.pages.flatMap((p) => p.sections).filter((s) => s.type === "hero").map((s) => (s.props as { heading: string }).heading);
   add("Copy", "headline-length", "Headlines are punchy", heroH.every((h) => h.length > 0 && h.length <= 70) ? true : "warn", "A banner headline is very long or empty.");
-  const emptyHeadings = sections.filter((s) => !["stats", "hero"].includes(s.type) && !(s.props as { heading?: string }).heading);
+  const emptyHeadings = sections.filter((s) => !["stats", "hero", "marquee"].includes(s.type) && !(s.props as { heading?: string }).heading);
   add("Copy", "headings-present", "Every section has a heading", emptyHeadings.length === 0 ? true : "warn", `${emptyHeadings.length} section${emptyHeadings.length === 1 ? " has" : "s have"} no heading.`);
 
   // SEO

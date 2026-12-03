@@ -1179,3 +1179,20 @@ export function detectIndustry(text: string): Industry {
   }
   return best ?? INDUSTRIES[INDUSTRIES.length - 1];
 }
+
+// ------------------------------------------------------------------ design personality
+/**
+ * Each business type gets a design personality so sites don't all share one layout:
+ * - editorial: big serif-led type, numbered service lists, one spotlight review
+ * - bold: a moving ticker band, a bento grid of services, punchy contrast
+ * - soft: calm cards, generous spacing, gentle motion
+ */
+export type Look = "editorial" | "bold" | "soft";
+const LOOKS: Record<string, Look> = {
+  bakery: "editorial", cafe: "editorial", hotel: "editorial", florist: "editorial", interiors: "editorial",
+  photographer: "editorial", law: "editorial", restaurant: "editorial", creative: "editorial", property: "editorial", events: "editorial",
+  barber: "bold", fitness: "bold", garage: "bold", electrician: "bold", plumber: "bold", builder: "bold", tech: "bold", trades: "bold", landscaping: "bold", retail: "bold",
+  yoga: "soft", dental: "soft", hair: "soft", pets: "soft", tutor: "soft", accountant: "soft", beauty: "soft", health: "soft",
+  cleaning: "soft", professional: "soft", general: "soft",
+};
+export const lookFor = (ind: Pick<Industry, "key">): Look => LOOKS[ind.key] ?? "soft";

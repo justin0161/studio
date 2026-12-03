@@ -19,7 +19,7 @@ export default async function TemplatesPage() {
         {templates.map(({ ind, doc }) => (
           <div key={ind.key} className="group overflow-hidden rounded-2xl border border-line bg-panel">
             <div className="border-b border-line">
-              <Thumbnail aspect={0.7}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+              <Thumbnail aspect={0.7} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
             </div>
             <div className="flex items-center justify-between gap-3 p-4">
               <div>

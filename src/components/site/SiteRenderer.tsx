@@ -1,6 +1,6 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type {
-  ContactProps, CtaProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, Page, PricingProps, Section,
+  ContactProps, CtaProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, MarqueeProps, Page, PricingProps, Section,
   SiteDoc, StatsProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
 } from "@/lib/site/schema";
 import { fontHref, themeVars } from "@/lib/site/theme";
@@ -88,6 +88,17 @@ function Img({ src, alt, className }: { src: string; alt: string; className?: st
   return <img src={src} alt={alt} loading="lazy" decoding="async" className={(className ?? "") + " object-cover"} />;
 }
 
+/**
+ * Headlines get a designed accent: the phrase after the last comma or full stop
+ * is set in italic (and in the brand colour on plain backgrounds), the way an
+ * art director would mark it up. Headlines without a natural break stay as they are.
+ */
+function Accented({ text, light }: { text: string; light?: boolean }) {
+  const m = /^(.*[,.])\s+(\S[^,.]*[.]?)$/.exec(text.trim());
+  if (!m || m[2].split(/\s+/).length > 5 || m[1].length < 4) return <>{text}</>;
+  return <>{m[1]} <em className={`font-[inherit] italic ${light ? "" : "text-[var(--t-accent)]"}`} style={{ fontStyle: "italic" }}>{m[2]}</em></>;
+}
+
 // ------------------------------------------------------------------ sections
 
 function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
@@ -97,16 +108,38 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
     const tall = s.style.padding === "lg";
     return (
       <div className={`relative isolate flex overflow-hidden ${tall ? "min-h-[620px] @3xl:min-h-[min(860px,100svh)]" : "min-h-[440px] @3xl:min-h-[520px]"}`}>
-        <Img src={p.image} alt="" className="absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
+        <Img src={p.image} alt="" className="s-kenburns absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.38)_40%,rgba(0,0,0,.72)_100%)]" />
         <div className={`${WRAP} flex flex-col ${center ? "items-center justify-center text-center" : "justify-end"} pb-14 pt-32 text-white @3xl:pb-24`}>
           {p.eyebrow && <Eyebrow light>{p.eyebrow}</Eyebrow>}
-          <h1 className={`${DISPLAY} text-[2.9rem] leading-[1] @3xl:text-[4.3rem] @5xl:text-[5.6rem] @7xl:text-[6.4rem] ${center ? "max-w-4xl" : "max-w-5xl"}`}>{p.heading}</h1>
+          <h1 className={`${DISPLAY} text-[2.9rem] leading-[1] @3xl:text-[4.3rem] @5xl:text-[5.6rem] @7xl:text-[6.4rem] ${center ? "max-w-4xl" : "max-w-5xl"}`}><Accented text={p.heading} light /></h1>
           {p.subheading && <p className={`mt-7 text-lg leading-relaxed text-white/85 @3xl:text-[1.35rem] @3xl:leading-[1.55] text-pretty ${center ? "max-w-2xl" : "max-w-2xl"}`}>{p.subheading}</p>}
           <div className={`mt-10 flex flex-wrap gap-3 ${center ? "justify-center" : ""}`}>
             <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={{ background: "var(--s-primary)", color: "var(--s-on-primary)" }} />
             <SiteLink link={p.secondaryCta} ctx={ctx} className={btnGhost + " border-white/35 bg-white/10 text-white backdrop-blur-md hover:bg-white/20"} />
           </div>
+        </div>
+      </div>
+    );
+  }
+  if (p.layout === "editorial") {
+    return (
+      <div className={`${WRAP} pb-6 pt-14 @3xl:pt-20`}>
+        <div className="grid items-end gap-8 @4xl:grid-cols-[1.6fr_1fr] @4xl:gap-14">
+          <div>
+            {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+            <h1 className={`${DISPLAY} text-[3rem] leading-[0.98] @3xl:text-[4.6rem] @5xl:text-[6rem] @7xl:text-[6.8rem]`}><Accented text={p.heading} /></h1>
+          </div>
+          <div className="@4xl:pb-3">
+            {p.subheading && <p className="text-lg leading-relaxed text-[var(--t-muted)] text-pretty @3xl:text-xl">{p.subheading}</p>}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(tone)} />
+              <SiteLink link={p.secondaryCta} ctx={ctx} className={btnGhost + " border-[var(--t-border)] hover:bg-[var(--t-card)]"} />
+            </div>
+          </div>
+        </div>
+        <div className="mt-12 overflow-hidden rounded-[calc(var(--s-radius)*1.6)] @3xl:mt-16">
+          <Img src={p.image} alt="" className="s-kenburns aspect-[16/10] w-full @3xl:aspect-[21/9]" />
         </div>
       </div>
     );
@@ -117,7 +150,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
       <div className={centered ? "mx-auto max-w-4xl text-center" : "grid items-center gap-12 @3xl:grid-cols-[1.05fr_1fr] @3xl:gap-16"}>
         <div>
           {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
-          <h1 className={`${DISPLAY} text-[2.7rem] leading-[1.02] @3xl:text-[3.8rem] @5xl:text-[4.8rem]`}>{p.heading}</h1>
+          <h1 className={`${DISPLAY} text-[2.7rem] leading-[1.02] @3xl:text-[3.8rem] @5xl:text-[4.8rem]`}><Accented text={p.heading} /></h1>
           {p.subheading && <p className={`mt-7 text-lg leading-relaxed text-[var(--t-muted)] @3xl:text-xl text-pretty ${centered ? "mx-auto max-w-2xl" : "max-w-xl"}`}>{p.subheading}</p>}
           <div className={`mt-10 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>
             <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(tone)} />
@@ -137,7 +170,71 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
   );
 }
 
+function FeaturesList({ p, s }: { p: FeaturesProps; s: Section }) {
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <div className="grid gap-12 @4xl:grid-cols-[1fr_1.5fr] @4xl:gap-20">
+        <div className="@4xl:sticky @4xl:top-28 @4xl:self-start">
+          {p.heading && <h2 className={H2}>{p.heading}</h2>}
+          {p.subheading && <p className="mt-5 text-lg leading-relaxed text-[var(--t-muted)] text-pretty">{p.subheading}</p>}
+        </div>
+        <ol className="border-t border-[var(--t-border)]">
+          {p.items.map((it, i) => (
+            <li key={i} className="group grid grid-cols-[3.2rem_1fr] gap-x-4 border-b border-[var(--t-border)] py-8 @3xl:grid-cols-[4.5rem_1fr] @3xl:py-10">
+              <span className="[font-family:var(--s-heading)] text-[1.6rem] italic leading-none text-[var(--t-accent)] @3xl:text-[2.2rem]">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h3 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] [font-family:var(--s-heading)] transition group-hover:translate-x-1 @3xl:text-[1.9rem]">{it.title}</h3>
+                <p className="mt-3 max-w-xl leading-relaxed text-[var(--t-muted)] @3xl:text-[1.05rem]">{it.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function FeaturesBento({ p, s }: { p: FeaturesProps; s: Section }) {
+  const [lead, ...rest] = p.items;
+  if (!lead) return null;
+  const LeadIcon = SITE_ICONS[lead.icon];
+  const rows = [rest.slice(0, Math.ceil(rest.length / 2)), rest.slice(Math.ceil(rest.length / 2))].filter((r) => r.length);
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
+      <div className="grid gap-4 @4xl:grid-cols-[1fr_1.7fr]">
+        <div className="relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[calc(var(--s-radius)*1.4)] bg-[var(--s-primary)] p-9 text-[var(--s-on-primary)] @3xl:p-11">
+          <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[color-mix(in_srgb,var(--s-on-primary)_10%,transparent)]" />
+          <LeadIcon className="relative size-10" strokeWidth={1.5} />
+          <div className="relative">
+            <h3 className="text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] [font-family:var(--s-heading)] @3xl:text-[2.5rem]">{lead.title}</h3>
+            <p className="mt-4 max-w-sm leading-relaxed opacity-85">{lead.text}</p>
+          </div>
+        </div>
+        <div className="grid gap-4">
+          {rows.map((row, r) => (
+            <div key={r} className="grid gap-4 @2xl:grid-flow-col @2xl:auto-cols-fr">
+              {row.map((it, i) => {
+                const Icon = SITE_ICONS[it.icon];
+                return (
+                  <div key={i} className="group flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-7 ring-1 ring-[var(--t-border)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,.35)]">
+                    <Icon className="size-7 text-[var(--t-accent)]" strokeWidth={1.7} />
+                    <h3 className="mt-6 text-[1.25rem] font-semibold tracking-[-0.02em] [font-family:var(--s-heading)]">{it.title}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-[var(--t-muted)]">{it.text}</p>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Features({ p, s }: { p: FeaturesProps; s: Section }) {
+  if (p.variant === "list") return <FeaturesList p={p} s={s} />;
+  if (p.variant === "bento" && p.items.length >= 3) return <FeaturesBento p={p} s={s} />;
   const cols = { 2: "@2xl:grid-cols-2", 3: "@2xl:grid-cols-2 @4xl:grid-cols-3", 4: "@2xl:grid-cols-2 @4xl:grid-cols-4" }[p.columns];
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
@@ -225,7 +322,58 @@ function Gallery({ p, s }: { p: GalleryProps; s: Section }) {
   );
 }
 
+const initials = (name: string) => (name.match(/\p{L}+/gu) ?? ["?"]).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+function TestimonialsSpotlight({ p, s }: { p: TestimonialsProps; s: Section }) {
+  const [main, ...others] = p.items;
+  if (!main) return null;
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      {p.heading && <p className="mb-10 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--t-accent)]"><span className="h-px w-6 bg-[var(--t-accent)]" />{p.heading}</p>}
+      <figure className="max-w-5xl">
+        <blockquote className="[font-family:var(--s-heading)] text-[1.9rem] font-medium leading-[1.2] tracking-[-0.025em] text-balance @3xl:text-[2.9rem] @5xl:text-[3.4rem]">
+          <span className="text-[var(--t-accent)]">&ldquo;</span>{main.quote}<span className="text-[var(--t-accent)]">&rdquo;</span>
+        </blockquote>
+        <figcaption className="mt-8 flex items-center gap-3">
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--t-accent)] text-sm font-semibold text-[var(--t-bg)]">{initials(main.name)}</span>
+          <span><span className="block font-semibold">{main.name}</span>{main.role && <span className="block text-sm text-[var(--t-muted)]">{main.role}</span>}</span>
+        </figcaption>
+      </figure>
+      {others.length > 0 && (
+        <div className={`mt-14 grid gap-8 border-t border-[var(--t-border)] pt-10 ${others.length > 1 ? "@3xl:grid-cols-2" : ""}`}>
+          {others.map((t, i) => (
+            <figure key={i}>
+              <blockquote className="text-[1.1rem] leading-[1.6]">&ldquo;{t.quote}&rdquo;</blockquote>
+              <figcaption className="mt-4 text-sm"><span className="font-semibold">{t.name}</span>{t.role && <span className="text-[var(--t-muted)]"> · {t.role}</span>}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Marquee({ p }: { p: MarqueeProps }) {
+  if (!p.items.length) return null;
+  const row = (hidden?: boolean) => (
+    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {p.items.map((t, i) => (
+        <span key={i} className="flex items-center">
+          <span className="whitespace-nowrap px-7 [font-family:var(--s-heading)] text-[1.7rem] font-semibold tracking-[-0.02em] @3xl:px-10 @3xl:text-[2.4rem]">{t}</span>
+          <span className="text-[1.3rem] text-[var(--t-accent)] opacity-80" aria-hidden>✦</span>
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="overflow-hidden py-7 @3xl:py-9">
+      <div className="s-marquee flex w-max">{row()}{row(true)}</div>
+    </div>
+  );
+}
+
 function Testimonials({ p, s }: { p: TestimonialsProps; s: Section }) {
+  if (p.variant === "spotlight") return <TestimonialsSpotlight p={p} s={s} />;
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} align={s.style.align} />
@@ -236,7 +384,7 @@ function Testimonials({ p, s }: { p: TestimonialsProps; s: Section }) {
             <blockquote className="mt-6 flex-1 text-[1.15rem] leading-[1.6] tracking-[-0.01em]">{t.quote}</blockquote>
             <figcaption className="mt-8 flex items-center gap-3 border-t border-[var(--t-border)] pt-6">
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--t-accent)] text-sm font-semibold text-[var(--t-bg)]">
-                {(t.name.match(/\p{L}+/gu) ?? ["?"]).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+                {initials(t.name)}
               </span>
               <span>
                 <span className="block font-semibold">{t.name}</span>
@@ -392,9 +540,12 @@ export function SectionView({ section, ctx }: { section: Section; ctx: Ctx }) {
     case "faq": body = <Faq p={s.props as FaqProps} s={s} />; break;
     case "cta": body = <Cta p={s.props as CtaProps} s={s} ctx={ctx} />; break;
     case "contact": body = <Contact p={s.props as ContactProps} s={s} ctx={ctx} />; break;
+    case "marquee": body = <Marquee p={s.props as MarqueeProps} />; break;
   }
+  // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
+  const reveal = (ctx.mode === "public" || ctx.mode === "preview") && s.type !== "hero" && s.type !== "marquee";
   return (
-    <section style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
+    <section className={reveal ? "s-reveal" : undefined} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
       {body}
     </section>
   );

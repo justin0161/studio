@@ -29,12 +29,13 @@ export type AiResult = { doc: SiteDoc; summary: string[]; inputTokens: number; o
 const SCHEMA = `type Link = { label: string; href: string } // href: "/" + page slug, "#", "mailto:", "tel:" or https URL
 type Style = { tone: "default"|"muted"|"primary"|"dark"; padding: "sm"|"md"|"lg"; align: "left"|"center" }
 type Section =
- | { id: string; type: "hero"; style: Style; props: { eyebrow: string; heading: string; subheading: string; primaryCta: Link; secondaryCta: Link; image: string; layout: "split"|"centered"|"image-bg" } }
- | { id: string; type: "features"; style: Style; props: { heading: string; subheading: string; columns: 2|3|4; items: { icon: Icon; title: string; text: string }[] } }
+ | { id: string; type: "hero"; style: Style; props: { eyebrow: string; heading: string; subheading: string; primaryCta: Link; secondaryCta: Link; image: string; layout: "split"|"centered"|"image-bg"|"editorial" } }
+ | { id: string; type: "features"; style: Style; props: { heading: string; subheading: string; columns: 2|3|4; variant: "cards"|"list"|"bento"; items: { icon: Icon; title: string; text: string }[] } }
+ | { id: string; type: "marquee"; style: Style; props: { items: string[] } }
  | { id: string; type: "textImage"; style: Style; props: { eyebrow: string; heading: string; text: string; image: string; imageSide: "left"|"right"; bullets: string[]; cta: Link } }
  | { id: string; type: "stats"; style: Style; props: { heading: string; items: { value: string; label: string }[] } }
  | { id: string; type: "gallery"; style: Style; props: { heading: string; subheading: string; images: { src: string; caption: string }[] } }
- | { id: string; type: "testimonials"; style: Style; props: { heading: string; items: { quote: string; name: string; role: string }[] } }
+ | { id: string; type: "testimonials"; style: Style; props: { heading: string; variant: "cards"|"spotlight"; items: { quote: string; name: string; role: string }[] } }
  | { id: string; type: "pricing"; style: Style; props: { heading: string; subheading: string; plans: { name: string; price: string; period: string; description: string; features: string[]; cta: Link; highlighted: boolean }[] } }
  | { id: string; type: "team"; style: Style; props: { heading: string; subheading: string; members: { name: string; role: string; image: string }[] } }
  | { id: string; type: "faq"; style: Style; props: { heading: string; items: { q: string; a: string }[] } }
@@ -62,6 +63,8 @@ Design rules (the house standard; every site is checked against these automatica
 - Never use stock AI phrasing: no "elevate", "unlock", "unleash", "seamless", "cutting-edge", "state-of-the-art", "world-class", "game-changer", "delve", "embark", "nestled", "testament to", "one-stop shop", "look no further", "in today's fast-paced world", "tailored solutions", "where X meets Y". No em dashes. No exclamation marks in headings.
 - Headings are short and in sentence case ("Fresh bread, baked daily", not "Fresh Bread, Baked Daily"). Avoid generic headings such as "Our services", "Why choose us", "What our clients say" or "Welcome to X": say something specific instead.
 - Button labels are 1 to 4 words and say what happens ("Book a table", "Get a quote").
+- Personality: pick ONE look for the whole site and stay with it. Editorial (cafés, hospitality, florists, creative, law): hero layout "editorial", features variant "list", testimonials variant "spotlight". Bold (trades, gyms, barbers, tech): hero "image-bg", a "marquee" right after the hero with 4 to 6 short phrases (tone "primary", padding "sm"), features variant "bento" (3 to 6 items), testimonials "spotlight". Soft (health, beauty, wellness, education, finance): hero "split" or "image-bg", features "cards", testimonials "cards".
+- Headlines: when a headline has a natural break, put it after a comma or full stop so the last short phrase can be set as an italic accent (e.g. "Bread worth getting up for. Baked daily.").
 - Page flow: hero → what you offer → why you → proof → call to action. Every page ends with a cta or contact section. Six pages at most. Include a contact page with a contact section.
 - Layout: features use 3 or 6 items (columns 3), or 2 or 4 items (columns 2). Galleries have exactly 4, 5 or 9 images. Testimonials have exactly 3 items. Pricing has 2 to 4 plans with one highlighted.
 - Alternate section tones so neighbouring sections never share a background (default, muted, default...), with dark for stats and primary for the closing cta. Keep strong colour contrast: text on background at least 7:1, and a primary colour dark or rich enough for white or black button text.
