@@ -18,7 +18,7 @@ export default async function TeamPage() {
   type M = { user_id: string; role: string; created_at: string; profiles: { full_name: string | null; email: string | null } | null };
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Team" description={`People who can access ${ctx.workspace.name}. The ${ctx.plan.name} plan includes ${ctx.plan.team_members} member${ctx.plan.team_members === 1 ? "" : "s"}.`} />
+      <PageHeader sub title="Team" description={`People who can access ${ctx.workspace.name}. The ${ctx.plan.name} plan includes ${ctx.plan.team_members} member${ctx.plan.team_members === 1 ? "" : "s"}.`} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader title="Members" />

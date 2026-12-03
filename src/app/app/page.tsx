@@ -1,185 +1,214 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ExternalLink, Pencil, Eye, Inbox, PanelsTopLeft, Rocket, Sparkles, FileEdit, Globe, ImageIcon } from "lucide-react";
-import { Badge, ButtonLink, Card, CardHeader, EmptyState, Meter, PageHeader, Stat } from "@/components/ui";
-import { StatusBadge } from "@/components/app/StatusBadge";
-import { getContext } from "@/lib/data";
+import { ArrowRight, ArrowUpRight, Eye, Globe, ImageIcon, Inbox, LayoutTemplate, Pencil, Rocket, Sparkles } from "lucide-react";
+import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
+import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { getUsage } from "@/lib/ai/service";
-import { aiLive } from "@/lib/config";
-import { daysAgo, timeAgo } from "@/lib/utils";
+import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: "Websites" };
 
-const KIND_LABEL: Record<string, string> = { save: "Saved changes", publish: "Published", ai: "AI edit applied", restore: "Restored a version", generate: "Created" };
+const IDEAS = [
+  "A cosy coffee shop in Bristol",
+  "A personal trainer in Leeds",
+  "A wedding photographer",
+  "A dental clinic in London",
+];
 
-export default async function Overview() {
+function PromptBar({ hero }: { hero?: boolean }) {
+  return (
+    <form action="/app/create" method="get"
+      className={cn("group relative flex w-full items-center gap-2 rounded-[20px] bg-white p-2 ring-1 transition focus-within:ring-2 focus-within:ring-accent/50",
+        hero ? "ring-black/[.06] shadow-[0_30px_80px_-24px_rgba(79,63,240,.45)]" : "ring-line shadow-[0_8px_30px_-12px_rgba(16,16,40,.12)]")}>
+      <span className={cn("ml-1.5 flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b5cf6] text-white", hero ? "size-11" : "size-9")}>
+        <Sparkles className={hero ? "size-5" : "size-4"} />
+      </span>
+      <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
+      <input id="home-prompt" name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
+        placeholder={hero ? "Describe your business, e.g. a florist in Bath…" : "Describe a new website and AI will build it…"}
+        className={cn("min-w-0 flex-1 bg-transparent px-2 text-ink outline-none placeholder:text-ink-3", hero ? "py-3 text-[17px]" : "py-2 text-[15px]")} />
+      <button className={cn("inline-flex shrink-0 items-center gap-2 rounded-[14px] bg-ink font-semibold text-white transition hover:bg-accent", hero ? "h-12 px-6 text-[15px]" : "h-10 px-4 text-sm")}>
+        <span className="hidden sm:inline">{hero ? "Build my website" : "Build"}</span><ArrowRight className="size-4" />
+      </button>
+    </form>
+  );
+}
+
+function StartOptions() {
+  const opts = [
+    { href: "/app/create?mode=url", icon: Globe, title: "Redesign my website", text: "Paste your current address. We'll rebuild it, modern and fast." },
+    { href: "/app/create?mode=image", icon: ImageIcon, title: "Copy a look I like", text: "Upload a screenshot and we'll match its colours and feel." },
+    { href: "/app/templates", icon: LayoutTemplate, title: "Pick a template", text: "Start from a finished design for your kind of business." },
+  ];
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {opts.map((o) => (
+        <Link key={o.href} href={o.href} className="group flex items-start gap-3.5 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_12px_30px_-14px_rgba(16,16,40,.2)]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2 transition group-hover:bg-accent-soft group-hover:text-accent"><o.icon className="size-[18px]" /></span>
+          <span>
+            <span className="flex items-center gap-1 text-[14px] font-semibold">{o.title}<ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" /></span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-ink-3">{o.text}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
   const ctx = await getContext();
   const supabase = await createClient();
   const since = daysAgo(30).toISOString();
-  const [sitesQ, viewsQ, visitorsQ, leadsQ, activityQ, usage] = await Promise.all([
+  const [sitesQ, viewsQ, leadsQ] = await Promise.all([
     supabase.from("sites").select("id,name,slug,status,updated_at,draft").eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }),
-    supabase.from("page_views").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since),
-    supabase.from("page_views").select("visitor_hash").eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since).limit(20000),
-    supabase.from("leads").select("id,name,email,message,created_at,read_at,sites(name)").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(5),
-    supabase.from("site_versions").select("id,kind,label,created_at,site_id,sites(name)").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(7),
-    getUsage(supabase, ctx),
+    supabase.from("page_views").select("site_id,visitor_hash").eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since).limit(50000),
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null),
   ]);
   const sites = sitesQ.data ?? [];
-  const active = sites.filter((s) => s.status !== "archived");
-  const published = sites.filter((s) => s.status === "published").length;
-  const drafts = sites.filter((s) => s.status === "draft").length;
-  const visitors = new Set((visitorsQ.data ?? []).map((v) => v.visitor_hash)).size;
-  const live = aiLive();
-  const firstName = (ctx.profile.full_name ?? "").split(" ")[0];
+  const archivedView = view === "archived";
+  const archivedCount = sites.filter((s) => s.status === "archived").length;
+  const list = sites.filter((s) => (archivedView ? s.status === "archived" : s.status !== "archived"));
+  const liveCount = sites.filter((s) => s.status === "published").length;
+  const views = viewsQ.data ?? [];
+  const visitors = new Set(views.map((v) => v.visitor_hash)).size;
+  const viewsBySite = new Map<string, number>();
+  views.forEach((v) => viewsBySite.set(v.site_id, (viewsBySite.get(v.site_id) ?? 0) + 1));
+  const unread = leadsQ.count ?? 0;
+  const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
+  const manage = canManage(ctx.role);
+
+  // First run: one clear thing to do.
+  if (sites.length === 0) {
+    return (
+      <div className="relative">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,.22),rgba(79,63,240,.10),transparent)] blur-2xl" />
+        <div className="relative mx-auto max-w-3xl pt-6 text-center sm:pt-14 animate-fade-up">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white px-3 py-1 text-[13px] font-medium text-accent shadow-sm">
+            <Sparkles className="size-3.5" /> Your website, ready in under a minute
+          </span>
+          <h1 className="mt-6 text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.6rem]">
+            {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we building today?</> : <>What are we<br className="hidden sm:block" /> building today?</>}
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-[17px] text-ink-2">Tell us about your business in a sentence. We&apos;ll design the pages, write the words and pick the photos.</p>
+          <div className="mt-9"><PromptBar hero /></div>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {IDEAS.map((i) => (
+              <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] text-ink-2 transition hover:border-accent/30 hover:text-accent">{i}</Link>
+            ))}
+          </div>
+        </div>
+        <div className="relative mx-auto mt-16 max-w-4xl animate-fade-up">
+          <p className="mb-3 text-center text-[13px] font-medium text-ink-3">Or start another way</p>
+          <StartOptions />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title={firstName ? `Welcome back, ${firstName}` : "Overview"} description={`Here's what's happening in ${ctx.workspace.name}.`}
-        actions={<ButtonLink href="/app/create"><Sparkles className="size-4" /> Create with AI</ButtonLink>} />
-
-      {sites.length === 0 && (
-        <Card className="mb-8 overflow-hidden">
-          <div className="grid gap-0 md:grid-cols-[1.2fr_1fr]">
-            <div className="p-8">
-              <Badge tone="accent">Get started</Badge>
-              <h2 className="mt-4 text-2xl font-semibold tracking-tight">Create your first website</h2>
-              <p className="mt-2 text-ink-2">Describe your business, paste your current website address, or upload a screenshot of a design you like.</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <ButtonLink href="/app/create">Describe my business <ArrowRight className="size-4" /></ButtonLink>
-                <ButtonLink href="/app/create?mode=url" variant="secondary"><Globe className="size-4" />Redesign my site</ButtonLink>
-                <ButtonLink href="/app/create?mode=image" variant="secondary"><ImageIcon className="size-4" />From a screenshot</ButtonLink>
-              </div>
-            </div>
-            <div className="hidden bg-[radial-gradient(100%_100%_at_100%_0%,#e7e3ff,#f7f6ff_60%,#fff)] md:block" />
-          </div>
-        </Card>
-      )}
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Websites" value={active.length} hint={`${ctx.plan.max_websites} on ${ctx.plan.name} plan`} icon={<PanelsTopLeft className="size-4" />} />
-        <Stat label="Published" value={published} hint={`${drafts} draft${drafts === 1 ? "" : "s"}`} icon={<Rocket className="size-4" />} />
-        <Stat label="Visitors (30 days)" value={visitors.toLocaleString("en-GB")} hint={`${(viewsQ.count ?? 0).toLocaleString("en-GB")} page views`} icon={<Eye className="size-4" />} />
-        <Stat label="Enquiries" value={(leadsQ.data ?? []).filter((l) => !l.read_at).length} hint="unread, latest 5" icon={<Inbox className="size-4" />} />
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Card className="overflow-hidden">
-          <CardHeader title="Your websites" action={<Link href="/app/sites" className="text-[13px] text-accent hover:underline">View all</Link>} />
-          {active.length === 0 ? (
-            <EmptyState icon={<PanelsTopLeft className="size-5" />} title="No websites yet" description="Your websites will appear here." />
-          ) : (
-            <>
-            {(() => {
-              const f = active[0];
-              const doc = normalizeDoc(f.draft);
-              return (
-                <div className="grid gap-0 border-b border-line md:grid-cols-[1.35fr_1fr]">
-                  <Link href={`/editor/${f.id}`} className="group relative block overflow-hidden bg-soft p-4 pb-0">
-                    <div className="overflow-hidden rounded-t-xl shadow-[0_10px_40px_-15px_rgba(0,0,0,.35)] ring-1 ring-black/5 transition group-hover:-translate-y-0.5">
-                      <Thumbnail aspect={0.56}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                    </div>
-                  </Link>
-                  <div className="flex flex-col p-5">
-                    <StatusBadge status={f.status} />
-                    <p className="mt-3 text-lg font-semibold tracking-tight">{f.name}</p>
-                    <p className="mt-0.5 truncate text-[13px] text-ink-3">/s/{f.slug} · edited {timeAgo(f.updated_at)}</p>
-                    <p className="mt-1 text-[13px] text-ink-3">{doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}</p>
-                    <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                      <ButtonLink href={`/editor/${f.id}`} size="sm"><Pencil className="size-3.5" />Edit site</ButtonLink>
-                      {f.status === "published"
-                        ? <ButtonLink href={`/s/${f.slug}`} size="sm" variant="secondary" target="_blank"><ExternalLink className="size-3.5" />View live</ButtonLink>
-                        : <ButtonLink href={`/preview/${f.id}`} size="sm" variant="secondary" target="_blank"><Eye className="size-3.5" />Preview</ButtonLink>}
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-            <ul className="divide-y divide-line">
-              {active.slice(1, 6).map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-5 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/editor/${s.id}`} className="block truncate font-medium hover:text-accent">{s.name}</Link>
-                    <p className="truncate text-xs text-ink-3">/s/{s.slug} · edited {timeAgo(s.updated_at)}</p>
-                  </div>
-                  <StatusBadge status={s.status} />
-                </li>
-              ))}
-            </ul>
-            </>
-          )}
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[15px] font-semibold">Plan & usage</p>
-              <Link href="/app/billing" className="text-[13px] text-accent hover:underline">Manage</Link>
-            </div>
-            <div className="mt-4 space-y-4 text-sm">
-              <div>
-                <div className="mb-1.5 flex justify-between"><span className="text-ink-2">Websites</span><span className="tabular-nums">{active.length} / {ctx.plan.max_websites}</span></div>
-                <Meter value={active.length} max={ctx.plan.max_websites} />
-              </div>
-              <div>
-                <div className="mb-1.5 flex justify-between"><span className="text-ink-2">AI generations this month</span><span className="tabular-nums">{usage.liveUsed} / {usage.limit}</span></div>
-                <Meter value={usage.liveUsed} max={usage.limit} />
-                {!live && <p className="mt-1.5 text-xs text-ink-3">{usage.demoUsed} demo generation{usage.demoUsed === 1 ? "" : "s"} used (free, not counted).</p>}
-              </div>
-              <div className="flex items-center justify-between border-t border-line pt-3">
-                <span className="text-ink-2">Hosting</span>
-                {published > 0 ? <Badge tone="good" dot>{published} site{published === 1 ? "" : "s"} live</Badge> : <Badge>Nothing published</Badge>}
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-ink-2">Subscription</span>
-                <Badge tone={ctx.plan.price_pennies ? "accent" : "neutral"}>{ctx.plan.name}</Badge>
-              </div>
-            </div>
-          </Card>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-[2rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{firstName ? `Welcome back, ${firstName}` : "Your websites"}</h1>
+          <p className="mt-1.5 text-[15px] text-ink-2">
+            {liveCount > 0 ? `${liveCount} live website${liveCount === 1 ? "" : "s"}` : "Nothing live yet. Publish a website to get visitors."}
+            {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-accent hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
+          </p>
+        </div>
+        <div className="flex gap-2.5">
+          <Link href="/app/analytics" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 transition hover:border-line-2">
+            <Eye className="size-4 text-ink-3" />
+            <span><span className="block text-lg font-semibold leading-tight tabular-nums">{visitors.toLocaleString("en-GB")}</span><span className="block text-[12px] text-ink-3">visitors, 30 days</span></span>
+          </Link>
+          <Link href="/app/leads" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 transition hover:border-line-2">
+            <Inbox className={cn("size-4", unread ? "text-accent" : "text-ink-3")} />
+            <span><span className="block text-lg font-semibold leading-tight tabular-nums">{unread}</span><span className="block text-[12px] text-ink-3">new enquiries</span></span>
+          </Link>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Recent enquiries" action={<Link href="/app/leads" className="text-[13px] text-accent hover:underline">Open inbox</Link>} />
-          {(leadsQ.data ?? []).length === 0 ? (
-            <EmptyState icon={<Inbox className="size-5" />} title="No enquiries yet" description="When visitors use the contact form on a published website, their messages appear here." />
-          ) : (
-            <ul className="divide-y divide-line">
-              {(leadsQ.data ?? []).map((l) => (
-                <li key={l.id} className="px-5 py-3.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="truncate text-sm font-medium">{!l.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-accent" />}{l.name} <span className="font-normal text-ink-3">· {(l.sites as unknown as { name: string } | null)?.name}</span></p>
-                    <span className="shrink-0 text-xs text-ink-3">{timeAgo(l.created_at)}</span>
-                  </div>
-                  <p className="mt-0.5 truncate text-[13px] text-ink-2">{l.message}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        <Card>
-          <CardHeader title="Recent activity" />
-          {(activityQ.data ?? []).length === 0 ? (
-            <EmptyState icon={<FileEdit className="size-5" />} title="No activity yet" description="Saves, AI edits and publishes will show up here." />
-          ) : (
-            <ul className="divide-y divide-line">
-              {(activityQ.data ?? []).map((a) => (
-                <li key={a.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-soft text-ink-3">
-                    {a.kind === "publish" ? <Rocket className="size-3.5" /> : a.kind === "ai" || a.kind === "generate" ? <Sparkles className="size-3.5" /> : <FileEdit className="size-3.5" />}
-                  </span>
-                  <p className="min-w-0 flex-1 truncate"><span className="font-medium">{(a.sites as unknown as { name: string } | null)?.name}</span> <span className="text-ink-2">· {KIND_LABEL[a.kind] ?? a.kind}</span></p>
-                  <span className="shrink-0 text-xs text-ink-3">{timeAgo(a.created_at)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+      <div className="mt-8"><PromptBar /></div>
+
+      <div className="mt-12 flex items-center justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">{archivedView ? "Archived" : "Websites"}</h2>
+        {(archivedCount > 0 || archivedView) && (
+          <Link href={archivedView ? "/app" : "/app?view=archived"} className="text-[13px] font-medium text-ink-3 hover:text-ink">
+            {archivedView ? "← Back to websites" : `Archived (${archivedCount})`}
+          </Link>
+        )}
       </div>
+
+      <div className="mt-4 grid gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+        {list.map((s) => {
+          const doc = normalizeDoc(s.draft);
+          const live = s.status === "published";
+          const archived = s.status === "archived";
+          const frame = (
+            <>
+              <div className="flex items-center gap-1.5 border-b border-black/[.05] bg-[#f6f6f8] px-3 py-2">
+                <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
+                <span className="ml-2 flex-1 truncate rounded bg-white px-2 py-0.5 text-center text-[10.5px] text-ink-3">/s/{s.slug}</span>
+              </div>
+              <Thumbnail aspect={0.62}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+              {!archived && (
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/25 group-hover:opacity-100">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+                </span>
+              )}
+            </>
+          );
+          const frameClass = "group relative block overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(16,16,40,.04)] transition duration-300";
+          return (
+            <div key={s.id}>
+              {archived
+                ? <div className={cn(frameClass, "opacity-70 grayscale")}>{frame}</div>
+                : <Link href={`/editor/${s.id}`} className={cn(frameClass, "hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(16,16,40,.35)]")}>{frame}</Link>}
+              <div className="mt-3.5 flex items-start justify-between gap-3 px-0.5">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold">{s.name}</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-3">
+                    <span className={cn("size-1.5 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-warn")} />
+                    <span className={cn(live && "text-good")}>{live ? "Live" : archived ? "Archived" : "Draft"}</span>
+                    <span>· edited {timeAgo(s.updated_at)}</span>
+                    {live && <span className="hidden sm:inline">· {(viewsBySite.get(s.id) ?? 0).toLocaleString("en-GB")} views</span>}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {live && (
+                    <a href={`/s/${s.slug}`} target="_blank" rel="noopener" title="Visit live website" aria-label="Visit live website"
+                      className="inline-flex size-8 items-center justify-center rounded-lg border border-line-2 bg-white text-ink-2 hover:bg-soft"><ArrowUpRight className="size-4" /></a>
+                  )}
+                  <SiteActions site={s as SiteRow} canManage={manage} compact />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {!archivedView && (
+          <Link href="/app/create" className="group flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-2 bg-white/50 p-6 text-center transition hover:border-accent/40 hover:bg-accent-soft/40">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#8b5cf6] text-white shadow-[0_8px_24px_-8px_rgba(79,63,240,.6)] transition group-hover:scale-105"><Sparkles className="size-5" /></span>
+            <span className="mt-4 font-semibold">Create a new website</span>
+            <span className="mt-1 text-[13px] text-ink-3">Describe it, and AI builds it in seconds</span>
+          </Link>
+        )}
+        {archivedView && list.length === 0 && <p className="text-sm text-ink-3">No archived websites.</p>}
+      </div>
+
+      {!archivedView && liveCount === 0 && list.length > 0 && (
+        <div className="mt-12 flex flex-col items-start gap-4 rounded-3xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:p-8">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10"><Rocket className="size-5" /></span>
+          <div className="flex-1">
+            <p className="text-lg font-semibold">Ready to go live?</p>
+            <p className="mt-0.5 text-[14px] text-white/65">Open a website and press Publish. It gets a free address with HTTPS straight away.</p>
+          </div>
+          <Link href={`/editor/${list[0].id}`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-ink hover:bg-white/90">Open {list[0].name}<ArrowRight className="size-4" /></Link>
+        </div>
+      )}
     </div>
   );
 }

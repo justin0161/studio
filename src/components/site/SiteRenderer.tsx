@@ -98,7 +98,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
     return (
       <div className={`relative isolate flex overflow-hidden ${tall ? "min-h-[620px] @3xl:min-h-[min(860px,100svh)]" : "min-h-[440px] @3xl:min-h-[520px]"}`}>
         <Img src={p.image} alt="" className="absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,rgba(0,0,0,.15)_35%,rgba(0,0,0,.7)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.38)_40%,rgba(0,0,0,.72)_100%)]" />
         <div className={`${WRAP} flex flex-col ${center ? "items-center justify-center text-center" : "justify-end"} pb-14 pt-32 text-white @3xl:pb-24`}>
           {p.eyebrow && <Eyebrow light>{p.eyebrow}</Eyebrow>}
           <h1 className={`${DISPLAY} text-[2.9rem] leading-[1] @3xl:text-[4.3rem] @5xl:text-[5.6rem] @7xl:text-[6.4rem] ${center ? "max-w-4xl" : "max-w-5xl"}`}>{p.heading}</h1>

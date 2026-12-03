@@ -34,12 +34,12 @@ export function ButtonLink({ variant, size, className, ...props }: ComponentProp
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(16,16,40,.04)]", className)} {...props} />;
+  return <div className={cn("rounded-[20px] border border-line bg-panel shadow-[0_1px_3px_rgba(16,16,40,.04)]", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+    <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
       <div>
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
@@ -81,12 +81,13 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("mb-1.5 block text-[13px] font-medium text-ink-2", className)} {...props} />;
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, description, actions, sub }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean }) {
+  const H = sub ? "h2" : "h1";
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", sub ? "mb-6" : "mb-9")}>
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-[15px] text-ink-2">{description}</p>}
+        <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[2rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]"}>{title}</H>
+        {description && <p className={cn("text-ink-2", sub ? "mt-1 text-[14px]" : "mt-1.5 text-[15px]")}>{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -111,7 +112,7 @@ export function Stat({ label, value, hint, icon }: { label: string; value: React
         <span>{label}</span>
         {icon && <span className="text-ink-3">{icon}</span>}
       </div>
-      <p className="mt-2 text-[28px] font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-2 text-[30px] font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-ink-3">{hint}</p>}
     </Card>
   );

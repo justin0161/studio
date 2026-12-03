@@ -22,7 +22,7 @@ export default async function BillingPage() {
   const stripeReady = Boolean(process.env.STRIPE_SECRET_KEY);
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Billing & plans" description="Your subscription, usage and plan options." />
+      <PageHeader sub title="Plan & billing" description="Your subscription, usage and plan options." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Card className="p-6">
           <p className="text-[13px] text-ink-3">Current plan</p>

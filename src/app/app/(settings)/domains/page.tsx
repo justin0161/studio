@@ -21,7 +21,7 @@ export default async function DomainsPage() {
   const manage = canManage(ctx.role);
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Domains & hosting" description="Every website is hosted on Studio with HTTPS. Connect your own domain on paid plans." />
+      <PageHeader sub title="Domains & hosting" description="Every website is hosted on Studio with HTTPS. Connect your own domain on paid plans." />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card className="p-5"><Server className="size-5 text-accent" /><p className="mt-3 font-semibold">Managed hosting</p><p className="mt-1 text-sm text-ink-2">Sites are served from a global edge network. No servers to manage.</p></Card>
         <Card className="p-5"><ShieldCheck className="size-5 text-accent" /><p className="mt-3 font-semibold">HTTPS included</p><p className="mt-1 text-sm text-ink-2">Every published address is served securely over HTTPS.</p></Card>

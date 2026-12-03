@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, formatDateTime } from "@/lib/utils";
 import { LeadActions } from "./LeadActions";
 
-export const metadata: Metadata = { title: "Leads & forms" };
+export const metadata: Metadata = { title: "Enquiries" };
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ site?: string; filter?: string }> }) {
   const sp = await searchParams;
@@ -23,16 +23,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Leads & forms" description="Enquiries sent through the contact forms on your published websites."
+      <PageHeader title="Enquiries" description="Messages people send through the contact forms on your websites."
         actions={<a href={`/app/leads/export${qs({})}`} className={buttonClass("secondary")}><Download className="size-4" />Export CSV</a>} />
       <div className="mb-5 flex flex-wrap gap-2 text-[13px]">
-        <div className="flex gap-1 rounded-xl bg-soft p-1">
-          <Link href={qs({ filter: undefined })} className={cn("rounded-lg px-3 py-1.5", !sp.filter ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All</Link>
-          <Link href={qs({ filter: "unread" })} className={cn("rounded-lg px-3 py-1.5", sp.filter === "unread" ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>Unread</Link>
+        <div className="flex gap-1 rounded-full bg-soft p-1">
+          <Link href={qs({ filter: undefined })} className={cn("rounded-full px-3.5 py-1.5", !sp.filter ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All</Link>
+          <Link href={qs({ filter: "unread" })} className={cn("rounded-full px-3.5 py-1.5", sp.filter === "unread" ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>Unread</Link>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-xl bg-soft p-1">
-          <Link href={qs({ site: undefined })} className={cn("rounded-lg px-3 py-1.5", !sp.site ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
-          {(sites ?? []).map((s) => <Link key={s.id} href={qs({ site: s.id })} className={cn("rounded-lg px-3 py-1.5", sp.site === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
+        <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1">
+          <Link href={qs({ site: undefined })} className={cn("rounded-full px-3.5 py-1.5", !sp.site ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
+          {(sites ?? []).map((s) => <Link key={s.id} href={qs({ site: s.id })} className={cn("rounded-full px-3.5 py-1.5", sp.site === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
         </div>
       </div>
       {(leads ?? []).length === 0 ? (

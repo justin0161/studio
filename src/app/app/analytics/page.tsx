@@ -56,14 +56,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Analytics" description="Cookie-free visitor statistics for your published websites." />
+      <PageHeader title="Analytics" description="How many people visit your websites. Cookie-free, so no banner needed." />
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1 rounded-xl bg-soft p-1 text-[13px]">
-          <Link href={link({ site: null })} className={cn("rounded-lg px-3 py-1.5", !siteId ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
-          {(sites ?? []).map((s) => <Link key={s.id} href={link({ site: s.id })} className={cn("rounded-lg px-3 py-1.5", siteId === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
+        <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1 text-[13px]">
+          <Link href={link({ site: null })} className={cn("rounded-full px-3.5 py-1.5", !siteId ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
+          {(sites ?? []).map((s) => <Link key={s.id} href={link({ site: s.id })} className={cn("rounded-full px-3.5 py-1.5", siteId === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
         </div>
-        <div className="ml-auto flex gap-1 rounded-xl bg-soft p-1 text-[13px]">
-          {[7, 30, 90].map((d) => <Link key={d} href={link({ days: d })} className={cn("rounded-lg px-3 py-1.5", days === d ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{d} days</Link>)}
+        <div className="ml-auto flex gap-1 rounded-full bg-soft p-1 text-[13px]">
+          {[7, 30, 90].map((d) => <Link key={d} href={link({ days: d })} className={cn("rounded-full px-3.5 py-1.5", days === d ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{d} days</Link>)}
         </div>
       </div>
       {all.length === 0 ? (
