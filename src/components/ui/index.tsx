@@ -6,8 +6,8 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#2c2923] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(22,20,15,.3)]",
-  secondary: "bg-panel text-ink border border-line-2 hover:bg-soft shadow-[0_1px_2px_rgba(0,0,0,.04)]",
+  primary: "bg-ink text-white hover:bg-[#272633] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
+  secondary: "bg-panel text-ink shadow-card hover:bg-soft",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-white hover:bg-black",
@@ -21,7 +21,7 @@ const sizes: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+    "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
     variants[variant], sizes[size], className,
   );
 }
@@ -35,14 +35,14 @@ export function ButtonLink({ variant, size, className, ...props }: ComponentProp
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-[20px] border border-line bg-panel shadow-[0_1px_3px_rgba(22,20,15,.04)]", className)} {...props} />;
+  return <div className={cn("rounded-[18px] bg-panel shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+    <div className="flex items-start justify-between gap-4 border-b border-line/80 px-5 py-4 sm:px-6">
       <div>
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+        <h2 className="text-[14.5px] font-semibold tracking-[-0.01em]">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
       </div>
       {action}
@@ -51,15 +51,15 @@ export function CardHeader({ title, description, action }: { title: ReactNode; d
 }
 
 const badgeTones = {
-  neutral: "bg-soft text-ink-2",
-  good: "bg-good-soft text-good",
-  warn: "bg-warn-soft text-warn",
-  bad: "bg-bad-soft text-bad",
-  accent: "bg-accent-soft text-accent-ink",
+  neutral: "bg-soft text-ink-2 ring-ink/[.06]",
+  good: "bg-good-soft text-good ring-good/15",
+  warn: "bg-warn-soft text-warn ring-warn/15",
+  bad: "bg-bad-soft text-bad ring-bad/15",
+  accent: "bg-accent-soft text-accent-ink ring-accent/15",
 };
 export function Badge({ tone = "neutral", className, children, dot }: { tone?: keyof typeof badgeTones; className?: string; children: ReactNode; dot?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium", badgeTones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", badgeTones[tone], className)}>
       {dot && <span className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>
@@ -82,13 +82,19 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("mb-1.5 block text-[13px] font-medium text-ink-2", className)} {...props} />;
 }
 
-export function PageHeader({ title, description, actions, sub }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean }) {
+export function PageHeader({ title, description, actions, sub, icon, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean; icon?: ReactNode; eyebrow?: string }) {
   const H = sub ? "h2" : "h1";
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", sub ? "mb-6" : "mb-9")}>
-      <div>
-        <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[2rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]"}>{title}</H>
-        {description && <p className={cn("text-ink-2", sub ? "mt-1 text-[14px]" : "mt-1.5 text-[15px]")}>{description}</p>}
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", sub ? "mb-6" : "mb-8")}>
+      <div className="flex items-start gap-4">
+        {icon && !sub && (
+          <span className="hidden size-12 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-b from-white to-soft text-accent shadow-card sm:flex [&>svg]:size-[22px]">{icon}</span>
+        )}
+        <div>
+          {eyebrow && !sub && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>}
+          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.75rem] font-semibold leading-tight tracking-[-0.032em] sm:text-[2rem]"}>{title}</H>
+          {description && <p className={cn("text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1 text-[15px]")}>{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -97,24 +103,31 @@ export function PageHeader({ title, description, actions, sub }: { title: string
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      {icon && <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">{icon}</div>}
-      <p className="font-semibold">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm text-ink-3">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className="relative flex flex-col items-center overflow-hidden px-6 py-16 text-center">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(108,92,240,.09),transparent)]" />
+      {icon && (
+        <div className="relative mb-5">
+          <span aria-hidden className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/20" />
+          <div className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-white to-accent-soft text-accent shadow-card [&>svg]:size-6">{icon}</div>
+        </div>
+      )}
+      <p className="relative text-[16px] font-semibold tracking-[-0.01em]">{title}</p>
+      {description && <p className="relative mt-1.5 max-w-sm text-[14px] leading-relaxed text-ink-3">{description}</p>}
+      {action && <div className="relative mt-6">{action}</div>}
     </div>
   );
 }
 
-export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
+export function Stat({ label, value, hint, icon, children }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; children?: ReactNode }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between text-[13px] text-ink-3">
+    <Card className="relative overflow-hidden p-5">
+      <div className="flex items-center justify-between text-[13px] font-medium text-ink-3">
         <span>{label}</span>
-        {icon && <span className="text-ink-3">{icon}</span>}
+        {icon && <span className="flex size-8 items-center justify-center rounded-[10px] bg-soft text-ink-2 [&>svg]:size-4">{icon}</span>}
       </div>
-      <p className="mt-2 text-[30px] font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-ink-3">{hint}</p>}
+      <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.035em] tabular-nums">{value}</p>
+      {hint && <p className="mt-2 text-xs text-ink-3">{hint}</p>}
+      {children}
     </Card>
   );
 }
@@ -127,8 +140,8 @@ export function Alert({ tone = "accent", children, className }: { tone?: "accent
 export function Meter({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-soft">
-      <div className={cn("h-full rounded-full transition-all", pct >= 90 ? "bg-bad" : pct >= 70 ? "bg-warn" : "bg-accent")} style={{ width: `${pct}%` }} />
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.07]">
+      <div className={cn("h-full rounded-full transition-all", pct >= 90 ? "bg-bad" : pct >= 70 ? "bg-warn" : "bg-gradient-to-r from-accent to-[#8b7bff]")} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -140,8 +153,8 @@ export function Meter({ value, max }: { value: number; max: number }) {
 export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden>
-      <rect width="32" height="32" rx="9" fill={light ? "#f7f5f0" : "#16140f"} />
-      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#16140f" : "#f7f5f0"} strokeWidth="2.7" strokeLinecap="round" />
+      <rect width="32" height="32" rx="9" fill={light ? "#f6f6f8" : "#111118"} />
+      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#111118" : "#f6f6f8"} strokeWidth="2.7" strokeLinecap="round" />
       <circle cx="22.4" cy="16" r="2" fill="#8b7bff" />
     </svg>
   );

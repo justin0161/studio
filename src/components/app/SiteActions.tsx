@@ -44,7 +44,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
         </button>
       </div>
       {open && (
-        <div className="absolute right-0 z-40 mt-1.5 w-52 rounded-xl border border-line bg-panel p-1.5 shadow-xl animate-fade-up">
+        <div className="absolute right-0 z-40 mt-1.5 w-52 rounded-xl bg-panel p-1.5 shadow-pop animate-fade-up">
           {site.status !== "archived" && <Link className={item} href={`/editor/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
           {site.status === "published" && <a className={item} href={`/s/${site.slug}`} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}

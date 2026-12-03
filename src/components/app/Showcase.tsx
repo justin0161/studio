@@ -16,11 +16,11 @@ export function Showcase() {
         </div>
         <p className="hidden max-w-xs text-right text-[13px] text-ink-3 md:block">Every one was built by Caspa Studio from a single sentence. Hover to scroll through it.</p>
       </div>
-      <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8">
+      <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
         {sites.map((s) => (
           <Link key={s.label} href={`/app/create?prompt=${encodeURIComponent(s.prompt)}`}
             className="group w-[270px] shrink-0 snap-start sm:w-[300px]">
-            <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(22,20,15,.04)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_28px_60px_-24px_rgba(22,20,15,.45)]">
+            <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.45)]">
               <Thumbnail aspect={1.25} scroll><SiteRenderer doc={s.doc} page={s.doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
             </div>
             <div className="mt-3 flex items-center justify-between px-0.5">
@@ -51,7 +51,7 @@ export function ShowcaseBackdrop() {
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_42%,#f7f5f0_45%,rgba(247,245,240,.75)_70%,rgba(247,245,240,.2))]" />
+      <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_42%,#f6f6f8_45%,rgba(246,246,248,.75)_70%,rgba(246,246,248,.2))]" />
     </div>
   );
 }

@@ -75,7 +75,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Search or jump to">
       <div className="absolute inset-0 bg-ink/25 backdrop-blur-[3px] animate-fade-in" onClick={onClose} />
-      <div className="relative w-full max-w-[620px] overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_40px_100px_-20px_rgba(22,20,15,.45)] animate-palette">
+      <div className="relative w-full max-w-[620px] overflow-hidden rounded-2xl bg-panel shadow-pop animate-palette">
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="size-[18px] shrink-0 text-ink-3" />
           <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }}

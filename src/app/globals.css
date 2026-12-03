@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  /* Caspa Studio brand: warm paper, deep ink and a single indigo accent. */
-  --bg: #f7f5f0;
+  /* Caspa Studio brand: cool neutral greys, deep ink and a single indigo accent. */
+  --bg: #f1f1f5;
+  --canvas: #fcfcfd;
   --panel: #ffffff;
-  --ink: #16140f;
-  --ink-2: #57534a;
-  --ink-3: #7d786d;
-  --line: #e8e4da;
-  --line-2: #d9d4c7;
-  --soft: #f0ede5;
+  --ink: #111118;
+  --ink-2: #4b4b58;
+  --ink-3: #767584;
+  --line: #e7e7ed;
+  --line-2: #d7d7e0;
+  --soft: #f3f3f7;
   --accent: #4b3fd1;
   --accent-ink: #3a2fb0;
   --accent-soft: #ecebfc;
@@ -24,6 +25,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
+  --color-canvas: var(--canvas);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -49,6 +51,9 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-fade-in: fade-in 0.2s ease-out both;
   --animate-slide-in-left: slide-in-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --shadow-card: 0 0 0 1px rgba(17,17,24,.06), 0 1px 2px rgba(17,17,24,.04), 0 2px 6px -2px rgba(17,17,24,.04);
+  --shadow-lift: 0 0 0 1px rgba(17,17,24,.06), 0 12px 32px -12px rgba(17,17,24,.18), 0 4px 10px -6px rgba(17,17,24,.08);
+  --shadow-pop: 0 0 0 1px rgba(17,17,24,.08), 0 24px 60px -16px rgba(17,17,24,.28), 0 8px 20px -10px rgba(17,17,24,.12);
   --animate-palette: palette-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 

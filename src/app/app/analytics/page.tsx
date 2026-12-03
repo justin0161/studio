@@ -56,7 +56,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Analytics" description="How many people visit your websites. Cookie-free, so no banner needed." />
+      <PageHeader icon={<BarChart3 />} title="Analytics" description="How many people visit your websites. Cookie-free, so no banner needed." />
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1 text-[13px]">
           <Link href={link({ site: null })} className={cn("rounded-full px-3.5 py-1.5", !siteId ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>

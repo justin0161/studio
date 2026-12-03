@@ -154,7 +154,7 @@ export default async function Home() {
               { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Caspa Studio keeps your real name, services and contact details, then gives them a modern design.", href: "/app/create?mode=url", doc: showcase[1].doc },
               { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Caspa Studio picks up its colours and mood and creates an original site inspired by it.", href: "/app/create?mode=image", doc: showcase[0].doc },
             ].map((c) => (
-              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0ede5] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
+              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
                 <div className="p-8 pb-6">
                   <div className="flex items-center justify-between">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-accent shadow-sm"><c.icon className="size-5" /></span>
@@ -177,7 +177,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ showcase */}
-      <section id="examples" className="overflow-hidden bg-[#f0ede5] py-24 sm:py-32">
+      <section id="examples" className="overflow-hidden bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -215,7 +215,7 @@ export default async function Home() {
           </div>
 
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
-            <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] p-8 text-white lg:col-span-4 sm:p-10">
+            <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c17] p-8 text-white lg:col-span-4 sm:p-10">
               <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
               <Sparkles className="size-6 text-[#c4bbff]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
@@ -232,9 +232,9 @@ export default async function Home() {
               <p className="mt-3 text-ink-2">Click to edit text and images, drag sections into place, and preview on desktop, tablet and phone.</p>
             </div>
             {[
-              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting with a free address. Custom domains are coming soon.", bg: "bg-[#f0ede5]" },
-              { icon: Inbox, title: "Enquiries inbox", text: "Contact forms send leads straight to your dashboard, ready to export.", bg: "bg-[#f0ede5]" },
-              { icon: BarChart3, title: "Privacy-first analytics", text: "Visitors, top pages and traffic sources, with no cookie banner needed.", bg: "bg-[#f0ede5]" },
+              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting with a free address. Custom domains are coming soon.", bg: "bg-[#f0f0f4]" },
+              { icon: Inbox, title: "Enquiries inbox", text: "Contact forms send leads straight to your dashboard, ready to export.", bg: "bg-[#f0f0f4]" },
+              { icon: BarChart3, title: "Privacy-first analytics", text: "Visitors, top pages and traffic sources, with no cookie banner needed.", bg: "bg-[#f0f0f4]" },
             ].map((f) => (
               <div key={f.title} className={`rounded-[28px] ${f.bg} p-8 lg:col-span-2`}>
                 <f.icon className="size-6 text-accent" />
@@ -260,7 +260,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ pricing */}
-      <section id="pricing" className="bg-[#f0ede5] py-24 sm:py-32">
+      <section id="pricing" className="bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Pricing</p>
@@ -270,14 +270,14 @@ export default async function Home() {
             {(plans ?? []).map((p) => {
               const hot = p.id === "pro";
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#14120e] text-white shadow-[0_30px_80px_-30px_rgba(75,63,209,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(75,63,209,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute right-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ml-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />{f}</li>)}
                   </ul>
-                  <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0ede5] text-ink hover:bg-[#e8e4da]"}`}>
+                  <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0f0f4] text-ink hover:bg-[#e7e7ed]"}`}>
                     {p.price_pennies ? `Start with ${p.name}` : "Start free"}
                   </Link>
                 </div>

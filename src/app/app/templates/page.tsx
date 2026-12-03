@@ -34,10 +34,10 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">Template library</p>
-          <h1 className="mt-1.5 text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">
+          <h1 className="mt-1.5 text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.3rem]">
             {TEMPLATES.length} designs, <span className="font-serif font-normal italic tracking-[-0.01em]">every one different</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] text-ink-2">Each template is a complete website with real copy, photos and pages for its kind of business. Pick one, then make it yours in the editor.</p>
+          <p className="mt-2 max-w-2xl text-[15px] text-ink-3">Each template is a complete website with real copy, photos and pages for its kind of business. Pick one, then make it yours in the editor.</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
             const n = pageCount(tpl);
             return (
               <article key={tpl.id} className="group">
-                <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(22,20,15,.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(22,20,15,.4)]" aria-label={`Preview ${tpl.name}`}>
+                <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.4)]" aria-label={`Preview ${tpl.name}`}>
                   <Thumbnail aspect={0.75} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
                   <span className="absolute inset-x-0 bottom-0 flex translate-y-2 justify-center pb-4 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">

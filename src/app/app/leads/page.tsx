@@ -23,7 +23,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Enquiries" description="Messages people send through the contact forms on your websites."
+      <PageHeader icon={<Inbox />} title="Enquiries" description="Messages people send through the contact forms on your websites."
         actions={<a href={`/app/leads/export${qs({})}`} className={buttonClass("secondary")}><Download className="size-4" />Export CSV</a>} />
       <div className="mb-5 flex flex-wrap gap-2 text-[13px]">
         <div className="flex gap-1 rounded-full bg-soft p-1">

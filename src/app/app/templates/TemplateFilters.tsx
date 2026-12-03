@@ -41,7 +41,7 @@ export function TemplateFilters({ categories, pages, looks, total }: { categorie
     on ? "border-ink bg-ink text-white" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
 
   return (
-    <div className="sticky top-[var(--app-top)] z-30 -mx-4 border-b border-line bg-bg/90 px-4 pb-4 pt-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
+    <div className="sticky top-[var(--app-top)] z-20 -mx-4 border-b border-line/70 bg-canvas/85 px-4 pb-4 pt-3 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <span className="sr-only">Search templates</span>

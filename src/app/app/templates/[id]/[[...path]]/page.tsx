@@ -54,7 +54,7 @@ export default async function TemplatePreview({ params }: Props) {
               ))}
             </nav>
           )}
-          <div className="overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.08] shadow-[0_30px_80px_-40px_rgba(22,20,15,.5)]">
+          <div className="overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.08] shadow-[0_30px_80px_-40px_rgba(17,17,24,.5)]">
             <div className="flex items-center gap-1.5 border-b border-line bg-soft px-4 py-2.5">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
               <span className="ml-3 flex-1 truncate rounded-md bg-panel px-3 py-1 text-center text-[12px] text-ink-3">{tpl.id}.studio.site{page.slug ? `/${page.slug}` : ""}</span>
@@ -67,7 +67,7 @@ export default async function TemplatePreview({ params }: Props) {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="rounded-2xl bg-panel shadow-card p-5">
             <p className="text-[13px] font-semibold">What&apos;s included</p>
             <ul className="mt-3 space-y-2 text-[13.5px] text-ink-2">
               {[
@@ -79,7 +79,7 @@ export default async function TemplatePreview({ params }: Props) {
               ].map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-good" />{x}</li>)}
             </ul>
           </div>
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="rounded-2xl bg-panel shadow-card p-5">
             <p className="text-[13px] font-semibold">Colours & type</p>
             <div className="mt-3 flex gap-2">
               {[doc.theme.primary, doc.theme.background, doc.theme.surface, doc.theme.text].map((c, i) => (

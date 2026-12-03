@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
         <p className="text-xs text-ink-3">© {new Date().getFullYear()} Caspa Studio</p>
       </div>
-      <div className="relative m-3 hidden overflow-hidden rounded-[28px] bg-[#14120e] text-white lg:block">
+      <div className="relative m-3 hidden overflow-hidden rounded-[28px] bg-[#0d0c17] text-white lg:block">
         <div aria-hidden className="absolute -right-32 -top-40 size-[620px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.55),transparent_62%)]" />
         <div aria-hidden className="absolute -bottom-52 -left-24 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(192,132,252,.22),transparent_62%)]" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_60%_at_50%_45%,black,transparent)]" />
@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/65">Create beautiful websites from a sentence, a screenshot or your old site, then edit visually or by chatting with AI.</p>
           <ul className="mt-9 space-y-3.5 text-[15px] text-white/80">
             {["Free plan, no card required", "Publish to a live address in one click", "Manage every website from one dashboard"].map((t) => (
-              <li key={t} className="flex items-center gap-3"><span className="flex size-5 items-center justify-center rounded-full bg-[#8b7bff] text-[11px] font-bold text-[#14120e]">✓</span>{t}</li>
+              <li key={t} className="flex items-center gap-3"><span className="flex size-5 items-center justify-center rounded-full bg-[#8b7bff] text-[11px] font-bold text-[#0d0c17]">✓</span>{t}</li>
             ))}
           </ul>
         </div>

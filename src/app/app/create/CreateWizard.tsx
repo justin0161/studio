@@ -76,7 +76,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(108,92,240,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(75,63,209,.10),transparent)]" />
       <div className="relative mx-auto grid min-h-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_340px] lg:px-8">
         <div className="order-2 lg:order-1">
-          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(22,20,15,.45)] ring-1 ring-black/[.06]">
+          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06]">
             <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-4 py-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
               <span className="ml-3 h-5 flex-1 rounded-md bg-white" />
@@ -90,7 +90,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
                 </div>
               )}
               {show(1) && (
-                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#14120e] via-accent to-[#8b7bff]" : "bg-soft")}>
+                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#0d0c17] via-accent to-[#8b7bff]" : "bg-soft")}>
                   <div className="shimmer absolute inset-0" />
                   <div className="relative space-y-2.5">
                     <span className={cn("block h-5 w-3/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-ink/15")} />
@@ -217,7 +217,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
   if (result) {
     return (
       <div className="mx-auto max-w-2xl animate-fade-up">
-        <div className="rounded-3xl bg-white p-8 shadow-[0_30px_80px_-30px_rgba(22,20,15,.3)] ring-1 ring-black/5 sm:p-10">
+        <div className="rounded-3xl bg-white p-8 shadow-[0_30px_80px_-30px_rgba(17,17,24,.3)] ring-1 ring-black/5 sm:p-10">
           <div className="flex size-14 items-center justify-center rounded-2xl bg-good text-white animate-pop"><Check className="size-7" strokeWidth={2.5} /></div>
           <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em]">Your new website is ready</h1>
           <p className="mt-2 text-ink-2">{mode === "url" ? "We rebuilt it with a fresh, modern design." : "Here's what we made."}</p>
@@ -272,7 +272,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); void generate(); }}
-          className="mt-9 rounded-[24px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(75,63,209,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
+          className="mt-9 rounded-[18px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(75,63,209,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
           {mode === "url" && (
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Globe className="size-5 shrink-0 text-accent" />
@@ -282,7 +282,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
             </div>
           )}
           {mode === "image" && (
-            <label className={cn("m-2 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-7 text-center transition hover:border-accent/50", image ? "border-accent/40 bg-accent-soft/30" : "border-line-2 bg-soft/50")}>
+            <label className={cn("m-2 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed p-7 text-center transition hover:border-accent/50", image ? "border-accent/40 bg-accent-soft/30" : "border-line-2 bg-soft/50")}>
               {image ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

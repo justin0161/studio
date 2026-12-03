@@ -25,13 +25,13 @@ export default async function HostingPage() {
 
   return (
     <div className="animate-fade-up">
-      <div className="relative mb-8 overflow-hidden rounded-[28px] bg-[#14120e] px-6 py-9 text-white sm:px-10 sm:py-11">
+      <div className="relative mb-8 overflow-hidden rounded-[20px] bg-[#0d0c17] px-6 py-8 text-white sm:px-9 sm:py-9">
         <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.55),transparent_65%)]" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,.25),transparent_65%)]" />
         <div className="relative max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-medium text-white/80"><Server className="size-3.5" />Hosting</p>
-          <h1 className="mt-4 text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.6rem]">Your websites, online and looked after</h1>
-          <p className="mt-3 text-[15.5px] leading-relaxed text-white/70">Put a site online, connect your own domain, manage its files and backups, and check it&apos;s healthy. All in one place, with nothing technical to set up.</p>
+          <h1 className="mt-4 text-[1.8rem] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[2.2rem]">Your websites, online and looked after</h1>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-white/65">Put a site online, connect your own domain, manage its files and backups, and check it&apos;s healthy. All in one place, with nothing technical to set up.</p>
           <div className="mt-6 flex flex-wrap gap-2 text-[13px]">
             {[{ icon: Zap, t: "Fast global hosting" }, { icon: Lock, t: "HTTPS on every address" }, { icon: Globe, t: `${live} of ${(sites ?? []).length} site${(sites ?? []).length === 1 ? "" : "s"} online` }].map((x) => (
               <span key={x.t} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-white/85"><x.icon className="size-3.5" />{x.t}</span>
@@ -49,9 +49,9 @@ export default async function HostingPage() {
             const online = s.status === "published";
             const siteDomains = (domains ?? []).filter((d) => d.site_id === s.id);
             return (
-              <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[22px] border border-line bg-panel transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_22px_50px_-24px_rgba(22,20,15,.35)]">
-                <div className="relative border-b border-line bg-soft p-3">
-                  <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[18px] bg-panel shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+                <div className="relative p-2 pb-0">
+                  <div className="overflow-hidden rounded-[12px] bg-white ring-1 ring-ink/[.06]">
                     <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>
                     <Thumbnail aspect={0.5} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   </div>
@@ -78,7 +78,7 @@ export default async function HostingPage() {
               </Link>
             );
           })}
-          <Link href="/app/create" className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed border-line-2 p-6 text-center text-ink-3 transition hover:border-accent/50 hover:text-accent">
+          <Link href="/app/create" className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-line-2 p-6 text-center text-ink-3 transition hover:border-accent/50 hover:text-accent">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-soft"><Sparkles className="size-5" /></span>
             <span className="text-[15px] font-semibold">Host another website</span>
             <span className="text-[13px]">Create one with AI in under a minute</span>

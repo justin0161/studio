@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Create, redesign, publish and manage beautiful websites using AI, all from one dashboard.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7f5f0", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f6f6f8", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

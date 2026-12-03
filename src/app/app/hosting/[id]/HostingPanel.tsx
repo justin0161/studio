@@ -61,7 +61,7 @@ function CopyButton({ text, label = "Copy", className }: { text: string; label?:
 
 function Panel({ title, description, action, children, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-[22px] border border-line bg-panel", className)}>
+    <section className={cn("rounded-[18px] bg-panel shadow-card", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-6 pb-1 pt-5">
         <div><h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>{description && <p className="mt-0.5 text-[13.5px] text-ink-3">{description}</p>}</div>
         {action}
@@ -126,7 +126,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       <Link href="/app/hosting" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All hosting</Link>
 
       {/* ---- server hero */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] text-white">
+      <div className="relative overflow-hidden rounded-[20px] bg-[#0d0c17] text-white">
         <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.5),transparent_65%)]" />
         <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(125,211,252,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
@@ -181,8 +181,8 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       </div>
 
       {/* ---- tabs */}
-      <nav className="sticky top-[var(--app-top)] z-20 -mx-4 mt-6 overflow-x-auto bg-bg/85 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:px-0">
-        <div className="inline-flex gap-1 rounded-2xl border border-line bg-panel p-1">
+      <nav className="sticky top-[var(--app-top)] z-20 -mx-4 mt-6 overflow-x-auto bg-canvas/85 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:px-0">
+        <div className="inline-flex gap-1 rounded-2xl bg-panel shadow-card p-1">
           {TABS.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-[13.5px] font-medium transition", tab === t.key ? "bg-ink text-white shadow-sm" : "text-ink-2 hover:bg-soft hover:text-ink")}>
@@ -377,7 +377,7 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
             ))}
           </ol>
         </Panel>
-        <div className="rounded-[22px] border border-warn/30 bg-warn-soft p-5 text-[13px] leading-relaxed text-warn">
+        <div className="rounded-[18px] border border-warn/30 bg-warn-soft p-5 text-[13px] leading-relaxed text-warn">
           <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" />Final step not switched on yet</p>
           <p className="mt-1.5">We can check that your DNS is set up correctly. Serving your site on your own domain (with its own SSL certificate) also needs the platform owner to connect Caspa Studio&apos;s hosting account. Until then, a domain shows &ldquo;DNS verified&rdquo; at most, and your free Caspa Studio address is the live one.</p>
         </div>
@@ -403,7 +403,7 @@ function DomainCard({ d, canManage }: { d: HostingData["domains"][number]; canMa
   };
   const tone = status === "active" ? "bg-good-soft text-good" : status === "verified" ? "bg-accent-soft text-accent-ink" : "bg-warn-soft text-warn";
   return (
-    <section className="rounded-[22px] border border-line bg-panel p-6">
+    <section className="rounded-[18px] bg-panel shadow-card p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex size-10 items-center justify-center rounded-xl bg-soft"><Globe className="size-4" /></span>
         <div className="min-w-0 flex-1"><p className="truncate text-[16px] font-semibold">{d.hostname}</p><p className="text-[12.5px] text-ink-3">Added {timeAgo(d.created_at)}{d.last_checked_at ? ` · last checked ${timeAgo(d.last_checked_at)}` : ""}</p></div>
@@ -502,7 +502,7 @@ function Files({ data }: { data: HostingData }) {
           <div onDragOver={(e) => { e.preventDefault(); if (data.canEdit) setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); if (data.canEdit) upload(e.dataTransfer.files); }}
             className={cn("rounded-2xl transition", drag && "bg-accent-soft ring-2 ring-accent")}>
             {files.length === 0 ? (
-              <button disabled={!data.canEdit} onClick={() => inputRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line-2 px-6 py-12 text-center text-ink-3 hover:border-accent/50 hover:text-accent">
+              <button disabled={!data.canEdit} onClick={() => inputRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-line-2 px-6 py-12 text-center text-ink-3 hover:border-accent/50 hover:text-accent">
                 <ImageIcon className="size-7" /><span className="text-[14px] font-semibold">Drop images here or click to upload</span>
                 <span className="text-[12.5px]">Your logo, team photos, product shots… Then use them anywhere in the editor.</span>
               </button>
@@ -631,7 +631,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
           ].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line pb-2"><dt className="text-ink-3">{k}</dt><dd className="truncate text-right font-medium">{v}</dd></div>)}
         </dl>
       </Panel>
-      <section className="rounded-[22px] border border-bad/25 bg-panel p-6 lg:col-span-2">
+      <section className="rounded-[18px] border border-bad/25 bg-panel p-6 lg:col-span-2">
         <h2 className="text-[16px] font-semibold text-bad">Danger zone</h2>
         <div className="mt-4 divide-y divide-line">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
