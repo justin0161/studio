@@ -69,6 +69,8 @@ describe("industry detection", () => {
     ["Chartered accountants for small businesses", "accountant"],
     ["Wedding photographer based in the Cotswolds", "photographer"],
     ["A florist offering same-day bouquets", "florist"],
+    ["An elegant florist in Bath with same-day flower delivery", "florist"],
+    ["A wedding planner called Ever After Events in York", "events"],
     ["Reformer Pilates studio in Clapham", "yoga"],
     ["A day spa with massage and facials", "beauty"],
     ["A SaaS analytics startup", "tech"],

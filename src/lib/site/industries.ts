@@ -1015,7 +1015,7 @@ const NICHES: Industry[] = [
   }),
   niche("events", {
     key: "florist", label: "Florist", noun: "Flowers", photos: "florist",
-    keywords: ["florist", "flowers", "flower shop", "bouquet", "bouquets", "floral"],
+    keywords: ["florist", "flowers", "flower", "flower delivery", "flower shop", "bouquet", "bouquets", "floral"],
     palette: { primary: "#9d4b6a", background: "#fdf9f8", surface: "#f6ecee", text: "#23181c" }, fonts: ["fraunces", "dm-sans"],
     eyebrow: "Florist",
     headlines: ["Flowers that say it for you", "Seasonal flowers, beautifully arranged", "Fresh from the market, arranged with love"],

@@ -1,20 +1,19 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BarChart3, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, MessageSquareText,
-  MousePointerClick, Rocket, ShieldCheck, Sparkles, Users, Wand2,
+  MousePointerClick, Rocket, ShieldCheck, Sparkles, Users,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
-import { applyDemoEdit } from "@/lib/site/demo-editor";
 import { createClient } from "@/lib/supabase/server";
 import { gbp } from "@/lib/utils";
 import { Logo } from "@/components/ui";
+import { DemoVideo } from "@/components/marketing/DemoVideo";
 
 // Every preview on this page is rendered live by Caspa Studio's own generator, so what
 // visitors see is exactly what the product makes.
-const HERO_PROMPT = "A modern estate agency called Northside Homes in Manchester, with services and contact pages";
 const SHOWCASE = [
   { label: "Restaurant", prompt: "An Italian restaurant called Nonna in Bristol with a menu page" },
   { label: "Landscaping", prompt: "A premium landscaping company called Evergreen & Stone in London, dark green, elegant" },
@@ -63,8 +62,6 @@ export default async function Home() {
   const guest = guestAccess();
   const startHref = auth.user || guest ? "/app/create" : "/signup";
 
-  const hero = generateDemoSite({ prompt: HERO_PROMPT });
-  const edit = applyDemoEdit(hero, "make it more premium", hero.pages[0].id);
   const showcase = SHOWCASE.map((s) => ({ ...s, doc: generateDemoSite({ prompt: s.prompt }) }));
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -116,27 +113,17 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* Product shot: a real generated site, plus the real AI edit it produced */}
+        {/* Product demo: a real screen recording of the app, from description to live website */}
         <div className="relative mx-auto max-w-6xl px-5 pb-0 pt-10 sm:px-8">
-          <div className="relative">
-            <BrowserFrame url={`${slug(hero.brand.name)}.studio.site`} dark>
-              <Thumbnail aspect={0.6} width={1440}>
-                <SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" />
-              </Thumbnail>
-            </BrowserFrame>
-
-            <div className="absolute -left-6 bottom-10 hidden w-[300px] rounded-2xl bg-white p-4 text-left text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/5 lg:block xl:-left-16">
-              <div className="flex items-center gap-2 text-[13px] font-semibold"><span className="flex size-6 items-center justify-center rounded-lg bg-accent text-white"><Wand2 className="size-3.5" /></span>AI assistant</div>
-              <p className="mt-3 ml-auto w-fit rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-[13px] text-white">Make it more premium</p>
-              <ul className="mt-3 space-y-1.5 rounded-2xl rounded-bl-md bg-soft p-3 text-[12.5px] text-ink-2">
-                {edit.changes.slice(0, 3).map((c) => <li key={c} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-good" />{c}</li>)}
-              </ul>
-            </div>
-            <div className="absolute -right-6 top-24 hidden items-center gap-3 rounded-2xl bg-white p-3 pr-5 text-left text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/5 lg:flex xl:-right-14">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-good-soft text-good"><Rocket className="size-5" /></span>
-              <span><span className="block text-[13px] font-semibold">Published</span><span className="block text-[12px] text-ink-3">Live at your free Caspa Studio address</span></span>
-            </div>
+          <div className="mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13.5px] text-white/60">
+            <span className="inline-flex items-center gap-2 font-medium text-white/85"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#a99bff] opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-[#a99bff]" /></span>Watch a website get made</span>
+            <span aria-hidden className="hidden sm:inline">·</span>
+            <span>Describe it, name it, let AI build it, tweak it, publish</span>
           </div>
+          <BrowserFrame url="Caspa Studio" dark>
+            <DemoVideo />
+          </BrowserFrame>
+          <p className="mt-3 text-center text-[12px] text-white/40">Real recording of Caspa Studio, sped up to fit.</p>
         </div>
         <div className="h-24 bg-gradient-to-b from-transparent to-white" />
       </section>
