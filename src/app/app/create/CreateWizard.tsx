@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, Check, ChevronDown, Globe, ImageIcon, Loader2, MessageSquareText, Upload, AlertTriangle, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Check, ChevronDown, Globe, ImageIcon, ImagePlus, Loader2, MessageSquareText, Upload, AlertTriangle, Sparkles, Trash2, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { Alert, ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +68,7 @@ async function loadImage(file: File): Promise<{ dataUrl: string; palette: string
 type Result = { siteId: string; demo: boolean; note: string | null; issues: { severity: string; text: string }[]; imported: { name?: string; email?: string; phone?: string } | null };
 
 /** Full-screen "your site is being built" moment: a browser that assembles itself while the checklist ticks. */
-function Building({ mode, step, live, label }: { mode: Mode; step: number; live: boolean; label: string }) {
+function Building({ mode, step, live, label, brand }: { mode: Mode; step: number; live: boolean; label: string; brand: { name: string; logoUrl: string } }) {
   const steps = STEPS[mode];
   const pct = Math.round(((step + 1) / steps.length) * 100);
   const show = (n: number) => step >= n;
@@ -84,7 +85,11 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
             <div className="aspect-[16/11] space-y-4 p-5 sm:p-7">
               {show(0) && (
                 <div className="flex items-center justify-between animate-build-in">
-                  <span className="h-4 w-24 rounded-full bg-ink/80" />
+                  {brand.logoUrl
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={brand.logoUrl} alt={brand.name || "Your logo"} className="h-8 w-auto max-w-[45%] object-contain" />
+                    : brand.name ? <span className="truncate text-[17px] font-semibold tracking-[-0.02em]">{brand.name}</span>
+                    : <span className="h-4 w-24 rounded-full bg-ink/80" />}
                   <span className="hidden gap-3 sm:flex">{[0, 1, 2, 3].map((i) => <span key={i} className="h-2.5 w-12 rounded-full bg-ink/10" />)}</span>
                   <span className="h-7 w-20 rounded-full bg-accent/80" />
                 </div>
@@ -149,13 +154,14 @@ const MODES: { id: Mode; label: string; icon: typeof Globe }[] = [
   { id: "image", label: "From a screenshot", icon: ImageIcon },
 ];
 
-export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }: { initialMode: Mode; live: boolean; initialPrompt?: string; backdrop?: ReactNode }) {
+export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, workspaceId }: { initialMode: Mode; live: boolean; initialPrompt?: string; backdrop?: ReactNode; workspaceId: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [prompt, setPrompt] = useState(initialPrompt);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [logo, setLogo] = useState("");
   const [image, setImage] = useState<{ dataUrl: string; palette: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
@@ -183,7 +189,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
       const res = await fetch("/api/ai/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode, prompt, url, name, image: image?.dataUrl, palette: image?.palette }),
+        body: JSON.stringify({ mode, prompt, url, name, logoUrl: logo, image: image?.dataUrl, palette: image?.palette }),
       });
       const json = await res.json().catch(() => ({ error: "The server returned an unexpected response." }));
       if (!res.ok) throw new Error(json.error || "Something went wrong.");
@@ -212,7 +218,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (busy) return <Building mode={mode} step={step} live={live} label={mode === "url" ? url : mode === "prompt" ? prompt : name} />;
+  if (busy) return <Building mode={mode} step={step} live={live} label={mode === "url" ? url : mode === "prompt" ? prompt : name} brand={{ name: name.trim(), logoUrl: logo }} />;
 
   if (result) {
     return (
@@ -310,13 +316,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void generate(); } }}
             placeholder={mode === "prompt" ? "e.g. A bakery in Brighton that sells sourdough and celebration cakes. Warm and friendly, with a menu and contact page." : "Anything else? e.g. make it feel premium, use navy and gold (optional)"}
             className="block w-full resize-none bg-transparent px-4 py-3.5 text-[17px] leading-relaxed text-ink outline-none placeholder:text-ink-3" />
-          {moreOpen && (
-            <div className="px-4 pb-2">
-              <label htmlFor="name" className="text-[12px] font-medium text-ink-3">Website name</label>
-              <input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="We'll pick one from your description if you leave this blank"
-                className="mt-1 block w-full rounded-xl bg-soft px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent/30" />
-            </div>
-          )}
+          {moreOpen && <BrandPanel workspaceId={workspaceId} name={name} onName={setName} logo={logo} onLogo={setLogo} />}
           <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-1">
             <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1">
               {MODES.map((m) => (
@@ -326,8 +326,14 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
                 </button>
               ))}
             </div>
-            <button type="button" onClick={() => setMoreOpen((o) => !o)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] text-ink-3 hover:text-ink">
-              {moreOpen ? <X className="size-3.5" /> : <ChevronDown className="size-3.5" />}Name
+            <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen}
+              className={cn("inline-flex max-w-[14rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition",
+                name.trim() || logo ? "bg-accent-soft text-accent-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+              {logo
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={logo} alt="" className="h-4 w-auto max-w-10 object-contain" />
+                : moreOpen ? <X className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+              <span className="truncate">{name.trim() || (logo ? "Your logo" : "Name & logo")}</span>
             </button>
             <button type="submit" disabled={!canSubmit} aria-label="Build my website"
               className="ml-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-accent disabled:bg-ink/25">
@@ -353,6 +359,75 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
           {!live && <><br /><span className="mt-1 inline-block">Demo mode: the built-in designer reads your business type, name, location, colours and style. Add a Claude API key for full AI.</span></>}
         </p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The customer's own name and logo. Both are optional: without them the
+ * designer picks a name from the description and shows it as a word mark.
+ */
+function BrandPanel({ workspaceId, name, onName, logo, onLogo }: { workspaceId: string; name: string; onName: (v: string) => void; logo: string; onLogo: (v: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function upload(file: File) {
+    setErr("");
+    if (file.type === "image/svg+xml") return setErr("SVG logos aren't supported yet. Please export it as a PNG (a transparent background looks best).");
+    if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(file.type)) return setErr("Use a PNG, JPG or WebP image.");
+    if (file.size > 5 * 1024 * 1024) return setErr("Your logo must be 5 MB or smaller.");
+    setBusy(true);
+    const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+    const path = `${workspaceId}/brand/${crypto.randomUUID()}.${ext}`;
+    const supabase = createClient();
+    const { error } = await supabase.storage.from("site-assets").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+    setBusy(false);
+    if (error) return setErr("We couldn't upload that logo. Please try again.");
+    onLogo(supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl);
+  }
+  return (
+    <div className="mx-2 mb-2 rounded-2xl bg-soft/70 p-4 ring-1 ring-inset ring-line/80 animate-fade-up">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex shrink-0 items-center gap-3 sm:block">
+          <label className={cn("group relative flex h-20 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed bg-white transition",
+            logo ? "border-line-2" : "border-line-2 hover:border-accent/60 hover:bg-accent-soft/30")}>
+            {busy ? <Loader2 className="size-5 animate-spin text-accent" />
+              : logo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={logo} alt="Your logo" className="max-h-14 max-w-24 object-contain" />
+              : <span className="flex flex-col items-center gap-1 text-[12px] font-medium text-ink-3 group-hover:text-accent"><ImagePlus className="size-5" />Upload logo</span>}
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml" className="sr-only" disabled={busy}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
+          </label>
+          {logo && (
+            <button type="button" onClick={() => onLogo("")} className="inline-flex items-center gap-1 text-[12px] font-medium text-ink-3 hover:text-bad sm:mt-1.5">
+              <Trash2 className="size-3" />Remove
+            </button>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <label htmlFor="name" className="text-[13px] font-semibold text-ink">Business name</label>
+          <input id="name" value={name} onChange={(e) => onName(e.target.value)} maxLength={80} autoComplete="organization"
+            placeholder="e.g. Hazel & Co Florists"
+            className="mt-1.5 block w-full rounded-[10px] border border-line-2 bg-white px-3 py-2.5 text-[15px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15" />
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+            Both optional. Your name is used across the whole site; your logo replaces the name in the header. Leave them blank and we&apos;ll choose a name from your description.
+          </p>
+        </div>
+      </div>
+      {(name.trim() || logo) && (
+        <div className="mt-4">
+          <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Your header</p>
+          <div className="flex h-14 items-center justify-between gap-4 rounded-xl bg-white px-4 ring-1 ring-line">
+            {logo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={logo} alt={name || "Your logo"} className="h-9 w-auto max-w-[50%] object-contain" />
+              : <span className="truncate text-[18px] font-semibold tracking-[-0.03em]">{name.trim()}</span>}
+            <span className="hidden gap-4 sm:flex">{["Services", "About", "Contact"].map((x) => <span key={x} className="text-[13px] text-ink-3">{x}</span>)}</span>
+            <span className="h-8 w-20 shrink-0 rounded-lg bg-ink" />
+          </div>
+        </div>
+      )}
+      {err && <p role="alert" className="mt-3 text-[13px] text-bad">{err}</p>}
     </div>
   );
 }

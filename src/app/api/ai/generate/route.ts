@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
-import { aiLive } from "@/lib/config";
+import { aiLive, SUPABASE_URL } from "@/lib/config";
+import { applyBrand } from "@/lib/site/brand";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage, type AiKind } from "@/lib/ai/service";
 import { claudeGenerate } from "@/lib/ai/claude";
 import { generateDemoSite } from "@/lib/site/demo-generator";
@@ -13,7 +14,7 @@ import { sameOrigin } from "@/lib/http/origin";
 
 export const maxDuration = 300;
 
-type Body = { mode: "prompt" | "url" | "image"; prompt?: string; url?: string; image?: string; palette?: string[]; name?: string };
+type Body = { mode: "prompt" | "url" | "image"; prompt?: string; url?: string; image?: string; palette?: string[]; name?: string; logoUrl?: string };
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
@@ -55,6 +56,13 @@ export async function POST(req: Request) {
     if (m[2].length > 7_000_000) return NextResponse.json({ error: "Image is too large (max 5 MB)." }, { status: 400 });
     image = { mediaType: m[1], base64: m[2] };
   }
+  // The customer's own brand. A logo must be one they uploaded to this workspace's storage.
+  const brandName = String(body.name ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const logoPrefix = `${SUPABASE_URL}/storage/v1/object/public/site-assets/${ctx.workspace.id}/brand/`;
+  const logoUrl = typeof body.logoUrl === "string" && body.logoUrl ? body.logoUrl : "";
+  if (logoUrl && !(logoUrl.startsWith(logoPrefix) && /^[\w-]+\.(png|jpe?g|webp|gif|avif)$/i.test(logoUrl.slice(logoPrefix.length))))
+    return NextResponse.json({ error: "Please upload your logo again." }, { status: 400 });
+
   const palette = Array.isArray(body.palette) ? body.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(String(c))).slice(0, 8) : undefined;
 
   const live = aiLive();
@@ -63,26 +71,28 @@ export async function POST(req: Request) {
   if (live) {
     const settings = await getAiSettings(supabase);
     try {
-      const r = await claudeGenerate({ model: settings.model, effort: settings.effort, prompt, facts: analysis?.facts, issues: analysis?.issues.map((i) => i.text), image });
+      const r = await claudeGenerate({ model: settings.model, effort: settings.effort, prompt: brandName ? `${prompt}\n\nThe business is called "${brandName}". Use exactly that name.` : prompt, facts: analysis?.facts, issues: analysis?.issues.map((i) => i.text), image });
       doc = r.doc;
       await recordUsage(supabase, ctx, { kind, demo: false, model: r.model, input: r.inputTokens, output: r.outputTokens });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "AI error";
       await recordUsage(supabase, ctx, { kind, demo: false, model: settings.model, success: false, error: msg });
-      doc = generateDemoSite({ prompt, facts: analysis?.facts, palette });
+      doc = generateDemoSite({ prompt, facts: analysis?.facts, palette, design: brandName ? { name: brandName } : undefined });
       note = `The AI service had a problem (${msg.slice(0, 120)}), so we used the built-in designer instead. You weren't charged a generation.`;
     }
   } else {
-    doc = generateDemoSite({ prompt, facts: analysis?.facts, palette });
+    doc = generateDemoSite({ prompt, facts: analysis?.facts, palette, design: brandName ? { name: brandName } : undefined });
     await recordUsage(supabase, ctx, { kind, demo: true, model: "demo" });
   }
+
+  if (brandName || logoUrl) doc = applyBrand(doc, { name: brandName || undefined, logoUrl: logoUrl || undefined });
 
   // Every site goes through the same automatic polish and inspection before anyone sees it.
   const polished = polishSite(doc);
   doc = polished.doc;
   const quality = assessSite(doc);
 
-  const name = (body.name?.trim() || doc.brand.name).slice(0, 120);
+  const name = (brandName || doc.brand.name).slice(0, 120);
   const created = await insertSite({
     name, doc, source: body.mode, sourceUrl,
     label: body.mode === "url" ? `Redesigned from ${sourceUrl}` : body.mode === "image" ? "Generated from reference image" : "Generated from description",
