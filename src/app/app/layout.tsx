@@ -8,8 +8,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient();
   const { count } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null);
   return (
-    <div className="relative isolate min-h-dvh bg-[#fafafc]">
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(50%_40%_at_10%_0%,rgba(139,92,246,.10),transparent),radial-gradient(40%_35%_at_95%_15%,rgba(236,72,153,.07),transparent),radial-gradient(45%_40%_at_60%_100%,rgba(34,197,148,.07),transparent)]" />
+    <div className="relative isolate min-h-dvh bg-bg">
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(50%_40%_at_10%_0%,rgba(255,122,61,.10),transparent),radial-gradient(40%_35%_at_95%_15%,rgba(251,176,59,.07),transparent),radial-gradient(45%_40%_at_60%_100%,rgba(255,196,120,.07),transparent)]" />
       <TopBar
         user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
         workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name }}

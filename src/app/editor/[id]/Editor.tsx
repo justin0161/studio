@@ -49,7 +49,7 @@ function useHistoryState(initial: SiteDoc) {
 
 /** A little burst of colour for big moments (deterministic, so it renders the same on every pass). */
 function Confetti() {
-  const colours = ["#4f3ff0", "#8b5cf6", "#22c55e", "#f59e0b", "#ec4899", "#06b6d4"];
+  const colours = ["#cf4a14", "#ff8a4c", "#16140f", "#f5b041", "#0f8a5f", "#e8e4da"];
   return (
     <div aria-hidden className="pointer-events-none absolute left-1/2 top-16 z-10">
       {Array.from({ length: 36 }, (_, i) => {
@@ -203,7 +203,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
     <div className={cn("mx-auto overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_30px_80px_-30px_rgba(16,16,60,.35)] transition-[width] duration-300", device === "desktop" ? "rounded-xl" : "rounded-[28px] ring-[6px] ring-ink")}
       style={{ width: DEVICE_WIDTH[device], maxWidth: "100%" }}>
       {device === "desktop" && (
-        <div className="flex items-center gap-1.5 border-b border-black/5 bg-[#f6f6f8] px-3.5 py-2">
+        <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-3.5 py-2">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
           <span className="ml-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">/s/{site.slug}{page.slug ? "/" + page.slug : ""}</span>
         </div>
@@ -223,7 +223,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
                     <button className="rounded-lg p-1.5 hover:bg-white/15" onClick={() => duplicateSection(s.id)} title="Duplicate" aria-label="Duplicate section"><Copy className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 hover:text-red-300" onClick={() => removeSection(s.id)} title="Delete" aria-label="Delete section"><Trash2 className="size-3.5" /></button>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(79,63,240,.7)] group-hover/sec:flex">
+                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(207,74,20,.7)] group-hover/sec:flex">
                     <Plus className="size-3.5" /> Add section
                   </button>
                 </>
@@ -255,7 +255,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={cn("flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-medium transition",
-                tab === t.id ? (t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8b5cf6] text-white shadow-[0_4px_12px_-4px_rgba(79,63,240,.6)]" : "bg-white text-ink shadow-sm") : "text-ink-3 hover:text-ink")}>
+                tab === t.id ? (t.id === "ai" ? "bg-gradient-to-br from-accent to-[#ff8a4c] text-white shadow-[0_4px_12px_-4px_rgba(207,74,20,.6)]" : "bg-white text-ink shadow-sm") : "text-ink-3 hover:text-ink")}>
               <t.icon className="size-3.5" />{t.label}
             </button>
           ))}
@@ -294,7 +294,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const iconBtn = "size-9 items-center justify-center rounded-xl text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
-    <div className="flex h-dvh flex-col bg-[#f3f3f7]">
+    <div className="flex h-dvh flex-col bg-[#efece4]">
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
         <Link href="/app" className={cn(iconBtn, "inline-flex")} title="Back to your websites" aria-label="Back to your websites"><ArrowLeft className="size-[18px]" /></Link>
@@ -349,7 +349,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </button>
           <a href={previewHref} target="_blank" rel="noopener" onClick={openPreview} className="ml-1 hidden h-10 items-center gap-1.5 rounded-xl border border-line-2 px-3.5 text-[13.5px] font-medium hover:bg-soft sm:inline-flex"><Eye className="size-4" />Preview</a>
           <button onClick={publish} disabled={!canEdit || pending || !!proposal}
-            className="ml-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(79,63,240,.7)] transition hover:bg-accent-ink disabled:opacity-50">
+            className="ml-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(207,74,20,.7)] transition hover:bg-accent-ink disabled:opacity-50">
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}{status === "published" ? <><span className="sm:hidden">Update</span><span className="hidden sm:inline">Update site</span></> : "Publish"}
           </button>
         </div>
@@ -361,7 +361,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         <main className="relative min-w-0 flex-1 overflow-y-auto px-3 pb-24 pt-4 sm:px-8 sm:pt-8 lg:pb-10" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b5cf6]"><Sparkles className="size-4" /></span>
+              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#ff8a4c]"><Sparkles className="size-4" /></span>
               <span className="flex-1 font-medium">Previewing AI changes</span>
               <button onClick={() => setProposal(null)} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
               <button onClick={() => { commit(proposal.doc); setProposal(null); }} className="rounded-xl bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink hover:bg-white/90">Keep changes</button>
@@ -374,7 +374,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8b5cf6] text-white" : "text-white/75")}>
+            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#ff8a4c] text-white" : "text-white/75")}>
               <t.icon className="size-4" />{t.label}
             </button>
           ))}
@@ -398,7 +398,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {SECTION_TYPES.map((t) => (
-              <button key={t} onClick={() => addSection(t, adding)} className="group rounded-2xl border border-line p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(79,63,240,.4)]">
+              <button key={t} onClick={() => addSection(t, adding)} className="group rounded-2xl border border-line p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(207,74,20,.4)]">
                 <p className="text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</p>
                 <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">{SECTION_LIBRARY[t].description}</p>
               </button>
@@ -424,7 +424,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         <Modal onClose={() => setWelcome(false)} className="max-w-lg overflow-visible p-0">
           <Confetti />
           <div className="overflow-hidden rounded-[24px]">
-            <div className="relative bg-gradient-to-br from-[#1f1a4d] via-accent to-[#8b5cf6] px-7 pb-7 pt-9 text-white">
+            <div className="relative bg-gradient-to-br from-[#14120e] via-accent to-[#ff8a4c] px-7 pb-7 pt-9 text-white">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15 animate-pop"><PartyPopper className="size-6" /></span>
               <p className="mt-5 text-[1.7rem] font-semibold leading-tight tracking-[-0.02em]">{doc.brand.name} is ready</p>
               <p className="mt-1.5 text-[15px] text-white/75">We built {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}: {doc.pages.map((p) => p.title).join(", ")}.</p>
@@ -761,7 +761,7 @@ function AiPanel({ live, canEdit, siteId, doc, pageId, pageTitle, proposal, onPr
             <div className="mt-4 grid grid-cols-2 gap-2">
               {AI_IDEAS.map((idea, i) => (
                 <button key={idea.text} disabled={!canEdit || busy || !!proposal} onClick={() => send(idea.text)}
-                  className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-left text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(79,63,240,.45)] disabled:opacity-50 animate-build-in"
+                  className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-left text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(207,74,20,.45)] disabled:opacity-50 animate-build-in"
                   style={{ animationDelay: `${i * 50}ms` }}>
                   <span className="flex size-7 items-center justify-center rounded-lg bg-soft text-ink-3 transition group-hover:bg-accent-soft group-hover:text-accent"><idea.icon className="size-3.5" /></span>
                   {idea.text}
@@ -802,7 +802,7 @@ function AiPanel({ live, canEdit, siteId, doc, pageId, pageTitle, proposal, onPr
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(text); } }}
             placeholder={proposal ? "Keep or discard the preview first" : "Describe a change…"}
             className="min-h-[44px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] outline-none placeholder:text-ink-3" />
-          <button type="submit" disabled={!canEdit || busy || !text.trim() || !!proposal} className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b5cf6] text-white transition hover:opacity-90 disabled:from-ink/20 disabled:to-ink/20" aria-label="Send"><ArrowUp className="size-4" /></button>
+          <button type="submit" disabled={!canEdit || busy || !text.trim() || !!proposal} className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#ff8a4c] text-white transition hover:opacity-90 disabled:from-ink/20 disabled:to-ink/20" aria-label="Send"><ArrowUp className="size-4" /></button>
         </form>
       </div>
     </div>

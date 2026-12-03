@@ -2,15 +2,16 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.2)_inset,0_1px_2px_rgba(30,20,120,.25)]",
+  primary: "bg-ink text-white hover:bg-[#2c2923] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(22,20,15,.3)]",
   secondary: "bg-panel text-ink border border-line-2 hover:bg-soft shadow-[0_1px_2px_rgba(0,0,0,.04)]",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-white hover:bg-black",
+  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(207,74,20,.7)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
@@ -34,7 +35,7 @@ export function ButtonLink({ variant, size, className, ...props }: ComponentProp
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-[20px] border border-line bg-panel shadow-[0_1px_3px_rgba(16,16,40,.04)]", className)} {...props} />;
+  return <div className={cn("rounded-[20px] border border-line bg-panel shadow-[0_1px_3px_rgba(22,20,15,.04)]", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
@@ -132,15 +133,25 @@ export function Meter({ value, max }: { value: number; max: number }) {
   );
 }
 
+/**
+ * The Studio mark: a geometric "S" drawn as two stacked arcs (a page being laid out),
+ * finished with an ember full stop. Pure SVG, so it is crisp at every size.
+ */
+export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
+  return (
+    <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden>
+      <rect width="32" height="32" rx="9" fill={light ? "#f7f5f0" : "#16140f"} />
+      <path d="M21.5 9.5H13.75a3.25 3.25 0 0 0 0 6.5h4.5a3.25 3.25 0 0 1 0 6.5H10.5" fill="none" stroke={light ? "#16140f" : "#f7f5f0"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="23.25" cy="22.5" r="1.9" fill="#ff6a2b" />
+    </svg>
+  );
+}
+
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-[-0.03em]", light && "text-white", className)}>
-      <span className="relative inline-flex size-7 items-center justify-center overflow-hidden rounded-[9px] bg-accent text-white shadow-[0_2px_8px_rgba(79,63,240,.35)]">
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M16 7.5c-.9-1.2-2.3-1.8-4-1.8-2.4 0-4 1.2-4 3 0 4.3 8.2 2.3 8.2 6.6 0 1.9-1.7 3.1-4.2 3.1-1.9 0-3.4-.7-4.4-2" />
-        </svg>
-      </span>
-      <span>Studio</span>
+    <span className={cn("inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
+      <LogoMark light={light} className="size-[30px]" />
+      <span className="font-serif text-[1.55em] leading-none tracking-[-0.01em]">Studio</span>
     </span>
   );
 }

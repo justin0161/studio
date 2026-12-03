@@ -13,9 +13,9 @@ import { Showcase } from "@/components/app/Showcase";
 function Orbs() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="studio-orb absolute -right-24 -top-32 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.6),transparent_62%)]" />
-      <div className="studio-orb absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(236,72,153,.32),transparent_62%)] [animation-delay:-6s]" />
-      <div className="studio-orb absolute -bottom-40 right-1/4 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(34,197,148,.22),transparent_62%)] [animation-delay:-11s]" />
+      <div className="studio-orb absolute -right-24 -top-32 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.6),transparent_62%)]" />
+      <div className="studio-orb absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,176,59,.32),transparent_62%)] [animation-delay:-6s]" />
+      <div className="studio-orb absolute -bottom-40 right-1/4 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(255,196,120,.22),transparent_62%)] [animation-delay:-11s]" />
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />
     </div>
   );
@@ -34,8 +34,8 @@ function PromptBar({ hero }: { hero?: boolean }) {
   return (
     <form action="/app/create" method="get"
       className={cn("group relative flex w-full items-center gap-2 rounded-[20px] bg-white p-2 ring-1 transition focus-within:ring-2 focus-within:ring-accent/50",
-        hero ? "ring-black/[.06] shadow-[0_30px_80px_-24px_rgba(79,63,240,.45)]" : "ring-line shadow-[0_8px_30px_-12px_rgba(16,16,40,.12)]")}>
-      <span className={cn("ml-1.5 flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b5cf6] text-white", hero ? "size-11" : "size-9")}>
+        hero ? "ring-black/[.06] shadow-[0_30px_80px_-24px_rgba(207,74,20,.45)]" : "ring-line shadow-[0_8px_30px_-12px_rgba(22,20,15,.12)]")}>
+      <span className={cn("ml-1.5 flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#ff8a4c] text-white", hero ? "size-11" : "size-9")}>
         <Sparkles className={hero ? "size-5" : "size-4"} />
       </span>
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
@@ -58,7 +58,7 @@ function StartOptions() {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       {opts.map((o) => (
-        <Link key={o.href} href={o.href} className="group flex items-start gap-3.5 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_12px_30px_-14px_rgba(16,16,40,.2)]">
+        <Link key={o.href} href={o.href} className="group flex items-start gap-3.5 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_12px_30px_-14px_rgba(22,20,15,.2)]">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2 transition group-hover:bg-accent-soft group-hover:text-accent"><o.icon className="size-[18px]" /></span>
           <span>
             <span className="flex items-center gap-1 text-[14px] font-semibold">{o.title}<ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" /></span>
@@ -97,14 +97,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   if (sites.length === 0) {
     return (
       <div className="animate-fade-up">
-        <div className="relative overflow-hidden rounded-[32px] bg-[#0d0c1d] px-5 pb-14 pt-12 text-center text-white sm:px-10 sm:pb-20 sm:pt-20">
+        <div className="relative overflow-hidden rounded-[32px] bg-[#14120e] px-5 pb-14 pt-12 text-center text-white sm:px-10 sm:pb-20 sm:pt-20">
           <Orbs />
           <div className="relative mx-auto max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] font-medium text-white/85 backdrop-blur">
               <Sparkles className="size-3.5" /> Your website, ready in under a minute
             </span>
             <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[4rem]">
-              {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we <em className="bg-gradient-to-r from-[#a78bfa] via-[#f0abfc] to-[#fda4af] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</> : <>What are we<br className="hidden sm:block" /> <em className="bg-gradient-to-r from-[#a78bfa] via-[#f0abfc] to-[#fda4af] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</>}
+              {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we <em className="bg-gradient-to-r from-[#ffd2ad] via-[#ff9d5c] to-[#ff6a2b] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</> : <>What are we<br className="hidden sm:block" /> <em className="bg-gradient-to-r from-[#ffd2ad] via-[#ff9d5c] to-[#ff6a2b] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</>}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-[17px] text-white/70">Tell us about your business in a sentence. We&apos;ll design the pages, write the words and pick the photos.</p>
             <div className="mt-9 text-left"><PromptBar hero /></div>
@@ -126,14 +126,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   return (
     <div className="animate-fade-up">
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c1d] px-5 py-8 text-white sm:px-9 sm:py-10">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] px-5 py-8 text-white sm:px-9 sm:py-10">
         <Orbs />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{firstName ? <>Welcome back, <em className="bg-gradient-to-r from-[#a78bfa] to-[#f0abfc] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">{firstName}</em></> : "Your websites"}</h1>
+            <h1 className="text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{firstName ? <>Welcome back, <em className="bg-gradient-to-r from-[#ffd2ad] to-[#ff8a4c] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">{firstName}</em></> : "Your websites"}</h1>
             <p className="mt-1.5 text-[15px] text-white/65">
               {liveCount > 0 ? `${liveCount} live website${liveCount === 1 ? "" : "s"}` : "Nothing live yet. Publish a website to get visitors."}
-              {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-[#c4b5fd] hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
+              {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-[#ffb27f] hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
             </p>
           </div>
           <div className="flex gap-2.5">
@@ -142,7 +142,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               <span><span className="block text-lg font-semibold leading-tight tabular-nums">{visitors.toLocaleString("en-GB")}</span><span className="block text-[12px] text-white/55">visitors, 30 days</span></span>
             </Link>
             <Link href="/app/leads" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-white/12 bg-white/[.06] px-4 py-3 backdrop-blur transition hover:bg-white/10">
-              <Inbox className={cn("size-4", unread ? "text-[#c4b5fd]" : "text-white/60")} />
+              <Inbox className={cn("size-4", unread ? "text-[#ffb27f]" : "text-white/60")} />
               <span><span className="block text-lg font-semibold leading-tight tabular-nums">{unread}</span><span className="block text-[12px] text-white/55">new enquiries</span></span>
             </Link>
           </div>
@@ -166,7 +166,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           const archived = s.status === "archived";
           const frame = (
             <>
-              <div className="flex items-center gap-1.5 border-b border-black/[.05] bg-[#f6f6f8] px-3 py-2">
+              <div className="flex items-center gap-1.5 border-b border-black/[.05] bg-soft px-3 py-2">
                 <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
                 <span className="ml-2 flex-1 truncate rounded bg-white px-2 py-0.5 text-center text-[10.5px] text-ink-3">/s/{s.slug}</span>
               </div>
@@ -178,12 +178,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               )}
             </>
           );
-          const frameClass = "group relative block overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(16,16,40,.04)] transition duration-300";
+          const frameClass = "group relative block overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(22,20,15,.04)] transition duration-300";
           return (
             <div key={s.id}>
               {archived
                 ? <div className={cn(frameClass, "opacity-70 grayscale")}>{frame}</div>
-                : <Link href={`/editor/${s.id}`} className={cn(frameClass, "hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(16,16,40,.35)]")}>{frame}</Link>}
+                : <Link href={`/editor/${s.id}`} className={cn(frameClass, "hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(22,20,15,.35)]")}>{frame}</Link>}
               <div className="mt-3.5 flex items-start justify-between gap-3 px-0.5">
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{s.name}</p>
@@ -208,7 +208,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
         {!archivedView && (
           <Link href="/app/create" className="group flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-2 bg-white/50 p-6 text-center transition hover:border-accent/40 hover:bg-accent-soft/40">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#8b5cf6] text-white shadow-[0_8px_24px_-8px_rgba(79,63,240,.6)] transition group-hover:scale-105"><Sparkles className="size-5" /></span>
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#ff8a4c] text-white shadow-[0_8px_24px_-8px_rgba(207,74,20,.6)] transition group-hover:scale-105"><Sparkles className="size-5" /></span>
             <span className="mt-4 font-semibold">Create a new website</span>
             <span className="mt-1 text-[13px] text-ink-3">Describe it, and AI builds it in seconds</span>
           </Link>

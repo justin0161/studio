@@ -82,7 +82,7 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-white hover:bg-black");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(79,63,240,.7)] hover:bg-accent-ink");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(207,74,20,.7)] hover:bg-accent-ink");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -126,9 +126,9 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       <Link href="/app/hosting" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All hosting</Link>
 
       {/* ---- server hero */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c1d] text-white">
-        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.5),transparent_65%)]" />
-        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(34,197,148,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
+      <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] text-white">
+        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.5),transparent_65%)]" />
+        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(255,196,120,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -250,7 +250,7 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
               <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
             ))}
           </ul>
-          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8b5cf6] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
+          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#ff8a4c] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
         </Panel>
         <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
           {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (

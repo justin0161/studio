@@ -20,7 +20,7 @@ export function Showcase() {
         {sites.map((s) => (
           <Link key={s.label} href={`/app/create?prompt=${encodeURIComponent(s.prompt)}`}
             className="group w-[270px] shrink-0 snap-start sm:w-[300px]">
-            <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(16,16,40,.04)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_28px_60px_-24px_rgba(40,30,120,.45)]">
+            <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(22,20,15,.04)] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_28px_60px_-24px_rgba(22,20,15,.45)]">
               <Thumbnail aspect={1.25} scroll><SiteRenderer doc={s.doc} page={s.doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
             </div>
             <div className="mt-3 flex items-center justify-between px-0.5">
@@ -51,7 +51,7 @@ export function ShowcaseBackdrop() {
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_42%,#fafafc_45%,rgba(250,250,252,.75)_70%,rgba(250,250,252,.2))]" />
+      <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_42%,#f7f5f0_45%,rgba(247,245,240,.75)_70%,rgba(247,245,240,.2))]" />
     </div>
   );
 }

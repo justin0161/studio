@@ -72,12 +72,12 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
   const pct = Math.round(((step + 1) / steps.length) * 100);
   const show = (n: number) => step >= n;
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#fafafc]">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(139,92,246,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(79,63,240,.10),transparent)]" />
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-bg">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,122,61,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(207,74,20,.10),transparent)]" />
       <div className="relative mx-auto grid min-h-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_340px] lg:px-8">
         <div className="order-2 lg:order-1">
-          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(40,30,120,.45)] ring-1 ring-black/[.06]">
-            <div className="flex items-center gap-1.5 border-b border-black/5 bg-[#f6f6f8] px-4 py-3">
+          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(22,20,15,.45)] ring-1 ring-black/[.06]">
+            <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-4 py-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
               <span className="ml-3 h-5 flex-1 rounded-md bg-white" />
             </div>
@@ -90,7 +90,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
                 </div>
               )}
               {show(1) && (
-                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#1f1a4d] via-accent to-[#8b5cf6]" : "bg-soft")}>
+                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#14120e] via-accent to-[#ff8a4c]" : "bg-soft")}>
                   <div className="shimmer absolute inset-0" />
                   <div className="relative space-y-2.5">
                     <span className={cn("block h-5 w-3/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-ink/15")} />
@@ -110,7 +110,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
                 <div className="grid grid-cols-3 gap-3">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="space-y-2 rounded-xl border border-line p-3 animate-build-in" style={{ animationDelay: `${i * 120}ms` }}>
-                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#8b5cf6]/15", "bg-ink/10"][i])} />
+                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#ff8a4c]/15", "bg-ink/10"][i])} />
                       <span className="block h-2 w-3/4 rounded-full bg-ink/40" />
                       <span className="block h-2 w-1/2 rounded-full bg-ink/10" />
                     </div>
@@ -124,7 +124,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-medium text-accent shadow-sm ring-1 ring-accent/15"><Sparkles className="size-3.5" />{live ? "AI is designing" : "Designing (demo mode)"}</span>
           <h1 className="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Building your website</h1>
           {label && <p className="mt-2 line-clamp-2 text-[15px] text-ink-2">&ldquo;{label}&rdquo;</p>}
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#8b5cf6] transition-all duration-700" style={{ width: `${pct}%` }} /></div>
+          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#ff8a4c] transition-all duration-700" style={{ width: `${pct}%` }} /></div>
           <ul className="mt-6 space-y-3.5">
             {steps.map((s, i) => (
               <li key={s} className={cn("flex items-center gap-3 text-[15px] transition-colors", i <= step ? "text-ink" : "text-ink-3")}>
@@ -217,7 +217,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
   if (result) {
     return (
       <div className="mx-auto max-w-2xl animate-fade-up">
-        <div className="rounded-3xl bg-white p-8 shadow-[0_30px_80px_-30px_rgba(16,16,40,.3)] ring-1 ring-black/5 sm:p-10">
+        <div className="rounded-3xl bg-white p-8 shadow-[0_30px_80px_-30px_rgba(22,20,15,.3)] ring-1 ring-black/5 sm:p-10">
           <div className="flex size-14 items-center justify-center rounded-2xl bg-good text-white animate-pop"><Check className="size-7" strokeWidth={2.5} /></div>
           <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em]">Your new website is ready</h1>
           <p className="mt-2 text-ink-2">{mode === "url" ? "We rebuilt it with a fresh, modern design." : "Here's what we made."}</p>
@@ -258,7 +258,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
   return (
     <div className="relative">
       {backdrop && <div className="fixed inset-0 -z-10 hidden md:block">{backdrop}</div>}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,.2),rgba(79,63,240,.08),transparent)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(255,122,61,.2),rgba(207,74,20,.08),transparent)] blur-2xl" />
       <div className="relative mx-auto max-w-3xl pt-2 sm:pt-8 animate-fade-up">
         <div className="text-center">
           <h1 className="text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.2rem]">
@@ -272,7 +272,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); void generate(); }}
-          className="mt-9 rounded-[24px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(79,63,240,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
+          className="mt-9 rounded-[24px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(207,74,20,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
           {mode === "url" && (
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Globe className="size-5 shrink-0 text-accent" />

@@ -25,9 +25,9 @@ export default async function HostingPage() {
 
   return (
     <div className="animate-fade-up">
-      <div className="relative mb-8 overflow-hidden rounded-[28px] bg-[#0d0c1d] px-6 py-9 text-white sm:px-10 sm:py-11">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(124,92,255,.55),transparent_65%)]" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(34,197,148,.25),transparent_65%)]" />
+      <div className="relative mb-8 overflow-hidden rounded-[28px] bg-[#14120e] px-6 py-9 text-white sm:px-10 sm:py-11">
+        <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.55),transparent_65%)]" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(255,196,120,.25),transparent_65%)]" />
         <div className="relative max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-medium text-white/80"><Server className="size-3.5" />Hosting</p>
           <h1 className="mt-4 text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.6rem]">Your websites, online and looked after</h1>
@@ -49,7 +49,7 @@ export default async function HostingPage() {
             const online = s.status === "published";
             const siteDomains = (domains ?? []).filter((d) => d.site_id === s.id);
             return (
-              <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[22px] border border-line bg-panel transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_22px_50px_-24px_rgba(16,16,40,.35)]">
+              <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[22px] border border-line bg-panel transition hover:-translate-y-0.5 hover:border-line-2 hover:shadow-[0_22px_50px_-24px_rgba(22,20,15,.35)]">
                 <div className="relative border-b border-line bg-soft p-3">
                   <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                     <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>

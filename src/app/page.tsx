@@ -27,7 +27,7 @@ const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol
 
 function PromptBox({ big }: { big?: boolean }) {
   return (
-    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(79,63,240,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
+    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(207,74,20,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
       <Sparkles className="ml-3 size-5 shrink-0 text-accent" />
       <label htmlFor={big ? "hero-prompt" : "cta-prompt"} className="sr-only">Describe your business</label>
       <input
@@ -44,8 +44,8 @@ function PromptBox({ big }: { big?: boolean }) {
 
 function BrowserFrame({ url, children, dark }: { url: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-[14px] ${dark ? "bg-[#1b1b24] ring-1 ring-white/10" : "bg-white ring-1 ring-black/[.06]"} shadow-[0_40px_100px_-30px_rgba(0,0,0,.55)]`}>
-      <div className={`flex items-center gap-1.5 px-3.5 py-2.5 ${dark ? "border-b border-white/10" : "border-b border-black/5 bg-[#f6f6f8]"}`}>
+    <div className={`overflow-hidden rounded-[14px] ${dark ? "bg-[#2a2620] ring-1 ring-white/10" : "bg-white ring-1 ring-black/[.06]"} shadow-[0_40px_100px_-30px_rgba(0,0,0,.55)]`}>
+      <div className={`flex items-center gap-1.5 px-3.5 py-2.5 ${dark ? "border-b border-white/10" : "border-b border-black/5 bg-soft"}`}>
         <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
         <span className={`ml-3 flex-1 truncate rounded-md px-2.5 py-1 text-center text-[11px] ${dark ? "bg-white/5 text-white/50" : "bg-white text-ink-3"}`}>{url}</span>
       </div>
@@ -71,8 +71,8 @@ export default async function Home() {
   return (
     <div className="min-h-dvh bg-white text-ink">
       {/* ------------------------------------------------------------ hero */}
-      <section className="relative isolate overflow-hidden bg-[#08080d] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(99,82,255,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(236,72,153,.18),transparent_70%)]" />
+      <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,106,43,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(251,176,59,.18),transparent_70%)]" />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.18] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
 
         <header className="relative z-20">
@@ -103,7 +103,7 @@ export default async function Home() {
           </a>
           <h1 className="mx-auto mt-8 max-w-5xl text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-[5rem] lg:text-[6.4rem]">
             Your business,{" "}
-            <span className="bg-[linear-gradient(100deg,#b7adff_10%,#ffffff_45%,#f9a8d4_90%)] bg-clip-text text-transparent">beautifully online.</span>
+            <span className="bg-[linear-gradient(100deg,#ffd2ad_5%,#ff9d5c_50%,#ff6a2b_95%)] bg-clip-text pr-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
             Tell Studio about your business. In seconds it designs a complete, multi-page website with real photography and copy. Edit it by chatting or dragging, then publish in one click.
@@ -154,7 +154,7 @@ export default async function Home() {
               { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Studio keeps your real name, services and contact details, then gives them a modern design.", href: "/app/create?mode=url", doc: showcase[1].doc },
               { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Studio picks up its colours and mood and creates an original site inspired by it.", href: "/app/create?mode=image", doc: showcase[0].doc },
             ].map((c) => (
-              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f5f5f8] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
+              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0ede5] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
                 <div className="p-8 pb-6">
                   <div className="flex items-center justify-between">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-accent shadow-sm"><c.icon className="size-5" /></span>
@@ -177,7 +177,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ showcase */}
-      <section id="examples" className="overflow-hidden bg-[#f5f5f8] py-24 sm:py-32">
+      <section id="examples" className="overflow-hidden bg-[#f0ede5] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -215,9 +215,9 @@ export default async function Home() {
           </div>
 
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
-            <div className="relative overflow-hidden rounded-[28px] bg-[#0d0d14] p-8 text-white lg:col-span-4 sm:p-10">
+            <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] p-8 text-white lg:col-span-4 sm:p-10">
               <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <Sparkles className="size-6 text-[#b7adff]" />
+              <Sparkles className="size-6 text-[#ffb27f]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
               <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Studio previews every change so you can apply or discard it.</p>
               <div className="relative mt-8 grid gap-2 sm:grid-cols-2">
@@ -226,15 +226,15 @@ export default async function Home() {
                 ))}
               </div>
             </div>
-            <div className="rounded-[28px] bg-[#eef0ff] p-8 lg:col-span-2 sm:p-10">
+            <div className="rounded-[28px] bg-[#fbeee4] p-8 lg:col-span-2 sm:p-10">
               <MousePointerClick className="size-6 text-accent" />
               <h3 className="mt-6 text-2xl font-semibold tracking-[-0.03em]">Visual editor</h3>
               <p className="mt-3 text-ink-2">Click to edit text and images, drag sections into place, and preview on desktop, tablet and phone.</p>
             </div>
             {[
-              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting with a free address. Custom domains are coming soon.", bg: "bg-[#f5f5f8]" },
-              { icon: Inbox, title: "Enquiries inbox", text: "Contact forms send leads straight to your dashboard, ready to export.", bg: "bg-[#f5f5f8]" },
-              { icon: BarChart3, title: "Privacy-first analytics", text: "Visitors, top pages and traffic sources, with no cookie banner needed.", bg: "bg-[#f5f5f8]" },
+              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting with a free address. Custom domains are coming soon.", bg: "bg-[#f0ede5]" },
+              { icon: Inbox, title: "Enquiries inbox", text: "Contact forms send leads straight to your dashboard, ready to export.", bg: "bg-[#f0ede5]" },
+              { icon: BarChart3, title: "Privacy-first analytics", text: "Visitors, top pages and traffic sources, with no cookie banner needed.", bg: "bg-[#f0ede5]" },
             ].map((f) => (
               <div key={f.title} className={`rounded-[28px] ${f.bg} p-8 lg:col-span-2`}>
                 <f.icon className="size-6 text-accent" />
@@ -260,7 +260,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ pricing */}
-      <section id="pricing" className="bg-[#f5f5f8] py-24 sm:py-32">
+      <section id="pricing" className="bg-[#f0ede5] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Pricing</p>
@@ -270,14 +270,14 @@ export default async function Home() {
             {(plans ?? []).map((p) => {
               const hot = p.id === "pro";
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0d14] text-white shadow-[0_30px_80px_-30px_rgba(79,63,240,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#14120e] text-white shadow-[0_30px_80px_-30px_rgba(207,74,20,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute right-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ml-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
-                    {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#b7adff]" : "text-accent"}`} />{f}</li>)}
+                    {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#ffb27f]" : "text-accent"}`} />{f}</li>)}
                   </ul>
-                  <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f5f5f8] text-ink hover:bg-[#ececf2]"}`}>
+                  <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0ede5] text-ink hover:bg-[#e8e4da]"}`}>
                     {p.price_pennies ? `Start with ${p.name}` : "Start free"}
                   </Link>
                 </div>
@@ -313,8 +313,8 @@ export default async function Home() {
 
       {/* ------------------------------------------------------------ final cta */}
       <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#08080d] px-6 py-24 text-center text-white sm:py-32">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(99,82,255,.5),transparent_70%)]" />
+        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-24 text-center text-white sm:py-32">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(255,106,43,.5),transparent_70%)]" />
           <h2 className="mx-auto max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Studio what you do.</p>
           <div className="mt-10 flex justify-center"><PromptBox /></div>
