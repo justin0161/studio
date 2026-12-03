@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Button, Input, Label } from "@/components/ui";
-import { safeNext } from "../login/LoginForm";
+import { safeNext } from "@/lib/utils";
 
 function SignupForm() {
   const router = useRouter();

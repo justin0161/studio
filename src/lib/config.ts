@@ -15,6 +15,15 @@ export const SUPABASE_PUBLISHABLE_KEY =
 
 export const PRODUCT_NAME = "Studio";
 
+/**
+ * Guest access: visitors get a private guest account automatically, with no
+ * login screen (uses Supabase anonymous sign-ins). On while testing; set
+ * NEXT_PUBLIC_GUEST_ACCESS=off in Vercel to require a normal login again.
+ */
+export function guestAccess(): boolean {
+  return process.env.NEXT_PUBLIC_GUEST_ACCESS !== "off";
+}
+
 /** True when a Claude API key is configured on the server. Server-only. */
 export function aiLive(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);

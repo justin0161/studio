@@ -52,3 +52,8 @@ export function gbp(pennies: number) {
 export function daysAgo(n: number): Date {
   return new Date(Date.now() - n * 864e5);
 }
+
+/** Only allow same-site relative redirect targets (blocks //evil.com and /\\evil.com). */
+export function safeNext(next?: string | null): string {
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app";
+}

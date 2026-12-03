@@ -31,6 +31,16 @@ Add these in Vercel → your project → **Settings → Environment Variables**,
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `..._ANON_KEY`) | No | Default to the connected Supabase project. The Vercel ↔ Supabase integration sets these automatically; they must point at the project **rfonpwclxkgoiolmzyqk**, which has the database tables. |
 | `STRIPE_SECRET_KEY` | Not yet | Billing isn't built yet; this only removes the "not connected" notice. Leave it empty for now. |
 
+## Guest access (testing without logging in)
+
+Guest access is **on** by default. Visitors who open the dashboard get a private guest account automatically, with no login screen.
+
+- To use it, turn on Supabase → **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
+- Each guest has their own workspace and the same security rules as a normal account.
+- A guest's work lasts until they log out or clear their browser data.
+- `/admin` always needs a real admin account.
+- To require normal logins again, add `NEXT_PUBLIC_GUEST_ACCESS=off` in Vercel and redeploy.
+
 ## 4. Branches
 
 - `main` → **Production** (Vercel's default).

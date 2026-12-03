@@ -18,6 +18,6 @@ export async function GET(request: NextRequest) {
   else if (tokenHash && type) ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
   else error = { message: "Missing confirmation code" };
 
-  if (error) return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent("That link is invalid or has expired. Please try again.")}`);
+  if (error) return NextResponse.redirect(`${origin}/login?error=auth`);
   return NextResponse.redirect(`${origin}${next}`);
 }

@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { safeNext } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Button, Input, Label } from "@/components/ui";
 
-export function safeNext(next?: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/app";
-}
 
 export function LoginForm({ next, error: initialError }: { next?: string; error?: string }) {
   const router = useRouter();

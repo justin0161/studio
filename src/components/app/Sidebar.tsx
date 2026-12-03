@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 
 type Props = {
-  user: { name: string; email: string; isAdmin: boolean };
+  user: { name: string; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string };
   workspaces: { id: string; name: string; role: string }[];
   unreadLeads: number;
@@ -94,7 +94,7 @@ function UserBlock({ user }: Pick<Props, "user">) {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink">{(user.name || user.email).charAt(0).toUpperCase()}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-medium">{user.name || "Account"}</span>
-        <span className="block truncate text-[11px] text-ink-3">{user.email}</span>
+        <span className="block truncate text-[11px] text-ink-3">{user.isGuest ? "Guest session" : user.email}</span>
       </span>
       <form action="/auth/signout" method="post">
         <button className="rounded-md p-1.5 text-ink-3 hover:bg-soft hover:text-ink" title="Log out" aria-label="Log out"><LogOut className="size-4" /></button>
@@ -113,6 +113,13 @@ export function Sidebar(props: Props) {
         <Plus className="size-4" /> New website
       </Link>
       <div className="mt-5 flex-1 overflow-y-auto"><NavList unreadLeads={props.unreadLeads} isAdmin={props.user.isAdmin} onNavigate={() => setMobileOpen(false)} /></div>
+      {props.user.isGuest && (
+        <div className="mb-3 rounded-xl border border-accent/20 bg-accent-soft p-3 text-[12px] leading-snug text-accent-ink">
+          <p className="font-semibold">You&apos;re testing as a guest</p>
+          <p className="mt-0.5 opacity-90">Your work is saved to this browser&apos;s guest session. Logging out ends it.</p>
+          <Link href="/signup" className="mt-1.5 inline-block font-medium underline">Create a real account</Link>
+        </div>
+      )}
       {props.demo && (
         <div className="mb-3 rounded-xl border border-warn/20 bg-warn-soft p-3 text-[12px] leading-snug text-warn">
           <p className="font-semibold">AI demo mode</p>

@@ -12,6 +12,7 @@ export type Plan = {
 export type AppContext = {
   userId: string;
   email: string;
+  isGuest: boolean;
   profile: { full_name: string | null; is_admin: boolean; current_workspace_id: string | null };
   workspace: { id: string; name: string; plan_id: string; owner_id: string };
   role: Role;
@@ -27,7 +28,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
   if (!claims?.sub) redirect("/login");
-  const user = { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+  const user = { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "", isGuest: claims.is_anonymous === true };
 
   const [{ data: profile }, { data: memberships }] = await Promise.all([
     supabase.from("profiles").select("full_name,is_admin,current_workspace_id").eq("id", user.id).single(),
@@ -44,6 +45,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   return {
     userId: user.id,
     email: user.email ?? "",
+    isGuest: user.isGuest,
     profile: { full_name: profile?.full_name ?? null, is_admin: Boolean(profile?.is_admin), current_workspace_id: profile?.current_workspace_id ?? null },
     workspace: current.workspaces!,
     role: current.role,

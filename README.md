@@ -9,6 +9,7 @@ Studio is an AI website builder for small businesses. You describe a business, p
 | Area | Status |
 |---|---|
 | Sign up, log in, password reset, sign out | ✅ Supabase Auth |
+| Guest access: try it with no login (anonymous sign-in, on by default) | ✅ Needs "Allow anonymous sign-ins" in Supabase; turn off with `NEXT_PUBLIC_GUEST_ACCESS=off` |
 | Workspaces, team invites, roles (owner/admin/editor/viewer) | ✅ (invite links are copied manually; email sending isn't connected) |
 | AI generation from a description, a URL redesign or a screenshot | ✅ **Demo mode** until `ANTHROPIC_API_KEY` is set. Screenshot mode only extracts the colour palette in demo mode. |
 | AI chat editing | ✅ Demo mode understands common requests (colours, fonts, style, add sections and pages, headlines). Free-form edits need Claude. |

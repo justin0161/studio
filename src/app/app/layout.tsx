@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh">
       <Sidebar
-        user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin }}
+        user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
         workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name }}
         workspaces={ctx.workspaces}
         unreadLeads={count ?? 0}

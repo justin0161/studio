@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { guestAccess } from "@/lib/config";
 import { ArrowRight, Globe, ImageIcon, LayoutTemplate, MessageSquareText, MousePointerClick, Rocket, Sparkles, BarChart3, Inbox, Users } from "lucide-react";
 import { ButtonLink, Logo } from "@/components/ui";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
@@ -19,6 +20,7 @@ export default async function Home() {
     supabase.from("plans").select("id,name,price_pennies,features,sort").eq("active", true).order("sort"),
     supabase.auth.getUser(),
   ]);
+  const guest = guestAccess();
   const samples = EXAMPLES.map((prompt) => generateDemoSite({ prompt }));
 
   return (
@@ -37,7 +39,7 @@ export default async function Home() {
             ) : (
               <>
                 <ButtonLink href="/login" variant="ghost" size="sm">Log in</ButtonLink>
-                <ButtonLink href="/signup" size="sm">Start free</ButtonLink>
+                <ButtonLink href={guest ? "/app" : "/signup"} size="sm">{guest ? "Try it now" : "Start free"}</ButtonLink>
               </>
             )}
           </div>
@@ -58,7 +60,7 @@ export default async function Home() {
             Describe your business, paste your old website or upload a screenshot. Studio designs a complete site you can edit visually, refine by chatting, and publish in one click.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/signup" size="lg">Build my website free <ArrowRight className="size-4" /></ButtonLink>
+            <ButtonLink href={guest ? "/app/create" : "/signup"} size="lg">Build my website free <ArrowRight className="size-4" /></ButtonLink>
             <ButtonLink href="#how" size="lg" variant="secondary">See how it works</ButtonLink>
           </div>
           <p className="mt-4 text-[13px] text-ink-3">Free plan · No card required · Live in minutes</p>
@@ -110,7 +112,7 @@ export default async function Home() {
               <p className="text-sm font-semibold text-accent">Everything in one dashboard</p>
               <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance">Build, edit, publish and grow.</h2>
               <p className="mt-4 text-lg text-ink-2">One account for all your websites, with the tools you need to keep them working for your business.</p>
-              <ButtonLink href="/signup" className="mt-8">Get started free <ArrowRight className="size-4" /></ButtonLink>
+              <ButtonLink href={guest ? "/app/create" : "/signup"} className="mt-8">Get started free <ArrowRight className="size-4" /></ButtonLink>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {[
