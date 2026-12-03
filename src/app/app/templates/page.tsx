@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Templates" };
 const PAGE_SIZE = 24;
 
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; show?: string }> }) {
-  await getContext();
+  const ctx = await getContext();
   const sp = await searchParams;
   const filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look };
   const results = searchTemplates(filters);
@@ -74,7 +74,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                       <span className="ml-1.5 text-[12px] text-ink-3">{fontLabel(tpl.fonts[0])}</span>
                     </div>
                   </div>
-                  <UseTemplateButton templateId={tpl.id} />
+                  <UseTemplateButton templateId={tpl.id} templateName={tpl.name} workspaceId={ctx.workspace.id} />
                 </div>
               </article>
             );

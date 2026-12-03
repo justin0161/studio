@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { aiLive, SUPABASE_URL } from "@/lib/config";
-import { applyBrand } from "@/lib/site/brand";
+import { applyBrand, isWorkspaceLogo } from "@/lib/site/brand";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage, type AiKind } from "@/lib/ai/service";
 import { claudeGenerate } from "@/lib/ai/claude";
 import { generateDemoSite } from "@/lib/site/demo-generator";
@@ -58,9 +58,8 @@ export async function POST(req: Request) {
   }
   // The customer's own brand. A logo must be one they uploaded to this workspace's storage.
   const brandName = String(body.name ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
-  const logoPrefix = `${SUPABASE_URL}/storage/v1/object/public/site-assets/${ctx.workspace.id}/brand/`;
   const logoUrl = typeof body.logoUrl === "string" && body.logoUrl ? body.logoUrl : "";
-  if (logoUrl && !(logoUrl.startsWith(logoPrefix) && /^[\w-]+\.(png|jpe?g|webp|gif|avif)$/i.test(logoUrl.slice(logoPrefix.length))))
+  if (logoUrl && !isWorkspaceLogo(logoUrl, SUPABASE_URL, ctx.workspace.id))
     return NextResponse.json({ error: "Please upload your logo again." }, { status: 400 });
 
   const palette = Array.isArray(body.palette) ? body.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(String(c))).slice(0, 8) : undefined;

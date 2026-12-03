@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TemplatePreview({ params }: Props) {
-  await getContext();
+  const ctx = await getContext();
   const { id, path } = await params;
   const tpl = templateById(id);
   if (!tpl) notFound();
@@ -41,7 +41,7 @@ export default async function TemplatePreview({ params }: Props) {
           <h1 className="mt-1.5 text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">{tpl.name}</h1>
           <p className="mt-2 text-[15px] text-ink-2">{ind.label} · {tpl.style} · {n === 1 ? "one scrolling page" : `${n} pages`}</p>
         </div>
-        <UseTemplateButton templateId={tpl.id} size="lg" label="Use this template" />
+        <UseTemplateButton templateId={tpl.id} templateName={tpl.name} workspaceId={ctx.workspace.id} size="lg" label="Use this template" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">

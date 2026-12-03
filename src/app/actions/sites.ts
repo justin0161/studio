@@ -8,6 +8,8 @@ import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { polishSite } from "@/lib/site/quality";
 import { randomId, slugify } from "@/lib/utils";
+import { applyBrand, isWorkspaceLogo } from "@/lib/site/brand";
+import { SUPABASE_URL } from "@/lib/config";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -49,10 +51,17 @@ export async function insertSite(opts: { name: string; doc: SiteDoc; source: str
   return { ok: false, error: "Couldn't create a unique address for this website." };
 }
 
-export async function createFromTemplate(templateId: string): Promise<ActionResult<{ siteId: string }>> {
+export async function createFromTemplate(templateId: string, brand?: { name?: string; logoUrl?: string }): Promise<ActionResult<{ siteId: string }>> {
   const tpl = templateById(templateId);
   if (!tpl) return { ok: false, error: "Template not found" };
-  const doc = buildTemplate(tpl);
+  let doc = buildTemplate(tpl);
+  const name = typeof brand?.name === "string" ? brand.name.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  const logoUrl = typeof brand?.logoUrl === "string" ? brand.logoUrl : "";
+  if (logoUrl) {
+    const ctx = await getContext();
+    if (!isWorkspaceLogo(logoUrl, SUPABASE_URL, ctx.workspace.id)) return { ok: false, error: "Please upload your logo again." };
+  }
+  if (name || logoUrl) doc = applyBrand(doc, { name: name || undefined, logoUrl: logoUrl || undefined });
   return insertSite({ name: doc.brand.name, doc, source: "template", label: `Created from the ${tpl.name} template` });
 }
 

@@ -23,3 +23,9 @@ export function applyBrand(doc: SiteDoc, brand: { name?: string; logoUrl?: strin
   out = { ...out, brand: { ...out.brand, name: name || out.brand.name, logoUrl: brand.logoUrl ?? out.brand.logoUrl } };
   return normalizeDoc(out);
 }
+
+/** A logo must be an image the workspace uploaded to its own brand folder in storage. */
+export function isWorkspaceLogo(url: string, supabaseUrl: string, workspaceId: string) {
+  const prefix = `${supabaseUrl}/storage/v1/object/public/site-assets/${workspaceId}/brand/`;
+  return url.startsWith(prefix) && /^[\w-]+\.(png|jpe?g|webp|gif|avif)$/i.test(url.slice(prefix.length));
+}
