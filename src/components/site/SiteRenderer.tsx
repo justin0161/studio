@@ -10,7 +10,7 @@ import { Check, Quote } from "lucide-react";
 
 export type RenderMode = "public" | "preview" | "editor" | "thumb";
 
-type Ctx = { basePath: string; mode: RenderMode; siteId: string | null; pagePath: string };
+type Ctx = { basePath: string; mode: RenderMode; siteId: string | null; pagePath: string; /** Image descriptions (alt text) keyed by image URL, e.g. from the SEO app. */ alts?: Record<string, string> };
 
 function resolveHref(href: string, ctx: Ctx) {
   if (href.startsWith("/") && !href.startsWith("//")) return (ctx.basePath + (href === "/" ? "" : href)) || "/";
@@ -108,7 +108,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
     const tall = s.style.padding === "lg";
     return (
       <div className={`relative isolate flex overflow-hidden ${tall ? "min-h-[620px] @3xl:min-h-[min(860px,100svh)]" : "min-h-[440px] @3xl:min-h-[520px]"}`}>
-        <Img src={p.image} alt="" className="s-kenburns absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
+        <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-kenburns absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.38)_40%,rgba(0,0,0,.72)_100%)]" />
         <div className={`${WRAP} flex flex-col ${center ? "items-center justify-center text-center" : "justify-end"} pb-14 pt-32 text-white @3xl:pb-24`}>
           {p.eyebrow && <Eyebrow light>{p.eyebrow}</Eyebrow>}
@@ -139,7 +139,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
           </div>
         </div>
         <div className="mt-12 overflow-hidden rounded-[calc(var(--s-radius)*1.6)] @3xl:mt-16">
-          <Img src={p.image} alt="" className="s-kenburns aspect-[16/10] w-full @3xl:aspect-[21/9]" />
+          <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-kenburns aspect-[16/10] w-full @3xl:aspect-[21/9]" />
         </div>
       </div>
     );
@@ -158,11 +158,11 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
           </div>
         </div>
         {centered ? (
-          p.image && <Img src={p.image} alt="" className="mt-16 aspect-[16/8] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]" />
+          p.image && <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="mt-16 aspect-[16/8] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]" />
         ) : (
           <div className="relative">
             <div className="absolute -inset-3 -z-0 rounded-[calc(var(--s-radius)*1.6)] bg-[color-mix(in_srgb,var(--s-primary)_14%,transparent)] @3xl:-inset-5" aria-hidden />
-            <Img src={p.image} alt="" className="relative aspect-[4/4.6] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.4)]" />
+            <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="relative aspect-[4/4.6] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.4)]" />
           </div>
         )}
       </div>
@@ -280,7 +280,7 @@ function TextImage({ p, s, ctx }: { p: TextImageProps; s: Section; ctx: Ctx }) {
           )}
           {p.cta.label && <div className="mt-10"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} /></div>}
         </div>
-        <Img src={p.image} alt={p.heading} className="aspect-[4/4.4] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-35px_rgba(0,0,0,.4)]" />
+        <Img src={p.image} alt={ctx.alts?.[p.image] || p.heading} className="aspect-[4/4.4] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-35px_rgba(0,0,0,.4)]" />
       </div>
     </div>
   );
@@ -303,7 +303,7 @@ function Stats({ p, s }: { p: StatsProps; s: Section }) {
   );
 }
 
-function Gallery({ p, s }: { p: GalleryProps; s: Section }) {
+function Gallery({ p, s, ctx }: { p: GalleryProps; s: Section; ctx: Ctx }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
@@ -312,7 +312,7 @@ function Gallery({ p, s }: { p: GalleryProps; s: Section }) {
           const span = i === 0 && p.images.length >= 5 ? "col-span-2 row-span-2" : "";
           return (
             <figure key={i} className={`group relative overflow-hidden rounded-[calc(var(--s-radius)*1.1)] ${span}`}>
-              <Img src={im.src} alt={im.caption} className="h-full w-full transition duration-700 group-hover:scale-[1.05]" />
+              <Img src={im.src} alt={ctx.alts?.[im.src] || im.caption} className="h-full w-full transition duration-700 group-hover:scale-[1.05]" />
               {im.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-sm font-medium text-white">{im.caption}</figcaption>}
             </figure>
           );
@@ -533,7 +533,7 @@ export function SectionView({ section, ctx, anchor }: { section: Section; ctx: C
     case "features": body = <Features p={s.props as FeaturesProps} s={s} />; break;
     case "textImage": body = <TextImage p={s.props as TextImageProps} s={s} ctx={ctx} />; break;
     case "stats": body = <Stats p={s.props as StatsProps} s={s} />; break;
-    case "gallery": body = <Gallery p={s.props as GalleryProps} s={s} />; break;
+    case "gallery": body = <Gallery p={s.props as GalleryProps} s={s} ctx={ctx} />; break;
     case "testimonials": body = <Testimonials p={s.props as TestimonialsProps} s={s} />; break;
     case "pricing": body = <Pricing p={s.props as PricingProps} s={s} ctx={ctx} />; break;
     case "team": body = <Team p={s.props as TeamProps} s={s} />; break;
@@ -663,9 +663,9 @@ export function SiteShell({
 }
 
 export function SiteRenderer({
-  doc, page, basePath, mode, siteId = null, showBranding = true,
-}: { doc: SiteDoc; page: Page; basePath: string; mode: RenderMode; siteId?: string | null; showBranding?: boolean }) {
-  const ctx: Ctx = { basePath, mode, siteId, pagePath: "/" + page.slug };
+  doc, page, basePath, mode, siteId = null, showBranding = true, alts,
+}: { doc: SiteDoc; page: Page; basePath: string; mode: RenderMode; siteId?: string | null; showBranding?: boolean; alts?: Record<string, string> }) {
+  const ctx: Ctx = { basePath, mode, siteId, pagePath: "/" + page.slug, alts };
   return (
     <SiteShell doc={doc} page={page} ctx={ctx} showBranding={showBranding}>
       {page.sections.length === 0 && (

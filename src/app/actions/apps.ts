@@ -1,0 +1,90 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { canEdit, getContext } from "@/lib/data";
+import { normalizeDoc } from "@/lib/site/schema";
+import { appById } from "@/lib/apps/catalog";
+import { emptySeo, normalizeSeo, optimiseSeo, type SeoSettings } from "@/lib/apps/seo";
+import type { ActionResult } from "./sites";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Loads a site in the current workspace that the user may edit. RLS enforces the same. */
+async function editableSite(siteId: string) {
+  if (!UUID.test(siteId)) return { error: "Website not found." } as const;
+  const ctx = await getContext();
+  if (!canEdit(ctx.role)) return { error: "You don't have permission to change apps in this workspace." } as const;
+  const supabase = await createClient();
+  const { data: site } = await supabase.from("sites").select("id,workspace_id,slug,draft,published,status").eq("id", siteId).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  if (!site) return { error: "Website not found." } as const;
+  return { ctx, supabase, site } as const;
+}
+
+function refresh(appId: string, siteId: string, slug?: string) {
+  revalidatePath("/app/apps", "layout");
+  revalidatePath(`/app/apps/${appId}/${siteId}`);
+  if (slug) revalidatePath(`/s/${slug}`, "layout");
+}
+
+export async function installApp(appId: string, siteId: string): Promise<ActionResult> {
+  const app = appById(appId);
+  if (!app) return { ok: false, error: "App not found." };
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const { ctx, supabase, site } = r;
+  // The SEO app starts fully set up from the site's own content, so installing it already helps.
+  const settings = appId === "seo" ? optimiseSeo(normalizeDoc(site.published ?? site.draft)) : {};
+  const { error } = await supabase.from("site_apps").upsert(
+    { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
+    { onConflict: "site_id,app_id", ignoreDuplicates: true },
+  );
+  if (error) return { ok: false, error: error.code === "42501" ? "You don't have permission to do that." : "Couldn't install the app. Please try again." };
+  await supabase.from("audit_log").insert({ actor_id: ctx.userId, workspace_id: ctx.workspace.id, action: "app.install", target: siteId, meta: { appId } });
+  refresh(appId, siteId, site.slug);
+  return { ok: true };
+}
+
+export async function uninstallApp(appId: string, siteId: string): Promise<ActionResult> {
+  if (!appById(appId)) return { ok: false, error: "App not found." };
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const { ctx, supabase, site } = r;
+  const { error } = await supabase.from("site_apps").delete().eq("site_id", siteId).eq("app_id", appId);
+  if (error) return { ok: false, error: "Couldn't remove the app. Please try again." };
+  await supabase.from("audit_log").insert({ actor_id: ctx.userId, workspace_id: ctx.workspace.id, action: "app.uninstall", target: siteId, meta: { appId } });
+  refresh(appId, siteId, site.slug);
+  return { ok: true };
+}
+
+export async function setAppEnabled(appId: string, siteId: string, enabled: boolean): Promise<ActionResult> {
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const { error } = await r.supabase.from("site_apps").update({ enabled, updated_at: new Date().toISOString() }).eq("site_id", siteId).eq("app_id", appId);
+  if (error) return { ok: false, error: "Couldn't update the app." };
+  refresh(appId, siteId, r.site.slug);
+  return { ok: true };
+}
+
+export async function saveSeoSettings(siteId: string, raw: unknown): Promise<ActionResult<{ settings: SeoSettings }>> {
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const settings = normalizeSeo(raw);
+  const { data, error } = await r.supabase.from("site_apps").update({ settings, updated_at: new Date().toISOString() }).eq("site_id", siteId).eq("app_id", "seo").select("id");
+  if (error || !data?.length) return { ok: false, error: "Couldn't save. Is SEO Booster still installed on this website?" };
+  refresh("seo", siteId, r.site.slug);
+  return { ok: true, settings };
+}
+
+/** Re-runs the one-click optimiser against the latest content, keeping codes and hidden pages. */
+export async function optimiseSiteSeo(siteId: string): Promise<ActionResult<{ settings: SeoSettings }>> {
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const { data: row } = await r.supabase.from("site_apps").select("settings").eq("site_id", siteId).eq("app_id", "seo").maybeSingle();
+  if (!row) return { ok: false, error: "Install SEO Booster on this website first." };
+  const settings = optimiseSeo(normalizeDoc(r.site.published ?? r.site.draft), row.settings ? normalizeSeo(row.settings) : emptySeo());
+  const { error } = await r.supabase.from("site_apps").update({ settings, updated_at: new Date().toISOString() }).eq("site_id", siteId).eq("app_id", "seo");
+  if (error) return { ok: false, error: "Couldn't save the optimised settings." };
+  refresh("seo", siteId, r.site.slug);
+  return { ok: true, settings };
+}

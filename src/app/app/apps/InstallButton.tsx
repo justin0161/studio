@@ -1,0 +1,27 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Download, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui";
+import { installApp } from "@/app/actions/apps";
+
+/** Installs an app on one website, then opens it there. */
+export function InstallButton({ appId, siteId, size = "sm", label = "Install" }: { appId: string; siteId: string; size?: "sm" | "md"; label?: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button size={size} variant="accent" disabled={pending} onClick={() => start(async () => {
+        setError(null);
+        const r = await installApp(appId, siteId);
+        if (!r.ok) return setError(r.error);
+        router.push(`/app/apps/${appId}/${siteId}`);
+      })}>
+        {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}{pending ? "Installing…" : label}
+      </Button>
+      {error && <p role="alert" className="text-[12px] text-bad">{error}</p>}
+    </div>
+  );
+}

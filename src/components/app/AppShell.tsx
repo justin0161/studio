@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
 import {
-  BarChart3, Bell, Check, ChevronRight, ChevronsUpDown, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose,
+  Blocks, BarChart3, Bell, Check, ChevronRight, ChevronsUpDown, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { appById } from "@/lib/apps/catalog";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 
@@ -153,6 +154,7 @@ const NAV: (Omit<NavItem, "badge" | "hint">)[] = [
   { href: "/app/hosting", label: "Hosting", icon: Server, match: ["/app/hosting", "/app/domains"] },
   { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
   { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
 ];
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/team", "/app/billing"],
@@ -331,6 +333,12 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   } else if (top === "hosting" || top === "domains") {
     crumbs.push({ label: "Hosting", href: parts[2] ? "/app/hosting" : undefined });
     const s = parts[2] && sites.find((x) => x.id === parts[2]);
+    if (s) crumbs.push({ label: s.name });
+  } else if (top === "apps") {
+    crumbs.push({ label: "Apps", href: parts[2] ? "/app/apps" : undefined });
+    const app = parts[2] && appById(parts[2]);
+    if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
+    const s = parts[3] && sites.find((x) => x.id === parts[3]);
     if (s) crumbs.push({ label: s.name });
   } else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "analytics") crumbs.push({ label: "Analytics" });
