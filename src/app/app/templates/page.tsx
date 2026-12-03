@@ -52,7 +52,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
         <div className="mt-6 flex flex-col items-center rounded-3xl border border-dashed border-line-2 px-6 py-16 text-center">
           <span className="flex size-12 items-center justify-center rounded-2xl bg-soft text-ink-3"><SearchX className="size-5" /></span>
           <p className="mt-4 font-semibold">Nothing matches those filters</p>
-          <p className="mt-1 max-w-sm text-sm text-ink-3">Try a broader search, or describe your business and Studio will design a site just for you.</p>
+          <p className="mt-1 max-w-sm text-sm text-ink-3">Try a broader search, or describe your business and Caspa Studio will design a site just for you.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <ButtonLink href="/app/templates" variant="secondary">Clear filters</ButtonLink>
             <ButtonLink href={`/app/create${filters.q ? `?prompt=${encodeURIComponent(filters.q)}` : ""}`}>Create with AI instead</ButtonLink>

@@ -47,7 +47,7 @@ function AccountMenu({ user, workspace, workspaces, demo }: Omit<Props, "unreadL
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu"
         className="flex items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-2.5 transition hover:border-line-2">
-        <span className="flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#ff8a4c] text-[12px] font-semibold text-white">{initial}</span>
+        <span className="flex size-7 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#8b7bff] text-[12px] font-semibold text-white">{initial}</span>
         <span className="hidden max-w-[140px] truncate text-[13px] font-medium sm:block">{workspace.name}</span>
         <ChevronDown className="size-3.5 text-ink-3" />
       </button>
@@ -97,7 +97,7 @@ export function TopBar(props: Props) {
     <>
       {props.user.isGuest && (
         <div className="bg-ink px-4 py-2 text-center text-[12.5px] text-white/80">
-          You&apos;re trying Studio as a guest. Your work is kept in this browser.{" "}
+          You&apos;re trying Caspa Studio as a guest. Your work is kept in this browser.{" "}
           <Link href="/signup" className="font-medium text-white underline underline-offset-2">Save it to an account</Link>
         </div>
       )}
@@ -120,7 +120,7 @@ export function TopBar(props: Props) {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-2.5">
-            <Link href="/app/create" className="hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-[13.5px] font-medium text-white shadow-[0_4px_14px_-4px_rgba(207,74,20,.6)] transition hover:bg-accent-ink sm:inline-flex">
+            <Link href="/app/create" className="hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-[13.5px] font-medium text-white shadow-[0_4px_14px_-4px_rgba(75,63,209,.6)] transition hover:bg-accent-ink sm:inline-flex">
               <Sparkles className="size-4" /> New website
             </Link>
             <AccountMenu {...props} />

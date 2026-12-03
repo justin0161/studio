@@ -64,7 +64,7 @@ export default async function BillingPage() {
                 <li className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{p.ai_generations_per_month.toLocaleString("en-GB")} AI generations / month</li>
                 <li className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{p.team_members} team member{p.team_members === 1 ? "" : "s"}</li>
                 <li className="flex gap-2"><Check className={cn("size-4 shrink-0", p.custom_domains ? "text-accent" : "text-line-2")} /><span className={p.custom_domains ? "" : "text-ink-3 line-through"}>Custom domains</span></li>
-                <li className="flex gap-2"><Check className={cn("size-4 shrink-0", p.remove_branding ? "text-accent" : "text-line-2")} /><span className={p.remove_branding ? "" : "text-ink-3 line-through"}>Remove Studio branding</span></li>
+                <li className="flex gap-2"><Check className={cn("size-4 shrink-0", p.remove_branding ? "text-accent" : "text-line-2")} /><span className={p.remove_branding ? "" : "text-ink-3 line-through"}>Remove Caspa Studio branding</span></li>
               </ul>
               <button disabled title={stripeReady ? undefined : "Payments are not connected yet"} className="mt-5 h-9 rounded-[10px] border border-line-2 text-[13px] font-medium text-ink-3">
                 {current ? "Your plan" : stripeReady ? `Switch to ${p.name}` : "Available soon"}

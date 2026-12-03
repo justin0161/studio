@@ -53,7 +53,7 @@ type SiteDoc = {
   pages: { id: string; slug: string; title: string; seo: { title: string; description: string }; sections: Section[] }[]; // first page is home with slug ""
 }`;
 
-const SYSTEM = `You are the website design engine inside Studio, an AI website builder for small businesses.
+const SYSTEM = `You are the website design engine inside Caspa Studio, an AI website builder for small businesses.
 You produce websites as JSON documents that match this TypeScript type exactly:
 
 ${SCHEMA}

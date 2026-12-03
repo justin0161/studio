@@ -82,7 +82,7 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-white hover:bg-black");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(207,74,20,.7)] hover:bg-accent-ink");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(75,63,209,.7)] hover:bg-accent-ink");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -127,8 +127,8 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
 
       {/* ---- server hero */}
       <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] text-white">
-        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.5),transparent_65%)]" />
-        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(255,196,120,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
+        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.5),transparent_65%)]" />
+        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(125,211,252,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -243,14 +243,14 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
           <ul className="space-y-3 text-[14px]">
             {[
               { icon: Zap, t: "Fast, global delivery", d: "Pages are served from a worldwide edge network." },
-              { icon: Lock, t: "HTTPS included", d: "Every Studio address is encrypted automatically." },
+              { icon: Lock, t: "HTTPS included", d: "Every Caspa Studio address is encrypted automatically." },
               { icon: History, t: "Version history", d: `${data.versions.length} saved version${data.versions.length === 1 ? "" : "s"} you can restore any time.` },
-              { icon: Server, t: `${data.plan.name} plan`, d: `${data.plan.maxWebsites} website${data.plan.maxWebsites === 1 ? "" : "s"} · ${data.plan.customDomains ? "custom domains included" : "free Studio address"}` },
+              { icon: Server, t: `${data.plan.name} plan`, d: `${data.plan.maxWebsites} website${data.plan.maxWebsites === 1 ? "" : "s"} · ${data.plan.customDomains ? "custom domains included" : "free Caspa Studio address"}` },
             ].map((x) => (
               <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
             ))}
           </ul>
-          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#ff8a4c] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
+          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8b7bff] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
         </Panel>
         <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
           {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (
@@ -337,7 +337,7 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-4">
-        <Panel title="Free Studio address" description="Always on, always secure. Share it anywhere.">
+        <Panel title="Free Caspa Studio address" description="Always on, always secure. Share it anywhere.">
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-4">
             <span className="flex size-10 items-center justify-center rounded-xl bg-good-soft text-good"><Lock className="size-4" /></span>
             <div className="min-w-0 flex-1"><p className="truncate font-semibold">{liveUrl.replace(/^https?:\/\//, "")}</p><p className="text-[13px] text-ink-3">{online ? "Live with HTTPS" : "Goes live when you put the website online"}</p></div>
@@ -379,7 +379,7 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
         </Panel>
         <div className="rounded-[22px] border border-warn/30 bg-warn-soft p-5 text-[13px] leading-relaxed text-warn">
           <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" />Final step not switched on yet</p>
-          <p className="mt-1.5">We can check that your DNS is set up correctly. Serving your site on your own domain (with its own SSL certificate) also needs the platform owner to connect Studio&apos;s hosting account. Until then, a domain shows &ldquo;DNS verified&rdquo; at most, and your free Studio address is the live one.</p>
+          <p className="mt-1.5">We can check that your DNS is set up correctly. Serving your site on your own domain (with its own SSL certificate) also needs the platform owner to connect Caspa Studio&apos;s hosting account. Until then, a domain shows &ldquo;DNS verified&rdquo; at most, and your free Caspa Studio address is the live one.</p>
         </div>
       </div>
     </div>
@@ -526,7 +526,7 @@ function Files({ data }: { data: HostingData }) {
             )}
           </div>
         )}
-        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><HardDrive className="size-3.5" />Stock photos chosen by Studio aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
+        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><HardDrive className="size-3.5" />Stock photos chosen by Caspa Studio aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
       </Panel>
     </div>
   );
@@ -626,7 +626,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
             ["Created", formatDateTime(data.site.createdAt)],
             ["Last published", data.site.publishedAt ? formatDateTime(data.site.publishedAt) : "Never"],
             ["Last edited", formatDateTime(data.site.updatedAt)],
-            ["Security", "HTTPS on the Studio address"],
+            ["Security", "HTTPS on the Caspa Studio address"],
             ["Website ID", data.site.id],
           ].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line pb-2"><dt className="text-ink-3">{k}</dt><dd className="truncate text-right font-medium">{v}</dd></div>)}
         </dl>

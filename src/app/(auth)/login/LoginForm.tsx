@@ -41,7 +41,7 @@ export function LoginForm({ next, error: initialError }: { next?: string; error?
         {error && <Alert tone="bad">{error}</Alert>}
         <Button type="submit" className="w-full" size="lg" disabled={loading}>{loading ? "Logging in…" : "Log in"}</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-ink-2">New to Studio? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-accent hover:underline">Create a free account</Link></p>
+      <p className="mt-6 text-center text-sm text-ink-2">New to Caspa Studio? <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-accent hover:underline">Create a free account</Link></p>
     </div>
   );
 }

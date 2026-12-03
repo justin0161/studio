@@ -31,7 +31,7 @@ export default async function AdminPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Platform admin" description="Users, workspaces, plans and AI usage across Studio." />
+      <PageHeader title="Platform admin" description="Users, workspaces, plans and AI usage across Caspa Studio." />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Users" value={o.users ?? 0} hint={`${o.new_users_30d ?? 0} new in 30 days`} />
         <Stat label="Active subscribers" value={o.active_subscriptions ?? 0} hint={`${o.free_workspaces ?? 0} free workspaces`} />

@@ -4,17 +4,17 @@ import { showcaseSites } from "@/lib/site/showcase";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 
-/** "Made with Studio": real generated sites, each a one-click starting point. */
+/** "Made with Caspa Studio": real generated sites, each a one-click starting point. */
 export function Showcase() {
   const sites = showcaseSites();
   return (
     <section className="mt-14">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Studio</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Caspa Studio</p>
           <h2 className="mt-1.5 text-[1.5rem] font-semibold tracking-[-0.03em] sm:text-[1.75rem]">Need a spark? Start from one of these</h2>
         </div>
-        <p className="hidden max-w-xs text-right text-[13px] text-ink-3 md:block">Every one was built by Studio from a single sentence. Hover to scroll through it.</p>
+        <p className="hidden max-w-xs text-right text-[13px] text-ink-3 md:block">Every one was built by Caspa Studio from a single sentence. Hover to scroll through it.</p>
       </div>
       <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8">
         {sites.map((s) => (

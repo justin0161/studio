@@ -13,7 +13,7 @@ export const SUPABASE_PUBLISHABLE_KEY =
   // Only fall back to the built-in key when it belongs to the same project.
   (SUPABASE_URL === DEFAULT_URL ? DEFAULT_KEY : "");
 
-export const PRODUCT_NAME = "Studio";
+export const PRODUCT_NAME = "Caspa Studio";
 
 /**
  * Guest access: visitors get a private guest account automatically, with no

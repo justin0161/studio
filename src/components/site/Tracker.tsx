@@ -5,7 +5,7 @@ import { useEffect } from "react";
 // One page view per page load, even if React runs the effect twice (dev mode).
 let lastView = "";
 
-/** Sends a cookie-free page view, and CTA clicks, to Studio analytics. */
+/** Sends a cookie-free page view, and CTA clicks, to Caspa Studio analytics. */
 export function Tracker({ siteId, path }: { siteId: string; path: string }) {
   useEffect(() => {
     const send = (event: string) => {

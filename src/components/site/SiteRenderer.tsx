@@ -655,7 +655,7 @@ export function SiteShell({
         </div>
         <div className="mx-auto flex w-full max-w-[76rem] flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-6 text-sm text-[var(--s-on-dark-muted)] @3xl:px-10">
           <p>{doc.footer.text || `© ${new Date().getFullYear()} ${doc.brand.name}. All rights reserved.`}</p>
-          {showBranding && <A ctx={ctx} href="/" className="rounded-full border border-white/15 px-3 py-1 text-xs hover:text-white">Made with Studio</A>}
+          {showBranding && <A ctx={ctx} href="/" className="rounded-full border border-white/15 px-3 py-1 text-xs hover:text-white">Made with Caspa Studio</A>}
         </div>
       </footer>
     </div>

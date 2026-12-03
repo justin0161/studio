@@ -4,7 +4,7 @@ import { guestAccess } from "@/lib/config";
 import { safeNext } from "@/lib/utils";
 
 // Starts a private guest session (Supabase anonymous sign-in) so people can try
-// Studio without creating an account. Each guest gets their own workspace,
+// Caspa Studio without creating an account. Each guest gets their own workspace,
 // protected by the same Row Level Security as normal accounts.
 export async function GET(request: NextRequest) {
   const next = safeNext(request.nextUrl.searchParams.get("next"));

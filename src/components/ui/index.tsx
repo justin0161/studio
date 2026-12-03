@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-white hover:bg-black",
-  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(207,74,20,.7)]",
+  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(75,63,209,.7)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
@@ -134,15 +134,15 @@ export function Meter({ value, max }: { value: number; max: number }) {
 }
 
 /**
- * The Studio mark: a geometric "S" drawn as two stacked arcs (a page being laid out),
- * finished with an ember full stop. Pure SVG, so it is crisp at every size.
+ * The Caspa Studio mark: an open "C" drawn as a single arc (a page taking shape),
+ * finished with a violet full stop in its opening. Pure SVG, so it is crisp at every size.
  */
 export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden>
       <rect width="32" height="32" rx="9" fill={light ? "#f7f5f0" : "#16140f"} />
-      <path d="M21.5 9.5H13.75a3.25 3.25 0 0 0 0 6.5h4.5a3.25 3.25 0 0 1 0 6.5H10.5" fill="none" stroke={light ? "#16140f" : "#f7f5f0"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="23.25" cy="22.5" r="1.9" fill="#ff6a2b" />
+      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#16140f" : "#f7f5f0"} strokeWidth="2.7" strokeLinecap="round" />
+      <circle cx="22.4" cy="16" r="2" fill="#8b7bff" />
     </svg>
   );
 }
@@ -151,7 +151,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
   return (
     <span className={cn("inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
       <LogoMark light={light} className="size-[30px]" />
-      <span className="font-serif text-[1.55em] leading-none tracking-[-0.01em]">Studio</span>
+      <span className="font-serif text-[1.55em] leading-none tracking-[-0.01em]">Caspa <span className={light ? "italic text-white/70" : "italic text-ink-2"}>Studio</span></span>
     </span>
   );
 }

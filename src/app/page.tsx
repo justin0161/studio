@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { gbp } from "@/lib/utils";
 import { Logo } from "@/components/ui";
 
-// Every preview on this page is rendered live by Studio's own generator, so what
+// Every preview on this page is rendered live by Caspa Studio's own generator, so what
 // visitors see is exactly what the product makes.
 const HERO_PROMPT = "A modern estate agency called Northside Homes in Manchester, with services and contact pages";
 const SHOWCASE = [
@@ -27,7 +27,7 @@ const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol
 
 function PromptBox({ big }: { big?: boolean }) {
   return (
-    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(207,74,20,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
+    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(75,63,209,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
       <Sparkles className="ml-3 size-5 shrink-0 text-accent" />
       <label htmlFor={big ? "hero-prompt" : "cta-prompt"} className="sr-only">Describe your business</label>
       <input
@@ -72,7 +72,7 @@ export default async function Home() {
     <div className="min-h-dvh bg-white text-ink">
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,106,43,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(251,176,59,.18),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(108,92,240,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(192,132,252,.18),transparent_70%)]" />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.18] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
 
         <header className="relative z-20">
@@ -103,10 +103,10 @@ export default async function Home() {
           </a>
           <h1 className="mx-auto mt-8 max-w-5xl text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-[5rem] lg:text-[6.4rem]">
             Your business,{" "}
-            <span className="bg-[linear-gradient(100deg,#ffd2ad_5%,#ff9d5c_50%,#ff6a2b_95%)] bg-clip-text pr-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
+            <span className="bg-[linear-gradient(100deg,#e4dfff_5%,#a99bff_50%,#8b7bff_95%)] bg-clip-text pr-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
-            Tell Studio about your business. In seconds it designs a complete, multi-page website with real photography and copy. Edit it by chatting or dragging, then publish in one click.
+            Tell Caspa Studio about your business. In seconds it designs a complete, multi-page website with real photography and copy. Edit it by chatting or dragging, then publish in one click.
           </p>
           <div className="mt-10 flex justify-center px-1"><PromptBox big /></div>
           <div className="mt-5 flex flex-wrap justify-center gap-2 text-[13px]">
@@ -134,7 +134,7 @@ export default async function Home() {
             </div>
             <div className="absolute -right-6 top-24 hidden items-center gap-3 rounded-2xl bg-white p-3 pr-5 text-left text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/5 lg:flex xl:-right-14">
               <span className="flex size-10 items-center justify-center rounded-xl bg-good-soft text-good"><Rocket className="size-5" /></span>
-              <span><span className="block text-[13px] font-semibold">Published</span><span className="block text-[12px] text-ink-3">Live at your free Studio address</span></span>
+              <span><span className="block text-[13px] font-semibold">Published</span><span className="block text-[12px] text-ink-3">Live at your free Caspa Studio address</span></span>
             </div>
           </div>
         </div>
@@ -150,9 +150,9 @@ export default async function Home() {
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-3">
             {[
-              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Studio what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: "/app/create", doc: showcase[3].doc },
-              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Studio keeps your real name, services and contact details, then gives them a modern design.", href: "/app/create?mode=url", doc: showcase[1].doc },
-              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Studio picks up its colours and mood and creates an original site inspired by it.", href: "/app/create?mode=image", doc: showcase[0].doc },
+              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Caspa Studio what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: "/app/create", doc: showcase[3].doc },
+              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Caspa Studio keeps your real name, services and contact details, then gives them a modern design.", href: "/app/create?mode=url", doc: showcase[1].doc },
+              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Caspa Studio picks up its colours and mood and creates an original site inspired by it.", href: "/app/create?mode=image", doc: showcase[0].doc },
             ].map((c) => (
               <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0ede5] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
                 <div className="p-8 pb-6">
@@ -181,10 +181,10 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Studio</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Caspa Studio</p>
               <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Designed for every kind of business.</h2>
             </div>
-            <p className="max-w-sm text-ink-2">Each of these was generated live from a single sentence by Studio&apos;s built-in designer, with no editing.</p>
+            <p className="max-w-sm text-ink-2">Each of these was generated live from a single sentence by Caspa Studio&apos;s built-in designer, with no editing.</p>
           </div>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {showcase.map((s) => (
@@ -211,15 +211,15 @@ export default async function Home() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Everything in one place</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Build it, run it, grow it.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">Not just a page builder. Studio hosts your site, collects your enquiries and shows you what&apos;s working.</p>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">Not just a page builder. Caspa Studio hosts your site, collects your enquiries and shows you what&apos;s working.</p>
           </div>
 
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
             <div className="relative overflow-hidden rounded-[28px] bg-[#14120e] p-8 text-white lg:col-span-4 sm:p-10">
               <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <Sparkles className="size-6 text-[#ffb27f]" />
+              <Sparkles className="size-6 text-[#c4bbff]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
-              <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Studio previews every change so you can apply or discard it.</p>
+              <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Caspa Studio previews every change so you can apply or discard it.</p>
               <div className="relative mt-8 grid gap-2 sm:grid-cols-2">
                 {["Change the colours to black and gold", "Add a pricing section", "Make the homepage more premium", "Create an about page"].map((t) => (
                   <span key={t} className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/80">{t}</span>
@@ -270,12 +270,12 @@ export default async function Home() {
             {(plans ?? []).map((p) => {
               const hot = p.id === "pro";
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#14120e] text-white shadow-[0_30px_80px_-30px_rgba(207,74,20,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#14120e] text-white shadow-[0_30px_80px_-30px_rgba(75,63,209,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute right-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ml-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
-                    {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#ffb27f]" : "text-accent"}`} />{f}</li>)}
+                    {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />{f}</li>)}
                   </ul>
                   <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0ede5] text-ink hover:bg-[#e8e4da]"}`}>
                     {p.price_pennies ? `Start with ${p.name}` : "Start free"}
@@ -294,10 +294,10 @@ export default async function Home() {
           <h2 className="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>
           <div className="divide-y divide-line border-y border-line">
             {[
-              ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
-              ["Can I use my own domain name?", "Every site gets a free Studio address straight away. Connecting your own domain is coming soon on paid plans."],
+              ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
+              ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
               ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],
-              ["Can I bring my existing website?", "Yes. Paste its address and Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
+              ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
               ["Who owns the content?", "You do. Your text, images and enquiries belong to you, and you can export your leads at any time."],
             ].map(([q, a], i) => (
               <details key={q} className="group py-6" open={i === 0}>
@@ -314,9 +314,9 @@ export default async function Home() {
       {/* ------------------------------------------------------------ final cta */}
       <section className="px-3 pb-3 sm:px-5 sm:pb-5">
         <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-24 text-center text-white sm:py-32">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(255,106,43,.5),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(108,92,240,.5),transparent_70%)]" />
           <h2 className="mx-auto max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Studio what you do.</p>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
           <div className="mt-10 flex justify-center"><PromptBox /></div>
         </div>
       </section>
@@ -333,7 +333,7 @@ export default async function Home() {
             <div className="space-y-2.5"><p className="font-semibold">Account</p><Link href="/login" className="block text-ink-2 hover:text-ink">Log in</Link><Link href="/signup" className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Create account <ArrowUpRight className="size-3.5" /></Link></div>
           </div>
         </div>
-        <p className="mt-14 border-t border-line pt-6 text-sm text-ink-3">© {new Date().getFullYear()} Studio. All rights reserved.</p>
+        <p className="mt-14 border-t border-line pt-6 text-sm text-ink-3">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>
       </footer>
     </div>
   );

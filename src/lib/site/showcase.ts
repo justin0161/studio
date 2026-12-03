@@ -3,7 +3,7 @@ import { polishSite } from "./quality";
 import type { SiteDoc } from "./schema";
 
 /**
- * Real sites made by Studio's own generator (no mock-ups), used as inspiration in the app.
+ * Real sites made by Caspa Studio's own generator (no mock-ups), used as inspiration in the app.
  * Each entry's prompt is exactly what "Make one like this" pre-fills.
  */
 export const SHOWCASE = [

@@ -13,9 +13,9 @@ import { Showcase } from "@/components/app/Showcase";
 function Orbs() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="studio-orb absolute -right-24 -top-32 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.6),transparent_62%)]" />
-      <div className="studio-orb absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,176,59,.32),transparent_62%)] [animation-delay:-6s]" />
-      <div className="studio-orb absolute -bottom-40 right-1/4 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(255,196,120,.22),transparent_62%)] [animation-delay:-11s]" />
+      <div className="studio-orb absolute -right-24 -top-32 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.6),transparent_62%)]" />
+      <div className="studio-orb absolute -bottom-48 -left-24 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(192,132,252,.32),transparent_62%)] [animation-delay:-6s]" />
+      <div className="studio-orb absolute -bottom-40 right-1/4 size-[380px] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,.22),transparent_62%)] [animation-delay:-11s]" />
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />
     </div>
   );
@@ -34,8 +34,8 @@ function PromptBar({ hero }: { hero?: boolean }) {
   return (
     <form action="/app/create" method="get"
       className={cn("group relative flex w-full items-center gap-2 rounded-[20px] bg-white p-2 ring-1 transition focus-within:ring-2 focus-within:ring-accent/50",
-        hero ? "ring-black/[.06] shadow-[0_30px_80px_-24px_rgba(207,74,20,.45)]" : "ring-line shadow-[0_8px_30px_-12px_rgba(22,20,15,.12)]")}>
-      <span className={cn("ml-1.5 flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#ff8a4c] text-white", hero ? "size-11" : "size-9")}>
+        hero ? "ring-black/[.06] shadow-[0_30px_80px_-24px_rgba(75,63,209,.45)]" : "ring-line shadow-[0_8px_30px_-12px_rgba(22,20,15,.12)]")}>
+      <span className={cn("ml-1.5 flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b7bff] text-white", hero ? "size-11" : "size-9")}>
         <Sparkles className={hero ? "size-5" : "size-4"} />
       </span>
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               <Sparkles className="size-3.5" /> Your website, ready in under a minute
             </span>
             <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[4rem]">
-              {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we <em className="bg-gradient-to-r from-[#ffd2ad] via-[#ff9d5c] to-[#ff6a2b] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</> : <>What are we<br className="hidden sm:block" /> <em className="bg-gradient-to-r from-[#ffd2ad] via-[#ff9d5c] to-[#ff6a2b] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</>}
+              {firstName ? <>Hi {firstName}, what are<br className="hidden sm:block" /> we <em className="bg-gradient-to-r from-[#e4dfff] via-[#a99bff] to-[#8b7bff] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</> : <>What are we<br className="hidden sm:block" /> <em className="bg-gradient-to-r from-[#e4dfff] via-[#a99bff] to-[#8b7bff] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">building</em> today?</>}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-[17px] text-white/70">Tell us about your business in a sentence. We&apos;ll design the pages, write the words and pick the photos.</p>
             <div className="mt-9 text-left"><PromptBar hero /></div>
@@ -130,10 +130,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <Orbs />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{firstName ? <>Welcome back, <em className="bg-gradient-to-r from-[#ffd2ad] to-[#ff8a4c] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">{firstName}</em></> : "Your websites"}</h1>
+            <h1 className="text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{firstName ? <>Welcome back, <em className="bg-gradient-to-r from-[#e4dfff] to-[#8b7bff] bg-clip-text font-serif font-normal italic tracking-[-0.01em] text-transparent pr-1">{firstName}</em></> : "Your websites"}</h1>
             <p className="mt-1.5 text-[15px] text-white/65">
               {liveCount > 0 ? `${liveCount} live website${liveCount === 1 ? "" : "s"}` : "Nothing live yet. Publish a website to get visitors."}
-              {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-[#ffb27f] hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
+              {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-[#c4bbff] hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
             </p>
           </div>
           <div className="flex gap-2.5">
@@ -142,7 +142,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               <span><span className="block text-lg font-semibold leading-tight tabular-nums">{visitors.toLocaleString("en-GB")}</span><span className="block text-[12px] text-white/55">visitors, 30 days</span></span>
             </Link>
             <Link href="/app/leads" className="flex min-w-[130px] items-center gap-3 rounded-2xl border border-white/12 bg-white/[.06] px-4 py-3 backdrop-blur transition hover:bg-white/10">
-              <Inbox className={cn("size-4", unread ? "text-[#ffb27f]" : "text-white/60")} />
+              <Inbox className={cn("size-4", unread ? "text-[#c4bbff]" : "text-white/60")} />
               <span><span className="block text-lg font-semibold leading-tight tabular-nums">{unread}</span><span className="block text-[12px] text-white/55">new enquiries</span></span>
             </Link>
           </div>
@@ -208,7 +208,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
         {!archivedView && (
           <Link href="/app/create" className="group flex min-h-[220px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-2 bg-white/50 p-6 text-center transition hover:border-accent/40 hover:bg-accent-soft/40">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#ff8a4c] text-white shadow-[0_8px_24px_-8px_rgba(207,74,20,.6)] transition group-hover:scale-105"><Sparkles className="size-5" /></span>
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-[#8b7bff] text-white shadow-[0_8px_24px_-8px_rgba(75,63,209,.6)] transition group-hover:scale-105"><Sparkles className="size-5" /></span>
             <span className="mt-4 font-semibold">Create a new website</span>
             <span className="mt-1 text-[13px] text-ink-3">Describe it, and AI builds it in seconds</span>
           </Link>

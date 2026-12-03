@@ -26,8 +26,8 @@ export default async function HostingPage() {
   return (
     <div className="animate-fade-up">
       <div className="relative mb-8 overflow-hidden rounded-[28px] bg-[#14120e] px-6 py-9 text-white sm:px-10 sm:py-11">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,106,43,.55),transparent_65%)]" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(255,196,120,.25),transparent_65%)]" />
+        <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.55),transparent_65%)]" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,.25),transparent_65%)]" />
         <div className="relative max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-medium text-white/80"><Server className="size-3.5" />Hosting</p>
           <h1 className="mt-4 text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.6rem]">Your websites, online and looked after</h1>
