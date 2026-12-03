@@ -5,8 +5,8 @@ import { CreateWizard } from "./CreateWizard";
 
 export const metadata: Metadata = { title: "Create with AI" };
 
-export default async function CreatePage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { mode } = await searchParams;
+export default async function CreatePage({ searchParams }: { searchParams: Promise<{ mode?: string; prompt?: string }> }) {
+  const { mode, prompt } = await searchParams;
   await getContext();
-  return <CreateWizard initialMode={mode === "url" || mode === "image" ? mode : "prompt"} live={aiLive()} />;
+  return <CreateWizard initialMode={mode === "url" || mode === "image" ? mode : "prompt"} live={aiLive()} initialPrompt={typeof prompt === "string" ? prompt.slice(0, 4000) : ""} />;
 }

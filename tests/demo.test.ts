@@ -44,3 +44,26 @@ describe("demo editor", () => {
     expect(base).toEqual(copy);
   });
 });
+
+describe("business name detection", () => {
+  it.each([
+    ["A premium landscaping company called Evergreen & Stone in London", "Evergreen & Stone"],
+    ["A wedding planner called Ever After Events in York", "Ever After Events"],
+    ["An Italian restaurant called Nonna in Bristol", "Nonna"],
+    ["A dog grooming salon called Happy Paws in Leeds", "Happy Paws"],
+  ])("%s", (prompt, name) => {
+    expect(generateDemoSite({ prompt }).brand.name).toBe(name);
+  });
+});
+
+describe("industry detection", () => {
+  it.each([
+    ["A modern estate agency called Northside Homes in Manchester", "property"],
+    ["Happy Paws dog grooming salon in Leeds", "beauty"],
+    ["A SaaS analytics startup", "tech"],
+    ["An Italian restaurant in Bristol", "restaurant"],
+  ])("%s", async (prompt, key) => {
+    const { detectIndustry } = await import("@/lib/site/industries");
+    expect(detectIndustry(prompt).key).toBe(key);
+  });
+});

@@ -65,10 +65,10 @@ async function loadImage(file: File): Promise<{ dataUrl: string; palette: string
 
 type Result = { siteId: string; demo: boolean; note: string | null; issues: { severity: string; text: string }[]; imported: { name?: string; email?: string; phone?: string } | null };
 
-export function CreateWizard({ initialMode, live }: { initialMode: Mode; live: boolean }) {
+export function CreateWizard({ initialMode, live, initialPrompt = "" }: { initialMode: Mode; live: boolean; initialPrompt?: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [image, setImage] = useState<{ dataUrl: string; palette: string[] } | null>(null);

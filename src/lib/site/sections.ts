@@ -1,3 +1,4 @@
+import { anyPhoto } from "./photos";
 import { ICONS, newId, normalizeProps, type Section, type SectionType } from "./schema";
 
 export type Field =
@@ -6,8 +7,7 @@ export type Field =
   | { key: string; label: string; kind: "stringList"; itemLabel: string }
   | { key: string; label: string; kind: "list"; itemLabel: string; fields: Field[]; newItem: Record<string, unknown> };
 
-export const img = (seed: string, w = 1200, h = 800) =>
-  `https://picsum.photos/seed/${encodeURIComponent(seed)}/${w}/${h}`;
+export const img = (seed: string, w = 1200, h = 800) => anyPhoto(seed, w, h);
 
 const iconOptions = ICONS.map((i) => ({ value: i, label: i }));
 
@@ -85,7 +85,7 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
       { key: "images", label: "Images", kind: "list", itemLabel: "Image", newItem: { src: img("g-" + Date.now()), caption: "" }, fields: [
         { key: "src", label: "Image", kind: "image" }, { key: "caption", label: "Caption", kind: "text" } ] },
     ],
-    defaults: () => ({ heading: "Our work", subheading: "", images: [1, 2, 3, 4, 5, 6].map((n) => ({ src: img("gallery-" + n + newId(""), 900, 700), caption: "" })) }),
+    defaults: () => ({ heading: "Our work", subheading: "", images: [1, 2, 3, 4, 5].map((n) => ({ src: img("gallery-" + n + newId(""), 900, 700), caption: "" })) }),
   },
   testimonials: {
     label: "Testimonials",

@@ -131,9 +131,9 @@ export function Meter({ value, max }: { value: number; max: number }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-[-0.03em]", light && "text-white", className)}>
       <span className="relative inline-flex size-7 items-center justify-center overflow-hidden rounded-[9px] bg-accent text-white shadow-[0_2px_8px_rgba(79,63,240,.35)]">
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M16 7.5c-.9-1.2-2.3-1.8-4-1.8-2.4 0-4 1.2-4 3 0 4.3 8.2 2.3 8.2 6.6 0 1.9-1.7 3.1-4.2 3.1-1.9 0-3.4-.7-4.4-2" />

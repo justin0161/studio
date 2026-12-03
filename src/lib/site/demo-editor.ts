@@ -2,7 +2,8 @@
 // structured changes to the website document. With a Claude API key the AI
 // editor handles free-form instructions instead.
 
-import { createSection, img, SECTION_LIBRARY } from "./sections";
+import { createSection, SECTION_LIBRARY } from "./sections";
+import { INDUSTRY_PHOTOS, unsplash } from "./photos";
 import { buildTheme, parseColors, parseStyle } from "./demo-generator";
 import { detectIndustry } from "./industries";
 import { newId, normalizeDoc, SECTION_TYPES, type Page, type SectionType, type SiteDoc } from "./schema";
@@ -143,7 +144,10 @@ export function applyDemoEdit(input: SiteDoc, instruction: string, pageId: strin
   if (/(replace|change|new|swap).*(image|photo|picture)/.test(t)) {
     const target = /hero|main|top/.test(t) ? page.sections.find((s) => s.type === "hero") : page.sections.find((s) => "image" in (s.props as object));
     if (target && "image" in (target.props as object)) {
-      (target.props as { image: string }).image = img(`${ind.imageWords[0]}-${newId("")}`, 1400, 1000);
+      const cur = (target.props as { image: string }).image;
+      const list = INDUSTRY_PHOTOS[ind.key] ?? INDUSTRY_PHOTOS.general;
+      const next = list.map((id) => unsplash(id, 2000, 1300)).find((u) => u.split("?")[0] !== cur.split("?")[0]) ?? unsplash(list[0], 2000, 1300);
+      (target.props as { image: string }).image = next;
       changes.push("Replaced the image (you can upload your own in the editor panel)");
     }
   }

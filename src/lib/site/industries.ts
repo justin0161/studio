@@ -314,7 +314,7 @@ export const INDUSTRIES: Industry[] = [
   },
   {
     key: "property", label: "Property & real estate", noun: "Estates",
-    keywords: ["estate agent", "property", "real estate", "letting", "realtor", "homes for sale", "mortgage broker", "interior design"],
+    keywords: ["estate agent", "estate agency", "estate agents", "property", "properties", "real estate", "homes", "house sales", "lettings", "letting", "realtor", "homes for sale", "mortgage broker", "interior design"],
     palette: { primary: "#8c6a3f", background: "#fcfbf8", surface: "#f2eee6", text: "#1c1a17" }, fonts: ["playfair", "inter"],
     eyebrow: "Property specialists",
     headlines: ["Find the home that fits your life", "Local property experts", "Selling and letting, made simple"],
@@ -446,7 +446,8 @@ export function detectIndustry(text: string): Industry {
   let bestScore = 0;
   for (const ind of INDUSTRIES) {
     let score = 0;
-    for (const k of ind.keywords) if (t.includes(k)) score += k.length > 5 ? 2 : 1;
+    // Keywords must start at a word boundary ("app" shouldn't match "happy").
+    for (const k of ind.keywords) if (new RegExp("(^|[^a-z])" + k.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(t)) score += k.length > 5 ? 2 : 1;
     if (score > bestScore) { best = ind; bestScore = score; }
   }
   return best ?? INDUSTRIES[INDUSTRIES.length - 1];

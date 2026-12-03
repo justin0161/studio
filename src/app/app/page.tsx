@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Eye, Inbox, PanelsTopLeft, Rocket, Sparkles, FileEdit, Globe, ImageIcon } from "lucide-react";
+import { ArrowRight, ExternalLink, Pencil, Eye, Inbox, PanelsTopLeft, Rocket, Sparkles, FileEdit, Globe, ImageIcon } from "lucide-react";
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, Meter, PageHeader, Stat } from "@/components/ui";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { getContext } from "@/lib/data";
@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getUsage } from "@/lib/ai/service";
 import { aiLive } from "@/lib/config";
 import { daysAgo, timeAgo } from "@/lib/utils";
+import { normalizeDoc } from "@/lib/site/schema";
+import { SiteRenderer } from "@/components/site/SiteRenderer";
+import { Thumbnail } from "@/components/site/Thumbnail";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -18,7 +21,7 @@ export default async function Overview() {
   const supabase = await createClient();
   const since = daysAgo(30).toISOString();
   const [sitesQ, viewsQ, visitorsQ, leadsQ, activityQ, usage] = await Promise.all([
-    supabase.from("sites").select("id,name,slug,status,updated_at").eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }),
+    supabase.from("sites").select("id,name,slug,status,updated_at,draft").eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }),
     supabase.from("page_views").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since),
     supabase.from("page_views").select("visitor_hash").eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since).limit(20000),
     supabase.from("leads").select("id,name,email,message,created_at,read_at,sites(name)").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(5),
@@ -64,13 +67,39 @@ export default async function Overview() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader title="Your websites" action={<Link href="/app/sites" className="text-[13px] text-accent hover:underline">View all</Link>} />
           {active.length === 0 ? (
             <EmptyState icon={<PanelsTopLeft className="size-5" />} title="No websites yet" description="Your websites will appear here." />
           ) : (
+            <>
+            {(() => {
+              const f = active[0];
+              const doc = normalizeDoc(f.draft);
+              return (
+                <div className="grid gap-0 border-b border-line md:grid-cols-[1.35fr_1fr]">
+                  <Link href={`/editor/${f.id}`} className="group relative block overflow-hidden bg-soft p-4 pb-0">
+                    <div className="overflow-hidden rounded-t-xl shadow-[0_10px_40px_-15px_rgba(0,0,0,.35)] ring-1 ring-black/5 transition group-hover:-translate-y-0.5">
+                      <Thumbnail aspect={0.56}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                    </div>
+                  </Link>
+                  <div className="flex flex-col p-5">
+                    <StatusBadge status={f.status} />
+                    <p className="mt-3 text-lg font-semibold tracking-tight">{f.name}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-ink-3">/s/{f.slug} · edited {timeAgo(f.updated_at)}</p>
+                    <p className="mt-1 text-[13px] text-ink-3">{doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}</p>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                      <ButtonLink href={`/editor/${f.id}`} size="sm"><Pencil className="size-3.5" />Edit site</ButtonLink>
+                      {f.status === "published"
+                        ? <ButtonLink href={`/s/${f.slug}`} size="sm" variant="secondary" target="_blank"><ExternalLink className="size-3.5" />View live</ButtonLink>
+                        : <ButtonLink href={`/preview/${f.id}`} size="sm" variant="secondary" target="_blank"><Eye className="size-3.5" />Preview</ButtonLink>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
             <ul className="divide-y divide-line">
-              {active.slice(0, 6).map((s) => (
+              {active.slice(1, 6).map((s) => (
                 <li key={s.id} className="flex items-center gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <Link href={`/editor/${s.id}`} className="block truncate font-medium hover:text-accent">{s.name}</Link>
@@ -80,6 +109,7 @@ export default async function Overview() {
                 </li>
               ))}
             </ul>
+            </>
           )}
         </Card>
 
