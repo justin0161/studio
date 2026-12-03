@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { buildTemplate, templateById } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, canManage, getContext } from "@/lib/data";
 import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { polishSite } from "@/lib/site/quality";
-import { INDUSTRIES } from "@/lib/site/industries";
 import { randomId, slugify } from "@/lib/utils";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -49,11 +49,11 @@ export async function insertSite(opts: { name: string; doc: SiteDoc; source: str
   return { ok: false, error: "Couldn't create a unique address for this website." };
 }
 
-export async function createFromTemplate(industryKey: string): Promise<ActionResult<{ siteId: string }>> {
-  const ind = INDUSTRIES.find((i) => i.key === industryKey);
-  if (!ind) return { ok: false, error: "Template not found" };
-  const { doc } = polishSite(generateDemoSite({ prompt: "", industry: ind.key }));
-  return insertSite({ name: doc.brand.name, doc, source: "template", label: `Created from ${ind.label} template` });
+export async function createFromTemplate(templateId: string): Promise<ActionResult<{ siteId: string }>> {
+  const tpl = templateById(templateId);
+  if (!tpl) return { ok: false, error: "Template not found" };
+  const doc = buildTemplate(tpl);
+  return insertSite({ name: doc.brand.name, doc, source: "template", label: `Created from the ${tpl.name} template` });
 }
 
 export async function createBlankSite(name: string): Promise<ActionResult<{ siteId: string }>> {

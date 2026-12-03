@@ -524,7 +524,7 @@ function Contact({ p, s, ctx }: { p: ContactProps; s: Section; ctx: Ctx }) {
   );
 }
 
-export function SectionView({ section, ctx }: { section: Section; ctx: Ctx }) {
+export function SectionView({ section, ctx, anchor }: { section: Section; ctx: Ctx; anchor?: string }) {
   const s = section;
   const bannerCta = s.type === "cta" && (s.style.tone === "primary" || s.style.tone === "dark");
   let body: ReactNode = null;
@@ -545,7 +545,7 @@ export function SectionView({ section, ctx }: { section: Section; ctx: Ctx }) {
   // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
   const reveal = (ctx.mode === "public" || ctx.mode === "preview") && s.type !== "hero" && s.type !== "marquee";
   return (
-    <section className={reveal ? "s-reveal" : undefined} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
+    <section id={anchor} className={`scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
       {body}
     </section>
   );
@@ -559,12 +559,31 @@ const NAV_BP = {
   xl: { show: "@7xl:flex", hide: "@7xl:hidden" },
 };
 
+/** In-page anchors: the first section of each kind gets a stable id, so "#contact" and friends work. */
+const ANCHORS: Partial<Record<Section["type"], { id: string; label: string }>> = {
+  features: { id: "services", label: "Services" }, textImage: { id: "about", label: "About" }, gallery: { id: "work", label: "Work" },
+  pricing: { id: "prices", label: "Prices" }, testimonials: { id: "reviews", label: "Reviews" }, faq: { id: "faq", label: "FAQ" }, contact: { id: "contact", label: "Contact" },
+};
+export function sectionAnchors(page: Page): Map<string, { id: string; label: string }> {
+  const out = new Map<string, { id: string; label: string }>();
+  const seen = new Set<string>();
+  for (const s of page.sections) {
+    const a = ANCHORS[s.type];
+    if (a && !seen.has(a.id)) { seen.add(a.id); out.set(s.id, a); }
+  }
+  return out;
+}
+
 export function SiteShell({
   doc, page, ctx, showBranding, children,
 }: { doc: SiteDoc; page: Page; ctx: Ctx; showBranding: boolean; children: ReactNode }) {
   const navPages = doc.pages;
   // The logo already links home, so the desktop nav leaves "Home" out.
-  const linkPages = doc.pages.filter((p) => p.slug !== "");
+  // A single-page site links to its own sections instead of other pages.
+  const onePage = doc.pages.length === 1;
+  const linkPages = onePage
+    ? [...sectionAnchors(doc.pages[0]).values()].filter((a) => a.id !== "reviews").map((a) => ({ id: "#" + a.id, slug: "#" + a.id, title: a.label }))
+    : doc.pages.filter((p) => p.slug !== "");
   // Estimate the desktop nav's width and only show it once there's room; otherwise keep the menu button.
   const navPx = linkPages.reduce((w, p) => w + 34 + p.title.length * 8.6, 0) + (doc.nav.showCta ? 52 + doc.nav.cta.label.length * 8.8 : 0);
   const brandPx = doc.brand.logoUrl ? 140 : Math.min(320, 24 + doc.brand.name.length * 12);
@@ -592,7 +611,7 @@ export function SiteShell({
           </A>
           <nav className={`hidden items-center gap-1 text-[15px] font-medium ${bp.show}`}>
             {linkPages.map((p) => (
-              <A ctx={ctx} key={p.id} href={resolveHref("/" + p.slug, ctx)}
+              <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)}
                 className={`rounded-full px-4 py-2 transition ${p.id === page.id ? (overlay ? "bg-white/15 text-white" : "bg-[var(--s-surface)] text-[var(--s-text)]") : linkTone}`}>{p.title}</A>
             ))}
             {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="ml-3 rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-primary)] px-5 py-2.5 font-semibold text-[var(--s-on-primary)] transition hover:brightness-110" />}
@@ -602,8 +621,8 @@ export function SiteShell({
               <span className="block h-0.5 w-4 bg-current shadow-[0_5px_0_currentColor,0_-5px_0_currentColor]" />
             </summary>
             <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-[var(--s-border)] bg-[var(--s-bg)] p-2 text-[var(--s-text)] shadow-2xl">
-              {navPages.map((p) => (
-                <A ctx={ctx} key={p.id} href={resolveHref("/" + p.slug, ctx)} className="block rounded-xl px-4 py-3 font-medium hover:bg-[var(--s-surface)]">{p.title}</A>
+              {(onePage ? linkPages : navPages).map((p) => (
+                <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block rounded-xl px-4 py-3 font-medium hover:bg-[var(--s-surface)]">{p.title}</A>
               ))}
               {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="mt-1 block rounded-xl bg-[var(--s-primary)] px-4 py-3 text-center font-semibold text-[var(--s-on-primary)]" />}
             </div>
@@ -621,7 +640,7 @@ export function SiteShell({
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--s-on-dark-muted)]">Explore</p>
             <div className="mt-5 space-y-3">
-              {navPages.map((p) => <A ctx={ctx} key={p.id} href={resolveHref("/" + p.slug, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}
+              {(onePage ? linkPages : navPages).map((p) => <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}
             </div>
           </div>
           <div>
@@ -652,7 +671,7 @@ export function SiteRenderer({
       {page.sections.length === 0 && (
         <div className="mx-auto max-w-2xl px-6 py-32 text-center text-[var(--s-muted)]">This page has no sections yet.</div>
       )}
-      {page.sections.map((s) => <SectionView key={s.id} section={s} ctx={ctx} />)}
+      {(() => { const anchors = sectionAnchors(page); return page.sections.map((s) => <SectionView key={s.id} section={s} ctx={ctx} anchor={anchors.get(s.id)?.id} />); })()}
     </SiteShell>
   );
 }

@@ -41,7 +41,7 @@ type Section =
  | { id: string; type: "faq"; style: Style; props: { heading: string; items: { q: string; a: string }[] } }
  | { id: string; type: "cta"; style: Style; props: { heading: string; text: string; button: Link } }
  | { id: string; type: "contact"; style: Style; props: { heading: string; text: string; email: string; phone: string; address: string; hours: string; formTitle: string; submitLabel: string; showPhoneField: boolean } }
-type Icon = "sparkles"|"leaf"|"shield"|"clock"|"star"|"heart"|"wrench"|"home"|"phone"|"map"|"users"|"check"|"zap"|"award"|"camera"|"coffee"|"scissors"|"truck"|"briefcase"|"palette"|"sun"|"droplet"|"hammer"|"utensils"|"dumbbell"|"stethoscope"|"scale"|"code"|"chart"|"calendar"|"gift"|"globe"
+type Icon = "sparkles"|"leaf"|"shield"|"clock"|"star"|"heart"|"wrench"|"home"|"phone"|"map"|"users"|"check"|"zap"|"award"|"camera"|"coffee"|"scissors"|"truck"|"briefcase"|"palette"|"sun"|"droplet"|"hammer"|"utensils"|"dumbbell"|"stethoscope"|"scale"|"code"|"chart"|"calendar"|"gift"|"globe"|"music"|"book"|"paw"|"car"|"eye"|"glass"|"baby"|"plane"|"key"|"smile"
 type Font = "inter"|"dm-sans"|"manrope"|"outfit"|"space-grotesk"|"playfair"|"fraunces"|"lora"|"cormorant"|"bricolage"|"plus-jakarta"|"syne"|"libre-baskerville"
 type SiteDoc = {
   version: 1;

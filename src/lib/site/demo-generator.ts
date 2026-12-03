@@ -5,7 +5,7 @@
 
 import { createSection } from "./sections";
 import { PhotoPicker } from "./photos";
-import { detectIndustry, INDUSTRIES, lookFor, type Industry } from "./industries";
+import { detectIndustry, INDUSTRIES, lookFor, type Industry, type Look } from "./industries";
 import { mix, luminance } from "./theme";
 import { newId, normalizeDoc, type FontKey, type Page, type Section, type SiteDoc, type Theme } from "./schema";
 
@@ -26,6 +26,24 @@ export type GenerateInput = {
   facts?: ImportedFacts;
   palette?: string[]; // hex colours extracted from a reference image
   industry?: string; // force a business type (templates) instead of detecting it
+  design?: TemplateDesign; // a template's fixed design choices
+};
+
+/** Design decisions a template fixes, so every template looks and reads differently. */
+export type TemplateDesign = {
+  name?: string;
+  location?: string;
+  look?: Look;
+  palette?: { primary: string; background: string; text: string };
+  fonts?: [FontKey, FontKey];
+  radius?: Theme["radius"];
+  hero?: "split" | "centered" | "image-bg" | "editorial";
+  /** Pages after the home page. An empty list builds a single scrolling page. */
+  pages?: string[];
+  home?: NonNullable<Industry["home"]>;
+  /** The template's own banner copy, so two designs for one business type never open with the same words. */
+  headline?: string;
+  intro?: string;
 };
 
 const COLOR_WORDS: [string, string][] = [
@@ -154,22 +172,28 @@ function cleanList(items: string[] | undefined, max: number, minLen = 3, maxLen 
 export function generateDemoSite(input: GenerateInput): SiteDoc {
   const facts = input.facts ?? {};
   const corpus = [input.prompt, facts.name, facts.description, ...(facts.headings ?? []), ...(facts.paragraphs ?? []).slice(0, 10)].filter(Boolean).join(" ");
-  const ind = INDUSTRIES.find((i) => i.key === input.industry) ?? detectIndustry(corpus);
+  const design = input.design ?? {};
+  const baseInd = INDUSTRIES.find((i) => i.key === input.industry) ?? detectIndustry(corpus);
+  const ind: Industry = design.palette || design.fonts
+    ? { ...baseInd, palette: design.palette ? { ...design.palette, surface: baseInd.palette.surface } : baseInd.palette, fonts: design.fonts ?? baseInd.fonts }
+    : baseInd;
   const copy = ind.copy ?? {};
-  const location = parseLocation(input.prompt) ?? parseLocation(facts.description ?? "");
+  const location = design.location ?? parseLocation(input.prompt) ?? parseLocation(facts.description ?? "");
   const colors = parseColors(input.prompt);
   const style = parseStyle(input.prompt);
-  const name = (facts.name?.trim() || parseName(input.prompt) || `${location ?? pick(["Northfield", "Oakwood", "Riverside", "Harbour", "Willow", "Summit"], input.prompt)} ${ind.noun}`).slice(0, 60);
+  const name = (design.name || facts.name?.trim() || parseName(input.prompt) || `${location ?? pick(["Northfield", "Oakwood", "Riverside", "Harbour", "Willow", "Summit"], input.prompt)} ${ind.noun}`).slice(0, 60);
   const theme = buildTheme(ind, colors, style, input.palette);
+  if (design.radius) theme.radius = design.radius;
   const premium = style === "premium";
 
   // Photos: the business's own images first, then hand-picked library photos for
   // this exact business type. Nothing is ever repeated. Key slots are reserved
   // first; galleries get what's left, and inner pages fall back to a clean text
   // header rather than an off-topic photo.
-  const pagesWanted = parsePages(input.prompt, ind);
+  const onePage = design.pages?.length === 0;
+  const pagesWanted = design.pages ? ["home", ...design.pages.filter((p) => p !== "home")] : parsePages(input.prompt, ind);
   const has = (p: string) => pagesWanted.includes(p);
-  const homeBlocks = ind.home ?? ["services", "about", "stats", "testimonials"];
+  const homeBlocks = design.home ?? ind.home ?? ["services", "about", "stats", "testimonials"];
   const photos = new PhotoPicker(ind.photos ?? ind.key, name + input.prompt);
   const own = (facts.images ?? []).filter((u) => u.startsWith("https://")).slice(0, 12);
   own.forEach((u) => photos.markUsed(u));
@@ -194,8 +218,8 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
     ? importedServices.map((title, i) => ({ icon: ind.services[i % ind.services.length].icon, title, text: ind.services[i % ind.services.length].text }))
     : ind.services;
   const aboutText = cleanList(facts.paragraphs, 2, 60, 600).join("\n\n") || ind.about;
-  const intro = facts.description && facts.description.length > 40 ? facts.description.slice(0, 300) : ind.intro;
-  const headline = pick(ind.headlines, name);
+  const intro = facts.description && facts.description.length > 40 ? facts.description.slice(0, 300) : design.intro ?? ind.intro;
+  const headline = design.headline ?? pick(ind.headlines, name);
   const cols = (n: number) => (n % 3 === 0 ? 3 : 2) as 2 | 3;
   const plans = () => (ind.pricing ?? []).map((x) => ({ ...x, cta: { label: "Enquire", href: "/contact" }, highlighted: !!x.highlighted }));
 
@@ -210,11 +234,18 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   const faqBlock = () => createSection("faq", { heading: copy.faq ?? "Questions we're often asked", items: ind.faq });
 
   // Design personality: chosen by business type, nudged by words in the brief.
-  const look = style === "bold" ? "bold" : style === "premium" ? "editorial" : style === "minimal" || style === "friendly" ? "soft" : lookFor(ind);
+  const look = design.look ?? (style === "bold" ? "bold" : style === "premium" ? "editorial" : style === "minimal" || style === "friendly" ? "soft" : lookFor(ind));
   const featureVariant = (n: number): "cards" | "list" | "bento" =>
     look === "editorial" && n >= 3 && n <= 6 ? "list" : look === "bold" && n >= 3 && n <= 6 ? "bento" : "cards";
   const proofVariant: "cards" | "spotlight" = look === "soft" ? "cards" : "spotlight";
   const tickerItems = (look === "bold" ? [...services.map((x) => x.title), ...ind.bullets] : []).map((b) => b.replace(/[.!]$/, "")).filter((b) => b.length <= 34).slice(0, 6);
+
+  const contactBlock = () => createSection("contact", {
+    heading: ind.hours ? "Visit us" : "Get in touch",
+    text: copy.contactText ?? "Send us a message and we'll reply within one working day.",
+    email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? ""),
+    hours: ind.hours ?? "Mon–Fri 9am–5.30pm",
+  }, { padding: "lg" });
 
   const pages: Page[] = [];
   const mk = (slug: string, title: string, sections: Section[], desc?: string): Page => {
@@ -238,7 +269,7 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
           eyebrow: ind.eyebrow + (location ? ` · ${location}` : ""), heading: headline, subheading: intro,
           primaryCta: { label: ind.ctaLabel, href: "/contact" },
           secondaryCta: servicesSlug ? { label: copy.secondaryCta ?? servicesTitle, href: `/${servicesSlug}` } : has("portfolio") ? { label: "See our work", href: "/portfolio" } : { label: "", href: "#" },
-          image: heroImg, layout: style === "minimal" ? "split" : look === "editorial" ? "editorial" : "image-bg",
+          image: heroImg, layout: design.hero ?? (style === "minimal" ? "split" : look === "editorial" ? "editorial" : "image-bg"),
         }, { padding: "lg", align: premium && look !== "editorial" ? "center" : "left" }),
       ];
       if (tickerItems.length >= 3) home.push(createSection("marquee", { items: tickerItems }, { tone: "primary", padding: "sm" }));
@@ -254,7 +285,12 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
         else if (block === "faq") home.push(faqBlock());
         else if (block === "pricing" && ind.pricing) home.push(createSection("pricing", { heading: "Prices", subheading: "", plans: plans() }));
       }
-      home.push(ctaBlock());
+      if (onePage) {
+        // A single scrolling page: the hero's second button jumps to the services, and the page ends with the contact form.
+        const hero = home[0].props as { secondaryCta: { label: string; href: string } };
+        if (homeBlocks.includes("services")) hero.secondaryCta = { label: copy.secondaryCta ?? "What we do", href: "#services" };
+        home.push(contactBlock());
+      } else home.push(ctaBlock());
       pages.push(mk("", "Home", home));
     }
     if (p === "services" || p === "menu") {
@@ -303,16 +339,11 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
     if (p === "testimonials") pages.push(mk("testimonials", "Reviews", [proof("lg"), statsBlock(), ctaBlock()]));
     if (p === "faq") pages.push(mk("faq", "FAQ", [createSection("faq", { heading: copy.faq ?? "Questions we're often asked", items: ind.faq }, { padding: "lg" }), ctaBlock()]));
     if (p === "contact") {
-      pages.push(mk("contact", "Contact", [createSection("contact", {
-        heading: ind.hours ? "Visit us" : "Get in touch",
-        text: copy.contactText ?? "Send us a message and we'll reply within one working day.",
-        email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? ""),
-        hours: ind.hours ?? "Mon–Fri 9am–5.30pm",
-      }, { padding: "lg" })]));
+      pages.push(mk("contact", "Contact", [contactBlock()]));
     }
   }
 
-  return normalizeDoc({
+  const doc = normalizeDoc({
     version: 1,
     brand: { name, tagline: ind.eyebrow + (location ? ` in ${location}` : ""), logoUrl: "" },
     theme,
@@ -321,6 +352,21 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
     footer: { text: "", email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? "") },
     pages,
   });
+  if (onePage) {
+    // Every internal link becomes a jump to a section on the same page.
+    const jump: Record<string, string> = { "/contact": "#contact", "/services": "#services", "/menu": "#services", "/about": "#about", "/portfolio": "#work", "/pricing": "#prices" };
+    const fix = (v: unknown): unknown => {
+      if (Array.isArray(v)) return v.map(fix);
+      if (v && typeof v === "object") {
+        const o = v as Record<string, unknown>;
+        for (const k of Object.keys(o)) o[k] = k === "href" && typeof o[k] === "string" ? (jump[o[k] as string] ?? o[k]) : fix(o[k]);
+        return o;
+      }
+      return v;
+    };
+    fix(doc);
+  }
+  return doc;
 }
 
 export { parseColors, parseStyle };

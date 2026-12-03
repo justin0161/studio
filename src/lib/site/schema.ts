@@ -41,7 +41,7 @@ export const ICONS = [
   "sparkles", "leaf", "shield", "clock", "star", "heart", "wrench", "home", "phone", "map",
   "users", "check", "zap", "award", "camera", "coffee", "scissors", "truck", "briefcase",
   "palette", "sun", "droplet", "hammer", "utensils", "dumbbell", "stethoscope", "scale",
-  "code", "chart", "calendar", "gift", "globe",
+  "code", "chart", "calendar", "gift", "globe", "music", "book", "paw", "car", "eye", "glass", "baby", "plane", "key", "smile"
 ] as const;
 export type IconKey = (typeof ICONS)[number];
 

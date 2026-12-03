@@ -159,7 +159,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         )}
       </div>
 
-      <div className="mt-4 grid gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
         {list.map((s) => {
           const doc = normalizeDoc(s.draft);
           const live = s.status === "published";

@@ -19,11 +19,12 @@ export function Thumbnail({ children, width = 1280, aspect = 10 / 16, className,
     return () => ro.disconnect();
   }, [width]);
   useEffect(() => {
-    if (!scroll || !scale || !inner.current || !ref.current) return;
-    const measure = () => setPan(Math.max(0, inner.current!.scrollHeight * scale - ref.current!.clientHeight));
+    const box = ref.current, content = inner.current;
+    if (!scroll || !scale || !box || !content) return;
+    const measure = () => setPan(Math.max(0, content.scrollHeight * scale - box.clientHeight));
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(inner.current);
+    ro.observe(content);
     return () => ro.disconnect();
   }, [scroll, scale]);
   return (

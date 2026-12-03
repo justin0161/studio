@@ -1,4 +1,5 @@
 import type { FontKey, IconKey } from "./schema";
+import { MORE_NICHES } from "./industries-more";
 
 export type Industry = {
   key: string;
@@ -458,7 +459,7 @@ const BASE: Industry[] = [
 // Specific business types, each hand-written. A niche inherits anything it
 // doesn't override from its broader base industry.
 
-type NicheDef = Partial<Industry> & Pick<Industry, "key" | "label" | "keywords">;
+export type NicheDef = Partial<Industry> & Pick<Industry, "key" | "label" | "keywords">;
 function niche(baseKey: string, def: NicheDef): Industry {
   const base = BASE.find((b) => b.key === baseKey)!;
   return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
@@ -1164,6 +1165,14 @@ const NICHES: Industry[] = [
   }),
 ];
 
+// Business types added with the template library; a few build on earlier niches (e.g. retail).
+const MORE: Industry[] = MORE_NICHES.map(([baseKey, def]) => {
+  const base = [...BASE, ...NICHES].find((b) => b.key === baseKey);
+  if (!base) throw new Error(`Unknown base industry ${baseKey}`);
+  return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
+});
+NICHES.push(...MORE);
+
 export const INDUSTRIES: Industry[] = [...NICHES, ...BASE];
 
 export function detectIndustry(text: string): Industry {
@@ -1194,5 +1203,12 @@ const LOOKS: Record<string, Look> = {
   barber: "bold", fitness: "bold", garage: "bold", electrician: "bold", plumber: "bold", builder: "bold", tech: "bold", trades: "bold", landscaping: "bold", retail: "bold",
   yoga: "soft", dental: "soft", hair: "soft", pets: "soft", tutor: "soft", accountant: "soft", beauty: "soft", health: "soft",
   cleaning: "soft", professional: "soft", general: "soft",
+  bar: "editorial", brewery: "bold", vineyard: "editorial", streetfood: "bold", catering: "editorial",
+  physio: "soft", counselling: "soft", vet: "soft", optician: "editorial", lifecoach: "editorial",
+  nails: "soft", tattoo: "bold", removals: "bold", solar: "bold", decorator: "editorial", roofer: "bold", detailing: "bold",
+  agency: "bold", itsupport: "soft", consultant: "editorial", financial: "soft", recruitment: "bold",
+  videographer: "editorial", musician: "bold", artist: "editorial", author: "editorial", freelancer: "editorial",
+  jewellery: "editorial", bookshop: "editorial", holidaylet: "editorial", tours: "editorial", venue: "editorial",
+  nursery: "soft", driving: "bold", musicteacher: "soft", charity: "soft", church: "soft", sportsclub: "bold",
 };
 export const lookFor = (ind: Pick<Industry, "key">): Look => LOOKS[ind.key] ?? "soft";

@@ -7,6 +7,7 @@
 //
 // Usage: start the dev server (npm run dev), then: npm run qa:sites
 // Options: QA_URL=http://localhost:3000  QA_SHOTS=1 (save screenshots to qa-output/)
+//          QA_TEMPLATES=1 checks every library template instead (QA_TEMPLATES=id1|id2 for some)
 
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -32,7 +33,14 @@ const PROMPTS = (process.env.QA_PROMPTS?.split("|")) ?? [
 ];
 const VIEWPORTS = [{ name: "phone", width: 390, height: 844 }, { name: "desktop", width: 1440, height: 900 }];
 
-const url = (p, page = "") => `${BASE}/dev/render?p=${encodeURIComponent(p)}${page ? `&page=${page}` : ""}`;
+const TEMPLATES = process.env.QA_TEMPLATES;
+const templateIds = async () => {
+  if (TEMPLATES && TEMPLATES !== "1") return TEMPLATES.split("|");
+  const src = (await import("node:fs")).readFileSync(new URL("../src/lib/site/templates.ts", import.meta.url), "utf8");
+  return [...src.matchAll(/^  t\("([\w-]+)"/gm)].map((m) => m[1]);
+};
+const ITEMS = TEMPLATES ? await templateIds() : PROMPTS;
+const url = (p, page = "") => `${BASE}/dev/render?${TEMPLATES ? "t" : "p"}=${encodeURIComponent(p)}${page ? `&page=${page}` : ""}`;
 
 async function inspect(page) {
   // Scroll through the page so lazy-loaded images load, then wait for them.
@@ -99,13 +107,16 @@ const browser = await chromium.launch();
 let failures = 0, checked = 0;
 if (SHOTS) mkdirSync("qa-output", { recursive: true });
 
-for (const prompt of PROMPTS) {
+for (const prompt of ITEMS) {
   const ctx = await browser.newContext({ viewport: VIEWPORTS[1] });
   const probe = await ctx.newPage();
   const res = await probe.goto(url(prompt), { waitUntil: "domcontentloaded" });
   if (!res || res.status() !== 200) { console.error(`✗ ${prompt}: render route returned ${res?.status()} (is the dev server running at ${BASE}?)`); process.exit(2); }
   // Discover every page from the footer menu.
   const slugs = ["", ...await probe.$$eval("footer a[href^='/dev/render/']", (as) => [...new Set(as.map((a) => a.getAttribute("href").replace("/dev/render/", "")))])];
+  // One-page sites: every jump link must land on a section that exists.
+  const missing = await probe.$$eval("a[href^='#']", (as) => as.map((a) => a.getAttribute("href")).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
+  if (missing.length) { failures++; console.log(`✗ ${prompt} › jump links to missing sections: ${[...new Set(missing)].join(", ")}`); }
   await ctx.close();
 
   for (const vp of VIEWPORTS) {
