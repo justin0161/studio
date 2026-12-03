@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canEdit, canManage, getContext } from "@/lib/data";
 import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import { generateDemoSite } from "@/lib/site/demo-generator";
+import { polishSite } from "@/lib/site/quality";
 import { INDUSTRIES } from "@/lib/site/industries";
 import { randomId, slugify } from "@/lib/utils";
 
@@ -51,12 +52,12 @@ export async function insertSite(opts: { name: string; doc: SiteDoc; source: str
 export async function createFromTemplate(industryKey: string): Promise<ActionResult<{ siteId: string }>> {
   const ind = INDUSTRIES.find((i) => i.key === industryKey);
   if (!ind) return { ok: false, error: "Template not found" };
-  const doc = generateDemoSite({ prompt: `A ${ind.label} business website with services, about, testimonials and contact pages` });
+  const { doc } = polishSite(generateDemoSite({ prompt: "", industry: ind.key }));
   return insertSite({ name: doc.brand.name, doc, source: "template", label: `Created from ${ind.label} template` });
 }
 
 export async function createBlankSite(name: string): Promise<ActionResult<{ siteId: string }>> {
-  const doc = generateDemoSite({ prompt: "A simple business website with home, about and contact pages" });
+  const { doc } = polishSite(generateDemoSite({ prompt: "A simple business website with home, about and contact pages" }));
   doc.brand.name = name.trim() || "My Website";
   return insertSite({ name: doc.brand.name, doc, source: "blank" });
 }

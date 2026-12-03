@@ -5,6 +5,7 @@ import { aiLive } from "@/lib/config";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeEdit } from "@/lib/ai/claude";
 import { applyDemoEdit } from "@/lib/site/demo-editor";
+import { polishSite } from "@/lib/site/quality";
 import { normalizeDoc } from "@/lib/site/schema";
 import { sameOrigin } from "@/lib/http/origin";
 
@@ -35,7 +36,9 @@ export async function POST(req: Request) {
     try {
       const r = await claudeEdit({ model: settings.model, effort: settings.effort, doc, instruction, pageId });
       await recordUsage(supabase, ctx, { kind: "edit", siteId: site.id, demo: false, model: r.model, input: r.inputTokens, output: r.outputTokens });
-      return NextResponse.json({ doc: r.doc, changes: r.summary.length ? r.summary : ["Applied your changes"], demo: false });
+      // Light polish only (contrast, images, links, wording): the layout stays exactly as the owner asked.
+      const p = polishSite(r.doc, { structural: false });
+      return NextResponse.json({ doc: p.doc, changes: r.summary.length ? r.summary : ["Applied your changes"], demo: false });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "AI error";
       await recordUsage(supabase, ctx, { kind: "edit", siteId: site.id, demo: false, model: settings.model, success: false, error: msg });

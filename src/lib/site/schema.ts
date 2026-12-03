@@ -29,6 +29,10 @@ export const FONT_KEYS = [
   "fraunces",
   "lora",
   "cormorant",
+  "bricolage",
+  "plus-jakarta",
+  "syne",
+  "libre-baskerville",
 ] as const;
 export type FontKey = (typeof FONT_KEYS)[number];
 

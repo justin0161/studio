@@ -10,6 +10,10 @@ export const FONTS: Record<FontKey, { label: string; family: string; google: str
   fraunces: { label: "Fraunces", family: "Fraunces", google: "Fraunces:wght@400;500;600;700", stack: "'Fraunces', Georgia, serif" },
   lora: { label: "Lora", family: "Lora", google: "Lora:wght@400;500;600;700", stack: "'Lora', Georgia, serif" },
   cormorant: { label: "Cormorant Garamond", family: "Cormorant Garamond", google: "Cormorant+Garamond:wght@400;500;600;700", stack: "'Cormorant Garamond', Georgia, serif" },
+  bricolage: { label: "Bricolage Grotesque", family: "Bricolage Grotesque", google: "Bricolage+Grotesque:wght@400;500;600;700", stack: "'Bricolage Grotesque', system-ui, sans-serif" },
+  "plus-jakarta": { label: "Plus Jakarta Sans", family: "Plus Jakarta Sans", google: "Plus+Jakarta+Sans:wght@400;500;600;700", stack: "'Plus Jakarta Sans', system-ui, sans-serif" },
+  syne: { label: "Syne", family: "Syne", google: "Syne:wght@400;500;600;700", stack: "'Syne', system-ui, sans-serif" },
+  "libre-baskerville": { label: "Libre Baskerville", family: "Libre Baskerville", google: "Libre+Baskerville:wght@400;700", stack: "'Libre Baskerville', Georgia, serif" },
 };
 
 export function fontHref(theme: Theme): string {
@@ -31,12 +35,41 @@ export function luminance(hex: string): number {
 }
 
 export function contrastText(bg: string): string {
-  return luminance(bg) > 0.42 ? "#111111" : "#ffffff";
+  // Whichever of near-black or white reads better on this colour.
+  const l = luminance(bg);
+  return (l + 0.05) / (luminance("#111111") + 0.05) > 1.05 / (l + 0.05) ? "#111111" : "#ffffff";
 }
 
 export function mix(a: string, b: string, t: number): string {
   const ca = hexToRgb(a), cb = hexToRgb(b);
   return "#" + ca.map((c, i) => Math.round(c + (cb[i] - c) * t).toString(16).padStart(2, "0")).join("");
+}
+
+/** WCAG contrast ratio between two colours (1–21). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Nudges a colour lighter or darker until it reads clearly on a background. */
+export function readableOn(color: string, bg: string, min = 4.5): string {
+  if (contrast(color, bg) >= min) return color;
+  const toward = luminance(bg) < 0.2 ? "#ffffff" : "#000000";
+  for (let t = 0.1; t <= 1; t += 0.1) {
+    const c = mix(color, toward, t);
+    if (contrast(c, bg) >= min) return c;
+  }
+  return toward;
+}
+
+/** Secondary text colour: a softened body colour that still reads on both section backgrounds. */
+export function mutedColor(theme: Pick<Theme, "text" | "background" | "surface">): string {
+  let c = mix(theme.text, theme.background, 0.38);
+  for (let t = 0.32; contrast(c, theme.background) < 4.6 || contrast(c, theme.surface) < 4.5; t -= 0.04) {
+    if (t <= 0) return theme.text;
+    c = mix(theme.text, theme.background, t);
+  }
+  return c;
 }
 
 export const RADIUS: Record<Theme["radius"], string> = { none: "0px", sm: "6px", md: "12px", lg: "22px" };
@@ -48,10 +81,14 @@ export function themeVars(theme: Theme): Record<string, string> {
   return {
     "--s-primary": theme.primary,
     "--s-on-primary": contrastText(theme.primary),
+    // Brand colour used as text (eyebrows, stat figures), adjusted per background so it always reads.
+    "--s-accent": readableOn(theme.primary, theme.background, 4.5),
+    "--s-accent-surface": readableOn(theme.primary, theme.surface, 4.5),
+    "--s-accent-dark": readableOn(theme.primary, dark, 4.5),
     "--s-bg": theme.background,
     "--s-surface": theme.surface,
     "--s-text": theme.text,
-    "--s-muted": mix(theme.text, theme.background, 0.38),
+    "--s-muted": mutedColor(theme),
     "--s-border": mix(theme.text, theme.background, 0.86),
     "--s-dark": dark,
     "--s-on-dark": isDark ? theme.text : "#ffffff",

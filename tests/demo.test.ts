@@ -59,7 +59,18 @@ describe("business name detection", () => {
 describe("industry detection", () => {
   it.each([
     ["A modern estate agency called Northside Homes in Manchester", "property"],
-    ["Happy Paws dog grooming salon in Leeds", "beauty"],
+    ["Happy Paws dog grooming salon in Leeds", "pets"],
+    ["A bakery in Brighton that sells sourdough and celebration cakes", "bakery"],
+    ["Independent coffee shop with brunch in Bath", "cafe"],
+    ["A barbershop in Glasgow doing skin fades", "barber"],
+    ["Hair salon specialising in balayage", "hair"],
+    ["Family dentist offering Invisalign in Leeds", "dental"],
+    ["Emergency plumber and boiler engineer in Cardiff", "plumber"],
+    ["Chartered accountants for small businesses", "accountant"],
+    ["Wedding photographer based in the Cotswolds", "photographer"],
+    ["A florist offering same-day bouquets", "florist"],
+    ["Reformer Pilates studio in Clapham", "yoga"],
+    ["A day spa with massage and facials", "beauty"],
     ["A SaaS analytics startup", "tech"],
     ["An Italian restaurant in Bristol", "restaurant"],
   ])("%s", async (prompt, key) => {

@@ -5,6 +5,7 @@ import { aiLive } from "@/lib/config";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage, type AiKind } from "@/lib/ai/service";
 import { claudeGenerate } from "@/lib/ai/claude";
 import { generateDemoSite } from "@/lib/site/demo-generator";
+import { assessSite, polishSite } from "@/lib/site/quality";
 import { safeFetchHtml, ImportError } from "@/lib/import/safe-fetch";
 import { analyseHtml, type SiteAnalysis } from "@/lib/import/extract";
 import { insertSite } from "@/app/actions/sites";
@@ -76,6 +77,11 @@ export async function POST(req: Request) {
     await recordUsage(supabase, ctx, { kind, demo: true, model: "demo" });
   }
 
+  // Every site goes through the same automatic polish and inspection before anyone sees it.
+  const polished = polishSite(doc);
+  doc = polished.doc;
+  const quality = assessSite(doc);
+
   const name = (body.name?.trim() || doc.brand.name).slice(0, 120);
   const created = await insertSite({
     name, doc, source: body.mode, sourceUrl,
@@ -83,5 +89,5 @@ export async function POST(req: Request) {
   });
   if (!created.ok) return NextResponse.json({ error: created.error }, { status: 400 });
 
-  return NextResponse.json({ siteId: created.siteId, demo: !live, note, issues: analysis?.issues ?? [], imported: analysis ? { name: analysis.facts.name, email: analysis.facts.email, phone: analysis.facts.phone } : null });
+  return NextResponse.json({ siteId: created.siteId, demo: !live, note, quality: { score: quality.score, passed: quality.passed, total: quality.total, fixes: polished.fixes }, issues: analysis?.issues ?? [], imported: analysis ? { name: analysis.facts.name, email: analysis.facts.email, phone: analysis.facts.phone } : null });
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Templates" };
 
 export default async function TemplatesPage() {
   await getContext();
-  const templates = INDUSTRIES.filter((i) => i.key !== "general").map((ind) => ({ ind, doc: generateDemoSite({ prompt: `A ${ind.label} business website with services, about, testimonials and contact pages` }) }));
+  const templates = INDUSTRIES.filter((i) => i.key !== "general").map((ind) => ({ ind, doc: generateDemoSite({ prompt: "", industry: ind.key }) }));
   return (
     <div className="animate-fade-up">
       <PageHeader title="Templates" description="Start from a professionally designed starting point, then make it yours in the editor or with AI." />

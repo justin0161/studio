@@ -38,10 +38,10 @@ function SiteLink({ link, ctx, className, style }: { link: Link; ctx: Ctx; class
 }
 
 const TONE_VARS: Record<Tone, Record<string, string>> = {
-  default: { "--t-bg": "var(--s-bg)", "--t-fg": "var(--s-text)", "--t-muted": "var(--s-muted)", "--t-card": "var(--s-surface)", "--t-border": "var(--s-border)", "--t-accent": "var(--s-primary)" },
-  muted: { "--t-bg": "var(--s-surface)", "--t-fg": "var(--s-text)", "--t-muted": "var(--s-muted)", "--t-card": "var(--s-bg)", "--t-border": "var(--s-border)", "--t-accent": "var(--s-primary)" },
+  default: { "--t-bg": "var(--s-bg)", "--t-fg": "var(--s-text)", "--t-muted": "var(--s-muted)", "--t-card": "var(--s-surface)", "--t-border": "var(--s-border)", "--t-accent": "var(--s-accent)" },
+  muted: { "--t-bg": "var(--s-surface)", "--t-fg": "var(--s-text)", "--t-muted": "var(--s-muted)", "--t-card": "var(--s-bg)", "--t-border": "var(--s-border)", "--t-accent": "var(--s-accent-surface)" },
   primary: { "--t-bg": "var(--s-primary)", "--t-fg": "var(--s-on-primary)", "--t-muted": "color-mix(in srgb, var(--s-on-primary) 78%, transparent)", "--t-card": "color-mix(in srgb, var(--s-on-primary) 12%, transparent)", "--t-border": "color-mix(in srgb, var(--s-on-primary) 22%, transparent)", "--t-accent": "var(--s-on-primary)" },
-  dark: { "--t-bg": "var(--s-dark)", "--t-fg": "var(--s-on-dark)", "--t-muted": "var(--s-on-dark-muted)", "--t-card": "color-mix(in srgb, var(--s-on-dark) 7%, transparent)", "--t-border": "color-mix(in srgb, var(--s-on-dark) 14%, transparent)", "--t-accent": "var(--s-primary)" },
+  dark: { "--t-bg": "var(--s-dark)", "--t-fg": "var(--s-on-dark)", "--t-muted": "var(--s-on-dark-muted)", "--t-card": "color-mix(in srgb, var(--s-on-dark) 7%, transparent)", "--t-border": "color-mix(in srgb, var(--s-on-dark) 14%, transparent)", "--t-accent": "var(--s-accent-dark)" },
 };
 
 const PAD = { sm: "py-12 @3xl:py-16", md: "py-20 @3xl:py-28", lg: "py-24 @3xl:py-36" };
@@ -172,7 +172,7 @@ function TextImage({ p, s, ctx }: { p: TextImageProps; s: Section; ctx: Ctx }) {
           {p.heading && <h2 className={H2}>{p.heading}</h2>}
           {p.text && <div className="mt-6 space-y-4 text-lg leading-relaxed text-[var(--t-muted)]">{p.text.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}</div>}
           {p.bullets.length > 0 && (
-            <ul className="mt-8 grid gap-3 @2xl:grid-cols-2">
+            <ul className={`mt-8 grid gap-3 ${p.bullets.length % 2 === 0 ? "@2xl:grid-cols-2" : ""}`}>
               {p.bullets.map((b, i) => (
                 <li key={i} className="flex items-start gap-3 rounded-[calc(var(--s-radius)*0.8)] bg-[var(--t-card)] p-4 ring-1 ring-[var(--t-border)]">
                   <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--t-accent)] text-[var(--t-bg)]"><Check className="size-3" strokeWidth={3} /></span>
@@ -193,10 +193,11 @@ function Stats({ p, s }: { p: StatsProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} align={s.style.align} />
-      <div className="grid grid-cols-2 gap-y-10 @3xl:flex @3xl:divide-x @3xl:divide-[var(--t-border)]">
+      <div className={`grid gap-y-10 @3xl:flex @3xl:divide-x @3xl:divide-[var(--t-border)] ${p.items.length % 2 ? "grid-cols-1" : "grid-cols-2"}`}>
         {p.items.map((it, i) => (
           <div key={i} className="px-2 text-center @3xl:flex-1 @3xl:px-8">
-            <p className={`${DISPLAY} text-5xl @3xl:text-[4.2rem] leading-none text-[var(--t-accent)]`}>{it.value}</p>
+            {/* Wordy values ("Same-day", "Insured") get a smaller size so they never overflow. */}
+            <p className={`${DISPLAY} leading-none text-[var(--t-accent)] ${it.value.length <= 4 ? "text-5xl @3xl:text-[4.2rem]" : it.value.length <= 8 ? "text-[2.6rem] @3xl:text-[3.4rem]" : "text-[2rem] @3xl:text-[2.6rem]"}`}>{it.value}</p>
             <p className="mt-3 text-[15px] font-medium text-[var(--t-muted)]">{it.label}</p>
           </div>
         ))}
@@ -271,11 +272,20 @@ function Pricing({ p, s, ctx }: { p: PricingProps; s: Section; ctx: Ctx }) {
   );
 }
 
+// Column count follows the number of people, so rows are always full.
+const TEAM_COLS: Record<number, string> = {
+  1: "mx-auto max-w-sm grid-cols-1",
+  2: "grid-cols-2 @3xl:mx-auto @3xl:max-w-3xl",
+  3: "grid-cols-2 @3xl:grid-cols-3",
+  4: "grid-cols-2 @5xl:grid-cols-4",
+  5: "grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4",
+};
+
 function Team({ p, s }: { p: TeamProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
-      <div className="grid grid-cols-2 gap-4 @3xl:grid-cols-3 @5xl:grid-cols-4 @3xl:gap-6">
+      <div className={`grid gap-4 @3xl:gap-6 ${TEAM_COLS[Math.min(p.members.length, 5)] ?? TEAM_COLS[5]}`}>
         {p.members.map((m, i) => (
           <div key={i} className="group">
             <div className="overflow-hidden rounded-[calc(var(--s-radius)*1.2)]">
@@ -392,10 +402,23 @@ export function SectionView({ section, ctx }: { section: Section; ctx: Ctx }) {
 
 // ------------------------------------------------------------------ shell
 
+const NAV_BP = {
+  md: { show: "@3xl:flex", hide: "@3xl:hidden" },
+  lg: { show: "@5xl:flex", hide: "@5xl:hidden" },
+  xl: { show: "@7xl:flex", hide: "@7xl:hidden" },
+};
+
 export function SiteShell({
   doc, page, ctx, showBranding, children,
 }: { doc: SiteDoc; page: Page; ctx: Ctx; showBranding: boolean; children: ReactNode }) {
   const navPages = doc.pages;
+  // The logo already links home, so the desktop nav leaves "Home" out.
+  const linkPages = doc.pages.filter((p) => p.slug !== "");
+  // Estimate the desktop nav's width and only show it once there's room; otherwise keep the menu button.
+  const navPx = linkPages.reduce((w, p) => w + 34 + p.title.length * 8.6, 0) + (doc.nav.showCta ? 52 + doc.nav.cta.label.length * 8.8 : 0);
+  const brandPx = doc.brand.logoUrl ? 140 : Math.min(320, 24 + doc.brand.name.length * 12);
+  const need = navPx + brandPx + 110;
+  const bp = need <= 760 ? NAV_BP.md : need <= 1010 ? NAV_BP.lg : NAV_BP.xl;
   const first = page.sections[0];
   // Over a full-bleed photo hero the header floats transparently on top of it.
   const overlay = first?.type === "hero" && (first.props as HeroProps).layout === "image-bg";
@@ -416,14 +439,14 @@ export function SiteShell({
               ? <img src={doc.brand.logoUrl} alt={doc.brand.name} className="h-9 w-auto" />
               : <span className="truncate">{doc.brand.name}</span>}
           </A>
-          <nav className="hidden items-center gap-1 text-[15px] font-medium @3xl:flex">
-            {navPages.map((p) => (
+          <nav className={`hidden items-center gap-1 text-[15px] font-medium ${bp.show}`}>
+            {linkPages.map((p) => (
               <A ctx={ctx} key={p.id} href={resolveHref("/" + p.slug, ctx)}
                 className={`rounded-full px-4 py-2 transition ${p.id === page.id ? (overlay ? "bg-white/15 text-white" : "bg-[var(--s-surface)] text-[var(--s-text)]") : linkTone}`}>{p.title}</A>
             ))}
             {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="ml-3 rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-primary)] px-5 py-2.5 font-semibold text-[var(--s-on-primary)] transition hover:brightness-110" />}
           </nav>
-          <details className="relative @3xl:hidden">
+          <details className={`relative ${bp.hide}`}>
             <summary className={`flex size-11 cursor-pointer list-none items-center justify-center rounded-full ${overlay ? "bg-white/15 backdrop-blur-md" : "border border-[var(--s-border)]"}`} aria-label="Menu">
               <span className="block h-0.5 w-4 bg-current shadow-[0_5px_0_currentColor,0_-5px_0_currentColor]" />
             </summary>

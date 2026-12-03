@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, FileText, History, ImageIcon, Loader2, Monitor, MousePointerClick,
   Palette, Plus, Redo2, Rocket, Smartphone, Sparkles, Tablet, Trash2, Undo2, X, ExternalLink, CloudOff, Wand2, Type, PartyPopper,
+  ShieldCheck, AlertTriangle, CircleCheck, CircleX,
 } from "lucide-react";
+import { assessSite, polishSite, type QualityReport } from "@/lib/site/quality";
 import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRenderer";
 import { SECTION_LIBRARY, createSection } from "@/lib/site/sections";
 import { FONT_KEYS, SECTION_TYPES, newId, type Page, type Section, type SectionType, type SiteDoc } from "@/lib/site/schema";
@@ -95,6 +97,18 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const [historyOpen, setHistoryOpen] = useState(false);
   const [pageMenu, setPageMenu] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [autoFixed, setAutoFixed] = useState<string[] | null>(null);
+
+  // The same automatic inspection every generated site goes through, kept live as the owner edits.
+  const report = useMemo(() => assessSite(doc), [doc]);
+  const ownerTodos = report.checks.filter((c) => c.status !== "pass" && c.group === "Before you publish");
+  const designIssues = report.checks.filter((c) => c.status !== "pass" && c.group !== "Before you publish");
+  const runAutoFix = () => {
+    const r = polishSite(doc);
+    if (r.fixes.length) commit(() => r.doc);
+    setAutoFixed(r.fixes);
+  };
 
   const dirty = doc !== savedDoc && JSON.stringify(doc) !== JSON.stringify(savedDoc);
   const shown = proposal?.doc ?? doc;
@@ -326,6 +340,12 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
           <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
           <button onClick={() => setHistoryOpen(true)} className={cn(iconBtn, "hidden sm:inline-flex")} title="Version history" aria-label="Version history"><History className="size-4" /></button>
+          <button onClick={() => { setAutoFixed(null); setCheckOpen(true); }} title="Site check"
+            className={cn("ml-1 hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition lg:inline-flex",
+              designIssues.length ? "bg-warn-soft text-warn hover:brightness-95" : "text-ink-2 hover:bg-soft")}>
+            {designIssues.length ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-good" />}
+            Site check <span className="tabular-nums text-ink-3">{report.passed}/{report.total}</span>
+          </button>
           <a href={previewHref} target="_blank" rel="noopener" onClick={openPreview} className="ml-1 hidden h-10 items-center gap-1.5 rounded-xl border border-line-2 px-3.5 text-[13.5px] font-medium hover:bg-soft sm:inline-flex"><Eye className="size-4" />Preview</a>
           <button onClick={publish} disabled={!canEdit || pending || !!proposal}
             className="ml-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(79,63,240,.7)] transition hover:bg-accent-ink disabled:opacity-50">
@@ -393,6 +413,12 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         </Modal>
       )}
 
+      {checkOpen && (
+        <Modal onClose={() => setCheckOpen(false)} className="max-w-xl p-0">
+          <SiteCheck report={report} fixed={autoFixed} canFix={canEdit && !proposal && designIssues.length > 0} onFix={runAutoFix} onClose={() => setCheckOpen(false)} />
+        </Modal>
+      )}
+
       {welcome && (
         <Modal onClose={() => setWelcome(false)} className="max-w-lg overflow-visible p-0">
           <Confetti />
@@ -401,6 +427,11 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
               <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15 animate-pop"><PartyPopper className="size-6" /></span>
               <p className="mt-5 text-[1.7rem] font-semibold leading-tight tracking-[-0.02em]">{doc.brand.name} is ready</p>
               <p className="mt-1.5 text-[15px] text-white/75">We built {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}: {doc.pages.map((p) => p.title).join(", ")}.</p>
+              <button onClick={() => { setWelcome(false); setAutoFixed(null); setCheckOpen(true); }}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[13px] font-medium text-white backdrop-blur hover:bg-white/25">
+                <ShieldCheck className="size-4" />Quality checked: {report.passed} of {report.total} checks passed
+                {ownerTodos.length > 0 && <span className="text-white/70">· {ownerTodos.length} for you to add</span>}
+              </button>
             </div>
             <div className="space-y-2 p-5">
               {[
@@ -623,6 +654,54 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone }: 
         </div>
       </div>
     </fieldset>
+  );
+}
+
+function SiteCheck({ report, fixed, canFix, onFix, onClose }: { report: QualityReport; fixed: string[] | null; canFix: boolean; onFix: () => void; onClose: () => void }) {
+  const groups = [...new Set(report.checks.map((c) => c.group))];
+  const designIssues = report.checks.filter((c) => c.status !== "pass" && c.group !== "Before you publish").length;
+  return (
+    <div className="flex max-h-[85vh] flex-col">
+      <div className="flex items-start gap-4 border-b border-line p-6">
+        <div className="relative flex size-14 shrink-0 items-center justify-center">
+          <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-soft" />
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(report.score / 100) * 97.4} 97.4`} className={report.score >= 90 ? "text-good" : report.score >= 70 ? "text-warn" : "text-bad"} /></svg>
+          <span className="text-[15px] font-semibold tabular-nums">{report.score}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-semibold">Site check</p>
+          <p className="text-[13.5px] text-ink-3">{report.passed} of {report.total} checks passed. We check design, photos, links, wording and search set-up every time your site changes.</p>
+        </div>
+        <button onClick={onClose} className="rounded-xl p-2 text-ink-3 hover:bg-soft" aria-label="Close"><X className="size-4" /></button>
+      </div>
+      <div className="flex-1 space-y-5 overflow-y-auto p-6">
+        {fixed && (
+          <div className="rounded-2xl bg-good-soft p-4 text-[13px] text-good">
+            <p className="font-semibold">{fixed.length ? "Fixed automatically" : "Nothing needed fixing"}</p>
+            {fixed.length > 0 && <ul className="mt-1.5 list-disc space-y-0.5 pl-4">{fixed.map((f) => <li key={f}>{f}</li>)}</ul>}
+            {fixed.length > 0 && <p className="mt-2 text-good/80">You can undo this with the undo button.</p>}
+          </div>
+        )}
+        {groups.map((g) => (
+          <div key={g}>
+            <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">{g}</p>
+            <ul className="space-y-1.5">
+              {report.checks.filter((c) => c.group === g).map((c) => (
+                <li key={c.id} className="flex gap-2.5 text-[13.5px]">
+                  {c.status === "pass" ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-good" /> : c.status === "warn" ? <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" /> : <CircleX className="mt-0.5 size-4 shrink-0 text-bad" />}
+                  <span><span className={c.status === "pass" ? "text-ink-2" : "font-medium"}>{c.label}</span>{c.detail && <span className="block text-[12.5px] text-ink-3">{c.detail}</span>}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 border-t border-line p-4">
+        <p className="flex-1 text-[12.5px] text-ink-3">{designIssues ? `${designIssues} design issue${designIssues === 1 ? "" : "s"} can be fixed automatically.` : "Design checks all pass."}</p>
+        {canFix && <button onClick={onFix} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white hover:bg-accent-ink"><Wand2 className="size-4" />Fix automatically</button>}
+        <button onClick={onClose} className="h-10 rounded-xl border border-line-2 px-4 text-[13.5px] font-medium hover:bg-soft">Done</button>
+      </div>
+    </div>
   );
 }
 

@@ -4,8 +4,8 @@
 // configured, and as a fallback if the AI call fails.
 
 import { createSection } from "./sections";
-import { industryPhoto, portrait } from "./photos";
-import { detectIndustry, type Industry } from "./industries";
+import { PhotoPicker } from "./photos";
+import { detectIndustry, INDUSTRIES, type Industry } from "./industries";
 import { mix, luminance } from "./theme";
 import { newId, normalizeDoc, type FontKey, type Page, type Section, type SiteDoc, type Theme } from "./schema";
 
@@ -25,6 +25,7 @@ export type GenerateInput = {
   prompt: string;
   facts?: ImportedFacts;
   palette?: string[]; // hex colours extracted from a reference image
+  industry?: string; // force a business type (templates) instead of detecting it
 };
 
 const COLOR_WORDS: [string, string][] = [
@@ -91,6 +92,7 @@ function parsePages(text: string, ind: Industry): string[] {
     [/\btestimonials?\b|\breviews\b/, "testimonials"], [/\bmenu\b/, "menu"], [/\bteam\b/, "team"], [/\bfaqs?\b/, "faq"],
   ];
   for (const [re, page] of map) if (re.test(t)) want.add(page);
+  if (want.size === 0 && ind.pages) ind.pages.forEach((p) => want.add(p));
   if (want.size === 0) {
     want.add("services"); want.add("about"); want.add("contact");
     if (ind.pricing) want.add("pricing");
@@ -152,16 +154,39 @@ function cleanList(items: string[] | undefined, max: number, minLen = 3, maxLen 
 export function generateDemoSite(input: GenerateInput): SiteDoc {
   const facts = input.facts ?? {};
   const corpus = [input.prompt, facts.name, facts.description, ...(facts.headings ?? []), ...(facts.paragraphs ?? []).slice(0, 10)].filter(Boolean).join(" ");
-  const ind = detectIndustry(corpus);
+  const ind = INDUSTRIES.find((i) => i.key === input.industry) ?? detectIndustry(corpus);
+  const copy = ind.copy ?? {};
   const location = parseLocation(input.prompt) ?? parseLocation(facts.description ?? "");
   const colors = parseColors(input.prompt);
   const style = parseStyle(input.prompt);
   const name = (facts.name?.trim() || parseName(input.prompt) || `${location ?? pick(["Northfield", "Oakwood", "Riverside", "Harbour", "Willow", "Summit"], input.prompt)} ${ind.noun}`).slice(0, 60);
   const theme = buildTheme(ind, colors, style, input.palette);
-  const pic = (_w: string, i: number, wd = 1200, h = 800) => industryPhoto(ind.key, i, wd, h);
-  const factImages = (facts.images ?? []).filter((u) => u.startsWith("https://")).slice(0, 8);
-  const heroImage = factImages[0] ?? pic("hero", 0, 2000, 1300);
-  const where = location ? ` in ${location}` : "";
+  const premium = style === "premium";
+
+  // Photos: the business's own images first, then hand-picked library photos for
+  // this exact business type. Nothing is ever repeated. Key slots are reserved
+  // first; galleries get what's left, and inner pages fall back to a clean text
+  // header rather than an off-topic photo.
+  const pagesWanted = parsePages(input.prompt, ind);
+  const has = (p: string) => pagesWanted.includes(p);
+  const homeBlocks = ind.home ?? ["services", "about", "stats", "testimonials"];
+  const photos = new PhotoPicker(ind.photos ?? ind.key, name + input.prompt);
+  const own = (facts.images ?? []).filter((u) => u.startsWith("https://")).slice(0, 12);
+  own.forEach((u) => photos.markUsed(u));
+  let ownIdx = 0;
+  const photo = (role: "hero" | "scene" | "detail", w: number, h: number) => own[ownIdx++] ?? photos.take(role, w, h);
+  const heroImg = photo("hero", 2000, 1300);
+  const homeAboutImg = homeBlocks.includes("about") ? photo("scene", 1200, 1400) : "";
+  const aboutPageImg = has("about") ? photo("scene", 1200, 1400) : "";
+  const innerHeroes = (has("services") || has("menu") ? 1 : 0);
+  const innerHeroImg = innerHeroes && (own.length > ownIdx || photos.ownLeft("hero") > 0) ? photo("hero", 2000, 1100) : "";
+  let left = Math.max(0, own.length - ownIdx) + photos.ownLeft();
+  const size = (max: number) => { const n = max >= 9 && left >= 9 ? 9 : left >= 5 ? 5 : left >= 4 ? 4 : 0; left -= n; return n; };
+  const portfolioCount = has("portfolio") ? Math.max(size(9), 4) : 0; // a portfolio page always shows work
+  const homeGalleryCount = homeBlocks.includes("gallery") ? size(5) : 0;
+  const galleryImages = (n: number) => Array.from({ length: n }, (_, i) => ({ src: photo("detail", i === 0 ? 1400 : 900, i === 0 ? 1400 : 900), caption: "" }));
+  const portfolioImages = galleryImages(portfolioCount);
+  const homeGalleryImages = galleryImages(homeGalleryCount);
 
   // Facts from an imported website take priority over template copy.
   const importedServices = cleanList(facts.headings, 6, 4, 60);
@@ -169,23 +194,35 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
     ? importedServices.map((title, i) => ({ icon: ind.services[i % ind.services.length].icon, title, text: ind.services[i % ind.services.length].text }))
     : ind.services;
   const aboutText = cleanList(facts.paragraphs, 2, 60, 600).join("\n\n") || ind.about;
-  const intro = facts.description && facts.description.length > 40 ? facts.description.slice(0, 300) : ind.intro + (location ? ` Proudly serving ${location} and the surrounding area.` : "");
+  const intro = facts.description && facts.description.length > 40 ? facts.description.slice(0, 300) : ind.intro;
   const headline = pick(ind.headlines, name);
-  const premium = style === "premium";
+  const cols = (n: number) => (n % 3 === 0 ? 3 : 2) as 2 | 3;
+  const plans = () => (ind.pricing ?? []).map((x) => ({ ...x, cta: { label: "Enquire", href: "/contact" }, highlighted: !!x.highlighted }));
 
-  const contact = createSection("contact", {
-    heading: "Get in touch",
-    text: `Tell us a little about what you need and we'll get back to you within one working day.`,
-    email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? ""),
-    hours: ind.key === "restaurant" ? "Tue–Sun, 9am–10pm" : "Mon–Fri, 8am–6pm",
-  });
+  const servicesSlug = has("menu") ? "menu" : has("services") ? "services" : "";
+  const servicesTitle = has("menu") ? "Menu" : copy.servicesPage ?? "Services";
+  const aboutHref = has("about") ? "/about" : "/contact";
 
-  const pagesWanted = parsePages(input.prompt, ind);
+  const ctaBlock = (heading = ind.ctaHeading, text = copy.ctaText ?? "") =>
+    createSection("cta", { heading, text, button: { label: ind.ctaLabel, href: "/contact" } }, { tone: "primary" });
+  const proof = (padding: "md" | "lg" = "md") => createSection("testimonials", { heading: copy.proof ?? "Kind words from our clients", items: ind.testimonials.slice(0, 3) }, { padding });
+  const statsBlock = () => createSection("stats", { heading: "", items: ind.stats.slice(0, 3) }, { tone: "dark", padding: "sm" });
+  const faqBlock = () => createSection("faq", { heading: copy.faq ?? "Questions we're often asked", items: ind.faq });
+
   const pages: Page[] = [];
-  const mk = (slug: string, title: string, sections: Section[], desc?: string): Page => ({
-    id: newId("p"), slug, title, sections,
-    seo: { title: slug ? `${title} | ${name}` : `${name}${where ? " | " + headline : ""}`.slice(0, 70), description: (desc ?? intro).slice(0, 160) },
-  });
+  const mk = (slug: string, title: string, sections: Section[], desc?: string): Page => {
+    // Alternate light/muted backgrounds so neighbouring sections never blur together.
+    let prev = "";
+    for (const s of sections) {
+      if (s.type === "hero" || s.type === "cta" || s.style.tone === "dark" || s.style.tone === "primary") { prev = s.style.tone; continue; }
+      s.style.tone = prev === "default" ? "muted" : "default";
+      prev = s.style.tone;
+    }
+    return {
+      id: newId("p"), slug, title, sections,
+      seo: { title: (slug ? `${title} | ${name}` : `${name} | ${ind.eyebrow}${location ? ` in ${location}` : ""}`).slice(0, 60), description: (desc ?? intro).slice(0, 155) },
+    };
+  };
 
   for (const p of pagesWanted) {
     if (p === "home") {
@@ -193,74 +230,86 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
         createSection("hero", {
           eyebrow: ind.eyebrow + (location ? ` · ${location}` : ""), heading: headline, subheading: intro,
           primaryCta: { label: ind.ctaLabel, href: "/contact" },
-          secondaryCta: { label: pagesWanted.includes("services") ? "Our services" : "Learn more", href: pagesWanted.includes("services") ? "/services" : "#" },
-          image: heroImage, layout: style === "minimal" ? "split" : "image-bg",
+          secondaryCta: servicesSlug ? { label: copy.secondaryCta ?? servicesTitle, href: `/${servicesSlug}` } : has("portfolio") ? { label: "See our work", href: "/portfolio" } : { label: "", href: "#" },
+          image: heroImg, layout: style === "minimal" ? "split" : "image-bg",
         }, { padding: "lg", align: premium ? "center" : "left" }),
-        createSection("features", { heading: ind.key === "restaurant" ? "What we serve" : "What we do", subheading: "", items: services.slice(0, 3), columns: 3 }, { tone: "muted" }),
-        createSection("textImage", { eyebrow: "About us", heading: `Why choose ${name}`, text: aboutText, bullets: ind.bullets, image: factImages[1] ?? pic("about", 1, 1200, 1400), cta: { label: "More about us", href: pagesWanted.includes("about") ? "/about" : "/contact" } }),
-        createSection("stats", { heading: "", items: ind.stats }, { tone: "dark", padding: "sm" }),
-        createSection("testimonials", { heading: "What our clients say", items: ind.testimonials }, { tone: "muted" }),
       ];
-      home.push(createSection("gallery", { heading: ind.galleryTitle, subheading: "", images: (factImages.length >= 5 ? factImages.slice(0, 5) : [0, 1, 2, 3, 4].map((i) => pic("g", i, 1000, 800))).map((src) => ({ src, caption: "" })) }));
-      home.push(createSection("cta", { heading: ind.ctaHeading, text: "Get in touch today for friendly advice and a no-obligation quote.", button: { label: "Contact us", href: "/contact" } }, { tone: "primary" }));
+      for (const block of homeBlocks) {
+        if (block === "services") {
+          const items = services.length >= 6 ? services.slice(0, 3) : services;
+          home.push(createSection("features", { heading: copy.services ?? "What we do", subheading: copy.servicesSub ?? "", items, columns: cols(items.length) }));
+        } else if (block === "about") {
+          home.push(createSection("textImage", { eyebrow: copy.aboutEyebrow ?? "About us", heading: copy.aboutHeading ?? `About ${name}`, text: aboutText.split("\n\n")[0], bullets: ind.bullets, image: homeAboutImg, imageSide: "right", cta: { label: has("about") ? "Our story" : ind.ctaLabel, href: aboutHref } }));
+        } else if (block === "stats") home.push(statsBlock());
+        else if (block === "testimonials") home.push(proof());
+        else if (block === "gallery" && homeGalleryImages.length) home.push(createSection("gallery", { heading: ind.galleryTitle, subheading: "", images: homeGalleryImages }));
+        else if (block === "faq") home.push(faqBlock());
+        else if (block === "pricing" && ind.pricing) home.push(createSection("pricing", { heading: "Prices", subheading: "", plans: plans() }));
+      }
+      home.push(ctaBlock());
       pages.push(mk("", "Home", home));
     }
     if (p === "services" || p === "menu") {
       const isMenu = p === "menu";
-      pages.push(mk(p, isMenu ? "Menu" : (ind.key === "beauty" ? "Treatments" : "Services"), [
-        createSection("hero", { eyebrow: isMenu ? "Our menu" : "Services", heading: isMenu ? "Seasonal, local, delicious" : `How we can help${where}`, subheading: intro, primaryCta: { label: "Get in touch", href: "/contact" }, secondaryCta: { label: "", href: "#" }, image: factImages[3] ?? pic("hero", 1, 2000, 1100), layout: "image-bg" }, { padding: "md" }),
-        createSection("features", { heading: isMenu ? "Highlights" : "Our services", subheading: "", items: services, columns: services.length % 3 === 0 ? 3 : 2 }),
-        ...(ind.pricing ? [createSection("pricing", { heading: "Pricing", subheading: "Clear, upfront prices. No hidden extras.", plans: ind.pricing.map((x) => ({ ...x, cta: { label: "Enquire", href: "/contact" }, highlighted: !!x.highlighted })) }, { tone: "muted" })] : []),
-        createSection("faq", { heading: "Frequently asked questions", items: ind.faq }),
-        createSection("cta", { heading: ind.ctaHeading, text: "", button: { label: "Contact us", href: "/contact" } }, { tone: "primary" }),
-      ]));
+      pages.push(mk(p, isMenu ? "Menu" : servicesTitle, [
+        createSection("hero", { eyebrow: ind.eyebrow, heading: copy.servicesHero ?? (isMenu ? "On the menu" : `How we can help${location ? ` in ${location}` : ""}`), subheading: copy.servicesHeroSub ?? intro, primaryCta: { label: ind.ctaLabel, href: "/contact" }, secondaryCta: { label: "", href: "#" }, image: innerHeroImg, layout: innerHeroImg ? "image-bg" : "centered" }, { padding: "md", align: innerHeroImg ? "left" : "center" }),
+        createSection("features", { heading: copy.services ?? "What we do", subheading: "", items: services, columns: cols(services.length) }),
+        ...(ind.pricing && !has("pricing") ? [createSection("pricing", { heading: "Prices", subheading: "Clear prices, agreed before we start.", plans: plans() })] : []),
+        faqBlock(),
+        ctaBlock(),
+      ], `${servicesTitle} from ${name}. ${intro}`));
     }
     if (p === "portfolio") {
-      const imgs = factImages.length >= 5 ? factImages.slice(0, 9) : [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => pic("g", i, 1000, 800));
-      pages.push(mk("portfolio", ind.key === "creative" ? "Work" : "Portfolio", [
-        createSection("gallery", { heading: ind.galleryTitle, subheading: `A selection of recent work from ${name}.`, images: imgs.map((src) => ({ src, caption: "" })) }, { padding: "lg" }),
-        createSection("testimonials", { heading: "Kind words", items: ind.testimonials.slice(0, 3) }, { tone: "muted" }),
-        createSection("cta", { heading: ind.ctaHeading, text: "", button: { label: "Start your project", href: "/contact" } }, { tone: "primary" }),
+      pages.push(mk("portfolio", ind.key === "photographer" ? "Portfolio" : "Our work", [
+        createSection("gallery", { heading: ind.galleryTitle, subheading: `A selection of recent work from ${name}.`, images: portfolioImages }, { padding: "lg" }),
+        proof(),
+        ctaBlock(),
       ]));
     }
-    if (p === "pricing" && !pagesWanted.includes("services")) {
-      const plans = ind.pricing ?? [
+    if (p === "pricing") {
+      const list = ind.pricing ?? [
         { name: "Essential", price: "From £99", period: "", description: "For smaller projects", features: ["Initial consultation", "Core service"] },
         { name: "Signature", price: "From £249", period: "", description: "Most popular", features: ["Everything in Essential", "Priority scheduling", "Aftercare"], highlighted: true },
-        { name: "Bespoke", price: "POA", period: "", description: "Tailored to you", features: ["Dedicated contact", "Custom scope"] },
+        { name: "Bespoke", price: "On request", period: "", description: "Tailored to you", features: ["Dedicated contact", "Custom scope"] },
       ];
-      pages.push(mk("pricing", "Pricing", [
-        createSection("pricing", { heading: "Simple, transparent pricing", subheading: "Every quote is clear and fixed before work begins.", plans: plans.map((x) => ({ ...x, cta: { label: "Enquire", href: "/contact" }, highlighted: !!x.highlighted })) }, { padding: "lg" }),
-        createSection("faq", { heading: "Questions", items: ind.faq }, { tone: "muted" }),
+      pages.push(mk("pricing", "Prices", [
+        createSection("pricing", { heading: "Prices", subheading: "Clear prices, agreed before we start.", plans: list.map((x) => ({ ...x, cta: { label: "Enquire", href: "/contact" }, highlighted: !!x.highlighted })) }, { padding: "lg" }),
+        faqBlock(),
+        ctaBlock(),
       ]));
     }
     if (p === "about") {
       pages.push(mk("about", "About", [
-        createSection("textImage", { eyebrow: "Our story", heading: `About ${name}`, text: aboutText, bullets: ind.bullets, image: factImages[2] ?? pic("about", 2, 1200, 1400), imageSide: "left" }, { padding: "lg" }),
-        createSection("stats", { heading: "", items: ind.stats }, { tone: "muted", padding: "sm" }),
-        createSection("team", { heading: "Meet the team", subheading: "", members: ["Alex Morgan|Founder", "Sam Patel|Operations lead", "Jo Williams|Senior specialist"].map((s, i) => { const [n, r] = s.split("|"); return { name: n, role: r, image: portrait(i) }; }) }),
-        createSection("cta", { heading: "Let's work together", text: "", button: { label: "Get in touch", href: "/contact" } }, { tone: "dark" }),
+        createSection("textImage", { eyebrow: copy.aboutEyebrow ?? "Our story", heading: copy.aboutHeading ?? `About ${name}`, text: aboutText, bullets: ind.bullets, image: aboutPageImg, imageSide: "left", cta: { label: "", href: "#" } }, { padding: "lg" }),
+        statsBlock(),
+        proof(),
+        ctaBlock(),
       ]));
     }
-    if (p === "team" && !pagesWanted.includes("about")) {
-      pages.push(mk("team", "Team", [createSection("team", { heading: "Meet the team", subheading: "", members: ["Alex Morgan|Founder", "Sam Patel|Operations lead", "Jo Williams|Senior specialist"].map((s, i) => { const [n, r] = s.split("|"); return { name: n, role: r, image: portrait(i) }; }) }, { padding: "lg" })]));
-    }
-    if (p === "testimonials") {
-      pages.push(mk("testimonials", "Reviews", [
-        createSection("testimonials", { heading: "What our clients say", items: ind.testimonials }, { padding: "lg" }),
-        createSection("stats", { heading: "", items: ind.stats }, { tone: "muted", padding: "sm" }),
+    if (p === "team") {
+      pages.push(mk("team", "Team", [
+        createSection("team", { heading: "Meet the team", subheading: "The people you'll be working with.", members: ["Founder", "Manager", "Specialist"].map((role, i) => ({ name: "Team member", role, image: photos.portrait(i) })) }, { padding: "lg" }),
+        ctaBlock(),
       ]));
     }
-    if (p === "faq") pages.push(mk("faq", "FAQ", [createSection("faq", { heading: "Frequently asked questions", items: ind.faq }, { padding: "lg" })]));
-    if (p === "contact") pages.push(mk("contact", "Contact", [contact]));
+    if (p === "testimonials") pages.push(mk("testimonials", "Reviews", [proof("lg"), statsBlock(), ctaBlock()]));
+    if (p === "faq") pages.push(mk("faq", "FAQ", [createSection("faq", { heading: copy.faq ?? "Questions we're often asked", items: ind.faq }, { padding: "lg" }), ctaBlock()]));
+    if (p === "contact") {
+      pages.push(mk("contact", "Contact", [createSection("contact", {
+        heading: ind.hours ? "Visit us" : "Get in touch",
+        text: copy.contactText ?? "Send us a message and we'll reply within one working day.",
+        email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? ""),
+        hours: ind.hours ?? "Mon–Fri 9am–5.30pm",
+      }, { padding: "lg" })]));
+    }
   }
 
   return normalizeDoc({
     version: 1,
     brand: { name, tagline: ind.eyebrow + (location ? ` in ${location}` : ""), logoUrl: "" },
     theme,
-    seo: { title: `${name} | ${ind.eyebrow}`.slice(0, 70), description: intro.slice(0, 160) },
-    nav: { cta: { label: "Contact us", href: "/contact" }, showCta: true },
+    seo: { title: `${name} | ${ind.eyebrow}`.slice(0, 60), description: intro.slice(0, 155) },
+    nav: { cta: { label: ind.ctaLabel, href: "/contact" }, showCta: true },
     footer: { text: "", email: facts.email ?? "", phone: facts.phone ?? "", address: facts.address ?? (location ?? "") },
     pages,
   });
