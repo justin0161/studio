@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="text-xs text-ink-3">© {new Date().getFullYear()} Caspa Studio</p>
       </div>
       <div className="relative m-3 hidden overflow-hidden rounded-[28px] bg-[#0d0c17] text-white lg:block">
-        <div aria-hidden className="absolute -right-32 -top-40 size-[620px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.55),transparent_62%)]" />
+        <div aria-hidden className="absolute -right-32 -top-40 size-[620px] rounded-full bg-[radial-gradient(circle,rgba(106,92,255,.55),transparent_62%)]" />
         <div aria-hidden className="absolute -bottom-52 -left-24 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(192,132,252,.22),transparent_62%)]" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(70%_60%_at_50%_45%,black,transparent)]" />
         <div className="relative flex h-full flex-col justify-center px-16">

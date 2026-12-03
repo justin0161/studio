@@ -56,7 +56,7 @@ export default async function BillingPage() {
         {((plans ?? []) as Plan[]).map((p) => {
           const current = p.id === ctx.plan.id;
           return (
-            <Card key={p.id} className={cn("flex flex-col p-5", current && "border-accent ring-2 ring-accent/15")}>
+            <Card key={p.id} className={cn("flex flex-col p-5", current && "ring-[1.5px] ring-accent")}>
               <div className="flex items-center justify-between"><p className="font-semibold">{p.name}</p>{current && <Badge tone="accent">Current</Badge>}</div>
               <p className="mt-3 text-2xl font-semibold">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className="text-sm font-normal text-ink-3">/mo</span></p>
               <ul className="mt-4 flex-1 space-y-2 text-[13px] text-ink-2">

@@ -10,7 +10,7 @@ export function UseTemplateButton({ templateId, size = "sm", label = "Use templa
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <Button size={size} variant={size === "sm" ? "primary" : "accent"} disabled={pending} onClick={() => start(async () => {
+    <Button size={size} variant={size === "sm" ? "secondary" : "accent"} disabled={pending} onClick={() => start(async () => {
       const r = await createFromTemplate(templateId);
       if (!r.ok) alert(r.error); else router.push(`/editor/${r.siteId}?new=1`);
     })}>

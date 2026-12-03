@@ -1,31 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  /* Caspa Studio brand: cool neutral greys, deep ink and a single indigo accent. */
-  --bg: #f1f1f5;
-  --canvas: #fcfcfd;
+  /* Caspa Studio: crisp zinc neutrals, near-black ink and one vivid violet. */
+  --frame: #0c0c11;
+  --bg: #f4f4f5;
+  --canvas: #ffffff;
   --panel: #ffffff;
-  --ink: #111118;
-  --ink-2: #4b4b58;
-  --ink-3: #767584;
-  --line: #e7e7ed;
-  --line-2: #d7d7e0;
-  --soft: #f3f3f7;
-  --accent: #4b3fd1;
-  --accent-ink: #3a2fb0;
-  --accent-soft: #ecebfc;
-  --good: #0f8a5f;
-  --good-soft: #e5f4ec;
-  --warn: #9a5b06;
-  --warn-soft: #fbf1dc;
-  --bad: #c42b22;
-  --bad-soft: #fbe9e7;
+  --ink: #09090b;
+  --ink-2: #3f3f46;
+  --ink-3: #71717a;
+  --line: #e9e9ec;
+  --line-2: #d9d9de;
+  --soft: #f4f4f6;
+  --accent: #5b4cff;
+  --accent-ink: #4535e8;
+  --accent-soft: #efedff;
+  --good: #059669;
+  --good-soft: #ecfdf5;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-canvas: var(--canvas);
+  --color-frame: var(--frame);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);

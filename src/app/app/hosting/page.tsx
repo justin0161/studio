@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Globe, Lock, Server, Sparkles, Zap } from "lucide-react";
-import { ButtonLink, Card, EmptyState } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { getContext } from "@/lib/data";
@@ -25,20 +25,14 @@ export default async function HostingPage() {
 
   return (
     <div className="animate-fade-up">
-      <div className="relative mb-8 overflow-hidden rounded-[20px] bg-[#0d0c17] px-6 py-8 text-white sm:px-9 sm:py-9">
-        <div className="pointer-events-none absolute -right-20 -top-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.55),transparent_65%)]" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[360px] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,.25),transparent_65%)]" />
-        <div className="relative max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-medium text-white/80"><Server className="size-3.5" />Hosting</p>
-          <h1 className="mt-4 text-[1.8rem] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[2.2rem]">Your websites, online and looked after</h1>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-white/65">Put a site online, connect your own domain, manage its files and backups, and check it&apos;s healthy. All in one place, with nothing technical to set up.</p>
-          <div className="mt-6 flex flex-wrap gap-2 text-[13px]">
-            {[{ icon: Zap, t: "Fast global hosting" }, { icon: Lock, t: "HTTPS on every address" }, { icon: Globe, t: `${live} of ${(sites ?? []).length} site${(sites ?? []).length === 1 ? "" : "s"} online` }].map((x) => (
-              <span key={x.t} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-white/85"><x.icon className="size-3.5" />{x.t}</span>
+      <PageHeader icon={<Server />} title="Hosting" description="Put websites online, connect your own domain, and manage files, backups and health."
+        actions={
+          <div className="flex flex-wrap gap-2 text-[12.5px]">
+            {[{ icon: Globe, t: `${live} of ${(sites ?? []).length} online` }, { icon: Lock, t: "HTTPS everywhere" }, { icon: Zap, t: "Global CDN" }].map((x) => (
+              <span key={x.t} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 font-medium text-ink-2"><x.icon className="size-3.5 text-ink-3" />{x.t}</span>
             ))}
           </div>
-        </div>
-      </div>
+        } />
 
       {(sites ?? []).length === 0 ? (
         <Card><EmptyState icon={<Globe className="size-5" />} title="Nothing to host yet" description="Create a website first. It gets its own hosting the moment you make it." action={<ButtonLink href="/app/create">Create a website</ButtonLink>} /></Card>

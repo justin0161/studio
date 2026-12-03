@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Eye, LayoutTemplate, SearchX } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, PageHeader } from "@/components/ui";
 import { getContext } from "@/lib/data";
 import {
   LOOK_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, fontLabel, industryOf, pageCount, searchTemplates,
@@ -31,15 +31,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="animate-fade-up">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">Template library</p>
-          <h1 className="mt-1.5 text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.3rem]">
-            {TEMPLATES.length} designs, <span className="font-serif font-normal italic tracking-[-0.01em]">every one different</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-[15px] text-ink-3">Each template is a complete website with real copy, photos and pages for its kind of business. Pick one, then make it yours in the editor.</p>
-        </div>
-      </div>
+      <PageHeader icon={<LayoutTemplate />} title="Templates" description={`${TEMPLATES.length} complete websites with real copy, photos and pages for each kind of business. Pick one, then make it yours.`} />
 
       <TemplateFilters categories={categories} pages={pages} looks={looks} total={searchTemplates({ ...filters, category: undefined }).length} />
 

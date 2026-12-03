@@ -27,7 +27,7 @@ const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol
 
 function PromptBox({ big }: { big?: boolean }) {
   return (
-    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(75,63,209,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
+    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(91,76,255,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
       <Sparkles className="ml-3 size-5 shrink-0 text-accent" />
       <label htmlFor={big ? "hero-prompt" : "cta-prompt"} className="sr-only">Describe your business</label>
       <input
@@ -72,7 +72,7 @@ export default async function Home() {
     <div className="min-h-dvh bg-white text-ink">
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(108,92,240,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(192,132,252,.18),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(192,132,252,.18),transparent_70%)]" />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.18] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
 
         <header className="relative z-20">
@@ -270,7 +270,7 @@ export default async function Home() {
             {(plans ?? []).map((p) => {
               const hot = p.id === "pro";
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(75,63,209,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(91,76,255,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute right-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ml-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
@@ -314,7 +314,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ final cta */}
       <section className="px-3 pb-3 sm:px-5 sm:pb-5">
         <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-24 text-center text-white sm:py-32">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(108,92,240,.5),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(106,92,255,.5),transparent_70%)]" />
           <h2 className="mx-auto max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
           <div className="mt-10 flex justify-center"><PromptBox /></div>

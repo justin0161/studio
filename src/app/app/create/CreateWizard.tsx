@@ -73,7 +73,7 @@ function Building({ mode, step, live, label }: { mode: Mode; step: number; live:
   const show = (n: number) => step >= n;
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-bg">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(108,92,240,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(75,63,209,.10),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(91,76,255,.10),transparent)]" />
       <div className="relative mx-auto grid min-h-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_340px] lg:px-8">
         <div className="order-2 lg:order-1">
           <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06]">
@@ -258,7 +258,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
   return (
     <div className="relative">
       {backdrop && <div className="fixed inset-0 -z-10 hidden md:block">{backdrop}</div>}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(108,92,240,.2),rgba(75,63,209,.08),transparent)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(106,92,255,.2),rgba(91,76,255,.08),transparent)] blur-2xl" />
       <div className="relative mx-auto max-w-3xl pt-2 sm:pt-8 animate-fade-up">
         <div className="text-center">
           <h1 className="text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.2rem]">
@@ -272,7 +272,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop }
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); void generate(); }}
-          className="mt-9 rounded-[18px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(75,63,209,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
+          className="mt-9 rounded-[18px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(91,76,255,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
           {mode === "url" && (
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Globe className="size-5 shrink-0 text-accent" />

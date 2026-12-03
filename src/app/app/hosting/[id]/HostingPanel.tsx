@@ -82,7 +82,7 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-white hover:bg-black");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(75,63,209,.7)] hover:bg-accent-ink");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(91,76,255,.7)] hover:bg-accent-ink");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -126,55 +126,55 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       <Link href="/app/hosting" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All hosting</Link>
 
       {/* ---- server hero */}
-      <div className="relative overflow-hidden rounded-[20px] bg-[#0d0c17] text-white">
-        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(108,92,240,.5),transparent_65%)]" />
-        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(125,211,252,.28),transparent_65%)]" : "bg-[radial-gradient(circle,rgba(255,255,255,.08),transparent_65%)]")} />
+      <div className="relative overflow-hidden rounded-2xl bg-panel shadow-card">
+        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.14),transparent_65%)]" />
+        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(52,211,153,.12),transparent_65%)]" : "bg-transparent")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-semibold", online ? "bg-good/20 text-[#6ee7b7]" : "bg-white/10 text-white/70")}>
+              <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-semibold", online ? "bg-good-soft text-good" : "bg-soft text-ink-3")}>
                 <Dot on={online} pulse />{online ? "Online · serving visitors" : "Offline · only you can see it"}
               </span>
-              {online && data.unpublishedChanges && <span className="rounded-full bg-[#fbbf24]/15 px-3 py-1 text-[12.5px] font-semibold text-[#fcd34d]">Unpublished changes</span>}
+              {online && data.unpublishedChanges && <span className="rounded-full bg-warn-soft px-3 py-1 text-[12.5px] font-semibold text-warn">Unpublished changes</span>}
             </div>
             <h1 className="mt-4 truncate text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{data.site.name}</h1>
-            <div className="mt-4 flex max-w-xl items-center gap-2 rounded-2xl bg-white/[.07] p-1.5 pl-4 ring-1 ring-white/10">
-              <Lock className="size-3.5 shrink-0 text-[#6ee7b7]" />
-              <span className="min-w-0 flex-1 truncate text-[13.5px] text-white/85">{liveUrl.replace(/^https?:\/\//, "")}</span>
-              <CopyButton text={liveUrl} className="bg-white/10 text-white hover:bg-white/20" />
+            <div className="mt-4 flex max-w-xl items-center gap-2 rounded-xl bg-soft p-1.5 pl-4 ring-1 ring-inset ring-ink/[.05]">
+              <Lock className="size-3.5 shrink-0 text-good" />
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2">{liveUrl.replace(/^https?:\/\//, "")}</span>
+              <CopyButton text={liveUrl} className="bg-panel text-ink shadow-card hover:bg-soft" />
             </div>
-            {data.domains[0] && <p className="mt-2 text-[13px] text-white/55">Custom domain: <span className="text-white/80">{data.domains[0].hostname}</span> · {domainStatusText(data.domains[0].status)}</p>}
+            {data.domains[0] && <p className="mt-2 text-[13px] text-ink-3">Custom domain: <span className="text-ink-2">{data.domains[0].hostname}</span> · {domainStatusText(data.domains[0].status)}</p>}
             <div className="mt-6 flex flex-wrap gap-2">
               {online ? (
                 <>
-                  <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={cn(btn, "bg-white text-ink hover:bg-white/90")}><ExternalLink className="size-4" />Visit site</a>
+                  <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={cn(btn, "bg-ink text-white hover:bg-[#27272a]")}><ExternalLink className="size-4" />Visit site</a>
                   {data.unpublishedChanges && data.canEdit && <button onClick={goLive} disabled={pending} className={btnAccent}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Publish changes</button>}
                 </>
               ) : (
                 data.canEdit && <button onClick={goLive} disabled={pending} className={cn(btn, "h-11 bg-good px-5 text-white shadow-[0_10px_30px_-10px_rgba(16,185,129,.8)] hover:brightness-110")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Put it online</button>
               )}
-              <Link href={`/editor/${data.site.id}`} className={cn(btn, "bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/15")}><PenLine className="size-4" />Edit website</Link>
+              <Link href={`/editor/${data.site.id}`} className={cn(btn, "bg-panel text-ink shadow-card hover:bg-soft")}><PenLine className="size-4" />Edit website</Link>
             </div>
-            {error && <p className="mt-3 text-[13px] text-[#fca5a5]">{error}</p>}
+            {error && <p className="mt-3 text-[13px] text-bad">{error}</p>}
           </div>
           <a href={online ? `/s/${data.site.slug}` : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="group block">
-            <div className="overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] ring-1 ring-white/10 transition group-hover:-translate-y-1">
+            <div className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(9,9,11,.07),0_24px_60px_-24px_rgba(9,9,11,.3)] transition group-hover:-translate-y-1">
               <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">{data.domains.find((d) => d.status === "active")?.hostname ?? `/s/${data.site.slug}`}</span></div>
               <div className={cn(!online && "opacity-60 grayscale")}>{preview}</div>
             </div>
           </a>
         </div>
-        <div className="relative grid grid-cols-2 border-t border-white/10 sm:grid-cols-4">
+        <div className="relative grid grid-cols-2 border-t border-line sm:grid-cols-4">
           {[
             { icon: MousePointerClick, label: "Visits · 30 days", value: data.stats.views.toLocaleString("en-GB"), hint: trend === null ? undefined : `${trend >= 0 ? "+" : ""}${trend}% vs previous` },
             { icon: Inbox, label: "Enquiries · 30 days", value: String(data.stats.leads) },
             { icon: FileText, label: "Pages", value: String(data.pages.length) },
             { icon: ShieldCheck, label: "Site check", value: `${data.quality.passed}/${data.quality.total}` },
           ].map((s, i) => (
-            <div key={s.label} className={cn("px-6 py-4 sm:px-9", i % 2 === 1 && "border-l border-white/10", i >= 2 && "border-t border-white/10 sm:border-t-0", i === 2 && "sm:border-l")}>
-              <p className="flex items-center gap-1.5 text-[12px] text-white/55"><s.icon className="size-3.5" />{s.label}</p>
+            <div key={s.label} className={cn("px-6 py-4 sm:px-9", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-l")}>
+              <p className="flex items-center gap-1.5 text-[12px] text-ink-3"><s.icon className="size-3.5" />{s.label}</p>
               <p className="mt-1 text-[22px] font-semibold tabular-nums">{s.value}</p>
-              {s.hint && <p className="text-[11.5px] text-white/45">{s.hint}</p>}
+              {s.hint && <p className="text-[11.5px] text-ink-3">{s.hint}</p>}
             </div>
           ))}
         </div>

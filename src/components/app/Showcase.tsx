@@ -11,10 +11,10 @@ export function Showcase() {
     <section className="mt-14">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Caspa Studio</p>
-          <h2 className="mt-1.5 text-[1.5rem] font-semibold tracking-[-0.03em] sm:text-[1.75rem]">Need a spark? Start from one of these</h2>
+          <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Inspiration</h2>
+          <p className="mt-0.5 text-[13.5px] text-ink-3">Real websites built by Caspa Studio from a single sentence.</p>
         </div>
-        <p className="hidden max-w-xs text-right text-[13px] text-ink-3 md:block">Every one was built by Caspa Studio from a single sentence. Hover to scroll through it.</p>
+        <p className="hidden text-[12.5px] text-ink-3 md:block">Hover a design to scroll through it</p>
       </div>
       <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
         {sites.map((s) => (

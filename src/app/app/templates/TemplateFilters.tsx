@@ -37,7 +37,7 @@ export function TemplateFilters({ categories, pages, looks, total }: { categorie
   const look = params.get("look");
   const active = !!(params.get("q") || category || pageKey || look);
 
-  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition",
+  const chip = (on: boolean) => cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition",
     on ? "border-ink bg-ink text-white" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
 
   return (
@@ -47,19 +47,19 @@ export function TemplateFilters({ categories, pages, looks, total }: { categorie
           <span className="sr-only">Search templates</span>
           {pending ? <Loader2 className="absolute left-4 top-1/2 size-[18px] -translate-y-1/2 animate-spin text-ink-3" /> : <Search className="absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" />}
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by business, style or feature, e.g. bakery, dark, one page…"
-            className="h-12 w-full rounded-2xl border border-line-2 bg-panel pl-11 pr-10 text-[15px] outline-none transition placeholder:text-ink-3 focus:border-ink focus:ring-4 focus:ring-ink/5" />
+            className="h-10 w-full rounded-xl border border-line-2 bg-panel pl-11 pr-10 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Number of pages" value={pageKey ?? ""} onChange={(e) => set({ pages: e.target.value || null })}
-            className="h-12 rounded-2xl border border-line-2 bg-panel px-3.5 text-[14px] font-medium outline-none focus:border-ink">
+            className="h-10 rounded-xl border border-line-2 bg-panel px-3 text-[13.5px] font-medium outline-none focus:border-ink">
             <option value="">Any number of pages</option>
             {pages.map((p) => <option key={p.key} value={p.key}>{p.label} ({p.count})</option>)}
           </select>
-          <div className="flex h-12 items-center rounded-2xl border border-line-2 bg-panel p-1" role="group" aria-label="Style">
+          <div className="flex h-10 items-center rounded-xl border border-line-2 bg-panel p-1" role="group" aria-label="Style">
             {[{ key: "", label: "All styles" }, ...looks].map((l) => (
               <button key={l.key || "all"} type="button" aria-pressed={(look ?? "") === l.key} onClick={() => set({ look: l.key || null })}
-                className={cn("h-full rounded-xl px-3 text-[13.5px] font-medium transition", (look ?? "") === l.key ? "bg-ink text-white" : "text-ink-2 hover:text-ink")}>{l.label}</button>
+                className={cn("h-full rounded-lg px-2.5 text-[13px] font-medium transition", (look ?? "") === l.key ? "bg-soft text-ink shadow-[inset_0_0_0_1px_rgba(9,9,11,.06)]" : "text-ink-3 hover:text-ink")}>{l.label}</button>
             ))}
           </div>
         </div>

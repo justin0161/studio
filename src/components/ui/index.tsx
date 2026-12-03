@@ -1,17 +1,17 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#272633] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
+  primary: "bg-ink text-white hover:bg-[#27272a] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
   secondary: "bg-panel text-ink shadow-card hover:bg-soft",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-white hover:bg-black",
-  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(75,63,209,.7)]",
+  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(91,76,255,.7)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
@@ -85,15 +85,15 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 export function PageHeader({ title, description, actions, sub, icon, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean; icon?: ReactNode; eyebrow?: string }) {
   const H = sub ? "h2" : "h1";
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", sub ? "mb-6" : "mb-8")}>
-      <div className="flex items-start gap-4">
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", sub ? "mb-6" : "mb-8")}>
+      <div className="flex items-center gap-4">
         {icon && !sub && (
-          <span className="hidden size-12 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-b from-white to-soft text-accent shadow-card sm:flex [&>svg]:size-[22px]">{icon}</span>
+          <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-panel text-ink-2 shadow-card sm:flex [&>svg]:size-5">{icon}</span>
         )}
         <div>
           {eyebrow && !sub && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>}
-          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.75rem] font-semibold leading-tight tracking-[-0.032em] sm:text-[2rem]"}>{title}</H>
-          {description && <p className={cn("text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1 text-[15px]")}>{description}</p>}
+          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[1.75rem]"}>{title}</H>
+          {description && <p className={cn("max-w-2xl text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1 text-[14.5px]")}>{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -104,7 +104,7 @@ export function PageHeader({ title, description, actions, sub, icon, eyebrow }: 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="relative flex flex-col items-center overflow-hidden px-6 py-16 text-center">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(108,92,240,.09),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(106,92,255,.09),transparent)]" />
       {icon && (
         <div className="relative mb-5">
           <span aria-hidden className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/20" />
@@ -133,15 +133,20 @@ export function Stat({ label, value, hint, icon, children }: { label: string; va
 }
 
 export function Alert({ tone = "accent", children, className }: { tone?: "accent" | "warn" | "bad" | "good"; children: ReactNode; className?: string }) {
-  const t = { accent: "bg-accent-soft text-accent-ink border-accent/15", warn: "bg-warn-soft text-warn border-warn/20", bad: "bg-bad-soft text-bad border-bad/20", good: "bg-good-soft text-good border-good/20" }[tone];
-  return <div className={cn("rounded-xl border px-4 py-3 text-sm", t, className)}>{children}</div>;
+  const dot = { accent: "bg-accent", warn: "bg-[#f59e0b]", bad: "bg-bad", good: "bg-good" }[tone];
+  return (
+    <div role={tone === "bad" ? "alert" : undefined} className={cn("flex gap-3 rounded-xl bg-soft/70 px-4 py-3 text-[13.5px] leading-relaxed text-ink-2 ring-1 ring-inset ring-line/80 [&_strong]:font-semibold [&_strong]:text-ink", tone === "bad" && "bg-bad-soft text-bad ring-bad/15", className)}>
+      <span aria-hidden className={cn("mt-[7px] size-1.5 shrink-0 rounded-full", dot)} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }
 
 export function Meter({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.07]">
-      <div className={cn("h-full rounded-full transition-all", pct >= 90 ? "bg-bad" : pct >= 70 ? "bg-warn" : "bg-gradient-to-r from-accent to-[#8b7bff]")} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#8b7bff]")} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -151,11 +156,18 @@ export function Meter({ value, max }: { value: number; max: number }) {
  * finished with a violet full stop in its opening. Pure SVG, so it is crisp at every size.
  */
 export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
+  // Unique ids: a hidden copy of the logo earlier in the page must not own the gradient.
+  const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden>
-      <rect width="32" height="32" rx="9" fill={light ? "#f6f6f8" : "#111118"} />
-      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#111118" : "#f6f6f8"} strokeWidth="2.7" strokeLinecap="round" />
-      <circle cx="22.4" cy="16" r="2" fill="#8b7bff" />
+      <defs>
+        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7d70ff" /><stop offset="1" stopColor="#4535e8" /></linearGradient>
+        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill={light ? "#ffffff" : `url(#m${id})`} />
+      {!light && <rect width="32" height="32" rx="9" fill={`url(#s${id})`} />}
+      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#5b4cff" : "#ffffff"} strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="22.4" cy="16" r="2" fill={light ? "#5b4cff" : "#ffffff"} />
     </svg>
   );
 }
@@ -163,8 +175,8 @@ export function LogoMark({ className, light }: { className?: string; light?: boo
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
-      <LogoMark light={light} className="size-[30px]" />
-      <span className="font-serif text-[1.55em] leading-none tracking-[-0.01em]">Caspa <span className={light ? "italic text-white/70" : "italic text-ink-2"}>Studio</span></span>
+      <LogoMark className="size-[28px]" />
+      <span className="text-[1.08em] font-semibold leading-none tracking-[-0.025em]">Caspa <span className={light ? "font-medium text-white/55" : "font-medium text-ink-3"}>Studio</span></span>
     </span>
   );
 }

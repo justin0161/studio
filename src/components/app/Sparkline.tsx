@@ -11,12 +11,12 @@ export function Sparkline({ points, className, id }: { points: number[]; classNa
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={className} aria-hidden>
       <defs>
         <linearGradient id={`spark-${id}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#6c5cf0" stopOpacity={flat ? 0 : 0.22} />
-          <stop offset="1" stopColor="#6c5cf0" stopOpacity="0" />
+          <stop offset="0" stopColor="#6a5cff" stopOpacity={flat ? 0 : 0.22} />
+          <stop offset="1" stopColor="#6a5cff" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill={`url(#spark-${id})`} />
-      <path d={line} fill="none" stroke={flat ? "#d7d7e0" : "#5b4de0"} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" strokeDasharray={flat ? "3 4" : undefined} />
+      <path d={line} fill="none" stroke={flat ? "#d7d7e0" : "#5b4cff"} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" strokeDasharray={flat ? "3 4" : undefined} />
     </svg>
   );
 }
