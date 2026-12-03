@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // request-time rendering rather than Cache Components.
   cacheComponents: false,
   poweredByHeader: false,
+  // The app's sidebar lives on the left, so keep the dev-only Next.js badge out of its way.
+  devIndicators: { position: "bottom-right" },
   serverExternalPackages: ["undici"],
   turbopack: {
     rules: {

@@ -1,23 +1,31 @@
-import { TopBar } from "@/components/app/TopBar";
+import { cookies } from "next/headers";
+import { AppShell } from "@/components/app/AppShell";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { aiLive } from "@/lib/config";
+import { TEMPLATES, industryOf } from "@/lib/site/templates";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
   const supabase = await createClient();
-  const { count } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null);
+  const [{ count }, { data: sites }, jar] = await Promise.all([
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null),
+    supabase.from("sites").select("id,name,slug,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
+    cookies(),
+  ]);
+  const siteList = (sites ?? []).map((s) => ({ id: s.id as string, name: s.name as string, slug: s.slug as string, status: s.status as string }));
   return (
-    <div className="relative isolate min-h-dvh bg-bg">
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(50%_40%_at_10%_0%,rgba(108,92,240,.10),transparent),radial-gradient(40%_35%_at_95%_15%,rgba(192,132,252,.07),transparent),radial-gradient(45%_40%_at_60%_100%,rgba(125,211,252,.07),transparent)]" />
-      <TopBar
-        user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
-        workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name }}
-        workspaces={ctx.workspaces}
-        unreadLeads={count ?? 0}
-        demo={!aiLive()}
-      />
-      <main className="relative mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-8 sm:pt-12">{children}</main>
-    </div>
+    <AppShell
+      collapsed={jar.get("sidebar")?.value === "rail"}
+      user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
+      workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, maxWebsites: ctx.plan.max_websites }}
+      workspaces={ctx.workspaces}
+      unreadLeads={count ?? 0}
+      demo={!aiLive()}
+      sites={siteList}
+      templates={TEMPLATES.map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
+    >
+      {children}
+    </AppShell>
   );
 }

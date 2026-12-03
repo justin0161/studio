@@ -181,7 +181,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       </div>
 
       {/* ---- tabs */}
-      <nav className="sticky top-16 z-20 -mx-4 mt-6 overflow-x-auto bg-bg/85 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:px-0">
+      <nav className="sticky top-[var(--app-top)] z-20 -mx-4 mt-6 overflow-x-auto bg-bg/85 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:px-0">
         <div className="inline-flex gap-1 rounded-2xl border border-line bg-panel p-1">
           {TABS.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}

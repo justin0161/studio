@@ -13,7 +13,7 @@ const TABS = [
 export function SettingsTabs() {
   const path = usePathname();
   return (
-    <nav className="-mx-1 mb-8 flex gap-1 overflow-x-auto border-b border-line px-1" aria-label="Settings">
+    <nav className="-mx-1 mb-8 flex gap-1 overflow-x-auto border-b border-line px-1 lg:hidden" aria-label="Settings">
       {TABS.map((t) => {
         const active = path === t.href || path.startsWith(t.href + "/");
         return (
