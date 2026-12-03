@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { img, type Field } from "@/lib/site/sections";
 import { cn } from "@/lib/utils";
 
-const input = "w-full rounded-lg border border-line-2 bg-panel px-2.5 py-1.5 text-[13px] outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15";
+const input = "w-full rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-[13.5px] outline-none transition placeholder:text-ink-3/70 hover:border-ink/20 focus:border-accent focus:ring-3 focus:ring-accent/15";
 
 export type FieldCtx = { workspaceId: string; siteId: string; pageSlugs: { slug: string; title: string }[] };
 
@@ -27,24 +27,26 @@ function ImageInput({ value, onChange, ctx }: { value: string; onChange: (v: str
     onChange(supabase.storage.from("site-assets").getPublicUrl(path).data.publicUrl);
   }
   return (
-    <div className="space-y-1.5">
-      <div className="flex gap-2">
-        <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-line bg-soft">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {value && <img src={value} alt="" className="size-full object-cover" />}
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <label className="inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-2 bg-panel text-xs font-medium hover:bg-soft">
-            {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ImagePlus className="size-3.5" />} Upload
-            <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
-          </label>
-          <div className="flex gap-1.5">
-            <button type="button" onClick={() => onChange(img("pick-" + Math.random().toString(36).slice(2, 8)))} className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg border border-line-2 text-xs hover:bg-soft" title="Random placeholder photo"><Shuffle className="size-3" />Stock</button>
-            {value && <button type="button" onClick={() => onChange("")} className="inline-flex h-7 items-center justify-center rounded-lg border border-line-2 px-2 text-xs text-ink-3 hover:bg-soft" title="Remove image"><Trash2 className="size-3" /></button>}
-          </div>
-        </div>
+    <div className="space-y-2">
+      <div className="group relative aspect-[16/9] overflow-hidden rounded-xl border border-line bg-soft">
+        {value
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={value} alt="" className="size-full object-cover" />
+          : <div className="flex size-full flex-col items-center justify-center gap-1 text-[12px] text-ink-3"><ImagePlus className="size-5" />No image yet</div>}
+        {busy && <div className="absolute inset-0 flex items-center justify-center bg-white/70"><Loader2 className="size-5 animate-spin text-accent" /></div>}
       </div>
-      <input className={input} value={value} placeholder="https://…" onChange={(e) => onChange(e.target.value)} />
+      <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5">
+        <label className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-2 bg-panel text-[12.5px] font-medium transition hover:bg-soft">
+          <ImagePlus className="size-3.5" />{value ? "Replace" : "Upload"}
+          <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
+        </label>
+        <button type="button" onClick={() => onChange(img("pick-" + Math.random().toString(36).slice(2, 8)))} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-2 text-[12.5px] font-medium transition hover:bg-soft" title="Try a different stock photo"><Shuffle className="size-3.5" />Stock photo</button>
+        <button type="button" disabled={!value} onClick={() => onChange("")} className="inline-flex size-8 items-center justify-center rounded-lg border border-line-2 text-ink-3 transition hover:bg-soft hover:text-bad disabled:opacity-40" title="Remove image" aria-label="Remove image"><Trash2 className="size-3.5" /></button>
+      </div>
+      <details className="text-[12px]">
+        <summary className="cursor-pointer select-none text-ink-3 hover:text-ink">Use an image address instead</summary>
+        <input className={cn(input, "mt-1.5")} value={value} placeholder="https://…" onChange={(e) => onChange(e.target.value)} />
+      </details>
       {err && <p className="text-xs text-bad">{err}</p>}
     </div>
   );
@@ -62,7 +64,7 @@ function LinkInput({ value, onChange, ctx }: { value: { label: string; href: str
 }
 
 export function FieldEditor({ field, value, onChange, ctx }: { field: Field; value: unknown; onChange: (v: unknown) => void; ctx: FieldCtx }) {
-  const label = <p className="mb-1 text-[12px] font-medium text-ink-2">{field.label}</p>;
+  const label = <p className="mb-1.5 text-[12.5px] font-medium text-ink-2">{field.label}</p>;
   switch (field.kind) {
     case "text":
       return <div>{label}<input className={input} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} /></div>;
@@ -120,7 +122,7 @@ function ListEditor({ field, value, onChange, ctx }: { field: Extract<Field, { k
   };
   return (
     <div>
-      <p className="mb-1 text-[12px] font-medium text-ink-2">{field.label}</p>
+      <p className="mb-1.5 text-[12.5px] font-medium text-ink-2">{field.label}</p>
       <div className="space-y-1.5">
         {value.map((item, i) => {
           const title = String(item.title ?? item.name ?? item.q ?? item.quote ?? item.label ?? item.value ?? item.caption ?? `${field.itemLabel} ${i + 1}`).slice(0, 40) || `${field.itemLabel} ${i + 1}`;

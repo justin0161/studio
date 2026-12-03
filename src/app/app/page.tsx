@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Check, Globe, ImageIcon, LayoutTemplate, Pencil, Plus, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Eye, FileText, Globe, ImageIcon, Inbox, LayoutTemplate, Pencil, Plus, Sparkles, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
 import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -79,32 +79,29 @@ function Metric({ label, value, points, delta, foot, href, id }: { label: React.
   );
 }
 
-function Checklist({ steps }: { steps: { done: boolean; title: string; text: string; href: string; cta: string }[] }) {
-  const done = steps.filter((s) => s.done).length;
-  const next = steps.findIndex((s) => !s.done);
+/** Getting started, as one slim row of steps with the next one highlighted. */
+function SetupStrip({ steps }: { steps: { done: boolean; title: string; text: string; href: string; cta: string }[] }) {
+  const done = steps.filter((x) => x.done).length;
+  const next = steps.findIndex((x) => !x.done);
   return (
-    <div className="flex flex-col rounded-2xl bg-panel shadow-card">
-      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5">
-        <div>
-          <p className="text-[15px] font-semibold tracking-[-0.015em]">Get your business online</p>
-          <p className="mt-0.5 text-[13px] text-ink-3">{done} of {steps.length} complete</p>
-        </div>
-        <div className="flex gap-1" aria-hidden>
-          {steps.map((s, i) => <span key={i} className={cn("h-1.5 w-5 rounded-full", s.done ? "bg-accent" : i === next ? "bg-accent/30" : "bg-ink/[.08]")} />)}
-        </div>
+    <div className="mt-7 rounded-2xl bg-panel p-2 shadow-card">
+      <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-2">
+        <p className="text-[14px] font-semibold tracking-[-0.01em]">Get your business online</p>
+        <span className="flex items-center gap-2 text-[12.5px] text-ink-3">{done} of {steps.length} done
+          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink/[.07]"><span className="block h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} /></span>
+        </span>
       </div>
-      <ol className="flex-1 space-y-0.5 px-2.5 pb-2.5">
-        {steps.map((s, i) => (
-          <li key={s.title}>
-            <Link href={s.href} className={cn("group flex items-start gap-3 rounded-xl px-2.5 py-2.5 transition", i === next ? "bg-soft" : "hover:bg-soft/70")}>
-              <span className={cn("mt-px flex size-5 shrink-0 items-center justify-center rounded-full",
-                s.done ? "bg-accent text-white" : i === next ? "border-[1.5px] border-accent bg-panel" : "border-[1.5px] border-line-2")}>
-                {s.done && <Check className="size-3" strokeWidth={3} />}
+      <ol className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map((x, i) => (
+          <li key={x.title}>
+            <Link href={x.href} className={cn("group flex h-full items-start gap-3 rounded-xl p-3 transition", i === next ? "bg-accent-soft/60 ring-1 ring-inset ring-accent/20" : "hover:bg-soft")}>
+              <span className={cn("mt-px flex size-6 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold",
+                x.done ? "bg-accent text-white" : i === next ? "bg-panel text-accent ring-[1.5px] ring-accent" : "bg-soft text-ink-3")}>
+                {x.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className={cn("block text-[13.5px] font-medium", s.done && "text-ink-3")}>{s.title}</span>
-                {i === next && <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{s.text}</span>}
-                {i === next && <span className="mt-2 inline-flex h-7 items-center gap-1 rounded-lg bg-ink px-2.5 text-[12px] font-medium text-white transition group-hover:bg-accent">{s.cta}<ArrowRight className="size-3" /></span>}
+              <span className="min-w-0">
+                <span className={cn("block text-[13.5px] font-medium", x.done && "text-ink-3 line-through decoration-ink-3/40")}>{x.title}</span>
+                {i === next && <span className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-semibold text-accent">{x.cta}<ArrowRight className="size-3 transition group-hover:translate-x-0.5" /></span>}
               </span>
             </Link>
           </li>
@@ -129,8 +126,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("page_views").select("site_id,visitor_hash,created_at").eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
-    supabase.from("domains").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
+    supabase.from("domains").select("site_id,hostname,status").eq("workspace_id", ctx.workspace.id),
   ]);
+  const { data: leadRows } = await supabase.from("leads").select("site_id").eq("workspace_id", ctx.workspace.id).limit(10000);
+  const leadsBySite = new Map<string, number>();
+  (leadRows ?? []).forEach((l) => leadsBySite.set(l.site_id, (leadsBySite.get(l.site_id) ?? 0) + 1));
   const sites = sitesQ.data ?? [];
   const filter: Filter = view === "archived" || view === "live" || view === "draft" ? view : "all";
   const counts = {
@@ -160,7 +160,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const unread = leadsQ.count ?? 0;
   const totalLeads = leadsAllQ.count ?? 0;
-  const domainCount = domainsQ.count ?? 0;
+  const domains = domainsQ.data ?? [];
+  const domainCount = domains.length;
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
   const manage = canManage(ctx.role);
   const nf = (n: number) => n.toLocaleString("en-GB");
@@ -210,7 +211,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       {/* Greeting */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">{firstName ? `${greeting()}, ${firstName}` : "Websites"}</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">{firstName ? `${greeting()}, ${firstName}` : "Your websites"}</h1>
           <p className="mt-1 text-[14.5px] text-ink-3">
             {liveCount > 0 ? `${liveCount} of ${counts.all} website${counts.all === 1 ? " is" : "s are"} live` : "Nothing is live yet. Publish a website to start getting visitors."}
             {unread > 0 && <> · <Link href="/app/leads" className="font-medium text-accent hover:underline">{unread} new enquir{unread === 1 ? "y" : "ies"}</Link></>}
@@ -222,37 +223,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
       </div>
 
-      {/* Key numbers, one strip */}
-      <div className="mt-7 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-l [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-l">
-        <Metric id="visitors" label={<span>Visitors<span className="hidden sm:inline"> · 30 days</span></span>} value={nf(visitors)} points={visitorSeries} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
-        <Metric id="views" label={<span>Page views<span className="hidden sm:inline"> · 30 days</span></span>} value={nf(views.length)} points={viewSeries} delta={delta(views.length, prev.length)} href="/app/analytics" />
-        <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
-        <Metric id="live" label="Live websites" value={`${liveCount}`} href="/app/hosting" foot={`${counts.draft} draft${counts.draft === 1 ? "" : "s"} · ${counts.all} in total`} />
-      </div>
-
-      {/* Build + setup */}
-      <div className={cn("mt-5 grid grid-cols-1 gap-5", !setupDone && "lg:grid-cols-[minmax(0,1fr)_340px]")}>
-        <div className="relative overflow-hidden rounded-2xl bg-panel p-6 shadow-card sm:p-7">
-          <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.16),transparent_65%)]" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-32 right-24 size-[280px] rounded-full bg-[radial-gradient(circle,rgba(240,171,252,.12),transparent_65%)]" />
-          <div className="relative flex h-full flex-col">
-            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />AI website builder</p>
-            <h2 className="mt-2 text-[1.35rem] font-semibold tracking-[-0.025em]">Build a new website in seconds</h2>
-            <p className="mt-1 max-w-md text-[14px] text-ink-3">Describe the business in a sentence. We design the pages, write the words and choose the photos.</p>
-            <div className="mt-auto pt-6"><PromptBar /></div>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              {START.map((o) => (
-                <Link key={o.href} href={o.href} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 transition hover:text-ink"><o.icon className="size-4" />{o.title}</Link>
-              ))}
-            </div>
-          </div>
-        </div>
-        {!setupDone && <Checklist steps={steps} />}
-      </div>
+      {!setupDone && <SetupStrip steps={steps} />}
 
       {/* Websites */}
-      <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Your websites</h2>
+      <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Websites <span className="ml-1 font-normal text-ink-3 tabular-nums">{list.length}</span></h2>
         <div role="tablist" aria-label="Filter websites" className="flex w-fit gap-0.5 rounded-[10px] bg-soft p-[3px]">
           {tabs.filter((t) => t.key !== "archived" || counts.archived > 0 || filter === "archived").map((t) => (
             <Link key={t.key} role="tab" aria-selected={filter === t.key} href={t.key === "all" ? "/app" : `/app?view=${t.key}`}
@@ -263,54 +238,75 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
         {list.map((s) => {
           const doc = normalizeDoc(s.draft);
           const live = s.status === "published";
           const archived = s.status === "archived";
-          const frame = (
-            <>
-              <Thumbnail aspect={0.62} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-              {!archived && (
-                <span className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/40 via-transparent to-transparent pb-4 opacity-0 transition duration-300 group-hover:opacity-100">
-                  <span className="inline-flex translate-y-2 items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink shadow-lg transition duration-300 group-hover:translate-y-0"><Pencil className="size-3.5" />Open editor</span>
-                </span>
-              )}
-            </>
-          );
-          const frameClass = "group relative block overflow-hidden rounded-xl bg-soft shadow-[0_0_0_1px_rgba(9,9,11,.06)]";
+          const domain = domains.find((d) => d.site_id === s.id && d.status === "active") ?? domains.find((d) => d.site_id === s.id);
+          const address = domain?.hostname ?? `/s/${s.slug}`;
+          const stats = [
+            { icon: Users, value: nf(viewsBySite.get(s.id) ?? 0), label: "Visits · 30 days" },
+            { icon: FileText, value: nf(doc.pages.length), label: doc.pages.length === 1 ? "Page" : "Pages" },
+            { icon: Inbox, value: nf(leadsBySite.get(s.id) ?? 0), label: "Enquiries" },
+          ];
           return (
-            <div key={s.id} className="rounded-2xl bg-panel p-1.5 shadow-card transition duration-300 hover:shadow-lift">
-              {archived
-                ? <div className={cn(frameClass, "opacity-70 grayscale")}>{frame}</div>
-                : <Link href={`/editor/${s.id}`} aria-label={`Edit ${s.name}`} className={frameClass}>{frame}</Link>}
-              <div className="flex items-center justify-between gap-3 px-2.5 pb-2 pt-3">
-                <div className="min-w-0">
-                  <p className="truncate text-[14.5px] font-medium tracking-[-0.01em]">{s.name}</p>
-                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-ink-3">
-                    <span className={cn("size-1.5 shrink-0 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-[#f59e0b]")} />
-                    <span className={cn(live && "text-good")}>{live ? "Live" : archived ? "Archived" : "Draft"}</span>
-                    <span className="text-line-2">·</span>Edited {timeAgo(s.updated_at)}
-                    {live && <><span className="text-line-2">·</span>{nf(viewsBySite.get(s.id) ?? 0)} views</>}
-                  </p>
+            <article key={s.id} className={cn("group/card flex flex-col overflow-hidden rounded-[20px] bg-panel shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift", archived && "opacity-75")}>
+              <Link href={archived ? "#" : `/editor/${s.id}`} aria-label={`Edit ${s.name}`} aria-disabled={archived} tabIndex={archived ? -1 : undefined}
+                className={cn("relative m-2 mb-0 block overflow-hidden rounded-[14px] bg-soft ring-1 ring-ink/[.06]", archived && "pointer-events-none grayscale")}>
+                <div className="flex items-center gap-1.5 border-b border-ink/[.06] bg-white px-3 py-2">
+                  <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
+                  <span className="ml-2 flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-md bg-soft px-2 py-0.5 text-[11px] text-ink-3">
+                    {domain && <Globe className="size-3 shrink-0" />}<span className="truncate">{address}</span>
+                  </span>
+                  <span className={cn("ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                    live ? "bg-good-soft text-good" : archived ? "bg-soft text-ink-3" : "bg-warn-soft text-warn")}>
+                    <span className="relative flex size-1.5">{live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-good opacity-60" />}<span className={cn("relative inline-flex size-1.5 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-[#f59e0b]")} /></span>
+                    {live ? "Live" : archived ? "Archived" : "Draft"}
+                  </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {live && (
-                    <a href={`/s/${s.slug}`} target="_blank" rel="noopener" title="Visit live website" aria-label="Visit live website"
-                      className="inline-flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink"><ArrowUpRight className="size-4" /></a>
-                  )}
+                <Thumbnail aspect={0.56} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                {!archived && (
+                  <span className="absolute inset-x-0 bottom-0 top-9 flex items-center justify-center bg-ink/0 opacity-0 transition duration-300 group-hover/card:bg-ink/25 group-hover/card:opacity-100">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+                  </span>
+                )}
+              </Link>
+              <div className="flex flex-1 flex-col p-4 pt-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[16px] font-semibold tracking-[-0.015em]">{s.name}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-ink-3">Edited {timeAgo(s.updated_at)}</p>
+                  </div>
                   <SiteActions site={s as SiteRow} canManage={manage} compact />
                 </div>
+                <div className="mt-3.5 grid grid-cols-3 gap-1.5">
+                  {stats.map((x) => (
+                    <div key={x.label} className="rounded-xl bg-soft/80 px-2.5 py-2">
+                      <p className="flex items-center gap-1.5 text-[15px] font-semibold tabular-nums"><x.icon className="size-3.5 text-ink-3" />{x.value}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-ink-3">{x.label}</p>
+                    </div>
+                  ))}
+                </div>
+                {!archived && (
+                  <div className="mt-3.5 grid grid-cols-2 gap-2">
+                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-white transition hover:bg-accent"><Pencil className="size-3.5" />Edit website</Link>
+                    {live
+                      ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : `/s/${s.slug}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
+                      : <a href={`/preview/${s.id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-3.5" />Preview</a>}
+                  </div>
+                )}
               </div>
-            </div>
+            </article>
           );
         })}
 
         {filter !== "archived" && filter !== "live" && (
-          <Link href="/app/create" className="group flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-2 p-6 text-center transition hover:border-accent/50 hover:bg-accent-soft/40">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-panel text-ink-2 shadow-card transition group-hover:text-accent"><Plus className="size-5" /></span>
-            <span className="mt-3 text-[14px] font-medium">New website</span>
-            <span className="mt-0.5 text-[13px] text-ink-3">Describe it and AI builds it</span>
+          <Link href="/app/create" className="group flex min-h-[300px] flex-col items-center justify-center rounded-[20px] border border-dashed border-line-2 p-6 text-center transition hover:border-accent/50 hover:bg-accent-soft/30">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-b from-white to-accent-soft text-accent shadow-card transition group-hover:scale-105"><Sparkles className="size-5" /></span>
+            <span className="mt-4 text-[15px] font-semibold">Create another website</span>
+            <span className="mt-1 max-w-[16rem] text-[13px] leading-relaxed text-ink-3">Describe the business and AI builds it in under a minute.</span>
+            <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent">Start<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>
           </Link>
         )}
         {list.length === 0 && filter !== "all" && filter !== "draft" && (
@@ -320,6 +316,38 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             {filter === "live" && <Link href={`/editor/${firstDraft.id}`} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:underline">Open {firstDraft.name}<ArrowRight className="size-3.5" /></Link>}
           </div>
         )}
+      </div>
+
+      {/* Performance */}
+      <div className="mt-12 flex items-end justify-between">
+        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Last 30 days</h2>
+        <Link href="/app/analytics" className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink">Analytics<ArrowRight className="size-3.5" /></Link>
+      </div>
+      <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-l [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-l">
+        <Metric id="visitors" label="Visitors" value={nf(visitors)} points={visitorSeries} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
+        <Metric id="views" label="Page views" value={nf(views.length)} points={viewSeries} delta={delta(views.length, prev.length)} href="/app/analytics" />
+        <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
+        <Metric id="live" label="Live websites" value={`${liveCount}`} href="/app/hosting" foot={`${counts.draft} draft${counts.draft === 1 ? "" : "s"} · ${counts.all} in total`} />
+      </div>
+
+      {/* Build another */}
+      <div className="relative mt-12 overflow-hidden rounded-2xl bg-panel p-6 shadow-card sm:p-7">
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.16),transparent_65%)]" />
+        <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_minmax(0,1.3fr)]">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />AI website builder</p>
+            <h2 className="mt-2 text-[1.3rem] font-semibold tracking-[-0.025em]">Build another website in seconds</h2>
+            <p className="mt-1 max-w-md text-[14px] text-ink-3">Describe the business in a sentence. We design the pages, write the words and choose the photos.</p>
+          </div>
+          <div>
+            <PromptBar />
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {START.map((o) => (
+                <Link key={o.href} href={o.href} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 transition hover:text-ink"><o.icon className="size-4" />{o.title}</Link>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {filter === "all" && <Showcase />}

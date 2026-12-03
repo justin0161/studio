@@ -5,8 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, FileText, History, ImageIcon, Loader2, Monitor, MousePointerClick,
   Palette, Plus, Redo2, Rocket, Smartphone, Sparkles, Tablet, Trash2, Undo2, X, ExternalLink, CloudOff, Wand2, Type, PartyPopper,
-  ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, Server,
+  ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, Server, ChevronLeft, ChevronRight, Layers,
 } from "lucide-react";
+import { SECTION_ICON, sectionSummary } from "./sectionMeta";
 import { assessSite, polishSite, type QualityReport } from "@/lib/site/quality";
 import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRenderer";
 import { SECTION_LIBRARY, createSection } from "@/lib/site/sections";
@@ -120,6 +121,11 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   useEffect(() => { if (isNew) window.history.replaceState(null, "", `/editor/${site.id}`); }, [isNew, site.id]);
 
   const openTab = (t: Tab) => { setTab(t); setSheet(true); };
+  /** Select a section from the outline and bring it into view on the page. */
+  const focusSection = (id: string) => {
+    setSelected(id); setTab("edit");
+    requestAnimationFrame(() => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   // ------------------------------------------------------------ mutations
   const updatePage = useCallback((fn: (p: Page) => void, key?: string) => {
@@ -211,13 +217,16 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       <div onClickCapture={onCanvasClick}>
         <SiteShell doc={shown} page={page} ctx={ctx} showBranding={showBranding}>
           {page.sections.map((s, i) => (
-            <div key={s.id} onClick={() => { if (!proposal) { setSelected(s.id); setTab("edit"); } }}
-              className={cn("group/sec relative", !proposal && "cursor-pointer", selected === s.id ? "outline-2 -outline-offset-2 outline-accent" : !proposal && "hover:outline-2 hover:-outline-offset-2 hover:outline-accent/40")}>
+            <div key={s.id} id={`sec-${s.id}`} onClick={() => { if (!proposal) { setSelected(s.id); setTab("edit"); } }}
+              className={cn("group/sec relative scroll-mt-4", !proposal && "cursor-pointer", selected === s.id ? "outline-2 -outline-offset-2 outline-accent" : !proposal && "hover:outline-2 hover:-outline-offset-2 hover:outline-accent/40")}>
               <SectionView section={s} ctx={ctx} />
               {!proposal && canEdit && (
                 <>
-                  <div className={cn("absolute right-3 top-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}>
-                    <span className="px-2 text-[11px] font-medium">{SECTION_LIBRARY[s.type].label}</span>
+                  {/* Section label and tools. The first section sits under the site's menu, so they drop below it. */}
+                  <span className={cn("pointer-events-none absolute left-3 z-20 items-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-[11.5px] font-semibold text-white shadow-lg", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")}>
+                    {(() => { const I = SECTION_ICON[s.type].icon; return <I className="size-3.5" />; })()}{SECTION_LIBRARY[s.type].label}
+                  </span>
+                  <div className={cn("absolute right-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15" onClick={() => duplicateSection(s.id)} title="Duplicate" aria-label="Duplicate section"><Copy className="size-3.5" /></button>
@@ -244,7 +253,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   // ------------------------------------------------------------ side panel
   const TABS: { id: Tab; label: string; icon: typeof Sparkles }[] = [
     { id: "ai", label: "AI", icon: Sparkles },
-    { id: "edit", label: "Edit", icon: MousePointerClick },
+    { id: "edit", label: "Edit", icon: Layers },
     { id: "pages", label: "Pages", icon: FileText },
     { id: "design", label: "Design", icon: Palette },
   ];
@@ -270,15 +279,14 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       <div className={cn("min-h-0 flex-1 overflow-y-auto", tab !== "edit" && "hidden")}>
         {section ? (
           <SectionInspector key={section.id} section={section} ctx={fieldCtx} disabled={!canEdit || !!proposal} onDone={() => setSelected(null)}
+            index={page.sections.findIndex((x) => x.id === section.id)} count={page.sections.length}
+            onMove={(d) => { const i = page.sections.findIndex((x) => x.id === section.id); moveSection(i, i + d); }}
+            onDuplicate={() => duplicateSection(section.id)} onDelete={() => removeSection(section.id)}
             onProps={(key, v) => updateSection(section.id, (s) => { (s.props as Record<string, unknown>)[key] = v; }, `${section.id}.${key}`)}
             onStyle={(key, v) => updateSection(section.id, (s) => { (s.style as Record<string, unknown>)[key] = v; })} />
         ) : (
-          <div className="flex flex-col items-center px-8 py-14 text-center">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent animate-float"><MousePointerClick className="size-6" /></span>
-            <p className="mt-5 text-[15px] font-semibold">Click anything on your page</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">Pick a section to change its words, photos, buttons and colours. Hover a section to move, copy or delete it.</p>
-            {canEdit && <button onClick={() => setAdding(page.sections.length)} className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-line-2 px-4 py-2 text-[13px] font-medium hover:bg-soft"><Plus className="size-3.5" />Add a section</button>}
-          </div>
+          <Outline page={page} canEdit={canEdit && !proposal} onPick={focusSection} onAdd={(at) => setAdding(at)}
+            onMove={(from, to) => moveSection(from, to)} pages={doc.pages} onPage={(id) => { setPageId(id); setSelected(null); }} />
         )}
       </div>
       <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", tab !== "pages" && "hidden")}>
@@ -294,7 +302,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const iconBtn = "size-9 items-center justify-center rounded-xl text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
-    <div className="flex h-dvh flex-col bg-[#efece4]">
+    <div className="flex h-dvh flex-col bg-[#eeeef1]">
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
         <Link href="/app" className={cn(iconBtn, "inline-flex")} title="Back to your websites" aria-label="Back to your websites"><ArrowLeft className="size-[18px]" /></Link>
@@ -337,10 +345,13 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         </div>
 
         <div className="ml-auto flex items-center gap-1">
-          <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
-          <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "hidden sm:inline-flex")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
-          <button onClick={() => setHistoryOpen(true)} className={cn(iconBtn, "hidden sm:inline-flex")} title="Version history" aria-label="Version history"><History className="size-4" /></button>
-          <Link href={`/app/hosting/${site.id}`} className={cn(iconBtn, "hidden sm:inline-flex")} title="Hosting & domain" aria-label="Hosting and domain"><Server className="size-4" /></Link>
+          <div className="hidden items-center rounded-xl bg-soft p-0.5 sm:flex">
+            <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
+            <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
+            <span className="mx-0.5 h-4 w-px bg-line-2" />
+            <button onClick={() => setHistoryOpen(true)} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Version history" aria-label="Version history"><History className="size-4" /></button>
+            <Link href={`/app/hosting/${site.id}`} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Hosting & domain" aria-label="Hosting and domain"><Server className="size-4" /></Link>
+          </div>
           <button onClick={() => { setAutoFixed(null); setCheckOpen(true); }} title="Site check"
             className={cn("ml-1 hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition lg:inline-flex",
               designIssues.length ? "bg-warn-soft text-warn hover:brightness-95" : "text-ink-2 hover:bg-soft")}>
@@ -358,7 +369,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
-        <main className="relative min-w-0 flex-1 overflow-y-auto px-3 pb-24 pt-4 sm:px-8 sm:pt-8 lg:pb-10" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+        <main className="relative min-w-0 flex-1 overflow-y-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-8 lg:pb-10" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
               <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8b7bff]"><Sparkles className="size-4" /></span>
@@ -398,9 +409,12 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {SECTION_TYPES.map((t) => (
-              <button key={t} onClick={() => addSection(t, adding)} className="group rounded-2xl border border-line p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(75,63,209,.4)]">
-                <p className="text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</p>
-                <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">{SECTION_LIBRARY[t].description}</p>
+              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(75,63,209,.4)]">
+                {(() => { const m = SECTION_ICON[t]; return <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>; })()}
+                <span>
+                  <span className="block text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{SECTION_LIBRARY[t].description}</span>
+                </span>
               </button>
             ))}
           </div>
@@ -485,44 +499,60 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
 
 function PagesPanel({ doc, pageId, setPageId, commit, canEdit }: { doc: SiteDoc; pageId: string; setPageId: (id: string) => void; commit: (fn: (d: SiteDoc) => SiteDoc, key?: string) => void; canEdit: boolean }) {
   const current = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0];
-  const input = "w-full rounded-lg border border-line-2 px-2.5 py-1.5 text-[13px] outline-none focus:border-accent";
+  const input = "w-full rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-[13.5px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15";
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState("");
   const addPage = () => {
-    const title = prompt("New page name (e.g. Services, Gallery, Blog)");
-    if (!title) return;
-    let slug = slugify(title, 40) || "page";
+    const t = title.trim();
+    if (!t) return;
+    let slug = slugify(t, 40) || "page";
     while (doc.pages.some((p) => p.slug === slug)) slug += "-2";
-    const p: Page = { id: newId("p"), slug, title: title.slice(0, 60), seo: { title: "", description: "" }, sections: [createSection("hero", { eyebrow: "", heading: title, subheading: "", image: "", layout: "centered", secondaryCta: { label: "", href: "#" } }, { tone: "muted" }), createSection("textImage")] };
+    const p: Page = { id: newId("p"), slug, title: t.slice(0, 60), seo: { title: "", description: "" }, sections: [createSection("hero", { eyebrow: "", heading: t, subheading: "", image: "", layout: "centered", secondaryCta: { label: "", href: "#" } }, { tone: "muted" }), createSection("textImage")] };
     commit((d) => { d.pages.push(p); return d; });
-    setPageId(p.id);
+    setPageId(p.id); setTitle(""); setAdding(false);
   };
   const upd = (fn: (p: Page) => void, key?: string) => commit((d) => { const p = d.pages.find((x) => x.id === current.id); if (p) fn(p); return d; }, key);
   return (
-    <div className="space-y-4">
-      <ul className="space-y-1">
+    <div className="space-y-3">
+      <p className="px-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{doc.pages.length} page{doc.pages.length === 1 ? "" : "s"} in your menu</p>
+      <ul className="space-y-1.5">
         {doc.pages.map((p, i) => (
-          <li key={p.id} className={cn("flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px]", p.id === pageId ? "bg-accent-soft/60 font-medium" : "hover:bg-soft")}>
-            <button className="flex-1 truncate text-left" onClick={() => setPageId(p.id)}>{p.title} <span className="font-normal text-ink-3">/{p.slug}</span></button>
-            {canEdit && i > 1 && <button className="rounded p-1 text-ink-3 hover:bg-white" title="Move up" onClick={() => commit((d) => { const [x] = d.pages.splice(i, 1); d.pages.splice(i - 1, 0, x); return d; })}><ArrowUp className="size-3" /></button>}
+          <li key={p.id} className="group relative">
+            <button onClick={() => setPageId(p.id)} className={cn("flex w-full items-center gap-3 rounded-xl border p-2.5 pr-10 text-left transition", p.id === pageId ? "border-accent bg-accent-soft/50 ring-2 ring-accent/15" : "border-line bg-panel hover:border-accent/40")}>
+              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", p.id === pageId ? "bg-accent text-white" : "bg-soft text-ink-2")}>{i === 0 ? <Globe className="size-4" /> : <FileText className="size-4" />}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13.5px] font-semibold">{p.title}{i === 0 && <span className="ml-1.5 text-[11px] font-medium text-ink-3">Home page</span>}</span>
+                <span className="block truncate text-[12px] text-ink-3">/{p.slug} · {p.sections.length} section{p.sections.length === 1 ? "" : "s"}</span>
+              </span>
+            </button>
+            {canEdit && i > 1 && <button className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink group-hover:block" aria-label={`Move ${p.title} up`} title="Move up in the menu" onClick={() => commit((d) => { const [x] = d.pages.splice(i, 1); d.pages.splice(i - 1, 0, x); return d; })}><ArrowUp className="size-3.5" /></button>}
           </li>
         ))}
       </ul>
-      {canEdit && <button onClick={addPage} className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-2 py-2 text-[13px] text-ink-2 hover:border-accent/40 hover:text-accent"><Plus className="size-3.5" />Add page</button>}
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Page settings</p>
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">Menu title</p><input className={input} disabled={!canEdit} value={current.title} onChange={(e) => upd((p) => { p.title = e.target.value.slice(0, 60); }, current.id + ".title")} /></div>
-        {current.slug !== "" && <div><p className="mb-1 text-[12px] font-medium text-ink-2">Address</p><div className="flex items-center gap-1 text-[13px] text-ink-3">/<input className={input} disabled={!canEdit} value={current.slug} onChange={(e) => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40); if (v && !doc.pages.some((p) => p.slug === v && p.id !== current.id)) upd((p) => { p.slug = v; }, current.id + ".slug"); }} /></div></div>}
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">SEO title</p><input className={input} disabled={!canEdit} value={current.seo.title} placeholder={`${current.title} | ${doc.brand.name}`} maxLength={70} onChange={(e) => upd((p) => { p.seo.title = e.target.value; }, current.id + ".seot")} /></div>
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">SEO description</p><textarea className={cn(input, "min-h-16")} disabled={!canEdit} value={current.seo.description} maxLength={170} onChange={(e) => upd((p) => { p.seo.description = e.target.value; }, current.id + ".seod")} /></div>
+      {canEdit && (adding ? (
+        <form onSubmit={(e) => { e.preventDefault(); addPage(); }} className="flex gap-1.5 rounded-xl border border-accent/40 bg-panel p-1.5">
+          <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder="Page name, e.g. Gallery" aria-label="New page name" className="min-w-0 flex-1 bg-transparent px-2 text-[13.5px] outline-none" />
+          <button type="button" onClick={() => { setAdding(false); setTitle(""); }} className="rounded-lg px-2.5 text-[12.5px] text-ink-3 hover:bg-soft">Cancel</button>
+          <button type="submit" disabled={!title.trim()} className="rounded-lg bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-white disabled:opacity-40">Add</button>
+        </form>
+      ) : (
+        <button onClick={() => setAdding(true)} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-2 py-3 text-[13px] font-medium text-ink-2 transition hover:border-accent/50 hover:bg-accent-soft/40 hover:text-accent"><Plus className="size-4" />Add a page</button>
+      ))}
+      <Group key={current.id} title={`“${current.title}” settings`} text="Menu name, web address and Google text" open>
+        <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Name in the menu</p><input className={input} disabled={!canEdit} value={current.title} onChange={(e) => upd((p) => { p.title = e.target.value.slice(0, 60); }, current.id + ".title")} /></div>
+        {current.slug !== "" && <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Web address</p><div className="flex items-center gap-1.5 text-[13px] text-ink-3">/<input className={input} disabled={!canEdit} value={current.slug} onChange={(e) => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40); if (v && !doc.pages.some((p) => p.slug === v && p.id !== current.id)) upd((p) => { p.slug = v; }, current.id + ".slug"); }} /></div></div>}
+        <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Title in Google</p><input className={input} disabled={!canEdit} value={current.seo.title} placeholder={`${current.title} | ${doc.brand.name}`} maxLength={70} onChange={(e) => upd((p) => { p.seo.title = e.target.value; }, current.id + ".seot")} /></div>
+        <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Description in Google</p><textarea className={cn(input, "min-h-20")} disabled={!canEdit} value={current.seo.description} maxLength={170} onChange={(e) => upd((p) => { p.seo.description = e.target.value; }, current.id + ".seod")} /></div>
         {canEdit && current.slug !== "" && (
-          <button className="inline-flex items-center gap-1.5 text-[13px] text-bad hover:underline" onClick={() => { if (confirm(`Delete the "${current.title}" page?`)) { commit((d) => { d.pages = d.pages.filter((p) => p.id !== current.id); return d; }); setPageId(doc.pages[0].id); } }}><Trash2 className="size-3.5" />Delete page</button>
+          <button className="inline-flex items-center gap-1.5 text-[13px] font-medium text-bad hover:underline" onClick={() => { if (confirm(`Delete the "${current.title}" page?`)) { commit((d) => { d.pages = d.pages.filter((p) => p.id !== current.id); return d; }); setPageId(doc.pages[0].id); } }}><Trash2 className="size-3.5" />Delete this page</button>
         )}
-      </div>
+      </Group>
     </div>
   );
 }
 
 function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit: (fn: (d: SiteDoc) => SiteDoc, key?: string) => void; canEdit: boolean; fieldCtx: FieldCtx }) {
-  const input = "w-full rounded-lg border border-line-2 px-2.5 py-1.5 text-[13px] outline-none focus:border-accent";
+  const input = "w-full rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-[13.5px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15";
   const set = (fn: (d: SiteDoc) => void, key?: string) => commit((d) => { fn(d); return d; }, key);
   const colours: [keyof SiteDoc["theme"], string][] = [["primary", "Brand colour"], ["background", "Background"], ["surface", "Soft background"], ["text", "Text"]];
   const PRESETS = [
@@ -534,65 +564,77 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
     { name: "Rose", primary: "#a45d6e", background: "#fdf8f6", surface: "#f5ebe7", text: "#2a1d21" },
   ];
   return (
-    <fieldset disabled={!canEdit} className="space-y-5">
-      <div>
-        <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-3">Colour presets</p>
+    <fieldset disabled={!canEdit} className="space-y-3">
+      <Group title="Brand" text="Your name, tagline and logo" open>
+        <FieldEditor field={{ key: "name", label: "Business name", kind: "text" }} value={doc.brand.name} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.name = String(v); }, "brand.name")} />
+        <FieldEditor field={{ key: "tagline", label: "Tagline", kind: "text" }} value={doc.brand.tagline} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.tagline = String(v); }, "brand.tagline")} />
+        <FieldEditor field={{ key: "logoUrl", label: "Logo (optional)", kind: "image" }} value={doc.brand.logoUrl} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.logoUrl = String(v); }, "brand.logo")} />
+      </Group>
+      <Group title="Colours" text="Pick a ready-made palette or set your own" open>
         <div className="grid grid-cols-3 gap-1.5">
-          {PRESETS.map((p) => (
-            <button key={p.name} onClick={() => set((d) => { Object.assign(d.theme, { primary: p.primary, background: p.background, surface: p.surface, text: p.text }); })} className="rounded-lg border border-line p-1.5 text-left hover:border-accent/40">
-              <div className="flex h-5 overflow-hidden rounded"><span className="flex-1" style={{ background: p.background }} /><span className="flex-1" style={{ background: p.primary }} /><span className="flex-1" style={{ background: p.text }} /></div>
-              <p className="mt-1 truncate text-[11px] text-ink-2">{p.name}</p>
-            </button>
+          {PRESETS.map((p) => {
+            const on = doc.theme.primary === p.primary && doc.theme.background === p.background;
+            return (
+              <button key={p.name} type="button" onClick={() => set((d) => { Object.assign(d.theme, { primary: p.primary, background: p.background, surface: p.surface, text: p.text }); })}
+                className={cn("rounded-xl border p-1.5 text-left transition", on ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-accent/40")}>
+                <div className="flex h-6 overflow-hidden rounded-lg"><span className="flex-1" style={{ background: p.background }} /><span className="flex-1" style={{ background: p.primary }} /><span className="flex-1" style={{ background: p.text }} /></div>
+                <p className="mt-1 truncate text-[11.5px] font-medium text-ink-2">{p.name}</p>
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {colours.map(([k, label]) => (
+            <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line p-2 text-[12.5px] transition hover:border-ink/20">
+              <input type="color" value={String(doc.theme[k])} onChange={(e) => set((d) => { (d.theme as Record<string, unknown>)[k] = e.target.value; }, "theme." + k)} className="size-7 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
+              <span className="min-w-0"><span className="block truncate font-medium text-ink-2">{label}</span><span className="block font-mono text-[10.5px] uppercase text-ink-3">{String(doc.theme[k])}</span></span>
+            </label>
           ))}
         </div>
-      </div>
-      <div className="space-y-2">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Colours</p>
-        {colours.map(([k, label]) => (
-          <label key={k} className="flex items-center gap-2 text-[13px]">
-            <input type="color" value={String(doc.theme[k])} onChange={(e) => set((d) => { (d.theme as Record<string, unknown>)[k] = e.target.value; }, "theme." + k)} className="size-8 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
-            <span className="flex-1 text-ink-2">{label}</span>
-            <span className="font-mono text-[11px] text-ink-3">{String(doc.theme[k])}</span>
-          </label>
-        ))}
-      </div>
-      <div className="space-y-2">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Typography</p>
+      </Group>
+      <Group title="Fonts & corners" text="How headings, text and buttons look">
         {(["headingFont", "bodyFont"] as const).map((k) => (
-          <div key={k}><p className="mb-1 text-[12px] font-medium text-ink-2">{k === "headingFont" ? "Headings" : "Body text"}</p>
+          <div key={k}><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">{k === "headingFont" ? "Headings" : "Body text"}</p>
             <select className={input} value={doc.theme[k]} onChange={(e) => set((d) => { d.theme[k] = e.target.value as SiteDoc["theme"]["headingFont"]; })}>
               {FONT_KEYS.map((f) => <option key={f} value={f}>{FONTS[f].label}</option>)}
             </select>
           </div>
         ))}
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">Corners</p>
-          <div className="grid grid-cols-4 gap-1">
+        <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Corners</p>
+          <div className="grid grid-cols-4 gap-0.5 rounded-xl bg-soft p-0.5">
             {(["none", "sm", "md", "lg"] as const).map((r) => (
-              <button key={r} onClick={() => set((d) => { d.theme.radius = r; })} className={cn("rounded-lg border py-1.5 text-[12px] capitalize", doc.theme.radius === r ? "border-accent bg-accent-soft text-accent-ink" : "border-line hover:bg-soft")}>{r === "none" ? "Square" : r}</button>
+              <button key={r} type="button" onClick={() => set((d) => { d.theme.radius = r; })} className={cn("rounded-[9px] py-1.5 text-[12.5px] font-medium transition", doc.theme.radius === r ? "bg-panel text-ink shadow-card" : "text-ink-3 hover:text-ink")}>{{ none: "Square", sm: "Small", md: "Medium", lg: "Round" }[r]}</button>
             ))}
           </div>
         </div>
-      </div>
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Brand</p>
-        <FieldEditor field={{ key: "name", label: "Business name", kind: "text" }} value={doc.brand.name} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.name = String(v); }, "brand.name")} />
-        <FieldEditor field={{ key: "tagline", label: "Tagline", kind: "text" }} value={doc.brand.tagline} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.tagline = String(v); }, "brand.tagline")} />
-        <FieldEditor field={{ key: "logoUrl", label: "Logo (optional)", kind: "image" }} value={doc.brand.logoUrl} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.logoUrl = String(v); }, "brand.logo")} />
-      </div>
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Navigation & footer</p>
+      </Group>
+      <Group title="Menu & footer" text="The button in your menu and your contact details">
         <FieldEditor field={{ key: "showCta", label: "Show button in menu", kind: "boolean" }} value={doc.nav.showCta} ctx={fieldCtx} onChange={(v) => set((d) => { d.nav.showCta = Boolean(v); })} />
         <FieldEditor field={{ key: "cta", label: "Menu button", kind: "link" }} value={doc.nav.cta} ctx={fieldCtx} onChange={(v) => set((d) => { d.nav.cta = v as SiteDoc["nav"]["cta"]; }, "nav.cta")} />
-        <FieldEditor field={{ key: "email", label: "Footer email", kind: "text" }} value={doc.footer.email} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.email = String(v); }, "footer.email")} />
-        <FieldEditor field={{ key: "phone", label: "Footer phone", kind: "text" }} value={doc.footer.phone} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.phone = String(v); }, "footer.phone")} />
-        <FieldEditor field={{ key: "address", label: "Footer address", kind: "textarea" }} value={doc.footer.address} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.address = String(v); }, "footer.address")} />
-      </div>
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Site SEO</p>
+        <FieldEditor field={{ key: "email", label: "Email", kind: "text" }} value={doc.footer.email} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.email = String(v); }, "footer.email")} />
+        <FieldEditor field={{ key: "phone", label: "Phone", kind: "text" }} value={doc.footer.phone} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.phone = String(v); }, "footer.phone")} />
+        <FieldEditor field={{ key: "address", label: "Address", kind: "textarea" }} value={doc.footer.address} ctx={fieldCtx} onChange={(v) => set((d) => { d.footer.address = String(v); }, "footer.address")} />
+      </Group>
+      <Group title="Search engines" text="What Google shows for your website">
         <FieldEditor field={{ key: "title", label: "Default title", kind: "text" }} value={doc.seo.title} ctx={fieldCtx} onChange={(v) => set((d) => { d.seo.title = String(v); }, "seo.title")} />
         <FieldEditor field={{ key: "description", label: "Default description", kind: "textarea" }} value={doc.seo.description} ctx={fieldCtx} onChange={(v) => set((d) => { d.seo.description = String(v); }, "seo.desc")} />
-      </div>
+        <Link href={`/app/apps/seo`} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">Get more control with SEO Booster<ArrowUpRight className="size-3.5" /></Link>
+      </Group>
     </fieldset>
+  );
+}
+
+/** A collapsible card in the side panel. */
+function Group({ title, text, open: initial = false, children }: { title: string; text: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <div className="rounded-2xl border border-line bg-panel">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left">
+        <span><span className="block text-[13.5px] font-semibold">{title}</span><span className="block text-[12px] text-ink-3">{text}</span></span>
+        <ChevronDown className={cn("size-4 shrink-0 text-ink-3 transition", open && "rotate-180")} />
+      </button>
+      {open && <div className="space-y-3.5 border-t border-line p-3.5">{children}</div>}
+    </div>
   );
 }
 
@@ -628,37 +670,119 @@ function HistoryPanel({ siteId, onRestore, canEdit }: { siteId: string; onRestor
   );
 }
 
-function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone }: { section: Section; ctx: FieldCtx; onProps: (k: string, v: unknown) => void; onStyle: (k: string, v: unknown) => void; disabled: boolean; onDone: () => void }) {
-  const lib = SECTION_LIBRARY[section.type];
-  const btn = (active: boolean) => cn("rounded-lg border py-1.5 text-[12px]", active ? "border-accent bg-accent-soft text-accent-ink" : "border-line hover:bg-soft");
+/** Every section on the current page, in order: the map of the page. */
+function Outline({ page, pages, canEdit, onPick, onAdd, onMove, onPage }: {
+  page: Page; pages: Page[]; canEdit: boolean; onPick: (id: string) => void; onAdd: (at: number) => void; onMove: (from: number, to: number) => void; onPage: (id: string) => void;
+}) {
   return (
-    <fieldset disabled={disabled} className="space-y-4 p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div><p className="text-[16px] font-semibold">{lib.label}</p><p className="text-xs text-ink-3">{lib.description}</p></div>
-        <button type="button" onClick={onDone} className="shrink-0 rounded-full bg-soft px-3 py-1 text-[12px] font-medium text-ink-2 hover:bg-line">Done</button>
+    <div className="p-4">
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-accent-soft to-white p-4 ring-1 ring-inset ring-accent/10">
+        <p className="flex items-center gap-2 text-[14px] font-semibold"><MousePointerClick className="size-4 text-accent" />Click any section to edit it</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">Pick one below or click it on the page. Change words, photos, buttons and colours, then move it, copy it or delete it.</p>
       </div>
-      <div className="space-y-3">
-        {lib.fields.map((f) => <FieldEditor key={f.key} field={f} value={(section.props as Record<string, unknown>)[f.key]} ctx={ctx} onChange={(v) => onProps(f.key, v)} />)}
+      {pages.length > 1 && (
+        <div className="mb-3 flex gap-1 overflow-x-auto pb-1">
+          {pages.map((p) => (
+            <button key={p.id} onClick={() => onPage(p.id)} className={cn("shrink-0 rounded-full px-3 py-1 text-[12.5px] font-medium transition", p.id === page.id ? "bg-ink text-white" : "bg-soft text-ink-2 hover:bg-line")}>{p.title}</button>
+          ))}
+        </div>
+      )}
+      <p className="mb-2 px-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{page.title} page · {page.sections.length} section{page.sections.length === 1 ? "" : "s"}</p>
+      <ol className="space-y-1.5">
+        {page.sections.map((s, i) => {
+          const m = SECTION_ICON[s.type];
+          const summary = sectionSummary(s);
+          return (
+            <li key={s.id} className="group relative">
+              <button onClick={() => onPick(s.id)} className="flex w-full items-center gap-3 rounded-xl border border-line bg-panel p-2.5 pr-16 text-left transition hover:border-accent/40 hover:shadow-[0_8px_20px_-12px_rgba(75,63,209,.45)]">
+                <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] font-semibold">{SECTION_LIBRARY[s.type].label}</span>
+                  <span className="block truncate text-[12px] text-ink-3">{summary || SECTION_LIBRARY[s.type].description}</span>
+                </span>
+              </button>
+              <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+                {canEdit && (
+                  <span className="hidden items-center gap-0.5 group-hover:flex">
+                    <button aria-label="Move up" disabled={i === 0} onClick={() => onMove(i, i - 1)} className="rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
+                    <button aria-label="Move down" disabled={i === page.sections.length - 1} onClick={() => onMove(i, i + 1)} className="rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
+                  </span>
+                )}
+                <ChevronRight className="size-4 text-ink-3 group-hover:hidden" />
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {canEdit && (
+        <button onClick={() => onAdd(page.sections.length)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-2 py-3 text-[13px] font-medium text-ink-2 transition hover:border-accent/50 hover:bg-accent-soft/40 hover:text-accent">
+          <Plus className="size-4" />Add a section
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, index, count, onMove, onDuplicate, onDelete }: {
+  section: Section; ctx: FieldCtx; onProps: (k: string, v: unknown) => void; onStyle: (k: string, v: unknown) => void; disabled: boolean; onDone: () => void;
+  index: number; count: number; onMove: (d: number) => void; onDuplicate: () => void; onDelete: () => void;
+}) {
+  const lib = SECTION_LIBRARY[section.type];
+  const m = SECTION_ICON[section.type];
+  const [styleOpen, setStyleOpen] = useState(false);
+  const seg = (active: boolean) => cn("rounded-[9px] py-1.5 text-[12.5px] font-medium transition", active ? "bg-panel text-ink shadow-card" : "text-ink-3 hover:text-ink");
+  const tool = "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30";
+  return (
+    <div>
+      <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 pb-3 pt-3 backdrop-blur">
+        <button type="button" onClick={onDone} className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-0.5 text-[12.5px] font-medium text-ink-3 hover:text-ink"><ChevronLeft className="size-3.5" />All sections</button>
+        <div className="mt-2 flex items-center gap-3">
+          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", m.tint)}><m.icon className="size-5" /></span>
+          <div className="min-w-0"><p className="text-[16px] font-semibold leading-tight">{lib.label}</p><p className="truncate text-[12.5px] text-ink-3">{lib.description}</p></div>
+        </div>
+        {!disabled && (
+          <div className="mt-3 flex items-center gap-0.5 rounded-xl bg-soft p-0.5">
+            <button type="button" className={tool} disabled={index === 0} onClick={() => onMove(-1)} title="Move up"><ArrowUp className="size-3.5" /><span className="sr-only sm:not-sr-only">Up</span></button>
+            <button type="button" className={tool} disabled={index === count - 1} onClick={() => onMove(1)} title="Move down"><ArrowDown className="size-3.5" /><span className="sr-only sm:not-sr-only">Down</span></button>
+            <button type="button" className={tool} onClick={onDuplicate} title="Duplicate"><Copy className="size-3.5" />Copy</button>
+            <button type="button" className={cn(tool, "ml-auto hover:text-bad")} onClick={() => { if (confirm(`Delete this ${lib.label.toLowerCase()} section?`)) onDelete(); }} title="Delete"><Trash2 className="size-3.5" />Delete</button>
+          </div>
+        )}
       </div>
-      <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">Style</p>
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">Background</p>
-          <div className="grid grid-cols-4 gap-1">
-            {(["default", "muted", "primary", "dark"] as const).map((t) => <button key={t} type="button" className={btn(section.style.tone === t)} onClick={() => onStyle("tone", t)}>{{ default: "Plain", muted: "Soft", primary: "Brand", dark: "Dark" }[t]}</button>)}
+      <fieldset disabled={disabled} className="space-y-5 p-4">
+        <div>
+          <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Content</p>
+          <div className="space-y-4">
+            {lib.fields.map((f) => <FieldEditor key={f.key} field={f} value={(section.props as Record<string, unknown>)[f.key]} ctx={ctx} onChange={(v) => onProps(f.key, v)} />)}
           </div>
         </div>
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">Spacing</p>
-          <div className="grid grid-cols-3 gap-1">
-            {(["sm", "md", "lg"] as const).map((t) => <button key={t} type="button" className={btn(section.style.padding === t)} onClick={() => onStyle("padding", t)}>{{ sm: "Compact", md: "Normal", lg: "Spacious" }[t]}</button>)}
-          </div>
+        <div className="rounded-2xl border border-line">
+          <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between px-3.5 py-3 text-left">
+            <span><span className="block text-[13.5px] font-semibold">Look &amp; spacing</span><span className="block text-[12px] text-ink-3">Background, space around it and alignment</span></span>
+            <ChevronDown className={cn("size-4 text-ink-3 transition", styleOpen && "rotate-180")} />
+          </button>
+          {styleOpen && (
+            <div className="space-y-3.5 border-t border-line p-3.5">
+              <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Background</p>
+                <div className="grid grid-cols-4 gap-0.5 rounded-xl bg-soft p-0.5">
+                  {(["default", "muted", "primary", "dark"] as const).map((t) => <button key={t} type="button" className={seg(section.style.tone === t)} onClick={() => onStyle("tone", t)}>{{ default: "Plain", muted: "Soft", primary: "Brand", dark: "Dark" }[t]}</button>)}
+                </div>
+              </div>
+              <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Spacing</p>
+                <div className="grid grid-cols-3 gap-0.5 rounded-xl bg-soft p-0.5">
+                  {(["sm", "md", "lg"] as const).map((t) => <button key={t} type="button" className={seg(section.style.padding === t)} onClick={() => onStyle("padding", t)}>{{ sm: "Compact", md: "Normal", lg: "Spacious" }[t]}</button>)}
+                </div>
+              </div>
+              <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Alignment</p>
+                <div className="grid grid-cols-2 gap-0.5 rounded-xl bg-soft p-0.5">
+                  {(["left", "center"] as const).map((t) => <button key={t} type="button" className={seg(section.style.align === t)} onClick={() => onStyle("align", t)}>{t === "left" ? "Left" : "Centred"}</button>)}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-        <div><p className="mb-1 text-[12px] font-medium text-ink-2">Alignment</p>
-          <div className="grid grid-cols-2 gap-1">
-            {(["left", "center"] as const).map((t) => <button key={t} type="button" className={btn(section.style.align === t)} onClick={() => onStyle("align", t)}>{t === "left" ? "Left" : "Centred"}</button>)}
-          </div>
-        </div>
-      </div>
-    </fieldset>
+      </fieldset>
+    </div>
   );
 }
 
