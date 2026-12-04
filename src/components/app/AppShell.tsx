@@ -203,7 +203,7 @@ function Rail(props: SidebarProps) {
     );
   };
   return (
-    <div className="flex h-full w-16 shrink-0 flex-col items-center border-r border-line bg-[#fbfbfe] pb-3">
+    <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Caspa home" className="flex h-16 shrink-0 items-center justify-center"><LogoMark className="size-9" /></Link>
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
@@ -221,10 +221,10 @@ function Rail(props: SidebarProps) {
         {props.user.isAdmin && icon(ADMIN)}
         {props.onToggle && (
           <li>
-            <button onClick={props.onToggle} aria-label={props.collapsed ? "Show menu" : "Hide menu"} title={`${props.collapsed ? "Show" : "Hide"} menu (Ctrl+\\)`}
+            <button onClick={props.onToggle} aria-label="Expand sidebar"
               className="group relative flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
-              {props.collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
-              <Tip show>{props.collapsed ? "Show menu" : "Hide menu"}</Tip>
+              <PanelLeftOpen className="size-[18px]" />
+              <Tip show>Expand sidebar · Ctrl+\</Tip>
             </button>
           </li>
         )}
@@ -284,13 +284,14 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
   return (
     <div className="flex h-full w-full flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
-      <div className="flex h-16 shrink-0 items-center px-4">
-        <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg">
-          {props.mobile ? <Logo className="text-[17px]" /> : <span className="caspa-logo"><span className="caspa-word text-[19px] font-semibold tracking-[-0.03em] text-ink">
-            <span className="sr-only">Caspa</span>
-            {"Caspa".split("").map((ch, i) => <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>)}
-          </span></span>}
-        </Link>
+      <div className="flex h-16 shrink-0 items-center justify-between pl-4 pr-2.5">
+        <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
+        {props.onToggle && (
+          <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
+            className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
+            <PanelLeftClose className="size-[18px]" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-2 px-3">
@@ -388,7 +389,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
           </div>
           <p className="relative mt-2 text-[11.5px] text-ink-3">{used} of {workspace.maxWebsites} website{workspace.maxWebsites === 1 ? "" : "s"} used</p>
         </Link>
-        {props.mobile && <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>}
+        <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>
       </div>
     </div>
   );
@@ -512,13 +513,12 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "288px" } as React.CSSProperties}>
-      {/* Desktop sidebar: an icon rail with the labelled menu beside it. Hiding the menu keeps the rail. */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--sb)] border-r border-line bg-white shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex">
-        <Rail {...props} collapsed={rail} onToggle={toggleRail} onSearch={() => setPalette(true)} />
-        <div className={cn("min-w-0 flex-1 overflow-hidden transition-opacity duration-200", rail ? "pointer-events-none opacity-0" : "opacity-100")} inert={rail}>
-          <div className="h-full w-56"><Panel {...props} collapsed={rail} onSearch={() => setPalette(true)} /></div>
-        </div>
+    <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+      {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
+      <aside className={cn("fixed inset-y-0 left-0 z-40 hidden w-[var(--sb)] border-r border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfbfe]" : "overflow-hidden bg-white")}>
+        {rail
+          ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
+          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
       </aside>
 
       {/* Phone and tablet top bar */}
