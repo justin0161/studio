@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
@@ -155,40 +155,26 @@ export function Meter({ value, max }: { value: number; max: number }) {
  * The Caspa mark: a friendly ghost on a violet tile. It floats, its hem ripples and it blinks now and then;
  * hovering the logo makes it do a little "boo". Every movement is CSS, and stops for reduced-motion visitors.
  */
-export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
-  // Unique ids: a hidden copy of the logo earlier in the page must not own the gradient or clip.
-  const id = useId().replace(/:/g, "");
-  const ink = light ? "#ffffff" : "#4535e8";
-  const body = light ? "#5b4cff" : "#ffffff";
+/** The Caspa ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
+export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
+export const GHOST_VIOLET = "#7202fd";
+const GHOST_FIT = "scale(0.0333333) translate(-277 -22)";
+
+export function LogoMark({ className }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("caspa-ghost size-8 shrink-0 overflow-visible", className)} aria-hidden>
-      <defs>
-        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b7fff" /><stop offset="1" stopColor="#4535e8" /></linearGradient>
-        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /></linearGradient>
-        <radialGradient id={`h${id}`} cx=".3" cy=".2" r=".9"><stop offset="0" stopColor="#c4b5fd" stopOpacity=".55" /><stop offset="1" stopColor="#c4b5fd" stopOpacity="0" /></radialGradient>
-        <clipPath id={`c${id}`}><rect x="9" y="0" width="14" height="32" /></clipPath>
-      </defs>
-      <rect width="32" height="32" rx="9" fill={light ? "#ffffff" : `url(#m${id})`} />
-      {!light && <rect width="32" height="32" rx="9" fill={`url(#h${id})`} />}
-      {!light && <rect width="32" height="32" rx="9" fill={`url(#s${id})`} />}
-      <ellipse className="gh-shadow" cx="16" cy="28" rx="5.2" ry="1" fill={light ? "#5b4cff" : "#1e1580"} opacity=".28" />
-      <g transform="translate(16 15.2) scale(1.2) translate(-16 -15.2)">
       <g className="gh-float">
         <g className="gh-body">
-          <g clipPath={`url(#c${id})`} fill={body}>
-            <path d="M9 13a7 7 0 0 1 14 0V21H9Z" />
-            <path className="gh-hem" d="M9 20H37V21Q34.67 24.6 32.33 21Q30.00 24.6 27.67 21Q25.33 24.6 23.00 21Q20.67 24.6 18.33 21Q16.00 24.6 13.67 21Q11.33 24.6 9.00 21Z" />
-          </g>
+          <path transform={GHOST_FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="50" strokeLinejoin="round" strokeLinecap="round" />
           <g className="gh-look">
-            <g className="gh-eyes" fill={ink}>
-              <ellipse cx="13.4" cy="13.6" rx="1.25" ry="1.7" />
-              <ellipse cx="18.6" cy="13.6" rx="1.25" ry="1.7" />
+            <g className="gh-eyes" fill={GHOST_VIOLET}>
+              <g transform={GHOST_FIT}>
+                <ellipse cx="892" cy="370" rx="56" ry="78" transform="rotate(-8 892 370)" />
+                <ellipse cx="1067" cy="346" rx="46" ry="71" transform="rotate(-14 1067 346)" />
+              </g>
             </g>
           </g>
-          <ellipse cx="11.6" cy="16.6" rx="1.1" ry=".6" fill="#f0abfc" opacity={light ? 0 : 0.7} />
-          <ellipse cx="20.4" cy="16.6" rx="1.1" ry=".6" fill="#f0abfc" opacity={light ? 0 : 0.7} />
         </g>
-      </g>
       </g>
     </svg>
   );
