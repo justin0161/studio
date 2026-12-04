@@ -17,6 +17,10 @@ export const SECTION_TYPES = [
   "cta",
   "contact",
   "marquee",
+  "story",
+  "showcase",
+  "orbit",
+  "depth",
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
@@ -54,7 +58,7 @@ export type SectionStyle = { tone: Tone; padding: Padding; align: "left" | "cent
 export type HeroProps = {
   eyebrow: string; heading: string; subheading: string;
   primaryCta: Link; secondaryCta: Link; image: string;
-  layout: "split" | "centered" | "image-bg" | "editorial" | "gradient";
+  layout: "split" | "centered" | "image-bg" | "editorial" | "gradient" | "zoom";
 };
 export type FeaturesProps = {
   heading: string; subheading: string; columns: 2 | 3 | 4;
@@ -71,6 +75,17 @@ export type GalleryProps = { heading: string; subheading: string; images: { src:
 export type TestimonialsProps = { heading: string; variant: "cards" | "spotlight"; items: { quote: string; name: string; role: string }[] };
 /** A moving ticker of short phrases (services, promises, places). */
 export type MarqueeProps = { items: string[] };
+/** Pinned, full-screen scenes that wipe in one after another as visitors scroll (a process, a journey, a day). */
+export type StoryProps = { eyebrow: string; heading: string; scenes: { title: string; text: string; detail: string; image: string }[] };
+/** A pinned stage: each item brings its own colour, a giant word or number, and a photo that turns in 3D. */
+export type ShowcaseProps = {
+  eyebrow: string; heading: string; variant: "word" | "stage";
+  items: { title: string; value: string; text: string; image: string; color: string }[];
+};
+/** A ring of photos in 3D space that turns as visitors scroll. */
+export type OrbitProps = { eyebrow: string; heading: string; text: string; images: { src: string; caption: string }[] };
+/** Photos rush towards the camera as visitors scroll, then the message lands. */
+export type DepthProps = { eyebrow: string; heading: string; text: string; cta: Link; images: { src: string; caption: string }[] };
 export type PricingProps = {
   heading: string; subheading: string;
   plans: { name: string; price: string; period: string; description: string; features: string[]; cta: Link; highlighted: boolean }[];
@@ -87,6 +102,7 @@ export type SectionPropsMap = {
   hero: HeroProps; features: FeaturesProps; textImage: TextImageProps; stats: StatsProps;
   gallery: GalleryProps; testimonials: TestimonialsProps; pricing: PricingProps; team: TeamProps;
   faq: FaqProps; cta: CtaProps; contact: ContactProps; marquee: MarqueeProps;
+  story: StoryProps; showcase: ShowcaseProps; orbit: OrbitProps; depth: DepthProps;
 };
 
 export type Section<T extends SectionType = SectionType> = {
@@ -207,7 +223,7 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
         return {
           eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160, "Welcome"), subheading: str(p.subheading, 400),
           primaryCta: link(p.primaryCta), secondaryCta: link(p.secondaryCta), image: safeImage(p.image),
-          layout: oneOf(p.layout, ["split", "centered", "image-bg", "editorial", "gradient"] as const, "split"),
+          layout: oneOf(p.layout, ["split", "centered", "image-bg", "editorial", "gradient", "zoom"] as const, "split"),
         } satisfies HeroProps;
       case "features": {
         const cols = Number(p.columns);
@@ -252,6 +268,26 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
         return { heading: str(p.heading, 160), text: str(p.text, 400), button: link(p.button, "Get in touch") } satisfies CtaProps;
       case "marquee":
         return { items: arr(p.items, 12, (x) => str(x, 60) || null) } satisfies MarqueeProps;
+      case "story":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160),
+          scenes: arr(p.scenes, 6, (x) => { const o = obj(x); return { title: str(o.title, 40), text: str(o.text, 300), detail: str(o.detail, 60), image: safeImage(o.image) }; }),
+        } satisfies StoryProps;
+      case "showcase":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), variant: oneOf(p.variant, ["word", "stage"] as const, "word"),
+          items: arr(p.items, 6, (x) => { const o = obj(x); return { title: str(o.title, 24), value: str(o.value, 16), text: str(o.text, 300), image: safeImage(o.image), color: safeColor(o.color, "#1a1a1a") }; }),
+        } satisfies ShowcaseProps;
+      case "orbit":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400),
+          images: arr(p.images, 12, (x) => { const o = obj(x); const src = safeImage(o.src); return src ? { src, caption: str(o.caption, 60) } : null; }),
+        } satisfies OrbitProps;
+      case "depth":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400), cta: link(p.cta),
+          images: arr(p.images, 10, (x) => { const o = obj(x); const src = safeImage(o.src); return src ? { src, caption: str(o.caption, 60) } : null; }),
+        } satisfies DepthProps;
       case "contact":
         return {
           heading: str(p.heading, 160, "Get in touch"), text: str(p.text, 600), email: str(p.email, 254), phone: str(p.phone, 40),

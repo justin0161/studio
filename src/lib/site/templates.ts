@@ -5,12 +5,15 @@
 // banner layout and set of pages. No two templates share the same combination, and
 // tests/templates.test.ts checks every one passes the full site check.
 
-import type { FontKey, SiteDoc, Theme } from "./schema";
+import type { FontKey, Section, SiteDoc, Theme, Tone } from "./schema";
+import { createSection } from "./sections";
+import { unsplash } from "./photos";
 import type { Industry, Look } from "./industries";
 import { INDUSTRIES } from "./industries";
 import { generateDemoSite, type TemplateDesign } from "./demo-generator";
 import { polishSite } from "./quality";
 import { MODERN_TEMPLATES } from "./templates-modern";
+import { SIGNATURE_TEMPLATES } from "./templates-signature";
 
 export const TEMPLATE_CATEGORIES = [
   { key: "food", label: "Food & drink" },
@@ -53,7 +56,46 @@ export type Template = {
   motion: Theme["motion"];
   /** The template's own banner copy (headline, intro). */
   copy?: [headline: string, intro: string];
+  /** Scroll-driven 3D scenes added to the home page, straight after the banner. */
+  immersive?: Immersive;
 };
+
+/** Photos are library photo ids (see photos.ts), so every one has been checked by eye. */
+export type Immersive = {
+  story?: { eyebrow: string; heading: string; scenes: [title: string, text: string, detail: string, photo: string][] };
+  showcase?: { eyebrow: string; heading: string; variant: "word" | "stage"; items: [title: string, value: string, text: string, photo: string, color: string][] };
+  orbit?: { eyebrow: string; heading: string; text: string; tone?: Tone; photos: [photo: string, caption: string][] };
+  depth?: { eyebrow: string; heading: string; text: string; tone?: Tone; photos: string[] };
+  /** The order they appear in. Defaults to story, showcase, orbit, depth. */
+  order?: ("story" | "showcase" | "orbit" | "depth")[];
+};
+
+function immersivePhotos(im: Immersive): string[] {
+  return [
+    ...(im.story?.scenes.map((x) => x[3]) ?? []), ...(im.showcase?.items.map((x) => x[3]) ?? []),
+    ...(im.orbit?.photos.map((x) => x[0]) ?? []), ...(im.depth?.photos ?? []),
+  ];
+}
+
+/** Adds a template's scroll scenes to its home page: the first right after the banner, the rest spaced between the other sections. */
+function addImmersive(doc: SiteDoc, im: Immersive): void {
+  const home = doc.pages[0];
+  const slugs = new Set(doc.pages.map((p) => p.slug));
+  const contactHref = slugs.has("contact") ? "/contact" : "#contact";
+  const made: Section[] = [];
+  for (const key of im.order ?? (["story", "showcase", "orbit", "depth"] as const)) {
+    if (key === "story" && im.story) made.push(createSection("story", { eyebrow: im.story.eyebrow, heading: im.story.heading, scenes: im.story.scenes.map(([title, text, detail, photo]) => ({ title, text, detail, image: unsplash(photo, 2000, 1300) })) }));
+    if (key === "showcase" && im.showcase) made.push(createSection("showcase", { eyebrow: im.showcase.eyebrow, heading: im.showcase.heading, variant: im.showcase.variant, items: im.showcase.items.map(([title, value, text, photo, color]) => ({ title, value, text, color, image: unsplash(photo, 900, 900) })) }));
+    if (key === "orbit" && im.orbit) made.push(createSection("orbit", { eyebrow: im.orbit.eyebrow, heading: im.orbit.heading, text: im.orbit.text, images: im.orbit.photos.map(([photo, caption]) => ({ src: unsplash(photo, 700, 940), caption })) }, { tone: im.orbit.tone ?? "default" }));
+    if (key === "depth" && im.depth) made.push(createSection("depth", { eyebrow: im.depth.eyebrow, heading: im.depth.heading, text: im.depth.text, cta: { label: "Get in touch", href: contactHref }, images: im.depth.photos.map((photo) => ({ src: unsplash(photo, 900, 675), caption: "" })) }, { tone: im.depth.tone ?? "default", align: "center" }));
+  }
+  // After the banner (and its ticker), then one between each of the following sections.
+  let at = home.sections[1]?.type === "marquee" ? 2 : 1;
+  for (const sec of made) {
+    home.sections.splice(Math.min(at, home.sections.length), 0, sec);
+    at += 2;
+  }
+}
 
 type P = [primary: string, background: string, text: string];
 function t(
@@ -207,8 +249,8 @@ const CLASSIC: Template[] = [
 // ---------------------------------------------------------------- helpers
 
 /** Every template: the original collection, then the modern, animated one. */
-// The animated collection leads, so the gallery opens on its most striking designs.
-export const TEMPLATES: Template[] = [...MODERN_TEMPLATES, ...CLASSIC];
+// The signature scroll-driven 3D collection leads, then the animated one, so the gallery opens on its most striking designs.
+export const TEMPLATES: Template[] = [...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES, ...CLASSIC];
 
 export const templateById = (id: string) => TEMPLATES.find((x) => x.id === id);
 export const categoryLabel = (key: string) => TEMPLATE_CATEGORIES.find((c) => c.key === key)?.label ?? key;
@@ -273,8 +315,9 @@ export function buildTemplate(tpl: Template): SiteDoc {
   const raw = generateDemoSite({
     prompt: "",
     industry: tpl.industry,
-    design: { name: tpl.name, location: tpl.location === "Remote" ? undefined : tpl.location, look: tpl.look, palette: tpl.palette, fonts: tpl.fonts, radius: tpl.radius, hero: tpl.hero, motion: tpl.motion, pages: tpl.pages, home: tpl.home, headline: (tpl.copy ?? OWN_COPY[tpl.id])?.[0], intro: (tpl.copy ?? OWN_COPY[tpl.id])?.[1] },
+    design: { name: tpl.name, location: tpl.location === "Remote" ? undefined : tpl.location, look: tpl.look, palette: tpl.palette, fonts: tpl.fonts, radius: tpl.radius, hero: tpl.hero, motion: tpl.motion, pages: tpl.pages, home: tpl.home, reservedPhotos: tpl.immersive ? immersivePhotos(tpl.immersive) : undefined, headline: (tpl.copy ?? OWN_COPY[tpl.id])?.[0], intro: (tpl.copy ?? OWN_COPY[tpl.id])?.[1] },
   });
+  if (tpl.immersive) addImmersive(raw, tpl.immersive);
   const { doc } = polishSite(raw, { structural: true });
   cache.set(tpl.id, doc);
   return structuredClone(doc);

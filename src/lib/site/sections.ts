@@ -2,7 +2,7 @@ import { anyPhoto } from "./photos";
 import { ICONS, newId, normalizeProps, type Section, type SectionType } from "./schema";
 
 export type Field =
-  | { key: string; label: string; kind: "text" | "textarea" | "image" | "link" | "boolean" }
+  | { key: string; label: string; kind: "text" | "textarea" | "image" | "link" | "boolean" | "color" }
   | { key: string; label: string; kind: "select"; options: { value: string; label: string }[] }
   | { key: string; label: string; kind: "stringList"; itemLabel: string }
   | { key: string; label: string; kind: "list"; itemLabel: string; fields: Field[]; newItem: Record<string, unknown> };
@@ -23,7 +23,7 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
       { key: "secondaryCta", label: "Second button", kind: "link" },
       { key: "image", label: "Image", kind: "image" },
       { key: "layout", label: "Layout", kind: "select", options: [
-        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" }, { value: "editorial", label: "Editorial (big type, wide photo)" }, { value: "gradient", label: "Animated gradient" } ] },
+        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" }, { value: "editorial", label: "Editorial (big type, wide photo)" }, { value: "gradient", label: "Animated gradient" }, { value: "zoom", label: "Zoom-in photo (grows as you scroll)" } ] },
     ],
     defaults: () => ({
       eyebrow: "Welcome", heading: "A headline that says what you do", subheading: "One or two sentences that explain who you help and why they should choose you.",
@@ -157,6 +157,62 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     description: "A band of short phrases that scrolls across the page",
     fields: [{ key: "items", label: "Phrases", kind: "stringList", itemLabel: "Phrase" }],
     defaults: () => ({ items: ["Free quotes", "Fully insured", "Local and friendly", "Fast turnaround"] }),
+  },
+  story: {
+    label: "Scroll story",
+    description: "Full-screen scenes that play one after another as visitors scroll",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Opening line", kind: "text" },
+      { key: "scenes", label: "Scenes", kind: "list", itemLabel: "Scene", newItem: { title: "Next.", text: "", detail: "", image: img("story-" + Date.now(), 2000, 1300) }, fields: [
+        { key: "title", label: "Big word", kind: "text" }, { key: "text", label: "Caption", kind: "textarea" },
+        { key: "detail", label: "Small detail (e.g. 18 g · 25 seconds)", kind: "text" }, { key: "image", label: "Photo", kind: "image" } ] },
+    ],
+    defaults: () => ({ eyebrow: "How it's made", heading: "Scroll to see how we do it", scenes: [
+      { title: "Chosen.", text: "It starts with the best ingredients we can find.", detail: "Step 01", image: img("story-a" + newId(""), 2000, 1300) },
+      { title: "Crafted.", text: "Then made by hand, slowly and carefully.", detail: "Step 02", image: img("story-b" + newId(""), 2000, 1300) },
+      { title: "Yours.", text: "Finished, checked and ready for you.", detail: "Step 03", image: img("story-c" + newId(""), 2000, 1300) } ] }),
+  },
+  showcase: {
+    label: "3D showcase",
+    description: "A pinned stage where each item brings its own colour, big word and turning photo",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "variant", label: "Style", kind: "select", options: [{ value: "word", label: "Giant word behind the photo" }, { value: "stage", label: "Big number with a turning photo" }] },
+      { key: "items", label: "Items", kind: "list", itemLabel: "Item", newItem: { title: "New item", value: "", text: "", image: img("show-" + Date.now(), 900, 900), color: "#2b2b2b" }, fields: [
+        { key: "title", label: "Name", kind: "text" }, { key: "value", label: "Big number (stage style)", kind: "text" }, { key: "text", label: "Description", kind: "textarea" },
+        { key: "image", label: "Photo", kind: "image" }, { key: "color", label: "Background colour", kind: "color" } ] },
+    ],
+    defaults: () => ({ eyebrow: "Our favourites", heading: "", variant: "word", items: [
+      { title: "Classic", value: "01", text: "The one everyone comes back for.", image: img("show-a" + newId(""), 900, 900), color: "#3b2a22" },
+      { title: "Seasonal", value: "02", text: "Changes with whatever's best right now.", image: img("show-b" + newId(""), 900, 900), color: "#c96f4a" },
+      { title: "Signature", value: "03", text: "Only made here, and worth the trip.", image: img("show-c" + newId(""), 900, 900), color: "#ece6dc" } ] }),
+  },
+  orbit: {
+    label: "3D carousel",
+    description: "A ring of photos that turns in 3D as visitors scroll",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "text", label: "Intro", kind: "textarea" },
+      { key: "images", label: "Photos", kind: "list", itemLabel: "Photo", newItem: { src: img("orbit-" + Date.now(), 700, 900), caption: "" }, fields: [
+        { key: "src", label: "Image", kind: "image" }, { key: "caption", label: "Caption", kind: "text" } ] },
+    ],
+    defaults: () => ({ eyebrow: "Take a look", heading: "A closer look at our work", text: "", images: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ src: img("orbit-" + n + newId(""), 700, 900), caption: "" })) }),
+  },
+  depth: {
+    label: "Fly-through",
+    description: "Photos rush past towards the viewer as they scroll, then your message lands",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "text", label: "Text", kind: "textarea" },
+      { key: "cta", label: "Button", kind: "link" },
+      { key: "images", label: "Photos", kind: "list", itemLabel: "Photo", newItem: { src: img("depth-" + Date.now(), 800, 600), caption: "" }, fields: [
+        { key: "src", label: "Image", kind: "image" }, { key: "caption", label: "Caption", kind: "text" } ] },
+    ],
+    defaults: () => ({ eyebrow: "", heading: "Step inside", text: "", cta: { label: "Get in touch", href: "/contact" }, images: [1, 2, 3, 4, 5, 6].map((n) => ({ src: img("depth-" + n + newId(""), 800, 600), caption: "" })) }),
   },
   contact: {
     label: "Contact form",

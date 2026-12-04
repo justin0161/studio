@@ -175,6 +175,72 @@ body {
   }
 }
 
+/* ---------------------------------------------------------------- scroll stages
+   Pinned scenes driven by ScrollStage.tsx, which sets --p (0 to 1 through the section)
+   and --s (the step, 0 to n-1). Each layer has --i (its index) and works out how far in
+   (--e), how far past (--x) or how close to centre stage (--a) it is. Only on live pages
+   with motion allowed; the editor, thumbnails and reduced motion get still layouts. */
+.s-stage { --s: 0; --p: 0; }
+@keyframes s-float { from { transform: translateY(-12px) rotate(-1.5deg); } to { transform: translateY(12px) rotate(1.5deg); } }
+@keyframes s-hint { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+/* Scroll story: each scene wipes up over the last, its photo settling from a slow zoom. */
+.s-story .s-scene {
+  --e: clamp(0, (var(--s) - var(--i) + 1) * 1.6 - .3, 1);
+  --x: clamp(0, (var(--s) - var(--i)) * 1.6 - .3, 1);
+  clip-path: inset(calc((1 - var(--e)) * 100%) 0 0 0);
+}
+.s-story .s-scene-img { transform: scale(calc(1.3 - .3 * var(--e) + .08 * var(--x))) translateY(calc(var(--x) * -5%)); filter: brightness(calc(1 - .55 * var(--x))); will-change: transform; }
+.s-story .s-scene-copy { opacity: clamp(0, var(--e) - var(--x) * 1.4, 1); transform: translateY(calc((1 - var(--e)) * 110px - var(--x) * 80px)); }
+.s-story .s-scene-copy h3 { letter-spacing: calc(-0.045em + (1 - var(--e)) * .16em); }
+.s-story-intro { opacity: clamp(0, 1 - var(--s) * 2.4, 1); transform: translateY(calc(var(--s) * -50px)); }
+.s-story-bar { transform: scaleX(var(--p)); }
+.s-mark { --a: clamp(0, 1 - max(var(--s) - var(--i), var(--i) - var(--s)) * 1.6, 1); opacity: calc(.38 + .62 * var(--a)); transition: opacity .2s; cursor: pointer; }
+.s-mark::after { content: ""; display: block; height: 1px; width: calc(14px + 30px * var(--a)); background: currentColor; }
+.s-mark-label { opacity: var(--a); }
+
+/* 3D showcase: each item's colour opens out from the centre, its giant word slides through,
+   and its photo turns in from the side as a thick 3D disc or tile. */
+.s-show .s-item {
+  --e: clamp(0, (var(--s) - var(--i) + 1) * 1.8 - .5, 1);
+  --d: max(var(--s) - var(--i), var(--i) - var(--s));
+  --a: clamp(0, 1 - var(--d) * 1.9, 1);
+  clip-path: circle(calc(var(--e) * 115%) at 50% 55%);
+}
+.s-show .s-word { opacity: var(--a); transform: translateX(calc((var(--i) - var(--s)) * 55%)) scale(calc(.86 + .14 * var(--a))); letter-spacing: calc(-0.06em + (1 - var(--a)) * .12em); }
+.s-show .s-obj { opacity: clamp(0, 1 - var(--d) * 1.3, 1); }
+.s-show-word .s-coin { transform: rotateY(calc((var(--s) - var(--i)) * -150deg + 14deg)) rotateX(calc(10deg + (var(--s) - var(--i)) * 18deg)) scale(calc(.62 + .38 * var(--a))); }
+.s-show-stage .s-coin { transform: rotateY(calc((var(--s) - var(--i)) * 360deg + 22deg)) rotateX(14deg) rotateZ(calc(-8deg + (var(--s) - var(--i)) * 40deg)) scale(calc(.7 + .3 * var(--a))); }
+.s-stage .s-float { animation: s-float 5.5s ease-in-out infinite alternate; }
+.s-show .s-copy { opacity: var(--a); transform: translateY(calc((var(--s) - var(--i)) * -60px)); }
+.s-show .s-curve { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); }
+.s-tab { --a: clamp(0, 1 - max(var(--s) - var(--i), var(--i) - var(--s)) * 1.8, 1); background: rgba(255, 255, 255, calc(var(--a) * .24)); opacity: calc(.62 + .38 * var(--a)); cursor: pointer; transition: background .2s; }
+
+/* 3D carousel: a ring of photos that turns as you scroll. */
+.s-orbit { --cw: 190px; }
+@container (min-width: 48rem) { .s-orbit { --cw: 270px; } }
+.s-ring { --r: calc(var(--cw) * max(var(--fit), 1.9)); transform: translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(calc(var(--p) * -300deg)); }
+.s-ring-card { width: var(--cw); aspect-ratio: 3 / 4; left: calc(var(--cw) / -2); top: calc(var(--cw) * -2 / 3); transform: rotateY(calc(var(--k) * 360deg / var(--n))) translateZ(var(--r)); backface-visibility: hidden; }
+
+/* Fly-through: photos start deep in the scene and rush past the viewer. */
+.s-fly {
+  --z: calc(var(--p) * var(--travel) - var(--z0));
+  transform: translate(-50%, -50%) translateZ(calc(var(--z) * 1px));
+  opacity: min(clamp(0, (var(--z) + 2600) / 1400, 1), clamp(0, (700 - var(--z)) / 320, 1));
+  will-change: transform;
+}
+.s-depth-copy { opacity: clamp(.16, (var(--p) - .4) * 2.2, 1); transform: scale(calc(.84 + .16 * clamp(0, (var(--p) - .25) * 1.5, 1))); }
+.s-depth[data-step="0"] .s-depth-copy a { pointer-events: none; }
+
+/* Zoom banner: a photo card under the headline grows until it fills the screen. */
+.s-zoom { --z: clamp(0, var(--p) * 1.6, 1); --end: clamp(0, (var(--p) - .62) * 3, 1); }
+.s-zoom-frame { clip-path: inset(calc((1 - var(--z)) * 40%) calc((1 - var(--z)) * 22%) calc((1 - var(--z)) * 7%) round calc((1 - var(--z)) * 28px)); }
+.s-zoom-img { transform: scale(calc(1.25 - .25 * var(--z))); }
+.s-zoom-title { opacity: clamp(0, 1 - var(--z) * 1.5, 1); transform: translateY(calc(var(--z) * -70px)) scale(calc(1 - .08 * var(--z))); }
+.s-zoom-end { opacity: var(--end); transform: translateY(calc((1 - var(--end)) * 40px)); }
+.s-zoom[data-step="0"] .s-zoom-end { pointer-events: none; }
+.s-zoom-hint { opacity: clamp(0, 1 - var(--p) * 5, 1); animation: s-hint 1.6s ease-in-out infinite; }
+
 /* ---------------------------------------------------------------- app motion */
 .thumb-pan { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(.4,0,.2,1); }
 @media (prefers-reduced-motion: no-preference) {

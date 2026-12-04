@@ -60,3 +60,17 @@ describe("template library", () => {
     expect(searchTemplates({ q: "zzzz" })).toEqual([]);
   });
 });
+
+describe("signature templates", () => {
+  const sig = TEMPLATES.filter((t) => t.immersive);
+  it("has a large scroll-driven 3D collection", () => {
+    expect(sig.length).toBeGreaterThanOrEqual(30);
+  });
+  it.each(sig.map((t) => [t.id, t] as const))("%s keeps every photo chosen for its scenes, each used once", (_id, t) => {
+    const im = t.immersive!;
+    const chosen = [...(im.story?.scenes.map((x) => x[3]) ?? []), ...(im.showcase?.items.map((x) => x[3]) ?? []), ...(im.orbit?.photos.map((x) => x[0]) ?? []), ...(im.depth?.photos ?? [])];
+    expect(new Set(chosen).size).toBe(chosen.length);
+    const json = JSON.stringify(buildTemplate(t).pages[0]);
+    for (const id of chosen) expect(json, id).toContain(id);
+  });
+});

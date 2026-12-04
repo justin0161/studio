@@ -68,6 +68,17 @@ export function FieldEditor({ field, value, onChange, ctx }: { field: Field; val
   switch (field.kind) {
     case "text":
       return <div>{label}<input className={input} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} /></div>;
+    case "color": {
+      const v = /^#[0-9a-f]{6}$/i.test(String(value)) ? String(value) : "#888888";
+      return (
+        <div>{label}
+          <div className="flex items-center gap-2">
+            <input type="color" value={v} onChange={(e) => onChange(e.target.value)} aria-label={field.label} className="size-9 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
+            <input className={input} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder="#000000" />
+          </div>
+        </div>
+      );
+    }
     case "textarea":
       return <div>{label}<textarea className={cn(input, "min-h-[72px] resize-y leading-relaxed")} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} /></div>;
     case "image":

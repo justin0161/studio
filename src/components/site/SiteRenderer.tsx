@@ -1,9 +1,10 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type {
-  ContactProps, CtaProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, MarqueeProps, Page, PricingProps, Section,
-  SiteDoc, StatsProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
+  ContactProps, CtaProps, DepthProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, MarqueeProps, OrbitProps, Page, PricingProps, Section,
+  ShowcaseProps, SiteDoc, StatsProps, StoryProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
 } from "@/lib/site/schema";
-import { fontHref, themeVars } from "@/lib/site/theme";
+import { contrastText, fontHref, mix, themeVars } from "@/lib/site/theme";
+import { ScrollStage } from "./ScrollStage";
 import { SITE_ICONS } from "./icons";
 import { ContactForm } from "./ContactForm";
 import { Check, Quote } from "lucide-react";
@@ -103,6 +104,10 @@ function Accented({ text, light, glow }: { text: string; light?: boolean; glow?:
 // ------------------------------------------------------------------ sections
 
 function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
+  if (p.layout === "zoom") {
+    const still = <Hero p={{ ...p, layout: "image-bg" }} s={{ ...s, style: { ...s.style, padding: "lg" } }} ctx={ctx} />;
+    return <Animated ctx={ctx} still={still}><ZoomHero p={p} s={s} ctx={ctx} /></Animated>;
+  }
   const tone = s.style.tone;
   const center = s.style.align === "center";
   if (p.layout === "gradient") {
@@ -558,6 +563,293 @@ function Contact({ p, s, ctx }: { p: ContactProps; s: Section; ctx: Ctx }) {
   );
 }
 
+// ------------------------------------------------------------------ scroll stages
+// Pinned, scroll-driven scenes. ScrollStage publishes --p (0 to 1) and --s (the step,
+// 0 to n-1); every movement is CSS maths on those (globals.css, "scroll stages").
+// The editor, thumbnails and visitors who prefer reduced motion get a still layout instead.
+
+const live = (ctx: Ctx) => ctx.mode === "public" || ctx.mode === "preview";
+const alt = (ctx: Ctx, src: string, fallback: string) => ctx.alts?.[src] || fallback;
+
+/** The moving version where it can play, with the still version for reduced motion; just the still one elsewhere. */
+function Animated({ ctx, still, children }: { ctx: Ctx; still: ReactNode; children: ReactNode }) {
+  if (!live(ctx)) return <>{still}</>;
+  return <><div className="motion-reduce:hidden">{children}</div><div className="hidden motion-reduce:block">{still}</div></>;
+}
+
+function ZoomHero({ p, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
+  return (
+    <ScrollStage steps={2} length={2.3} label={p.heading} className="s-zoom">
+      <div className="s-zoom-title absolute inset-x-0 top-0 z-10 flex flex-col items-center px-5 pt-[calc(var(--vh,100vh)*0.13)] text-center">
+        {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+        <h1 className={`${DISPLAY} max-w-5xl text-[2.8rem] leading-[0.98] @3xl:text-[4.6rem] @5xl:text-[5.8rem]`}><Accented text={p.heading} /></h1>
+      </div>
+      <div className="s-zoom-frame absolute inset-0">
+        <Img src={p.image} alt={alt(ctx, p.image, "")} className="s-zoom-img absolute inset-0 size-full" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.1)_40%,rgba(0,0,0,.72))]" />
+      </div>
+      <div className="s-zoom-end absolute inset-x-0 bottom-0 z-10">
+        <div className={`${WRAP} pb-14 text-white @3xl:pb-20`}>
+          <p className={`${DISPLAY} max-w-4xl text-[2.4rem] leading-[1] @3xl:text-[3.8rem] @5xl:text-[4.6rem]`}><Accented text={p.heading} light /></p>
+          {p.subheading && <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85 text-pretty">{p.subheading}</p>}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={{ background: "var(--s-primary)", color: "var(--s-on-primary)" }} />
+            <SiteLink link={p.secondaryCta} ctx={ctx} className={btnGhost + " border-white/35 bg-white/10 text-white backdrop-blur-md hover:bg-white/20"} />
+          </div>
+        </div>
+      </div>
+      <p aria-hidden className="s-zoom-hint absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-[12px] font-semibold uppercase tracking-[0.24em] text-[var(--t-muted)]">Scroll</p>
+    </ScrollStage>
+  );
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function StoryScene({ sc, i, ctx, still }: { sc: StoryProps["scenes"][number]; i: number; ctx: Ctx; still?: boolean }) {
+  return (
+    <div className={still ? "relative isolate flex min-h-[560px] overflow-hidden @3xl:min-h-[720px]" : "s-scene absolute inset-0 isolate"} style={{ "--i": i } as CSSProperties}>
+      <div className="absolute inset-0 -z-10 overflow-hidden"><Img src={sc.image} alt={alt(ctx, sc.image, sc.title)} className="s-scene-img absolute inset-0 size-full" /></div>
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.42),transparent_28%,transparent_50%,rgba(0,0,0,.74))]" />
+      <div className={`s-scene-copy ${still ? "relative mt-auto w-full" : "absolute inset-x-0 bottom-0"}`}>
+        <div className={`${WRAP} pb-12 text-white @3xl:pb-16`}>
+          {sc.detail && <p className="mb-3 font-mono text-[12.5px] uppercase tracking-[0.22em] text-white/75 @3xl:text-[13.5px]">{sc.detail}</p>}
+          <h3 className={`${DISPLAY} text-[4.2rem] leading-[0.86] @3xl:text-[8rem] @5xl:text-[10.5rem]`}>{sc.title}</h3>
+          {sc.text && <p className="mt-5 max-w-md text-[1.05rem] leading-relaxed text-white/85 text-pretty @3xl:text-lg">{sc.text}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Story({ p, ctx }: { p: StoryProps; s: Section; ctx: Ctx }) {
+  const n = p.scenes.length;
+  if (!n) return null;
+  const intro = (p.eyebrow || p.heading) && (
+    <div className={`${WRAP} text-white`}>
+      {p.eyebrow && <p className="mb-2 text-[12.5px] font-semibold uppercase tracking-[0.2em] text-white/70">{p.eyebrow}</p>}
+      {p.heading && <h2 className={`${DISPLAY} max-w-md text-[1.9rem] leading-[1.05] @3xl:text-[2.6rem]`}>{p.heading}</h2>}
+    </div>
+  );
+  const still = (
+    <div className="bg-[#0b0b0c]">
+      {p.scenes.slice(0, ctx.mode === "thumb" ? 1 : n).map((sc, i) => (
+        <div key={i} className="relative">
+          <StoryScene sc={sc} i={i} ctx={ctx} still />
+          {i === 0 && intro && <div className="absolute inset-x-0 top-0 pt-28 @3xl:pt-32">{intro}</div>}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <Animated ctx={ctx} still={still}>
+      <ScrollStage steps={n} length={n * 0.85 + 0.6} label={p.heading || p.eyebrow || "Story"} className="s-story bg-[#0b0b0c]">
+        {p.scenes.map((sc, i) => <StoryScene key={i} sc={sc} i={i} ctx={ctx} />)}
+        {intro && <div className="s-story-intro absolute inset-x-0 top-0 z-10 pt-28 @3xl:pt-32">{intro}</div>}
+        <div className="absolute right-5 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-3 text-white @3xl:right-10 @3xl:flex">
+          {p.scenes.map((sc, i) => (
+            <button key={i} type="button" data-goto={i} style={{ "--i": i } as CSSProperties} aria-label={`Go to ${sc.title}`}
+              className="s-mark flex items-center gap-3 font-mono text-[12px] tracking-[0.16em]">
+              <span className="s-mark-label hidden @5xl:inline">{sc.title.replace(/[.!]$/, "")}</span><span>{pad2(i + 1)}</span>
+            </button>
+          ))}
+        </div>
+        <div aria-hidden className="absolute bottom-0 left-0 z-10 h-[3px] w-full bg-white/15"><div className="s-story-bar h-full origin-left bg-white" /></div>
+      </ScrollStage>
+    </Animated>
+  );
+}
+
+/** A photo turned into a 3D object: a thick disc (or tile) with a front, a back and an edge you see as it turns. */
+function Coin({ src, label, edge, shape, ctx }: { src: string; label: string; edge: string; shape: "disc" | "tile"; ctx: Ctx }) {
+  const round = shape === "disc" ? "rounded-full" : "rounded-[22%]";
+  return (
+    <div className="s-coin relative size-full [transform-style:preserve-3d]">
+      {Array.from({ length: 12 }, (_, k) => (
+        <span key={k} aria-hidden className={`absolute inset-0 ${round}`} style={{ background: k % 3 === 0 ? mix(edge, "#ffffff", 0.12) : edge, transform: `translateZ(${(k - 5.5) * 1.6}px)` }} />
+      ))}
+      <div className={`absolute inset-0 overflow-hidden ${round} [backface-visibility:hidden] [transform:translateZ(10px)]`}>
+        <Img src={src} alt={alt(ctx, src, label)} className="size-full" />
+        <span aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_15%,rgba(255,255,255,.35),transparent_45%)]" />
+      </div>
+      <div aria-hidden className={`absolute inset-0 overflow-hidden ${round} [backface-visibility:hidden] [transform:translateZ(-10px)_rotateY(180deg)]`}>
+        <Img src={src} alt="" className="size-full scale-x-[-1] brightness-75" />
+      </div>
+    </div>
+  );
+}
+
+function ShowcaseItem({ it, i, p, ctx, still }: { it: ShowcaseProps["items"][number]; i: number; p: ShowcaseProps; ctx: Ctx; still?: boolean }) {
+  const fg = contrastText(it.color);
+  const muted = fg === "#ffffff" ? "rgba(255,255,255,.78)" : "rgba(0,0,0,.66)";
+  const word = p.variant === "word";
+  return (
+    <div className={still ? "relative isolate flex min-h-[620px] flex-col overflow-hidden @3xl:min-h-[700px]" : "s-item absolute inset-0 isolate"} style={{ "--i": i, background: it.color, color: fg } as CSSProperties}>
+      {word ? (
+        <p aria-hidden className={`s-word pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-center ${DISPLAY} text-[clamp(4.5rem,19cqw,17rem)] leading-none`}>{it.title}</p>
+      ) : (
+        <div className={`s-copy ${WRAP} relative pt-28 @3xl:pt-32`}>
+          <p className="font-mono text-[clamp(3.6rem,11cqw,9.5rem)] font-medium leading-none tracking-[-0.06em] tabular-nums">{it.value || pad2(i + 1)}</p>
+        </div>
+      )}
+      <div className={`s-obj ${word ? "absolute left-1/2 top-1/2 size-[min(62cqw,340px)] -translate-x-1/2 -translate-y-1/2 @3xl:size-[min(34cqw,400px)]" : "absolute left-1/2 top-[54%] size-[min(58cqw,300px)] -translate-x-1/2 -translate-y-1/2 @3xl:left-[58%] @3xl:size-[min(30cqw,380px)]"}`}>
+        <div className="s-float size-full [perspective:1100px]">
+          <Coin src={it.image} label={it.title} edge={mix(it.color, fg === "#ffffff" ? "#000000" : "#000000", 0.35)} shape={word ? "disc" : "tile"} ctx={ctx} />
+        </div>
+        <span aria-hidden className="absolute -bottom-[16%] left-[12%] h-[10%] w-[76%] rounded-[50%] bg-black/35 blur-xl" />
+      </div>
+      <div className={`s-copy ${still ? "relative mt-auto" : "absolute inset-x-0 bottom-0"}`}>
+        <div className={`${WRAP} flex flex-col gap-3 pb-24 @3xl:flex-row @3xl:items-end @3xl:justify-between @3xl:pb-28`}>
+          <div className="max-w-sm">
+            {!word && <p className={`${DISPLAY} text-[1.9rem] leading-tight @3xl:text-[2.4rem]`}>{it.title}</p>}
+            {it.text && <p className="mt-2 text-[15px] leading-relaxed text-pretty" style={{ color: muted }}>{it.text}</p>}
+          </div>
+          {word && it.value && <p className="font-mono text-[13px] uppercase tracking-[0.2em]" style={{ color: muted }}>{it.value}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Showcase({ p, ctx }: { p: ShowcaseProps; s: Section; ctx: Ctx }) {
+  const n = p.items.length;
+  if (!n) return null;
+  const head = (p.eyebrow || p.heading) && (
+    <div className={`${WRAP} pointer-events-none flex items-start gap-6 ${p.variant === "stage" ? "justify-end" : ""}`}>
+      <div className={`max-w-xs rounded-2xl bg-black/25 px-4 py-3 text-white backdrop-blur-md ${p.variant === "stage" ? "hidden @3xl:block" : ""}`}>
+        {p.eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white/75">{p.eyebrow}</p>}
+        {p.heading && <h2 className={`${DISPLAY} mt-0.5 text-[1.3rem] leading-tight @3xl:text-[1.6rem]`}>{p.heading}</h2>}
+      </div>
+    </div>
+  );
+  const still = (
+    <div>
+      {p.items.slice(0, ctx.mode === "thumb" ? 1 : n).map((it, i) => (
+        <div key={i} className="relative">
+          <ShowcaseItem it={it} i={i} p={p} ctx={ctx} still />
+          {i === 0 && head && <div className={`absolute inset-x-0 ${p.variant === "word" ? "top-8" : "top-6"}`}>{head}</div>}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <Animated ctx={ctx} still={still}>
+      <ScrollStage steps={n} length={n * 0.9 + 0.5} label={p.heading || p.eyebrow || "Showcase"} className={`s-show s-show-${p.variant}`}>
+        <div className="absolute inset-0 [perspective:1400px]">
+          {p.items.map((it, i) => <ShowcaseItem key={i} it={it} i={i} p={p} ctx={ctx} />)}
+        </div>
+        {head && <div className="absolute inset-x-0 top-24 z-10 @3xl:top-28">{head}</div>}
+        {p.variant === "stage" && (
+          <svg aria-hidden viewBox="0 0 1000 300" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-[18%] z-10 h-[30%] w-full text-white mix-blend-difference">
+            <path d="M0 290 C 220 280, 380 250, 520 170 S 820 20, 1000 10" fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <path className="s-curve" d="M0 290 C 220 280, 380 250, 520 170 S 820 20, 1000 10" pathLength={1} fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
+        <div className="absolute inset-x-0 bottom-6 z-10 flex justify-center px-5">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-black/30 p-1 text-white backdrop-blur-md [scrollbar-width:none]">
+            {p.items.map((it, i) => (
+              <button key={i} type="button" data-goto={i} style={{ "--i": i } as CSSProperties}
+                className="s-tab shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium">{it.title}</button>
+            ))}
+          </div>
+        </div>
+      </ScrollStage>
+    </Animated>
+  );
+}
+
+function OrbitCard({ im, ctx }: { im: OrbitProps["images"][number]; ctx: Ctx }) {
+  return (
+    <>
+      <Img src={im.src} alt={alt(ctx, im.src, im.caption)} className="size-full" />
+      {im.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8 text-[13px] font-medium text-white">{im.caption}</figcaption>}
+    </>
+  );
+}
+
+function Orbit({ p, s, ctx }: { p: OrbitProps; s: Section; ctx: Ctx }) {
+  const n = p.images.length;
+  if (!n) return null;
+  const head = (
+    <div className="mx-auto max-w-3xl px-5 text-center">
+      {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+      {p.heading && <h2 className={H2}>{p.heading}</h2>}
+      {p.text && <p className="mt-4 text-lg leading-relaxed text-[var(--t-muted)] text-pretty">{p.text}</p>}
+    </div>
+  );
+  const still = (
+    <div className={PAD[s.style.padding]}>
+      {head}
+      <div className={`${WRAP} mt-12 flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none]`}>
+        {p.images.map((im, i) => <figure key={i} className="relative aspect-[3/4] w-56 shrink-0 overflow-hidden rounded-[calc(var(--s-radius)*1.1)] @3xl:w-64"><OrbitCard im={im} ctx={ctx} /></figure>)}
+      </div>
+    </div>
+  );
+  // Radius that fits n cards of width --cw side by side around the ring, with a little air.
+  const fit = (0.5 / Math.tan(Math.PI / Math.max(n, 3))) * 1.16;
+  return (
+    <Animated ctx={ctx} still={still}>
+      <ScrollStage steps={n} length={2.6} label={p.heading || "Gallery"} className="s-orbit">
+        <div className="absolute inset-x-0 top-[9%] z-10">{head}</div>
+        <div className="absolute inset-x-0 bottom-[4%] top-[34%] [perspective:1600px]">
+          <div className="s-ring absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ "--n": n, "--fit": fit } as CSSProperties}>
+            {p.images.map((im, i) => (
+              <figure key={i} className="s-ring-card absolute overflow-hidden rounded-[calc(var(--s-radius)*1.1)] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]" style={{ "--k": i } as CSSProperties}>
+                <OrbitCard im={im} ctx={ctx} />
+              </figure>
+            ))}
+          </div>
+        </div>
+      </ScrollStage>
+    </Animated>
+  );
+}
+
+// Where each photo flies past: off-centre, alternating sides, so the message in the middle stays readable.
+const DEPTH_SPOTS = [[24, 30], [76, 66], [70, 26], [28, 72], [16, 52], [84, 44], [40, 18], [60, 82], [12, 22], [88, 78]];
+
+function Depth({ p, s, ctx }: { p: DepthProps; s: Section; ctx: Ctx }) {
+  const n = p.images.length;
+  const copy = (
+    <div className="mx-auto max-w-3xl px-5 text-center">
+      {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+      <h2 className={`${DISPLAY} text-[2.6rem] leading-[1] @3xl:text-[4.2rem] @5xl:text-[5.2rem]`}><Accented text={p.heading} /></h2>
+      {p.text && <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-[var(--t-muted)] text-pretty">{p.text}</p>}
+      {p.cta.label && <div className="mt-8"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} /></div>}
+    </div>
+  );
+  const still = (
+    <div className={`${PAD[s.style.padding]}`}>
+      {copy}
+      {n > 0 && <div className={`${WRAP} mt-14 grid grid-cols-2 gap-3 @3xl:grid-cols-3 @3xl:gap-4`}>
+        {p.images.slice(0, 6).map((im, i) => <Img key={i} src={im.src} alt={alt(ctx, im.src, im.caption)} className="aspect-[4/3] w-full rounded-[calc(var(--s-radius)*1.1)]" />)}
+      </div>}
+    </div>
+  );
+  if (!n) return still;
+  const gap = 520;
+  return (
+    <Animated ctx={ctx} still={still}>
+      <ScrollStage steps={2} length={Math.max(2.4, n * 0.55)} label={p.heading} className="s-depth">
+        <div className="s-depth-copy absolute inset-0 z-0 flex items-center justify-center">{copy}</div>
+        <div className="pointer-events-none absolute inset-0 z-10 [perspective:900px]">
+          <div className="absolute inset-0 [transform-style:preserve-3d]" style={{ "--travel": n * gap + 900 } as CSSProperties}>
+            {p.images.map((im, i) => {
+              const [x, y] = DEPTH_SPOTS[i % DEPTH_SPOTS.length];
+              return (
+                <figure key={i} className="s-fly absolute w-[38cqw] overflow-hidden rounded-[calc(var(--s-radius)*1.1)] shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] @3xl:w-[24cqw]"
+                  style={{ left: `${x}%`, top: `${y}%`, "--z0": (i + 1) * gap } as CSSProperties}>
+                  <Img src={im.src} alt={alt(ctx, im.src, im.caption)} className="aspect-[4/3] w-full" />
+                  {im.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8 text-[13px] font-medium text-white">{im.caption}</figcaption>}
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      </ScrollStage>
+    </Animated>
+  );
+}
+
 export function SectionView({ section, ctx, anchor }: { section: Section; ctx: Ctx; anchor?: string }) {
   const s = section;
   const bannerCta = s.type === "cta" && (s.style.tone === "primary" || s.style.tone === "dark");
@@ -575,9 +867,13 @@ export function SectionView({ section, ctx, anchor }: { section: Section; ctx: C
     case "cta": body = <Cta p={s.props as CtaProps} s={s} ctx={ctx} />; break;
     case "contact": body = <Contact p={s.props as ContactProps} s={s} ctx={ctx} />; break;
     case "marquee": body = <Marquee p={s.props as MarqueeProps} />; break;
+    case "story": body = <Story p={s.props as StoryProps} s={s} ctx={ctx} />; break;
+    case "showcase": body = <Showcase p={s.props as ShowcaseProps} s={s} ctx={ctx} />; break;
+    case "orbit": body = <Orbit p={s.props as OrbitProps} s={s} ctx={ctx} />; break;
+    case "depth": body = <Depth p={s.props as DepthProps} s={s} ctx={ctx} />; break;
   }
   // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
-  const reveal = (ctx.mode === "public" || ctx.mode === "preview") && s.type !== "hero" && s.type !== "marquee";
+  const reveal = live(ctx) && !["hero", "marquee", "story", "showcase", "orbit", "depth"].includes(s.type);
   return (
     <section id={anchor} className={`scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
       {body}

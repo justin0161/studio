@@ -4,7 +4,7 @@
 // configured, and as a fallback if the AI call fails.
 
 import { createSection } from "./sections";
-import { PhotoPicker } from "./photos";
+import { PhotoPicker, unsplash } from "./photos";
 import { detectIndustry, INDUSTRIES, lookFor, type Industry, type Look } from "./industries";
 import { mix, luminance } from "./theme";
 import { newId, normalizeDoc, type FontKey, type Page, type Section, type SiteDoc, type Theme } from "./schema";
@@ -37,7 +37,7 @@ export type TemplateDesign = {
   palette?: { primary: string; background: string; text: string };
   fonts?: [FontKey, FontKey];
   radius?: Theme["radius"];
-  hero?: "split" | "centered" | "image-bg" | "editorial" | "gradient";
+  hero?: "split" | "centered" | "image-bg" | "editorial" | "gradient" | "zoom";
   motion?: Theme["motion"];
   /** Pages after the home page. An empty list builds a single scrolling page. */
   pages?: string[];
@@ -45,6 +45,8 @@ export type TemplateDesign = {
   /** The template's own banner copy, so two designs for one business type never open with the same words. */
   headline?: string;
   intro?: string;
+  /** Library photo ids the template already uses elsewhere (e.g. in its scroll scenes), so they aren't picked again. */
+  reservedPhotos?: string[];
 };
 
 const COLOR_WORDS: [string, string][] = [
@@ -199,6 +201,7 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   const photos = new PhotoPicker(ind.photos ?? ind.key, name + input.prompt);
   const own = (facts.images ?? []).filter((u) => u.startsWith("https://")).slice(0, 12);
   own.forEach((u) => photos.markUsed(u));
+  design.reservedPhotos?.forEach((id) => photos.markUsed(unsplash(id)));
   let ownIdx = 0;
   const photo = (role: "hero" | "scene" | "detail", w: number, h: number) => own[ownIdx++] ?? photos.take(role, w, h);
   const heroImg = photo("hero", 2000, 1300);

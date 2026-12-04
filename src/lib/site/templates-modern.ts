@@ -8,7 +8,7 @@ import type { FontKey, Theme } from "./schema";
 import type { Look } from "./industries";
 import type { Template, TemplateCategory } from "./templates";
 
-const CATEGORY: Record<string, TemplateCategory> = {
+export const CATEGORY: Record<string, TemplateCategory> = {
   restaurant: "food", bakery: "food", cafe: "food", bar: "food", brewery: "food", vineyard: "food", streetfood: "food", catering: "food",
   dental: "health", health: "health", physio: "health", counselling: "health", optician: "health", lifecoach: "health", yoga: "health",
   vet: "pets", pets: "pets",

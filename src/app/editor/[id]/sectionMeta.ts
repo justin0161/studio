@@ -1,5 +1,5 @@
 import {
-  BarChart3, CircleHelp, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
+  BarChart3, Box, CircleHelp, Clapperboard, Orbit, Rocket, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
 } from "lucide-react";
 import type { Section, SectionType } from "@/lib/site/schema";
 
@@ -17,6 +17,10 @@ export const SECTION_ICON: Record<SectionType, { icon: LucideIcon; tint: string 
   cta: { icon: Megaphone, tint: "bg-[#fff1f2] text-[#be123c]" },
   contact: { icon: Mail, tint: "bg-[#f0f9ff] text-[#0e7490]" },
   marquee: { icon: MoveHorizontal, tint: "bg-[#f4f4f5] text-[#52525b]" },
+  story: { icon: Clapperboard, tint: "bg-[#1c1917] text-[#fbbf24]" },
+  showcase: { icon: Box, tint: "bg-[#1e1b4b] text-[#a5b4fc]" },
+  orbit: { icon: Orbit, tint: "bg-[#082f49] text-[#7dd3fc]" },
+  depth: { icon: Rocket, tint: "bg-[#2e1065] text-[#e9d5ff]" },
 };
 
 /** A one-line reminder of what a section says, e.g. its headline. */
@@ -26,7 +30,7 @@ export function sectionSummary(s: Section): string {
     const v = p[k];
     if (typeof v === "string" && v.trim()) return v.trim();
   }
-  const items = (p.items ?? p.images ?? p.members ?? p.plans) as unknown[] | undefined;
+  const items = (p.items ?? p.images ?? p.members ?? p.plans ?? p.scenes) as unknown[] | undefined;
   if (Array.isArray(items) && items.length) return `${items.length} item${items.length === 1 ? "" : "s"}`;
   return "";
 }
