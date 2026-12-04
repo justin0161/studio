@@ -151,6 +151,12 @@ export const ARTICLES: Article[] = [
     links: [{ label: "Caspa Points", href: "/app/rewards" }],
   },
   {
+    id: "learn", title: "Lessons and courses",
+    words: "learn lesson lessons course courses tutorial tutorials teach training guide how to video videos walkthrough beginner",
+    answer: "Open **Learn** in the sidebar for step-by-step courses where I teach you everything, from making your first website to taking bookings, with real screenshots and short videos. Your progress is saved as you go.",
+    links: [{ label: "Learn", href: "/app/learn" }],
+  },
+  {
     id: "shortcuts", title: "Keyboard shortcuts",
     words: "keyboard shortcuts shortcut keys hotkeys ctrl cmd search command palette quick",
     answer: "**Ctrl K** (⌘K on a Mac) opens search, **Ctrl \\\\** shows or hides the big sidebar, and **?** opens me. In the editor: Ctrl+S saves a version, Ctrl+Z undoes, Ctrl+Shift+Z redoes.",
@@ -251,6 +257,10 @@ export function pageHelp(path: string): PageHelp {
     where: "Caspa Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
     tips: [{ text: "How do I earn more points?", ask: "How do Caspa Points work?" }, { text: "Make another website", href: "/app/create" }],
   };
+  if (p === "/app/learn") return {
+    where: "Learn", nudge: "Pick a course and I'll teach you, step by step. New here? Start with Your first website.",
+    tips: [{ text: "Start with Your first website", href: "/app/learn/first-website" }, { text: "Learn to take bookings", href: "/app/learn/bookings" }],
+  };
   if (p === "/app/team") return { where: "your team", nudge: "Working with others? Invite them here.", tips: [{ text: "What can each role do?", ask: "How do team roles work?" }] };
   if (p === "/app/billing") return { where: "billing", nudge: "Questions about plans? Ask away.", tips: [{ text: "How do AI generations work?", ask: "How do AI generations and demo mode work?" }] };
   if (p === "/app/settings") return { where: "settings", nudge: "Need to change your password or name? It's all here.", tips: [] };
@@ -271,4 +281,4 @@ export function guideText(): string {
 }
 
 /** Pages the AI helper may link to. */
-export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/team", "/app/billing", "/app/settings", "/app/rewards", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];
+export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/team", "/app/billing", "/app/settings", "/app/rewards", "/app/learn", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];

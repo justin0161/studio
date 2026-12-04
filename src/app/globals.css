@@ -317,3 +317,9 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 
 /* Right-to-left languages: directional icons point the other way. */
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right, .lucide-corner-down-left, .lucide-panel-left-close, .lucide-panel-left-open) { scale: -1 1; }
+
+/* Learn: Caspa bobs gently, chat messages rise in, typing dots pulse. */
+@keyframes caspa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes learn-msg { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes learn-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .learn-msg { animation: none !important; } }

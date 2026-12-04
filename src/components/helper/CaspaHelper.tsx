@@ -7,6 +7,7 @@ import { ArrowUp, BellOff, BellRing, EyeOff, X } from "lucide-react";
 import { ARTICLES, pageHelp, searchGuide, type HelpLink } from "@/lib/help/guide";
 import { GHOST_PATH, GHOST_VIOLET } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { RichText } from "@/components/ui/RichText";
 
 /* ---------------------------------------------------------------- character */
 
@@ -82,10 +83,7 @@ function seen(key: string): boolean {
 
 /** **bold** support without rendering any HTML. */
 function Rich({ text }: { text: string }) {
-  return <>{text.split("\n").map((line, i) => (
-    <span key={i} className="block [&+&]:mt-1.5">{line.split(/(\*\*[^*]+\*\*)/).map((part, j) =>
-      part.startsWith("**") && part.endsWith("**") ? <strong key={j} className="font-semibold text-ink">{part.slice(2, -2)}</strong> : part)}</span>
-  ))}</>;
+  return <RichText text={text} />;
 }
 
 function guideAnswer(q: string): Omit<Msg, "id" | "from"> {
@@ -267,6 +265,8 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   };
 
   if (!ready) return null;
+  // In a lesson Caspa is already on screen as the teacher, so the corner helper steps aside.
+  if (path.startsWith("/app/learn/")) return null;
 
   // In the editor Caspa sits bottom-left so it never covers the AI box or the publish controls.
   const left = placement === "editor";

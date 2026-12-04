@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
-import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { appById } from "@/lib/apps/catalog";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { CaspaHelper } from "@/components/helper/CaspaHelper";
+import { findCourse } from "@/lib/learn/courses";
 
 type Props = {
   children: ReactNode;
@@ -161,6 +162,9 @@ const GROUPS: Group[] = [
   ] },
   { title: "Publish", items: [
     { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+  ] },
+  { title: "Help", items: [
+    { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] },
   ] },
 ];
 const SETTINGS: NavItem = {
@@ -411,6 +415,11 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (s) crumbs.push({ label: s.name });
   } else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Caspa Points" });
+  else if (top === "learn") {
+    crumbs.push({ label: "Learn", href: parts[2] ? "/app/learn" : undefined });
+    const c = parts[2] && findCourse(parts[2]);
+    if (c) crumbs.push({ label: c.title });
+  }
   else if (top === "analytics") crumbs.push({ label: "Analytics" });
   else if (top === "settings" || top === "team" || top === "billing") {
     crumbs.push({ label: "Settings", href: top === "settings" ? undefined : "/app/settings" });

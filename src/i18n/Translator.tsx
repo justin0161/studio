@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { compile, norm, sourceKey, translatable, translate, validTranslation, type Compiled, type Dict } from "./engine";
 import { isBundled } from "./languages";
+import { setLiveTranslator } from "./live";
 
 // Translates the whole interface in place. React renders English; this swaps
 // each piece of interface text (and placeholders, tooltips and labels) for the
@@ -109,6 +110,8 @@ export function Translator() {
     }
 
     const pass = () => { walk(document.body); doTitle(); };
+    // Hand the dictionary to components that translate whole sentences themselves.
+    const publish = () => setLiveTranslator((t) => translate(c, t), want);
 
     async function loadCatalog() {
       if (catalog) return;
@@ -137,6 +140,7 @@ export function Translator() {
       c = compile(dict);
       writeCache(lang, Object.fromEntries(Object.entries(dict).filter(([k]) => !bundledKeys.has(k))));
       pass();
+      publish();
     }
 
     async function flush() {
@@ -191,6 +195,7 @@ export function Translator() {
       if (stopped) return;
       c = compile(dict);
       pass();
+      publish();
       reveal();
       window.clearTimeout(failsafe);
       observer = new MutationObserver((records) => {
@@ -207,6 +212,7 @@ export function Translator() {
 
     return () => {
       stopped = true;
+      setLiveTranslator(null, null);
       observer?.disconnect();
       titleObserver?.disconnect();
       window.clearTimeout(failsafe);
