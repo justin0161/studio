@@ -18,7 +18,7 @@ export function Switch({ checked, onChange, disabled, label }: { checked: boolea
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange}
       className={cn("relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50",
         checked ? "bg-accent" : "bg-ink/15")}>
-      <span className={cn("inline-block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.25)] transition-transform", checked ? "translate-x-[18px]" : "translate-x-0.5")} />
+      <span className={cn("inline-block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.25)] transition-transform", checked ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
 }
@@ -116,14 +116,14 @@ export function InstalledApp<T extends string>({
 
       {app.connects && app.connects.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">Works with</span>
+          <span className="me-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">Works with</span>
           {app.connects.map((c) => {
             const other = appById(c.app);
             if (!other) return null;
             const on = installed.includes(c.app);
             return (
               <Link key={c.app} href={on ? `/app/apps/${c.app}/${siteId}` : `/app/apps/${c.app}`} title={c.text}
-                className={cn("group inline-flex h-8 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[12.5px] font-medium transition",
+                className={cn("group inline-flex h-8 items-center gap-2 rounded-full py-1 ps-1 pe-3 text-[12.5px] font-medium transition",
                   on ? "bg-panel text-ink ring-1 ring-inset ring-line hover:ring-line-2" : "border border-dashed border-line-2 text-ink-3 hover:border-ink-3 hover:text-ink")}>
                 <AppIcon app={other} size={24} />
                 {other.name}

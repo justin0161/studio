@@ -100,7 +100,7 @@ export function RewardsView(props: Props) {
                 <span className="text-[15px] font-medium text-white/70">points</span>
               </p>
               <p className="mt-2 text-[13px] text-white/60">{fmtPoints(data.earned)} earned all time</p>
-              {gain && <span key={gain.key} aria-hidden className="absolute -top-2 left-32 rounded-full bg-[#f0abfc] px-2.5 py-0.5 text-[13px] font-bold text-[#3b0764] motion-safe:animate-[points-pop_1.6s_ease-out_both]">+{gain.n}</span>}
+              {gain && <span key={gain.key} aria-hidden className="absolute -top-2 start-32 rounded-full bg-[#f0abfc] px-2.5 py-0.5 text-[13px] font-bold text-[#3b0764] motion-safe:animate-[points-pop_1.6s_ease-out_both]">+{gain.n}</span>}
             </div>
           </div>
           <div className="w-full max-w-sm rounded-2xl bg-white/[.07] p-4 ring-1 ring-inset ring-white/10 md:w-72">
@@ -202,7 +202,7 @@ function InviteCard({ url, rules }: { url: string; rules: Rewards["rules"] }) {
       <span className="flex size-10 items-center justify-center rounded-xl bg-[#fdf2f8] text-[#db2777]"><Gift className="size-5" /></span>
       <h3 className="mt-3 text-[15.5px] font-semibold">Invite friends</h3>
       <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Share your link. When a friend publishes their first website, you get <strong className="text-ink">{rules.referral}</strong> points and they get <strong className="text-ink">{rules.referred}</strong>.</p>
-      <div className="mt-4 flex items-center gap-2 rounded-xl bg-soft p-1.5 pl-3">
+      <div className="mt-4 flex items-center gap-2 rounded-xl bg-soft p-1.5 ps-3">
         <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-ink-2" title={url}>{url.replace(/^https?:\/\//, "")}</span>
         <Button size="sm" variant={copied ? "secondary" : "accent"} onClick={copy}>{copied ? <><Check className="size-3.5" />Copied</> : <><Copy className="size-3.5" />Copy</>}</Button>
       </div>
@@ -239,7 +239,7 @@ function FeedbackCard({ rewardReady, points, onEarned }: { rewardReady: boolean;
       {done ? (
         <div className="mt-4 rounded-xl bg-good-soft p-4 text-[13.5px] font-medium text-good">
           {done}
-          <button onClick={() => setDone(null)} className="ml-2 font-semibold underline">Send more</button>
+          <button onClick={() => setDone(null)} className="ms-2 font-semibold underline">Send more</button>
         </div>
       ) : (
         <div className="mt-4 space-y-3">

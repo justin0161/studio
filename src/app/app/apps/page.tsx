@@ -43,7 +43,7 @@ export default async function AppStorePage() {
             </span>
           </div>
           {/* A miniature Google result, the thing this app improves */}
-          <div aria-hidden className="hidden rounded-2xl bg-white p-5 text-left text-ink shadow-pop lg:block">
+          <div aria-hidden className="hidden rounded-2xl bg-white p-5 text-start text-ink shadow-pop lg:block">
             <div className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[13px] text-ink-3"><span className="size-3 rounded-full border-2 border-ink-3/60" />plumber in leeds</div>
             <div className="mt-4 space-y-4">
               {[{ t: "Your Business | Plumber in Leeds", d: "Fast, friendly plumbing across Leeds. Boilers, leaks and bathrooms. Call 0113 000 0000 for a free quote.", you: true },

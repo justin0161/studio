@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
 import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui";
+import { LanguageButton } from "@/i18n/LanguagePicker";
 import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
@@ -55,13 +56,13 @@ function useShortcutLabel() {
 function Tip({ show, children }: { show: boolean; children: ReactNode }) {
   if (!show) return null;
   return (
-    <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
       {children}
     </span>
   );
 }
 
-const menuItem = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink-2 transition-colors hover:bg-soft hover:text-ink";
+const menuItem = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 transition-colors hover:bg-soft hover:text-ink";
 
 function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | "workspaces">) {
   const [open, setOpen] = useState(false);
@@ -74,7 +75,7 @@ function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | 
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Workspace: ${workspace.name}. Switch workspace`}
         title={`${workspace.name} · ${workspace.plan} plan`}
-        className={cn("group flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2 text-left transition hover:bg-soft", open && "bg-soft")}>
+        className={cn("group flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2 text-start transition hover:bg-soft", open && "bg-soft")}>
         <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[11px] font-semibold text-white">{initial}</span>
         <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{workspace.name}</span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
@@ -108,13 +109,13 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
   const avatar = (
     <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b5fd] to-[#7d70ff] text-[13px] font-semibold text-white ring-2 ring-white shadow-[0_4px_12px_-4px_rgba(91,76,255,.6)]">
       {label.charAt(0).toUpperCase()}
-      <span className="absolute -bottom-px -right-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-white" />
+      <span className="absolute -bottom-px -end-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-white" />
     </span>
   );
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu"
-        className={cn("group relative flex items-center gap-2.5 rounded-xl text-left transition", compact ? "justify-center p-0.5 hover:scale-105" : "w-full p-1.5 hover:bg-soft")}>
+        className={cn("group relative flex items-center gap-2.5 rounded-xl text-start transition", compact ? "justify-center p-0.5 hover:scale-105" : "w-full p-1.5 hover:bg-soft")}>
         {avatar}
         {!compact && (
           <>
@@ -128,7 +129,7 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
         <Tip show={compact && !open}>{label}</Tip>
       </button>
       {open && (
-        <div className={cn("absolute bottom-0 z-50 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", compact ? "left-full ml-3" : "inset-x-0 bottom-full mb-1.5 w-auto")}>
+        <div className={cn("absolute bottom-0 z-50 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", compact ? "start-full ms-3" : "inset-x-0 bottom-full mb-1.5 w-auto")}>
           <div className="px-2.5 pb-2 pt-1.5">
             <p className="truncate text-[13px] font-medium">{label}</p>
             <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
@@ -194,7 +195,7 @@ function Rail(props: SidebarProps) {
           className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
             active ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1px_rgba(91,76,255,.12)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
           <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
-          {!!n.badge && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
+          {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
           <Tip show>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
         </Link>
       </li>
@@ -249,7 +250,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
           className={cn("group relative flex h-9 flex-1 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-[13.5px] transition-all duration-200",
             active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:translate-x-0.5 hover:bg-soft hover:text-ink")}>
-          {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent animate-nav-in" />}
+          {active && <span aria-hidden className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent animate-nav-in" />}
           <I className={cn("size-[17px] shrink-0", active ? "text-accent" : "text-ink-3 group-hover:text-ink-2")} />
           <span className="flex-1 truncate">{n.label}</span>
           {!!n.badge && <span className="min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-white">{n.badge}</span>}
@@ -258,7 +259,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         </Link>
         {expandable && (
           <button onClick={expandable.toggle} aria-expanded={expandable.open} aria-label={`${expandable.open ? "Hide" : "Show"} ${n.label} pages`}
-            className="absolute right-1.5 flex size-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-white hover:text-ink">
+            className="absolute end-1.5 flex size-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-white hover:text-ink">
             <ChevronDown className={cn("size-4 transition-transform duration-200", expandable.open && "rotate-180")} />
           </button>
         )}
@@ -281,7 +282,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
   return (
     <div className="flex h-full w-full flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
-      <div className="flex h-16 shrink-0 items-center justify-between pl-4 pr-2.5">
+      <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
@@ -330,7 +331,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
                   className="group flex h-8 items-center gap-2.5 rounded-[10px] px-3 text-[13px] text-ink-2 transition-all hover:translate-x-0.5 hover:bg-soft hover:text-ink">
                   <span className="relative flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-soft text-[10px] font-semibold text-ink-2 ring-1 ring-inset ring-line">
                     {s.name.charAt(0).toUpperCase()}
-                    {s.status === "published" && <span className="absolute -bottom-0.5 -right-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-white" />}
+                    {s.status === "published" && <span className="absolute -bottom-0.5 -end-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-white" />}
                   </span>
                   <span className="flex-1 truncate">{s.name}</span>
                   <span className="text-[11px] text-ink-3 opacity-0 transition group-hover:opacity-100">{s.status === "published" ? "Live" : "Draft"}</span>
@@ -348,14 +349,14 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
           <li>
             {row(SETTINGS, { open: settingsOpen, toggle: () => setSettingsOpen((o) => !o) })}
             {settingsOpen && (
-              <ul className="relative ml-[21px] mt-0.5 space-y-0.5 border-l border-line pl-3 animate-fade-in">
+              <ul className="relative ms-[21px] mt-0.5 space-y-0.5 border-s border-line ps-3 animate-fade-in">
                 {SETTINGS.children!.map((c) => {
                   const on = path === c.href || path.startsWith(c.href + "/");
                   return (
                     <li key={c.href}>
                       <Link href={c.href} onClick={onNavigate} aria-current={on ? "page" : undefined}
                         className={cn("relative flex h-8 items-center rounded-lg px-2.5 text-[13px] transition-colors",
-                          on ? "font-semibold text-accent-ink before:absolute before:-left-[13px] before:top-2 before:h-4 before:w-px before:bg-accent" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+                          on ? "font-semibold text-accent-ink before:absolute before:-start-[13px] before:top-2 before:h-4 before:w-px before:bg-accent" : "text-ink-3 hover:bg-soft hover:text-ink")}>
                         {c.label}
                       </Link>
                     </li>
@@ -370,15 +371,15 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="shrink-0 space-y-2 px-3 pb-3">
         <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
-          <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
+          <div aria-hidden className="pointer-events-none absolute -end-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
           <div className="relative flex items-center justify-between text-[12.5px]">
-            <span className="font-semibold text-ink">{workspace.plan} plan</span>
+            <span className="font-semibold text-ink">{`${workspace.plan} plan`}</span>
             <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
           <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white" aria-hidden>
             <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
           </div>
-          <p className="relative mt-2 text-[11.5px] text-ink-3">{used} of {workspace.maxWebsites} website{workspace.maxWebsites === 1 ? "" : "s"} used</p>
+          <p className="relative mt-2 text-[11.5px] text-ink-3">{`${used} of ${workspace.maxWebsites} website${workspace.maxWebsites === 1 ? "" : "s"} used`}</p>
         </Link>
         <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>
       </div>
@@ -446,7 +447,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, o
       <button onClick={onSearch} aria-label="Search or jump to"
         className="group flex h-8 w-[min(320px,28vw)] items-center gap-2 rounded-lg bg-soft px-2.5 text-[13px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:bg-[#ececf0] hover:text-ink-2">
         <Search className="size-[15px] shrink-0" />
-        <span className="flex-1 truncate text-left">Search…</span>
+        <span className="flex-1 truncate text-start">Search…</span>
         <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
       </button>
 
@@ -459,10 +460,11 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, o
         {user.isGuest && (
           <Link href="/signup" className="inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-accent transition hover:bg-accent-soft">Save your work</Link>
         )}
+        <LanguageButton ai={!demo} />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} title={unreadLeads ? `${unreadLeads} new enquir${unreadLeads === 1 ? "y" : "ies"}` : "No new enquiries"}
           className="relative flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
           <Bell className="size-[17px]" />
-          {unreadLeads > 0 && <span className="absolute right-1 top-1 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
+          {unreadLeads > 0 && <span className="absolute end-1 top-1 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
         </Link>
       </div>
     </header>
@@ -507,7 +509,7 @@ export function AppShell(props: Props) {
   return (
     <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("fixed inset-y-0 left-0 z-40 hidden w-[var(--sb)] border-r border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfbfe]" : "overflow-hidden bg-white")}>
+      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfbfe]" : "overflow-hidden bg-white")}>
         {rail
           ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
@@ -517,26 +519,27 @@ export function AppShell(props: Props) {
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         <Link href="/app" aria-label="Caspa home"><Logo className="text-[15px]" /></Link>
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ms-auto flex items-center gap-0.5">
+          <LanguageButton ai={!props.demo} className="h-9" />
           <button onClick={() => setPalette(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Search or jump to"><Search className="size-5" /></button>
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
-            <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
+            <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <Link href="/app/create" className="ml-1 flex size-9 items-center justify-center rounded-[10px] bg-accent text-white" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
+          <Link href="/app/create" className="ms-1 flex size-9 items-center justify-center rounded-[10px] bg-accent text-white" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
         </div>
       </header>
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 w-[min(288px,86vw)] bg-white shadow-2xl animate-slide-in-left">
-            <button onClick={() => setDrawer(false)} className="absolute right-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
+          <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-white shadow-2xl animate-slide-in-left">
+            <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
             <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
 
-      <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:pl-[var(--sb)]">
+      <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
           <ContentHeader sites={props.sites} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
           <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>

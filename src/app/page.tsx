@@ -10,6 +10,7 @@ import { generateDemoSite } from "@/lib/site/demo-generator";
 import { createClient } from "@/lib/supabase/server";
 import { gbp } from "@/lib/utils";
 import { Logo } from "@/components/ui";
+import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 
 // Every preview on this page is rendered live by Caspa Studio's own generator, so what
@@ -27,7 +28,7 @@ const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol
 function PromptBox({ big }: { big?: boolean }) {
   return (
     <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(91,76,255,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
-      <Sparkles className="ml-3 size-5 shrink-0 text-accent" />
+      <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={big ? "hero-prompt" : "cta-prompt"} className="sr-only">Describe your business</label>
       <input
         id={big ? "hero-prompt" : "cta-prompt"} name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
@@ -46,7 +47,7 @@ function BrowserFrame({ url, children, dark }: { url: string; children: React.Re
     <div className={`overflow-hidden rounded-[14px] ${dark ? "bg-[#2a2620] ring-1 ring-white/10" : "bg-white ring-1 ring-black/[.06]"} shadow-[0_40px_100px_-30px_rgba(0,0,0,.55)]`}>
       <div className={`flex items-center gap-1.5 px-3.5 py-2.5 ${dark ? "border-b border-white/10" : "border-b border-black/5 bg-soft"}`}>
         <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className={`ml-3 flex-1 truncate rounded-md px-2.5 py-1 text-center text-[11px] ${dark ? "bg-white/5 text-white/50" : "bg-white text-ink-3"}`}>{url}</span>
+        <span className={`ms-3 flex-1 truncate rounded-md px-2.5 py-1 text-center text-[11px] ${dark ? "bg-white/5 text-white/50" : "bg-white text-ink-3"}`}>{url}</span>
       </div>
       {children}
     </div>
@@ -81,6 +82,7 @@ export default async function Home() {
               ))}
             </nav>
             <div className="flex items-center gap-2">
+              <LanguageButton dark className="h-10 rounded-full px-3" />
               {auth.user ? (
                 <Link href="/app" className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">Dashboard</Link>
               ) : (
@@ -94,13 +96,13 @@ export default async function Home() {
         </header>
 
         <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 text-center sm:px-8 sm:pt-24">
-          <a href="#examples" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-3 text-[13px] text-white/80 backdrop-blur transition hover:bg-white/10">
+          <a href="#examples" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 ps-1 pe-3 text-[13px] text-white/80 backdrop-blur transition hover:bg-white/10">
             <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
             Describe it, redesign it, or start from a screenshot <ArrowRight className="size-3.5" />
           </a>
           <h1 className="mx-auto mt-8 max-w-5xl text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-[5rem] lg:text-[6.4rem]">
             Your business,{" "}
-            <span className="bg-[linear-gradient(100deg,#e4dfff_5%,#a99bff_50%,#8b7bff_95%)] bg-clip-text pr-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
+            <span className="bg-[linear-gradient(100deg,#e4dfff_5%,#a99bff_50%,#8b7bff_95%)] bg-clip-text pe-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
             Tell Caspa Studio about your business. In seconds it designs a complete, multi-page website with real photography and copy. Edit it by chatting or dragging, then publish in one click.
@@ -203,7 +205,7 @@ export default async function Home() {
 
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
             <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c17] p-8 text-white lg:col-span-4 sm:p-10">
-              <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
+              <div className="pointer-events-none absolute -end-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
               <Sparkles className="size-6 text-[#c4bbff]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
               <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Caspa Studio previews every change so you can apply or discard it.</p>
@@ -258,9 +260,9 @@ export default async function Home() {
               const hot = p.id === "pro";
               return (
                 <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(91,76,255,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
-                  {hot && <span className="absolute right-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
+                  {hot && <span className="absolute end-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
-                  <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ml-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
+                  <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ms-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />{f}</li>)}
                   </ul>
@@ -313,6 +315,7 @@ export default async function Home() {
           <div>
             <Logo className="text-[19px]" />
             <p className="mt-3 max-w-xs text-sm text-ink-3">The AI website builder for small businesses, built in the UK.</p>
+            <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#how" className="block text-ink-2 hover:text-ink">How it works</a><a href="#features" className="block text-ink-2 hover:text-ink">Features</a><a href="#pricing" className="block text-ink-2 hover:text-ink">Pricing</a></div>

@@ -111,7 +111,7 @@ function List({ rows, tz, busy, editable, onStatus, empty }: { rows: BookingRow[
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", BOOKING_STATUS[b.status].tone)}>{BOOKING_STATUS[b.status].label}</span>
-                  {editable && (busy === b.id ? <Loader2 className="ml-2 size-4 animate-spin text-ink-3" /> : (
+                  {editable && (busy === b.id ? <Loader2 className="ms-2 size-4 animate-spin text-ink-3" /> : (
                     <>
                       {b.status === "pending" && <Button size="sm" variant="accent" onClick={() => onStatus(b.id, "confirmed")}><Check className="size-3.5" />Confirm</Button>}
                       {b.status === "confirmed" && Date.parse(b.starts_at) < Date.now() && <Button size="sm" variant="secondary" onClick={() => onStatus(b.id, "completed")}>Done</Button>}

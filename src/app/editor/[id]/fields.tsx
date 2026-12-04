@@ -140,7 +140,7 @@ function ListEditor({ field, value, onChange, ctx }: { field: Extract<Field, { k
           return (
             <div key={i} className="rounded-lg border border-line bg-panel">
               <div className="flex items-center gap-1 px-2 py-1.5">
-                <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex-1 truncate text-left text-[13px]">{title}</button>
+                <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex-1 truncate text-start text-[13px]">{title}</button>
                 <button type="button" onClick={() => move(i, -1)} className="rounded p-1 text-ink-3 hover:bg-soft" aria-label="Move up"><ChevronUp className="size-3.5" /></button>
                 <button type="button" onClick={() => move(i, 1)} className="rounded p-1 text-ink-3 hover:bg-soft" aria-label="Move down"><ChevronDown className="size-3.5" /></button>
                 <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="rounded p-1 text-ink-3 hover:bg-soft hover:text-bad" aria-label="Remove"><Trash2 className="size-3.5" /></button>

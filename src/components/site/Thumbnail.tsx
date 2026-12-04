@@ -28,7 +28,7 @@ export function Thumbnail({ children, width = 1280, aspect = 10 / 16, className,
     return () => ro.disconnect();
   }, [scroll, scale]);
   return (
-    <div ref={ref} className={"relative w-full overflow-hidden " + (className ?? "")} style={{ aspectRatio: String(1 / aspect) }} aria-hidden>
+    <div ref={ref} translate="no" dir="ltr" className={"relative w-full overflow-hidden " + (className ?? "")} style={{ aspectRatio: String(1 / aspect) }} aria-hidden>
       {scale > 0 && (
         <div className={scroll ? "thumb-pan" : undefined} style={{ "--thumb-pan": `-${pan}px`, "--thumb-time": `${Math.min(9, Math.max(2, pan / 220))}s` } as CSSProperties}>
           <div ref={inner} className="pointer-events-none absolute left-0 top-0 origin-top-left select-none" style={{ width, transform: `scale(${scale})` }} inert>

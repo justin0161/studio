@@ -4,7 +4,7 @@ import { aiLive } from "@/lib/config";
 import { monthStart, type AppContext } from "@/lib/data";
 import { costUsd, DEFAULT_MODEL } from "./claude";
 
-export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help";
+export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help" | "translate";
 
 export class LimitError extends Error {}
 
@@ -27,9 +27,9 @@ export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promi
     .gte("created_at", monthStart());
   const rows = data ?? [];
   return {
-    // Helper answers share the cost cap but are not website generations.
-    liveUsed: rows.filter((r) => !r.demo && r.success && r.kind !== "help").length,
-    demoUsed: rows.filter((r) => r.demo && r.kind !== "help").length,
+    // Helper answers and translations share the cost cap but are not website generations.
+    liveUsed: rows.filter((r) => !r.demo && r.success && r.kind !== "help" && r.kind !== "translate").length,
+    demoUsed: rows.filter((r) => r.demo && r.kind !== "help" && r.kind !== "translate").length,
     limit: ctx.plan.ai_generations_per_month + bonus, // includes AI boosts bought with Caspa Points
     costUsd: rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0),
     costCap: Number(ctx.plan.ai_cost_cap_usd),

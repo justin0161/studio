@@ -46,7 +46,7 @@ export default async function HostingPage() {
               <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[18px] bg-panel shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
                 <div className="relative p-2 pb-0">
                   <div className="overflow-hidden rounded-[12px] bg-white ring-1 ring-ink/[.06]">
-                    <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>
+                    <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ms-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>
                     <Thumbnail aspect={0.5} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   </div>
                 </div>

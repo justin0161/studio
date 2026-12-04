@@ -76,7 +76,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(fieldBase, "min-h-24 py-2.5 leading-relaxed", className)} {...props} />;
 }
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(fieldBase, "h-10 pr-8", className)} {...props} />;
+  return <select className={cn(fieldBase, "h-10 pe-8", className)} {...props} />;
 }
 export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("mb-1.5 block text-[13px] font-medium text-ink-2", className)} {...props} />;
@@ -184,7 +184,7 @@ export function Logo({ className, light }: { className?: string; light?: boolean
   return (
     <span className={cn("caspa-logo inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
       <LogoMark className="size-[28px]" />
-      <span className="caspa-word relative text-[1.12em] font-semibold leading-none tracking-[-0.03em]">
+      <span dir="ltr" className="caspa-word relative text-[1.12em] font-semibold leading-none tracking-[-0.03em]">
         <span className="sr-only">Caspa</span>
         {"Caspa".split("").map((ch, i) => (
           <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>

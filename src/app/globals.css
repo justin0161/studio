@@ -309,3 +309,11 @@ body {
 /* Lift Caspa above sticky save bars so it never covers a Save button. */
 html[data-savebar] .caspa-helper { bottom: 6.5rem; }
 @keyframes points-pop { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(-26px); } }
+
+/* Language switching: hide the page for a moment while English is swapped for
+   the chosen language, with a fail-safe so it always appears. */
+html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwards; }
+@keyframes i18n-reveal { to { opacity: 1; } }
+
+/* Right-to-left languages: directional icons point the other way. */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right, .lucide-corner-down-left, .lucide-panel-left-close, .lucide-panel-left-open) { scale: -1 1; }

@@ -290,7 +290,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
                   className={cn("relative aspect-[1.6] overflow-hidden rounded-lg bg-soft ring-2 transition", settings.social.image === im.src ? "ring-accent" : "ring-transparent hover:ring-line-2")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={im.src} alt={im.alt || im.context || "Website image"} className="size-full object-cover" loading="lazy" />
-                  {settings.social.image === im.src && <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-white"><Check className="size-3" strokeWidth={3} /></span>}
+                  {settings.social.image === im.src && <span className="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-white"><Check className="size-3" strokeWidth={3} /></span>}
                 </button>
               ))}
             </div>
@@ -379,7 +379,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
       {/* Save bar */}
       {editable && dirty && (
         <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl bg-frame px-4 py-3 text-white shadow-pop sm:px-5">
-          <p className="text-[13.5px] font-medium"><span className="mr-2 inline-block size-2 rounded-full bg-[#f59e0b]" />Unsaved changes</p>
+          <p className="text-[13.5px] font-medium"><span className="me-2 inline-block size-2 rounded-full bg-[#f59e0b]" />Unsaved changes</p>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" className="text-white/70 hover:bg-white/10 hover:text-white" disabled={pending} onClick={() => setSettings(JSON.parse(saved))}>Discard</Button>
             <Button size="sm" variant="accent" disabled={pending} onClick={save}>{busy === "save" && <Loader2 className="size-3.5 animate-spin" />}Save changes</Button>
@@ -473,7 +473,7 @@ function Switch({ checked, onChange, disabled, label }: { checked: boolean; onCh
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange}
       className={cn("relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50",
         checked ? "bg-accent" : "bg-ink/15")}>
-      <span className={cn("inline-block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.25)] transition-transform", checked ? "translate-x-[18px]" : "translate-x-0.5")} />
+      <span className={cn("inline-block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.25)] transition-transform", checked ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-0.5")} />
     </button>
   );
 }

@@ -98,7 +98,7 @@ export function ReviewsApp(props: {
                   <div key={n} className="flex items-center gap-3 py-0.5 text-[12.5px]">
                     <span className="w-8 text-ink-3">{n} ★</span>
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-soft"><span className="block h-full rounded-full bg-[#f59e0b] transition-all" style={{ width: `${published.length ? (c / published.length) * 100 : 0}%` }} /></span>
-                    <span className="w-6 text-right tabular-nums text-ink-3">{c}</span>
+                    <span className="w-6 text-end tabular-nums text-ink-3">{c}</span>
                   </div>
                 );
               })}
@@ -119,10 +119,10 @@ export function ReviewsApp(props: {
                     <Stars n={r.rating} />
                     <p className="text-[14.5px] font-semibold">{r.name}</p>
                     {r.email && <a href={`mailto:${r.email}`} className="text-[12.5px] text-ink-3 hover:text-accent">{r.email}</a>}
-                    <span className="ml-auto text-[12px] text-ink-3">{fmtDate(r.created_at)}</span>
+                    <span className="ms-auto text-[12px] text-ink-3">{fmtDate(r.created_at)}</span>
                   </div>
                   <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink-2">{r.body}</p>
-                  {r.reply && replying !== r.id && <p className="mt-3 border-l-2 border-accent pl-3 text-[13px] text-ink-3"><span className="font-semibold text-ink-2">Your reply: </span>{r.reply}</p>}
+                  {r.reply && replying !== r.id && <p className="mt-3 border-s-2 border-accent ps-3 text-[13px] text-ink-3"><span className="font-semibold text-ink-2">Your reply: </span>{r.reply}</p>}
                   {replying === r.id && (
                     <div className="mt-3 space-y-2">
                       <Textarea autoFocus rows={2} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Thank them, or answer their concern. Shown under the review." />
@@ -139,7 +139,7 @@ export function ReviewsApp(props: {
                           {r.status !== "approved" && <Button size="sm" variant="accent" onClick={() => setStatus(r.id, "approved")}><Check className="size-3.5" />Publish</Button>}
                           {r.status !== "hidden" && <Button size="sm" variant="secondary" onClick={() => setStatus(r.id, "hidden")}><EyeOff className="size-3.5" />Hide</Button>}
                           {replying !== r.id && <Button size="sm" variant="ghost" onClick={() => { setReplying(r.id); setDraft(r.reply ?? ""); }}><MessageSquareReply className="size-3.5" />{r.reply ? "Edit reply" : "Reply"}</Button>}
-                          <Button size="sm" variant="ghost" className="ml-auto text-bad" aria-label="Delete review" onClick={() => confirm("Delete this review for good?") && act(r.id, () => deleteReview(r.id), () => setRows((x) => x.filter((y) => y.id !== r.id)))}><Trash2 className="size-3.5" /></Button>
+                          <Button size="sm" variant="ghost" className="ms-auto text-bad" aria-label="Delete review" onClick={() => confirm("Delete this review for good?") && act(r.id, () => deleteReview(r.id), () => setRows((x) => x.filter((y) => y.id !== r.id)))}><Trash2 className="size-3.5" /></Button>
                         </>
                       )}
                       <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", REVIEW_STATUS[r.status].tone, busy === r.id ? "" : "order-first sm:order-none")}>{REVIEW_STATUS[r.status].label}</span>

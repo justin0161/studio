@@ -57,7 +57,7 @@ export default async function TemplatePreview({ params }: Props) {
           <div className="overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.08] shadow-[0_30px_80px_-40px_rgba(17,17,24,.5)]">
             <div className="flex items-center gap-1.5 border-b border-line bg-soft px-4 py-2.5">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-3 flex-1 truncate rounded-md bg-panel px-3 py-1 text-center text-[12px] text-ink-3">{tpl.id}.studio.site{page.slug ? `/${page.slug}` : ""}</span>
+              <span className="ms-3 flex-1 truncate rounded-md bg-panel px-3 py-1 text-center text-[12px] text-ink-3">{tpl.id}.studio.site{page.slug ? `/${page.slug}` : ""}</span>
             </div>
             <div className="max-h-[78vh] overflow-y-auto overscroll-contain">
               <SiteRenderer doc={doc} page={page} basePath={base} mode="preview" showBranding={false} />

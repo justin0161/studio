@@ -43,14 +43,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <Card key={l.id} className={cn("p-5", !l.read_at && "border-accent/25 bg-accent-soft/20")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold">{!l.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-accent align-middle" />}{l.name}</p>
+                  <p className="font-semibold">{!l.read_at && <span className="me-2 inline-block size-2 rounded-full bg-accent align-middle" />}{l.name}</p>
                   <p className="mt-0.5 text-sm text-ink-2">
                     <a href={`mailto:${l.email}`} className="text-accent hover:underline">{l.email}</a>
                     {l.phone && <> · <a href={`tel:${l.phone}`} className="hover:underline">{l.phone}</a></>}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <p className="text-right text-xs text-ink-3">{siteName.get(l.site_id)} · {l.page_path}<br />{formatDateTime(l.created_at)}</p>
+                  <p className="text-end text-xs text-ink-3">{siteName.get(l.site_id)} · {l.page_path}<br />{formatDateTime(l.created_at)}</p>
                   <LeadActions id={l.id} read={!!l.read_at} canDelete={canManage(ctx.role)} />
                 </div>
               </div>

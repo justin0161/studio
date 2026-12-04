@@ -127,8 +127,8 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
 
       {/* ---- server hero */}
       <div className="relative overflow-hidden rounded-2xl bg-panel shadow-card">
-        <div className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.14),transparent_65%)]" />
-        <div className={cn("pointer-events-none absolute -bottom-40 left-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(52,211,153,.12),transparent_65%)]" : "bg-transparent")} />
+        <div className="pointer-events-none absolute -end-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.14),transparent_65%)]" />
+        <div className={cn("pointer-events-none absolute -bottom-40 start-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(52,211,153,.12),transparent_65%)]" : "bg-transparent")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +138,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
               {online && data.unpublishedChanges && <span className="rounded-full bg-warn-soft px-3 py-1 text-[12.5px] font-semibold text-warn">Unpublished changes</span>}
             </div>
             <h1 className="mt-4 truncate text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{data.site.name}</h1>
-            <div className="mt-4 flex max-w-xl items-center gap-2 rounded-xl bg-soft p-1.5 pl-4 ring-1 ring-inset ring-ink/[.05]">
+            <div className="mt-4 flex max-w-xl items-center gap-2 rounded-xl bg-soft p-1.5 ps-4 ring-1 ring-inset ring-ink/[.05]">
               <Lock className="size-3.5 shrink-0 text-good" />
               <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2">{liveUrl.replace(/^https?:\/\//, "")}</span>
               <CopyButton text={liveUrl} className="bg-panel text-ink shadow-card hover:bg-soft" />
@@ -159,7 +159,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
           </div>
           <a href={online ? `/s/${data.site.slug}` : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="group block">
             <div className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(9,9,11,.07),0_24px_60px_-24px_rgba(9,9,11,.3)] transition group-hover:-translate-y-1">
-              <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ml-2 truncate text-[11px] text-ink-3">{data.domains.find((d) => d.status === "active")?.hostname ?? `/s/${data.site.slug}`}</span></div>
+              <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ms-2 truncate text-[11px] text-ink-3">{data.domains.find((d) => d.status === "active")?.hostname ?? `/s/${data.site.slug}`}</span></div>
               <div className={cn(!online && "opacity-60 grayscale")}>{preview}</div>
             </div>
           </a>
@@ -171,7 +171,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
             { icon: FileText, label: "Pages", value: String(data.pages.length) },
             { icon: ShieldCheck, label: "Site check", value: `${data.quality.passed}/${data.quality.total}` },
           ].map((s, i) => (
-            <div key={s.label} className={cn("px-6 py-4 sm:px-9", i % 2 === 1 && "border-l border-line", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-l")}>
+            <div key={s.label} className={cn("px-6 py-4 sm:px-9", i % 2 === 1 && "border-s border-line", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-s")}>
               <p className="flex items-center gap-1.5 text-[12px] text-ink-3"><s.icon className="size-3.5" />{s.label}</p>
               <p className="mt-1 text-[22px] font-semibold tabular-nums">{s.value}</p>
               {s.hint && <p className="text-[11.5px] text-ink-3">{s.hint}</p>}
@@ -254,10 +254,10 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
         </Panel>
         <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
           {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (
-            <ul className="relative space-y-4 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-line">
+            <ul className="relative space-y-4 before:absolute before:bottom-2 before:start-[7px] before:top-2 before:w-px before:bg-line">
               {data.versions.slice(0, 6).map((v) => (
-                <li key={v.id} className="relative flex gap-3 pl-6">
-                  <span className={cn("absolute left-0 top-1 size-[15px] rounded-full border-[3px] border-panel", v.kind === "publish" ? "bg-good" : v.kind === "ai" || v.kind === "generate" ? "bg-accent" : "bg-line-2")} />
+                <li key={v.id} className="relative flex gap-3 ps-6">
+                  <span className={cn("absolute start-0 top-1 size-[15px] rounded-full border-[3px] border-panel", v.kind === "publish" ? "bg-good" : v.kind === "ai" || v.kind === "generate" ? "bg-accent" : "bg-line-2")} />
                   <div className="min-w-0"><p className="truncate text-[13.5px] font-medium">{versionLabel(v)}</p><p className="text-[12px] text-ink-3">{timeAgo(v.created_at)}</p></div>
                 </li>
               ))}
@@ -315,8 +315,8 @@ function HealthCheck({ data, online }: { data: HostingData; online: boolean }) {
                 <span className="w-28 shrink-0 truncate font-medium">{r.title}</span>
                 <span className="min-w-0 flex-1 truncate text-ink-3">{r.path.replace(`/s/${data.site.slug}`, "") || "/"}</span>
                 <span className={cn("rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums", r.ok ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}>{r.status || "ERR"}</span>
-                <span className="hidden w-16 text-right tabular-nums text-ink-3 sm:block">{r.ms} ms</span>
-                <span className="hidden w-16 text-right tabular-nums text-ink-3 sm:block">{r.kb} KB</span>
+                <span className="hidden w-16 text-end tabular-nums text-ink-3 sm:block">{r.ms} ms</span>
+                <span className="hidden w-16 text-end tabular-nums text-ink-3 sm:block">{r.kb} KB</span>
               </li>
             ))}
           </ul>
@@ -419,7 +419,7 @@ function DomainCard({ d, canManage }: { d: HostingData["domains"][number]; canMa
               <span className="font-mono font-semibold">{rec.type}</span>
               <span className="flex items-center gap-2 font-mono text-ink-2"><span className="truncate">{rec.name}</span><CopyButton text={rec.name} label="" className="h-7 bg-soft px-1.5 text-ink-3 hover:bg-line" /></span>
               <span className="flex min-w-0 items-center gap-2 font-mono text-ink-2"><span className="truncate">{rec.value}</span><CopyButton text={rec.value} label="" className="h-7 bg-soft px-1.5 text-ink-3 hover:bg-line" /></span>
-              <span className="w-16 text-[12px] font-semibold sm:text-right">
+              <span className="w-16 text-[12px] font-semibold sm:text-end">
                 {c ? (c.ok ? <span className="inline-flex items-center gap-1 text-good"><Check className="size-3.5" />Found</span> : <span className="inline-flex items-center gap-1 text-bad"><X className="size-3.5" />Missing</span>) : <span className="text-ink-3">Not checked</span>}
               </span>
               {c && !c.ok && c.found.length > 0 && <span className="text-[12px] text-ink-3 sm:col-span-4">Currently points to: <span className="font-mono">{c.found.join(", ")}</span></span>}
@@ -513,7 +513,7 @@ function Files({ data }: { data: HostingData }) {
                     <div className="relative aspect-[4/3] bg-soft">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={f.url} alt={f.name} loading="lazy" className="size-full object-cover" />
-                      <span className={cn("absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold", f.inUse ? "bg-good text-white" : "bg-white/90 text-ink-2")}>{f.inUse ? "In use" : "Not used"}</span>
+                      <span className={cn("absolute start-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold", f.inUse ? "bg-good text-white" : "bg-white/90 text-ink-2")}>{f.inUse ? "In use" : "Not used"}</span>
                     </div>
                     <div className="flex items-center gap-1 p-2">
                       <div className="min-w-0 flex-1 px-1"><p className="truncate text-[12px] font-medium">{f.name}</p><p className="text-[11px] text-ink-3">{formatBytes(f.size)}{f.createdAt ? ` · ${timeAgo(f.createdAt)}` : ""}</p></div>
@@ -573,7 +573,7 @@ function Backups({ data }: { data: HostingData }) {
               <span className={cn("flex size-9 items-center justify-center rounded-xl", v.kind === "publish" ? "bg-good-soft text-good" : v.kind === "ai" || v.kind === "generate" ? "bg-accent-soft text-accent" : "bg-soft text-ink-2")}>
                 {v.kind === "publish" ? <Rocket className="size-4" /> : v.kind === "restore" ? <RotateCcw className="size-4" /> : v.kind === "ai" || v.kind === "generate" ? <Zap className="size-4" /> : <History className="size-4" />}
               </span>
-              <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-medium">{versionLabel(v)}{i === 0 && <span className="ml-2 rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-ink-3">Latest</span>}</p><p className="text-[12.5px] text-ink-3">{formatDateTime(v.created_at)} · {timeAgo(v.created_at)}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-medium">{versionLabel(v)}{i === 0 && <span className="ms-2 rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-ink-3">Latest</span>}</p><p className="text-[12.5px] text-ink-3">{formatDateTime(v.created_at)} · {timeAgo(v.created_at)}</p></div>
               <button onClick={() => dl(v.id)} disabled={!!busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-soft">{busy === "dl" + v.id ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}Download</button>
               {data.canEdit && <button onClick={() => restore(v)} disabled={!!busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 text-[12.5px] font-medium hover:bg-line">{busy === "r" + v.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}Restore</button>}
             </li>
@@ -609,7 +609,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
       <Panel title="Free web address" description="Changing it breaks any links you've already shared.">
         <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await changeSlug(data.site.id, slug); say("slug", r as { ok: boolean; error?: string }, "Address updated."); if (r.ok) router.refresh(); }); }}>
           <div className="flex gap-2">
-            <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line-2 bg-panel pl-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
+            <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line-2 bg-panel ps-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
               <span className="shrink-0 text-[13px] text-ink-3">/s/</span>
               <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="h-full min-w-0 flex-1 bg-transparent px-1 text-[14px] outline-none" disabled={!data.canEdit} aria-label="Web address" maxLength={48} />
             </div>
@@ -628,7 +628,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
             ["Last edited", formatDateTime(data.site.updatedAt)],
             ["Security", "HTTPS on the Caspa Studio address"],
             ["Website ID", data.site.id],
-          ].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line pb-2"><dt className="text-ink-3">{k}</dt><dd className="truncate text-right font-medium">{v}</dd></div>)}
+          ].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line pb-2"><dt className="text-ink-3">{k}</dt><dd className="truncate text-end font-medium">{v}</dd></div>)}
         </dl>
       </Panel>
       <section className="rounded-[18px] border border-bad/25 bg-panel p-6 lg:col-span-2">

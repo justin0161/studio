@@ -70,14 +70,14 @@ export function ContactsApp(props: {
       ) : (
         <Card>
           <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-            <div className="relative min-w-[200px] flex-1 sm:max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or tag" className="h-9 pl-9" aria-label="Search contacts" /></div>
+            <div className="relative min-w-[200px] flex-1 sm:max-w-xs"><Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or tag" className="h-9 ps-9" aria-label="Search contacts" /></div>
             {tags.length > 0 && <div className="w-40 shrink-0"><Select value={tag} onChange={(e) => setTag(e.target.value)} className="h-9" aria-label="Filter by tag"><option value="">All tags</option>{tags.map((t) => <option key={t} value={t}>{t}</option>)}</Select></div>}
-            <span className="ml-auto text-[12.5px] text-ink-3">{shown.length} of {rows.length}</span>
+            <span className="ms-auto text-[12.5px] text-ink-3">{shown.length} of {rows.length}</span>
           </div>
           <ul className="divide-y divide-line">
             {shown.map((r) => (
               <li key={r.id}>
-                <button onClick={() => setOpenId(r.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-soft/60">
+                <button onClick={() => setOpenId(r.id)} className="flex w-full items-center gap-3 px-4 py-3 text-start transition hover:bg-soft/60">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold uppercase text-white" style={{ background: STAGES[r.stage].dot }}>{(r.name || r.email).charAt(0)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold">{r.name || r.email}</span>
@@ -85,7 +85,7 @@ export function ContactsApp(props: {
                   </span>
                   <span className="hidden max-w-[40%] flex-wrap justify-end gap-1 md:flex">{r.tags.slice(0, 3).map((t) => <span key={t} className="rounded-md bg-soft px-1.5 py-0.5 text-[11.5px] font-medium text-ink-2">{t}</span>)}</span>
                   <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", STAGES[r.stage].tone)}>{STAGES[r.stage].label}</span>
-                  <span className="hidden w-24 text-right text-[12px] text-ink-3 sm:block">{fmtDate(r.last_activity_at, { day: "numeric", month: "short" })}</span>
+                  <span className="hidden w-24 text-end text-[12px] text-ink-3 sm:block">{fmtDate(r.last_activity_at, { day: "numeric", month: "short" })}</span>
                 </button>
               </li>
             ))}
@@ -108,8 +108,8 @@ function Drawer({ title, onClose, children }: { title: string; onClose: () => vo
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
-      <div className="absolute inset-y-0 right-0 w-full max-w-[440px] overflow-y-auto bg-panel shadow-2xl animate-[slide-in-right_.28s_cubic-bezier(.2,.8,.2,1)_both]">
-        <button autoFocus onClick={onClose} aria-label="Close" className="absolute right-3 top-3 rounded-lg p-2 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-5" /></button>
+      <div className="absolute inset-y-0 end-0 w-full max-w-[440px] overflow-y-auto bg-panel shadow-2xl animate-[slide-in-right_.28s_cubic-bezier(.2,.8,.2,1)_both]">
+        <button autoFocus onClick={onClose} aria-label="Close" className="absolute end-3 top-3 rounded-lg p-2 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-5" /></button>
         {children}
       </div>
     </div>
@@ -146,7 +146,7 @@ function Detail({ c, activity, editable, pending, onClose, onPatch, onDelete }: 
             <Label>Tags</Label>
             <div className="flex flex-wrap gap-1.5">
               {c.tags.map((t) => (
-                <span key={t} className="inline-flex items-center gap-1 rounded-md bg-soft py-1 pl-2 pr-1 text-[12.5px] font-medium text-ink-2">
+                <span key={t} className="inline-flex items-center gap-1 rounded-md bg-soft py-1 ps-2 pe-1 text-[12.5px] font-medium text-ink-2">
                   {t}{editable && <button type="button" aria-label={`Remove tag ${t}`} onClick={() => onPatch({ tags: c.tags.filter((x) => x !== t) })} className="rounded p-0.5 hover:bg-ink/10"><X className="size-3" /></button>}
                 </span>
               ))}
@@ -166,12 +166,12 @@ function Detail({ c, activity, editable, pending, onClose, onPatch, onDelete }: 
 
         <p className="mb-3 mt-7 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">Timeline</p>
         {activity.length === 0 ? <p className="text-[13px] text-ink-3">{c.sources.includes("manual") ? "Added by you." : "No activity found on this website."}</p> : (
-          <ol className="relative space-y-4 border-l border-line pl-5">
+          <ol className="relative space-y-4 border-s border-line ps-5">
             {activity.map((a, i) => {
               const I = KIND_ICON[a.kind];
               return (
                 <li key={i} className="relative">
-                  <span className="absolute -left-[31px] flex size-[21px] items-center justify-center rounded-full bg-panel text-ink-3 ring-1 ring-line"><I className="size-3" /></span>
+                  <span className="absolute -start-[31px] flex size-[21px] items-center justify-center rounded-full bg-panel text-ink-3 ring-1 ring-line"><I className="size-3" /></span>
                   <p className="text-[12px] text-ink-3">{SOURCE_LABEL[a.kind]} · {fmtDate(a.at, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                   <p className="mt-0.5 whitespace-pre-line text-[13.5px] leading-relaxed text-ink-2">{a.text}</p>
                 </li>

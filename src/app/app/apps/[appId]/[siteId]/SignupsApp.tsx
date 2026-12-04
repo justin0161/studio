@@ -79,7 +79,7 @@ export function SignupsApp(props: {
           ) : (
             <Card>
               <div className="border-b border-line p-3">
-                <div className="relative max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 pl-9" aria-label="Search subscribers" /></div>
+                <div className="relative max-w-xs"><Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-9 ps-9" aria-label="Search subscribers" /></div>
               </div>
               <ul className="divide-y divide-line">
                 {shown.map((r) => (

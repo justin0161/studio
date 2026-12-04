@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-8">
           <Link href="/app"><Logo /></Link>
           <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-medium text-white">Admin</span>
-          <Link href="/app" className="ml-auto text-sm text-ink-2 hover:text-ink">Back to dashboard</Link>
+          <Link href="/app" className="ms-auto text-sm text-ink-2 hover:text-ink">Back to dashboard</Link>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">{children}</main>

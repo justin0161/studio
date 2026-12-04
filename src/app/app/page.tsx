@@ -25,7 +25,7 @@ function PromptBar({ hero }: { hero?: boolean }) {
   return (
     <form action="/app/create" method="get"
       className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(91,76,255,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(91,76,255,.55),0_0_0_4px_rgba(91,76,255,.12),0_12px_32px_-16px_rgba(91,76,255,.45)]")}>
-      <Sparkles className={cn("ml-2.5 shrink-0 text-accent", hero ? "size-5" : "size-[18px]")} />
+      <Sparkles className={cn("ms-2.5 shrink-0 text-accent", hero ? "size-5" : "size-[18px]")} />
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
       <input id="home-prompt" name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder={hero ? "Describe your business, e.g. a florist in Bath…" : "Describe a business, e.g. a florist in Bath…"}
@@ -87,7 +87,7 @@ function SetupStrip({ steps }: { steps: { done: boolean; title: string; text: st
     <div className="mt-7 rounded-2xl bg-panel p-2 shadow-card">
       <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-2">
         <p className="text-[14px] font-semibold tracking-[-0.01em]">Get your business online</p>
-        <span className="flex items-center gap-2 text-[12.5px] text-ink-3">{done} of {steps.length} done
+        <span className="flex items-center gap-2 text-[12.5px] text-ink-3">{`${done} of ${steps.length} done`}
           <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink/[.07]"><span className="block h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} /></span>
         </span>
       </div>
@@ -181,7 +181,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               {firstName ? <>Hi {firstName}, what are we building today?</> : <>What are we building today?</>}
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-[16px] leading-relaxed text-ink-3">Describe your business in a sentence. We design the pages, write the words and choose the photos.</p>
-            <div className="mt-8 text-left"><PromptBar hero /></div>
+            <div className="mt-8 text-start"><PromptBar hero /></div>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {IDEAS.map((i) => (
                 <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full bg-panel px-3 py-1.5 text-[12.5px] text-ink-2 shadow-card transition hover:text-ink hover:shadow-lift">{i}</Link>
@@ -227,7 +227,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
       {/* Websites */}
       <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Websites <span className="ml-1 font-normal text-ink-3 tabular-nums">{list.length}</span></h2>
+        <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Websites <span className="ms-1 font-normal text-ink-3 tabular-nums">{list.length}</span></h2>
         <div role="tablist" aria-label="Filter websites" className="flex w-fit gap-0.5 rounded-[10px] bg-soft p-[3px]">
           {tabs.filter((t) => t.key !== "archived" || counts.archived > 0 || filter === "archived").map((t) => (
             <Link key={t.key} role="tab" aria-selected={filter === t.key} href={t.key === "all" ? "/app" : `/app?view=${t.key}`}
@@ -256,10 +256,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 className={cn("relative m-2 mb-0 block overflow-hidden rounded-[14px] bg-soft ring-1 ring-ink/[.06]", archived && "pointer-events-none grayscale")}>
                 <div className="flex items-center gap-1.5 border-b border-ink/[.06] bg-white px-3 py-2">
                   <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
-                  <span className="ml-2 flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-md bg-soft px-2 py-0.5 text-[11px] text-ink-3">
+                  <span className="ms-2 flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-md bg-soft px-2 py-0.5 text-[11px] text-ink-3">
                     {domain && <Globe className="size-3 shrink-0" />}<span className="truncate">{address}</span>
                   </span>
-                  <span className={cn("ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                  <span className={cn("ms-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     live ? "bg-good-soft text-good" : archived ? "bg-soft text-ink-3" : "bg-warn-soft text-warn")}>
                     <span className="relative flex size-1.5">{live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-good opacity-60" />}<span className={cn("relative inline-flex size-1.5 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-[#f59e0b]")} /></span>
                     {live ? "Live" : archived ? "Archived" : "Draft"}
@@ -323,7 +323,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Last 30 days</h2>
         <Link href="/app/analytics" className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink">Analytics<ArrowRight className="size-3.5" /></Link>
       </div>
-      <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-l [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-l">
+      <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-s [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-s">
         <Metric id="visitors" label="Visitors" value={nf(visitors)} points={visitorSeries} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
         <Metric id="views" label="Page views" value={nf(views.length)} points={viewSeries} delta={delta(views.length, prev.length)} href="/app/analytics" />
         <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
@@ -332,7 +332,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
       {/* Build another */}
       <div className="relative mt-12 overflow-hidden rounded-2xl bg-panel p-6 shadow-card sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.16),transparent_65%)]" />
+        <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.16),transparent_65%)]" />
         <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_minmax(0,1.3fr)]">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />AI website builder</p>

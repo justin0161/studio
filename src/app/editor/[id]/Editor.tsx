@@ -212,7 +212,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {device === "desktop" && (
         <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-3.5 py-2">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="ml-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">/s/{site.slug}{page.slug ? "/" + page.slug : ""}</span>
+          <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">/s/{site.slug}{page.slug ? "/" + page.slug : ""}</span>
         </div>
       )}
       <div onClickCapture={onCanvasClick}>
@@ -224,10 +224,10 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
               {!proposal && canEdit && (
                 <>
                   {/* Section label and tools. The first section sits under the site's menu, so they drop below it. */}
-                  <span className={cn("pointer-events-none absolute left-3 z-20 items-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-[11.5px] font-semibold text-white shadow-lg", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")}>
+                  <span className={cn("pointer-events-none absolute start-3 z-20 items-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-[11.5px] font-semibold text-white shadow-lg", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")}>
                     {(() => { const I = SECTION_ICON[s.type].icon; return <I className="size-3.5" />; })()}{SECTION_LIBRARY[s.type].label}
                   </span>
-                  <div className={cn("absolute right-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}>
+                  <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15" onClick={() => duplicateSection(s.id)} title="Duplicate" aria-label="Duplicate section"><Copy className="size-3.5" /></button>
@@ -307,7 +307,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
         <Link href="/app" className={cn(iconBtn, "inline-flex")} title="Back to your websites" aria-label="Back to your websites"><ArrowLeft className="size-[18px]" /></Link>
-        <div className="min-w-0 pl-1">
+        <div className="min-w-0 ps-1">
           <p className="flex items-center gap-2 truncate text-[15px] font-semibold">
             <span className="truncate">{site.name}</span>
             <span className={cn("hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex", status === "published" ? "bg-good-soft text-good" : "bg-soft text-ink-3")}>
@@ -321,19 +321,19 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
 
         <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
           <div className="relative">
-            <button onClick={() => setPageMenu((o) => !o)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-panel pl-3 pr-2.5 text-[13px] font-medium hover:bg-soft" aria-expanded={pageMenu}>
+            <button onClick={() => setPageMenu((o) => !o)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-panel ps-3 pe-2.5 text-[13px] font-medium hover:bg-soft" aria-expanded={pageMenu}>
               <FileText className="size-3.5 text-ink-3" />{page.title}<ChevronDown className="size-3.5 text-ink-3" />
             </button>
             {pageMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setPageMenu(false)} />
-                <div className="absolute left-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-panel p-1.5 shadow-xl animate-fade-up">
+                <div className="absolute start-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-panel p-1.5 shadow-xl animate-fade-up">
                   {doc.pages.map((p) => (
-                    <button key={p.id} onClick={() => { setPageId(p.id); setSelected(null); setPageMenu(false); }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] hover:bg-soft">
+                    <button key={p.id} onClick={() => { setPageId(p.id); setSelected(null); setPageMenu(false); }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-[13px] hover:bg-soft">
                       <span className="truncate">{p.title}</span>{p.id === pageId && <Check className="size-3.5 text-accent" />}
                     </button>
                   ))}
-                  {canEdit && <button onClick={() => { setPageMenu(false); setTab("pages"); }} className="mt-1 flex w-full items-center gap-2 border-t border-line px-3 pb-1.5 pt-2.5 text-left text-[13px] text-ink-2 hover:text-ink"><Plus className="size-3.5" />Add or manage pages</button>}
+                  {canEdit && <button onClick={() => { setPageMenu(false); setTab("pages"); }} className="mt-1 flex w-full items-center gap-2 border-t border-line px-3 pb-1.5 pt-2.5 text-start text-[13px] text-ink-2 hover:text-ink"><Plus className="size-3.5" />Add or manage pages</button>}
                 </div>
               </>
             )}
@@ -345,7 +345,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ms-auto flex items-center gap-1">
           <div className="hidden items-center rounded-xl bg-soft p-0.5 sm:flex">
             <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
             <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
@@ -354,14 +354,14 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
             <Link href={`/app/hosting/${site.id}`} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Hosting & domain" aria-label="Hosting and domain"><Server className="size-4" /></Link>
           </div>
           <button onClick={() => { setAutoFixed(null); setCheckOpen(true); }} title="Site check"
-            className={cn("ml-1 hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition lg:inline-flex",
+            className={cn("ms-1 hidden h-10 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition lg:inline-flex",
               designIssues.length ? "bg-warn-soft text-warn hover:brightness-95" : "text-ink-2 hover:bg-soft")}>
             {designIssues.length ? <AlertTriangle className="size-4" /> : <ShieldCheck className="size-4 text-good" />}
             Site check <span className="tabular-nums text-ink-3">{report.passed}/{report.total}</span>
           </button>
-          <a href={previewHref} target="_blank" rel="noopener" onClick={openPreview} className="ml-1 hidden h-10 items-center gap-1.5 rounded-xl border border-line-2 px-3.5 text-[13.5px] font-medium hover:bg-soft sm:inline-flex"><Eye className="size-4" />Preview</a>
+          <a href={previewHref} target="_blank" rel="noopener" onClick={openPreview} className="ms-1 hidden h-10 items-center gap-1.5 rounded-xl border border-line-2 px-3.5 text-[13.5px] font-medium hover:bg-soft sm:inline-flex"><Eye className="size-4" />Preview</a>
           <button onClick={publish} disabled={!canEdit || pending || !!proposal}
-            className="ml-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(75,63,209,.7)] transition hover:bg-accent-ink disabled:opacity-50">
+            className="ms-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(75,63,209,.7)] transition hover:bg-accent-ink disabled:opacity-50">
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}{status === "published" ? <><span className="sm:hidden">Update</span><span className="hidden sm:inline">Update site</span></> : "Publish"}
           </button>
         </div>
@@ -381,7 +381,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           )}
           {canvas}
         </main>
-        <aside className="hidden w-[380px] shrink-0 border-l border-line bg-panel lg:block">{panel}</aside>
+        <aside className="hidden w-[380px] shrink-0 border-s border-line bg-panel lg:block">{panel}</aside>
 
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
@@ -395,7 +395,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-ink/30" onClick={() => setSheet(false)} />
             <div className="absolute inset-x-0 bottom-0 h-[78dvh] rounded-t-[24px] bg-panel shadow-2xl animate-fade-up">
-              <button onClick={() => setSheet(false)} className="absolute -top-12 right-3 rounded-full bg-panel p-2 shadow-lg" aria-label="Close"><X className="size-4" /></button>
+              <button onClick={() => setSheet(false)} className="absolute -top-12 end-3 rounded-full bg-panel p-2 shadow-lg" aria-label="Close"><X className="size-4" /></button>
               {panel}
             </div>
           </div>
@@ -410,7 +410,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {SECTION_TYPES.map((t) => (
-              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(75,63,209,.4)]">
+              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-start transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(75,63,209,.4)]">
                 {(() => { const m = SECTION_ICON[t]; return <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>; })()}
                 <span>
                   <span className="block text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</span>
@@ -455,7 +455,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
                 { icon: Type, title: "Click any text or photo to edit it", text: "Everything on the page is editable.", go: () => { setTab("edit"); setWelcome(false); } },
                 { icon: Rocket, title: "Publish when you're happy", text: "Your site goes live straight away with HTTPS.", go: () => setWelcome(false) },
               ].map((x, i) => (
-                <button key={x.title} onClick={x.go} className="flex w-full items-center gap-3.5 rounded-2xl p-3 text-left transition hover:bg-soft animate-build-in" style={{ animationDelay: `${200 + i * 90}ms` }}>
+                <button key={x.title} onClick={x.go} className="flex w-full items-center gap-3.5 rounded-2xl p-3 text-start transition hover:bg-soft animate-build-in" style={{ animationDelay: `${200 + i * 90}ms` }}>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-[18px]" /></span>
                   <span><span className="block text-[14px] font-semibold">{x.title}</span><span className="block text-[13px] text-ink-3">{x.text}</span></span>
                 </button>
@@ -473,8 +473,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
             <span className="mx-auto flex size-16 items-center justify-center rounded-[20px] bg-good text-white shadow-[0_12px_30px_-10px_rgba(15,159,110,.7)] animate-pop"><Check className="size-8" strokeWidth={2.5} /></span>
             <p className="mt-5 text-[1.7rem] font-semibold tracking-[-0.02em]">You&apos;re live!</p>
             <p className="mt-1 text-[15px] text-ink-2">{doc.brand.name} is on the internet. Share the link:</p>
-            <div className="mt-5 flex items-center gap-2 rounded-2xl bg-soft p-1.5 pl-4">
-              <a href={published} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-left text-[13px] font-medium text-accent hover:underline">{typeof window !== "undefined" ? window.location.origin : ""}{published}</a>
+            <div className="mt-5 flex items-center gap-2 rounded-2xl bg-soft p-1.5 ps-4">
+              <a href={published} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-start text-[13px] font-medium text-accent hover:underline">{typeof window !== "undefined" ? window.location.origin : ""}{published}</a>
               <button onClick={async () => { try { await navigator.clipboard.writeText(window.location.origin + published); setCopied(true); } catch { setCopied(false); } }}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-medium shadow-sm hover:bg-white/80">
                 {copied ? <><Check className="size-3.5 text-good" />Copied</> : <><Copy className="size-3.5" />Copy</>}
@@ -484,7 +484,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
               <button onClick={() => setPublished(null)} className="h-11 rounded-xl border border-line-2 text-sm font-medium hover:bg-soft">Keep editing</button>
               <a href={published} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-sm font-semibold text-white hover:bg-black"><ExternalLink className="size-4" />Visit site</a>
             </div>
-            <Link href={`/app/hosting/${site.id}?tab=domains`} className="mt-3 flex items-center justify-between rounded-2xl border border-line p-3.5 text-left transition hover:border-accent/40 hover:bg-accent-soft/40">
+            <Link href={`/app/hosting/${site.id}?tab=domains`} className="mt-3 flex items-center justify-between rounded-2xl border border-line p-3.5 text-start transition hover:border-accent/40 hover:bg-accent-soft/40">
               <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it and manage hosting</span></span></span>
               <ArrowUpRight className="size-4 text-ink-3" />
             </Link>
@@ -520,14 +520,14 @@ function PagesPanel({ doc, pageId, setPageId, commit, canEdit }: { doc: SiteDoc;
       <ul className="space-y-1.5">
         {doc.pages.map((p, i) => (
           <li key={p.id} className="group relative">
-            <button onClick={() => setPageId(p.id)} className={cn("flex w-full items-center gap-3 rounded-xl border p-2.5 pr-10 text-left transition", p.id === pageId ? "border-accent bg-accent-soft/50 ring-2 ring-accent/15" : "border-line bg-panel hover:border-accent/40")}>
+            <button onClick={() => setPageId(p.id)} className={cn("flex w-full items-center gap-3 rounded-xl border p-2.5 pe-10 text-start transition", p.id === pageId ? "border-accent bg-accent-soft/50 ring-2 ring-accent/15" : "border-line bg-panel hover:border-accent/40")}>
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", p.id === pageId ? "bg-accent text-white" : "bg-soft text-ink-2")}>{i === 0 ? <Globe className="size-4" /> : <FileText className="size-4" />}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-semibold">{p.title}{i === 0 && <span className="ml-1.5 text-[11px] font-medium text-ink-3">Home page</span>}</span>
+                <span className="block truncate text-[13.5px] font-semibold">{p.title}{i === 0 && <span className="ms-1.5 text-[11px] font-medium text-ink-3">Home page</span>}</span>
                 <span className="block truncate text-[12px] text-ink-3">/{p.slug} · {p.sections.length} section{p.sections.length === 1 ? "" : "s"}</span>
               </span>
             </button>
-            {canEdit && i > 1 && <button className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink group-hover:block" aria-label={`Move ${p.title} up`} title="Move up in the menu" onClick={() => commit((d) => { const [x] = d.pages.splice(i, 1); d.pages.splice(i - 1, 0, x); return d; })}><ArrowUp className="size-3.5" /></button>}
+            {canEdit && i > 1 && <button className="absolute end-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink group-hover:block" aria-label={`Move ${p.title} up`} title="Move up in the menu" onClick={() => commit((d) => { const [x] = d.pages.splice(i, 1); d.pages.splice(i - 1, 0, x); return d; })}><ArrowUp className="size-3.5" /></button>}
           </li>
         ))}
       </ul>
@@ -578,7 +578,7 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
             const on = doc.theme.primary === p.primary && doc.theme.background === p.background;
             return (
               <button key={p.name} type="button" onClick={() => set((d) => { Object.assign(d.theme, { primary: p.primary, background: p.background, surface: p.surface, text: p.text }); })}
-                className={cn("rounded-xl border p-1.5 text-left transition", on ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-accent/40")}>
+                className={cn("rounded-xl border p-1.5 text-start transition", on ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-accent/40")}>
                 <div className="flex h-6 overflow-hidden rounded-lg"><span className="flex-1" style={{ background: p.background }} /><span className="flex-1" style={{ background: p.primary }} /><span className="flex-1" style={{ background: p.text }} /></div>
                 <p className="mt-1 truncate text-[11.5px] font-medium text-ink-2">{p.name}</p>
               </button>
@@ -614,7 +614,7 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
         <div className="grid gap-1.5">
           {([["subtle", "Subtle", "Gentle fades as sections appear"], ["lively", "Lively", "Content glides in, cards lift on hover"], ["cinematic", "Cinematic", "Blur-in headlines, slow photo zooms, parallax"]] as const).map(([m, label, hint]) => (
             <button key={m} type="button" onClick={() => set((d) => { d.theme.motion = m; })} aria-pressed={doc.theme.motion === m}
-              className={cn("flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition", doc.theme.motion === m ? "border-accent/40 bg-accent-soft/50 ring-1 ring-accent/20" : "border-line hover:border-ink/20")}>
+              className={cn("flex items-start gap-2.5 rounded-xl border p-2.5 text-start transition", doc.theme.motion === m ? "border-accent/40 bg-accent-soft/50 ring-1 ring-accent/20" : "border-line hover:border-ink/20")}>
               <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border", doc.theme.motion === m ? "border-accent bg-accent" : "border-line-2")}>{doc.theme.motion === m && <span className="size-1.5 rounded-full bg-white" />}</span>
               <span><span className="block text-[13px] font-medium">{label}</span><span className="block text-[12px] text-ink-3">{hint}</span></span>
             </button>
@@ -643,7 +643,7 @@ function Group({ title, text, open: initial = false, children }: { title: string
   const [open, setOpen] = useState(initial);
   return (
     <div className="rounded-2xl border border-line bg-panel">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-start">
         <span><span className="block text-[13.5px] font-semibold">{title}</span><span className="block text-[12px] text-ink-3">{text}</span></span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-3 transition", open && "rotate-180")} />
       </button>
@@ -708,14 +708,14 @@ function Outline({ page, pages, canEdit, onPick, onAdd, onMove, onPage }: {
           const summary = sectionSummary(s);
           return (
             <li key={s.id} className="group relative">
-              <button onClick={() => onPick(s.id)} className="flex w-full items-center gap-3 rounded-xl border border-line bg-panel p-2.5 pr-16 text-left transition hover:border-accent/40 hover:shadow-[0_8px_20px_-12px_rgba(75,63,209,.45)]">
+              <button onClick={() => onPick(s.id)} className="flex w-full items-center gap-3 rounded-xl border border-line bg-panel p-2.5 pe-16 text-start transition hover:border-accent/40 hover:shadow-[0_8px_20px_-12px_rgba(75,63,209,.45)]">
                 <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13.5px] font-semibold">{SECTION_LIBRARY[s.type].label}</span>
                   <span className="block truncate text-[12px] text-ink-3">{summary || SECTION_LIBRARY[s.type].description}</span>
                 </span>
               </button>
-              <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+              <span className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
                 {canEdit && (
                   <span className="hidden items-center gap-0.5 group-hover:flex">
                     <button aria-label="Move up" disabled={i === 0} onClick={() => onMove(i, i - 1)} className="rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
@@ -749,7 +749,7 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
   return (
     <div>
       <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 pb-3 pt-3 backdrop-blur">
-        <button type="button" onClick={onDone} className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1 py-0.5 text-[12.5px] font-medium text-ink-3 hover:text-ink"><ChevronLeft className="size-3.5" />All sections</button>
+        <button type="button" onClick={onDone} className="-ms-1 inline-flex items-center gap-1 rounded-lg px-1 py-0.5 text-[12.5px] font-medium text-ink-3 hover:text-ink"><ChevronLeft className="size-3.5" />All sections</button>
         <div className="mt-2 flex items-center gap-3">
           <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", m.tint)}><m.icon className="size-5" /></span>
           <div className="min-w-0"><p className="text-[16px] font-semibold leading-tight">{lib.label}</p><p className="truncate text-[12.5px] text-ink-3">{lib.description}</p></div>
@@ -759,7 +759,7 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
             <button type="button" className={tool} disabled={index === 0} onClick={() => onMove(-1)} title="Move up"><ArrowUp className="size-3.5" /><span className="sr-only sm:not-sr-only">Up</span></button>
             <button type="button" className={tool} disabled={index === count - 1} onClick={() => onMove(1)} title="Move down"><ArrowDown className="size-3.5" /><span className="sr-only sm:not-sr-only">Down</span></button>
             <button type="button" className={tool} onClick={onDuplicate} title="Duplicate"><Copy className="size-3.5" />Copy</button>
-            <button type="button" className={cn(tool, "ml-auto hover:text-bad")} onClick={() => { if (confirm(`Delete this ${lib.label.toLowerCase()} section?`)) onDelete(); }} title="Delete"><Trash2 className="size-3.5" />Delete</button>
+            <button type="button" className={cn(tool, "ms-auto hover:text-bad")} onClick={() => { if (confirm(`Delete this ${lib.label.toLowerCase()} section?`)) onDelete(); }} title="Delete"><Trash2 className="size-3.5" />Delete</button>
           </div>
         )}
       </div>
@@ -771,7 +771,7 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
           </div>
         </div>
         <div className="rounded-2xl border border-line">
-          <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between px-3.5 py-3 text-left">
+          <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between px-3.5 py-3 text-start">
             <span><span className="block text-[13.5px] font-semibold">Look &amp; spacing</span><span className="block text-[12px] text-ink-3">Background, space around it and alignment</span></span>
             <ChevronDown className={cn("size-4 text-ink-3 transition", styleOpen && "rotate-180")} />
           </button>
@@ -821,7 +821,7 @@ function SiteCheck({ report, fixed, canFix, onFix, onClose }: { report: QualityR
         {fixed && (
           <div className="rounded-2xl bg-good-soft p-4 text-[13px] text-good">
             <p className="font-semibold">{fixed.length ? "Fixed automatically" : "Nothing needed fixing"}</p>
-            {fixed.length > 0 && <ul className="mt-1.5 list-disc space-y-0.5 pl-4">{fixed.map((f) => <li key={f}>{f}</li>)}</ul>}
+            {fixed.length > 0 && <ul className="mt-1.5 list-disc space-y-0.5 ps-4">{fixed.map((f) => <li key={f}>{f}</li>)}</ul>}
             {fixed.length > 0 && <p className="mt-2 text-good/80">You can undo this with the undo button.</p>}
           </div>
         )}
@@ -899,7 +899,7 @@ function AiPanel({ live, canEdit, siteId, doc, pageId, pageTitle, proposal, onPr
             <div className="mt-4 grid grid-cols-2 gap-2">
               {AI_IDEAS.map((idea, i) => (
                 <button key={idea.text} disabled={!canEdit || busy || !!proposal} onClick={() => send(idea.text)}
-                  className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-left text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(75,63,209,.45)] disabled:opacity-50 animate-build-in"
+                  className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-start text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(75,63,209,.45)] disabled:opacity-50 animate-build-in"
                   style={{ animationDelay: `${i * 50}ms` }}>
                   <span className="flex size-7 items-center justify-center rounded-lg bg-soft text-ink-3 transition group-hover:bg-accent-soft group-hover:text-accent"><idea.icon className="size-3.5" /></span>
                   {idea.text}
@@ -910,7 +910,7 @@ function AiPanel({ live, canEdit, siteId, doc, pageId, pageTitle, proposal, onPr
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={cn("max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[13.5px] animate-fade-up", m.role === "user" ? "ml-auto rounded-br-md bg-ink text-white" : m.error ? "rounded-bl-md bg-bad-soft text-bad" : "rounded-bl-md bg-soft")}>
+          <div key={i} className={cn("max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[13.5px] animate-fade-up", m.role === "user" ? "ms-auto rounded-br-md bg-ink text-white" : m.error ? "rounded-bl-md bg-bad-soft text-bad" : "rounded-bl-md bg-soft")}>
             <p>{m.text}</p>
             {m.changes && <ul className="mt-2 space-y-1.5">{m.changes.map((c, j) => <li key={j} className="flex gap-1.5 text-[13px]"><Check className="mt-0.5 size-3.5 shrink-0 text-good" />{c}</li>)}</ul>}
           </div>

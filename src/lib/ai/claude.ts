@@ -201,3 +201,39 @@ ${opts.guide}`;
     .map((l) => ({ label: l.label.slice(0, 40), href: l.href }));
   return { answer: answer.slice(0, 1500), links, input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? opts.model };
 }
+
+/** Model for interface translations (a lighter model is plenty for short UI text). */
+export const TRANSLATE_MODEL = process.env.AI_TRANSLATE_MODEL || "claude-sonnet-5-5";
+
+/**
+ * Translates Caspa's own interface text (only strings from the app's catalog
+ * are ever sent here) into another language. Returns index → translation.
+ */
+export async function claudeTranslate(opts: { language: string; code: string; texts: string[] }): Promise<{ out: Record<number, string>; input: number; output: number; model: string }> {
+  const system = `You translate the interface of Caspa Studio, a friendly website builder for small businesses, from British English into ${opts.language} (language code ${opts.code}).
+
+Rules:
+- Translate the meaning naturally, the way a native speaker would see it in a polished app. Keep it short; buttons and labels stay short.
+- Use the friendly, informal register common in modern apps for this language.
+- Keep every placeholder like {0} or {1} exactly as it is. Keep **bold** markers around the matching words.
+- Keep these names untranslated: Caspa, Caspa Studio, Caspa Points, Claude, Supabase, Vercel, Stripe, Google, WhatsApp, Slack, Zapier, DNS, SEO, URL, CSV, AI (you may use the local abbreviation for AI).
+- Some items are fragments of a longer sentence; translate them so they still read well.
+- Never add explanations.
+
+Reply with ONLY a JSON object mapping each item's number to its translation, for example {"0": "...", "1": "..."}.`;
+  const msg = await client().beta.messages.create({
+    model: TRANSLATE_MODEL,
+    max_tokens: 16000,
+    system,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    messages: [{ role: "user", content: JSON.stringify(Object.fromEntries(opts.texts.map((t, i) => [i, t]))) }],
+  });
+  if (msg.stop_reason === "refusal") throw new Error("Translation refused");
+  const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  const j = extractJson(text) as Record<string, unknown>;
+  const out: Record<number, string> = {};
+  for (const [k, v] of Object.entries(j ?? {})) if (typeof v === "string" && /^\d+$/.test(k)) out[Number(k)] = v;
+  return { out, input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? TRANSLATE_MODEL };
+}

@@ -46,10 +46,10 @@ export function TemplateFilters({ categories, pages, looks, motions, total }: { 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <span className="sr-only">Search templates</span>
-          {pending ? <Loader2 className="absolute left-4 top-1/2 size-[18px] -translate-y-1/2 animate-spin text-ink-3" /> : <Search className="absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" />}
+          {pending ? <Loader2 className="absolute start-4 top-1/2 size-[18px] -translate-y-1/2 animate-spin text-ink-3" /> : <Search className="absolute start-4 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" />}
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by business, style or feature, e.g. bakery, dark, one page…"
-            className="h-10 w-full rounded-xl border border-line-2 bg-panel pl-11 pr-10 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10" />
-          {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>}
+            className="h-10 w-full rounded-xl border border-line-2 bg-panel ps-11 pe-10 text-[14px] outline-none transition placeholder:text-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10" />
+          {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute end-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>}
         </label>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Number of pages" value={pageKey ?? ""} onChange={(e) => set({ pages: e.target.value || null })}

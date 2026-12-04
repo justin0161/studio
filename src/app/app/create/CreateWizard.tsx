@@ -80,7 +80,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
           <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06]">
             <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-4 py-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-3 h-5 flex-1 rounded-md bg-white" />
+              <span className="ms-3 h-5 flex-1 rounded-md bg-white" />
             </div>
             <div className="aspect-[16/11] space-y-4 p-5 sm:p-7">
               {show(0) && (
@@ -362,7 +362,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
               ))}
             </div>
             <button type="submit" disabled={!canSubmit} aria-label="Next: name your website"
-              className="ml-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-accent disabled:bg-ink/25">
+              className="ms-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-accent disabled:bg-ink/25">
               Next<ArrowRight className="size-4" />
             </button>
           </div>

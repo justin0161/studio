@@ -55,14 +55,14 @@ export function DemoVideo() {
         <button onClick={() => { setStarted(true); toggle(); }} aria-label="Play the demo"
           className="absolute inset-0 flex items-center justify-center bg-black/10 transition hover:bg-black/20">
           <span className="flex size-20 items-center justify-center rounded-full bg-white/95 text-ink shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)] transition group-hover:scale-105">
-            <Play className="ml-1 size-8 fill-current" />
+            <Play className="ms-1 size-8 fill-current" />
           </span>
         </button>
       )}
       {!still && (
         <button onClick={toggle} aria-label={playing ? "Pause the demo" : "Play the demo"}
-          className={`absolute bottom-3 right-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 ${playing ? "opacity-0" : "opacity-100"}`}>
-          {playing ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
+          className={`absolute bottom-3 end-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 ${playing ? "opacity-0" : "opacity-100"}`}>
+          {playing ? <Pause className="size-4 fill-current" /> : <Play className="ms-0.5 size-4 fill-current" />}
         </button>
       )}
     </div>

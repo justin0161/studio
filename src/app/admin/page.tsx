@@ -79,7 +79,7 @@ export default async function AdminPage() {
                   <Badge>{({ idea: "Idea", problem: "Problem", love: "Love", other: "Other" } as Record<string, string>)[f.kind] ?? f.kind}</Badge>
                   <span>{ownerEmail.get(f.user_id) || "Guest"}</span>
                   {f.page && <span className="font-mono">{f.page}</span>}
-                  <span className="ml-auto">{timeAgo(f.created_at)}</span>
+                  <span className="ms-auto">{timeAgo(f.created_at)}</span>
                 </div>
                 <p className="mt-1.5 whitespace-pre-line text-ink-2">{f.message}</p>
               </li>
@@ -91,7 +91,7 @@ export default async function AdminPage() {
       <Card className="mt-6 overflow-hidden">
         <CardHeader title="Workspaces" description="Set a workspace's plan manually (for testing before Stripe is connected)." />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[640px] text-start text-sm">
             <thead className="border-b border-line bg-soft text-xs text-ink-3"><tr><th className="px-5 py-2 font-medium">Workspace</th><th className="px-5 py-2 font-medium">Owner</th><th className="px-5 py-2 font-medium">Websites</th><th className="px-5 py-2 font-medium">Created</th><th className="px-5 py-2 font-medium">Plan</th></tr></thead>
             <tbody className="divide-y divide-line">
               {(workspaces ?? []).map((w) => (
@@ -106,7 +106,7 @@ export default async function AdminPage() {
       <Card className="mt-6 overflow-hidden">
         <CardHeader title="Users" />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="w-full min-w-[560px] text-start text-sm">
             <thead className="border-b border-line bg-soft text-xs text-ink-3"><tr><th className="px-5 py-2 font-medium">Name</th><th className="px-5 py-2 font-medium">Email</th><th className="px-5 py-2 font-medium">Joined</th><th className="px-5 py-2 font-medium">Admin</th></tr></thead>
             <tbody className="divide-y divide-line">
               {(users ?? []).map((u) => (

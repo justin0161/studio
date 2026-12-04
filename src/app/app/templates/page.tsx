@@ -61,9 +61,9 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
               <article key={tpl.id} className="group">
                 <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.4)]" aria-label={`Preview ${tpl.name}`}>
                   <Thumbnail aspect={0.75} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                  <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
+                  <span className="absolute start-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
                   {tpl.motion !== "subtle" && (
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm backdrop-blur">
+                    <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm backdrop-blur">
                       <Sparkles className="size-3 text-accent" />{tpl.motion === "cinematic" ? "Cinematic" : "Animated"}
                     </span>
                   )}
@@ -77,7 +77,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                     <p className="mt-0.5 truncate text-[13px] text-ink-3">{ind.label} · {tpl.style}</p>
                     <div className="mt-2 flex items-center gap-1" aria-label="Colours">
                       {[doc.theme.primary, doc.theme.background, doc.theme.text].map((c, i) => <span key={i} className="size-3.5 rounded-full ring-1 ring-black/10" style={{ background: c }} />)}
-                      <span className="ml-1.5 text-[12px] text-ink-3">{fontLabel(tpl.fonts[0])}</span>
+                      <span className="ms-1.5 text-[12px] text-ink-3">{fontLabel(tpl.fonts[0])}</span>
                     </div>
                   </div>
                   <UseTemplateButton templateId={tpl.id} templateName={tpl.name} workspaceId={ctx.workspace.id} />

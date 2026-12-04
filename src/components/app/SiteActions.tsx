@@ -32,7 +32,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
     });
   }
 
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink-2 hover:bg-soft hover:text-ink";
+  const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 hover:bg-soft hover:text-ink";
   return (
     <div className="relative" ref={ref}>
       <div className="flex items-center gap-1.5">
@@ -44,7 +44,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
         </button>
       </div>
       {open && (
-        <div className="absolute right-0 z-40 mt-1.5 w-52 rounded-xl bg-panel p-1.5 shadow-pop animate-fade-up">
+        <div className="absolute end-0 z-40 mt-1.5 w-52 rounded-xl bg-panel p-1.5 shadow-pop animate-fade-up">
           {site.status !== "archived" && <Link className={item} href={`/editor/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
           {site.status === "published" && <a className={item} href={`/s/${site.slug}`} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
@@ -65,7 +65,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
           {canManage && <button className={cn(item, "text-bad hover:bg-bad-soft hover:text-bad")} onClick={() => { if (confirm(`Permanently delete "${site.name}"? This deletes all pages, versions, enquiries and analytics for this website and cannot be undone.`)) run(() => deleteSite(site.id)); }}><Trash2 className="size-4" />Delete</button>}
         </div>
       )}
-      {msg && <div role="alert" className="absolute right-0 top-10 z-30 w-64 rounded-lg border border-bad/20 bg-bad-soft p-2.5 text-xs text-bad shadow-lg">{msg} <button onClick={() => setMsg(null)} className="ml-1 underline">Dismiss</button></div>}
+      {msg && <div role="alert" className="absolute end-0 top-10 z-30 w-64 rounded-lg border border-bad/20 bg-bad-soft p-2.5 text-xs text-bad shadow-lg">{msg} <button onClick={() => setMsg(null)} className="ms-1 underline">Dismiss</button></div>}
     </div>
   );
 }

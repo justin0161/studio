@@ -16,7 +16,7 @@ function TopList({ title, rows, total, empty }: { title: string; rows: [string, 
         <ul className="space-y-1 p-3">
           {rows.map(([k, v]) => (
             <li key={k} className="relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-sm">
-              <span className="absolute inset-y-0 left-0 rounded-lg bg-accent-soft" style={{ width: `${Math.max(4, (v / total) * 100)}%` }} />
+              <span className="absolute inset-y-0 start-0 rounded-lg bg-accent-soft" style={{ width: `${Math.max(4, (v / total) * 100)}%` }} />
               <span className="relative truncate">{k}</span><span className="relative tabular-nums text-ink-2">{v.toLocaleString("en-GB")}</span>
             </li>
           ))}
@@ -62,7 +62,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <Link href={link({ site: null })} className={cn("rounded-full px-3.5 py-1.5", !siteId ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
           {(sites ?? []).map((s) => <Link key={s.id} href={link({ site: s.id })} className={cn("rounded-full px-3.5 py-1.5", siteId === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
         </div>
-        <div className="ml-auto flex gap-1 rounded-full bg-soft p-1 text-[13px]">
+        <div className="ms-auto flex gap-1 rounded-full bg-soft p-1 text-[13px]">
           {[7, 30, 90].map((d) => <Link key={d} href={link({ days: d })} className={cn("rounded-full px-3.5 py-1.5", days === d ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{d} days</Link>)}
         </div>
       </div>

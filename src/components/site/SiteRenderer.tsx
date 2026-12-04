@@ -926,7 +926,7 @@ export function SiteShell({
   const motion = ctx.mode === "public" || ctx.mode === "preview" ? doc.theme.motion : "off";
   const linkTone = overlay ? "text-white/80 hover:text-white" : "text-[var(--s-muted)] hover:text-[var(--s-text)]";
   return (
-    <div
+    <div data-no-translate dir="auto"
       className="s-site @container relative min-h-full w-full antialiased [font-family:var(--s-body)]"
       data-motion={motion}
       style={{ ...themeVars(doc.theme), background: "var(--s-bg)", color: "var(--s-text)" } as CSSProperties}

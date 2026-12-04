@@ -103,7 +103,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
               <div key={e.id}>
                 {header && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3 first:pt-1">{header}</p>}
                 <button id={`pal-${e.id}`} data-idx={i} role="option" aria-selected={i === sel} onMouseMove={() => setSel(i)} onClick={() => go(e)}
-                  className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors", i === sel ? "bg-accent-soft" : "")}>
+                  className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors", i === sel ? "bg-accent-soft" : "")}>
                   <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg border", i === sel ? "border-accent/20 bg-panel text-accent" : "border-line bg-soft text-ink-3")}><I className="size-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-medium">{e.label}</span>
@@ -118,7 +118,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
         <div className="flex items-center gap-4 border-t border-line bg-soft/60 px-4 py-2.5 text-[11.5px] text-ink-3">
           <span><kbd className="font-sans">↑↓</kbd> to move</span>
           <span><kbd className="font-sans">↵</kbd> to open</span>
-          <span className="ml-auto hidden sm:inline">Tip: press <kbd className="font-sans font-semibold">/</kbd> anywhere to search</span>
+          <span className="ms-auto hidden sm:inline">Tip: press <kbd className="font-sans font-semibold">/</kbd> anywhere to search</span>
         </div>
       </div>
     </div>
