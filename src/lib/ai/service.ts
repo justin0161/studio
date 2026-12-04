@@ -4,7 +4,7 @@ import { aiLive } from "@/lib/config";
 import { monthStart, type AppContext } from "@/lib/data";
 import { costUsd, DEFAULT_MODEL } from "./claude";
 
-export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit";
+export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help";
 
 export class LimitError extends Error {}
 
@@ -19,13 +19,14 @@ export type UsageSummary = { liveUsed: number; demoUsed: number; limit: number; 
 export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promise<UsageSummary> {
   const { data } = await supabase
     .from("ai_usage")
-    .select("demo,cost_usd,success")
+    .select("demo,cost_usd,success,kind")
     .eq("workspace_id", ctx.workspace.id)
     .gte("created_at", monthStart());
   const rows = data ?? [];
   return {
-    liveUsed: rows.filter((r) => !r.demo && r.success).length,
-    demoUsed: rows.filter((r) => r.demo).length,
+    // Helper answers share the cost cap but are not website generations.
+    liveUsed: rows.filter((r) => !r.demo && r.success && r.kind !== "help").length,
+    demoUsed: rows.filter((r) => r.demo && r.kind !== "help").length,
     limit: ctx.plan.ai_generations_per_month,
     costUsd: rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0),
     costCap: Number(ctx.plan.ai_cost_cap_usd),

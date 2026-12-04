@@ -283,3 +283,28 @@ body {
 }
 @keyframes studio-drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes studio-orb { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.12); } }
+
+/* ---------------------------------------------------------------- Caspa helper */
+@keyframes helper-pop { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes helper-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes helper-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes helper-ping { 0% { box-shadow: 0 0 0 0 rgba(244,114,182,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(244,114,182,0); } }
+@keyframes helper-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes helper-shadow { 0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 1; } 50% { transform: translateX(-50%) scaleX(.7); opacity: .55; } }
+@keyframes helper-boo { 0% { transform: none; } 30% { transform: translateY(-10px) scale(1.1, .92) rotate(-10deg); } 60% { transform: translateY(-4px) scale(.96, 1.05) rotate(6deg); } 100% { transform: none; } }
+@keyframes helper-blink { 0%, 46%, 52%, 100% { transform: scaleY(1); } 49% { transform: scaleY(.1); } }
+@keyframes helper-z { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -22px) scale(1.2); } }
+@keyframes helper-in { from { opacity: 0; transform: translateY(30px) scale(.6); } to { opacity: 1; transform: none; } }
+.caspa-helper .helper-blink { transform-box: view-box; }
+.caspa-helper .helper-z { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .caspa-helper > button:last-child { animation: helper-in .6s cubic-bezier(.2,1.3,.4,1) both; }
+  .caspa-helper .helper-body { animation: helper-float 3.6s ease-in-out infinite; }
+  .caspa-helper .helper-body.helper-boo { animation: helper-boo .6s cubic-bezier(.3,1.4,.5,1), helper-float 3.6s ease-in-out .6s infinite; }
+  .caspa-helper .helper-shadow { animation: helper-shadow 3.6s ease-in-out infinite; }
+  .caspa-helper .helper-blink { animation: helper-blink 5.2s ease-in-out infinite; }
+  .caspa-helper .helper-z { animation: helper-z 2.4s ease-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .caspa-helper .helper-z { opacity: 1; } }
+/* Lift Caspa above sticky save bars so it never covers a Save button. */
+html[data-savebar] .caspa-helper { bottom: 6.5rem; }

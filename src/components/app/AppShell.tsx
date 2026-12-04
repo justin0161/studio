@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
+import { CaspaHelper } from "@/components/helper/CaspaHelper";
 
 type Props = {
   children: ReactNode;
@@ -552,6 +553,7 @@ export function AppShell(props: Props) {
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
+      <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} />
     </div>
   );
 }

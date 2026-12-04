@@ -1,5 +1,6 @@
 "use client";
 
+import { useLiftHelper } from "@/components/helper/CaspaHelper";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -42,6 +43,7 @@ export function useAppSettings<T>(appId: string, siteId: string, initial: T) {
 }
 
 export function SaveBar({ dirty, saving, onSave, onReset }: { dirty: boolean; saving: boolean; onSave: () => void; onReset: () => void }) {
+  useLiftHelper(dirty || saving);
   if (!dirty && !saving) return null;
   return (
     <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-pop animate-fade-up sm:px-5">

@@ -156,3 +156,48 @@ export async function claudeEdit(opts: { model: string; effort: string; doc: Sit
   const summary = Array.isArray(parsed.summary) ? parsed.summary.filter((s): s is string => typeof s === "string").slice(0, 10) : [];
   return { doc, summary, inputTokens: r.input, outputTokens: r.output, model: r.model };
 }
+
+/** Caspa, the in-app helper: short answers about using Caspa Studio, grounded in the help guide. */
+export async function claudeHelp(opts: {
+  model: string; guide: string; paths: string[]; where: string;
+  history: { role: "user" | "assistant"; text: string }[]; question: string;
+}): Promise<{ answer: string; links: { label: string; href: string }[]; input: number; output: number; model: string }> {
+  const system = `You are Caspa, the friendly ghost who helps people use Caspa Studio, a website builder for small businesses.
+The person is currently on ${opts.where}.
+
+Answer using ONLY the guide below. If the guide doesn't cover something, say plainly that you're not sure and suggest the closest thing it does cover. Never invent features, prices, settings or steps, and never say a service is connected or working unless the guide says so. You can also give short, general advice about websites for small businesses (wording, photos, what pages to include), clearly as advice.
+
+Style: warm, brief and practical. British English. 1 to 4 short sentences, or a short numbered list for steps. Use **bold** for button and menu names. No emoji, no headings, no em dashes.
+
+Reply with ONLY a JSON object: {"answer": string, "links": [{"label": string, "href": string}]} with at most 2 links, each href one of: ${opts.paths.join(", ")}.
+
+GUIDE
+${opts.guide}`;
+  const messages = [
+    ...opts.history.slice(-6).map((m) => ({ role: m.role, content: m.text.slice(0, 2000) })),
+    { role: "user" as const, content: opts.question },
+  ];
+  const msg = await client().beta.messages.create({
+    model: opts.model,
+    max_tokens: 1500,
+    system,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    messages,
+  });
+  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Caspa.");
+  const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  let answer = text.trim();
+  let links: { label: string; href: string }[] = [];
+  try {
+    const j = extractJson(text) as { answer?: unknown; links?: unknown };
+    if (typeof j.answer === "string") answer = j.answer;
+    if (Array.isArray(j.links)) links = j.links as { label: string; href: string }[];
+  } catch { /* plain text answer */ }
+  links = links
+    .filter((l) => l && typeof l.label === "string" && typeof l.href === "string" && opts.paths.includes(l.href))
+    .slice(0, 2)
+    .map((l) => ({ label: l.label.slice(0, 40), href: l.href }));
+  return { answer: answer.slice(0, 1500), links, input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? opts.model };
+}

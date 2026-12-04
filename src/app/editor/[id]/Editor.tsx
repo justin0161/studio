@@ -1,5 +1,6 @@
 "use client";
 
+import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -491,6 +492,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
         </Modal>
       )}
+      <CaspaHelper aiLive={live} placement="editor" />
     </div>
   );
 }

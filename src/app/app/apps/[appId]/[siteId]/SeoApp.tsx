@@ -18,6 +18,7 @@ import type { Page, SiteDoc } from "@/lib/site/schema";
 import { optimiseSiteSeo, saveSeoSettings, setAppEnabled, uninstallApp } from "@/app/actions/apps";
 import { cn } from "@/lib/utils";
 import { ScoreRing } from "../ScoreRing";
+import { useLiftHelper } from "@/components/helper/CaspaHelper";
 
 const APP = appById("seo")!;
 const BLANK_PAGE: SeoPage = { title: "", description: "", noindex: false, keyword: "" };
@@ -46,6 +47,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
   const [busy, setBusy] = useState<"save" | "optimise" | "toggle" | "remove" | null>(null);
   const [notice, setNotice] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const dirty = JSON.stringify(settings) !== saved;
+  useLiftHelper(editable && dirty);
   const audit = useMemo(() => auditSeo(doc, settings, { published, customDomain }), [doc, settings, published, customDomain]);
 
   const run = (kind: NonNullable<typeof busy>, fn: () => Promise<void>) => start(async () => {

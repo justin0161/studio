@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { getContext } from "@/lib/data";
+import { aiLive } from "@/lib/config";
+import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
+import { claudeHelp } from "@/lib/ai/claude";
+import { guideText, HELP_PATHS, pageHelp } from "@/lib/help/guide";
+import { sameOrigin } from "@/lib/http/origin";
+
+export const maxDuration = 60;
+
+/** Caspa's AI answers. Only used when a Claude API key is configured; otherwise the helper answers from its built-in guide. */
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
+  if (!aiLive()) return NextResponse.json({ error: "AI answers aren't switched on." }, { status: 503 });
+  const ctx = await getContext();
+  const supabase = await createClient();
+  let body: { question?: unknown; path?: unknown; history?: unknown };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
+  const question = String(body.question ?? "").trim().slice(0, 600);
+  if (question.length < 2) return NextResponse.json({ error: "Ask me something first." }, { status: 400 });
+  const path = String(body.path ?? "/app").slice(0, 200);
+  const history = (Array.isArray(body.history) ? body.history : [])
+    .filter((m): m is { role: "user" | "assistant"; text: string } => !!m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
+    .slice(-6);
+
+  try { await checkAiAllowed(supabase, ctx); }
+  catch (e) { if (e instanceof LimitError) return NextResponse.json({ error: e.message }, { status: 429 }); throw e; }
+
+  const { model } = await getAiSettings(supabase);
+  try {
+    const r = await claudeHelp({ model, guide: guideText(), paths: HELP_PATHS, where: pageHelp(path).where, history, question });
+    await recordUsage(supabase, ctx, { kind: "help", demo: false, model: r.model, input: r.input, output: r.output });
+    return NextResponse.json({ answer: r.answer, links: r.links });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Something went wrong.";
+    await recordUsage(supabase, ctx, { kind: "help", demo: false, model, success: false, error: message });
+    return NextResponse.json({ error: "I couldn't reach my brain just now. Here's what my guide says instead." }, { status: 502 });
+  }
+}
