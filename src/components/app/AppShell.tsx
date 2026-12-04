@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
 import {
-  Blocks, BarChart3, Bell, Check, ChevronRight, ChevronsUpDown, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose,
+  Blocks, BarChart3, Bell, Check, ChevronDown, ChevronRight, ChevronsUpDown, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose,
   PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui";
@@ -52,11 +52,11 @@ function useShortcutLabel() {
   return useSyncExternalStore(noop, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"), () => "⌘K");
 }
 
-/** Hover label for the compact (icon-only) sidebar. */
+/** Hover label for icons in the narrow rail. */
 function Tip({ show, children }: { show: boolean; children: ReactNode }) {
   if (!show) return null;
   return (
-    <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-50 ml-3.5 -translate-y-1/2 whitespace-nowrap rounded-lg bg-white px-2.5 py-1.5 text-[12.5px] font-medium text-ink opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+    <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
       {children}
     </span>
   );
@@ -64,7 +64,7 @@ function Tip({ show, children }: { show: boolean; children: ReactNode }) {
 
 const menuItem = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink-2 transition-colors hover:bg-soft hover:text-ink";
 
-function WorkspaceSwitcher({ workspace, workspaces, rail }: Pick<Props, "workspace" | "workspaces"> & { rail: boolean }) {
+function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | "workspaces">) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -74,21 +74,16 @@ function WorkspaceSwitcher({ workspace, workspaces, rail }: Pick<Props, "workspa
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Workspace: ${workspace.name}. Switch workspace`}
-        className={cn("group relative flex w-full items-center gap-2.5 rounded-[10px] text-left transition-colors hover:bg-white/[.06]", rail ? "justify-center p-1.5" : "p-1.5 pr-2")}>
+        className="group flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel p-1.5 pr-2 text-left transition hover:border-line-2 hover:shadow-card">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]">{initial}</span>
-        {!rail && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-medium leading-tight text-white">{workspace.name}</span>
-              <span className="block truncate text-[11.5px] leading-tight text-white/45">{workspace.plan} plan</span>
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-white/35 transition-colors group-hover:text-white/70" />
-          </>
-        )}
-        <Tip show={rail}>{workspace.name}</Tip>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{workspace.name}</span>
+          <span className="block truncate text-[11.5px] leading-tight text-ink-3">{workspace.plan} plan</span>
+        </span>
+        <ChevronsUpDown className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
       </button>
       {open && (
-        <div className={cn("absolute z-50 mt-1.5 w-64 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", rail ? "left-full top-0 ml-2 mt-0" : "left-0")}>
+        <div className="absolute left-0 z-50 mt-1.5 w-64 rounded-xl bg-panel p-1.5 shadow-pop animate-palette">
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-3">Workspaces</p>
           {workspaces.map((w) => (
             <button key={w.id} disabled={pending} onClick={() => start(async () => { await switchWorkspace(w.id); setOpen(false); router.refresh(); })} className={menuItem}>
@@ -108,29 +103,35 @@ function WorkspaceSwitcher({ workspace, workspaces, rail }: Pick<Props, "workspa
   );
 }
 
-function UserMenu({ user, rail }: { user: Props["user"]; rail: boolean }) {
+function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
   const label = user.isGuest ? "Guest" : user.name || user.email.split("@")[0] || "Your account";
+  const avatar = (
+    <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b5fd] to-[#7d70ff] text-[13px] font-semibold text-white ring-2 ring-white shadow-[0_4px_12px_-4px_rgba(91,76,255,.6)]">
+      {label.charAt(0).toUpperCase()}
+      <span className="absolute -bottom-px -right-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-white" />
+    </span>
+  );
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu"
-        className={cn("group relative flex w-full items-center gap-2.5 rounded-[10px] p-1.5 text-left transition-colors hover:bg-white/[.06]", rail && "justify-center")}>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[12px] font-semibold text-white ring-1 ring-white/15">{label.charAt(0).toUpperCase()}</span>
-        {!rail && (
+        className={cn("group relative flex items-center gap-2.5 rounded-xl text-left transition", compact ? "justify-center p-0.5 hover:scale-105" : "w-full p-1.5 hover:bg-soft")}>
+        {avatar}
+        {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium leading-tight text-white">{label}</span>
-              <span className="block truncate text-[11.5px] leading-tight text-white/45">{user.isGuest ? "Guest session" : user.email}</span>
+              <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{label}</span>
+              <span className="block truncate text-[11.5px] leading-tight text-ink-3">{user.isGuest ? "Guest session" : user.email}</span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-white/35 transition-colors group-hover:text-white/70" />
+            <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />
           </>
         )}
-        <Tip show={rail}>Account</Tip>
+        <Tip show={compact && !open}>{label}</Tip>
       </button>
       {open && (
-        <div className={cn("absolute bottom-full z-50 mb-1.5 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", rail ? "left-0" : "inset-x-0 w-auto")}>
+        <div className={cn("absolute bottom-0 z-50 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", compact ? "left-full ml-3" : "inset-x-0 bottom-full mb-1.5 w-auto")}>
           <div className="px-2.5 pb-2 pt-1.5">
             <p className="truncate text-[13px] font-medium">{label}</p>
             <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
@@ -148,65 +149,132 @@ function UserMenu({ user, rail }: { user: Props["user"]; rail: boolean }) {
   );
 }
 
-const NAV: (Omit<NavItem, "badge" | "hint">)[] = [
-  { href: "/app", label: "Websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
-  { href: "/app/templates", label: "Templates", icon: LayoutTemplate, match: ["/app/templates"] },
-  { href: "/app/hosting", label: "Hosting", icon: Server, match: ["/app/hosting", "/app/domains"] },
-  { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-  { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
-  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
+const GROUPS: Group[] = [
+  { title: "Build", items: [
+    { href: "/app", label: "Websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
+    { href: "/app/templates", label: "Templates", icon: LayoutTemplate, match: ["/app/templates"] },
+  ] },
+  { title: "Grow", items: [
+    { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
+    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+  ] },
+  { title: "Publish", items: [
+    { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+  ] },
 ];
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/team", "/app/billing"],
   children: [{ href: "/app/settings", label: "Account" }, { href: "/app/team", label: "Team" }, { href: "/app/billing", label: "Plan & billing" }],
 };
+const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
-function SidebarBody(props: Props & { rail: boolean; onToggleRail?: () => void; onNavigate?: () => void; onSearch: () => void; mobile?: boolean }) {
-  const { rail, user, workspace, sites, unreadLeads, onNavigate, onSearch } = props;
-  const path = usePathname();
-  const shortcut = useShortcutLabel();
+type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
-  const nav: NavItem[] = NAV.map((n) => ({
-    ...n,
-    badge: n.href === "/app/leads" ? unreadLeads : undefined,
-    hint: n.href === "/app/templates" ? String(props.templates.length) : undefined,
+function useNav(props: Props) {
+  return GROUPS.map((g) => ({
+    ...g,
+    items: g.items.map((n): NavItem => ({
+      ...n,
+      badge: n.href === "/app/leads" ? props.unreadLeads : undefined,
+      hint: n.href === "/app/templates" ? String(props.templates.length) : undefined,
+    })),
   }));
+}
 
-  const item = (n: NavItem) => {
+/** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
+function Rail(props: SidebarProps) {
+  const path = usePathname();
+  const groups = useNav(props);
+  const icon = (n: NavItem) => {
     const active = isActive(path, n.match);
     const I = n.icon;
     return (
       <li key={n.href}>
-        <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-          className={cn("group relative flex h-9 items-center gap-3 rounded-[9px] text-[13.5px] font-medium transition-colors duration-150",
-            rail ? "justify-center" : "px-2.5",
-            active ? "bg-white/[.09] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]" : "text-white/60 hover:bg-white/[.05] hover:text-white")}>
-          <I className={cn("size-[17px] shrink-0 transition-colors", active ? "text-[#a99dff]" : "text-white/45 group-hover:text-white/80")} />
-          {!rail && <span className="flex-1 truncate">{n.label}</span>}
-          {!rail && !!n.badge && <span className="min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-white">{n.badge}</span>}
-          {!rail && !n.badge && n.hint && <span className="text-[11.5px] tabular-nums text-white/35">{n.hint}</span>}
-          {rail && !!n.badge && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-frame" />}
-          <Tip show={rail}>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
+        <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label}
+          className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
+            active ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1px_rgba(91,76,255,.12)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+          <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
+          {!!n.badge && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
+          <Tip show>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
         </Link>
-        {!rail && active && n.children && (
-          <ul className="relative ml-[19px] mt-1 space-y-0.5 border-l border-white/10 pl-3">
-            {n.children.map((c) => {
-              const on = path === c.href || path.startsWith(c.href + "/");
-              return (
-                <li key={c.href}>
-                  <Link href={c.href} onClick={onNavigate} aria-current={on ? "page" : undefined}
-                    className={cn("relative flex h-8 items-center rounded-lg px-2.5 text-[13px] transition-colors",
-                      on ? "font-medium text-white before:absolute before:-left-[13px] before:top-2 before:h-4 before:w-px before:bg-[#a99dff]" : "text-white/50 hover:text-white")}>
-                    {c.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
       </li>
     );
   };
+  return (
+    <div className="flex h-full w-16 shrink-0 flex-col items-center border-r border-line bg-[#fbfbfe] pb-3">
+      <Link href="/app" aria-label="Caspa home" className="flex h-16 shrink-0 items-center justify-center"><LogoMark className="size-9" /></Link>
+      <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
+        <Search className="size-[18px]" /><Tip show>Search</Tip>
+      </button>
+      <ul className="flex flex-1 flex-col items-center gap-1.5">
+        {groups.map((g, i) => (
+          <Fragment key={g.title}>
+            {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
+            {g.items.map(icon)}
+          </Fragment>
+        ))}
+      </ul>
+      <ul className="mb-3 flex flex-col items-center gap-1.5">
+        {icon(SETTINGS)}
+        {props.user.isAdmin && icon(ADMIN)}
+        {props.onToggle && (
+          <li>
+            <button onClick={props.onToggle} aria-label={props.collapsed ? "Show menu" : "Hide menu"} title={`${props.collapsed ? "Show" : "Hide"} menu (Ctrl+\\)`}
+              className="group relative flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
+              {props.collapsed ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
+              <Tip show>{props.collapsed ? "Show menu" : "Hide menu"}</Tip>
+            </button>
+          </li>
+        )}
+      </ul>
+      <UserMenu user={props.user} compact />
+    </div>
+  );
+}
+
+/** The labelled menu beside the rail: workspace, sections with headings, your websites and the plan. */
+function Panel(props: SidebarProps & { mobile?: boolean }) {
+  const { workspace, sites, onNavigate, onSearch } = props;
+  const path = usePathname();
+  const shortcut = useShortcutLabel();
+  const groups = useNav(props);
+  const settingsActive = isActive(path, SETTINGS.match);
+  const [settingsOpen, setSettingsOpen] = useState(settingsActive);
+  const [sitesOpen, setSitesOpen] = useState(true);
+
+  const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
+    const active = isActive(path, n.match);
+    const I = n.icon;
+    return (
+      <div className="relative flex items-center">
+        <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+          className={cn("group relative flex h-9 flex-1 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-[13.5px] transition-all duration-200",
+            active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:translate-x-0.5 hover:bg-soft hover:text-ink")}>
+          {active && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent animate-nav-in" />}
+          <I className={cn("size-[17px] shrink-0", active ? "text-accent" : "text-ink-3 group-hover:text-ink-2")} />
+          <span className="flex-1 truncate">{n.label}</span>
+          {!!n.badge && <span className="min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-white">{n.badge}</span>}
+          {!n.badge && n.hint && <span className="rounded-md bg-soft px-1.5 py-px text-[11px] tabular-nums text-ink-3">{n.hint}</span>}
+          {expandable && <span className="w-5" />}
+        </Link>
+        {expandable && (
+          <button onClick={expandable.toggle} aria-expanded={expandable.open} aria-label={`${expandable.open ? "Hide" : "Show"} ${n.label} pages`}
+            className="absolute right-1.5 flex size-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-white hover:text-ink">
+            <ChevronDown className={cn("size-4 transition-transform duration-200", expandable.open && "rotate-180")} />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const heading = (title: string, extra?: ReactNode) => (
+    <div className="flex items-center justify-between px-3 pb-1.5 pt-5">
+      <p className="text-[11.5px] font-semibold tracking-[-0.005em] text-ink">{title}</p>
+      {extra}
+    </div>
+  );
 
   const shown = sites.slice(0, 5);
   const used = sites.length;
@@ -215,104 +283,112 @@ function SidebarBody(props: Props & { rail: boolean; onToggleRail?: () => void; 
   const pct = Math.min(100, Math.round((used / Math.max(1, workspace.maxWebsites)) * 100));
 
   return (
-    <div className={cn("flex h-full flex-col text-white", !rail && "overflow-y-auto overscroll-contain [scrollbar-color:rgba(255,255,255,.15)_transparent] [scrollbar-width:thin]")}>
-      {/* Brand */}
-      <div className={cn("flex h-14 shrink-0 items-center", rail ? "justify-center" : "justify-between pl-4 pr-2.5")}>
-        <Link href="/app" onClick={onNavigate} aria-label="Caspa Studio home" className="rounded-lg">{rail ? <LogoMark className="size-[28px]" /> : <Logo light className="text-[14.5px]" />}</Link>
-        {!rail && props.onToggleRail && (
-          <button onClick={props.onToggleRail} className="rounded-md p-1.5 text-white/40 transition hover:bg-white/[.06] hover:text-white" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)">
-            <PanelLeftClose className="size-[17px]" />
-          </button>
-        )}
+    <div className="flex h-full w-full flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
+      <div className="flex h-16 shrink-0 items-center px-4">
+        <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg">
+          {props.mobile ? <Logo className="text-[17px]" /> : <span className="caspa-logo"><span className="caspa-word text-[19px] font-semibold tracking-[-0.03em] text-ink">
+            <span className="sr-only">Caspa</span>
+            {"Caspa".split("").map((ch, i) => <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>)}
+          </span></span>}
+        </Link>
       </div>
 
-      <div className="space-y-2 px-2.5">
-        <WorkspaceSwitcher workspace={workspace} workspaces={props.workspaces} rail={rail} />
-        <div className={cn("flex gap-1.5", rail && "flex-col")}>
+      <div className="space-y-2 px-3">
+        <WorkspaceSwitcher workspace={workspace} workspaces={props.workspaces} />
+        <div className="flex gap-1.5">
           <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
-            className={cn("group relative flex h-9 items-center justify-center gap-2 rounded-[9px] bg-white text-[13.5px] font-semibold text-ink shadow-[0_1px_0_rgba(255,255,255,.5)_inset,0_8px_24px_-10px_rgba(91,76,255,.8)] transition hover:bg-white/90",
-              rail ? "w-full" : "flex-1", creating && "ring-2 ring-[#a99dff]/60 ring-offset-2 ring-offset-frame")}>
-            <Plus className="size-4" strokeWidth={2.5} />{!rail && "New website"}
-            <Tip show={rail}>New website</Tip>
+            className={cn("group relative flex h-9 flex-1 items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(91,76,255,.8),inset_0_1px_0_rgba(255,255,255,.2)] transition hover:bg-accent-ink",
+              creating && "ring-2 ring-accent/30 ring-offset-2 ring-offset-white")}>
+            <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
+            <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
           </Link>
-          {!rail && (
-            <button onClick={onSearch} aria-label={`Search (${shortcut})`} title={`Search (${shortcut})`}
-              className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-white/[.06] text-white/60 ring-1 ring-inset ring-white/[.08] transition hover:bg-white/10 hover:text-white">
-              <Search className="size-4" />
-            </button>
-          )}
-          {rail && (
-            <button onClick={onSearch} aria-label="Search" className="group relative flex h-9 items-center justify-center rounded-[9px] text-white/55 transition hover:bg-white/[.06] hover:text-white">
-              <Search className="size-[17px]" /><Tip show>Search · {shortcut}</Tip>
-            </button>
-          )}
+          <button onClick={onSearch} aria-label={`Search (${shortcut})`} title={`Search (${shortcut})`}
+            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line text-ink-3 transition hover:border-line-2 hover:text-ink">
+            <Search className="size-4" />
+          </button>
         </div>
       </div>
 
-      <nav aria-label="Main" className="mt-5 flex-1 px-2.5 pb-4">
-        <ul className="space-y-px">{nav.map(item)}</ul>
+      <nav aria-label="Main" className="flex-1 px-3 pb-4">
+        {groups.map((g) => (
+          <div key={g.title}>
+            {heading(g.title)}
+            <ul className="space-y-0.5">{g.items.map((n) => <li key={n.href}>{row(n)}</li>)}</ul>
+          </div>
+        ))}
 
-        {!rail && (
-          <div className="mt-7">
-            <div className="flex items-center justify-between px-2.5 pb-1.5">
-              <p className="text-[11px] font-medium text-white/35">Your websites</p>
-              <Link href="/app/create" onClick={onNavigate} className="rounded-md p-0.5 text-white/35 transition hover:bg-white/[.06] hover:text-white" aria-label="Create a website"><Plus className="size-3.5" /></Link>
-            </div>
-            {shown.length === 0 ? (
-              <Link href="/app/create" onClick={onNavigate} className="mx-0.5 flex items-center gap-2.5 rounded-[9px] border border-dashed border-white/15 px-3 py-2.5 text-[12.5px] text-white/50 transition hover:border-white/30 hover:text-white">
-                <Plus className="size-4 shrink-0" />Create your first website
-              </Link>
-            ) : (
-              <ul className="space-y-px">
-                {shown.map((s) => (
-                  <li key={s.id}>
-                    <Link href={`/editor/${s.id}`} onClick={onNavigate} title={`Edit ${s.name}`}
-                      className="group flex h-8 items-center gap-2.5 rounded-[9px] px-2.5 text-[13px] text-white/60 transition-colors hover:bg-white/[.05] hover:text-white">
-                      <span className="relative flex size-[17px] shrink-0 items-center justify-center rounded-[5px] bg-white/[.08] text-[9.5px] font-semibold text-white/75">
-                        {s.name.charAt(0).toUpperCase()}
-                        {s.status === "published" && <span className="absolute -bottom-0.5 -right-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-frame" />}
-                      </span>
-                      <span className="flex-1 truncate">{s.name}</span>
-                      <span className="text-[11px] text-white/35 opacity-0 transition group-hover:opacity-100">{s.status === "published" ? "Live" : "Draft"}</span>
-                    </Link>
-                  </li>
-                ))}
-                {sites.length > shown.length && (
-                  <li><Link href="/app" onClick={onNavigate} className="flex h-8 items-center gap-1 px-2.5 text-[12.5px] text-white/40 hover:text-white">View all {sites.length}<ChevronRight className="size-3.5" /></Link></li>
-                )}
+        {heading("Your websites",
+          <span className="flex items-center gap-0.5">
+            <Link href="/app/create" onClick={onNavigate} className="rounded-md p-0.5 text-ink-3 transition hover:bg-soft hover:text-ink" aria-label="Create a website"><Plus className="size-3.5" /></Link>
+            {shown.length > 0 && (
+              <button onClick={() => setSitesOpen((o) => !o)} aria-expanded={sitesOpen} aria-label={sitesOpen ? "Hide your websites" : "Show your websites"} className="rounded-md p-0.5 text-ink-3 transition hover:bg-soft hover:text-ink">
+                <ChevronDown className={cn("size-3.5 transition-transform duration-200", sitesOpen && "rotate-180")} />
+              </button>
+            )}
+          </span>)}
+        {shown.length === 0 ? (
+          <Link href="/app/create" onClick={onNavigate} className="flex items-center gap-2.5 rounded-[10px] border border-dashed border-line-2 px-3 py-2.5 text-[12.5px] text-ink-3 transition hover:border-accent/40 hover:text-accent">
+            <Plus className="size-4 shrink-0" />Create your first website
+          </Link>
+        ) : sitesOpen && (
+          <ul className="space-y-0.5 animate-fade-in">
+            {shown.map((s) => (
+              <li key={s.id}>
+                <Link href={`/editor/${s.id}`} onClick={onNavigate} title={`Edit ${s.name}`}
+                  className="group flex h-8 items-center gap-2.5 rounded-[10px] px-3 text-[13px] text-ink-2 transition-all hover:translate-x-0.5 hover:bg-soft hover:text-ink">
+                  <span className="relative flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-soft text-[10px] font-semibold text-ink-2 ring-1 ring-inset ring-line">
+                    {s.name.charAt(0).toUpperCase()}
+                    {s.status === "published" && <span className="absolute -bottom-0.5 -right-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-white" />}
+                  </span>
+                  <span className="flex-1 truncate">{s.name}</span>
+                  <span className="text-[11px] text-ink-3 opacity-0 transition group-hover:opacity-100">{s.status === "published" ? "Live" : "Draft"}</span>
+                </Link>
+              </li>
+            ))}
+            {sites.length > shown.length && (
+              <li><Link href="/app" onClick={onNavigate} className="flex h-8 items-center gap-1 px-3 text-[12.5px] text-ink-3 hover:text-ink">View all {sites.length}<ChevronRight className="size-3.5" /></Link></li>
+            )}
+          </ul>
+        )}
+
+        {heading("Account")}
+        <ul className="space-y-0.5">
+          <li>
+            {row(SETTINGS, { open: settingsOpen, toggle: () => setSettingsOpen((o) => !o) })}
+            {settingsOpen && (
+              <ul className="relative ml-[21px] mt-0.5 space-y-0.5 border-l border-line pl-3 animate-fade-in">
+                {SETTINGS.children!.map((c) => {
+                  const on = path === c.href || path.startsWith(c.href + "/");
+                  return (
+                    <li key={c.href}>
+                      <Link href={c.href} onClick={onNavigate} aria-current={on ? "page" : undefined}
+                        className={cn("relative flex h-8 items-center rounded-lg px-2.5 text-[13px] transition-colors",
+                          on ? "font-semibold text-accent-ink before:absolute before:-left-[13px] before:top-2 before:h-4 before:w-px before:bg-accent" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+                        {c.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
-          </div>
-        )}
+          </li>
+          {props.user.isAdmin && <li>{row(ADMIN)}</li>}
+        </ul>
       </nav>
 
-      <div className="shrink-0 space-y-2 px-2.5 pb-2.5">
-        <ul className="space-y-px">
-          {item(SETTINGS)}
-          {user.isAdmin && item({ href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] })}
-        </ul>
-
-        {!rail && (
-          <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl bg-white/[.04] p-3 ring-1 ring-inset ring-white/[.07] transition hover:bg-white/[.06]">
-            <div className="flex items-center justify-between text-[12.5px]">
-              <span className="font-medium text-white">{workspace.plan} plan</span>
-              <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-[#b4abff]" : "text-white/45 group-hover:text-white")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5" /></span>
-            </div>
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#c4b5fd]" style={{ width: `${Math.max(4, pct)}%` }} />
-            </div>
-            <p className="mt-2 text-[11.5px] text-white/45">{used} of {workspace.maxWebsites} website{workspace.maxWebsites === 1 ? "" : "s"} used</p>
-          </Link>
-        )}
-
-        <div className="border-t border-white/[.07] pt-2">
-          <UserMenu user={user} rail={rail} />
-          {rail && props.onToggleRail && (
-            <button onClick={props.onToggleRail} className="group relative mt-1 flex h-9 w-full items-center justify-center rounded-[9px] text-white/40 transition hover:bg-white/[.06] hover:text-white" aria-label="Expand sidebar">
-              <PanelLeftOpen className="size-[17px]" /><Tip show>Expand sidebar</Tip>
-            </button>
-          )}
-        </div>
+      <div className="shrink-0 space-y-2 px-3 pb-3">
+        <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
+          <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
+          <div className="relative flex items-center justify-between text-[12.5px]">
+            <span className="font-semibold text-ink">{workspace.plan} plan</span>
+            <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+          </div>
+          <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white" aria-hidden>
+            <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
+          </div>
+          <p className="relative mt-2 text-[11.5px] text-ink-3">{used} of {workspace.maxWebsites} website{workspace.maxWebsites === 1 ? "" : "s"} used</p>
+        </Link>
+        {props.mobile && <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>}
       </div>
     </div>
   );
@@ -352,12 +428,8 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
 function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
   const shortcut = useShortcutLabel();
-  const corner = "pointer-events-none absolute top-0 size-[14px]";
   return (
-    <header className="sticky top-2 z-30 hidden h-[52px] items-center gap-4 rounded-t-[14px] border-b border-line/80 bg-canvas/85 px-6 backdrop-blur-xl backdrop-saturate-150 lg:flex">
-      {/* Paint the frame colour outside the rounded corners so scrolled content never peeks through. */}
-      <span aria-hidden className={cn(corner, "left-0 bg-[radial-gradient(circle_at_100%_100%,transparent_13.5px,var(--frame)_14px)]")} />
-      <span aria-hidden className={cn(corner, "right-0 bg-[radial-gradient(circle_at_0%_100%,transparent_13.5px,var(--frame)_14px)]")} />
+    <header className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           <li className="hidden min-w-0 items-center gap-1 xl:flex">
@@ -440,44 +512,42 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:bg-frame lg:[--app-top:3.75rem]" style={{ "--sb": rail ? "68px" : "248px" } as React.CSSProperties}>
-      {/* Desktop sidebar: a dark frame, with the work on a bright canvas set into it. */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--sb)] bg-frame transition-[width] duration-200 lg:block">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(125,112,255,.16),transparent)]" />
-        <div className="relative h-full"><SidebarBody {...props} rail={rail} onToggleRail={toggleRail} onSearch={() => setPalette(true)} /></div>
+    <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "288px" } as React.CSSProperties}>
+      {/* Desktop sidebar: an icon rail with the labelled menu beside it. Hiding the menu keeps the rail. */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--sb)] border-r border-line bg-white shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex">
+        <Rail {...props} collapsed={rail} onToggle={toggleRail} onSearch={() => setPalette(true)} />
+        <div className={cn("min-w-0 flex-1 overflow-hidden transition-opacity duration-200", rail ? "pointer-events-none opacity-0" : "opacity-100")} inert={rail}>
+          <div className="h-full w-56"><Panel {...props} collapsed={rail} onSearch={() => setPalette(true)} /></div>
+        </div>
       </aside>
 
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        <Link href="/app" aria-label="Caspa Studio home"><Logo className="text-[14px]" /></Link>
+        <Link href="/app" aria-label="Caspa home"><Logo className="text-[15px]" /></Link>
         <div className="ml-auto flex items-center gap-0.5">
           <button onClick={() => setPalette(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Search or jump to"><Search className="size-5" /></button>
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <Link href="/app/create" className="ml-1 flex size-9 items-center justify-center rounded-[10px] bg-ink text-white" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
+          <Link href="/app/create" className="ml-1 flex size-9 items-center justify-center rounded-[10px] bg-accent text-white" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
         </div>
       </header>
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 w-[min(288px,86vw)] overflow-y-auto bg-frame shadow-2xl animate-slide-in-left">
-            <button onClick={() => setDrawer(false)} className="absolute right-2.5 top-3 z-10 rounded-lg p-1.5 text-white/50 hover:bg-white/[.06] hover:text-white" aria-label="Close menu"><X className="size-5" /></button>
-            <SidebarBody {...props} rail={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
+          <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 left-0 w-[min(288px,86vw)] bg-white shadow-2xl animate-slide-in-left">
+            <button onClick={() => setDrawer(false)} className="absolute right-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
+            <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
 
-      <div className="transition-[padding] duration-200 lg:pl-[var(--sb)]">
-        {/* A strip of frame colour above the canvas, so content scrolls away beneath a clean edge. */}
-        <div aria-hidden className="fixed inset-x-0 top-0 z-30 hidden h-2 bg-frame lg:block" />
-        <div className="lg:py-2 lg:pr-2">
-          <div className="relative min-h-[calc(100dvh-3.5rem)] overflow-clip bg-canvas lg:min-h-[calc(100dvh-1rem)] lg:rounded-[14px]">
-            <ContentHeader sites={props.sites} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
-            <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
-          </div>
+      <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:pl-[var(--sb)]">
+        <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
+          <ContentHeader sites={props.sites} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
+          <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
         </div>
       </div>
 

@@ -152,31 +152,58 @@ export function Meter({ value, max }: { value: number; max: number }) {
 }
 
 /**
- * The Caspa Studio mark: an open "C" drawn as a single arc (a page taking shape),
- * finished with a violet full stop in its opening. Pure SVG, so it is crisp at every size.
+ * The Caspa mark: a friendly ghost on a violet tile. It floats, its hem ripples and it blinks now and then;
+ * hovering the logo makes it do a little "boo". Every movement is CSS, and stops for reduced-motion visitors.
  */
 export function LogoMark({ className, light }: { className?: string; light?: boolean }) {
-  // Unique ids: a hidden copy of the logo earlier in the page must not own the gradient.
+  // Unique ids: a hidden copy of the logo earlier in the page must not own the gradient or clip.
   const id = useId().replace(/:/g, "");
+  const ink = light ? "#ffffff" : "#4535e8";
+  const body = light ? "#5b4cff" : "#ffffff";
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden>
+    <svg viewBox="0 0 32 32" className={cn("caspa-ghost size-8 shrink-0 overflow-visible", className)} aria-hidden>
       <defs>
-        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7d70ff" /><stop offset="1" stopColor="#4535e8" /></linearGradient>
-        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b7fff" /><stop offset="1" stopColor="#4535e8" /></linearGradient>
+        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".3" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <radialGradient id={`h${id}`} cx=".3" cy=".2" r=".9"><stop offset="0" stopColor="#c4b5fd" stopOpacity=".55" /><stop offset="1" stopColor="#c4b5fd" stopOpacity="0" /></radialGradient>
+        <clipPath id={`c${id}`}><rect x="9" y="0" width="14" height="32" /></clipPath>
       </defs>
       <rect width="32" height="32" rx="9" fill={light ? "#ffffff" : `url(#m${id})`} />
+      {!light && <rect width="32" height="32" rx="9" fill={`url(#h${id})`} />}
       {!light && <rect width="32" height="32" rx="9" fill={`url(#s${id})`} />}
-      <path d="M21.4 10.6A7.6 7.6 0 1 0 21.4 21.4" fill="none" stroke={light ? "#5b4cff" : "#ffffff"} strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="22.4" cy="16" r="2" fill={light ? "#5b4cff" : "#ffffff"} />
+      <ellipse className="gh-shadow" cx="16" cy="28" rx="5.2" ry="1" fill={light ? "#5b4cff" : "#1e1580"} opacity=".28" />
+      <g transform="translate(16 15.2) scale(1.2) translate(-16 -15.2)">
+      <g className="gh-float">
+        <g className="gh-body">
+          <g clipPath={`url(#c${id})`} fill={body}>
+            <path d="M9 13a7 7 0 0 1 14 0V21H9Z" />
+            <path className="gh-hem" d="M9 20H37V21Q34.67 24.6 32.33 21Q30.00 24.6 27.67 21Q25.33 24.6 23.00 21Q20.67 24.6 18.33 21Q16.00 24.6 13.67 21Q11.33 24.6 9.00 21Z" />
+          </g>
+          <g className="gh-look">
+            <g className="gh-eyes" fill={ink}>
+              <ellipse cx="13.4" cy="13.6" rx="1.25" ry="1.7" />
+              <ellipse cx="18.6" cy="13.6" rx="1.25" ry="1.7" />
+            </g>
+          </g>
+          <ellipse cx="11.6" cy="16.6" rx="1.1" ry=".6" fill="#f0abfc" opacity={light ? 0 : 0.7} />
+          <ellipse cx="20.4" cy="16.6" rx="1.1" ry=".6" fill="#f0abfc" opacity={light ? 0 : 0.7} />
+        </g>
+      </g>
+      </g>
     </svg>
   );
 }
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
+    <span className={cn("caspa-logo inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
       <LogoMark className="size-[28px]" />
-      <span className="text-[1.08em] font-semibold leading-none tracking-[-0.025em]">Caspa <span className={light ? "font-medium text-white/55" : "font-medium text-ink-3"}>Studio</span></span>
+      <span className="caspa-word relative text-[1.12em] font-semibold leading-none tracking-[-0.03em]">
+        <span className="sr-only">Caspa</span>
+        {"Caspa".split("").map((ch, i) => (
+          <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>
+        ))}
+      </span>
     </span>
   );
 }
