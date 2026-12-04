@@ -75,16 +75,14 @@ function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | 
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Workspace: ${workspace.name}. Switch workspace`}
-        className="group flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel p-1.5 pr-2 text-left transition hover:border-line-2 hover:shadow-card">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]">{initial}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{workspace.name}</span>
-          <span className="block truncate text-[11.5px] leading-tight text-ink-3">{workspace.plan} plan</span>
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
+        title={`${workspace.name} · ${workspace.plan} plan`}
+        className={cn("group flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2 text-left transition hover:bg-soft", open && "bg-soft")}>
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[11px] font-semibold text-white">{initial}</span>
+        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{workspace.name}</span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
       </button>
       {open && (
-        <div className="absolute left-0 z-50 mt-1.5 w-64 rounded-xl bg-panel p-1.5 shadow-pop animate-palette">
+        <div className="absolute inset-x-0 z-50 mt-1.5 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line animate-palette">
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-3">Workspaces</p>
           {workspaces.map((w) => (
             <button key={w.id} disabled={pending} onClick={() => start(async () => { await switchWorkspace(w.id); setOpen(false); router.refresh(); })} className={menuItem}>
@@ -237,9 +235,8 @@ function Rail(props: SidebarProps) {
 
 /** The labelled menu beside the rail: workspace, sections with headings, your websites and the plan. */
 function Panel(props: SidebarProps & { mobile?: boolean }) {
-  const { workspace, sites, onNavigate, onSearch } = props;
+  const { workspace, sites, onNavigate } = props;
   const path = usePathname();
-  const shortcut = useShortcutLabel();
   const groups = useNav(props);
   const settingsActive = isActive(path, SETTINGS.match);
   const [settingsOpen, setSettingsOpen] = useState(settingsActive);
@@ -295,20 +292,14 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         )}
       </div>
 
-      <div className="space-y-2 px-3">
+      <div className="space-y-3 px-3">
         <WorkspaceSwitcher workspace={workspace} workspaces={props.workspaces} />
-        <div className="flex gap-1.5">
-          <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
-            className={cn("group relative flex h-9 flex-1 items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(91,76,255,.8),inset_0_1px_0_rgba(255,255,255,.2)] transition hover:bg-accent-ink",
+        <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
+            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_2px_6px_-2px_rgba(91,76,255,.5)] transition hover:bg-accent-ink",
               creating && "ring-2 ring-accent/30 ring-offset-2 ring-offset-white")}>
             <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
             <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
-          </Link>
-          <button onClick={onSearch} aria-label={`Search (${shortcut})`} title={`Search (${shortcut})`}
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line text-ink-3 transition hover:border-line-2 hover:text-ink">
-            <Search className="size-4" />
-          </button>
-        </div>
+        </Link>
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
