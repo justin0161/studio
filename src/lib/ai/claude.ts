@@ -29,7 +29,7 @@ export type AiResult = { doc: SiteDoc; summary: string[]; inputTokens: number; o
 const SCHEMA = `type Link = { label: string; href: string } // href: "/" + page slug, "#", "mailto:", "tel:" or https URL
 type Style = { tone: "default"|"muted"|"primary"|"dark"; padding: "sm"|"md"|"lg"; align: "left"|"center" }
 type Section =
- | { id: string; type: "hero"; style: Style; props: { eyebrow: string; heading: string; subheading: string; primaryCta: Link; secondaryCta: Link; image: string; layout: "split"|"centered"|"image-bg"|"editorial" } }
+ | { id: string; type: "hero"; style: Style; props: { eyebrow: string; heading: string; subheading: string; primaryCta: Link; secondaryCta: Link; image: string; layout: "split"|"centered"|"image-bg"|"editorial"|"gradient" } }
  | { id: string; type: "features"; style: Style; props: { heading: string; subheading: string; columns: 2|3|4; variant: "cards"|"list"|"bento"; items: { icon: Icon; title: string; text: string }[] } }
  | { id: string; type: "marquee"; style: Style; props: { items: string[] } }
  | { id: string; type: "textImage"; style: Style; props: { eyebrow: string; heading: string; text: string; image: string; imageSide: "left"|"right"; bullets: string[]; cta: Link } }
@@ -46,7 +46,7 @@ type Font = "inter"|"dm-sans"|"manrope"|"outfit"|"space-grotesk"|"playfair"|"fra
 type SiteDoc = {
   version: 1;
   brand: { name: string; tagline: string; logoUrl: string };
-  theme: { primary: string; background: string; surface: string; text: string; headingFont: Font; bodyFont: Font; radius: "none"|"sm"|"md"|"lg" }; // colours are #rrggbb
+  theme: { primary: string; background: string; surface: string; text: string; headingFont: Font; bodyFont: Font; radius: "none"|"sm"|"md"|"lg"; motion: "subtle"|"lively"|"cinematic" }; // colours are #rrggbb
   seo: { title: string; description: string };
   nav: { cta: Link; showCta: boolean };
   footer: { text: string; email: string; phone: string; address: string };
@@ -64,6 +64,7 @@ Design rules (the house standard; every site is checked against these automatica
 - Headings are short and in sentence case ("Fresh bread, baked daily", not "Fresh Bread, Baked Daily"). Avoid generic headings such as "Our services", "Why choose us", "What our clients say" or "Welcome to X": say something specific instead.
 - Button labels are 1 to 4 words and say what happens ("Book a table", "Get a quote").
 - Personality: pick ONE look for the whole site and stay with it. Editorial (cafés, hospitality, florists, creative, law): hero layout "editorial", features variant "list", testimonials variant "spotlight". Bold (trades, gyms, barbers, tech): hero "image-bg", a "marquee" right after the hero with 4 to 6 short phrases (tone "primary", padding "sm"), features variant "bento" (3 to 6 items), testimonials "spotlight". Soft (health, beauty, wellness, education, finance): hero "split" or "image-bg", features "cards", testimonials "cards".
+- Motion: theme.motion sets how the published site animates. "subtle" (gentle fades) suits professional services, clinics and law; "lively" (staggered entrances, hover lift) suits shops, cafés, trades, gyms and agencies; "cinematic" (slow photo zooms, blurred-in headlines, parallax) suits hospitality, luxury, venues and creative work. Hero layout "gradient" is a full-width animated colour backdrop with no photo behind the text: use it for tech, apps, agencies and modern brands.
 - Headlines: when a headline has a natural break, put it after a comma or full stop so the last short phrase can be set as an italic accent (e.g. "Bread worth getting up for. Baked daily.").
 - Page flow: hero → what you offer → why you → proof → call to action. Every page ends with a cta or contact section. Six pages at most. Include a contact page with a contact section.
 - Layout: features use 3 or 6 items (columns 3), or 2 or 4 items (columns 2). Galleries have exactly 4, 5 or 9 images. Testimonials have exactly 3 items. Pricing has 2 to 4 plans with one highlighted.

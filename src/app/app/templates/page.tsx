@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, LayoutTemplate, SearchX } from "lucide-react";
+import { Eye, LayoutTemplate, SearchX, Sparkles } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
 import { getContext } from "@/lib/data";
 import {
-  LOOK_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, fontLabel, industryOf, pageCount, searchTemplates,
+  LOOK_FILTERS, MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, fontLabel, industryOf, pageCount, searchTemplates,
 } from "@/lib/site/templates";
 import { TemplateFilters } from "./TemplateFilters";
 import { UseTemplateButton } from "./UseTemplateButton";
@@ -15,10 +15,10 @@ export const metadata: Metadata = { title: "Templates" };
 
 const PAGE_SIZE = 24;
 
-export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; show?: string }> }) {
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; show?: string }> }) {
   const ctx = await getContext();
   const sp = await searchParams;
-  const filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look };
+  const filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion };
   const results = searchTemplates(filters);
   const show = Math.min(results.length, Math.max(PAGE_SIZE, Number(sp.show) || PAGE_SIZE));
   const visible = results.slice(0, show);
@@ -26,6 +26,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   // Counts reflect the other active filters, so people can see where results are before clicking.
   const categories = TEMPLATE_CATEGORIES.map((c) => ({ key: c.key, label: c.label, count: searchTemplates({ ...filters, category: c.key }).length }));
   const pages = PAGE_FILTERS.map((p) => ({ key: p.key, label: p.label, count: searchTemplates({ ...filters, pages: p.key }).length }));
+  const motions = MOTION_FILTERS.map((m) => ({ key: m.key, label: m.label, count: searchTemplates({ ...filters, motion: m.key }).length }));
   const looks = LOOK_FILTERS.map((l) => ({ key: l.key, label: l.label }));
   const more = new URLSearchParams(Object.entries({ ...filters, show: String(show + PAGE_SIZE) }).filter(([, v]) => v) as [string, string][]);
 
@@ -33,7 +34,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
     <div className="animate-fade-up">
       <PageHeader icon={<LayoutTemplate />} title="Templates" description={`${TEMPLATES.length} complete websites with real copy, photos and pages for each kind of business. Pick one, then make it yours.`} />
 
-      <TemplateFilters categories={categories} pages={pages} looks={looks} total={searchTemplates({ ...filters, category: undefined }).length} />
+      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} total={searchTemplates({ ...filters, category: undefined }).length} />
 
       <p className="mt-6 text-[13.5px] text-ink-3" aria-live="polite">
         {results.length === 0 ? "No templates match." : `Showing ${visible.length} of ${results.length} template${results.length === 1 ? "" : "s"}`}
@@ -61,6 +62,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                 <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.4)]" aria-label={`Preview ${tpl.name}`}>
                   <Thumbnail aspect={0.75} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
+                  {tpl.motion !== "subtle" && (
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-sm backdrop-blur">
+                      <Sparkles className="size-3 text-accent" />{tpl.motion === "cinematic" ? "Cinematic" : "Animated"}
+                    </span>
+                  )}
                   <span className="absolute inset-x-0 bottom-0 flex translate-y-2 justify-center pb-4 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink shadow-lg"><Eye className="size-3.5" />Preview</span>
                   </span>

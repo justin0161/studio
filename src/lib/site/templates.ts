@@ -10,6 +10,7 @@ import type { Industry, Look } from "./industries";
 import { INDUSTRIES } from "./industries";
 import { generateDemoSite, type TemplateDesign } from "./demo-generator";
 import { polishSite } from "./quality";
+import { MODERN_TEMPLATES } from "./templates-modern";
 
 export const TEMPLATE_CATEGORIES = [
   { key: "food", label: "Food & drink" },
@@ -48,6 +49,10 @@ export type Template = {
   home?: NonNullable<Industry["home"]>;
   location: string;
   tags: string[];
+  /** How the finished site animates. Older templates use the gentle default. */
+  motion: Theme["motion"];
+  /** The template's own banner copy (headline, intro). */
+  copy?: [headline: string, intro: string];
 };
 
 type P = [primary: string, background: string, text: string];
@@ -56,11 +61,11 @@ function t(
   [primary, background, text]: P, fonts: [FontKey, FontKey], radius: Theme["radius"], hero: Template["hero"],
   pages: string[], location: string, extra: { home?: Template["home"]; tags?: string[] } = {},
 ): Template {
-  return { id, name, industry, category, style, look, palette: { primary, background, text }, fonts, radius, hero, pages, location, home: extra.home, tags: extra.tags ?? [] };
+  return { id, name, industry, category, style, look, palette: { primary, background, text }, fonts, radius, hero, pages, location, home: extra.home, tags: extra.tags ?? [], motion: "subtle" };
 }
 
 
-export const TEMPLATES: Template[] = [
+const CLASSIC: Template[] = [
   // ------------------------------------------------------------ food & drink
   t("hearth", "Hearth & Vine", "restaurant", "food", "Warm editorial", "editorial", ["#9c3d22", "#faf5ee", "#2a1a12"], ["fraunces", "dm-sans"], "sm", "editorial", ["menu", "about", "contact"], "Bristol", { tags: ["restaurant", "bistro", "dining"] }),
   t("nonna", "Nonna's Table", "restaurant", "food", "Trattoria, full-bleed photo", "soft", ["#b3261e", "#fffaf2", "#2b1711"], ["playfair", "manrope"], "md", "image-bg", ["menu", "about", "faq", "contact"], "Manchester", { tags: ["italian", "pizza", "family"] }),
@@ -201,6 +206,10 @@ export const TEMPLATES: Template[] = [
 
 // ---------------------------------------------------------------- helpers
 
+/** Every template: the original collection, then the modern, animated one. */
+// The animated collection leads, so the gallery opens on its most striking designs.
+export const TEMPLATES: Template[] = [...MODERN_TEMPLATES, ...CLASSIC];
+
 export const templateById = (id: string) => TEMPLATES.find((x) => x.id === id);
 export const categoryLabel = (key: string) => TEMPLATE_CATEGORIES.find((c) => c.key === key)?.label ?? key;
 export const industryOf = (tpl: Template) => INDUSTRIES.find((i) => i.key === tpl.industry)!;
@@ -264,18 +273,22 @@ export function buildTemplate(tpl: Template): SiteDoc {
   const raw = generateDemoSite({
     prompt: "",
     industry: tpl.industry,
-    design: { name: tpl.name, location: tpl.location === "Remote" ? undefined : tpl.location, look: tpl.look, palette: tpl.palette, fonts: tpl.fonts, radius: tpl.radius, hero: tpl.hero, pages: tpl.pages, home: tpl.home, headline: OWN_COPY[tpl.id]?.[0], intro: OWN_COPY[tpl.id]?.[1] },
+    design: { name: tpl.name, location: tpl.location === "Remote" ? undefined : tpl.location, look: tpl.look, palette: tpl.palette, fonts: tpl.fonts, radius: tpl.radius, hero: tpl.hero, motion: tpl.motion, pages: tpl.pages, home: tpl.home, headline: (tpl.copy ?? OWN_COPY[tpl.id])?.[0], intro: (tpl.copy ?? OWN_COPY[tpl.id])?.[1] },
   });
   const { doc } = polishSite(raw, { structural: true });
   cache.set(tpl.id, doc);
   return structuredClone(doc);
 }
 
-export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string };
+export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string };
 export const PAGE_FILTERS = [
   { key: "one", label: "One page", test: (n: number) => n === 1 },
   { key: "small", label: "2–4 pages", test: (n: number) => n >= 2 && n <= 4 },
   { key: "large", label: "5+ pages", test: (n: number) => n >= 5 },
+] as const;
+export const MOTION_FILTERS = [
+  { key: "animated", label: "Animated", test: (m: Template["motion"]) => m !== "subtle" },
+  { key: "cinematic", label: "Cinematic", test: (m: Template["motion"]) => m === "cinematic" },
 ] as const;
 export const LOOK_FILTERS = [
   { key: "editorial", label: "Editorial" },
@@ -296,6 +309,8 @@ export function searchTemplates(f: TemplateFilters): Template[] {
     if (f.category && tpl.category !== f.category) return;
     if (f.look && tpl.look !== f.look) return;
     if (pf && !pf.test(pageCount(tpl))) return;
+    const mf = MOTION_FILTERS.find((m) => m.key === f.motion);
+    if (mf && !mf.test(tpl.motion)) return;
     if (!words.length) { scored.push({ tpl, score: -i }); return; }
     const ind = industryOf(tpl);
     const strong = [tpl.name, tpl.style, tpl.location, categoryLabel(tpl.category), ind.label, ...tpl.tags, pageCount(tpl) === 1 ? "one page single page landing" : ""].join(" ").toLowerCase();

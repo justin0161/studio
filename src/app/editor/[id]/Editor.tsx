@@ -608,6 +608,18 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
           </div>
         </div>
       </Group>
+      <Group title="Animation" text="How your live website moves as people scroll">
+        <div className="grid gap-1.5">
+          {([["subtle", "Subtle", "Gentle fades as sections appear"], ["lively", "Lively", "Content glides in, cards lift on hover"], ["cinematic", "Cinematic", "Blur-in headlines, slow photo zooms, parallax"]] as const).map(([m, label, hint]) => (
+            <button key={m} type="button" onClick={() => set((d) => { d.theme.motion = m; })} aria-pressed={doc.theme.motion === m}
+              className={cn("flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition", doc.theme.motion === m ? "border-accent/40 bg-accent-soft/50 ring-1 ring-accent/20" : "border-line hover:border-ink/20")}>
+              <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border", doc.theme.motion === m ? "border-accent bg-accent" : "border-line-2")}>{doc.theme.motion === m && <span className="size-1.5 rounded-full bg-white" />}</span>
+              <span><span className="block text-[13px] font-medium">{label}</span><span className="block text-[12px] text-ink-3">{hint}</span></span>
+            </button>
+          ))}
+          <p className="text-[11.5px] text-ink-3">Plays on your live site and in Preview. The editor stays still so it&apos;s easy to work in.</p>
+        </div>
+      </Group>
       <Group title="Menu & footer" text="The button in your menu and your contact details">
         <FieldEditor field={{ key: "showCta", label: "Show button in menu", kind: "boolean" }} value={doc.nav.showCta} ctx={fieldCtx} onChange={(v) => set((d) => { d.nav.showCta = Boolean(v); })} />
         <FieldEditor field={{ key: "cta", label: "Menu button", kind: "link" }} value={doc.nav.cta} ctx={fieldCtx} onChange={(v) => set((d) => { d.nav.cta = v as SiteDoc["nav"]["cta"]; }, "nav.cta")} />

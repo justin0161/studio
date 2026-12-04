@@ -37,7 +37,8 @@ export type TemplateDesign = {
   palette?: { primary: string; background: string; text: string };
   fonts?: [FontKey, FontKey];
   radius?: Theme["radius"];
-  hero?: "split" | "centered" | "image-bg" | "editorial";
+  hero?: "split" | "centered" | "image-bg" | "editorial" | "gradient";
+  motion?: Theme["motion"];
   /** Pages after the home page. An empty list builds a single scrolling page. */
   pages?: string[];
   home?: NonNullable<Industry["home"]>;
@@ -158,7 +159,7 @@ export function buildTheme(ind: Industry, colors: ReturnType<typeof parseColors>
   else if (style === "minimal") { headingFont = "inter"; bodyFont = "inter"; }
   else if (style === "bold") { headingFont = "space-grotesk"; bodyFont = "dm-sans"; }
 
-  return { primary, background, surface, text, headingFont, bodyFont, radius: style === "premium" ? "sm" : style === "friendly" || style === "bold" ? "lg" : "md" };
+  return { primary, background, surface, text, headingFont, bodyFont, radius: style === "premium" ? "sm" : style === "friendly" || style === "bold" ? "lg" : "md", motion: style === "premium" ? "cinematic" : style === "bold" || style === "modern" ? "lively" : "subtle" };
 }
 
 function cleanList(items: string[] | undefined, max: number, minLen = 3, maxLen = 80): string[] {
@@ -184,6 +185,7 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   const name = (design.name || facts.name?.trim() || parseName(input.prompt) || `${location ?? pick(["Northfield", "Oakwood", "Riverside", "Harbour", "Willow", "Summit"], input.prompt)} ${ind.noun}`).slice(0, 60);
   const theme = buildTheme(ind, colors, style, input.palette);
   if (design.radius) theme.radius = design.radius;
+  if (design.motion) theme.motion = design.motion;
   const premium = style === "premium";
 
   // Photos: the business's own images first, then hand-picked library photos for

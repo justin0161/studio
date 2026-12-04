@@ -88,6 +88,15 @@ export default async function TemplatePreview({ params }: Props) {
             </div>
             <p className="mt-3 text-[13px] text-ink-2">Headings in <b className="font-semibold">{fontLabel(tpl.fonts[0])}</b>, text in <b className="font-semibold">{fontLabel(tpl.fonts[1])}</b>. Change anything later in the editor.</p>
           </div>
+          <div className="rounded-2xl bg-panel shadow-card p-5">
+            <p className="text-[13px] font-semibold">Animation: {tpl.motion === "cinematic" ? "Cinematic" : tpl.motion === "lively" ? "Lively" : "Subtle"}</p>
+            <p className="mt-1.5 text-[13px] text-ink-2">
+              {tpl.motion === "cinematic" ? "Headlines blur into focus, photos drift as you scroll and sections glide in one after another."
+                : tpl.motion === "lively" ? "The banner builds in step by step, cards lift on hover and sections slide in as you scroll."
+                : "Sections fade gently into view as you scroll."}
+              {" "}It plays in this preview and on your live site. Switch it under Design, Animation in the editor.
+            </p>
+          </div>
           {similar.length > 0 && (
             <div>
               <p className="mb-3 text-[13px] font-semibold">More like this</p>

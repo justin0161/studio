@@ -54,7 +54,7 @@ export type SectionStyle = { tone: Tone; padding: Padding; align: "left" | "cent
 export type HeroProps = {
   eyebrow: string; heading: string; subheading: string;
   primaryCta: Link; secondaryCta: Link; image: string;
-  layout: "split" | "centered" | "image-bg" | "editorial";
+  layout: "split" | "centered" | "image-bg" | "editorial" | "gradient";
 };
 export type FeaturesProps = {
   heading: string; subheading: string; columns: 2 | 3 | 4;
@@ -112,7 +112,11 @@ export type Theme = {
   headingFont: FontKey;
   bodyFont: FontKey;
   radius: "none" | "sm" | "md" | "lg";
+  /** How much the published site moves: gentle fades, lively staggered entrances, or full cinematic motion. */
+  motion: Motion;
 };
+export const MOTIONS = ["subtle", "lively", "cinematic"] as const;
+export type Motion = (typeof MOTIONS)[number];
 
 export type SiteDoc = {
   version: 1;
@@ -203,7 +207,7 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
         return {
           eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160, "Welcome"), subheading: str(p.subheading, 400),
           primaryCta: link(p.primaryCta), secondaryCta: link(p.secondaryCta), image: safeImage(p.image),
-          layout: oneOf(p.layout, ["split", "centered", "image-bg", "editorial"] as const, "split"),
+          layout: oneOf(p.layout, ["split", "centered", "image-bg", "editorial", "gradient"] as const, "split"),
         } satisfies HeroProps;
       case "features": {
         const cols = Number(p.columns);
@@ -283,7 +287,7 @@ export function normalizePage(raw: unknown, index: number): Page | null {
 
 export const DEFAULT_THEME: Theme = {
   primary: "#4f46e5", background: "#ffffff", surface: "#f5f5f7", text: "#16161d",
-  headingFont: "inter", bodyFont: "inter", radius: "md",
+  headingFont: "inter", bodyFont: "inter", radius: "md", motion: "subtle",
 };
 
 export function normalizeDoc(raw: unknown): SiteDoc {
@@ -314,6 +318,7 @@ export function normalizeDoc(raw: unknown): SiteDoc {
       headingFont: oneOf(theme.headingFont, FONT_KEYS, "inter"),
       bodyFont: oneOf(theme.bodyFont, FONT_KEYS, "inter"),
       radius: oneOf(theme.radius, ["none", "sm", "md", "lg"] as const, "md"),
+      motion: oneOf(theme.motion, MOTIONS, "subtle"),
     },
     seo: { title: str(seo.title, 70), description: str(seo.description, 170) },
     nav: { cta: link(nav.cta, "Contact us"), showCta: bool(nav.showCta, true) },

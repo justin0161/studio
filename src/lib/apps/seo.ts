@@ -301,8 +301,10 @@ export function optimiseSeo(doc: SiteDoc, current?: SeoSettings | null, now = ne
   const homeTitle = (() => {
     const tries = [
       noun && city ? `${brand} ${sep} ${noun} in ${city}` : "",
+      noun && city ? `${brand} ${sep} ${noun} based in ${city}` : "",
       noun ? `${brand} ${sep} ${noun}` : "",
       doc.brand.tagline ? `${brand} ${sep} ${doc.brand.tagline}` : "",
+      doc.brand.tagline ? `Welcome to ${brand} ${sep} ${doc.brand.tagline}` : "",
       noun && city && doc.brand.tagline ? `${brand} ${sep} ${noun} in ${city}. ${doc.brand.tagline.replace(/[.!]$/, "")}` : "",
       city ? `${brand} ${sep} ${city}` : "",
       brand,
@@ -345,6 +347,7 @@ export function optimiseSeo(doc: SiteDoc, current?: SeoSettings | null, now = ne
       noun && city ? `${name} ${sep} ${brand}, ${noun} in ${city}` : "",
       noun ? `${name} ${sep} ${brand}, ${noun}` : "",
       city ? `${name} ${sep} ${brand}, ${city}` : "",
+      city ? `${name} ${sep} ${brand}, based in ${city}` : "",
       doc.brand.tagline ? `${name} ${sep} ${brand}. ${doc.brand.tagline.replace(/[.!]$/, "")}` : "",
     ].filter((t) => t && t.length <= TITLE_MAX);
     const title = isHome ? homeTitle : tries.find((t) => t.length >= TITLE_MIN) ?? tries[0] ?? fit(name, TITLE_MAX);

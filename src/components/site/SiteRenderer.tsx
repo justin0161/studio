@@ -49,7 +49,7 @@ const WRAP = "mx-auto w-full max-w-[76rem] px-5 @3xl:px-10";
 
 const BTN =
   "inline-flex items-center justify-center gap-2 rounded-[max(calc(var(--s-radius)*0.75),6px)] px-6 py-3.5 text-[15px] font-semibold tracking-[-0.01em] transition duration-200 hover:-translate-y-px";
-const btnPrimary = BTN + " shadow-[0_1px_2px_rgba(0,0,0,.12),0_8px_24px_-8px_color-mix(in_srgb,var(--s-primary)_60%,transparent)] hover:brightness-110";
+const btnPrimary = BTN + " s-btn shadow-[0_1px_2px_rgba(0,0,0,.12),0_8px_24px_-8px_color-mix(in_srgb,var(--s-primary)_60%,transparent)] hover:brightness-110";
 const btnGhost = BTN + " border";
 
 function primaryBtnStyle(tone: Tone): CSSProperties {
@@ -93,9 +93,10 @@ function Img({ src, alt, className }: { src: string; alt: string; className?: st
  * is set in italic (and in the brand colour on plain backgrounds), the way an
  * art director would mark it up. Headlines without a natural break stay as they are.
  */
-function Accented({ text, light }: { text: string; light?: boolean }) {
+function Accented({ text, light, glow }: { text: string; light?: boolean; glow?: boolean }) {
   const m = /^(.*[,.])\s+(\S[^,.]*[.]?)$/.exec(text.trim());
   if (!m || m[2].split(/\s+/).length > 5 || m[1].length < 4) return <>{text}</>;
+  if (glow) return <>{m[1]} <em className="s-glow-text font-[inherit] italic" style={{ fontStyle: "italic" }}>{m[2]}</em></>;
   return <>{m[1]} <em className={`font-[inherit] italic ${light ? "" : "text-[var(--t-accent)]"}`} style={{ fontStyle: "italic" }}>{m[2]}</em></>;
 }
 
@@ -104,13 +105,44 @@ function Accented({ text, light }: { text: string; light?: boolean }) {
 function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
   const tone = s.style.tone;
   const center = s.style.align === "center";
+  if (p.layout === "gradient") {
+    return (
+      <div className="relative isolate overflow-hidden bg-[var(--s-dark)] text-[var(--s-on-dark)]">
+        <div aria-hidden className="s-aurora pointer-events-none absolute inset-0 -z-10">
+          <span className="left-[-12%] top-[-30%] bg-[var(--s-primary)]" />
+          <span className="right-[-14%] top-[-10%] bg-[color-mix(in_oklab,var(--s-primary)_55%,#ffffff)]" />
+          <span className="bottom-[-45%] left-[22%] bg-[color-mix(in_oklab,var(--s-primary)_70%,var(--s-accent-dark))]" />
+        </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[.22] [background-image:linear-gradient(rgba(255,255,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_30%,black,transparent)]" />
+        <div className={`${WRAP} s-hero-in flex flex-col items-center pb-16 pt-36 text-center @3xl:pb-24 @3xl:pt-44`}>
+          {p.eyebrow && <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-4 py-1.5 text-[13px] font-medium tracking-[0.02em] text-white/85 backdrop-blur"><span className="size-1.5 rounded-full bg-[color-mix(in_oklab,var(--s-primary)_45%,#ffffff)] shadow-[0_0_12px_var(--s-primary)]" />{p.eyebrow}</p>}
+          <h1 className={`${DISPLAY} max-w-5xl text-[3rem] leading-[0.98] @3xl:text-[4.8rem] @5xl:text-[6.2rem] @7xl:text-[7rem]`}><Accented text={p.heading} glow /></h1>
+          {p.subheading && <p className="mt-7 max-w-2xl text-lg leading-relaxed text-[var(--s-on-dark-muted)] text-pretty @3xl:text-[1.3rem] @3xl:leading-[1.55]">{p.subheading}</p>}
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={{ background: "var(--s-primary)", color: "var(--s-on-primary)" }} />
+            <SiteLink link={p.secondaryCta} ctx={ctx} className={btnGhost + " border-white/20 bg-white/[.06] text-white backdrop-blur-md hover:bg-white/15"} />
+          </div>
+        </div>
+        {p.image && (
+          <div className={`${WRAP} s-hero-media pb-20 @3xl:pb-28`}>
+            <div className="relative mx-auto max-w-5xl">
+              <div aria-hidden className="absolute -inset-x-10 -inset-y-6 -z-10 rounded-[40%] bg-[var(--s-primary)] opacity-40 blur-[90px]" />
+              <div className="overflow-hidden rounded-[calc(var(--s-radius)*1.6)] ring-1 ring-white/15 shadow-[0_50px_120px_-40px_rgba(0,0,0,.8)]">
+                <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-kenburns aspect-[16/9] w-full" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
   if (p.layout === "image-bg") {
     const tall = s.style.padding === "lg";
     return (
       <div className={`relative isolate flex overflow-hidden ${tall ? "min-h-[620px] @3xl:min-h-[min(860px,100svh)]" : "min-h-[440px] @3xl:min-h-[520px]"}`}>
         <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-kenburns absolute inset-0 -z-10 h-full w-full scale-[1.02]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.38)_40%,rgba(0,0,0,.72)_100%)]" />
-        <div className={`${WRAP} flex flex-col ${center ? "items-center justify-center text-center" : "justify-end"} pb-14 pt-32 text-white @3xl:pb-24`}>
+        <div className={`${WRAP} s-hero-in flex flex-col ${center ? "items-center justify-center text-center" : "justify-end"} pb-14 pt-32 text-white @3xl:pb-24`}>
           {p.eyebrow && <Eyebrow light>{p.eyebrow}</Eyebrow>}
           <h1 className={`${DISPLAY} text-[2.9rem] leading-[1] @3xl:text-[4.3rem] @5xl:text-[5.6rem] @7xl:text-[6.4rem] ${center ? "max-w-4xl" : "max-w-5xl"}`}><Accented text={p.heading} light /></h1>
           {p.subheading && <p className={`mt-7 text-lg leading-relaxed text-white/85 @3xl:text-[1.35rem] @3xl:leading-[1.55] text-pretty ${center ? "max-w-2xl" : "max-w-2xl"}`}>{p.subheading}</p>}
@@ -126,11 +158,11 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
     return (
       <div className={`${WRAP} pb-6 pt-14 @3xl:pt-20`}>
         <div className="grid items-end gap-8 @4xl:grid-cols-[1.6fr_1fr] @4xl:gap-14">
-          <div>
+          <div className="s-hero-in">
             {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
             <h1 className={`${DISPLAY} text-[3rem] leading-[0.98] @3xl:text-[4.6rem] @5xl:text-[6rem] @7xl:text-[6.8rem]`}><Accented text={p.heading} /></h1>
           </div>
-          <div className="@4xl:pb-3">
+          <div className="s-hero-in s-hero-late @4xl:pb-3">
             {p.subheading && <p className="text-lg leading-relaxed text-[var(--t-muted)] text-pretty @3xl:text-xl">{p.subheading}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <SiteLink link={p.primaryCta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(tone)} />
@@ -138,7 +170,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
             </div>
           </div>
         </div>
-        <div className="mt-12 overflow-hidden rounded-[calc(var(--s-radius)*1.6)] @3xl:mt-16">
+        <div className="s-hero-media mt-12 overflow-hidden rounded-[calc(var(--s-radius)*1.6)] @3xl:mt-16">
           <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-kenburns aspect-[16/10] w-full @3xl:aspect-[21/9]" />
         </div>
       </div>
@@ -148,7 +180,7 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <div className={centered ? "mx-auto max-w-4xl text-center" : "grid items-center gap-12 @3xl:grid-cols-[1.05fr_1fr] @3xl:gap-16"}>
-        <div>
+        <div className="s-hero-in">
           {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
           <h1 className={`${DISPLAY} text-[2.7rem] leading-[1.02] @3xl:text-[3.8rem] @5xl:text-[4.8rem]`}><Accented text={p.heading} /></h1>
           {p.subheading && <p className={`mt-7 text-lg leading-relaxed text-[var(--t-muted)] @3xl:text-xl text-pretty ${centered ? "mx-auto max-w-2xl" : "max-w-xl"}`}>{p.subheading}</p>}
@@ -158,9 +190,9 @@ function Hero({ p, s, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
           </div>
         </div>
         {centered ? (
-          p.image && <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="mt-16 aspect-[16/8] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]" />
+          p.image && <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="s-hero-media mt-16 aspect-[16/8] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)]" />
         ) : (
-          <div className="relative">
+          <div className="s-hero-media relative">
             <div className="absolute -inset-3 -z-0 rounded-[calc(var(--s-radius)*1.6)] bg-[color-mix(in_srgb,var(--s-primary)_14%,transparent)] @3xl:-inset-5" aria-hidden />
             <Img src={p.image} alt={ctx.alts?.[p.image] ?? ""} className="relative aspect-[4/4.6] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.4)]" />
           </div>
@@ -178,7 +210,7 @@ function FeaturesList({ p, s }: { p: FeaturesProps; s: Section }) {
           {p.heading && <h2 className={H2}>{p.heading}</h2>}
           {p.subheading && <p className="mt-5 text-lg leading-relaxed text-[var(--t-muted)] text-pretty">{p.subheading}</p>}
         </div>
-        <ol className="border-t border-[var(--t-border)]">
+        <ol className="s-stagger border-t border-[var(--t-border)]">
           {p.items.map((it, i) => (
             <li key={i} className="group grid grid-cols-[3.2rem_1fr] gap-x-4 border-b border-[var(--t-border)] py-8 @3xl:grid-cols-[4.5rem_1fr] @3xl:py-10">
               <span className="[font-family:var(--s-heading)] text-[1.6rem] italic leading-none text-[var(--t-accent)] @3xl:text-[2.2rem]">{String(i + 1).padStart(2, "0")}</span>
@@ -203,7 +235,7 @@ function FeaturesBento({ p, s }: { p: FeaturesProps; s: Section }) {
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
       <div className="grid gap-4 @4xl:grid-cols-[1fr_1.7fr]">
-        <div className="relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[calc(var(--s-radius)*1.4)] bg-[var(--s-primary)] p-9 text-[var(--s-on-primary)] @3xl:p-11">
+        <div className="s-card relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[calc(var(--s-radius)*1.4)] bg-[var(--s-primary)] p-9 text-[var(--s-on-primary)] @3xl:p-11">
           <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-[color-mix(in_srgb,var(--s-on-primary)_10%,transparent)]" />
           <LeadIcon className="relative size-10" strokeWidth={1.5} />
           <div className="relative">
@@ -213,11 +245,11 @@ function FeaturesBento({ p, s }: { p: FeaturesProps; s: Section }) {
         </div>
         <div className="grid gap-4">
           {rows.map((row, r) => (
-            <div key={r} className="grid gap-4 @2xl:grid-flow-col @2xl:auto-cols-fr">
+            <div key={r} className="s-stagger grid gap-4 @2xl:grid-flow-col @2xl:auto-cols-fr">
               {row.map((it, i) => {
                 const Icon = SITE_ICONS[it.icon];
                 return (
-                  <div key={i} className="group flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-7 ring-1 ring-[var(--t-border)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,.35)]">
+                  <div key={i} className="s-card group flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-7 ring-1 ring-[var(--t-border)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,.35)]">
                     <Icon className="size-7 text-[var(--t-accent)]" strokeWidth={1.7} />
                     <h3 className="mt-6 text-[1.25rem] font-semibold tracking-[-0.02em] [font-family:var(--s-heading)]">{it.title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-[var(--t-muted)]">{it.text}</p>
@@ -239,11 +271,11 @@ function Features({ p, s }: { p: FeaturesProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
-      <div className={`grid gap-4 ${cols}`}>
+      <div className={`s-stagger grid gap-4 ${cols}`}>
         {p.items.map((it, i) => {
           const Icon = SITE_ICONS[it.icon];
           return (
-            <div key={i} className="group relative flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-8 ring-1 ring-[var(--t-border)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,.35)] @3xl:p-9">
+            <div key={i} className="s-card group relative flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-8 ring-1 ring-[var(--t-border)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-30px_rgba(0,0,0,.35)] @3xl:p-9">
               <div className="flex items-start justify-between">
                 <div className="inline-flex size-12 items-center justify-center rounded-[calc(var(--s-radius)*0.8)] bg-[var(--t-accent)] text-[var(--t-bg)]">
                   <Icon className="size-[22px]" strokeWidth={1.8} />
@@ -280,7 +312,9 @@ function TextImage({ p, s, ctx }: { p: TextImageProps; s: Section; ctx: Ctx }) {
           )}
           {p.cta.label && <div className="mt-10"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} /></div>}
         </div>
-        <Img src={p.image} alt={ctx.alts?.[p.image] || p.heading} className="aspect-[4/4.4] w-full rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-35px_rgba(0,0,0,.4)]" />
+        <div className="s-frame overflow-hidden rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_80px_-35px_rgba(0,0,0,.4)]">
+          <Img src={p.image} alt={ctx.alts?.[p.image] || p.heading} className="s-parallax aspect-[4/4.4] w-full" />
+        </div>
       </div>
     </div>
   );
@@ -290,7 +324,7 @@ function Stats({ p, s }: { p: StatsProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} align={s.style.align} />
-      <div className={`grid gap-y-10 @3xl:flex @3xl:divide-x @3xl:divide-[var(--t-border)] ${p.items.length % 2 ? "grid-cols-1" : "grid-cols-2"}`}>
+      <div className={`s-stagger grid gap-y-10 @3xl:flex @3xl:divide-x @3xl:divide-[var(--t-border)] ${p.items.length % 2 ? "grid-cols-1" : "grid-cols-2"}`}>
         {p.items.map((it, i) => (
           <div key={i} className="px-2 text-center @3xl:flex-1 @3xl:px-8">
             {/* Wordy values ("Same-day", "Insured") get a smaller size so they never overflow. */}
@@ -307,7 +341,7 @@ function Gallery({ p, s, ctx }: { p: GalleryProps; s: Section; ctx: Ctx }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
-      <div className="grid auto-rows-[180px] grid-cols-2 gap-3 @3xl:auto-rows-[260px] @3xl:grid-cols-4 @3xl:gap-4">
+      <div className="s-stagger grid auto-rows-[180px] grid-cols-2 gap-3 @3xl:auto-rows-[260px] @3xl:grid-cols-4 @3xl:gap-4">
         {p.images.map((im, i) => {
           const span = i === 0 && p.images.length >= 5 ? "col-span-2 row-span-2" : "";
           return (
@@ -377,9 +411,9 @@ function Testimonials({ p, s }: { p: TestimonialsProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} align={s.style.align} />
-      <div className="grid gap-4 @3xl:grid-cols-3">
+      <div className="s-stagger grid gap-4 @3xl:grid-cols-3">
         {p.items.map((t, i) => (
-          <figure key={i} className="flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-8 ring-1 ring-[var(--t-border)]">
+          <figure key={i} className="s-card flex flex-col rounded-[calc(var(--s-radius)*1.2)] bg-[var(--t-card)] p-8 ring-1 ring-[var(--t-border)]">
             <Quote className="size-8 text-[var(--t-accent)]" fill="currentColor" strokeWidth={0} />
             <blockquote className="mt-6 flex-1 text-[1.15rem] leading-[1.6] tracking-[-0.01em]">{t.quote}</blockquote>
             <figcaption className="mt-8 flex items-center gap-3 border-t border-[var(--t-border)] pt-6">
@@ -402,9 +436,9 @@ function Pricing({ p, s, ctx }: { p: PricingProps; s: Section; ctx: Ctx }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
-      <div className={`grid items-stretch gap-4 ${p.plans.length >= 3 ? "@3xl:grid-cols-3" : "@3xl:grid-cols-2"} ${p.plans.length === 4 ? "@5xl:grid-cols-4" : ""}`}>
+      <div className={`s-stagger grid items-stretch gap-4 ${p.plans.length >= 3 ? "@3xl:grid-cols-3" : "@3xl:grid-cols-2"} ${p.plans.length === 4 ? "@5xl:grid-cols-4" : ""}`}>
         {p.plans.map((pl, i) => (
-          <div key={i} className={`relative flex flex-col rounded-[calc(var(--s-radius)*1.2)] p-8 ${pl.highlighted ? "bg-[var(--s-dark)] text-[var(--s-on-dark)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.5)]" : "bg-[var(--t-card)] ring-1 ring-[var(--t-border)]"}`}>
+          <div key={i} className={`s-card relative flex flex-col rounded-[calc(var(--s-radius)*1.2)] p-8 ${pl.highlighted ? "bg-[var(--s-dark)] text-[var(--s-on-dark)] shadow-[0_30px_80px_-30px_rgba(0,0,0,.5)]" : "bg-[var(--t-card)] ring-1 ring-[var(--t-border)]"}`}>
             {pl.highlighted && <span className="absolute right-6 top-6 rounded-full bg-[var(--s-primary)] px-3 py-1 text-xs font-semibold text-[var(--s-on-primary)]">Most popular</span>}
             <p className="text-lg font-semibold">{pl.name}</p>
             {pl.description && <p className={`mt-1 text-sm ${pl.highlighted ? "text-[var(--s-on-dark-muted)]" : "text-[var(--t-muted)]"}`}>{pl.description}</p>}
@@ -433,7 +467,7 @@ function Team({ p, s }: { p: TeamProps; s: Section }) {
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
-      <div className={`grid gap-4 @3xl:gap-6 ${TEAM_COLS[Math.min(p.members.length, 5)] ?? TEAM_COLS[5]}`}>
+      <div className={`s-stagger grid gap-4 @3xl:gap-6 ${TEAM_COLS[Math.min(p.members.length, 5)] ?? TEAM_COLS[5]}`}>
         {p.members.map((m, i) => (
           <div key={i} className="group">
             <div className="overflow-hidden rounded-[calc(var(--s-radius)*1.2)]">
@@ -591,11 +625,14 @@ export function SiteShell({
   const bp = need <= 760 ? NAV_BP.md : need <= 1010 ? NAV_BP.lg : NAV_BP.xl;
   const first = page.sections[0];
   // Over a full-bleed photo hero the header floats transparently on top of it.
-  const overlay = first?.type === "hero" && (first.props as HeroProps).layout === "image-bg";
+  const overlay = first?.type === "hero" && ["image-bg", "gradient"].includes((first.props as HeroProps).layout);
+  // Animation only runs on the live site and previews; the editor and thumbnails stay still.
+  const motion = ctx.mode === "public" || ctx.mode === "preview" ? doc.theme.motion : "off";
   const linkTone = overlay ? "text-white/80 hover:text-white" : "text-[var(--s-muted)] hover:text-[var(--s-text)]";
   return (
     <div
-      className="@container relative min-h-full w-full antialiased [font-family:var(--s-body)]"
+      className="s-site @container relative min-h-full w-full antialiased [font-family:var(--s-body)]"
+      data-motion={motion}
       style={{ ...themeVars(doc.theme), background: "var(--s-bg)", color: "var(--s-text)" } as CSSProperties}
     >
       <link rel="stylesheet" href={fontHref(doc.theme)} precedence="default" />

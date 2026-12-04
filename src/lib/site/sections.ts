@@ -23,7 +23,7 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
       { key: "secondaryCta", label: "Second button", kind: "link" },
       { key: "image", label: "Image", kind: "image" },
       { key: "layout", label: "Layout", kind: "select", options: [
-        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" }, { value: "editorial", label: "Editorial (big type, wide photo)" } ] },
+        { value: "split", label: "Text + image" }, { value: "centered", label: "Centred" }, { value: "image-bg", label: "Full image background" }, { value: "editorial", label: "Editorial (big type, wide photo)" }, { value: "gradient", label: "Animated gradient" } ] },
     ],
     defaults: () => ({
       eyebrow: "Welcome", heading: "A headline that says what you do", subheading: "One or two sentences that explain who you help and why they should choose you.",

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type Option = { key: string; label: string; count?: number };
 
 /** Search box and filters for the template library. State lives in the URL, so results can be shared and the back button works. */
-export function TemplateFilters({ categories, pages, looks, total }: { categories: Option[]; pages: Option[]; looks: Option[]; total: number }) {
+export function TemplateFilters({ categories, pages, looks, motions, total }: { categories: Option[]; pages: Option[]; looks: Option[]; motions: Option[]; total: number }) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -35,7 +35,8 @@ export function TemplateFilters({ categories, pages, looks, total }: { categorie
   const category = params.get("category");
   const pageKey = params.get("pages");
   const look = params.get("look");
-  const active = !!(params.get("q") || category || pageKey || look);
+  const motion = params.get("motion");
+  const active = !!(params.get("q") || category || pageKey || look || motion);
 
   const chip = (on: boolean) => cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition",
     on ? "border-ink bg-ink text-white" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
@@ -55,6 +56,11 @@ export function TemplateFilters({ categories, pages, looks, total }: { categorie
             className="h-10 rounded-xl border border-line-2 bg-panel px-3 text-[13.5px] font-medium outline-none focus:border-ink">
             <option value="">Any number of pages</option>
             {pages.map((p) => <option key={p.key} value={p.key}>{p.label} ({p.count})</option>)}
+          </select>
+          <select aria-label="Animation" value={motion ?? ""} onChange={(e) => set({ motion: e.target.value || null })}
+            className="h-10 rounded-xl border border-line-2 bg-panel px-3 text-[13.5px] font-medium outline-none focus:border-ink">
+            <option value="">Any animation</option>
+            {motions.map((m) => <option key={m.key} value={m.key}>{m.label} ({m.count})</option>)}
           </select>
           <div className="flex h-10 items-center rounded-xl border border-line-2 bg-panel p-1" role="group" aria-label="Style">
             {[{ key: "", label: "All styles" }, ...looks].map((l) => (
