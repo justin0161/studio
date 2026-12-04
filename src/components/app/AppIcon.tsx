@@ -1,8 +1,8 @@
-import { Search } from "lucide-react";
+import { CalendarCheck, Mail, Search, Star, Users, Workflow } from "lucide-react";
 import type { AppDef } from "@/lib/apps/catalog";
 import { cn } from "@/lib/utils";
 
-const ICONS = { search: Search };
+const ICONS = { search: Search, calendar: CalendarCheck, star: Star, mail: Mail, users: Users, workflow: Workflow };
 
 /** An app's icon tile: its own gradient, a glossy top edge and a crisp white glyph. */
 export function AppIcon({ app, size = 48, className }: { app: Pick<AppDef, "colors" | "icon">; size?: number; className?: string }) {

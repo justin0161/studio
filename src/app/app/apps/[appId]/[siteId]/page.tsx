@@ -12,6 +12,15 @@ import { normalizeSeo } from "@/lib/apps/seo";
 import { requestOrigin } from "@/lib/apps/public";
 import { InstallButton } from "../../InstallButton";
 import { SeoApp } from "./SeoApp";
+import { BookingsApp, type BookingRow } from "./BookingsApp";
+import { ReviewsApp, type ReviewRow } from "./ReviewsApp";
+import { SignupsApp, type SubscriberRow } from "./SignupsApp";
+import { ContactsApp, type Activity, type ContactRow } from "./ContactsApp";
+import { AutomationsApp, type RunRow } from "./AutomationsApp";
+import { normalizeBookings } from "@/lib/apps/bookings";
+import { normalizeReviews } from "@/lib/apps/reviews";
+import { normalizeSignups } from "@/lib/apps/signups";
+import { normalizeAutomations } from "@/lib/apps/automations";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };
@@ -24,15 +33,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function InstalledAppPage({ params }: { params: Promise<Params> }) {
   const { appId, siteId } = await params;
   const app = appById(appId);
-  if (!app || app.id !== "seo" || !UUID.test(siteId)) notFound();
+  if (!app || !UUID.test(siteId)) notFound();
   const ctx = await getContext();
   const supabase = await createClient();
   const { data: site } = await supabase.from("sites").select("id,name,slug,status,draft,published").eq("id", siteId).eq("workspace_id", ctx.workspace.id).maybeSingle();
   if (!site) notFound();
-  const [{ data: install }, { count: domainCount }] = await Promise.all([
+  const [{ data: install }, { count: domainCount }, { data: siteApps }] = await Promise.all([
     supabase.from("site_apps").select("enabled,settings,updated_at").eq("site_id", siteId).eq("app_id", app.id).maybeSingle(),
     supabase.from("domains").select("id", { count: "exact", head: true }).eq("site_id", siteId),
+    supabase.from("site_apps").select("app_id,settings").eq("site_id", siteId),
   ]);
+  const installed = (siteApps ?? []).map((a) => a.app_id as string);
   const editor = canEdit(ctx.role);
 
   if (!install) {
@@ -49,16 +60,60 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     );
   }
 
+  const liveUrl = `${await requestOrigin()}/s/${site.slug}`;
+  const doc = normalizeDoc(site.published ?? site.draft);
+  const common = { siteId: site.id, siteName: site.name, enabled: install.enabled, editable: editor, published: site.status === "published", installed };
+  // Server pages render once per request, so reading the clock here is fine.
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
+
+  if (app.id === "bookings") {
+    const { data } = await supabase.from("bookings").select("id,service,minutes,starts_at,name,email,phone,note,status,created_at")
+      .eq("site_id", siteId).gte("starts_at", new Date(now - 90 * 86_400_000).toISOString()).order("starts_at").limit(500);
+    return <BookingsApp {...common} liveUrl={liveUrl} initial={normalizeBookings(install.settings)} rows={(data ?? []) as BookingRow[]} now={now} />;
+  }
+  if (app.id === "reviews") {
+    const { data } = await supabase.from("reviews").select("id,rating,name,email,body,reply,status,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(500);
+    return <ReviewsApp {...common} liveUrl={liveUrl} initial={normalizeReviews(install.settings)} rows={(data ?? []) as ReviewRow[]} />;
+  }
+  if (app.id === "signups") {
+    const { data } = await supabase.from("subscribers").select("id,email,name,source,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(5000);
+    return <SignupsApp {...common} liveUrl={liveUrl} initial={normalizeSignups(install.settings)} rows={(data ?? []) as SubscriberRow[]} primary={doc.theme.primary} now={now} />;
+  }
+  if (app.id === "contacts") {
+    const [{ data: contacts }, { data: leads }, { data: books }, { data: revs }, { data: subs }] = await Promise.all([
+      supabase.from("contacts").select("id,email,name,phone,stage,tags,sources,notes,last_activity_at,created_at").eq("site_id", siteId).order("last_activity_at", { ascending: false }).limit(2000),
+      supabase.from("leads").select("email,message,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(1000),
+      supabase.from("bookings").select("email,service,starts_at,status,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(1000),
+      supabase.from("reviews").select("email,rating,body,created_at").eq("site_id", siteId).not("email", "is", null).order("created_at", { ascending: false }).limit(1000),
+      supabase.from("subscribers").select("email,source,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(2000),
+    ]);
+    const lower = (e: string | null) => (e ?? "").trim().toLowerCase();
+    const activity: Activity[] = [
+      ...(leads ?? []).map((l) => ({ email: lower(l.email), kind: "enquiry" as const, text: String(l.message ?? "").slice(0, 400), at: l.created_at as string })),
+      ...(books ?? []).map((b) => ({ email: lower(b.email), kind: "booking" as const, text: `${b.service}, ${new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(b.starts_at))} (${b.status})`, at: b.created_at as string })),
+      ...(revs ?? []).map((r) => ({ email: lower(r.email), kind: "review" as const, text: `${"★".repeat(r.rating)} ${String(r.body).slice(0, 300)}`, at: r.created_at as string })),
+      ...(subs ?? []).map((x) => ({ email: lower(x.email), kind: "signup" as const, text: `Joined the email list${x.source ? ` on ${x.source}` : ""}`, at: x.created_at as string })),
+    ].sort((a, b) => b.at.localeCompare(a.at));
+    return <ContactsApp {...common} rows={(contacts ?? []) as ContactRow[]} activity={activity} />;
+  }
+  if (app.id === "automations") {
+    const { data: runs } = await supabase.from("automation_runs").select("id,rule_name,event,subject,ok,detail,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(100);
+    const bookingCfg = (siteApps ?? []).find((a) => a.app_id === "bookings");
+    const services = bookingCfg ? normalizeBookings(bookingCfg.settings).services.map((x) => x.name) : [];
+    return <AutomationsApp {...common} initial={normalizeAutomations(install.settings)} runs={(runs ?? []) as RunRow[]} services={services} />;
+  }
+
   return (
     <SeoApp
       siteId={site.id}
       siteName={site.name}
-      doc={normalizeDoc(site.published ?? site.draft)}
+      doc={doc}
       initial={normalizeSeo(install.settings)}
       enabled={install.enabled}
       published={site.status === "published"}
       customDomain={(domainCount ?? 0) > 0}
-      liveBase={`${await requestOrigin()}/s/${site.slug}`}
+      liveBase={liveUrl}
       editable={editor}
     />
   );

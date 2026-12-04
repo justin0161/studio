@@ -6,6 +6,10 @@ import { canEdit, getContext } from "@/lib/data";
 import { normalizeDoc } from "@/lib/site/schema";
 import { appById } from "@/lib/apps/catalog";
 import { emptySeo, normalizeSeo, optimiseSeo, type SeoSettings } from "@/lib/apps/seo";
+import { defaultBookings, normalizeBookings } from "@/lib/apps/bookings";
+import { defaultReviews, normalizeReviews } from "@/lib/apps/reviews";
+import { defaultSignups, normalizeSignups } from "@/lib/apps/signups";
+import { normalizeAutomations } from "@/lib/apps/automations";
 import type { ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,13 +37,22 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
   const r = await editableSite(siteId);
   if ("error" in r) return { ok: false, error: r.error! };
   const { ctx, supabase, site } = r;
-  // The SEO app starts fully set up from the site's own content, so installing it already helps.
-  const settings = appId === "seo" ? optimiseSeo(normalizeDoc(site.published ?? site.draft)) : {};
+  // Every app starts set up from the site's own content, so installing it already helps.
+  const doc = normalizeDoc(site.published ?? site.draft);
+  const settings =
+    appId === "seo" ? optimiseSeo(doc)
+    : appId === "bookings" ? defaultBookings(doc)
+    : appId === "reviews" ? defaultReviews()
+    : appId === "signups" ? defaultSignups(doc.brand.name)
+    : appId === "automations" ? { rules: [] }
+    : {};
   const { error } = await supabase.from("site_apps").upsert(
     { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
     { onConflict: "site_id,app_id", ignoreDuplicates: true },
   );
   if (error) return { ok: false, error: error.code === "42501" ? "You don't have permission to do that." : "Couldn't install the app. Please try again." };
+  // Contacts brings in everyone who has already been in touch through this website.
+  if (appId === "contacts") await supabase.rpc("backfill_contacts", { p_site: siteId });
   await supabase.from("audit_log").insert({ actor_id: ctx.userId, workspace_id: ctx.workspace.id, action: "app.install", target: siteId, meta: { appId } });
   refresh(appId, siteId, site.slug);
   return { ok: true };
@@ -86,5 +99,25 @@ export async function optimiseSiteSeo(siteId: string): Promise<ActionResult<{ se
   const { error } = await r.supabase.from("site_apps").update({ settings, updated_at: new Date().toISOString() }).eq("site_id", siteId).eq("app_id", "seo");
   if (error) return { ok: false, error: "Couldn't save the optimised settings." };
   refresh("seo", siteId, r.site.slug);
+  return { ok: true, settings };
+}
+
+const NORMALIZE: Record<string, (raw: unknown) => object> = {
+  bookings: normalizeBookings,
+  reviews: normalizeReviews,
+  signups: normalizeSignups,
+  automations: normalizeAutomations,
+};
+
+/** Saves the settings of Bookings, Reviews, Email Signups or Automations, cleaned on the server. */
+export async function saveAppSettings(appId: string, siteId: string, raw: unknown): Promise<ActionResult<{ settings: unknown }>> {
+  const normalize = NORMALIZE[appId];
+  if (!normalize) return { ok: false, error: "App not found." };
+  const r = await editableSite(siteId);
+  if ("error" in r) return { ok: false, error: r.error! };
+  const settings = normalize(raw);
+  const { data, error } = await r.supabase.from("site_apps").update({ settings, updated_at: new Date().toISOString() }).eq("site_id", siteId).eq("app_id", appId).select("id");
+  if (error || !data?.length) return { ok: false, error: `Couldn't save. Is ${appById(appId)?.name ?? "the app"} still installed on this website?` };
+  refresh(appId, siteId, r.site.slug);
   return { ok: true, settings };
 }

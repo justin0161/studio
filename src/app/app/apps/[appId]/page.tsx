@@ -61,12 +61,29 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
             ))}
           </div>
 
+          {app.connects && app.connects.length > 0 && (
+            <>
+              <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">Works with your other apps</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {app.connects.map((c) => {
+                  const other = appById(c.app);
+                  return other && (
+                    <Link key={c.app} href={`/app/apps/${other.id}`} className="group flex items-start gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:shadow-lift">
+                      <AppIcon app={other} size={36} />
+                      <span className="min-w-0"><span className="block text-[14px] font-semibold">{other.name}</span><span className="mt-0.5 block text-[13px] leading-relaxed text-ink-3">{c.text}</span></span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
           <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">What it changes on your website</h2>
           <ul className="mt-4 space-y-2.5">
             {app.permissions.map((p) => (
               <li key={p} className="flex gap-3 text-[14px] text-ink-2"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />{p}</li>
             ))}
-            <li className="flex gap-3 text-[14px] text-ink-2"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />Never changes your page content or design, and removing it undoes everything</li>
+            <li className="flex gap-3 text-[14px] text-ink-2"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />Never changes your page content or design, and you can switch it off or remove it any time</li>
           </ul>
         </div>
 

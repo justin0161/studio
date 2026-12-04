@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Blocks, Check, ShieldCheck, Sparkles, Zap } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
+import { ArrowRight, Blocks, Check, ShieldCheck, Zap } from "lucide-react";
+import { PageHeader } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -60,6 +60,8 @@ export default async function AppStorePage() {
         </div>
       </Link>
 
+      <BetterTogether />
+
       <div className="mb-4 flex items-end justify-between">
         <h2 className="text-[17px] font-semibold tracking-[-0.01em]">All apps</h2>
         <p className="text-[13px] text-ink-3">{APPS.length} {APPS.length === 1 ? "app" : "apps"}</p>
@@ -88,11 +90,7 @@ export default async function AppStorePage() {
             </Link>
           );
         })}
-        <Card className="flex flex-col justify-center border border-dashed border-line-2 bg-transparent p-6 shadow-none">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-soft text-ink-3"><Sparkles className="size-5" /></span>
-          <p className="mt-4 text-[15px] font-semibold">More apps are on the way</p>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">We only list apps once they&apos;re built and working. New ones will appear here, ready to install.</p>
-        </Card>
+
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -106,5 +104,46 @@ export default async function AppStorePage() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** How the apps feed each other: visitors act on the website, Contacts files them, Automations does the next step. */
+function BetterTogether() {
+  const app = (id: string) => APPS.find((a) => a.id === id)!;
+  const node = (id: string, note: string) => (
+    <Link href={`/app/apps/${id}`} className="group flex items-center gap-3 rounded-2xl bg-white/[.06] p-3 ring-1 ring-inset ring-white/10 transition hover:bg-white/[.1]">
+      <AppIcon app={app(id)} size={36} />
+      <span className="min-w-0"><span className="block text-[13.5px] font-semibold text-white">{app(id).name}</span><span className="block truncate text-[12px] text-white/55">{note}</span></span>
+    </Link>
+  );
+  return (
+    <section className="relative mb-10 overflow-hidden rounded-[22px] bg-[#0f0d1f] p-6 text-white shadow-lift sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_0%_0%,rgba(99,102,241,.35),transparent_60%),radial-gradient(40%_70%_at_100%_100%,rgba(236,72,153,.25),transparent_60%)]" />
+      <div className="relative">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#c4b5fd]">Better together</p>
+        <h2 className="mt-2 max-w-2xl text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">Every app feeds the next. Set it up once and your website runs the follow-up for you.</h2>
+        <div className="mt-7 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
+          <div className="space-y-2">
+            {node("bookings", "Someone books a visit")}
+            {node("reviews", "Someone leaves a review")}
+            {node("signups", "Someone joins your list")}
+          </div>
+          <ArrowRight aria-hidden className="mx-auto size-5 rotate-90 text-white/40 lg:rotate-0" />
+          <div className="space-y-2">
+            {node("contacts", "Everyone lands in one list")}
+            {node("seo", "Ratings reach Google")}
+          </div>
+          <ArrowRight aria-hidden className="mx-auto size-5 rotate-90 text-white/40 lg:rotate-0" />
+          <div className="space-y-2">
+            {node("automations", "Does the next step")}
+            <div className="flex flex-wrap gap-1.5 px-1">
+              {["Confirm bookings", "Publish 5★ reviews", "Tag & stage contacts", "Slack · Discord · Teams", "Zapier · Make · n8n"].map((t) => (
+                <span key={t} className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-white/80">{t}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

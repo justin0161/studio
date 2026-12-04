@@ -416,7 +416,7 @@ export function pageUrl(base: string, page: Page) {
 }
 
 /** Structured data (JSON-LD) so Google understands the business and the page. */
-export function buildJsonLd(doc: SiteDoc, page: Page, seo: SeoSettings, base: string) {
+export function buildJsonLd(doc: SiteDoc, page: Page, seo: SeoSettings, base: string, rating?: { average: number | null; count: number } | null) {
   const b = seo.business;
   const url = pageUrl(base, page);
   const business: Record<string, unknown> = {
@@ -438,6 +438,8 @@ export function buildJsonLd(doc: SiteDoc, page: Page, seo: SeoSettings, base: st
     business.address = { "@type": "PostalAddress", streetAddress: b.street || undefined, addressLocality: b.city || undefined, addressRegion: b.region || undefined, postalCode: b.postcode || undefined, addressCountry: b.country };
   }
   if (b.type === "Organization") delete business.priceRange;
+  // From the Reviews app: the average of the reviews published on this website.
+  if (rating && rating.count > 0 && rating.average) business.aggregateRating = { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 };
   const out: Record<string, unknown>[] = [
     business,
     { "@context": "https://schema.org", "@type": "WebSite", "@id": `${base}#website`, name: doc.brand.name, url: base, publisher: { "@id": `${base}#business` } },

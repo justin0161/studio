@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Tracker } from "@/components/site/Tracker";
+import { SiteApps } from "@/components/site/apps/SiteApps";
 import { loadPublicSite, requestOrigin } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
 
@@ -42,13 +43,16 @@ export default async function PublicSite({ params }: { params: Promise<Params> }
   const pageSlug = (path ?? []).join("/");
   const page = site.doc.pages.find((p) => p.slug === pageSlug);
   if (!page) notFound();
-  const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, `${await requestOrigin()}/s/${site.slug}`) : null;
+  const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, `${await requestOrigin()}/s/${site.slug}`, site.reviews?.summary) : null;
   return (
     <>
       {/* Structured data is built from validated settings and escaped for a <script> tag. */}
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />}
       <SiteRenderer doc={site.doc} page={page} basePath={`/s/${site.slug}`} mode="public" siteId={site.id} showBranding={site.showBranding} alts={site.seo?.images} />
       <Tracker siteId={site.id} path={"/" + page.slug} />
+      {(site.bookings || site.reviews || site.signups) && (
+        <SiteApps slug={site.slug} path={"/" + page.slug} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
+      )}
     </>
   );
 }

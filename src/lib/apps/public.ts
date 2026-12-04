@@ -4,6 +4,9 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { normalizeSeo, type SeoSettings } from "./seo";
+import { normalizeBookings } from "./bookings";
+import { normalizeReviews, normalizeSummary } from "./reviews";
+import { normalizeSignups } from "./signups";
 
 /** A published site plus the settings of its switched-on apps, loaded once per request. */
 export const loadPublicSite = cache(async (slug: string) => {
@@ -17,7 +20,14 @@ export const loadPublicSite = cache(async (slug: string) => {
   if (!row) return null;
   const a = (apps && typeof apps === "object" ? apps : {}) as Record<string, unknown>;
   const seo: SeoSettings | null = a.seo ? normalizeSeo(a.seo) : null;
-  return { id: row.id as string, slug: row.slug as string, showBranding: Boolean(row.show_branding), doc: normalizeDoc(row.document), seo };
+  // Only published reviews are ever loaded, and only while the Reviews app is switched on.
+  const reviews = a.reviews ? { settings: normalizeReviews(a.reviews), summary: normalizeSummary((await supabase.rpc("get_published_reviews", { p_slug: slug })).data) } : null;
+  return {
+    id: row.id as string, slug: row.slug as string, showBranding: Boolean(row.show_branding), doc: normalizeDoc(row.document), seo,
+    bookings: a.bookings ? normalizeBookings(a.bookings) : null,
+    signups: a.signups ? normalizeSignups(a.signups) : null,
+    reviews,
+  };
 });
 
 /** The address this request came in on, used for canonical links and the sitemap. */
