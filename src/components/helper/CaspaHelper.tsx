@@ -106,7 +106,10 @@ function guideAnswer(q: string): Omit<Msg, "id" | "from"> {
  * current page, ask a question, or let it pop up a tip now and then (quiet mode turns
  * that off). Answers come from the built-in guide, or from Claude when it's set up.
  */
-export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boolean; name?: string; placement?: "app" | "editor" }) {
+type PointsInfo = { balance: number; latest: { id: string; points: number; note: string | null } | null };
+const POINTS_SEEN = "caspa-points-seen";
+
+export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLive: boolean; name?: string; placement?: "app" | "editor"; points?: PointsInfo }) {
   const path = usePathname() || "/app";
   const help = pageHelp(path);
   const raw = useSyncExternalStore(subscribePrefs, prefsSnapshot, () => null);
@@ -114,6 +117,7 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
   const prefs = parsePrefs(raw ?? "{}");
   const [open, setOpen] = useState(false);
   const [nudge, setNudge] = useState<string | null>(null);
+  const [cheer, setCheer] = useState<string | null>(null);
   const [mood, setMood] = useState<Mood>("idle");
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [boo, setBoo] = useState(0);
@@ -156,9 +160,33 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("keydown", wake); if (raf) cancelAnimationFrame(raf); if (idle.current) clearTimeout(idle.current); };
   }, []);
 
+  // Celebrate new Caspa Points (once per award, remembered in this browser).
+  const latestId = points?.latest?.id;
+  useEffect(() => {
+    if (!ready || prefs.hidden || prefs.quiet || !latestId || !points?.latest || path === "/app/rewards") return;
+    let last: string | null = null;
+    try { last = localStorage.getItem(POINTS_SEEN); } catch { return; }
+    if (last === latestId) return;
+    const { points: n, note } = points.latest;
+    const t = setTimeout(() => {
+      try { localStorage.setItem(POINTS_SEEN, latestId); } catch { /* ignore */ }
+      setNudge(null);
+      setCheer(last === null
+        ? `You've got ${points.balance.toLocaleString("en-GB")} Caspa Points! Spend them on extra websites and AI.`
+        : `+${n} Caspa Points! ${note ?? ""}`.trim());
+      setMood("happy");
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [ready, prefs.hidden, prefs.quiet, latestId, points, path]);
+  useEffect(() => {
+    if (!cheer) return;
+    const t = setTimeout(() => { setCheer(null); setMood((m) => (m === "happy" ? "idle" : m)); }, 10_000);
+    return () => clearTimeout(t);
+  }, [cheer]);
+
   // A friendly tip the first time someone visits each part of the app this session.
   useEffect(() => {
-    if (!ready || prefs.hidden || prefs.quiet || open) return;
+    if (!ready || prefs.hidden || prefs.quiet || open || cheer) return;
     const key = help.where;
     const t = setTimeout(() => {
       if (seen(key)) return;
@@ -166,7 +194,7 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
       setMood("happy");
     }, 2200);
     return () => clearTimeout(t);
-  }, [ready, prefs.hidden, prefs.quiet, open, help.where, help.nudge]);
+  }, [ready, prefs.hidden, prefs.quiet, open, cheer, help.where, help.nudge]);
   useEffect(() => {
     if (!nudge) return;
     const t = setTimeout(() => { setNudge(null); setMood((m) => (m === "happy" ? "idle" : m)); }, 12_000);
@@ -324,7 +352,22 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
         </section>
       )}
 
-      {nudge && !open && (
+      {cheer && !open && (
+        <div className={cn("mb-2 w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", left ? "ml-2 origin-bottom-left" : "mr-2 origin-bottom-right")} role="status">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7202fd,#4f46e5)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
+            <span aria-hidden className="pointer-events-none absolute -right-3 -top-3 text-[44px] opacity-20">✦</span>
+            <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute right-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
+            <p className="pr-5 font-medium">{cheer}</p>
+            <div className="mt-2.5 flex gap-2">
+              <Link href="/app/rewards" onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#5b21b6]">See my points</Link>
+              <button onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-white/80 hover:bg-white/15">Nice!</button>
+            </div>
+            <span aria-hidden className={cn("absolute -bottom-1.5 size-3 rotate-45 bg-[#5b2df0] [clip-path:polygon(100%_0,100%_100%,0_100%)]", left ? "left-7" : "right-7")} />
+          </div>
+        </div>
+      )}
+
+      {nudge && !open && !cheer && (
         <div className={cn("mb-2 w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", left ? "ml-2 origin-bottom-left" : "mr-2 origin-bottom-right")} role="status">
           <div className="relative rounded-2xl bg-panel p-3.5 text-[13.5px] leading-relaxed text-ink-2 shadow-lift ring-1 ring-line">
             <button onClick={() => { setNudge(null); setMood("idle"); }} aria-label="Dismiss tip" className="absolute right-1.5 top-1.5 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-3.5" /></button>
@@ -340,7 +383,7 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
 
       <button ref={ghost} onClick={poke} aria-label={open ? "Close Caspa" : "Ask Caspa for help"} aria-expanded={open}
         onPointerEnter={() => setMood((m) => (m === "idle" || m === "sleep" ? "happy" : m))}
-        onPointerLeave={() => setMood((m) => (m === "happy" && !nudge ? "idle" : m))}
+        onPointerLeave={() => setMood((m) => (m === "happy" && !nudge && !cheer ? "idle" : m))}
         className="group relative size-16 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:size-[72px]">
         <span aria-hidden className="helper-shadow absolute bottom-0 left-1/2 h-2 w-9 -translate-x-1/2 rounded-[50%] bg-[#2e1065]/25 blur-[2px]" />
         <span key={boo} className={cn("helper-body absolute inset-0 block", boo > 0 && "helper-boo")}>
@@ -351,7 +394,7 @@ export function CaspaHelper({ aiLive, name, placement = "app" }: { aiLive: boole
             {["z", "z", "Z"].map((z, i) => <span key={i} className="helper-z absolute" style={{ animationDelay: `${i * 0.8}s`, right: `${i * 6}px` }}>{z}</span>)}
           </span>
         )}
-        {!open && !nudge && msgs.length === 0 && <Pulse />}
+        {!open && !nudge && !cheer && msgs.length === 0 && <Pulse />}
       </button>
     </div>
   );

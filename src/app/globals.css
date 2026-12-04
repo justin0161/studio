@@ -308,3 +308,4 @@ body {
 @media (prefers-reduced-motion: reduce) { .caspa-helper .helper-z { opacity: 1; } }
 /* Lift Caspa above sticky save bars so it never covers a Save button. */
 html[data-savebar] .caspa-helper { bottom: 6.5rem; }
+@keyframes points-pop { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(-26px); } }

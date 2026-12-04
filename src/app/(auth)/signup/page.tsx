@@ -7,10 +7,19 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Button, Input, Label } from "@/components/ui";
 import { safeNext } from "@/lib/utils";
+import { REFERRAL_COOKIE, REFERRAL_RE } from "@/lib/points";
+
+/** The friend invite code from the link (?ref=) or the cookie /r/<code> set. */
+function referralCode(fromUrl: string | null): string | undefined {
+  const c = (fromUrl || document.cookie.split("; ").find((x) => x.startsWith(`${REFERRAL_COOKIE}=`))?.split("=")[1] || "").toLowerCase();
+  return REFERRAL_RE.test(c) ? c : undefined;
+}
 
 function SignupForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const invited = REFERRAL_RE.test((params.get("ref") || "").toLowerCase());
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [loading, setLoading] = useState(false);
@@ -25,7 +34,7 @@ function SignupForm() {
     setError("");
     const { data, error } = await createClient().auth.signUp({
       email, password,
-      options: { data: { full_name: String(fd.get("name")).trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { data: { full_name: String(fd.get("name")).trim(), referral: referralCode(params.get("ref")) }, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     setLoading(false);
     if (error) return setError(error.message);
@@ -48,6 +57,7 @@ function SignupForm() {
     <div className="animate-fade-up">
       <h1 className="text-2xl font-semibold tracking-tight">Create your free account</h1>
       <p className="mt-1.5 text-sm text-ink-2">Build your first website in under a minute.</p>
+      {invited && <p className="mt-4 rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent-ink">A friend invited you. Publish your first website and you&apos;ll both get bonus Caspa Points.</p>}
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <div><Label htmlFor="name">Your name</Label><Input id="name" name="name" required autoComplete="name" autoFocus maxLength={100} /></div>
         <div><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required autoComplete="email" /></div>

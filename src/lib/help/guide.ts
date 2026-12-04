@@ -145,6 +145,12 @@ export const ARTICLES: Article[] = [
     links: [{ label: "Hosting", href: "/app/hosting" }],
   },
   {
+    id: "points", title: "Caspa Points",
+    words: "points caspa points rewards reward earn spend credits ghost credits referral refer friend invite link bonus feedback redeem unlock extra website slot",
+    answer: "You earn **Caspa Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, teammates joining, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Caspa Points** in the sidebar.",
+    links: [{ label: "Caspa Points", href: "/app/rewards" }],
+  },
+  {
     id: "shortcuts", title: "Keyboard shortcuts",
     words: "keyboard shortcuts shortcut keys hotkeys ctrl cmd search command palette quick",
     answer: "**Ctrl K** (⌘K on a Mac) opens search, **Ctrl \\\\** shows or hides the big sidebar, and **?** opens me. In the editor: Ctrl+S saves a version, Ctrl+Z undoes, Ctrl+Shift+Z redoes.",
@@ -241,6 +247,10 @@ export function pageHelp(path: string): PageHelp {
     where: "analytics", nudge: "Want more visitors? SEO Booster helps people find you on Google.",
     tips: [{ text: "Get found on Google", href: "/app/apps/seo" }],
   };
+  if (p === "/app/rewards") return {
+    where: "Caspa Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
+    tips: [{ text: "How do I earn more points?", ask: "How do Caspa Points work?" }, { text: "Make another website", href: "/app/create" }],
+  };
   if (p === "/app/team") return { where: "your team", nudge: "Working with others? Invite them here.", tips: [{ text: "What can each role do?", ask: "How do team roles work?" }] };
   if (p === "/app/billing") return { where: "billing", nudge: "Questions about plans? Ask away.", tips: [{ text: "How do AI generations work?", ask: "How do AI generations and demo mode work?" }] };
   if (p === "/app/settings") return { where: "settings", nudge: "Need to change your password or name? It's all here.", tips: [] };
@@ -261,4 +271,4 @@ export function guideText(): string {
 }
 
 /** Pages the AI helper may link to. */
-export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/team", "/app/billing", "/app/settings", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];
+export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/team", "/app/billing", "/app/settings", "/app/rewards", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];

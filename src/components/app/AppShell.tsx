@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
-import {
-  Blocks, BarChart3, Bell, Check, ChevronDown, ChevronRight, ChevronsUpDown, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose,
-  PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X,
-} from "lucide-react";
+import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
@@ -22,6 +19,7 @@ type Props = {
   workspaces: { id: string; name: string; role: string }[];
   unreadLeads: number;
   demo: boolean;
+  points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
   templates: PaletteTemplate[];
 };
@@ -158,6 +156,7 @@ const GROUPS: Group[] = [
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+    { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
   ] },
   { title: "Publish", items: [
     { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
@@ -177,7 +176,7 @@ function useNav(props: Props) {
     items: g.items.map((n): NavItem => ({
       ...n,
       badge: n.href === "/app/leads" ? props.unreadLeads : undefined,
-      hint: n.href === "/app/templates" ? String(props.templates.length) : undefined,
+      hint: n.href === "/app/templates" ? String(props.templates.length) : n.href === "/app/rewards" ? props.points.balance.toLocaleString("en-GB") : undefined,
     })),
   }));
 }
@@ -410,6 +409,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     const s = parts[3] && sites.find((x) => x.id === parts[3]);
     if (s) crumbs.push({ label: s.name });
   } else if (top === "leads") crumbs.push({ label: "Enquiries" });
+  else if (top === "rewards") crumbs.push({ label: "Caspa Points" });
   else if (top === "analytics") crumbs.push({ label: "Analytics" });
   else if (top === "settings" || top === "team" || top === "billing") {
     crumbs.push({ label: "Settings", href: top === "settings" ? undefined : "/app/settings" });
@@ -544,7 +544,7 @@ export function AppShell(props: Props) {
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
-      <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} />
+      <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
     </div>
   );
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminPage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ data: overview }, { data: plans }, { data: users }, { data: workspaces }, { data: ai }, { data: errors }, { data: settings }, { data: audit }] = await Promise.all([
+  const [{ data: overview }, { data: plans }, { data: users }, { data: workspaces }, { data: ai }, { data: errors }, { data: settings }, { data: audit }, { data: feedback }] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase.from("plans").select("*").order("sort"),
     supabase.from("profiles").select("id,email,full_name,is_admin,created_at").order("created_at", { ascending: false }).limit(200),
@@ -20,6 +20,7 @@ export default async function AdminPage() {
     supabase.from("ai_usage").select("id,kind,model,error,created_at").eq("success", false).order("created_at", { ascending: false }).limit(10),
     supabase.from("platform_settings").select("value").eq("key", "ai").maybeSingle(),
     supabase.from("audit_log").select("id,action,target,created_at,actor_id").order("created_at", { ascending: false }).limit(15),
+    supabase.from("feedback").select("id,kind,message,page,created_at,user_id").order("created_at", { ascending: false }).limit(50),
   ]);
   const o = (overview ?? {}) as Record<string, number>;
   const tokens = (ai ?? []).reduce((s, r) => s + r.input_tokens + r.output_tokens, 0);
@@ -67,6 +68,25 @@ export default async function AdminPage() {
           </Card>
         </div>
       </div>
+
+      <Card className="mt-6 overflow-hidden">
+        <CardHeader title="Feedback" description="What people send from Caspa Points. Newest first." />
+        {(feedback ?? []).length === 0 ? <p className="px-5 pb-5 text-[13px] text-ink-3">No feedback yet.</p> : (
+          <ul className="divide-y divide-line text-[13.5px]">
+            {(feedback ?? []).map((f) => (
+              <li key={f.id} className="px-5 py-3">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+                  <Badge>{({ idea: "Idea", problem: "Problem", love: "Love", other: "Other" } as Record<string, string>)[f.kind] ?? f.kind}</Badge>
+                  <span>{ownerEmail.get(f.user_id) || "Guest"}</span>
+                  {f.page && <span className="font-mono">{f.page}</span>}
+                  <span className="ml-auto">{timeAgo(f.created_at)}</span>
+                </div>
+                <p className="mt-1.5 whitespace-pre-line text-ink-2">{f.message}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card className="mt-6 overflow-hidden">
         <CardHeader title="Workspaces" description="Set a workspace's plan manually (for testing before Stripe is connected)." />

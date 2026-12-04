@@ -40,7 +40,12 @@ export const getContext = cache(async (): Promise<AppContext> => {
   if (list.length === 0) throw new Error("No workspace found for this account.");
   const current = list.find((m) => m.workspaces!.id === profile?.current_workspace_id) ?? list[0];
 
-  const { data: plan } = await supabase.from("plans").select("*").eq("id", current.workspaces!.plan_id).single();
+  const [{ data: plan }, { data: slots }] = await Promise.all([
+    supabase.from("plans").select("*").eq("id", current.workspaces!.plan_id).single(),
+    // Extra website slots bought with Caspa Points (the database limit counts them too).
+    supabase.from("workspace_rewards").select("amount").eq("workspace_id", current.workspaces!.id).eq("reward", "website_slot"),
+  ]);
+  const bonusSlots = (slots ?? []).reduce((n, r) => n + Number(r.amount || 0), 0);
 
   return {
     userId: user.id,
@@ -49,7 +54,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
     profile: { full_name: profile?.full_name ?? null, is_admin: Boolean(profile?.is_admin), current_workspace_id: profile?.current_workspace_id ?? null },
     workspace: current.workspaces!,
     role: current.role,
-    plan: plan as Plan,
+    plan: { ...(plan as Plan), max_websites: (plan as Plan).max_websites + bonusSlots },
     workspaces: list.map((m) => ({ id: m.workspaces!.id, name: m.workspaces!.name, role: m.role })),
   };
 });

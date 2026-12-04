@@ -17,6 +17,9 @@ export async function getAiSettings(supabase: SupabaseClient): Promise<{ model: 
 export type UsageSummary = { liveUsed: number; demoUsed: number; limit: number; costUsd: number; costCap: number };
 
 export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promise<UsageSummary> {
+  const { data: boosts } = await supabase.from("workspace_rewards").select("amount")
+    .eq("workspace_id", ctx.workspace.id).eq("reward", "ai_boost").eq("month", monthStart().slice(0, 10));
+  const bonus = (boosts ?? []).reduce((n, r) => n + Number(r.amount || 0), 0);
   const { data } = await supabase
     .from("ai_usage")
     .select("demo,cost_usd,success,kind")
@@ -27,7 +30,7 @@ export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promi
     // Helper answers share the cost cap but are not website generations.
     liveUsed: rows.filter((r) => !r.demo && r.success && r.kind !== "help").length,
     demoUsed: rows.filter((r) => r.demo && r.kind !== "help").length,
-    limit: ctx.plan.ai_generations_per_month,
+    limit: ctx.plan.ai_generations_per_month + bonus, // includes AI boosts bought with Caspa Points
     costUsd: rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0),
     costCap: Number(ctx.plan.ai_cost_cap_usd),
   };

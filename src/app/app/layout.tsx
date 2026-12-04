@@ -8,11 +8,14 @@ import { TEMPLATES, industryOf } from "@/lib/site/templates";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ count }, { data: sites }, jar] = await Promise.all([
+  const [{ count }, { data: sites }, jar, { data: points }] = await Promise.all([
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).is("read_at", null),
     supabase.from("sites").select("id,name,slug,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
     cookies(),
+    supabase.from("point_events").select("id,points,note").eq("user_id", ctx.userId).order("created_at", { ascending: false }).limit(500),
   ]);
+  const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
+  const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
   const siteList = (sites ?? []).map((s) => ({ id: s.id as string, name: s.name as string, slug: s.slug as string, status: s.status as string }));
   return (
     <AppShell
@@ -22,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       workspaces={ctx.workspaces}
       unreadLeads={count ?? 0}
       demo={!aiLive()}
+      points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}
       sites={siteList}
       templates={TEMPLATES.map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
     >
