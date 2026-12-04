@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
 import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
-import { Logo, LogoMark } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { cn } from "@/lib/utils";
-import { appById } from "@/lib/apps/catalog";
+import { appById, type AppDef } from "@/lib/apps/catalog";
+import { AppIcon } from "./AppIcon";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { CaspaHelper } from "@/components/helper/CaspaHelper";
@@ -24,6 +25,8 @@ type Props = {
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
   templates: PaletteTemplate[];
+  /** Apps installed in this workspace, one entry per app. */
+  apps: { id: string; siteIds: string[]; on: boolean }[];
 };
 
 type Icon = ComponentType<{ className?: string }>;
@@ -186,10 +189,21 @@ function useNav(props: Props) {
   }));
 }
 
+type InstalledApp = { app: AppDef; href: string; sites: number; on: boolean };
+/** Installed apps with a link to where they're managed: straight to the website's dashboard when it's on just one. */
+function useInstalled(apps: Props["apps"]): InstalledApp[] {
+  return apps.flatMap((a) => {
+    const app = appById(a.id);
+    if (!app) return [];
+    return [{ app, sites: a.siteIds.length, on: a.on, href: a.siteIds.length === 1 ? `/app/apps/${a.id}/${a.siteIds[0]}` : `/app/apps/${a.id}` }];
+  });
+}
+
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
   const path = usePathname();
   const groups = useNav(props);
+  const installed = useInstalled(props.apps);
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match);
     const I = n.icon;
@@ -207,7 +221,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Caspa home" className="flex h-16 shrink-0 items-center justify-center"><LogoMark className="size-9" /></Link>
+      <Link href="/app" aria-label="Caspa home" className="flex h-16 shrink-0 items-center justify-center"><Logo className="text-[12.5px]" /></Link>
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
@@ -215,7 +229,20 @@ function Rail(props: SidebarProps) {
         {groups.map((g, i) => (
           <Fragment key={g.title}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
-            {g.items.map(icon)}
+            {g.items.map((n) => n.href === "/app/apps" ? (
+              <Fragment key={n.href}>
+                {icon(n)}
+                {installed.map((a) => (
+                  <li key={a.app.id}>
+                    <Link href={a.href} aria-label={a.app.name} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
+                      className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-accent-soft", !a.on && "opacity-50")}>
+                      <AppIcon app={a.app} size={20} className="shadow-none transition-transform duration-200 group-hover:scale-110" />
+                      <Tip show>{a.app.name}{!a.on ? " · Off" : ""}</Tip>
+                    </Link>
+                  </li>
+                ))}
+              </Fragment>
+            ) : icon(n))}
           </Fragment>
         ))}
       </ul>
@@ -245,6 +272,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const settingsActive = isActive(path, SETTINGS.match);
   const [settingsOpen, setSettingsOpen] = useState(settingsActive);
   const [sitesOpen, setSitesOpen] = useState(true);
+  const installed = useInstalled(props.apps);
+  const [appsOpen, setAppsOpen] = useState(true);
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
     const active = isActive(path, n.match);
@@ -310,7 +339,30 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         {groups.map((g) => (
           <div key={g.title}>
             {heading(g.title)}
-            <ul className="space-y-0.5">{g.items.map((n) => <li key={n.href}>{row(n)}</li>)}</ul>
+            <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" && installed.length > 0 ? (
+              <li key={n.href}>
+                {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}`))) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
+                {appsOpen && (
+                  <ul aria-label="Your apps" className="relative ms-[21px] mt-0.5 space-y-0.5 border-s border-line ps-2 animate-fade-in">
+                    {installed.map((a) => {
+                      const on = path.startsWith(`/app/apps/${a.app.id}`);
+                      return (
+                        <li key={a.app.id}>
+                          <Link href={a.href} onClick={onNavigate} aria-current={on ? "page" : undefined} title={a.sites > 1 ? `${a.app.name} · on ${a.sites} websites` : a.app.name}
+                            className={cn("group relative flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] transition-all",
+                              on ? "bg-accent-soft font-semibold text-accent-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-accent" : "text-ink-2 hover:translate-x-0.5 hover:bg-soft hover:text-ink")}>
+                            <AppIcon app={a.app} size={18} className={cn("shadow-none", !a.on && "opacity-50 grayscale")} />
+                            <span className="flex-1 truncate">{a.app.name}</span>
+                            {!a.on ? <span className="rounded-md bg-soft px-1.5 py-px text-[10.5px] font-medium text-ink-3">Off</span>
+                              : a.sites > 1 && <span className="text-[11px] tabular-nums text-ink-3">{a.sites}</span>}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            ) : <li key={n.href}>{row(n)}</li>)}</ul>
           </div>
         ))}
 

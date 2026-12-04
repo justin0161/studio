@@ -182,9 +182,8 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("caspa-logo inline-flex items-center gap-2.5", light ? "text-white" : "text-ink", className)}>
-      <LogoMark className="size-[28px]" />
-      <span dir="ltr" className="caspa-word relative text-[1.12em] font-semibold leading-none tracking-[-0.03em]">
+    <span className={cn("caspa-logo inline-flex items-center", light ? "text-white" : "text-black", className)}>
+      <span dir="ltr" className="caspa-word relative text-[1.3em] font-bold leading-none tracking-[-0.045em]">
         <span className="sr-only">Caspa</span>
         {"Caspa".split("").map((ch, i) => (
           <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>

@@ -26,7 +26,7 @@ async function editableSite(siteId: string) {
 }
 
 function refresh(appId: string, siteId: string, slug?: string) {
-  revalidatePath("/app/apps", "layout");
+  revalidatePath("/app", "layout"); // the sidebar lists installed apps
   revalidatePath(`/app/apps/${appId}/${siteId}`);
   if (slug) revalidatePath(`/s/${slug}`, "layout");
 }
