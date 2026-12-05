@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowUpRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Sparkles, Star, Store, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Star, Store, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { suggest, type Suggestion } from "@/lib/site/template-suggest";
 
@@ -44,6 +45,42 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const [away, setAway] = useState(false);
+
+  // Arrows on the category row show only when there's more to scroll to.
+  const measure = () => {
+    const el = rail.current;
+    if (!el) return;
+    const x = Math.abs(el.scrollLeft), max = el.scrollWidth - el.clientWidth;
+    setEdges({ start: x > 4, end: x < max - 4 });
+  };
+  const nudge = (dir: 1 | -1) => {
+    const el = rail.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    el.scrollBy({ left: dir * (rtl ? -1 : 1) * el.clientWidth * 0.7 });
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Watch whether the panel is on screen, to offer a way back once it isn't.
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const backToSearch = () => {
+    panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => input.current?.focus({ preventScroll: true }), 350);
+  };
 
   const set = (patch: Record<string, string | null>) => {
     const next = current();
@@ -131,14 +168,18 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
     ...(motion ? [{ label: motions.find((c) => c.key === motion)?.label ?? motion, clear: () => set({ motion: null }) }] : []),
   ];
 
-  const chip = (on: boolean) => cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition",
+  const chip = (on: boolean) => cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition",
     on ? "border-ink bg-ink text-on-ink" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
-  const select = "h-9 rounded-[10px] border border-line-2 bg-panel ps-3 pe-8 text-[13px] font-medium text-ink-2 outline-none transition hover:border-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10";
+  const seg = (on: boolean) => cn("flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium transition",
+    on ? "bg-panel text-ink shadow-card ring-1 ring-black/[.06] dark:ring-white/10" : "text-ink-3 hover:text-ink");
+  const n = (c?: number) => (c == null ? null : <span className="text-[11.5px] tabular-nums opacity-55">{c}</span>);
+  const clearAll = () => { setQ(""); heading = ""; start(() => router.replace(path, { scroll: false })); };
 
   return (
-    <div className="sticky top-[var(--app-top)] z-20 -mx-4 border-b border-line/70 bg-canvas/90 px-4 pb-3 pt-3 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+    <div ref={panel} className="scroll-mt-24 rounded-3xl border border-line bg-panel p-3 shadow-card sm:p-4">
+      {/* 1. Search, with filters and sort beside it */}
       <div className="flex items-center gap-2">
-        <div ref={box} className="relative flex-1">
+        <div ref={box} className="relative min-w-0 flex-1">
           <label className="relative block">
             <span className="sr-only">Search themes</span>
             {pending ? <Loader2 className="pointer-events-none absolute start-4 top-1/2 size-[19px] -translate-y-1/2 animate-spin text-accent" /> : <Search className="pointer-events-none absolute start-4 top-1/2 size-[19px] -translate-y-1/2 text-ink-3" />}
@@ -147,13 +188,13 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
               onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(-1); }}
               onFocus={() => { setRecent(readRecent()); setOpen(true); }}
               onKeyDown={onKeyDown}
-              placeholder="Search themes, e.g. bakery, dark green, one page wedding"
-              className="h-12 w-full rounded-2xl border border-line-2 bg-panel ps-12 pe-20 text-[15px] shadow-[0_1px_2px_rgba(17,17,24,.04)] outline-none transition placeholder:text-ink-3 hover:border-ink-3/60 focus:border-accent focus:shadow-[0_10px_30px_-14px_rgba(91,76,255,.45)] focus:ring-4 focus:ring-accent/10" />
-            <span className="absolute end-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+              placeholder="Search, e.g. bakery or yoga"
+              className="h-12 w-full rounded-2xl border border-line-2 bg-canvas ps-12 pe-12 text-[15px] outline-none transition placeholder:text-ink-3 hover:border-ink-3/60 focus:border-accent focus:bg-panel focus:ring-4 focus:ring-accent/10" />
+            <span className="absolute end-3 top-1/2 flex -translate-y-1/2 items-center">
               {q ? (
                 <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} aria-label="Clear search" className="flex size-7 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>
               ) : (
-                <kbd aria-hidden className="hidden h-6 min-w-6 items-center justify-center rounded-md border border-line-2 bg-soft px-1.5 font-sans text-[11.5px] font-medium text-ink-3 sm:inline-flex">/</kbd>
+                <kbd aria-hidden className="hidden h-6 min-w-6 items-center justify-center rounded-md border border-line-2 bg-panel px-1.5 font-sans text-[11.5px] font-medium text-ink-3 sm:inline-flex">/</kbd>
               )}
             </span>
           </label>
@@ -193,72 +234,127 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
           )}
         </div>
         <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} aria-controls="template-more-filters" aria-label={filtersOn ? `Filters (${filtersOn} on)` : "Filters"}
-          className={cn("relative flex h-12 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-[13.5px] font-semibold transition lg:hidden", more || filtersOn ? "border-ink bg-ink text-on-ink" : "border-line-2 bg-panel text-ink-2")}>
+          className={cn("flex h-12 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-[14px] font-semibold transition sm:px-4",
+            more ? "border-ink bg-ink text-on-ink" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink")}>
           <SlidersHorizontal className="size-4" /><span className="hidden sm:inline">Filters</span>
-          {filtersOn > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-on-ink text-[11px] font-bold text-ink">{filtersOn}</span>}
+          {filtersOn > 0 && <span className={cn("flex size-5 items-center justify-center rounded-full text-[11px] font-bold", more ? "bg-on-ink text-ink" : "bg-accent text-white")}>{filtersOn}</span>}
+          <ChevronDown className={cn("hidden size-4 transition sm:block", more && "rotate-180")} />
         </button>
-      </div>
-
-      <div id="template-more-filters" className={cn("mt-3 flex-wrap items-center gap-2", more ? "flex" : "hidden lg:flex")}>
-        <select aria-label="Number of pages" value={pageKey ?? ""} onChange={(e) => set({ pages: e.target.value || null })} className={select}>
-          <option value="">Any pages</option>
-          {pages.map((p) => <option key={p.key} value={p.key}>{p.label} ({p.count})</option>)}
-        </select>
-        <select aria-label="Animation" value={motion ?? ""} onChange={(e) => set({ motion: e.target.value || null })} className={select}>
-          <option value="">Any animation</option>
-          {motions.map((m) => <option key={m.key} value={m.key}>{m.label} ({m.count})</option>)}
-        </select>
-        <div className="flex h-9 items-center rounded-[10px] border border-line-2 bg-panel p-0.5" role="group" aria-label="Style">
-          {[{ key: "", label: "All styles" }, ...looks].map((l) => (
-            <button key={l.key || "all"} type="button" aria-pressed={(look ?? "") === l.key} onClick={() => set({ look: l.key || null })}
-              className={cn("h-full rounded-lg px-2.5 text-[13px] font-medium transition", (look ?? "") === l.key ? "bg-soft text-ink shadow-[inset_0_0_0_1px_rgba(9,9,11,.06)]" : "text-ink-3 hover:text-ink")}>{l.label}</button>
-          ))}
-        </div>
-        <div className="flex h-9 items-center gap-1 rounded-[10px] border border-line-2 bg-panel px-2" role="group" aria-label="Colour">
-          <Palette className="me-0.5 size-4 text-ink-3" aria-hidden />
-          {colours.map((c) => {
-            const on = colour === c.key;
-            return (
-              <button key={c.key} type="button" aria-pressed={on} aria-label={`${c.label} (${c.count})`} title={`${c.label} · ${c.count}`} disabled={!c.count && !on}
-                onClick={() => set({ colour: on ? null : c.key })}
-                className={cn("relative size-[18px] rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/25 transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:scale-100",
-                  on && "ring-2 ring-offset-2 ring-offset-panel ring-ink")}
-                style={{ background: c.swatch }} />
-            );
-          })}
-        </div>
-        <label className="ms-auto flex items-center gap-2 text-[13px] text-ink-3">
-          <span className="hidden sm:inline">Sort</span>
-          <select aria-label="Sort themes" value={sort} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })} className={select}>
-            {sorts.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+        <label className="hidden shrink-0 md:block">
+          <span className="sr-only">Sort themes</span>
+          <select value={sort} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })}
+            className="h-12 rounded-2xl border border-line-2 bg-panel ps-4 pe-9 text-[14px] font-medium text-ink-2 outline-none transition hover:border-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10">
+            {sorts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
           </select>
         </label>
       </div>
 
+      {/* 2. Extra filters, folded away until asked for, each with a plain label */}
+      {more && (
+        <div id="template-more-filters" className="mt-3 grid gap-x-6 gap-y-4 rounded-2xl bg-soft/70 p-4 animate-fade-in sm:grid-cols-2 xl:grid-cols-4">
+          <fieldset>
+            <legend className="mb-1.5 text-[12px] font-semibold text-ink-2">Number of pages</legend>
+            <div className="flex flex-wrap gap-0.5 rounded-xl bg-soft p-0.5">
+              <button type="button" aria-pressed={!pageKey} className={seg(!pageKey)} onClick={() => set({ pages: null })}>Any</button>
+              {pages.map((x) => <button key={x.key} type="button" aria-pressed={pageKey === x.key} className={seg(pageKey === x.key)} onClick={() => set({ pages: pageKey === x.key ? null : x.key })}>{x.label} {n(x.count)}</button>)}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 text-[12px] font-semibold text-ink-2">Animation</legend>
+            <div className="flex flex-wrap gap-0.5 rounded-xl bg-soft p-0.5">
+              <button type="button" aria-pressed={!motion} className={seg(!motion)} onClick={() => set({ motion: null })}>Any</button>
+              {motions.map((x) => <button key={x.key} type="button" aria-pressed={motion === x.key} className={seg(motion === x.key)} onClick={() => set({ motion: motion === x.key ? null : x.key })}>{x.label} {n(x.count)}</button>)}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 text-[12px] font-semibold text-ink-2">Layout style</legend>
+            <div className="flex flex-wrap gap-0.5 rounded-xl bg-soft p-0.5">
+              <button type="button" aria-pressed={!look} className={seg(!look)} onClick={() => set({ look: null })}>Any</button>
+              {looks.map((x) => <button key={x.key} type="button" aria-pressed={look === x.key} className={seg(look === x.key)} onClick={() => set({ look: look === x.key ? null : x.key })}>{x.label}</button>)}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 text-[12px] font-semibold text-ink-2">Main colour{colour && <span className="font-normal text-ink-3"> · {colours.find((c) => c.key === colour)?.label}</span>}</legend>
+            <div className="flex flex-wrap items-center gap-1.5 py-1.5">
+              {colours.map((c) => {
+                const on = colour === c.key;
+                return (
+                  <button key={c.key} type="button" aria-pressed={on} aria-label={`${c.label} (${c.count})`} title={`${c.label} · ${c.count}`} disabled={!c.count && !on}
+                    onClick={() => set({ colour: on ? null : c.key })}
+                    className={cn("relative size-6 rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/25 transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:scale-100",
+                      on && "ring-2 ring-offset-2 ring-offset-soft ring-ink")}
+                    style={{ background: c.swatch }} />
+                );
+              })}
+            </div>
+          </fieldset>
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-3 sm:col-span-2 xl:col-span-4">
+            <label className="flex items-center gap-2 text-[13px] text-ink-3 md:hidden">
+              Sort
+              <select value={sort} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })}
+                className="h-9 rounded-[10px] border border-line-2 bg-panel ps-3 pe-8 text-[13px] font-medium text-ink-2 outline-none">
+                {sorts.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+              </select>
+            </label>
+            <span className="hidden text-[12.5px] text-ink-3 md:block">Counts show how many themes each choice would give you.</span>
+            <div className="flex items-center gap-2">
+              {filtersOn > 0 && <button type="button" onClick={() => set({ pages: null, motion: null, look: null, colour: null })} className="h-9 rounded-[10px] px-3 text-[13px] font-medium text-ink-3 hover:bg-panel hover:text-ink">Reset</button>}
+              <button type="button" onClick={() => setMore(false)} className="h-9 rounded-[10px] bg-ink px-4 text-[13px] font-semibold text-on-ink hover:bg-ink-hover">Done</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Categories, one tidy row with arrows */}
       <div className="relative mt-3">
-        <div className="flex gap-2 overflow-x-auto pb-0.5 [mask-image:linear-gradient(to_right,#000_92%,transparent)] [scrollbar-width:none] rtl:[mask-image:linear-gradient(to_left,#000_92%,transparent)]" role="group" aria-label="Category">
-          <button type="button" className={chip(!category)} onClick={() => set({ category: null })} aria-pressed={!category}><Sparkles className="size-3.5" />All <span className="opacity-60">{total}</span></button>
-          <button type="button" className={cn(chip(top), !top && "border-amber-300/70 dark:border-amber-400/30")} aria-pressed={top} onClick={() => set({ top: top ? null : "1" })}>
-            <Star className={cn("size-3.5", top ? "fill-current" : "fill-amber-400 text-amber-500")} />Top picks <span className="opacity-60">{topCount}</span>
+        <div ref={rail} onScroll={measure} className="flex gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Category">
+          <button type="button" className={chip(!category && !top)} onClick={() => set({ category: null, top: null })} aria-pressed={!category && !top}>All themes {n(total)}</button>
+          <button type="button" className={cn(chip(top), !top && "border-amber-300/80 bg-amber-50 text-amber-900 hover:border-amber-400 hover:text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200")} aria-pressed={top} onClick={() => set({ top: top ? null : "1" })}>
+            <Star className={cn("size-3.5", top ? "fill-current" : "fill-amber-400 text-amber-500")} />Top picks {n(topCount)}
           </button>
+          <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-line" />
           {categories.map((c) => (
-            <button key={c.key} type="button" className={cn(chip(category === c.key), !c.count && category !== c.key && "opacity-45")} aria-pressed={category === c.key} onClick={() => set({ category: category === c.key ? null : c.key })}>
-              {c.label} <span className="opacity-60">{c.count}</span>
+            <button key={c.key} type="button" className={cn(chip(category === c.key), !c.count && category !== c.key && "opacity-40")} aria-pressed={category === c.key} onClick={() => set({ category: category === c.key ? null : c.key })}>
+              {c.label} {n(c.count)}
             </button>
           ))}
         </div>
+        {edges.start && (
+          <button type="button" onClick={() => nudge(-1)} aria-label="Scroll categories back" className="absolute inset-y-0 start-0 flex w-12 items-center justify-start bg-gradient-to-r from-panel from-55% to-transparent rtl:bg-gradient-to-l">
+            <span className="flex size-8 items-center justify-center rounded-full border border-line-2 bg-panel text-ink-2 shadow-card hover:text-ink"><ChevronLeft className="size-4 rtl:rotate-180" /></span>
+          </button>
+        )}
+        {edges.end && (
+          <button type="button" onClick={() => nudge(1)} aria-label="Scroll categories forward" className="absolute inset-y-0 end-0 flex w-12 items-center justify-end bg-gradient-to-l from-panel from-55% to-transparent rtl:bg-gradient-to-r">
+            <span className="flex size-8 items-center justify-center rounded-full border border-line-2 bg-panel text-ink-2 shadow-card hover:text-ink"><ChevronRight className="size-4 rtl:rotate-180" /></span>
+          </button>
+        )}
       </div>
 
+      {/* 4. What's applied, only when something is */}
       {pills.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+          <span className="me-1 text-[12.5px] text-ink-3">Showing</span>
           {pills.map((p) => (
             <button key={p.label} type="button" onClick={p.clear} aria-label={`Remove filter ${p.label}`}
               className="inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft ps-2.5 pe-1.5 text-[12.5px] font-medium text-accent-ink transition hover:bg-accent/15">
               <span data-no-translate={p.label.startsWith("“") ? "" : undefined}>{p.label}</span><X className="size-3.5" />
             </button>
           ))}
-          <button type="button" onClick={() => { setQ(""); heading = ""; start(() => router.replace(path, { scroll: false })); }} className="ms-1 text-[12.5px] font-medium text-ink-3 underline-offset-2 hover:text-ink hover:underline">Clear all</button>
+          <button type="button" onClick={clearAll} className="ms-1 text-[12.5px] font-medium text-ink-3 underline-offset-2 hover:text-ink hover:underline">Clear all</button>
         </div>
+      )}
+
+      {/* Once the panel scrolls away, a small button brings it back. */}
+      {away && createPortal(
+        <div className="pointer-events-none fixed inset-x-0 bottom-6 z-30 flex justify-center animate-fade-up">
+          <button type="button" onClick={backToSearch}
+            className="pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full bg-ink ps-4 pe-5 text-[13.5px] font-semibold text-on-ink shadow-pop transition hover:bg-ink-hover">
+            <Search className="size-4" />Search &amp; filters
+            {pills.length > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white">{pills.length}</span>}
+          </button>
+        </div>,
+        document.body,
       )}
     </div>
   );
