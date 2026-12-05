@@ -80,6 +80,7 @@ export default async function Home() {
               {[["Examples", "#examples"], ["How it works", "#how"], ["Features", "#features"], ["Pricing", "#pricing"]].map(([l, h]) => (
                 <a key={h} href={h} className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">{l}</a>
               ))}
+              <Link href="/about" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">About</Link>
             </nav>
             <div className="flex items-center gap-2">
               <LanguageButton dark className="h-10 rounded-full px-3" />
@@ -318,7 +319,7 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#how" className="block text-ink-2 hover:text-ink">How it works</a><a href="#features" className="block text-ink-2 hover:text-ink">Features</a><a href="#pricing" className="block text-ink-2 hover:text-ink">Pricing</a></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#how" className="block text-ink-2 hover:text-ink">How it works</a><a href="#features" className="block text-ink-2 hover:text-ink">Features</a><a href="#pricing" className="block text-ink-2 hover:text-ink">Pricing</a><Link href="/about" className="block text-ink-2 hover:text-ink">About Caspa</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><Link href="/app/create" className="block text-ink-2 hover:text-ink">Describe your business</Link><Link href="/app/create?mode=url" className="block text-ink-2 hover:text-ink">Redesign a website</Link><Link href="/app/templates" className="block text-ink-2 hover:text-ink">Templates</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><Link href="/login" className="block text-ink-2 hover:text-ink">Log in</Link><Link href="/signup" className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Create account <ArrowUpRight className="size-3.5" /></Link></div>
           </div>
