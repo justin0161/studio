@@ -44,10 +44,6 @@ export function timeAgo(d: string | Date) {
   return formatDate(d);
 }
 
-export function gbp(pennies: number) {
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: pennies % 100 ? 2 : 0 }).format(pennies / 100);
-}
-
 /** ISO timestamp for N days ago (server-side request time). */
 export function daysAgo(n: number): Date {
   return new Date(Date.now() - n * 864e5);

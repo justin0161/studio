@@ -70,7 +70,7 @@ const FAQS = [
   { q: "Do I need to know how to code?", a: "No. Caspa was made so you don't have to. And if you're curious about how things work, the lessons explain it step by step." },
   { q: "I'm not a designer. Will my website still look good?", a: "Yes. Every theme is designed to look good straight away, and the site check in the editor points out anything worth improving before you publish." },
   { q: "Is it really all in one account?", a: "Yes. Your websites, hosting, enquiries, apps and lessons all live in the same dashboard, under one login." },
-  { q: "How much does it cost?", a: "You can start on the free plan. Paid plans add things like more AI generations and custom domains, and you can compare them all on the pricing page." },
+  { q: "How much does it cost?", a: "You can start on the free plan. Paid plans add more websites, custom domains and the option to remove Caspa branding, and Enterprise is priced around what you need. You can compare them all on the pricing page." },
   { q: "Who's behind Caspa?", a: "Me, Justin Heenan, from Manchester in the UK. Caspa is the tool I wanted for years, and I'm building it for people like me." },
   { q: "What's coming next?", a: "Ads are next on the list, so you can promote your business from the same place. Connecting your own domain is also coming soon on paid plans." },
 ];

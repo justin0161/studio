@@ -5,7 +5,9 @@ import { getContext, type Plan } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { getUsage } from "@/lib/ai/service";
 import { aiLive } from "@/lib/config";
-import { cn, gbp } from "@/lib/utils";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { ENTERPRISE_HREF, planFeatures, planPrice } from "@/lib/pricing";
 import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 
 export const metadata: Metadata = { title: "Billing & plans" };
@@ -31,7 +33,7 @@ export default async function BillingPage() {
             <p className="text-2xl font-semibold">{ctx.plan.name}</p>
             <Badge tone={sub?.status === "past_due" ? "bad" : "good"} dot>{sub ? sub.status.replace("_", " ") : "Active"}</Badge>
           </div>
-          <p className="mt-1 text-ink-2">{ctx.plan.price_pennies ? `${gbp(ctx.plan.price_pennies)} per month` : "Free forever"}</p>
+          <p className="mt-1 text-ink-2">{ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
           {sub?.current_period_end && <p className="mt-1 text-sm text-ink-3">{sub.cancel_at_period_end ? "Cancels" : "Renews"} on {new Date(sub.current_period_end).toLocaleDateString("en-GB")}</p>}
           {sub?.status === "past_due" && <Alert tone="bad" className="mt-4">Your last payment failed. Please update your payment method to avoid interruption.</Alert>}
         </Card>
@@ -53,23 +55,25 @@ export default async function BillingPage() {
       )}
 
       <h2 className="mb-4 mt-10 text-lg font-semibold">Plans</h2>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {((plans ?? []) as Plan[]).map((p) => {
           const current = p.id === ctx.plan.id;
           return (
             <Card key={p.id} className={cn("flex flex-col p-5", current && "ring-[1.5px] ring-accent")}>
               <div className="flex items-center justify-between"><p className="font-semibold">{p.name}</p>{current && <Badge tone="accent">Current</Badge>}</div>
-              <p className="mt-3 text-2xl font-semibold">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className="text-sm font-normal text-ink-3">/mo</span></p>
+              <p className="mt-3 text-2xl font-semibold">{planPrice(p)}{!p.custom_pricing && <span className="text-sm font-normal text-ink-3">/mo</span>}</p>
               <ul className="mt-4 flex-1 space-y-2 text-[13px] text-ink-2">
-                <li className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{p.max_websites} website{p.max_websites === 1 ? "" : "s"}</li>
-                <li className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{p.ai_generations_per_month.toLocaleString("en-GB")} AI generations / month</li>
-                <li className="flex gap-2"><Check className="size-4 shrink-0 text-accent" />{p.team_members} team member{p.team_members === 1 ? "" : "s"}</li>
-                <li className="flex gap-2"><Check className={cn("size-4 shrink-0", p.custom_domains ? "text-accent" : "text-line-2")} /><span className={p.custom_domains ? "" : "text-ink-3 line-through"}>Custom domains</span></li>
-                <li className="flex gap-2"><Check className={cn("size-4 shrink-0", p.remove_branding ? "text-accent" : "text-line-2")} /><span className={p.remove_branding ? "" : "text-ink-3 line-through"}>Remove Caspa Studio branding</span></li>
+                {planFeatures(p).map((f) => (
+                  <li key={f.text} className="flex gap-2"><Check className="size-4 shrink-0 text-accent" /><span>{f.text}{f.soon && <span className="ms-1.5 rounded-full bg-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-3">Soon</span>}</span></li>
+                ))}
               </ul>
-              <button disabled title={stripeReady ? undefined : "Payments are not connected yet"} className="mt-5 h-9 rounded-[10px] border border-line-2 text-[13px] font-medium text-ink-3">
-                {current ? "Your plan" : stripeReady ? `Switch to ${p.name}` : "Available soon"}
-              </button>
+              {p.custom_pricing && !current ? (
+                <Link href={ENTERPRISE_HREF} className="mt-5 inline-flex h-9 items-center justify-center rounded-[10px] bg-ink text-[13px] font-medium text-on-ink transition hover:bg-ink-hover">Contact us</Link>
+              ) : (
+                <button disabled title={stripeReady ? undefined : "Payments are not connected yet"} className="mt-5 h-9 rounded-[10px] border border-line-2 text-[13px] font-medium text-ink-3">
+                  {current ? "Your plan" : stripeReady ? `Switch to ${p.name}` : "Available soon"}
+                </button>
+              )}
             </Card>
           );
         })}

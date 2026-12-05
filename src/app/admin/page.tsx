@@ -3,7 +3,8 @@ import { Badge, Card, CardHeader, PageHeader, Stat, Alert } from "@/components/u
 import { createClient } from "@/lib/supabase/server";
 import { getContext, type Plan } from "@/lib/data";
 import { aiLive } from "@/lib/config";
-import { daysAgo, formatDate, gbp, timeAgo } from "@/lib/utils";
+import { daysAgo, formatDate, timeAgo } from "@/lib/utils";
+import { usd } from "@/lib/pricing";
 import { AdminToggle, AiSettingsForm, PlanEditor, WorkspacePlanSelect } from "./AdminControls";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminPage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ data: overview }, { data: plans }, { data: users }, { data: workspaces }, { data: ai }, { data: errors }, { data: settings }, { data: audit }, { data: feedback }] = await Promise.all([
+  const [{ data: overview }, { data: plans }, { data: users }, { data: workspaces }, { data: ai }, { data: errors }, { data: settings }, { data: audit }, { data: feedback }, { data: enquiries }] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase.from("plans").select("*").order("sort"),
     supabase.from("profiles").select("id,email,full_name,is_admin,created_at").order("created_at", { ascending: false }).limit(200),
@@ -21,6 +22,7 @@ export default async function AdminPage() {
     supabase.from("platform_settings").select("value").eq("key", "ai").maybeSingle(),
     supabase.from("audit_log").select("id,action,target,created_at,actor_id").order("created_at", { ascending: false }).limit(15),
     supabase.from("feedback").select("id,kind,message,page,created_at,user_id").order("created_at", { ascending: false }).limit(50),
+    supabase.from("sales_enquiries").select("id,name,email,company,websites,message,created_at").order("created_at", { ascending: false }).limit(50),
   ]);
   const o = (overview ?? {}) as Record<string, number>;
   const tokens = (ai ?? []).reduce((s, r) => s + r.input_tokens + r.output_tokens, 0);
@@ -36,7 +38,7 @@ export default async function AdminPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Users" value={o.users ?? 0} hint={`${o.new_users_30d ?? 0} new in 30 days`} />
         <Stat label="Active subscribers" value={o.active_subscriptions ?? 0} hint={`${o.free_workspaces ?? 0} free workspaces`} />
-        <Stat label="Monthly recurring revenue" value={gbp(o.mrr_pennies ?? 0)} hint="From verified Stripe subscriptions" />
+        <Stat label="Monthly recurring revenue" value={usd(o.mrr_pennies ?? 0)} hint="From verified Stripe subscriptions" />
         <Stat label="Published websites" value={o.published_sites ?? 0} hint={`${o.sites ?? 0} websites in total`} />
         <Stat label="AI requests (30d)" value={o.ai_requests_30d ?? 0} hint={`${tokens.toLocaleString("en-GB")} tokens`} />
         <Stat label="AI cost (30d)" value={`$${Number(o.ai_cost_usd_30d ?? 0).toFixed(2)}`} hint={aiLive() ? "Live Claude usage" : "Demo mode, no AI cost"} />
@@ -68,6 +70,26 @@ export default async function AdminPage() {
           </Card>
         </div>
       </div>
+
+      <Card className="mt-6 overflow-hidden">
+        <CardHeader title="Enterprise enquiries" description="Sent from the Enterprise page. Newest first." />
+        {(enquiries ?? []).length === 0 ? <p className="px-5 pb-5 text-[13px] text-ink-3">No enquiries yet.</p> : (
+          <ul className="divide-y divide-line text-[13.5px]">
+            {(enquiries ?? []).map((q) => (
+              <li key={q.id} className="px-5 py-3">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+                  <span className="font-semibold text-ink">{q.name}</span>
+                  <a href={`mailto:${q.email}`} className="text-accent hover:underline">{q.email}</a>
+                  {q.company && <span>{q.company}</span>}
+                  {q.websites && <Badge>{q.websites}</Badge>}
+                  <span className="ms-auto">{timeAgo(q.created_at)}</span>
+                </div>
+                <p className="mt-1.5 whitespace-pre-line text-ink-2">{q.message}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card className="mt-6 overflow-hidden">
         <CardHeader title="Feedback" description="What people send from Caspa Points. Newest first." />

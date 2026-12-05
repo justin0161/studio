@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export type Role = "owner" | "admin" | "editor" | "viewer";
 export type Plan = {
   id: string; name: string; price_pennies: number; max_websites: number; ai_generations_per_month: number;
-  ai_cost_cap_usd: number; custom_domains: boolean; remove_branding: boolean; team_members: number; features: string[]; sort: number; active: boolean;
+  ai_cost_cap_usd: number; custom_domains: boolean; remove_branding: boolean; team_members: number; features: string[]; sort: number; active: boolean; custom_pricing: boolean;
 };
 
 export type AppContext = {

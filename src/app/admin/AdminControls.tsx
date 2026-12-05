@@ -18,7 +18,7 @@ export function PlanEditor({ plan }: { plan: Plan }) {
       setMsg(r.ok ? "Saved" : r.error); router.refresh();
     }); }}>
       <label className="col-span-2 sm:col-span-1"><span className="text-ink-3">Name</span><Input className="h-8 text-[13px]" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></label>
-      <label><span className="text-ink-3">£ / month</span><input className={num} inputMode="decimal" value={v.price} onChange={(e) => setV({ ...v, price: e.target.value })} /></label>
+      <label><span className="text-ink-3">$ / month</span><input className={num} inputMode="decimal" value={v.price} onChange={(e) => setV({ ...v, price: e.target.value })} /></label>
       <label><span className="text-ink-3">Websites</span><input className={num} type="number" min={0} value={v.max_websites} onChange={(e) => setV({ ...v, max_websites: Number(e.target.value) })} /></label>
       <label><span className="text-ink-3">AI / month</span><input className={num} type="number" min={0} value={v.ai} onChange={(e) => setV({ ...v, ai: Number(e.target.value) })} /></label>
       <label><span className="text-ink-3">AI cap $</span><input className={num} type="number" min={0} step="0.01" value={v.cap} onChange={(e) => setV({ ...v, cap: Number(e.target.value) })} /></label>

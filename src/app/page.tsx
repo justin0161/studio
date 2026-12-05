@@ -8,7 +8,7 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { createClient } from "@/lib/supabase/server";
-import { gbp } from "@/lib/utils";
+import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice } from "@/lib/pricing";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
@@ -57,7 +57,7 @@ function BrowserFrame({ url, children, dark }: { url: string; children: React.Re
 export default async function Home() {
   const supabase = await createClient();
   const [{ data: plans }, { data: auth }] = await Promise.all([
-    supabase.from("plans").select("id,name,price_pennies,features,sort").eq("active", true).order("sort"),
+    supabase.from("plans").select("id,name,price_pennies,features,sort,custom_pricing").eq("active", true).order("sort"),
     supabase.auth.getUser(),
   ]);
   const guest = guestAccess();
@@ -256,25 +256,35 @@ export default async function Home() {
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Pricing</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
           </div>
-          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(plans ?? []).map((p) => {
-              const hot = p.id === "pro";
+              const hot = p.id === FEATURED_PLAN;
+              const custom = Boolean(p.custom_pricing);
               return (
                 <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(91,76,255,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute end-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
-                  <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">{p.price_pennies ? gbp(p.price_pennies) : "£0"}<span className={`ms-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span></p>
+                  <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
+                    {planPrice(p)}
+                    {!custom && <span className={`ms-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span>}
+                  </p>
+                  {custom && <p className="mt-2 text-[13px] text-ink-3">Priced for your needs</p>}
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
-                    {(p.features as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />{f}</li>)}
+                    {planFeatures(p).map((f) => (
+                      <li key={f.text} className="flex gap-2.5">
+                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />
+                        <span>{f.text}{f.soon && <span className={`ms-2 inline-block rounded-full px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide ${hot ? "bg-white/10 text-white/60" : "bg-[#f0f0f4] text-ink-3"}`}>Soon</span>}</span>
+                      </li>
+                    ))}
                   </ul>
-                  <Link href={startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0f0f4] text-ink hover:bg-[#e7e7ed]"}`}>
-                    {p.price_pennies ? `Start with ${p.name}` : "Start free"}
+                  <Link href={custom ? ENTERPRISE_HREF : startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0f0f4] text-ink hover:bg-[#e7e7ed]"}`}>
+                    {custom ? "Contact us" : p.price_pennies ? `Start with ${p.name}` : "Start free"}
                   </Link>
                 </div>
               );
             })}
           </div>
-          <p className="mt-8 text-center text-sm text-ink-3">Prices in GBP. Paid plans are coming soon; everyone can start on the free plan today.</p>
+          <p className="mt-8 text-center text-sm text-ink-3">Prices in US dollars. Paid plans are coming soon, so everyone can start on the free plan today. Features marked “Soon” are on the way.</p>
         </div>
       </section>
 
