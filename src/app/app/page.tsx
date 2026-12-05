@@ -30,7 +30,7 @@ function PromptBar({ hero }: { hero?: boolean }) {
       <input id="home-prompt" name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder={hero ? "Describe your business, e.g. a florist in Bath…" : "Describe a business, e.g. a florist in Bath…"}
         className={cn("min-w-0 flex-1 bg-transparent px-1 text-ink outline-none placeholder:text-ink-3", hero ? "py-3 text-[16px]" : "py-2 text-[14.5px]")} />
-      <button className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink font-medium text-white transition hover:bg-accent", hero ? "h-11 px-5 text-[14.5px]" : "h-9 px-3.5 text-[13.5px]")}>
+      <button className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink font-medium text-on-ink transition hover:bg-accent", hero ? "h-11 px-5 text-[14.5px]" : "h-9 px-3.5 text-[13.5px]")}>
         <span className="hidden sm:inline">{hero ? "Build my website" : "Build"}</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -254,7 +254,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             <article key={s.id} className={cn("group/card flex flex-col overflow-hidden rounded-[20px] bg-panel shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift", archived && "opacity-75")}>
               <Link href={archived ? "#" : `/editor/${s.id}`} aria-label={`Edit ${s.name}`} aria-disabled={archived} tabIndex={archived ? -1 : undefined}
                 className={cn("relative m-2 mb-0 block overflow-hidden rounded-[14px] bg-soft ring-1 ring-ink/[.06]", archived && "pointer-events-none grayscale")}>
-                <div className="flex items-center gap-1.5 border-b border-ink/[.06] bg-white px-3 py-2">
+                <div className="flex items-center gap-1.5 border-b border-ink/[.06] bg-panel px-3 py-2">
                   <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
                   <span className="ms-2 flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-md bg-soft px-2 py-0.5 text-[11px] text-ink-3">
                     {domain && <Globe className="size-3 shrink-0" />}<span className="truncate">{address}</span>
@@ -267,8 +267,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 </div>
                 <Thumbnail aspect={0.56} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                 {!archived && (
-                  <span className="absolute inset-x-0 bottom-0 top-9 flex items-center justify-center bg-ink/0 opacity-0 transition duration-300 group-hover/card:bg-ink/25 group-hover/card:opacity-100">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+                  <span className="absolute inset-x-0 bottom-0 top-9 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover/card:bg-black/25 group-hover/card:opacity-100">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
                   </span>
                 )}
               </Link>
@@ -290,7 +290,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 </div>
                 {!archived && (
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
-                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-white transition hover:bg-accent"><Pencil className="size-3.5" />Edit website</Link>
+                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-accent"><Pencil className="size-3.5" />Edit website</Link>
                     {live
                       ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : `/s/${s.slug}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
                       : <a href={`/preview/${s.id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-3.5" />Preview</a>}
@@ -303,7 +303,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
         {filter !== "archived" && filter !== "live" && (
           <Link href="/app/create" className="group flex min-h-[300px] flex-col items-center justify-center rounded-[20px] border border-dashed border-line-2 p-6 text-center transition hover:border-accent/50 hover:bg-accent-soft/30">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-b from-white to-accent-soft text-accent shadow-card transition group-hover:scale-105"><Sparkles className="size-5" /></span>
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-b from-panel to-accent-soft text-accent shadow-card transition group-hover:scale-105"><Sparkles className="size-5" /></span>
             <span className="mt-4 text-[15px] font-semibold">Create another website</span>
             <span className="mt-1 max-w-[16rem] text-[13px] leading-relaxed text-ink-3">Describe the business and AI builds it in under a minute.</span>
             <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-accent">Start<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>

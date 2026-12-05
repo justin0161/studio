@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
+import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
@@ -61,7 +62,7 @@ function useShortcutLabel() {
 function Tip({ show, children }: { show: boolean; children: ReactNode }) {
   if (!show) return null;
   return (
-    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
       {children}
     </span>
   );
@@ -90,7 +91,7 @@ function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | 
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-3">Workspaces</p>
           {workspaces.map((w) => (
             <button key={w.id} disabled={pending} onClick={() => start(async () => { await switchWorkspace(w.id); setOpen(false); router.refresh(); })} className={menuItem}>
-              <span className="flex size-6 items-center justify-center rounded-md bg-ink text-[11px] font-semibold text-white">{w.name.charAt(0).toUpperCase()}</span>
+              <span className="flex size-6 items-center justify-center rounded-md bg-ink text-[11px] font-semibold text-on-ink">{w.name.charAt(0).toUpperCase()}</span>
               <span className="flex-1 truncate text-ink">{w.name}</span>
               {w.id === workspace.id ? <Check className="size-4 text-accent" /> : <span className="text-[11px] capitalize text-ink-3">{w.role}</span>}
             </button>
@@ -112,9 +113,9 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
   const ref = useDismiss(open, close);
   const label = user.isGuest ? "Guest" : user.name || user.email.split("@")[0] || "Your account";
   const avatar = (
-    <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b5fd] to-[#7d70ff] text-[13px] font-semibold text-white ring-2 ring-white shadow-[0_4px_12px_-4px_rgba(91,76,255,.6)]">
+    <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b5fd] to-[#7d70ff] text-[13px] font-semibold text-white ring-2 ring-panel shadow-[0_4px_12px_-4px_rgba(91,76,255,.6)]">
       {label.charAt(0).toUpperCase()}
-      <span className="absolute -bottom-px -end-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-white" />
+      <span className="absolute -bottom-px -end-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-panel" />
     </span>
   );
   return (
@@ -138,6 +139,11 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
           <div className="px-2.5 pb-2 pt-1.5">
             <p className="truncate text-[13px] font-medium">{label}</p>
             <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
+          </div>
+          <div className="mb-1 h-px bg-line" />
+          <div className="px-1 pb-1.5 pt-0.5">
+            <p className="px-1.5 pb-1.5 text-[11.5px] font-medium text-ink-3">Appearance</p>
+            <ThemeChoice />
           </div>
           <div className="mb-1 h-px bg-line" />
           <Link href="/app/settings" onClick={close} className={menuItem}><Settings className="size-4 text-ink-3" />Account settings</Link>
@@ -283,7 +289,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         </Link>
         {expandable && (
           <button onClick={expandable.toggle} aria-expanded={expandable.open} aria-label={`${expandable.open ? "Hide" : "Show"} ${n.label} pages`}
-            className="absolute end-1.5 flex size-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-white hover:text-ink">
+            className="absolute end-1.5 flex size-6 items-center justify-center rounded-md text-ink-3 transition hover:bg-panel hover:text-ink">
             <ChevronDown className={cn("size-4 transition-transform duration-200", expandable.open && "rotate-180")} />
           </button>
         )}
@@ -319,7 +325,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="space-y-3 px-3">
         <WorkspaceSwitcher workspace={workspace} workspaces={props.workspaces} />
         <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
-            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_2px_6px_-2px_rgba(91,76,255,.5)] transition hover:bg-accent-ink",
+            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_2px_6px_-2px_rgba(91,76,255,.5)] transition hover:bg-accent-strong",
               creating && "ring-2 ring-accent/30 ring-offset-2 ring-offset-white")}>
             <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
             <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
@@ -360,7 +366,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
                   className="group flex h-8 items-center gap-2.5 rounded-[10px] px-3 text-[13px] text-ink-2 transition-all hover:translate-x-0.5 hover:bg-soft hover:text-ink">
                   <span className="relative flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-soft text-[10px] font-semibold text-ink-2 ring-1 ring-inset ring-line">
                     {s.name.charAt(0).toUpperCase()}
-                    {s.status === "published" && <span className="absolute -bottom-0.5 -end-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-white" />}
+                    {s.status === "published" && <span className="absolute -bottom-0.5 -end-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-panel" />}
                   </span>
                   <span className="flex-1 truncate">{s.name}</span>
                   <span className="text-[11px] text-ink-3 opacity-0 transition group-hover:opacity-100">{s.status === "published" ? "Live" : "Draft"}</span>
@@ -399,13 +405,13 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </nav>
 
       <div className="shrink-0 space-y-2 px-3 pb-3">
-        <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
+        <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] dark:from-[#1f1a42] dark:to-[#17152b] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
           <div aria-hidden className="pointer-events-none absolute -end-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
           <div className="relative flex items-center justify-between text-[12.5px]">
             <span className="font-semibold text-ink">{`${workspace.plan} plan`}</span>
             <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
-          <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white" aria-hidden>
+          <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-white/10" aria-hidden>
             <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
           </div>
           <p className="relative mt-2 text-[11.5px] text-ink-3">{`${used} of ${workspace.maxWebsites} website${workspace.maxWebsites === 1 ? "" : "s"} used`}</p>
@@ -479,7 +485,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, o
       </nav>
 
       <button onClick={onSearch} aria-label="Search or jump to"
-        className="group flex h-8 w-[min(320px,28vw)] items-center gap-2 rounded-lg bg-soft px-2.5 text-[13px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:bg-[#ececf0] hover:text-ink-2">
+        className="group flex h-8 w-[min(320px,28vw)] items-center gap-2 rounded-lg bg-soft px-2.5 text-[13px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:bg-[#ececf0] dark:hover:bg-soft hover:text-ink-2">
         <Search className="size-[15px] shrink-0" />
         <span className="flex-1 truncate text-start">Search…</span>
         <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
@@ -494,6 +500,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, o
         {user.isGuest && (
           <Link href="/signup" className="inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-accent transition hover:bg-accent-soft">Save your work</Link>
         )}
+        <ThemeToggle />
         <LanguageButton ai={!demo} />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} title={unreadLeads ? `${unreadLeads} new enquir${unreadLeads === 1 ? "y" : "ies"}` : "No new enquiries"}
           className="relative flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -542,8 +549,9 @@ export function AppShell(props: Props) {
 
   return (
     <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+      <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfbfe]" : "overflow-hidden bg-white")}>
+      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfbfe] dark:bg-panel" : "overflow-hidden bg-panel")}>
         {rail
           ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
@@ -554,6 +562,7 @@ export function AppShell(props: Props) {
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         <Link href="/app" aria-label="Caspa home"><Logo className="text-[15px]" /></Link>
         <div className="ms-auto flex items-center gap-0.5">
+          <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />
           <button onClick={() => setPalette(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Search or jump to"><Search className="size-5" /></button>
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
@@ -565,8 +574,8 @@ export function AppShell(props: Props) {
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-white shadow-2xl animate-slide-in-left">
+          <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
             <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>

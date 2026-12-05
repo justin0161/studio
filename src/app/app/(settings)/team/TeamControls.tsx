@@ -27,7 +27,7 @@ export function InviteForm() {
       {link && (
         <Alert tone="good">
           Invitation created. Send them this link:
-          <div className="mt-2 flex gap-2"><input readOnly value={link} className="min-w-0 flex-1 rounded-md border border-good/20 bg-white px-2 py-1 font-mono text-xs text-ink" onFocus={(e) => e.target.select()} />
+          <div className="mt-2 flex gap-2"><input readOnly value={link} className="min-w-0 flex-1 rounded-md border border-good/20 bg-panel px-2 py-1 font-mono text-xs text-ink" onFocus={(e) => e.target.select()} />
             <button type="button" className="text-xs font-medium underline" onClick={() => navigator.clipboard.writeText(link)}>Copy</button></div>
         </Alert>
       )}

@@ -53,7 +53,7 @@ export function LearnHome({ done: doneList }: { done: string[] }) {
         <div role="group" aria-label="Filter courses" className="flex flex-wrap gap-1.5">
           {(["all", ...LEVELS] as const).map((l) => (
             <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
-              className={cn("h-8 rounded-full px-3.5 text-[13px] font-medium ring-1 ring-inset transition", level === l ? "bg-ink text-white ring-ink" : "bg-panel text-ink-2 ring-line hover:bg-soft")}>
+              className={cn("h-8 rounded-full px-3.5 text-[13px] font-medium ring-1 ring-inset transition", level === l ? "bg-ink text-on-ink ring-ink" : "bg-panel text-ink-2 ring-line hover:bg-soft")}>
               {l === "all" ? "All courses" : l}
             </button>
           ))}

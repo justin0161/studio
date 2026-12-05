@@ -38,7 +38,7 @@ export function UseTemplateButton({ templateId, templateName, workspaceId, size 
         {label}{size !== "sm" && <ArrowRight className="size-4" />}
       </Button>
       {open && createPortal(
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/40 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => !pending && setOpen(false)}>
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => !pending && setOpen(false)}>
           <form role="dialog" aria-modal="true" aria-labelledby="tpl-brand-title" onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => { e.preventDefault(); create(brand); }}
             className="w-full max-w-xl rounded-t-[22px] bg-panel p-6 shadow-pop animate-fade-up sm:rounded-[22px] sm:p-7">

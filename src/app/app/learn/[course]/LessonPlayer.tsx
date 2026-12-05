@@ -248,7 +248,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
               <p className="mt-1 text-[13.5px] text-white/80">{next ? "Nice work. Your progress is saved." : "You've finished every lesson in this course. Brilliant!"}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {next ? (
-                  <button onClick={() => onOpen(next.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3b1fb0] hover:bg-white/90"><span className="opacity-70">Next</span><span>{next.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></button>
+                  <button onClick={() => onOpen(next.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3b1fb0] hover:bg-white/90 dark:text-[#3b1fb0]"><span className="opacity-70">Next</span><span>{next.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></button>
                 ) : nextCourse ? (
                   <Link href={`/app/learn/${nextCourse.id}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3b1fb0] hover:bg-white/90"><span className="opacity-70">Next course</span><span>{nextCourse.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></Link>
                 ) : null}
@@ -275,7 +275,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
           <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Reply to Caspa">
             {replyStep.options.map((o) => (
               <button key={o} onClick={() => chooseReply(pending!, o)}
-                className="h-10 rounded-full bg-accent px-4 text-[14px] font-medium text-white shadow-[0_6px_16px_-8px_rgba(91,76,255,.7)] transition hover:bg-accent-ink active:translate-y-px">{o}</button>
+                className="h-10 rounded-full bg-accent px-4 text-[14px] font-medium text-white shadow-[0_6px_16px_-8px_rgba(91,76,255,.7)] transition hover:bg-accent-strong active:translate-y-px">{o}</button>
             ))}
           </div>
         ) : (
@@ -283,13 +283,13 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
             <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} aria-label="Ask Caspa a question"
               placeholder="Ask Caspa a question…" className="h-11 min-w-0 flex-1 rounded-xl bg-soft px-4 text-[14px] outline-none ring-1 ring-inset ring-line transition placeholder:text-ink-3 focus:bg-panel focus:ring-accent" />
             <button type="submit" disabled={!question.trim()} aria-label="Send"
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white transition hover:bg-accent-ink disabled:opacity-40"><ArrowUp className="size-5" /></button>
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-white transition hover:bg-accent-strong disabled:opacity-40"><ArrowUp className="size-5" /></button>
           </form>
         )}
       </div>
 
       {zoom && (
-        <div role="dialog" aria-modal="true" aria-label={zoom.alt} onClick={() => setZoom(null)} className="fixed inset-0 z-[80] grid place-items-center bg-ink/70 p-4 backdrop-blur-sm animate-[fade-in_.2s_ease-out]">
+        <div role="dialog" aria-modal="true" aria-label={zoom.alt} onClick={() => setZoom(null)} className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-sm animate-[fade-in_.2s_ease-out]">
           <button onClick={() => setZoom(null)} aria-label="Close" className="absolute end-4 top-4 grid size-10 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><X className="size-5" /></button>
           {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot shown full size */}
           <img src={zoom.src} alt={zoom.alt} className="max-h-[88dvh] max-w-full rounded-xl shadow-2xl" />
@@ -345,7 +345,7 @@ function StepView({ step: s, answered, wrong, onAnswer, onZoom, reduce }: {
   if (s.t === "try") return (
     <Bubble>
       <p className="text-[12px] font-semibold uppercase tracking-[.08em] text-accent">Try it yourself</p>
-      <Link href={s.href} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13.5px] font-medium text-white hover:bg-black">{s.label}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></Link>
+      <Link href={s.href} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13.5px] font-medium text-on-ink hover:bg-ink-hover">{s.label}<ArrowUpRight className="size-4 rtl:-scale-x-100" /></Link>
     </Bubble>
   );
   if (s.t === "quiz") return (

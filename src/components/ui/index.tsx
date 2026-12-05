@@ -6,12 +6,12 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#27272a] shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
+  primary: "bg-ink text-on-ink hover:bg-ink-hover shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
   secondary: "bg-panel text-ink shadow-card hover:bg-soft",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
-  dark: "bg-ink text-white hover:bg-black",
-  accent: "bg-accent text-white hover:bg-accent-ink shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(91,76,255,.7)]",
+  dark: "bg-ink text-on-ink hover:bg-ink-hover",
+  accent: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(91,76,255,.7)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
@@ -108,7 +108,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
       {icon && (
         <div className="relative mb-5">
           <span aria-hidden className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/20" />
-          <div className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-white to-accent-soft text-accent shadow-card [&>svg]:size-6">{icon}</div>
+          <div className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-panel to-accent-soft text-accent shadow-card [&>svg]:size-6">{icon}</div>
         </div>
       )}
       <p className="relative text-[16px] font-semibold tracking-[-0.01em]">{title}</p>
@@ -182,7 +182,7 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("caspa-logo inline-flex items-center", light ? "text-white" : "text-black", className)}>
+    <span className={cn("caspa-logo inline-flex items-center", light ? "text-white" : "text-black dark:text-white", className)}>
       <span dir="ltr" className="caspa-word relative text-[1.3em] font-bold leading-none tracking-[-0.045em]">
         <span className="sr-only">Caspa</span>
         {"Caspa".split("").map((ch, i) => (

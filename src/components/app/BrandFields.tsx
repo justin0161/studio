@@ -40,13 +40,13 @@ export function BrandFields({ workspaceId, value, onChange, namePlaceholder = "e
           <label htmlFor="brand-name" className="text-[13.5px] font-semibold text-ink">Business or website name</label>
           <input id="brand-name" value={name} onChange={(e) => onChange({ name: e.target.value, logo })} maxLength={80} autoComplete="organization" autoFocus={autoFocus}
             placeholder={namePlaceholder}
-            className="mt-1.5 block w-full rounded-[10px] border border-line-2 bg-white px-3.5 py-3 text-[16px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15" />
+            className="mt-1.5 block w-full rounded-[10px] border border-line-2 bg-panel px-3.5 py-3 text-[16px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15" />
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">Used everywhere on the site: the header, headings, footer and Google.</p>
         </div>
         <div>
           <p className="text-[13.5px] font-semibold text-ink">Logo <span className="font-normal text-ink-3">(optional)</span></p>
           <div className="mt-1.5 flex items-center gap-3">
-            <label className={cn("group relative flex h-[50px] w-40 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-dashed bg-white px-3 transition",
+            <label className={cn("group relative flex h-[50px] w-40 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-dashed bg-white px-3 dark:bg-panel transition",
               logo ? "border-line-2" : "border-line-2 hover:border-accent/60 hover:bg-accent-soft/30")}>
               {busy ? <Loader2 className="size-5 animate-spin text-accent" />
                 : logo
@@ -68,13 +68,13 @@ export function BrandFields({ workspaceId, value, onChange, namePlaceholder = "e
 
       <div className="mt-5">
         <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Preview of your header</p>
-        <div className="flex h-16 items-center justify-between gap-4 rounded-xl bg-white px-5 shadow-card ring-1 ring-line">
+        <div className="theme-light flex h-16 items-center justify-between gap-4 rounded-xl bg-white px-5 shadow-card ring-1 ring-line">
           {logo
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={logo} alt={name || "Your logo"} className="h-10 w-auto max-w-[55%] object-contain" />
             : <span className={cn("truncate text-[19px] font-semibold tracking-[-0.03em]", !name.trim() && "text-ink-3/60")}>{name.trim() || "Your name here"}</span>}
           <span className="hidden gap-5 sm:flex">{["Services", "About", "Contact"].map((x) => <span key={x} className="text-[13px] text-ink-3">{x}</span>)}</span>
-          <span className="hidden h-9 w-24 shrink-0 rounded-lg bg-ink/85 sm:block" />
+          <span className="hidden h-9 w-24 shrink-0 rounded-lg bg-black/85 sm:block" />
         </div>
       </div>
       {err && <p role="alert" className="mt-3 text-[13px] text-bad">{err}</p>}

@@ -77,7 +77,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(91,76,255,.10),transparent)]" />
       <div className="relative mx-auto grid min-h-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_340px] lg:px-8">
         <div className="order-2 lg:order-1">
-          <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06]">
+          <div className="theme-light overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06] dark:ring-white/10">
             <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-4 py-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
               <span className="ms-3 h-5 flex-1 rounded-md bg-white" />
@@ -89,8 +89,8 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={brand.logoUrl} alt={brand.name || "Your logo"} className="h-8 w-auto max-w-[45%] object-contain" />
                     : brand.name ? <span className="truncate text-[17px] font-semibold tracking-[-0.02em]">{brand.name}</span>
-                    : <span className="h-4 w-24 rounded-full bg-ink/80" />}
-                  <span className="hidden gap-3 sm:flex">{[0, 1, 2, 3].map((i) => <span key={i} className="h-2.5 w-12 rounded-full bg-ink/10" />)}</span>
+                    : <span className="h-4 w-24 rounded-full bg-black/80" />}
+                  <span className="hidden gap-3 sm:flex">{[0, 1, 2, 3].map((i) => <span key={i} className="h-2.5 w-12 rounded-full bg-black/10" />)}</span>
                   <span className="h-7 w-20 rounded-full bg-accent/80" />
                 </div>
               )}
@@ -98,26 +98,26 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
                 <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#0d0c17] via-accent to-[#8b7bff]" : "bg-soft")}>
                   <div className="shimmer absolute inset-0" />
                   <div className="relative space-y-2.5">
-                    <span className={cn("block h-5 w-3/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-ink/15")} />
-                    <span className={cn("block h-5 w-2/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-ink/15")} />
-                    {show(2) && <span className={cn("block h-2.5 w-1/2 rounded-full animate-build-in", show(3) ? "bg-white/50" : "bg-ink/10")} />}
+                    <span className={cn("block h-5 w-3/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-black/15")} />
+                    <span className={cn("block h-5 w-2/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-black/15")} />
+                    {show(2) && <span className={cn("block h-2.5 w-1/2 rounded-full animate-build-in", show(3) ? "bg-white/50" : "bg-black/10")} />}
                     {show(2) && <span className="mt-4 block h-8 w-28 rounded-full bg-white animate-build-in" />}
                   </div>
                 </div>
               )}
               {show(2) && (
                 <div className="space-y-2 animate-build-in">
-                  <span className="block h-3 w-1/3 rounded-full bg-ink/70" />
-                  <span className="block h-2 w-2/3 rounded-full bg-ink/10" />
+                  <span className="block h-3 w-1/3 rounded-full bg-black/70" />
+                  <span className="block h-2 w-2/3 rounded-full bg-black/10" />
                 </div>
               )}
               {show(4) && (
                 <div className="grid grid-cols-3 gap-3">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="space-y-2 rounded-xl border border-line p-3 animate-build-in" style={{ animationDelay: `${i * 120}ms` }}>
-                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#8b7bff]/15", "bg-ink/10"][i])} />
-                      <span className="block h-2 w-3/4 rounded-full bg-ink/40" />
-                      <span className="block h-2 w-1/2 rounded-full bg-ink/10" />
+                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#8b7bff]/15", "bg-black/10"][i])} />
+                      <span className="block h-2 w-3/4 rounded-full bg-black/40" />
+                      <span className="block h-2 w-1/2 rounded-full bg-black/10" />
                     </div>
                   ))}
                 </div>
@@ -126,7 +126,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
           </div>
         </div>
         <div className="order-1 lg:order-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-medium text-accent shadow-sm ring-1 ring-accent/15"><Sparkles className="size-3.5" />{live ? "AI is designing" : "Designing (demo mode)"}</span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-panel px-3 py-1 text-[13px] font-medium text-accent shadow-sm ring-1 ring-accent/15"><Sparkles className="size-3.5" />{live ? "AI is designing" : "Designing (demo mode)"}</span>
           <h1 className="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Building your website</h1>
           {label && <p className="mt-2 line-clamp-2 text-[15px] text-ink-2">&ldquo;{label}&rdquo;</p>}
           <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#8b7bff] transition-all duration-700" style={{ width: `${pct}%` }} /></div>
@@ -229,7 +229,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
   if (result) {
     return (
       <div className="mx-auto max-w-2xl animate-fade-up">
-        <div className="rounded-3xl bg-white p-8 shadow-[0_30px_80px_-30px_rgba(17,17,24,.3)] ring-1 ring-black/5 sm:p-10">
+        <div className="rounded-3xl bg-panel p-8 shadow-[0_30px_80px_-30px_rgba(17,17,24,.3)] ring-1 ring-black/5 dark:ring-white/10 sm:p-10">
           <div className="flex size-14 items-center justify-center rounded-2xl bg-good text-white animate-pop"><Check className="size-7" strokeWidth={2.5} /></div>
           <h1 className="mt-6 text-3xl font-semibold tracking-[-0.03em]">Your new website is ready</h1>
           <p className="mt-2 text-ink-2">{mode === "url" ? "We rebuilt it with a fresh, modern design." : "Here's what we made."}</p>
@@ -277,14 +277,14 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
           <h1 className="mt-2 text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.6rem]">What&apos;s your website called?</h1>
           <p className="mt-3 max-w-lg text-[16px] text-ink-2">Add your name and logo now and they&apos;ll be on your website from the very first look.</p>
           <form onSubmit={(e) => { e.preventDefault(); void generate(); }}
-            className="mt-8 rounded-[18px] bg-white p-5 shadow-[0_30px_80px_-24px_rgba(91,76,255,.35)] ring-1 ring-black/[.06] sm:p-7">
+            className="mt-8 rounded-[18px] bg-panel p-5 shadow-[0_30px_80px_-24px_rgba(91,76,255,.35)] ring-1 ring-black/[.06] dark:ring-white/10 sm:p-7">
             <BrandFields workspaceId={workspaceId} value={brand} onChange={setBrand} autoFocus
               namePlaceholder={mode === "url" ? "Leave blank to keep the name from your current site" : "e.g. Hazel & Co Florists"} />
             <div className="mt-7 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" onClick={() => { const none = { name: "", logo: "" }; setBrand(none); void generate(none); }} className="text-[14px] font-medium text-ink-3 hover:text-ink">
                 {mode === "url" ? "Skip, keep my current name" : "Skip, choose a name for me"}
               </button>
-              <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-[15px] font-semibold text-white transition hover:bg-accent">
+              <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-[15px] font-semibold text-on-ink transition hover:bg-accent">
                 <Sparkles className="size-4" />{mode === "url" ? "Redesign my website" : "Build my website"}
               </button>
             </div>
@@ -314,7 +314,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); next(); }}
-          className="mt-9 rounded-[18px] bg-white p-2 shadow-[0_30px_80px_-24px_rgba(91,76,255,.4)] ring-1 ring-black/[.06] transition focus-within:ring-2 focus-within:ring-accent/40">
+          className="mt-9 rounded-[18px] bg-panel p-2 shadow-[0_30px_80px_-24px_rgba(91,76,255,.4)] ring-1 ring-black/[.06] dark:ring-white/10 transition focus-within:ring-2 focus-within:ring-accent/40">
           {mode === "url" && (
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Globe className="size-5 shrink-0 text-accent" />
@@ -334,7 +334,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
                 </>
               ) : (
                 <>
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-accent shadow-sm"><Upload className="size-5" /></span>
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-panel text-accent shadow-sm"><Upload className="size-5" /></span>
                   <span className="mt-1 text-[15px] font-semibold">Drop in a screenshot</span>
                   <span className="text-xs text-ink-3">PNG, JPG or WebP, up to 10 MB</span>
                 </>
@@ -356,13 +356,13 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
             <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1">
               {MODES.map((m) => (
                 <button key={m.id} type="button" onClick={() => { setMode(m.id); setError(""); }}
-                  className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition", mode === m.id ? "bg-white text-ink shadow-sm" : "text-ink-3 hover:text-ink")}>
+                  className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition", mode === m.id ? "bg-panel text-ink shadow-sm" : "text-ink-3 hover:text-ink")}>
                   <m.icon className="size-3.5" />{m.label}
                 </button>
               ))}
             </div>
             <button type="submit" disabled={!canSubmit} aria-label="Next: name your website"
-              className="ms-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-accent disabled:bg-ink/25">
+              className="ms-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-on-ink transition hover:bg-accent disabled:bg-ink/25">
               Next<ArrowRight className="size-4" />
             </button>
           </div>
@@ -375,7 +375,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
             <span className="py-1.5 text-[13px] text-ink-3">Try:</span>
             {EXAMPLES.map((ex) => (
               <button type="button" key={ex.label} onClick={() => setPrompt(ex.text)}
-                className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] text-ink-2 transition hover:border-accent/30 hover:text-accent">{ex.label}</button>
+                className="rounded-full border border-line bg-panel px-3.5 py-1.5 text-[13px] text-ink-2 transition hover:border-accent/30 hover:text-accent">{ex.label}</button>
             ))}
           </div>
         )}

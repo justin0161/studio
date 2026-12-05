@@ -79,7 +79,7 @@ function AppRow({ a, active, onNavigate }: { a: SidebarApp; active: boolean; onN
           <button type="button" role="switch" aria-checked={false} disabled={pending} onClick={turnOn}
             aria-label={a.quick ? `Turn on ${a.app.name}` : `Choose where to turn on ${a.app.name}`}
             title={a.quick ? "Turn on" : "Choose a website"}
-            className="absolute end-1.5 flex h-[18px] w-[30px] items-center rounded-full bg-line-2 p-0.5 transition hover:bg-ink-3/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-wait">
+            className="absolute end-1.5 flex h-[18px] w-[30px] items-center rounded-full bg-line-2 p-0.5 transition hover:bg-ink-3/40 dark:bg-white/15 dark:hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-wait">
             <span className={cn("flex size-[14px] items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-300", pending && "translate-x-3 rtl:-translate-x-3")}>
               {pending && <Loader2 className="size-2.5 animate-spin text-accent" />}
             </span>

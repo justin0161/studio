@@ -50,7 +50,7 @@ export default async function TemplatePreview({ params }: Props) {
             <nav aria-label="Template pages" className="mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
               {doc.pages.map((p) => (
                 <Link key={p.id} href={p.slug ? `${base}/${p.slug}` : base} scroll={false}
-                  className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition", p.id === page.id ? "bg-ink text-white" : "bg-panel text-ink-2 ring-1 ring-line hover:text-ink")}>{p.title}</Link>
+                  className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition", p.id === page.id ? "bg-ink text-on-ink" : "bg-panel text-ink-2 ring-1 ring-line hover:text-ink")}>{p.title}</Link>
               ))}
             </nav>
           )}

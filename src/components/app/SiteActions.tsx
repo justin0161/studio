@@ -37,7 +37,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
     <div className="relative" ref={ref}>
       <div className="flex items-center gap-1.5">
         {!compact && site.status !== "archived" && (
-          <Link href={`/editor/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-white hover:bg-black"><Pencil className="size-3.5" /> Edit</Link>
+          <Link href={`/editor/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-hover"><Pencil className="size-3.5" /> Edit</Link>
         )}
         <button onClick={() => setOpen((o) => !o)} disabled={pending} className={cn("inline-flex size-8 items-center justify-center rounded-lg border border-line-2 bg-panel text-ink-2 hover:bg-soft", pending && "animate-pulse")} aria-label="Website actions">
           <MoreHorizontal className="size-4" />

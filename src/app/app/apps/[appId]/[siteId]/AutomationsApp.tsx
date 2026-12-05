@@ -146,7 +146,7 @@ function Chip({ app, tone, children }: { app: string | null; tone: "when" | "the
   const a = app && app !== "webhook" ? appById(app) : null;
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full py-1 ps-1 pe-2.5 font-medium", tone === "when" ? "bg-accent-soft text-accent-ink" : "bg-soft text-ink-2")}>
-      {a ? <AppIcon app={a} size={20} /> : <span className={cn("flex size-5 items-center justify-center rounded-full", tone === "when" ? "bg-accent text-white" : "bg-ink text-white")}>{app === "webhook" ? <Send className="size-2.5" /> : <Zap className="size-2.5" />}</span>}
+      {a ? <AppIcon app={a} size={20} /> : <span className={cn("flex size-5 items-center justify-center rounded-full", tone === "when" ? "bg-accent text-white" : "bg-ink text-on-ink")}>{app === "webhook" ? <Send className="size-2.5" /> : <Zap className="size-2.5" />}</span>}
       {children}
     </span>
   );
@@ -172,7 +172,7 @@ function Editor({ rule, services, onClose, onSave }: { rule: Rule; services: str
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Edit automation" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
       <div className="absolute inset-y-0 end-0 flex w-full max-w-[520px] flex-col bg-canvas shadow-2xl animate-[slide-in-right_.28s_cubic-bezier(.2,.8,.2,1)_both]">
         <div className="flex items-center justify-between border-b border-line bg-panel px-6 py-4">
           <p className="text-[17px] font-semibold">Automation</p>

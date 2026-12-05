@@ -1,9 +1,9 @@
 // Contacts: one list of everyone who has been in touch through any app.
 export const STAGES = {
   new: { label: "New", tone: "bg-accent-soft text-accent-ink", dot: "#5b4cff" },
-  contacted: { label: "Contacted", tone: "bg-[#e0f2fe] text-[#0369a1]", dot: "#0ea5e9" },
+  contacted: { label: "Contacted", tone: "bg-[#e0f2fe] text-[#0369a1] dark:bg-[#0c2a3d] dark:text-[#7dd3fc]", dot: "#0ea5e9" },
   customer: { label: "Customer", tone: "bg-good-soft text-good", dot: "#10b981" },
-  vip: { label: "VIP", tone: "bg-[#fef3c7] text-[#b45309]", dot: "#f59e0b" },
+  vip: { label: "VIP", tone: "bg-warn-soft text-warn", dot: "#f59e0b" },
   lost: { label: "Not interested", tone: "bg-soft text-ink-3", dot: "#a1a1aa" },
 } as const;
 export type Stage = keyof typeof STAGES;

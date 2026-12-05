@@ -128,7 +128,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   ];
 
   const chip = (on: boolean) => cn("inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition",
-    on ? "border-ink bg-ink text-white" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
+    on ? "border-ink bg-ink text-on-ink" : "border-line-2 bg-panel text-ink-2 hover:border-ink-3 hover:text-ink");
   const select = "h-9 rounded-[10px] border border-line-2 bg-panel ps-3 pe-8 text-[13px] font-medium text-ink-2 outline-none transition hover:border-ink-3 focus:border-accent focus:ring-4 focus:ring-accent/10";
 
   return (
@@ -189,9 +189,9 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
           )}
         </div>
         <button type="button" onClick={() => setMore((m) => !m)} aria-expanded={more} aria-controls="template-more-filters" aria-label={filtersOn ? `Filters (${filtersOn} on)` : "Filters"}
-          className={cn("relative flex h-12 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-[13.5px] font-semibold transition lg:hidden", more || filtersOn ? "border-ink bg-ink text-white" : "border-line-2 bg-panel text-ink-2")}>
+          className={cn("relative flex h-12 shrink-0 items-center gap-2 rounded-2xl border px-3.5 text-[13.5px] font-semibold transition lg:hidden", more || filtersOn ? "border-ink bg-ink text-on-ink" : "border-line-2 bg-panel text-ink-2")}>
           <SlidersHorizontal className="size-4" /><span className="hidden sm:inline">Filters</span>
-          {filtersOn > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-ink">{filtersOn}</span>}
+          {filtersOn > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-on-ink text-[11px] font-bold text-ink">{filtersOn}</span>}
         </button>
       </div>
 
@@ -217,7 +217,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
             return (
               <button key={c.key} type="button" aria-pressed={on} aria-label={`${c.label} (${c.count})`} title={`${c.label} · ${c.count}`} disabled={!c.count && !on}
                 onClick={() => set({ colour: on ? null : c.key })}
-                className={cn("relative size-[18px] rounded-full ring-1 ring-inset ring-black/10 transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:scale-100",
+                className={cn("relative size-[18px] rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/25 transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:scale-100",
                   on && "ring-2 ring-offset-2 ring-offset-panel ring-ink")}
                 style={{ background: c.swatch }} />
             );

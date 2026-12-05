@@ -4,6 +4,7 @@ import "./globals.css";
 import { Translator } from "@/i18n/Translator";
 import { InlineScript } from "@/i18n/InlineScript";
 import { bootScript } from "@/i18n/languages";
+import { themeBootScript } from "@/lib/theme";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description: "Create, redesign, publish and manage beautiful websites using AI, all from one dashboard.",
 };
 
-export const viewport: Viewport = { themeColor: "#f6f6f8", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f4f4f5", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,6 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Applies the chosen language before the first paint. */}
         <InlineScript html={bootScript()} />
+        {/* Applies light or dark mode in the dashboard before the first paint. */}
+        <InlineScript html={themeBootScript()} />
       </head>
       <body className="min-h-full font-sans">
         {children}

@@ -107,7 +107,7 @@ export function ContactsApp(props: {
 function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={onClose} />
       <div className="absolute inset-y-0 end-0 w-full max-w-[440px] overflow-y-auto bg-panel shadow-2xl animate-[slide-in-right_.28s_cubic-bezier(.2,.8,.2,1)_both]">
         <button autoFocus onClick={onClose} aria-label="Close" className="absolute end-3 top-3 rounded-lg p-2 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-5" /></button>
         {children}

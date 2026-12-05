@@ -82,7 +82,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               {series.map(([d, n]) => (
                 <div key={d} className="group relative flex-1">
                   <div className="w-full rounded-t bg-accent/80 transition group-hover:bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / maxDay) * 150)}px`, opacity: n ? 1 : 0.25 }} />
-                  <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2 py-1 text-[11px] text-white group-hover:block">{d.slice(5)}: {n}</span>
+                  <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2 py-1 text-[11px] text-on-ink group-hover:block">{d.slice(5)}: {n}</span>
                 </div>
               ))}
             </div>

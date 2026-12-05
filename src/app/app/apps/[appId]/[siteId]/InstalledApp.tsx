@@ -46,11 +46,11 @@ export function SaveBar({ dirty, saving, onSave, onReset }: { dirty: boolean; sa
   useLiftHelper(dirty || saving);
   if (!dirty && !saving) return null;
   return (
-    <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-pop animate-fade-up sm:px-5">
+    <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-on-ink shadow-pop animate-fade-up sm:px-5">
       <p className="text-[13.5px] text-white/80">You have unsaved changes</p>
       <div className="flex gap-2">
         <button onClick={onReset} disabled={saving} className="h-9 rounded-[9px] px-3 text-[13px] font-medium text-white/70 hover:text-white">Discard</button>
-        <button onClick={onSave} disabled={saving} className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-white px-3.5 text-[13px] font-semibold text-ink">
+        <button onClick={onSave} disabled={saving} className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-white px-3.5 text-[13px] font-semibold text-zinc-950">
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}Save
         </button>
       </div>

@@ -138,7 +138,7 @@ function LanguageDialog({ ai, current, onClose }: { ai: boolean; current: string
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-start sm:px-4 sm:pt-[10vh]" role="dialog" aria-modal="true" aria-label="Choose your language">
-      <div className="absolute inset-0 bg-ink/25 backdrop-blur-[3px] animate-fade-in" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/25 backdrop-blur-[3px] animate-fade-in" onClick={onClose} />
       <div className="relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl bg-panel shadow-pop animate-palette sm:max-w-[520px] sm:rounded-2xl">
         <div className="flex items-start gap-3 px-5 pb-3 pt-5">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-[18px]" /></span>

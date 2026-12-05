@@ -122,7 +122,7 @@ export function RewardsView(props: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p className="text-[14.5px] font-semibold">{w.title}</p>
-                      <span className="rounded-full bg-[#f5f0ff] px-2 py-0.5 text-[11.5px] font-bold text-[#7202fd]">{w.points}</span>
+                      <span className="rounded-full bg-[#f5f0ff] px-2 py-0.5 text-[11.5px] font-bold text-[#7202fd] dark:bg-[#2a1850] dark:text-[#d6b8ff]">{w.points}</span>
                     </div>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{w.text}</p>
                     {w.progress && (
@@ -173,7 +173,7 @@ export function RewardsView(props: Props) {
                         <p className="truncate text-[13.5px] font-medium">{e.note || e.kind}</p>
                         <p className="text-[11.5px] text-ink-3">{new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
                       </div>
-                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#7202fd]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
+                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#7202fd] dark:text-[#c9a7ff]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
                     </li>
                   ))}
                 </ul>
@@ -199,7 +199,7 @@ function InviteCard({ url, rules }: { url: string; rules: Rewards["rules"] }) {
   };
   return (
     <Card className="h-full p-5">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[#fdf2f8] text-[#db2777]"><Gift className="size-5" /></span>
+      <span className="flex size-10 items-center justify-center rounded-xl bg-[#fdf2f8] text-[#db2777] dark:bg-[#3a1428] dark:text-[#f9a8d4]"><Gift className="size-5" /></span>
       <h3 className="mt-3 text-[15.5px] font-semibold">Invite friends</h3>
       <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Share your link. When a friend publishes their first website, you get <strong className="text-ink">{rules.referral}</strong> points and they get <strong className="text-ink">{rules.referred}</strong>.</p>
       <div className="mt-4 flex items-center gap-2 rounded-xl bg-soft p-1.5 ps-3">
@@ -233,7 +233,7 @@ function FeedbackCard({ rewardReady, points, onEarned }: { rewardReady: boolean;
   });
   return (
     <Card className="h-full p-5">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[#ecfdf5] text-[#059669]"><MessageSquare className="size-5" /></span>
+      <span className="flex size-10 items-center justify-center rounded-xl bg-good-soft text-good"><MessageSquare className="size-5" /></span>
       <h3 className="mt-3 text-[15.5px] font-semibold">Share feedback</h3>
       <p className="mt-1 text-[13px] leading-relaxed text-ink-3">{rewardReady ? <>Earn <strong className="text-ink">{points}</strong> points for your next message (20 characters or more).</> : "Your weekly feedback reward is used, but we'd still love to hear from you."}</p>
       {done ? (
@@ -287,7 +287,7 @@ function RewardCard(props: {
   return (
     <Card className="p-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ede9fe] to-[#fae8ff] text-[#7202fd]"><props.icon className="size-5" /></span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ede9fe] to-[#fae8ff] text-[#7202fd] dark:from-[#251a4a] dark:to-[#33183f] dark:text-[#d6b8ff]"><props.icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold">{props.title}</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3">{props.text}</p>
@@ -297,7 +297,7 @@ function RewardCard(props: {
       {error && <p role="alert" className="mt-3 text-[12.5px] text-bad">{error}</p>}
       {ok && <p className="mt-3 text-[12.5px] font-medium text-good">Unlocked! It&apos;s ready to use.</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[13px] font-bold tabular-nums text-[#7202fd]">{fmtPoints(props.cost)} points</span>
+        <span className="text-[13px] font-bold tabular-nums text-[#7202fd] dark:text-[#c9a7ff]">{fmtPoints(props.cost)} points</span>
         <Button size="sm" variant="accent" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : null}{props.maxed ? (props.maxedLabel ?? "Limit reached") : short ? `${fmtPoints(props.cost - props.balance)} to go` : "Unlock"}
         </Button>

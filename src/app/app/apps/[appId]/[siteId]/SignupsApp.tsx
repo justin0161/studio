@@ -110,7 +110,7 @@ function Preview({ s, primary }: { s: SignupSettings; primary: string }) {
             <div className="mt-2 flex gap-2"><span className="h-8 flex-1 rounded-lg bg-white/10" /><span className="flex h-8 items-center rounded-full px-3 text-[12px] font-semibold" style={{ background: primary, color: contrastText(primary) }}>{s.button}</span></div>
           </div>
         ) : (
-          <div className="mx-auto max-w-[300px] overflow-hidden rounded-2xl bg-white text-[#111] shadow-xl">
+          <div className="theme-light mx-auto max-w-[300px] overflow-hidden rounded-2xl bg-white text-[#111] shadow-xl">
             <div className="h-14" style={{ background: primary }} />
             <div className="px-5 pb-5 pt-4 text-center">
               <p className="text-[16px] font-semibold leading-tight">{s.headline}</p>

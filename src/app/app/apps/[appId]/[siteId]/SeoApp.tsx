@@ -416,7 +416,7 @@ function GooglePreview({ base, page, title, description, brand }: { base: string
   let crumbs = url;
   try { const u = new URL(url); crumbs = [u.host, ...u.pathname.split("/").filter(Boolean)].join(" › "); } catch {}
   return (
-    <div className="rounded-xl bg-white p-4 ring-1 ring-line" style={{ fontFamily: "arial, sans-serif" }}>
+    <div className="theme-light rounded-xl bg-white p-4 ring-1 ring-line" style={{ fontFamily: "arial, sans-serif" }}>
       <div className="flex items-center gap-2.5">
         <span className="flex size-7 items-center justify-center rounded-full bg-soft text-[12px] font-bold text-ink-2 ring-1 ring-line">{brand.slice(0, 1).toUpperCase()}</span>
         <div className="min-w-0 leading-tight">

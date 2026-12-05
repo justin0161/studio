@@ -81,8 +81,8 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 }
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
-const btnDark = cn(btn, "bg-ink text-white hover:bg-black");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(91,76,255,.7)] hover:bg-accent-ink");
+const btnDark = cn(btn, "bg-ink text-on-ink hover:bg-ink-hover");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(91,76,255,.7)] hover:bg-accent-strong");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -147,7 +147,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
             <div className="mt-6 flex flex-wrap gap-2">
               {online ? (
                 <>
-                  <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={cn(btn, "bg-ink text-white hover:bg-[#27272a]")}><ExternalLink className="size-4" />Visit site</a>
+                  <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={cn(btn, "bg-ink text-on-ink hover:bg-ink-hover")}><ExternalLink className="size-4" />Visit site</a>
                   {data.unpublishedChanges && data.canEdit && <button onClick={goLive} disabled={pending} className={btnAccent}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Publish changes</button>}
                 </>
               ) : (
@@ -185,7 +185,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
         <div className="inline-flex gap-1 rounded-2xl bg-panel shadow-card p-1">
           {TABS.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-[13.5px] font-medium transition", tab === t.key ? "bg-ink text-white shadow-sm" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+              className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-[13.5px] font-medium transition", tab === t.key ? "bg-ink text-on-ink shadow-sm" : "text-ink-2 hover:bg-soft hover:text-ink")}>
               <t.icon className="size-4" />{t.label}
               {t.key === "domains" && data.domains.length > 0 && <span className={cn("rounded-full px-1.5 text-[11px]", tab === t.key ? "bg-white/20" : "bg-soft")}>{data.domains.length}</span>}
             </button>
