@@ -1,8 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, pageCount } from "@/lib/site/templates";
-import { searchTemplates } from "@/lib/site/template-search";
+import { HANDMADE_TEMPLATES, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, pageCount, templateById, type Template } from "@/lib/site/templates";
+import { DESIGN_STYLES } from "@/lib/site/templates-generated";
+import { searchTemplateLibrary, searchTemplates, suggestionIndex } from "@/lib/site/template-search";
 import { INDUSTRIES } from "@/lib/site/industries";
 import { assessSite } from "@/lib/site/quality";
+
+function expectGoodSite(t: Template) {
+  const doc = buildTemplate(t);
+  expect(doc.pages.length, t.id).toBe(pageCount(t));
+  expect(doc.brand.name).toBe(t.name);
+  if (t.copy) expect((doc.pages[0].sections.find((x) => x.type === "hero")!.props as { heading: string }).heading).toBe(t.copy[0]);
+  const report = assessSite(doc);
+  const fails = report.checks.filter((c) => c.status === "fail").map((c) => `${c.label}: ${c.detail}`);
+  expect(fails, t.id).toEqual([]);
+  // One-page sites link to sections that exist on the page.
+  if (pageCount(t) === 1) {
+    expect(doc.pages[0].sections.some((s) => s.type === "contact")).toBe(true);
+    expect(JSON.stringify(doc)).not.toMatch(/"href":"\/(contact|services|about|portfolio|menu|pricing)"/);
+  }
+}
 
 describe("template library", () => {
   it("has unique ids and names, valid business types and categories", () => {
@@ -21,35 +37,69 @@ describe("template library", () => {
     expect([...counts].some((n) => n >= 6)).toBe(true);
   });
 
-  it("never repeats a design: no two templates share colours, or the same type, fonts and layout", () => {
-    const colours = TEMPLATES.map((t) => `${t.palette.primary}|${t.palette.background}|${t.fonts.join("+")}`);
-    expect(new Set(colours).size).toBe(TEMPLATES.length);
-    const layouts = TEMPLATES.map((t) => `${t.industry}|${t.look}|${t.hero}|${t.pages.length}`);
-    expect(new Set(layouts).size).toBe(TEMPLATES.length);
+  it("never repeats a design: no two hand-made templates share colours, or the same type, fonts and layout", () => {
+    const colours = HANDMADE_TEMPLATES.map((t) => `${t.palette.primary}|${t.palette.background}|${t.fonts.join("+")}`);
+    expect(new Set(colours).size).toBe(HANDMADE_TEMPLATES.length);
+    const layouts = HANDMADE_TEMPLATES.map((t) => `${t.industry}|${t.look}|${t.hero}|${t.pages.length}`);
+    expect(new Set(layouts).size).toBe(HANDMADE_TEMPLATES.length);
   });
 
-  it.each(TEMPLATES.map((t) => [t.id, t] as const))("%s builds a site that passes every check", (_id, t) => {
-    const doc = buildTemplate(t);
-    expect(doc.pages.length).toBe(pageCount(t));
-    expect(doc.brand.name).toBe(t.name);
-    const report = assessSite(doc);
-    const fails = report.checks.filter((c) => c.status === "fail").map((c) => `${c.label}: ${c.detail}`);
-    expect(fails).toEqual([]);
-    // One-page sites link to sections that exist on the page.
-    if (pageCount(t) === 1) {
-      expect(doc.pages[0].sections.some((s) => s.type === "contact")).toBe(true);
-      expect(JSON.stringify(doc)).not.toMatch(/"href":"\/(contact|services|about|portfolio|menu|pricing)"/);
-    }
+  it("never gives one business type the same layout or colours twice, across all of them", () => {
+    expect(new Set(TEMPLATES.map((t) => `${t.industry}|${t.look}|${t.hero}|${t.pages.length}`)).size).toBe(TEMPLATES.length);
+    expect(new Set(TEMPLATES.map((t) => `${t.industry}|${t.palette.primary}|${t.palette.background}|${t.fonts.join("+")}`)).size).toBe(TEMPLATES.length);
   });
+
+  it.each(HANDMADE_TEMPLATES.map((t) => [t.id, t] as const))("%s builds a site that passes every check", (_id, t) => {
+    expectGoodSite(t);
+  });
+
+  it("builds every generated template into a site that passes every check", () => {
+    const generated = TEMPLATES.filter((t) => t.styleKey);
+    const failed: string[] = [];
+    for (const t of generated) {
+      try { expectGoodSite(t); } catch (e) { failed.push(`${t.id}: ${(e as Error).message.split("\n")[0]}`); }
+    }
+    expect(failed).toEqual([]);
+  }, 180_000);
 
   it("never opens two templates with the same headline", () => {
     const seen = new Map<string, string>();
     for (const tpl of TEMPLATES) {
-      const hero = buildTemplate(tpl).pages[0].sections.find((x) => x.type === "hero")!;
-      const heading = (hero.props as { heading: string }).heading;
+      // Generated templates open with their own copy (checked in the build test above); hand-made ones are built.
+      const heading = tpl.styleKey ? tpl.copy![0] : (buildTemplate(tpl).pages[0].sections.find((x) => x.type === "hero")!.props as { heading: string }).heading;
       expect(seen.get(heading), `${tpl.id} repeats ${seen.get(heading)}'s headline "${heading}"`).toBeUndefined();
       seen.set(heading, tpl.id);
     }
+  });
+
+  it("has thousands of themes, for every business type, in every design style", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(3000);
+    for (const i of INDUSTRIES) expect(TEMPLATES.filter((t) => t.industry === i.key).length, i.key).toBeGreaterThanOrEqual(10);
+    for (const s of DESIGN_STYLES) expect(TEMPLATES.filter((t) => t.styleKey === s.key).length, s.key).toBeGreaterThanOrEqual(60);
+    for (const t of TEMPLATES) expect(templateById(t.id)).toBe(t);
+  });
+
+  it("marks the best few in each category as top picks, and shows them first", () => {
+    for (const c of TEMPLATE_CATEGORIES) {
+      const picks = TEMPLATES.filter((t) => t.category === c.key && t.topPick);
+      expect(picks.length, c.key).toBe(6);
+      expect(new Set(picks.map((t) => t.industry)).size, c.key).toBeGreaterThanOrEqual(2);
+    }
+    const n = TEMPLATES.filter((t) => t.topPick).length;
+    expect(TEMPLATES.slice(0, n).every((t) => t.topPick)).toBe(true);
+    const top = searchTemplateLibrary({ top: "1" }).results;
+    expect(top.length).toBe(n);
+    expect(searchTemplateLibrary({ q: "top picks bakery" }).results.slice(0, 1).every((t) => t.topPick)).toBe(true);
+    // Within a search, top picks come before other equally good matches.
+    const bakeries = searchTemplates({ q: "bakery" });
+    const firstPlain = bakeries.findIndex((t) => !t.topPick);
+    expect(bakeries.slice(firstPlain).some((t) => t.topPick && t.industry === "bakery")).toBe(false);
+  });
+
+  it("only sends hand-made and top-pick template names to the browser", () => {
+    const named = suggestionIndex().filter((s) => s.kind === "template");
+    expect(named.length).toBeLessThan(600);
+    expect(named.every((s) => { const t = templateById(s.id!)!; return t.topPick || !t.styleKey; })).toBe(true);
   });
 
   it("searches and filters", () => {

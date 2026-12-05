@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, LayoutTemplate, SearchX, Sparkles } from "lucide-react";
+import { Eye, LayoutTemplate, SearchX, Sparkles, Star } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
@@ -13,14 +13,14 @@ import { TemplateFilters } from "./TemplateFilters";
 import { CATEGORY_LABELS, COLOUR_LABELS, LOOK_LABELS, MOTION_LABELS, PAGE_LABELS, SORT_LABELS, labelFor } from "./labels";
 import { UseTemplateButton } from "./UseTemplateButton";
 
-export const metadata: Metadata = { title: "Templates" };
+export const metadata: Metadata = { title: "Themes" };
 
 const PAGE_SIZE = 24;
 
-export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; show?: string }> }) {
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; top?: string; show?: string }> }) {
   const ctx = await getContext();
   const sp = await searchParams;
-  const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort };
+  const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort, top: sp.top === "1" ? "1" : undefined };
   const search = searchTemplateLibrary(filters);
   const results = search.results;
   const show = Math.min(results.length, Math.max(PAGE_SIZE, Number(sp.show) || PAGE_SIZE));
@@ -38,13 +38,14 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   // The business types with the most templates make the best starting searches.
   const byType = new Map<string, number>();
   for (const t of TEMPLATES) byType.set(industryOf(t).label, (byType.get(industryOf(t).label) ?? 0) + 1);
-  const popular = [...byType].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k).concat(["One page", "Dark", "Cinematic"]);
+  const topCount = count({ ...filters, top: "1" });
+  const popular = ["Top picks", ...[...byType].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k), "One page", "Dark", "Cinematic"];
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<LayoutTemplate />} title="Templates" description={`${TEMPLATES.length} complete websites with real copy, photos and pages for each kind of business. Pick one, then make it yours.`} />
+      <PageHeader icon={<LayoutTemplate />} title="Themes" description={`${TEMPLATES.length.toLocaleString("en-GB")} complete websites for ${byType.size} kinds of business, each with real copy, photos and pages. Top picks are marked with a star. Pick one, then make it yours.`} />
 
-      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined })}
+      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined, top: undefined })} topCount={topCount}
         suggestions={suggestionIndex()} popular={popular} />
 
       <div className="mt-6 space-y-2" aria-live="polite">
@@ -56,11 +57,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
         )}
         {search.match === "some" && (
           <p className="rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13.5px] text-warn ring-1 ring-inset ring-warn/25">
-            No template matches every word, so these are the closest. Try fewer words, or remove a filter.
+            No theme matches every word, so these are the closest. Try fewer words, or remove a filter.
           </p>
         )}
         <p className="text-[13.5px] text-ink-3">
-          {results.length === 0 ? "No templates match." : `Showing ${visible.length} of ${results.length} template${results.length === 1 ? "" : "s"}`}
+          {results.length === 0 ? "No themes match." : `Showing ${visible.length} of ${results.length.toLocaleString("en-GB")} theme${results.length === 1 ? "" : "s"}`}
           {filters.category && <> in <span className="font-medium text-ink-2">{labelFor(CATEGORY_LABELS, filters.category, categoryLabel(filters.category))}</span></>}
         </p>
       </div>
@@ -85,7 +86,10 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
               <article key={tpl.id} className="group">
                 <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] dark:ring-white/10 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.4)]" aria-label={`Preview ${tpl.name}`}>
                   <Thumbnail aspect={0.75} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                  <span className="absolute start-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
+                  <span className="absolute start-3 top-3 flex gap-1.5">
+                    {tpl.topPick && <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-950 shadow-sm"><Star className="size-3 fill-current" />Top pick</span>}
+                    <span className="rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
+                  </span>
                   {tpl.motion !== "subtle" && (
                     <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-950 shadow-sm backdrop-blur">
                       <Sparkles className="size-3 text-accent" />{tpl.motion === "cinematic" ? "Cinematic" : "Animated"}
@@ -114,7 +118,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
 
       {show < results.length && (
         <div className="mt-12 flex justify-center">
-          <ButtonLink href={`/app/templates?${more}`} variant="secondary" scroll={false}><LayoutTemplate className="size-4" />Show more templates ({results.length - show} left)</ButtonLink>
+          <ButtonLink href={`/app/templates?${more}`} variant="secondary" scroll={false}><LayoutTemplate className="size-4" />Show more themes ({results.length - show} left)</ButtonLink>
         </div>
       )}
     </div>

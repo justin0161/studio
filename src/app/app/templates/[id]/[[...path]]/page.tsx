@@ -14,7 +14,7 @@ type Props = { params: Promise<{ id: string; path?: string[] }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const tpl = templateById(id);
-  return { title: tpl ? `${tpl.name} template` : "Template" };
+  return { title: tpl ? `${tpl.name} theme` : "Theme" };
 }
 
 export default async function TemplatePreview({ params }: Props) {
@@ -33,7 +33,7 @@ export default async function TemplatePreview({ params }: Props) {
 
   return (
     <div className="animate-fade-up">
-      <Link href="/app/templates" className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All templates</Link>
+      <Link href="/app/templates" className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All themes</Link>
 
       <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -41,13 +41,13 @@ export default async function TemplatePreview({ params }: Props) {
           <h1 className="mt-1.5 text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.8rem]">{tpl.name}</h1>
           <p className="mt-2 text-[15px] text-ink-2">{ind.label} · {tpl.style} · {n === 1 ? "one scrolling page" : `${n} pages`}</p>
         </div>
-        <UseTemplateButton templateId={tpl.id} templateName={tpl.name} workspaceId={ctx.workspace.id} size="lg" label="Use this template" />
+        <UseTemplateButton templateId={tpl.id} templateName={tpl.name} workspaceId={ctx.workspace.id} size="lg" label="Use this theme" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">
           {n > 1 && (
-            <nav aria-label="Template pages" className="mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+            <nav aria-label="Theme pages" className="mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
               {doc.pages.map((p) => (
                 <Link key={p.id} href={p.slug ? `${base}/${p.slug}` : base} scroll={false}
                   className={cn("shrink-0 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition", p.id === page.id ? "bg-ink text-on-ink" : "bg-panel text-ink-2 ring-1 ring-line hover:text-ink")}>{p.title}</Link>

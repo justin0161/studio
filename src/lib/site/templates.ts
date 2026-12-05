@@ -14,6 +14,7 @@ import { generateDemoSite, type TemplateDesign } from "./demo-generator";
 import { polishSite } from "./quality";
 import { MODERN_TEMPLATES } from "./templates-modern";
 import { SIGNATURE_TEMPLATES } from "./templates-signature";
+import { DESIGN_STYLES, generateTemplates } from "./templates-generated";
 
 export const TEMPLATE_CATEGORIES = [
   { key: "food", label: "Food & drink" },
@@ -58,6 +59,10 @@ export type Template = {
   copy?: [headline: string, intro: string];
   /** Scroll-driven 3D scenes added to the home page, straight after the banner. */
   immersive?: Immersive;
+  /** Set on generated templates: the design style (templates-generated.ts) it was made from. */
+  styleKey?: string;
+  /** One of the best few in its category, shown first and badged "Top pick". */
+  topPick?: boolean;
 };
 
 /** Photos are library photo ids (see photos.ts), so every one has been checked by eye. */
@@ -248,17 +253,55 @@ const CLASSIC: Template[] = [
 
 // ---------------------------------------------------------------- helpers
 
-/** Every template: the original collection, then the modern, animated one. */
-// The signature scroll-driven 3D collection leads, then the animated one, so the gallery opens on its most striking designs.
-export const TEMPLATES: Template[] = [...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES, ...CLASSIC];
+/** The hand-made collection: signature scroll-driven 3D designs, the animated modern set and the originals. */
+export const HANDMADE_TEMPLATES: Template[] = [...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES, ...CLASSIC];
 
-export const templateById = (id: string) => TEMPLATES.find((x) => x.id === id);
+const TOP_PICKS_PER_CATEGORY = 6;
+const FLAGSHIP = new Set(DESIGN_STYLES.filter((s) => s.flagship).map((s) => s.key));
+
+/**
+ * The best few in each category: the scroll-driven 3D designs first, then the cinematic
+ * modern ones, then the generated collection's flagship styles, spread across business types.
+ */
+function markTopPicks(all: Template[]): void {
+  const rank = (t: Template) => (t.immersive ? 0 : !t.styleKey && t.motion === "cinematic" ? 1 : !t.styleKey && t.motion === "lively" ? 2 : t.styleKey && FLAGSHIP.has(t.styleKey) ? 3 : 9);
+  for (const c of TEMPLATE_CATEGORIES) {
+    const pool = all.filter((t) => t.category === c.key && rank(t) < 9).sort((a, b) => rank(a) - rank(b));
+    const picked: Template[] = [];
+    const types = new Set<string>(), styles = new Set<string>();
+    // First pass: one per business type and design style; then fill any gaps.
+    for (const t of pool) {
+      if (picked.length >= TOP_PICKS_PER_CATEGORY) break;
+      if (types.has(t.industry) || (t.styleKey && styles.has(t.styleKey))) continue;
+      picked.push(t); types.add(t.industry); if (t.styleKey) styles.add(t.styleKey);
+    }
+    for (const t of pool) if (picked.length < TOP_PICKS_PER_CATEGORY && !picked.includes(t)) picked.push(t);
+    for (const t of picked) t.topPick = true;
+  }
+}
+
+function assemble(): Template[] {
+  const generated = generateTemplates(HANDMADE_TEMPLATES);
+  const all = [...HANDMADE_TEMPLATES, ...generated];
+  markTopPicks(all);
+  // Gallery order: top picks, the signature and modern sets, the generated collection, then the originals.
+  const tier = (t: Template) => (t.topPick ? 0 : t.immersive || MODERN_TEMPLATES.includes(t) ? 1 : t.styleKey ? 2 : 3);
+  return all.map((t, i) => [t, i] as const).sort((a, b) => tier(a[0]) - tier(b[0]) || a[1] - b[1]).map(([t]) => t);
+}
+
+/** Every template, in gallery order. Thousands, so look them up with templateById. */
+export const TEMPLATES: Template[] = assemble();
+
+const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]));
+export const templateById = (id: string) => BY_ID.get(id);
 export const categoryLabel = (key: string) => TEMPLATE_CATEGORIES.find((c) => c.key === key)?.label ?? key;
 export const industryOf = (tpl: Template) => INDUSTRIES.find((i) => i.key === tpl.industry)!;
 
 /** Pages a template has, including home (a one-page template has exactly 1). */
 export const pageCount = (tpl: Template) => 1 + tpl.pages.length;
 
+// With thousands of templates, only the most recently viewed few hundred are kept built.
+const CACHE_MAX = 400;
 const cache = new Map<string, SiteDoc>();
 /** The finished, polished website for a template. Deterministic, so it's cached per server. */
 /** "dm-sans" → "DM Sans", for showing a template's fonts to people. */
@@ -311,7 +354,11 @@ const OWN_COPY: Record<string, [headline: string, intro: string]> = {
 
 export function buildTemplate(tpl: Template): SiteDoc {
   const hit = cache.get(tpl.id);
-  if (hit) return structuredClone(hit);
+  if (hit) {
+    // Most recently used last, so the oldest is dropped first.
+    cache.delete(tpl.id); cache.set(tpl.id, hit);
+    return structuredClone(hit);
+  }
   const raw = generateDemoSite({
     prompt: "",
     industry: tpl.industry,
@@ -320,6 +367,7 @@ export function buildTemplate(tpl: Template): SiteDoc {
   if (tpl.immersive) addImmersive(raw, tpl.immersive);
   const { doc } = polishSite(raw, { structural: true });
   cache.set(tpl.id, doc);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
   return structuredClone(doc);
 }
 

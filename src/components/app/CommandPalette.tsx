@@ -14,8 +14,8 @@ export type PaletteTemplate = { id: string; name: string; kind: string };
 type Entry = { id: string; group: string; label: string; hint?: string; href: string; icon: ComponentType<{ className?: string }>; words: string };
 
 const PAGES: Omit<Entry, "group" | "words">[] = [
-  { id: "p-sites", label: "Websites", href: "/app", icon: LayoutGrid },
-  { id: "p-templates", label: "Templates", href: "/app/templates", icon: LayoutTemplate },
+  { id: "p-sites", label: "My websites", href: "/app", icon: LayoutGrid },
+  { id: "p-templates", label: "Themes", href: "/app/templates", icon: LayoutTemplate },
   { id: "p-hosting", label: "Hosting & domains", href: "/app/hosting", icon: Server },
   { id: "p-leads", label: "Enquiries", href: "/app/leads", icon: Inbox },
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
@@ -53,16 +53,16 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     }
     for (const p of PAGES) e.push({ ...p, group: "Go to", words: p.label });
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });
-    for (const t of templates) e.push({ id: `t-${t.id}`, group: "Templates", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
+    for (const t of templates) e.push({ id: `t-${t.id}`, group: "Themes", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
     return e;
   }, [sites, templates, isAdmin]);
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return all.filter((e) => e.group !== "Templates" && !(e.group === "Your websites" && e.id.startsWith("s-h-"))).slice(0, 14);
+    if (!terms.length) return all.filter((e) => e.group !== "Themes" && !(e.group === "Your websites" && e.id.startsWith("s-h-"))).slice(0, 14);
     const hits = all.filter((e) => terms.every((t) => e.words.toLowerCase().includes(t)));
-    const templatesHit = hits.filter((e) => e.group === "Templates").slice(0, 6);
-    return [...hits.filter((e) => e.group !== "Templates").slice(0, 12), ...templatesHit];
+    const templatesHit = hits.filter((e) => e.group === "Themes").slice(0, 6);
+    return [...hits.filter((e) => e.group !== "Themes").slice(0, 12), ...templatesHit];
   }, [q, all]);
 
   const go = (e: Entry | undefined) => { if (!e) return; onClose(); router.push(e.href); };

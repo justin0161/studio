@@ -9,7 +9,7 @@ import { BrandFields, type BrandDraft } from "@/components/app/BrandFields";
 import { createFromTemplate } from "@/app/actions/sites";
 
 /** "Use template" first asks for the business's name and logo, so the new site is theirs from the first look. */
-export function UseTemplateButton({ templateId, templateName, workspaceId, size = "sm", label = "Use template" }: {
+export function UseTemplateButton({ templateId, templateName, workspaceId, size = "sm", label = "Use theme" }: {
   templateId: string; templateName: string; workspaceId: string; size?: "sm" | "md" | "lg"; label?: string;
 }) {
   const router = useRouter();
@@ -44,7 +44,7 @@ export function UseTemplateButton({ templateId, templateName, workspaceId, size 
             className="w-full max-w-xl rounded-t-[22px] bg-panel p-6 shadow-pop animate-fade-up sm:rounded-[22px] sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">{templateName} template</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">{templateName} theme</p>
                 <h2 id="tpl-brand-title" className="mt-1.5 text-[1.5rem] font-semibold leading-tight tracking-[-0.03em]">What&apos;s your website called?</h2>
                 <p className="mt-1 text-[14px] text-ink-3">Your name and logo go in before the site is made.</p>
               </div>

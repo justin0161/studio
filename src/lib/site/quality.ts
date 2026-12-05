@@ -186,6 +186,9 @@ export type PolishOptions = {
   structural?: boolean;
 };
 
+/** Neutral sans families designed to carry both headings and body text on their own. */
+const SINGLE_FAMILY = new Set<string>(["inter", "inter-tight", "geist", "figtree", "instrument-sans", "plus-jakarta", "dm-sans", "manrope"]);
+
 export function polishSite(input: SiteDoc, opts: PolishOptions = {}): { doc: SiteDoc; fixes: string[] } {
   const structural = opts.structural ?? true;
   const doc: SiteDoc = JSON.parse(JSON.stringify(input));
@@ -342,7 +345,7 @@ export function assessSite(doc: SiteDoc): QualityReport {
   add("Design", "muted-contrast", "Secondary text is readable", contrast(mutedColor(t), t.background) >= 4.5 && contrast(mutedColor(t), t.surface) >= 4.5 ? true : "warn", "Supporting text is a little faint.");
   add("Design", "button-contrast", "Button labels stand out", Math.max(contrast(t.primary, "#ffffff"), contrast(t.primary, "#111111")) >= 4.5, "The brand colour is too mid-toned for readable button text.");
   add("Design", "dark-contrast", "Dark sections are readable", contrast(darkBg ? t.text : "#ffffff", darkTone) >= 7, "Text on dark sections lacks contrast.");
-  add("Design", "fonts", "Typography is a deliberate pairing", t.headingFont !== t.bodyFont || t.headingFont === "inter" ? true : "warn", "Heading and body use the same display font.");
+  add("Design", "fonts", "Typography is a deliberate pairing", t.headingFont !== t.bodyFont || SINGLE_FAMILY.has(t.headingFont) ? true : "warn", "Heading and body use the same display font.");
 
   // Images
   const refs = images(doc);

@@ -71,8 +71,8 @@ describe("industry detection", () => {
     ["A florist offering same-day bouquets", "florist"],
     ["An elegant florist in Bath with same-day flower delivery", "florist"],
     ["A wedding planner called Ever After Events in York", "events"],
-    ["Reformer Pilates studio in Clapham", "yoga"],
-    ["A day spa with massage and facials", "beauty"],
+    ["Reformer Pilates studio in Clapham", "pilates"],
+    ["A day spa with massage and facials", "spa"],
     ["A SaaS analytics startup", "tech"],
     ["An Italian restaurant in Bristol", "restaurant"],
   ])("%s", async (prompt, key) => {

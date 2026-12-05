@@ -8,7 +8,7 @@ const top = (q: string, n = 3) => searchTemplateLibrary({ q }).results.slice(0, 
 describe("template search", () => {
   it("understands plurals, other words for the same thing and filler words", () => {
     expect(top("bakeries")).toEqual(["bakery", "bakery", "bakery"]);
-    expect(top("my dog grooming website").every((i) => i.includes("pet"))).toBe(true);
+    expect(top("my dog grooming website")).toEqual(["groomer", "groomer", "groomer"]);
     expect(searchTemplates({ q: "hairdresser" }).length).toBeGreaterThan(3);
     expect(top("cafe", 1)).toEqual(top("coffee shop", 1));
   });

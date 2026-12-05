@@ -14,6 +14,14 @@ export const FONTS: Record<FontKey, { label: string; family: string; google: str
   "plus-jakarta": { label: "Plus Jakarta Sans", family: "Plus Jakarta Sans", google: "Plus+Jakarta+Sans:wght@400;500;600;700", stack: "'Plus Jakarta Sans', system-ui, sans-serif" },
   syne: { label: "Syne", family: "Syne", google: "Syne:wght@400;500;600;700", stack: "'Syne', system-ui, sans-serif" },
   "libre-baskerville": { label: "Libre Baskerville", family: "Libre Baskerville", google: "Libre+Baskerville:wght@400;700", stack: "'Libre Baskerville', Georgia, serif" },
+  geist: { label: "Geist", family: "Geist", google: "Geist:wght@400;500;600;700", stack: "'Geist', system-ui, sans-serif" },
+  "inter-tight": { label: "Inter Tight", family: "Inter Tight", google: "Inter+Tight:wght@400;500;600;700", stack: "'Inter Tight', system-ui, sans-serif" },
+  figtree: { label: "Figtree", family: "Figtree", google: "Figtree:wght@400;500;600;700", stack: "'Figtree', system-ui, sans-serif" },
+  "instrument-sans": { label: "Instrument Sans", family: "Instrument Sans", google: "Instrument+Sans:wght@400;500;600;700", stack: "'Instrument Sans', system-ui, sans-serif" },
+  sora: { label: "Sora", family: "Sora", google: "Sora:wght@400;500;600;700", stack: "'Sora', system-ui, sans-serif" },
+  unbounded: { label: "Unbounded", family: "Unbounded", google: "Unbounded:wght@400;500;600;700", stack: "'Unbounded', system-ui, sans-serif" },
+  newsreader: { label: "Newsreader", family: "Newsreader", google: "Newsreader:wght@400;500;600;700", stack: "'Newsreader', Georgia, serif" },
+  "bodoni-moda": { label: "Bodoni Moda", family: "Bodoni Moda", google: "Bodoni+Moda:wght@400;500;600;700", stack: "'Bodoni Moda', Georgia, serif" },
 };
 
 export function fontHref(theme: Theme): string {

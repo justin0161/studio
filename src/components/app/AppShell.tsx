@@ -26,7 +26,10 @@ type Props = {
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
+  /** The hand-made themes and top picks, for search and breadcrumbs (the full library is thousands). */
   templates: PaletteTemplate[];
+  /** How many themes there are in all. */
+  templateTotal: number;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
 };
@@ -161,8 +164,8 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const GROUPS: Group[] = [
   { title: "Build", items: [
-    { href: "/app", label: "Websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
-    { href: "/app/templates", label: "Templates", icon: LayoutTemplate, match: ["/app/templates"] },
+    { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
+    { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] },
   ] },
   { title: "Grow", items: [
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
@@ -191,7 +194,7 @@ function useNav(props: Props) {
     items: g.items.map((n): NavItem => ({
       ...n,
       badge: n.href === "/app/leads" ? props.unreadLeads : undefined,
-      hint: n.href === "/app/templates" ? String(props.templates.length) : n.href === "/app/rewards" ? props.points.balance.toLocaleString("en-GB") : undefined,
+      hint: n.href === "/app/templates" ? props.templateTotal.toLocaleString("en-GB") : n.href === "/app/rewards" ? props.points.balance.toLocaleString("en-GB") : undefined,
     })),
   }));
 }
@@ -428,12 +431,14 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const parts = path.split("/").filter(Boolean); // ["app", ...]
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
-  if (!top || top === "sites") crumbs.push({ label: "Websites" });
-  else if (top === "create") crumbs.push({ label: "Websites", href: "/app" }, { label: "New website" });
+  if (!top || top === "sites") crumbs.push({ label: "My websites" });
+  else if (top === "create") crumbs.push({ label: "My websites", href: "/app" }, { label: "New website" });
   else if (top === "templates") {
-    crumbs.push({ label: "Templates", href: parts[2] ? "/app/templates" : undefined });
+    crumbs.push({ label: "Themes", href: parts[2] ? "/app/templates" : undefined });
     const t = parts[2] && templates.find((x) => x.id === parts[2]);
+    // Generated themes aren't in the list sent to the browser; their ids are their names.
     if (t) crumbs.push({ label: t.name });
+    else if (parts[2]) crumbs.push({ label: decodeURIComponent(parts[2]).split("-").map((w) => (w === "and" ? "&" : w.charAt(0).toUpperCase() + w.slice(1))).join(" ") });
   } else if (top === "hosting" || top === "domains") {
     crumbs.push({ label: "Hosting", href: parts[2] ? "/app/hosting" : undefined });
     const s = parts[2] && sites.find((x) => x.id === parts[2]);

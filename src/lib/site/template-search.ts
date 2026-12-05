@@ -8,7 +8,7 @@ export type { Suggestion };
 import { MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, categoryLabel, industryOf, pageCount, type Template } from "./templates";
 
 export type TemplateSort = "best" | "name" | "most-pages" | "fewest-pages";
-export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string };
+export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; /** "1": top picks only. */ top?: string };
 export type TemplateSearch = {
   results: Template[];
   /** "all": every word matched. "some": nothing matched every word, so these are the closest. */
@@ -90,6 +90,7 @@ const SYNONYMS: Record<string, string[]> = {
   violet: ["purple"], navy: ["blue"], turquoise: ["teal"], brown: ["orange"], beige: ["light"], cream: ["light"],
   animation: ["animated"], animations: ["animated"], moving: ["animated"], "3-d": ["3d"],
   onepage: ["one page"], single: ["one page"], landing: ["one page"],
+  top: ["top pick"], best: ["top pick"], featured: ["top pick"], popular: ["top pick"],
 };
 
 
@@ -129,6 +130,7 @@ function index(): Entry[] {
         field(`${categoryLabel(tpl.category)} ${tpl.look}`, 3),
         field(`${colours.join(" ")} ${pageCount(tpl) === 1 ? "one page single page" : `${pageCount(tpl)} pages multi page`} ${tpl.motion === "subtle" ? "" : `animated ${tpl.motion}`}`, 3),
         field(tpl.location, 2),
+        field(tpl.topPick ? "top pick" : "", 3),
       ],
     };
   });
@@ -181,37 +183,55 @@ const queryWords = (q: string) => fold(q).split(" ").filter((w) => w && !STOP.ha
 
 // ---------- search ----------
 
+type Row = { e: Entry; per: number[]; total: number };
+// The same words are scored against every template once, then reused for each filter
+// count on the page (there are thousands of templates and a few dozen counts).
+const scoreCache = new Map<string, Row[]>();
+function scoreAll(words: string[]): Row[] {
+  const key = words.join("\u0000");
+  const hit = scoreCache.get(key);
+  if (hit) return hit;
+  const rows = index().map((e) => {
+    const per = words.map((w) => (w.includes(" ") ? wordScore(e, [w]) : scoreWord(e, w)));
+    // Top picks win ties with equally good matches.
+    const total = per.reduce((a, b) => a + b, 0) + (e.tpl.topPick && per.every((x) => x > 0) ? 2 : 0);
+    return { e, per, total };
+  });
+  scoreCache.set(key, rows);
+  if (scoreCache.size > 50) scoreCache.delete(scoreCache.keys().next().value!);
+  return rows;
+}
+
 export function searchTemplateLibrary(f: TemplateFilters): TemplateSearch {
   const entries = index();
   const pf = PAGE_FILTERS.find((p) => p.key === f.pages);
   const mf = MOTION_FILTERS.find((m) => m.key === f.motion);
-  const pool = entries.filter((e) =>
+  const keep = (e: Entry) =>
     (!f.category || e.tpl.category === f.category) &&
     (!f.look || e.tpl.look === f.look) &&
     (!pf || pf.test(pageCount(e.tpl))) &&
     (!mf || mf.test(e.tpl.motion)) &&
-    (!f.colour || e.colours.includes(f.colour)));
+    (!f.colour || e.colours.includes(f.colour)) &&
+    (f.top !== "1" || !!e.tpl.topPick);
 
   let words = queryWords(f.q ?? "");
-  // "one page" is one idea, not two words.
+  // "one page" and "top pick" are one idea, not two words.
   const joined = words.join(" ");
   if (/\bone page\b|\bsingle page\b/.test(joined)) words = [...words.filter((w) => w !== "one" && w !== "single" && w !== "page"), "one page"];
+  if (/\btop picks?\b/.test(joined)) words = [...words.filter((w) => w !== "top" && w !== "pick" && w !== "picks"), "top pick"];
 
   let match: TemplateSearch["match"] = "all";
   let corrected: string | undefined;
   let scored: { e: Entry; score: number }[];
 
-  if (!words.length) scored = pool.map((e) => ({ e, score: -e.order }));
+  if (!words.length) scored = entries.filter(keep).map((e) => ({ e, score: -e.order }));
   else {
-    const run = (ws: string[]) => pool.map((e) => {
-      const per = ws.map((w) => (w.includes(" ") ? wordScore(e, [w]) : scoreWord(e, w)));
-      return { e, per, total: per.reduce((a, b) => a + b, 0) };
-    });
+    const run = (ws: string[]) => scoreAll(ws).filter((r) => keep(r.e));
     let rows = run(words);
     let all = rows.filter((r) => r.per.every((s) => s > 0));
     if (!all.length) {
       // Try again with typos fixed.
-      const fixed = words.map((w) => (w.includes(" ") || rows.some((r) => r.per[words.indexOf(w)] > 0) ? w : correct(w) ?? w));
+      const fixed = words.map((w, i) => (w.includes(" ") || rows.some((r) => r.per[i] > 0) ? w : correct(w) ?? w));
       if (fixed.some((w, i) => w !== words[i])) {
         const rows2 = run(fixed);
         const all2 = rows2.filter((r) => r.per.every((s) => s > 0));
@@ -245,7 +265,11 @@ export function searchTemplates(f: TemplateFilters): Template[] {
 
 // ---------- suggestions ----------
 
-/** What the search box offers as you type: business types, categories, colours and template names. Sent to the browser once. */
+/**
+ * What the search box offers as you type: business types, categories, colours and template
+ * names. Sent to the browser once, so of the thousands of templates only the hand-made ones
+ * and top picks are named; the rest are found through their business type.
+ */
 export function suggestionIndex(): Suggestion[] {
   const byIndustry = new Map<string, number>();
   for (const t of TEMPLATES) byIndustry.set(t.industry, (byIndustry.get(t.industry) ?? 0) + 1);
@@ -254,6 +278,6 @@ export function suggestionIndex(): Suggestion[] {
     ...INDUSTRIES.filter((i) => byIndustry.has(i.key)).map((i): Suggestion => ({ kind: "business", label: i.label, count: byIndustry.get(i.key), q: i.label, hint: i.keywords.slice(0, 8).join(" ") })),
     ...[...new Set(TEMPLATES.map((t) => t.category))].map((c): Suggestion => ({ kind: "category", label: categoryLabel(c), category: c, count: TEMPLATES.filter((t) => t.category === c).length })),
     ...COLOUR_FILTERS.map((c): Suggestion => ({ kind: "colour", label: c.label, colour: c.key, count: entries.filter((e) => e.colours.includes(c.key)).length })),
-    ...TEMPLATES.map((t): Suggestion => ({ kind: "template", label: t.name, id: t.id, hint: industryOf(t).label })),
+    ...TEMPLATES.filter((t) => t.topPick || !t.styleKey).map((t): Suggestion => ({ kind: "template", label: t.name, id: t.id, hint: industryOf(t).label })),
   ];
 }

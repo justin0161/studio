@@ -1,5 +1,6 @@
 import type { FontKey, IconKey } from "./schema";
 import { MORE_NICHES } from "./industries-more";
+import { EXTRA_NICHES } from "./industries-extra";
 
 export type Industry = {
   key: string;
@@ -1172,6 +1173,11 @@ const MORE: Industry[] = MORE_NICHES.map(([baseKey, def]) => {
   return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
 });
 NICHES.push(...MORE);
+NICHES.push(...EXTRA_NICHES.map(([baseKey, def]) => {
+  const base = NICHES.find((b) => b.key === baseKey) ?? BASE.find((b) => b.key === baseKey);
+  if (!base) throw new Error(`Unknown base industry ${baseKey}`);
+  return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
+}));
 
 export const INDUSTRIES: Industry[] = [...NICHES, ...BASE];
 

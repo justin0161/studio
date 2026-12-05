@@ -42,7 +42,7 @@ type Section =
  | { id: string; type: "cta"; style: Style; props: { heading: string; text: string; button: Link } }
  | { id: string; type: "contact"; style: Style; props: { heading: string; text: string; email: string; phone: string; address: string; hours: string; formTitle: string; submitLabel: string; showPhoneField: boolean } }
 type Icon = "sparkles"|"leaf"|"shield"|"clock"|"star"|"heart"|"wrench"|"home"|"phone"|"map"|"users"|"check"|"zap"|"award"|"camera"|"coffee"|"scissors"|"truck"|"briefcase"|"palette"|"sun"|"droplet"|"hammer"|"utensils"|"dumbbell"|"stethoscope"|"scale"|"code"|"chart"|"calendar"|"gift"|"globe"|"music"|"book"|"paw"|"car"|"eye"|"glass"|"baby"|"plane"|"key"|"smile"
-type Font = "inter"|"dm-sans"|"manrope"|"outfit"|"space-grotesk"|"playfair"|"fraunces"|"lora"|"cormorant"|"bricolage"|"plus-jakarta"|"syne"|"libre-baskerville"
+type Font = "inter"|"dm-sans"|"manrope"|"outfit"|"space-grotesk"|"playfair"|"fraunces"|"lora"|"cormorant"|"bricolage"|"plus-jakarta"|"syne"|"libre-baskerville"|"geist"|"inter-tight"|"figtree"|"instrument-sans"|"sora"|"unbounded"|"newsreader"|"bodoni-moda"
 type SiteDoc = {
   version: 1;
   brand: { name: string; tagline: string; logoUrl: string };

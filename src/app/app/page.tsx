@@ -12,7 +12,7 @@ import { Showcase } from "@/components/app/Showcase";
 import { Sparkline } from "@/components/app/Sparkline";
 import { ButtonLink } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Websites" };
+export const metadata: Metadata = { title: "My websites" };
 
 const IDEAS = [
   "A cosy coffee shop in Bristol",
@@ -218,7 +218,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           </p>
         </div>
         <div className="flex gap-2">
-          <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Templates</ButtonLink>
+          <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Themes</ButtonLink>
           <ButtonLink href="/app/create" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
         </div>
       </div>

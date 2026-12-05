@@ -32,7 +32,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}
       sites={siteList}
       apps={appInstalls}
-      templates={TEMPLATES.map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
+      // Of the thousands of themes, the palette names the hand-made ones and top picks.
+      templates={TEMPLATES.filter((t) => t.topPick || !t.styleKey).map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
+      templateTotal={TEMPLATES.length}
     >
       {children}
     </AppShell>

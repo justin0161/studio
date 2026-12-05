@@ -6,7 +6,7 @@ import {
 } from "@/lib/apps/seo";
 
 describe("SEO optimiser", () => {
-  it("writes a good title and description for every page of every template", () => {
+  it("writes a good title and description for every page of every template", { timeout: 120_000 }, () => {
     for (const tpl of TEMPLATES) {
       const doc = buildTemplate(tpl);
       const seo = optimiseSeo(doc);
@@ -91,7 +91,7 @@ describe("What the public site prints", () => {
 });
 
 describe("optimiser fills search results well", () => {
-  it("gives every page a title of at least 30 characters when it knows where the business is", () => {
+  it("gives every page a title of at least 30 characters when it knows where the business is", { timeout: 120_000 }, () => {
     for (const t of TEMPLATES) {
       const doc = buildTemplate(t);
       const seo = optimiseSeo(doc);
@@ -99,7 +99,7 @@ describe("optimiser fills search results well", () => {
       expect(short.map((p) => `${t.id}: ${seo.pages[p.id].title}`)).toEqual([]);
     }
   });
-  it("never suggests a search phrase the home page fails", () => {
+  it("never suggests a search phrase the home page fails", { timeout: 120_000 }, () => {
     for (const t of TEMPLATES) {
       const doc = buildTemplate(t);
       const seo = optimiseSeo(doc);

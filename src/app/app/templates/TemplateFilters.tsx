@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowUpRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Sparkles, Store, X } from "lucide-react";
+import { ArrowUpRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Sparkles, Star, Store, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { suggest, type Suggestion } from "@/lib/site/template-suggest";
 
@@ -26,8 +26,10 @@ const current = () => new URLSearchParams(heading ?? window.location.search);
 const KIND_ICON = { business: Store, category: LayoutTemplate, colour: Palette, template: ArrowUpRight };
 
 /** Search box and filters for the template library. State lives in the URL, so results can be shared and the back button works. */
-export function TemplateFilters({ categories, pages, looks, motions, colours, sorts, total, suggestions, popular }: {
+export function TemplateFilters({ categories, pages, looks, motions, colours, sorts, total, topCount, suggestions, popular }: {
   categories: Option[]; pages: Option[]; looks: Option[]; motions: Option[]; colours: Colour[]; sorts: Option[]; total: number;
+  /** How many top picks match the other filters. */
+  topCount: number;
   suggestions: Suggestion[]; popular: string[];
 }) {
   const router = useRouter();
@@ -87,6 +89,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   const look = params.get("look");
   const motion = params.get("motion");
   const colour = params.get("colour");
+  const top = params.get("top") === "1";
   const sort = params.get("sort") ?? "best";
 
   const typed = q.trim();
@@ -120,6 +123,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   const filtersOn = [pageKey, motion, look, colour].filter(Boolean).length;
   const pills: { label: string; clear: () => void }[] = [
     ...(params.get("q") ? [{ label: `“${params.get("q")}”`, clear: () => { setQ(""); } }] : []),
+    ...(top ? [{ label: "Top picks", clear: () => set({ top: null }) }] : []),
     ...(category ? [{ label: categories.find((c) => c.key === category)?.label ?? category, clear: () => set({ category: null }) }] : []),
     ...(colour ? [{ label: colours.find((c) => c.key === colour)?.label ?? colour, clear: () => set({ colour: null }) }] : []),
     ...(look ? [{ label: looks.find((c) => c.key === look)?.label ?? look, clear: () => set({ look: null }) }] : []),
@@ -136,14 +140,14 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
       <div className="flex items-center gap-2">
         <div ref={box} className="relative flex-1">
           <label className="relative block">
-            <span className="sr-only">Search templates</span>
+            <span className="sr-only">Search themes</span>
             {pending ? <Loader2 className="pointer-events-none absolute start-4 top-1/2 size-[19px] -translate-y-1/2 animate-spin text-accent" /> : <Search className="pointer-events-none absolute start-4 top-1/2 size-[19px] -translate-y-1/2 text-ink-3" />}
             <input ref={input} value={q} role="combobox" aria-expanded={open && count > 0} aria-controls={listId} aria-autocomplete="list"
               aria-activedescendant={hi >= 0 ? `${listId}-${hi}` : undefined} autoComplete="off" spellCheck={false}
               onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(-1); }}
               onFocus={() => { setRecent(readRecent()); setOpen(true); }}
               onKeyDown={onKeyDown}
-              placeholder="Search templates, e.g. bakery, dark green, one page wedding"
+              placeholder="Search themes, e.g. bakery, dark green, one page wedding"
               className="h-12 w-full rounded-2xl border border-line-2 bg-panel ps-12 pe-20 text-[15px] shadow-[0_1px_2px_rgba(17,17,24,.04)] outline-none transition placeholder:text-ink-3 hover:border-ink-3/60 focus:border-accent focus:shadow-[0_10px_30px_-14px_rgba(91,76,255,.45)] focus:ring-4 focus:ring-accent/10" />
             <span className="absolute end-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
               {q ? (
@@ -170,7 +174,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium text-ink">{s.label}</span>
                         <span className="block truncate text-[12px] text-ink-3">
-                          {s.kind === "template" ? `Template · ${s.hint}` : s.kind === "category" ? "Category" : s.kind === "colour" ? "Colour" : "Business type"}
+                          {s.kind === "template" ? `Theme · ${s.hint}` : s.kind === "category" ? "Category" : s.kind === "colour" ? "Colour" : "Business type"}
                         </span>
                       </span>
                       {s.count != null && <span className="rounded-md bg-soft px-1.5 py-0.5 text-[11.5px] tabular-nums text-ink-3">{s.count}</span>}
@@ -225,7 +229,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
         </div>
         <label className="ms-auto flex items-center gap-2 text-[13px] text-ink-3">
           <span className="hidden sm:inline">Sort</span>
-          <select aria-label="Sort templates" value={sort} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })} className={select}>
+          <select aria-label="Sort themes" value={sort} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })} className={select}>
             {sorts.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </label>
@@ -234,6 +238,9 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
       <div className="relative mt-3">
         <div className="flex gap-2 overflow-x-auto pb-0.5 [mask-image:linear-gradient(to_right,#000_92%,transparent)] [scrollbar-width:none] rtl:[mask-image:linear-gradient(to_left,#000_92%,transparent)]" role="group" aria-label="Category">
           <button type="button" className={chip(!category)} onClick={() => set({ category: null })} aria-pressed={!category}><Sparkles className="size-3.5" />All <span className="opacity-60">{total}</span></button>
+          <button type="button" className={cn(chip(top), !top && "border-amber-300/70 dark:border-amber-400/30")} aria-pressed={top} onClick={() => set({ top: top ? null : "1" })}>
+            <Star className={cn("size-3.5", top ? "fill-current" : "fill-amber-400 text-amber-500")} />Top picks <span className="opacity-60">{topCount}</span>
+          </button>
           {categories.map((c) => (
             <button key={c.key} type="button" className={cn(chip(category === c.key), !c.count && category !== c.key && "opacity-45")} aria-pressed={category === c.key} onClick={() => set({ category: category === c.key ? null : c.key })}>
               {c.label} <span className="opacity-60">{c.count}</span>

@@ -38,6 +38,14 @@ export const FONT_KEYS = [
   "plus-jakarta",
   "syne",
   "libre-baskerville",
+  "geist",
+  "inter-tight",
+  "figtree",
+  "instrument-sans",
+  "sora",
+  "unbounded",
+  "newsreader",
+  "bodoni-moda",
 ] as const;
 export type FontKey = (typeof FONT_KEYS)[number];
 
