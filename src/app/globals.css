@@ -353,8 +353,15 @@ body {
   .caspa-helper .helper-z { animation: helper-z 2.4s ease-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .caspa-helper .helper-z { opacity: 1; } }
+/* The little Caspa in the sidebar's "Ask Caspa" item. */
+@keyframes helper-float-sm { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-2.5px) rotate(3deg); } }
+.caspa-mini .helper-blink { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .caspa-mini .helper-body { animation: helper-float-sm 3.6s ease-in-out infinite; }
+  .caspa-mini .helper-blink { animation: helper-blink 5.2s ease-in-out infinite; }
+}
 /* Lift Caspa above sticky save bars so it never covers a Save button. */
-html[data-savebar] .caspa-helper { bottom: 6.5rem; }
+html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes points-pop { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(-26px); } }
 
 /* Language switching: hide the page for a moment while English is swapped for

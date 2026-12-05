@@ -13,7 +13,7 @@ import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
-import { CaspaHelper } from "@/components/helper/CaspaHelper";
+import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
@@ -252,6 +252,7 @@ function Rail(props: SidebarProps) {
         ))}
       </ul>
       <ul className="mb-3 flex flex-col items-center gap-1.5">
+        <li><AskCaspaButton variant="rail" /></li>
         {icon(SETTINGS)}
         {props.user.isAdmin && icon(ADMIN)}
         {props.onToggle && (
@@ -319,7 +320,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const pct = Math.min(100, Math.round((used / Math.max(1, workspace.maxWebsites)) * 100));
 
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
+    <div className="flex h-full w-full flex-col">
+      {/* The menu scrolls; Ask Caspa, the plan and the account stay pinned at the foot. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
         {props.onToggle && (
@@ -411,8 +414,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
           {props.user.isAdmin && <li>{row(ADMIN)}</li>}
         </ul>
       </nav>
+      </div>
 
-      <div className="shrink-0 space-y-2 px-3 pb-3">
+      <div className="shrink-0 space-y-2 border-t border-line/70 px-3 pb-3 pt-3">
+        <AskCaspaButton variant="row" onClick={onNavigate} />
         <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] dark:from-[#1f1a42] dark:to-[#17152b] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
           <div aria-hidden className="pointer-events-none absolute -end-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
           <div className="relative flex items-center justify-between text-[12.5px]">

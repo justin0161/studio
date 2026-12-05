@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, BellOff, BellRing, Clapperboard, EyeOff, X } from "lucide-react";
@@ -98,6 +98,101 @@ function guideAnswer(q: string): Omit<Msg, "id" | "from"> {
   return { text: a.answer, links: a.links, asks: b ? [b.title] : undefined, source: "guide" };
 }
 
+/* ---------------------------------------------------------------- sidebar link */
+
+// The app shows Caspa as an "Ask Caspa" item in the sidebar instead of a floating button.
+// The helper and the sidebar item talk through this tiny store, so only the item re-renders.
+type Shared = { open: boolean; mood: Mood; alert: boolean; fresh: boolean };
+let shared: Shared = { open: false, mood: "idle", alert: false, fresh: true };
+const watchers = new Set<() => void>();
+function setShared(next: Shared) {
+  if (next.open === shared.open && next.mood === shared.mood && next.alert === shared.alert && next.fresh === shared.fresh) return;
+  shared = next;
+  watchers.forEach((w) => w());
+}
+const watch = (cb: () => void) => { watchers.add(cb); return () => { watchers.delete(cb); }; };
+const anchors = new Set<HTMLElement>();
+const ANCHOR_EVENT = "caspa-anchor";
+const TOGGLE_EVENT = "caspa-toggle";
+/** The visible "Ask Caspa" item, if there is one on screen (the sidebar is hidden on phones). */
+function visibleAnchor(): HTMLElement | null {
+  for (const a of anchors) if (a.isConnected && a.getClientRects().length > 0) return a;
+  return null;
+}
+/** Opens Caspa, or closes it if it's already open. */
+export function toggleCaspa() { window.dispatchEvent(new Event(TOGGLE_EVENT)); }
+
+/** "Ask Caspa" in the sidebar: a little ghost that watches the pointer and shows when Caspa has a tip. */
+export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; onClick?: () => void }) {
+  const s = useSyncExternalStore(watch, () => shared, () => shared);
+  const ref = useRef<HTMLButtonElement>(null);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+  const [hover, setHover] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    anchors.add(el);
+    window.dispatchEvent(new Event(ANCHOR_EVENT));
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        if (!r.width) return;
+        const dx = e.clientX - (r.left + r.height / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.max(1, Math.hypot(dx, dy));
+        const k = Math.min(1, d / 200);
+        setLook({ x: (dx / d) * k, y: (dy / d) * k });
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { anchors.delete(el); window.dispatchEvent(new Event(ANCHOR_EVENT)); window.removeEventListener("pointermove", move); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  const mood: Mood = hover && (s.mood === "idle" || s.mood === "sleep") ? "happy" : s.mood;
+  const status = s.open ? "Chat is open" : s.alert ? "Has a tip for you" : "Help with anything";
+  const go = () => { onClick?.(); toggleCaspa(); };
+  const ghost = (size: string) => (
+    <span className={cn("caspa-mini relative shrink-0", size)}>
+      <span className="helper-body absolute inset-0 block"><GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_3px_6px_rgba(114,2,253,.25)]" /></span>
+      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#f472b6] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#f472b6]")} />}
+    </span>
+  );
+
+  if (variant === "rail") {
+    return (
+      <button ref={ref} onClick={go} aria-label="Ask Caspa" aria-expanded={s.open} aria-haspopup="dialog"
+        onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
+        className={cn("group relative flex size-10 items-center justify-center rounded-xl transition", s.open ? "bg-accent-soft" : "hover:bg-soft")}>
+        {ghost("size-7")}
+        <Tip>{s.alert ? "Ask Caspa · has a tip" : "Ask Caspa"}<span className="ms-1.5 hidden rounded bg-on-ink/15 px-1 [@media(pointer:fine)]:inline">?</span></Tip>
+      </button>
+    );
+  }
+  return (
+    <button ref={ref} onClick={go} aria-expanded={s.open} aria-haspopup="dialog"
+      onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
+      className={cn("group relative flex h-12 w-full items-center gap-3 overflow-hidden rounded-[12px] ps-2 pe-2.5 text-start ring-1 ring-inset transition-all duration-200",
+        s.open ? "bg-accent-soft ring-accent/25" : "bg-gradient-to-r from-[#f4efff] to-panel ring-line hover:ring-accent/30 dark:from-[#241b45]")}>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/40 blur-sm transition-transform duration-700 group-hover:translate-x-[420%] dark:bg-white/10" />
+      {ghost("size-8")}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13.5px] font-semibold leading-tight text-ink">Ask Caspa</span>
+        <span className={cn("block truncate text-[11.5px] leading-tight", s.alert ? "font-medium text-[#c026d3]" : "text-ink-3")}>{status}</span>
+      </span>
+      <kbd aria-hidden className="hidden rounded-md bg-panel px-1.5 py-px font-sans text-[11px] text-ink-3 ring-1 ring-line [@media(pointer:fine)]:inline">?</kbd>
+    </button>
+  );
+}
+
+function Tip({ children }: { children: ReactNode }) {
+  return (
+    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+      {children}
+    </span>
+  );
+}
+
 /* ---------------------------------------------------------------- the helper */
 
 /**
@@ -105,6 +200,7 @@ function guideAnswer(q: string): Omit<Msg, "id" | "from"> {
  * current page, ask a question, or let it pop up a tip now and then (quiet mode turns
  * that off). Answers come from the built-in guide, or from Claude when it's set up.
  */
+type Spot = { rtl: boolean; side: number; bottom: number; arrow: number };
 type PointsInfo = { balance: number; latest: { id: string; points: number; note: string | null } | null };
 const POINTS_SEEN = "caspa-points-seen";
 
@@ -128,6 +224,12 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   const input = useRef<HTMLInputElement>(null);
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextId = useRef(1);
+  const opener = useRef<HTMLElement | null>(null);
+  const inApp = placement === "app";
+  // In the app the sidebar item is always there, so "hidden" just means no pop-ups.
+  // In a lesson Caspa is already on screen as the teacher, so it keeps its tips to itself.
+  const quiet = !!prefs.quiet || (inApp && !!prefs.hidden) || path.startsWith("/app/learn/");
+  const hidden = !inApp && !!prefs.hidden;
   const moodRef = useRef<Mood>("idle");
   useEffect(() => { moodRef.current = mood; }, [mood]);
   const save = (p: Prefs) => writePrefs(p);
@@ -162,7 +264,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   // Celebrate new Caspa Points (once per award, remembered in this browser).
   const latestId = points?.latest?.id;
   useEffect(() => {
-    if (!ready || prefs.hidden || prefs.quiet || !latestId || !points?.latest || path === "/app/rewards") return;
+    if (!ready || hidden || quiet || !latestId || !points?.latest || path === "/app/rewards") return;
     let last: string | null = null;
     try { last = localStorage.getItem(POINTS_SEEN); } catch { return; }
     if (last === latestId) return;
@@ -176,7 +278,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       setMood("happy");
     }, 1200);
     return () => clearTimeout(t);
-  }, [ready, prefs.hidden, prefs.quiet, latestId, points, path]);
+  }, [ready, hidden, quiet, latestId, points, path]);
   useEffect(() => {
     if (!cheer) return;
     const t = setTimeout(() => { setCheer(null); setMood((m) => (m === "happy" ? "idle" : m)); }, 10_000);
@@ -185,7 +287,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
   // A friendly tip the first time someone visits each part of the app this session.
   useEffect(() => {
-    if (!ready || prefs.hidden || prefs.quiet || open || cheer) return;
+    if (!ready || hidden || quiet || open || cheer) return;
     const key = help.where;
     const t = setTimeout(() => {
       if (seen(key)) return;
@@ -193,7 +295,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       setMood("happy");
     }, 2200);
     return () => clearTimeout(t);
-  }, [ready, prefs.hidden, prefs.quiet, open, cheer, help.where, help.nudge]);
+  }, [ready, hidden, quiet, open, cheer, help.where, help.nudge]);
   useEffect(() => {
     if (!nudge) return;
     const t = setTimeout(() => { setNudge(null); setMood((m) => (m === "happy" ? "idle" : m)); }, 12_000);
@@ -206,6 +308,8 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   }), [name, help.where]);
 
   const openPanel = useCallback(() => {
+    const a = document.activeElement;
+    opener.current = a instanceof HTMLElement && a !== document.body ? a : null;
     setNudge(null);
     setOpen(true);
     setMood("happy");
@@ -219,7 +323,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   // "?" opens Caspa from anywhere (not while typing); Esc closes.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) { setOpen(false); ghost.current?.focus(); return; }
+      if (e.key === "Escape" && open) { setOpen(false); (ghost.current ?? opener.current)?.focus(); return; }
       if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -230,6 +334,47 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // Tell the sidebar item how Caspa is doing, and open or close when it's clicked.
+  useEffect(() => {
+    setShared({ open, mood, alert: !!(nudge || cheer) && !open, fresh: msgs.length === 0 });
+  }, [open, mood, nudge, cheer, msgs.length]);
+  useEffect(() => {
+    if (!inApp) return;
+    const toggle = () => {
+      if (open) { setOpen(false); setMood("idle"); }
+      else { setCheer(null); setMood("surprised"); setTimeout(openPanel, 120); }
+    };
+    window.addEventListener(TOGGLE_EVENT, toggle);
+    return () => window.removeEventListener(TOGGLE_EVENT, toggle);
+  }, [inApp, open, openPanel]);
+
+  // Sit right beside the "Ask Caspa" item when it's on screen; on phones, along the bottom.
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const showing = open || !!nudge || !!cheer;
+  useEffect(() => {
+    if (!inApp || !showing) return;
+    let raf = 0;
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const a = visibleAnchor();
+        if (!a) { setSpot(null); return; }
+        const r = a.getBoundingClientRect(), H = window.innerHeight, W = window.innerWidth;
+        const rtl = getComputedStyle(a).direction === "rtl";
+        const bottom = Math.max(12, Math.min(H - r.bottom - 4, H - 200));
+        const arrow = Math.max(14, H - (r.top + r.height / 2) - bottom - 6);
+        // Measure from the sidebar's edge so the bubble never overlaps it.
+        const edge = a.closest("aside")?.getBoundingClientRect() ?? r;
+        setSpot({ rtl, side: Math.round(rtl ? W - edge.left + 12 : edge.right + 12), bottom: Math.round(bottom), arrow: Math.round(arrow) });
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("transitionend", measure);
+    window.addEventListener(ANCHOR_EVENT, measure);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", measure); window.removeEventListener("transitionend", measure); window.removeEventListener(ANCHOR_EVENT, measure); };
+  }, [inApp, showing]);
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
 
@@ -266,14 +411,22 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   };
 
   if (!ready) return null;
-  // In a lesson Caspa is already on screen as the teacher, so the corner helper steps aside.
-  if (path.startsWith("/app/learn/")) return null;
+  // In the app, nothing floats: Caspa only appears when asked from the sidebar, or with a tip.
+  if (inApp && !showing) return null;
 
   // In the editor Caspa sits bottom-left so it never covers the AI box or the publish controls.
-  const left = placement === "editor";
-  const pos = left ? "bottom-24 start-3 items-start lg:bottom-5 lg:start-5" : "bottom-4 end-4 items-end sm:bottom-5 sm:end-5";
+  const pos = inApp
+    ? (spot ? "items-start" : "inset-x-3 bottom-3 items-center sm:inset-x-auto sm:start-4 sm:items-start")
+    : "bottom-24 start-3 items-start lg:bottom-5 lg:start-5";
+  const place: CSSProperties | undefined = inApp && spot
+    ? { bottom: spot.bottom, ...(spot.rtl ? { right: spot.side } : { left: spot.side }) }
+    : undefined;
+  // A little pointer on the bubble's edge, aimed at the sidebar item.
+  const pointer = (bg: string) => inApp && spot
+    ? <span aria-hidden className={cn("absolute -start-1.5 size-3 rotate-45", bg)} style={{ bottom: `min(${spot.arrow}px, calc(100% - 22px))` }} />
+    : !inApp ? <span aria-hidden className={cn("absolute -bottom-1.5 start-7 size-3 rotate-45 [clip-path:polygon(100%_0,100%_100%,0_100%)]", bg)} /> : null;
 
-  if (prefs.hidden) {
+  if (hidden) {
     return (
       <button onClick={() => { save({ ...prefs, hidden: false }); openPanel(); }} aria-label="Bring Caspa back"
         className="caspa-helper group fixed bottom-24 end-0 z-[45] flex h-11 w-9 items-center justify-start overflow-hidden rounded-s-2xl bg-panel ps-1.5 shadow-lift ring-1 ring-line transition-[width] hover:w-12 print:hidden">
@@ -283,25 +436,27 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   }
 
   return (
-    <div className={cn("caspa-helper fixed z-[45] flex flex-col print:hidden", pos)}>
+    <div className={cn("caspa-helper fixed z-[45] flex flex-col print:hidden", inApp && "caspa-docked", pos)} style={place}>
       {open && (
         <section role="dialog" aria-label="Caspa, your helper"
-          className={cn("mb-3 flex max-h-[min(560px,calc(100dvh-8rem))] w-[min(370px,calc(100vw-1.5rem))] flex-col", left ? "origin-bottom-left" : "origin-bottom-right", " overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(40,20,120,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
+          className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? "max-h-[min(580px,calc(100dvh-1.5rem))]" : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", "origin-bottom-left overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(40,20,120,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#7202fd,#4f46e5)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold leading-tight">Caspa</p>
               <p className="truncate text-[12px] text-white/75">{busy ? "Thinking…" : "Always here to help"}</p>
             </div>
-            {placement === "app" && (
+            {inApp && (
               <button onClick={() => { setOpen(false); openIntro(); }} aria-label="Watch the intro tour" title="Watch the intro tour"
                 className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><Clapperboard className="size-4" /></button>
             )}
             <button onClick={() => save({ ...prefs, quiet: !prefs.quiet })} aria-label={prefs.quiet ? "Turn pop-up tips on" : "Turn pop-up tips off"} title={prefs.quiet ? "Pop-up tips are off" : "Pop-up tips are on"}
               className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white">{prefs.quiet ? <BellOff className="size-4" /> : <BellRing className="size-4" />}</button>
-            <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Caspa" title="Hide Caspa (press ? to bring me back)"
-              className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><EyeOff className="size-4" /></button>
-            <button onClick={() => { setOpen(false); setMood("idle"); }} aria-label="Close" className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-4" /></button>
+            {!inApp && (
+              <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Caspa" title="Hide Caspa (press ? to bring me back)"
+                className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><EyeOff className="size-4" /></button>
+            )}
+            <button onClick={() => { setOpen(false); setMood("idle"); opener.current?.focus({ preventScroll: true }); }} aria-label="Close" className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-4" /></button>
           </header>
 
           <div ref={list} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
@@ -358,7 +513,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       )}
 
       {cheer && !open && (
-        <div className={cn("mb-2 w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", left ? "ms-2 origin-bottom-left" : "me-2 origin-bottom-right")} role="status">
+        <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
           <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7202fd,#4f46e5)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
             <span aria-hidden className="pointer-events-none absolute -end-3 -top-3 text-[44px] opacity-20">✦</span>
             <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute end-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
@@ -367,26 +522,29 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <Link href="/app/rewards" onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#5b21b6]">See my points</Link>
               <button onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-white/80 hover:bg-white/15">Nice!</button>
             </div>
-            <span aria-hidden className={cn("absolute -bottom-1.5 size-3 rotate-45 bg-[#5b2df0] [clip-path:polygon(100%_0,100%_100%,0_100%)]", left ? "start-7" : "end-7")} />
+            {pointer("bg-[#5b2df0]")}
           </div>
         </div>
       )}
 
       {nudge && !open && !cheer && (
-        <div className={cn("mb-2 w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", left ? "ms-2 origin-bottom-left" : "me-2 origin-bottom-right")} role="status">
+        <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
           <div className="relative rounded-2xl bg-panel p-3.5 text-[13.5px] leading-relaxed text-ink-2 shadow-lift ring-1 ring-line">
             <button onClick={() => { setNudge(null); setMood("idle"); }} aria-label="Dismiss tip" className="absolute end-1.5 top-1.5 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-3.5" /></button>
-            <p className="pe-5">{nudge}</p>
+            <div className="flex items-start gap-2.5 pe-5">
+              {inApp && <span className="caspa-mini relative mt-0.5 size-7 shrink-0"><span className="helper-body absolute inset-0 block"><GhostCharacter mood="happy" look={{ x: 0, y: 0 }} className="size-full" /></span></span>}
+              <p>{nudge}</p>
+            </div>
             <div className="mt-2.5 flex gap-2">
               <button onClick={openPanel} className="rounded-full bg-accent px-3 py-1.5 text-[12.5px] font-semibold text-white">Show me</button>
               <button onClick={() => { setNudge(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-ink-3 hover:bg-soft">Not now</button>
             </div>
-            <span aria-hidden className={cn("absolute -bottom-1.5 size-3 rotate-45 bg-panel ring-1 ring-line [clip-path:polygon(100%_0,100%_100%,0_100%)]", left ? "start-7" : "end-7")} />
+            {pointer(inApp ? "bg-panel ring-1 ring-line [clip-path:polygon(0_0,0_100%,100%_100%)] rtl:[clip-path:polygon(0_0,100%_0,100%_100%)]" : "bg-panel ring-1 ring-line")}
           </div>
         </div>
       )}
 
-      <button ref={ghost} onClick={poke} aria-label={open ? "Close Caspa" : "Ask Caspa for help"} aria-expanded={open}
+      {!inApp && <button ref={ghost} onClick={poke} aria-label={open ? "Close Caspa" : "Ask Caspa for help"} aria-expanded={open}
         onPointerEnter={() => setMood((m) => (m === "idle" || m === "sleep" ? "happy" : m))}
         onPointerLeave={() => setMood((m) => (m === "happy" && !nudge && !cheer ? "idle" : m))}
         className="group relative size-16 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:size-[72px]">
@@ -400,7 +558,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
           </span>
         )}
         {!open && !nudge && !cheer && msgs.length === 0 && <Pulse />}
-      </button>
+      </button>}
     </div>
   );
 }
