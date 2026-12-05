@@ -18,15 +18,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
   const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
   const siteList = (sites ?? []).map((s) => ({ id: s.id as string, name: s.name as string, slug: s.slug as string, status: s.status as string }));
-  // One sidebar entry per installed app, however many websites it's on.
+  // App installs on live websites; the sidebar lists every app and shows which are on.
   const live = new Set(siteList.map((x) => x.id));
-  const installed = new Map<string, { id: string; siteIds: string[]; on: boolean }>();
-  for (const r of installs ?? []) {
-    if (!live.has(r.site_id as string)) continue;
-    const e = installed.get(r.app_id as string) ?? { id: r.app_id as string, siteIds: [], on: false };
-    e.siteIds.push(r.site_id as string); e.on ||= Boolean(r.enabled);
-    installed.set(e.id, e);
-  }
+  const appInstalls = (installs ?? []).filter((r) => live.has(r.site_id as string)).map((r) => ({ id: r.app_id as string, siteId: r.site_id as string, on: Boolean(r.enabled) }));
   return (
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
@@ -37,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       demo={!aiLive()}
       points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}
       sites={siteList}
-      apps={[...installed.values()]}
+      apps={appInstalls}
       templates={TEMPLATES.map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
     >
       {children}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, pageCount, searchTemplates } from "@/lib/site/templates";
+import { TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, pageCount } from "@/lib/site/templates";
+import { searchTemplates } from "@/lib/site/template-search";
 import { INDUSTRIES } from "@/lib/site/industries";
 import { assessSite } from "@/lib/site/quality";
 

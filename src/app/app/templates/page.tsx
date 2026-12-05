@@ -6,40 +6,64 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
 import { getContext } from "@/lib/data";
 import {
-  LOOK_FILTERS, MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, fontLabel, industryOf, pageCount, searchTemplates,
+  LOOK_FILTERS, MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, fontLabel, industryOf, pageCount,
 } from "@/lib/site/templates";
+import { COLOUR_FILTERS, SORTS, searchTemplateLibrary, suggestionIndex, type TemplateFilters as Filters } from "@/lib/site/template-search";
 import { TemplateFilters } from "./TemplateFilters";
+import { CATEGORY_LABELS, COLOUR_LABELS, LOOK_LABELS, MOTION_LABELS, PAGE_LABELS, SORT_LABELS, labelFor } from "./labels";
 import { UseTemplateButton } from "./UseTemplateButton";
 
 export const metadata: Metadata = { title: "Templates" };
 
 const PAGE_SIZE = 24;
 
-export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; show?: string }> }) {
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; show?: string }> }) {
   const ctx = await getContext();
   const sp = await searchParams;
-  const filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion };
-  const results = searchTemplates(filters);
+  const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort };
+  const search = searchTemplateLibrary(filters);
+  const results = search.results;
   const show = Math.min(results.length, Math.max(PAGE_SIZE, Number(sp.show) || PAGE_SIZE));
   const visible = results.slice(0, show);
 
   // Counts reflect the other active filters, so people can see where results are before clicking.
-  const categories = TEMPLATE_CATEGORIES.map((c) => ({ key: c.key, label: c.label, count: searchTemplates({ ...filters, category: c.key }).length }));
-  const pages = PAGE_FILTERS.map((p) => ({ key: p.key, label: p.label, count: searchTemplates({ ...filters, pages: p.key }).length }));
-  const motions = MOTION_FILTERS.map((m) => ({ key: m.key, label: m.label, count: searchTemplates({ ...filters, motion: m.key }).length }));
-  const looks = LOOK_FILTERS.map((l) => ({ key: l.key, label: l.label }));
+  const count = (f: Filters) => searchTemplateLibrary(f).results.length;
+  const categories = TEMPLATE_CATEGORIES.map((c) => ({ key: c.key, label: labelFor(CATEGORY_LABELS, c.key, c.label), count: count({ ...filters, category: c.key }) }));
+  const pages = PAGE_FILTERS.map((p) => ({ key: p.key, label: labelFor(PAGE_LABELS, p.key, p.label), count: count({ ...filters, pages: p.key }) }));
+  const motions = MOTION_FILTERS.map((m) => ({ key: m.key, label: labelFor(MOTION_LABELS, m.key, m.label), count: count({ ...filters, motion: m.key }) }));
+  const colours = COLOUR_FILTERS.map((c) => ({ key: c.key, label: labelFor(COLOUR_LABELS, c.key, c.label), swatch: c.swatch, count: count({ ...filters, colour: c.key }) }));
+  const looks = LOOK_FILTERS.map((l) => ({ key: l.key, label: labelFor(LOOK_LABELS, l.key, l.label) }));
   const more = new URLSearchParams(Object.entries({ ...filters, show: String(show + PAGE_SIZE) }).filter(([, v]) => v) as [string, string][]);
+  const fixLink = search.corrected ? `/app/templates?${new URLSearchParams(Object.entries({ ...filters, q: search.corrected }).filter(([, v]) => v) as [string, string][])}` : null;
+  // The business types with the most templates make the best starting searches.
+  const byType = new Map<string, number>();
+  for (const t of TEMPLATES) byType.set(industryOf(t).label, (byType.get(industryOf(t).label) ?? 0) + 1);
+  const popular = [...byType].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k).concat(["One page", "Dark", "Cinematic"]);
 
   return (
     <div className="animate-fade-up">
       <PageHeader icon={<LayoutTemplate />} title="Templates" description={`${TEMPLATES.length} complete websites with real copy, photos and pages for each kind of business. Pick one, then make it yours.`} />
 
-      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} total={searchTemplates({ ...filters, category: undefined }).length} />
+      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined })}
+        suggestions={suggestionIndex()} popular={popular} />
 
-      <p className="mt-6 text-[13.5px] text-ink-3" aria-live="polite">
-        {results.length === 0 ? "No templates match." : `Showing ${visible.length} of ${results.length} template${results.length === 1 ? "" : "s"}`}
-        {filters.category && <> in <span className="font-medium text-ink-2">{categoryLabel(filters.category)}</span></>}
-      </p>
+      <div className="mt-6 space-y-2" aria-live="polite">
+        {search.corrected && fixLink && (
+          <p className="text-[14px] text-ink-2">
+            Showing results for <Link href={fixLink} className="font-semibold text-accent-ink hover:underline" data-no-translate>{search.corrected}</Link>
+            <span className="text-ink-3"> · you searched for <span data-no-translate>{filters.q}</span></span>
+          </p>
+        )}
+        {search.match === "some" && (
+          <p className="rounded-xl bg-[#fff8eb] px-3.5 py-2.5 text-[13.5px] text-[#8a5a00] ring-1 ring-inset ring-[#f5d9a3]">
+            No template matches every word, so these are the closest. Try fewer words, or remove a filter.
+          </p>
+        )}
+        <p className="text-[13.5px] text-ink-3">
+          {results.length === 0 ? "No templates match." : `Showing ${visible.length} of ${results.length} template${results.length === 1 ? "" : "s"}`}
+          {filters.category && <> in <span className="font-medium text-ink-2">{labelFor(CATEGORY_LABELS, filters.category, categoryLabel(filters.category))}</span></>}
+        </p>
+      </div>
 
       {results.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-3xl border border-dashed border-line-2 px-6 py-16 text-center">

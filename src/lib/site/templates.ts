@@ -323,7 +323,6 @@ export function buildTemplate(tpl: Template): SiteDoc {
   return structuredClone(doc);
 }
 
-export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string };
 export const PAGE_FILTERS = [
   { key: "one", label: "One page", test: (n: number) => n === 1 },
   { key: "small", label: "2–4 pages", test: (n: number) => n >= 2 && n <= 4 },
@@ -339,27 +338,3 @@ export const LOOK_FILTERS = [
   { key: "soft", label: "Soft" },
 ] as const;
 
-/**
- * Plain-text search over name, business type, category, style, tags and town.
- * Strong matches (name, type, tags, style) come first; matches only on related
- * keywords (e.g. "barber" for a general beauty salon) follow.
- */
-export function searchTemplates(f: TemplateFilters): Template[] {
-  const words = (f.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
-  const pf = PAGE_FILTERS.find((p) => p.key === f.pages);
-  const scored: { tpl: Template; score: number }[] = [];
-  TEMPLATES.forEach((tpl, i) => {
-    if (f.category && tpl.category !== f.category) return;
-    if (f.look && tpl.look !== f.look) return;
-    if (pf && !pf.test(pageCount(tpl))) return;
-    const mf = MOTION_FILTERS.find((m) => m.key === f.motion);
-    if (mf && !mf.test(tpl.motion)) return;
-    if (!words.length) { scored.push({ tpl, score: -i }); return; }
-    const ind = industryOf(tpl);
-    const strong = [tpl.name, tpl.style, tpl.location, categoryLabel(tpl.category), ind.label, ...tpl.tags, pageCount(tpl) === 1 ? "one page single page landing" : ""].join(" ").toLowerCase();
-    const all = strong + " " + ind.keywords.join(" ").toLowerCase();
-    if (words.every((w) => strong.includes(w))) scored.push({ tpl, score: 1000 - i });
-    else if (words.every((w) => all.includes(w))) scored.push({ tpl, score: -i });
-  });
-  return scored.sort((a, b) => b.score - a.score).map((x) => x.tpl);
-}
