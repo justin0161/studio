@@ -14,6 +14,7 @@ import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps"
 import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { CaspaHelper } from "@/components/helper/CaspaHelper";
+import { WelcomeIntro } from "./WelcomeIntro";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
@@ -31,6 +32,8 @@ type Props = {
   templates: PaletteTemplate[];
   /** How many themes there are in all. */
   templateTotal: number;
+  /** Hasn't seen the welcome intro yet, so Caspa flies in and plays it. */
+  firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
 };
@@ -235,9 +238,10 @@ function Rail(props: SidebarProps) {
                 {icon(n)}
                 {installed.map((a) => (
                   <li key={a.app.id}>
-                    <Link href={a.href} aria-label={a.on ? a.app.name : `${a.app.name} (off)`} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
+                    <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
                       className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-accent-soft")}>
-                      <AppIcon app={a.app} size={20} className={cn("shadow-none transition duration-200 group-hover:scale-110", !a.on && "opacity-40 grayscale group-hover:opacity-90 group-hover:grayscale-0")} />
+                      <AppIcon app={a.app} size={20} className="shadow-none transition duration-200 group-hover:scale-110" />
+                      {a.on && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                       <Tip show>{a.app.name}{!a.on ? " · Off" : ""}</Tip>
                     </Link>
                   </li>
@@ -603,6 +607,7 @@ export function AppShell(props: Props) {
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
       <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
+      <WelcomeIntro firstVisit={props.firstVisit} />
     </div>
   );
 }

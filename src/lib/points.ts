@@ -7,12 +7,15 @@ export type PointsRules = {
   feedback: number; feedback_days: number;
   website_slot_cost: number; website_slot_max: number;
   ai_boost_cost: number; ai_boost_amount: number; ai_boost_max: number;
+  plan_upgrade_cost: number; plan_upgrade_days: number; plan_upgrade_plan: string; plan_upgrade_max_days: number;
 };
 export type PointsEvent = { id: string; kind: string; points: number; note: string | null; created_at: string };
 export type Rewards = {
   rules: PointsRules; balance: number; earned: number; code: string;
   first_site: boolean; published: number; team_joins: number; friends_joined: number; friends_rewarded: number;
   next_feedback_reward: string | null; website_slots: number; ai_boosts_this_month: number; can_redeem: boolean;
+  /** The workspace's plan, and when Professional bought with points runs out (null if it isn't on points time). */
+  plan_id: string; points_plan_until: string | null;
   events: PointsEvent[];
 };
 

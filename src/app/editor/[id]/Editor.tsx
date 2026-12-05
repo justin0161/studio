@@ -803,6 +803,11 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
 function SiteCheck({ report, fixed, canFix, onFix, onClose }: { report: QualityReport; fixed: string[] | null; canFix: boolean; onFix: () => void; onClose: () => void }) {
   const groups = [...new Set(report.checks.map((c) => c.group))];
   const designIssues = report.checks.filter((c) => c.status !== "pass" && c.group !== "Before you publish").length;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <div className="flex max-h-[85vh] flex-col">
       <div className="flex items-start gap-4 border-b border-line p-6">

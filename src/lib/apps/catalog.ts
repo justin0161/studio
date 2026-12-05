@@ -12,7 +12,7 @@ export type AppDef = {
   category: AppCategory;
   /** Gradient used for the app's icon tile. */
   colors: [string, string];
-  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow";
+  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr";
   price: string;
   developer: string;
   features: { title: string; text: string }[];
@@ -185,6 +185,27 @@ export const APPS: AppDef[] = [
       { app: "contacts", text: "Tag people and move them between stages." },
       { app: "signups", text: "Pass new subscribers to your email tool." },
     ],
+  },
+  {
+    id: "qr",
+    name: "QR Codes",
+    tagline: "Design QR codes for your website, menus, Wi-Fi and more, ready to print.",
+    description:
+      "QR Codes makes good-looking codes that take people straight to your website or any page on it, or share your Wi-Fi, phone number, email or contact card. Pick colours, shapes and a logo, add a call to action like \"Scan to book\", and download a sharp PNG or SVG for print. Every design is test-scanned before you download it, so you know it works.",
+    category: "marketing",
+    colors: ["#111827", "#7202fd"],
+    icon: "qr",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Any page in one tap", text: "Choose a page on your website and the link is filled in for you." },
+      { title: "Wi-Fi, calls and contacts", text: "Codes that join your Wi-Fi, call or text you, send an email, or save your contact card." },
+      { title: "Your colours and logo", text: "Colours, gradients, dot and corner shapes, and your logo in the middle." },
+      { title: "Scan-tested", text: "Every design is read back like a phone camera would, with tips if something might not scan." },
+      { title: "Print-ready downloads", text: "Sharp PNGs up to 2048 pixels, or an SVG that stays crisp at any size." },
+      { title: "Saved for later", text: "Keep your codes with the website, then edit or download them again any time." },
+    ],
+    permissions: ["Doesn't change your website", "Keeps the QR codes you save for this website"],
   },
 ];
 

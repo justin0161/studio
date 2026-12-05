@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Copy, Gift, Globe, Heart, Lightbulb, Loader2, Mail, MessageSquare, Rocket, Share2, Sparkles, Users, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Copy, Crown, Gift, Globe, Heart, Lightbulb, Loader2, Mail, MessageSquare, Rocket, Share2, Sparkles, Users, Wrench, type LucideIcon } from "lucide-react";
 import { Alert, Button, Card, PageHeader, Textarea } from "@/components/ui";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
-import { redeemReward, submitFeedback } from "@/app/actions/points";
+import { redeemReward, submitFeedback, type RewardKind } from "@/app/actions/points";
 import { FEEDBACK_KINDS, fmtPoints, type FeedbackKind, type Rewards } from "@/lib/points";
 import { cn } from "@/lib/utils";
 import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
@@ -40,7 +40,13 @@ export function RewardsView(props: Props) {
   const [balance, setBalance] = useState(data.balance);
   const [gain, setGain] = useState<{ n: number; key: number } | null>(null);
   const shown = useCountUp(balance);
-  const nextGoal = [r.ai_boost_cost, r.website_slot_cost].find((c) => c > balance) ?? r.website_slot_cost;
+  const onPointsPlan = Boolean(data.points_plan_until);
+  const paidPlan = data.plan_id !== "free" && !onPointsPlan;
+  // The goal bar points at Professional unless the workspace already pays for a plan.
+  const goals = [...(props.aiLive ? [r.ai_boost_cost] : []), ...(paidPlan ? [] : [r.plan_upgrade_cost])];
+  const nextGoal = goals.find((c) => c > balance) ?? goals[goals.length - 1] ?? r.ai_boost_cost;
+  const goalName = nextGoal === r.plan_upgrade_cost && !paidPlan ? `${r.plan_upgrade_days} days of Professional` : "an AI boost";
+  const until = data.points_plan_until ? new Date(data.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
   const feedbackRef = useRef<HTMLDivElement>(null);
   const inviteRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +86,7 @@ export function RewardsView(props: Props) {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Caspa Points" description="Earn points for building and sharing. Spend them on extra websites and AI." />
+      <PageHeader title="Caspa Points" description="Earn points for building and sharing. Spend them on Professional, extra websites and AI." />
 
       {props.isGuest && <Alert tone="accent" className="mb-6">Your points are saved to this guest session. <Link href="/signup" className="font-semibold underline">Save your work</Link> to keep them for good.</Alert>}
 
@@ -105,7 +111,7 @@ export function RewardsView(props: Props) {
             </div>
           </div>
           <div className="w-full max-w-sm rounded-2xl bg-white/[.07] p-4 ring-1 ring-inset ring-white/10 md:w-72">
-            <p className="text-[12.5px] text-white/70">{balance >= nextGoal ? "You can unlock a reward" : `${fmtPoints(nextGoal - balance)} more for ${nextGoal === r.website_slot_cost ? "an extra website" : "an AI boost"}`}</p>
+            <p className="text-[12.5px] text-white/70">{balance >= nextGoal ? "You can unlock a reward" : `${fmtPoints(nextGoal - balance)} more for ${goalName}`}</p>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#c4b5fd] to-[#f0abfc] transition-[width] duration-700" style={{ width: `${Math.min(100, (balance / nextGoal) * 100)}%` }} /></div>
             <p className="mt-2 text-[11.5px] tabular-nums text-white/50">{fmtPoints(Math.min(balance, nextGoal))} / {fmtPoints(nextGoal)}</p>
           </div>
@@ -149,6 +155,13 @@ export function RewardsView(props: Props) {
           <section>
             <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.01em]">Spend your points</h2>
             <div className="space-y-3">
+              <RewardCard reward="plan_upgrade" icon={Crown} featured title={onPointsPlan ? `Add ${r.plan_upgrade_days} more days of Professional` : `Professional for ${r.plan_upgrade_days} days`}
+                confirmText={onPointsPlan ? `Spend ${fmtPoints(r.plan_upgrade_cost)} points to add ${r.plan_upgrade_days} more days of Professional?` : `Spend ${fmtPoints(r.plan_upgrade_cost)} points to move ${props.workspaceName} to Professional for ${r.plan_upgrade_days} days?`}
+                cost={r.plan_upgrade_cost} balance={balance} canRedeem={data.can_redeem}
+                text={`Upgrades ${props.workspaceName}: up to 5 websites and no Caspa branding on your published sites. It goes back to Free when the time runs out, and nothing you've made is lost.`}
+                status={onPointsPlan ? `Professional until ${until}` : undefined}
+                limit={paidPlan ? "This workspace is already on a paid plan, so it has everything Professional includes." : undefined}
+                maxed={paidPlan} maxedLabel="Already included" doneText={`You're on Professional. Enjoy!`} onDone={(b) => { setBalance(b); router.refresh(); }} />
               <RewardCard reward="website_slot" icon={Globe} title="An extra website" cost={r.website_slot_cost} balance={balance} canRedeem={data.can_redeem}
                 text={WEBSITE_LIMIT_ENABLED ? `Adds one more website to ${props.workspaceName}, for good. You're using ${props.sitesUsed} of ${props.maxWebsites}.` : `Adds one more website to ${props.workspaceName}, for good.`}
                 limit={!WEBSITE_LIMIT_ENABLED ? "There's no website limit right now, so you can already make as many as you like." : data.website_slots >= r.website_slot_max ? `You've unlocked the most extra websites (${r.website_slot_max}).` : data.website_slots ? `${data.website_slots} of ${r.website_slot_max} unlocked` : undefined}
@@ -268,15 +281,16 @@ function FeedbackCard({ rewardReady, points, onEarned }: { rewardReady: boolean;
 }
 
 function RewardCard(props: {
-  reward: "website_slot" | "ai_boost"; icon: LucideIcon; title: string; text: string; cost: number; balance: number;
+  reward: RewardKind; icon: LucideIcon; title: string; text: string; cost: number; balance: number;
   canRedeem: boolean; maxed: boolean; maxedLabel?: string; limit?: string; onDone: (balance: number) => void;
+  featured?: boolean; confirmText?: string; status?: string; doneText?: string;
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [ok, setOk] = useState(false);
   const short = props.balance < props.cost;
   const redeem = () => {
-    if (!confirm(`Spend ${fmtPoints(props.cost)} points on ${props.title.toLowerCase()}?`)) return;
+    if (!confirm(props.confirmText ?? `Spend ${fmtPoints(props.cost)} points on ${props.title.toLowerCase()}?`)) return;
     start(async () => {
       setError("");
       const r = await redeemReward(props.reward);
@@ -286,17 +300,19 @@ function RewardCard(props: {
     });
   };
   return (
-    <Card className="p-4">
-      <div className="flex items-start gap-3">
+    <Card className={cn("p-4", props.featured && "relative overflow-hidden ring-2 ring-[#7202fd]/25 dark:ring-[#c9a7ff]/25")}>
+      {props.featured && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f5f0ff] to-transparent dark:from-[#2a1850]/60" />}
+      <div className="relative flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ede9fe] to-[#fae8ff] text-[#7202fd] dark:from-[#251a4a] dark:to-[#33183f] dark:text-[#d6b8ff]"><props.icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold">{props.title}</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3">{props.text}</p>
         </div>
       </div>
+      {props.status && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[12px] font-semibold text-[#047857] dark:bg-[#064e3b]/60 dark:text-[#6ee7b7]"><span aria-hidden className="size-1.5 rounded-full bg-[#10b981]" />{props.status}</p>}
       {props.limit && <p className="mt-3 rounded-lg bg-soft px-3 py-2 text-[12px] text-ink-3">{props.limit}</p>}
       {error && <p role="alert" className="mt-3 text-[12.5px] text-bad">{error}</p>}
-      {ok && <p className="mt-3 text-[12.5px] font-medium text-good">Unlocked! It&apos;s ready to use.</p>}
+      {ok && <p className="mt-3 text-[12.5px] font-medium text-good">{props.doneText ?? "Unlocked! It’s ready to use."}</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="text-[13px] font-bold tabular-nums text-[#7202fd] dark:text-[#c9a7ff]">{fmtPoints(props.cost)} points</span>
         <Button size="sm" variant="accent" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>

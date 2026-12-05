@@ -20,9 +20,11 @@ export async function submitFeedback(kind: string, message: string, page: string
   return { ok: true, points: r.points ?? 0 };
 }
 
-export async function redeemReward(reward: "website_slot" | "ai_boost"): Promise<ActionResult<{ balance: number }>> {
+export type RewardKind = "website_slot" | "ai_boost" | "plan_upgrade";
+
+export async function redeemReward(reward: RewardKind): Promise<ActionResult<{ balance: number }>> {
   await getContext();
-  if (reward !== "website_slot" && reward !== "ai_boost") return { ok: false, error: "Unknown reward." };
+  if (reward !== "website_slot" && reward !== "ai_boost" && reward !== "plan_upgrade") return { ok: false, error: "Unknown reward." };
   // AI generations are free and unlimited in demo mode, so a boost would do nothing yet.
   if (reward === "ai_boost" && !aiLive()) return { ok: false, error: "AI is in demo mode, where generations are free. Save your points for when it's switched on." };
   // There's no website limit right now, so an extra slot would do nothing.

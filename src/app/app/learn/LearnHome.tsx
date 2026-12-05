@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, PlayCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, Clapperboard, PlayCircle } from "lucide-react";
+import { openIntro } from "@/lib/intro";
 import { COURSES, LEVELS, courseMinutes, lessonKey, type Course, type Level } from "@/lib/learn/courses";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,9 @@ export function LearnHome({ done: doneList }: { done: string[] }) {
               ) : (
                 <p className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-[14px] font-semibold"><CheckCircle2 className="size-[18px]" />You&apos;ve finished every course!</p>
               )}
+              <button onClick={openIntro} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-[14px] font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/25">
+                <Clapperboard className="size-[18px]" />Watch the intro tour
+              </button>
               <div className="min-w-[180px]">
                 <p className="text-[12.5px] text-white/75">{`${finished} of ${total} lessons done`}</p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${(finished / total) * 100}%` }} /></div>

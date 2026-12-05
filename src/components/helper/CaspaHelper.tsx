@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUp, BellOff, BellRing, EyeOff, X } from "lucide-react";
+import { ArrowUp, BellOff, BellRing, Clapperboard, EyeOff, X } from "lucide-react";
+import { openIntro } from "@/lib/intro";
 import { ARTICLES, pageHelp, searchGuide, type HelpLink } from "@/lib/help/guide";
 import { GHOST_PATH, GHOST_VIOLET } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -292,6 +293,10 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <p className="text-[15px] font-semibold leading-tight">Caspa</p>
               <p className="truncate text-[12px] text-white/75">{busy ? "Thinking…" : "Always here to help"}</p>
             </div>
+            {placement === "app" && (
+              <button onClick={() => { setOpen(false); openIntro(); }} aria-label="Watch the intro tour" title="Watch the intro tour"
+                className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><Clapperboard className="size-4" /></button>
+            )}
             <button onClick={() => save({ ...prefs, quiet: !prefs.quiet })} aria-label={prefs.quiet ? "Turn pop-up tips on" : "Turn pop-up tips off"} title={prefs.quiet ? "Pop-up tips are off" : "Pop-up tips are on"}
               className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white">{prefs.quiet ? <BellOff className="size-4" /> : <BellRing className="size-4" />}</button>
             <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Caspa" title="Hide Caspa (press ? to bring me back)"

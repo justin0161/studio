@@ -17,10 +17,12 @@ import { ReviewsApp, type ReviewRow } from "./ReviewsApp";
 import { SignupsApp, type SubscriberRow } from "./SignupsApp";
 import { ContactsApp, type Activity, type ContactRow } from "./ContactsApp";
 import { AutomationsApp, type RunRow } from "./AutomationsApp";
+import { QrApp } from "./QrApp";
 import { normalizeBookings } from "@/lib/apps/bookings";
 import { normalizeReviews } from "@/lib/apps/reviews";
 import { normalizeSignups } from "@/lib/apps/signups";
 import { normalizeAutomations } from "@/lib/apps/automations";
+import { normalizeQr } from "@/lib/apps/qr";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };
@@ -96,6 +98,13 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
       ...(subs ?? []).map((x) => ({ email: lower(x.email), kind: "signup" as const, text: `Joined the email list${x.source ? ` on ${x.source}` : ""}`, at: x.created_at as string })),
     ].sort((a, b) => b.at.localeCompare(a.at));
     return <ContactsApp {...common} rows={(contacts ?? []) as ContactRow[]} activity={activity} />;
+  }
+  if (app.id === "qr") {
+    // Codes for pages link to the website's own domain when one is connected, or its Caspa address.
+    const { data: domain } = await supabase.from("domains").select("hostname").eq("site_id", siteId).eq("status", "active").order("created_at").limit(1).maybeSingle();
+    const siteBase = site.status === "published" ? (domain?.hostname ? `https://${domain.hostname}` : liveUrl) : "";
+    return <QrApp {...common} initial={normalizeQr(install.settings)} siteBase={siteBase} primary={doc.theme.primary}
+      pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} />;
   }
   if (app.id === "automations") {
     const { data: runs } = await supabase.from("automation_runs").select("id,rule_name,event,subject,ok,detail,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(100);

@@ -10,6 +10,7 @@ import { defaultBookings, normalizeBookings } from "@/lib/apps/bookings";
 import { defaultReviews, normalizeReviews } from "@/lib/apps/reviews";
 import { defaultSignups, normalizeSignups } from "@/lib/apps/signups";
 import { normalizeAutomations } from "@/lib/apps/automations";
+import { normalizeQr } from "@/lib/apps/qr";
 import type { ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,6 +46,7 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
     : appId === "reviews" ? defaultReviews()
     : appId === "signups" ? defaultSignups(doc.brand.name)
     : appId === "automations" ? { rules: [] }
+    : appId === "qr" ? { codes: [] }
     : {};
   const { error } = await supabase.from("site_apps").upsert(
     { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
@@ -107,9 +109,10 @@ const NORMALIZE: Record<string, (raw: unknown) => object> = {
   reviews: normalizeReviews,
   signups: normalizeSignups,
   automations: normalizeAutomations,
+  qr: normalizeQr,
 };
 
-/** Saves the settings of Bookings, Reviews, Email Signups or Automations, cleaned on the server. */
+/** Saves the settings of Bookings, Reviews, Email Signups, Automations or QR Codes, cleaned on the server. */
 export async function saveAppSettings(appId: string, siteId: string, raw: unknown): Promise<ActionResult<{ settings: unknown }>> {
   const normalize = NORMALIZE[appId];
   if (!normalize) return { ok: false, error: "App not found." };

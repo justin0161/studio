@@ -379,3 +379,29 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 [data-theme="dark"] .theme-moon { opacity: 1; transform: none; }
 .theme-moon { opacity: 0; transform: rotate(90deg) scale(.4); }
 .theme-sun, .theme-moon { transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .25s ease; transform-origin: center; }
+
+/* Welcome intro: Caspa's flight, the sparkle trail and the video card. */
+@keyframes intro-veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intro-spark {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--r) + 120deg)) scale(0); }
+}
+.intro-spark {
+  position: absolute; pointer-events: none; background: var(--c);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px var(--c)); animation: intro-spark .9s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes intro-landed { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-6deg); } 100% { transform: scale(.2); opacity: 0; } }
+.intro-landed { animation: intro-landed .65s cubic-bezier(.5,0,.2,1) forwards; }
+@keyframes intro-ring { from { opacity: .9; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
+.intro-ring {
+  width: 220px; height: 220px; border-radius: 9999px; border: 3px solid #e9d5ff;
+  box-shadow: 0 0 40px #a78bfa, inset 0 0 40px #f0abfc; animation: intro-ring .8s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes intro-title { 0%, 12% { opacity: 0; transform: translateY(14px); filter: blur(8px); } 30%, 82% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes intro-card-in { from { opacity: 0; transform: scale(.55) translateY(30px); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+.intro-card { animation: intro-card-in .7s cubic-bezier(.2,1.15,.3,1) both; }
+@keyframes intro-cue { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .intro-card { animation: intro-veil .3s ease both; }
+}

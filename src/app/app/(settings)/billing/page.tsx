@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import { Check, Crown } from "lucide-react";
 import { Alert, Badge, Card, Meter, PageHeader } from "@/components/ui";
 import { getContext, type Plan } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +33,13 @@ export default async function BillingPage() {
             <p className="text-2xl font-semibold">{ctx.plan.name}</p>
             <Badge tone={sub?.status === "past_due" ? "bad" : "good"} dot>{sub ? sub.status.replace("_", " ") : "Active"}</Badge>
           </div>
-          <p className="mt-1 text-ink-2">{ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
+          <p className="mt-1 text-ink-2">{ctx.workspace.points_plan_until ? "Paid for with Caspa Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
+          {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free. <Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></p>}
+          {ctx.plan.id === "free" && (
+            <Link href="/app/rewards" className="mt-4 flex items-center gap-3 rounded-xl bg-[#f5f0ff] p-3 text-[13px] text-[#4c1d95] transition hover:bg-[#ede5ff] dark:bg-[#2a1850] dark:text-[#e4d4ff]">
+              <Crown className="size-4 shrink-0" /><span className="flex-1">Upgrade to Professional with Caspa Points. No card needed.</span><span className="font-semibold">See points →</span>
+            </Link>
+          )}
           {sub?.current_period_end && <p className="mt-1 text-sm text-ink-3">{sub.cancel_at_period_end ? "Cancels" : "Renews"} on {new Date(sub.current_period_end).toLocaleDateString("en-GB")}</p>}
           {sub?.status === "past_due" && <Alert tone="bad" className="mt-4">Your last payment failed. Please update your payment method to avoid interruption.</Alert>}
         </Card>
