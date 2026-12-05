@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUsage } from "@/lib/ai/service";
 import { aiLive } from "@/lib/config";
 import { cn, gbp } from "@/lib/utils";
+import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 
 export const metadata: Metadata = { title: "Billing & plans" };
 
@@ -37,7 +38,7 @@ export default async function BillingPage() {
         <Card className="p-6">
           <p className="text-[15px] font-semibold">Usage this month</p>
           <div className="mt-4 space-y-4 text-sm">
-            <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">Websites</span><span className="tabular-nums">{siteCount ?? 0} / {ctx.plan.max_websites}</span></div><Meter value={siteCount ?? 0} max={ctx.plan.max_websites} /></div>
+            <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">Websites</span><span className="tabular-nums">{WEBSITE_LIMIT_ENABLED ? `${siteCount ?? 0} / ${ctx.plan.max_websites}` : `${siteCount ?? 0} · no limit for now`}</span></div>{WEBSITE_LIMIT_ENABLED && <Meter value={siteCount ?? 0} max={ctx.plan.max_websites} />}</div>
             <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">AI generations &amp; edits</span><span className="tabular-nums">{usage.liveUsed} / {usage.limit}</span></div><Meter value={usage.liveUsed} max={usage.limit} />
               {!aiLive() && <p className="mt-1.5 text-xs text-ink-3">Demo mode: {usage.demoUsed} demo request{usage.demoUsed === 1 ? "" : "s"} this month (free, not counted).</p>}</div>
             <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">Team members</span><span className="tabular-nums">{memberCount ?? 1} / {ctx.plan.team_members}</span></div><Meter value={memberCount ?? 1} max={ctx.plan.team_members} /></div>

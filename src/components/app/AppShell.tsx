@@ -15,6 +15,7 @@ import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import { findCourse } from "@/lib/learn/courses";
+import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
 type Props = {
   children: ReactNode;
@@ -310,7 +311,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const shown = sites.slice(0, 5);
   const used = sites.length;
   const creating = path === "/app/create";
-  const full = used >= workspace.maxWebsites;
+  const full = websiteLimitReached(used, workspace.maxWebsites);
   const pct = Math.min(100, Math.round((used / Math.max(1, workspace.maxWebsites)) * 100));
 
   return (
@@ -414,10 +415,16 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             <span className="font-semibold text-ink">{`${workspace.plan} plan`}</span>
             <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
-          <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-white/10" aria-hidden>
-            <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
-          </div>
-          <p className="relative mt-2 text-[11.5px] text-ink-3">{`${used} of ${workspace.maxWebsites} website${workspace.maxWebsites === 1 ? "" : "s"} used`}</p>
+          {WEBSITE_LIMIT_ENABLED ? (
+            <>
+              <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-white/10" aria-hidden>
+                <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
+              </div>
+              <p className="relative mt-2 text-[11.5px] text-ink-3">{`${used} of ${workspace.maxWebsites} website${workspace.maxWebsites === 1 ? "" : "s"} used`}</p>
+            </>
+          ) : (
+            <p className="relative mt-1.5 text-[11.5px] text-ink-3">{`Websites: ${used} · no limit for now`}</p>
+          )}
         </Link>
         <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>
       </div>

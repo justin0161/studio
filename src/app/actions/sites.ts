@@ -10,6 +10,7 @@ import { polishSite } from "@/lib/site/quality";
 import { randomId, slugify } from "@/lib/utils";
 import { applyBrand, isWorkspaceLogo } from "@/lib/site/brand";
 import { SUPABASE_URL } from "@/lib/config";
+import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -143,10 +144,10 @@ export async function archiveSite(siteId: string, archived: boolean): Promise<Ac
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
   const supabase = await createClient();
-  if (!archived) {
+  if (!archived && WEBSITE_LIMIT_ENABLED) {
     // Unarchiving counts towards the plan limit again.
     const { count } = await supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived");
-    if ((count ?? 0) >= ctx.plan.max_websites) return { ok: false, error: `Your plan allows ${ctx.plan.max_websites} active website(s). Archive another one first or upgrade.` };
+    if (websiteLimitReached(count ?? 0, ctx.plan.max_websites)) return { ok: false, error: `Your plan allows ${ctx.plan.max_websites} active website(s). Archive another one first or upgrade.` };
   }
   const { error } = await supabase.from("sites").update(archived ? { status: "archived", published: null, published_at: null } : { status: "draft" }).eq("id", siteId);
   if (error) return { ok: false, error: friendly(error) };

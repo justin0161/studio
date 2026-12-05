@@ -9,6 +9,7 @@ import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { redeemReward, submitFeedback } from "@/app/actions/points";
 import { FEEDBACK_KINDS, fmtPoints, type FeedbackKind, type Rewards } from "@/lib/points";
 import { cn } from "@/lib/utils";
+import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 
 type Props = { data: Rewards; now: number; inviteUrl: string; aiLive: boolean; isGuest: boolean; workspaceName: string; sitesUsed: number; maxWebsites: number };
 
@@ -149,9 +150,9 @@ export function RewardsView(props: Props) {
             <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.01em]">Spend your points</h2>
             <div className="space-y-3">
               <RewardCard reward="website_slot" icon={Globe} title="An extra website" cost={r.website_slot_cost} balance={balance} canRedeem={data.can_redeem}
-                text={`Adds one more website to ${props.workspaceName}, for good. You're using ${props.sitesUsed} of ${props.maxWebsites}.`}
-                limit={data.website_slots >= r.website_slot_max ? `You've unlocked the most extra websites (${r.website_slot_max}).` : data.website_slots ? `${data.website_slots} of ${r.website_slot_max} unlocked` : undefined}
-                maxed={data.website_slots >= r.website_slot_max} onDone={(b) => { setBalance(b); router.refresh(); }} />
+                text={WEBSITE_LIMIT_ENABLED ? `Adds one more website to ${props.workspaceName}, for good. You're using ${props.sitesUsed} of ${props.maxWebsites}.` : `Adds one more website to ${props.workspaceName}, for good.`}
+                limit={!WEBSITE_LIMIT_ENABLED ? "There's no website limit right now, so you can already make as many as you like." : data.website_slots >= r.website_slot_max ? `You've unlocked the most extra websites (${r.website_slot_max}).` : data.website_slots ? `${data.website_slots} of ${r.website_slot_max} unlocked` : undefined}
+                maxed={!WEBSITE_LIMIT_ENABLED || data.website_slots >= r.website_slot_max} maxedLabel={WEBSITE_LIMIT_ENABLED ? undefined : "Not needed now"} onDone={(b) => { setBalance(b); router.refresh(); }} />
               <RewardCard reward="ai_boost" icon={Sparkles} title={`${r.ai_boost_amount} extra AI generations`} cost={r.ai_boost_cost} balance={balance} canRedeem={data.can_redeem}
                 text="Added to this month's allowance for every website in this workspace."
                 limit={!props.aiLive ? "AI is in demo mode right now, where generations are free. This unlocks once AI is switched on." : data.ai_boosts_this_month >= r.ai_boost_max ? "You've used the most boosts this month." : undefined}

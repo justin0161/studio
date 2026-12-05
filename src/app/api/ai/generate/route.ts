@@ -11,6 +11,7 @@ import { safeFetchHtml, ImportError } from "@/lib/import/safe-fetch";
 import { analyseHtml, type SiteAnalysis } from "@/lib/import/extract";
 import { insertSite } from "@/app/actions/sites";
 import { sameOrigin } from "@/lib/http/origin";
+import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
 export const maxDuration = 300;
 
@@ -29,8 +30,10 @@ export async function POST(req: Request) {
   if (body.mode === "prompt" && prompt.trim().length < 8) return NextResponse.json({ error: "Please describe the website you want in a little more detail." }, { status: 400 });
 
   // Check the plan's website limit up front so we don't spend AI credits on a site that can't be saved.
-  const { count } = await supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived");
-  if ((count ?? 0) >= ctx.plan.max_websites)
+  const { count } = WEBSITE_LIMIT_ENABLED
+    ? await supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived")
+    : { count: 0 };
+  if (websiteLimitReached(count ?? 0, ctx.plan.max_websites))
     return NextResponse.json({ error: `Your ${ctx.plan.name} plan allows ${ctx.plan.max_websites} website${ctx.plan.max_websites === 1 ? "" : "s"}. Archive or delete one, or upgrade your plan.` }, { status: 402 });
 
   try { await checkAiAllowed(supabase, ctx); }

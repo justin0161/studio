@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 import {
   Activity, AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, CloudOff, Copy, Download, ExternalLink, FileText,
   FolderOpen, Gauge, Globe, HardDrive, History, ImageIcon, Inbox, Loader2, Lock, MousePointerClick, PenLine, Plus, RefreshCw, Rocket,
@@ -245,7 +246,7 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
               { icon: Zap, t: "Fast, global delivery", d: "Pages are served from a worldwide edge network." },
               { icon: Lock, t: "HTTPS included", d: "Every Caspa Studio address is encrypted automatically." },
               { icon: History, t: "Version history", d: `${data.versions.length} saved version${data.versions.length === 1 ? "" : "s"} you can restore any time.` },
-              { icon: Server, t: `${data.plan.name} plan`, d: `${data.plan.maxWebsites} website${data.plan.maxWebsites === 1 ? "" : "s"} · ${data.plan.customDomains ? "custom domains included" : "free Caspa Studio address"}` },
+              { icon: Server, t: `${data.plan.name} plan`, d: `${WEBSITE_LIMIT_ENABLED ? `${data.plan.maxWebsites} website${data.plan.maxWebsites === 1 ? "" : "s"}` : "No website limit for now"} · ${data.plan.customDomains ? "custom domains included" : "free Caspa Studio address"}` },
             ].map((x) => (
               <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
             ))}
