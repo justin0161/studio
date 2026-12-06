@@ -11,6 +11,7 @@ import { defaultReviews, normalizeReviews } from "@/lib/apps/reviews";
 import { defaultSignups, normalizeSignups } from "@/lib/apps/signups";
 import { normalizeAutomations } from "@/lib/apps/automations";
 import { normalizeQr } from "@/lib/apps/qr";
+import { defaultDirectory, defaultEvents, defaultJobs, defaultProperties, defaultSaas, defaultStore, normalizeDirectory, normalizeEvents, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
 import type { ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,6 +48,12 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
     : appId === "signups" ? defaultSignups(doc.brand.name)
     : appId === "automations" ? { rules: [] }
     : appId === "qr" ? { codes: [] }
+    : appId === "store" ? defaultStore()
+    : appId === "directory" ? defaultDirectory(doc.brand.name)
+    : appId === "properties" ? defaultProperties()
+    : appId === "saas" ? defaultSaas()
+    : appId === "events" ? defaultEvents()
+    : appId === "jobs" ? defaultJobs()
     : {};
   const { error } = await supabase.from("site_apps").upsert(
     { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
@@ -110,6 +117,12 @@ const NORMALIZE: Record<string, (raw: unknown) => object> = {
   signups: normalizeSignups,
   automations: normalizeAutomations,
   qr: normalizeQr,
+  store: normalizeStore,
+  directory: normalizeDirectory,
+  properties: normalizeProperties,
+  saas: normalizeSaas,
+  events: normalizeEvents,
+  jobs: normalizeJobs,
 };
 
 /** Saves the settings of Bookings, Reviews, Email Signups, Automations or QR Codes, cleaned on the server. */

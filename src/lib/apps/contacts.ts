@@ -9,7 +9,7 @@ export const STAGES = {
 export type Stage = keyof typeof STAGES;
 export const isStage = (v: unknown): v is Stage => typeof v === "string" && v in STAGES;
 
-export const SOURCE_LABEL: Record<string, string> = { enquiry: "Enquiry", booking: "Booking", review: "Review", signup: "Email signup", manual: "Added by you" };
+export const SOURCE_LABEL: Record<string, string> = { enquiry: "Enquiry", booking: "Booking", review: "Review", signup: "Email signup", order: "Order", rsvp: "Event RSVP", listing: "Directory listing", waitlist: "Waitlist", manual: "Added by you" };
 
 export function cleanTag(t: string) {
   return t.trim().replace(/\s+/g, " ").slice(0, 40);

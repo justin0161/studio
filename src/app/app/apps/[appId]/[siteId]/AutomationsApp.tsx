@@ -17,7 +17,7 @@ import { Empty, fmtDate, InstalledApp, Switch, useAppSettings, type TabDef } fro
 export type RunRow = { id: number; rule_name: string; event: Trigger; subject: string | null; ok: boolean; detail: string | null; created_at: string };
 type Tab = "rules" | "recipes" | "activity";
 
-const TRIGGER_APP: Record<Trigger, string | null> = { enquiry: null, booking: "bookings", review: "reviews", signup: "signups" };
+const TRIGGER_APP: Record<Trigger, string | null> = { enquiry: null, booking: "bookings", review: "reviews", signup: "signups", order: "store", rsvp: "events", listing: "directory", waitlist: "saas" };
 const newId = () => Math.random().toString(36).slice(2, 12);
 
 function actionText(a: Action) {

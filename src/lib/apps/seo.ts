@@ -506,11 +506,13 @@ export function jsonLdScript(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
 
-export function sitemapXml(doc: SiteDoc, seo: SeoSettings | null, base: string, lastmod: string) {
+export function sitemapXml(doc: SiteDoc, seo: SeoSettings | null, base: string, lastmod: string, extra: { path: string; lastmod?: string }[] = []) {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const urls = doc.pages
     .filter((p) => !resolvePageMeta(doc, p, seo).noindex)
     .map((p) => `  <url><loc>${esc(pageUrl(base, p))}</loc><lastmod>${esc(lastmod.slice(0, 10))}</lastmod><priority>${p.slug ? "0.8" : "1.0"}</priority></url>`);
+  // App pages: the shop, each product, property, event, job...
+  for (const e of extra) urls.push(`  <url><loc>${esc(`${base}/${e.path}`)}</loc><lastmod>${esc((e.lastmod || lastmod).slice(0, 10))}</lastmod><priority>${e.path.includes("/") ? "0.6" : "0.7"}</priority></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 

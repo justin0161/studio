@@ -2,7 +2,7 @@
 // website; the site_apps table records installs and each app's settings.
 // Only apps that actually work are listed here.
 
-export type AppCategory = "marketing" | "sales" | "operations" | "customers";
+export type AppCategory = "build" | "marketing" | "sales" | "operations" | "customers";
 
 export type AppDef = {
   id: string;
@@ -12,7 +12,7 @@ export type AppDef = {
   category: AppCategory;
   /** Gradient used for the app's icon tile. */
   colors: [string, string];
-  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr";
+  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase";
   price: string;
   developer: string;
   features: { title: string; text: string }[];
@@ -20,9 +20,14 @@ export type AppDef = {
   permissions: string[];
   /** How it works with the other apps, shown on its listing. */
   connects?: { app: string; text: string }[];
+  /** For apps that turn a website into a kind of site: what to ask for when starting a new one. */
+  starter?: { label: string; prompt: string };
+  /** Honest limits, shown on the listing so nobody is surprised. */
+  notes?: string[];
 };
 
 export const CATEGORY_LABEL: Record<AppCategory, string> = {
+  build: "Website types",
   marketing: "Marketing & SEO",
   sales: "Sales",
   operations: "Automation",
@@ -206,6 +211,168 @@ export const APPS: AppDef[] = [
       { title: "Saved for later", text: "Keep your codes with the website, then edit or download them again any time." },
     ],
     permissions: ["Doesn't change your website", "Keeps the QR codes you save for this website"],
+  },
+  {
+    id: "store",
+    name: "Online Store",
+    tagline: "Sell online. A shop, a basket and a checkout on your website, with stock that looks after itself.",
+    description:
+      "Online Store adds a shop to your website. Add products with photos, prices, sale prices, options like sizes, and how many you have. Visitors browse by category, search, add to their basket and check out with their details and your delivery options. Every price is worked out again on our servers and stock is taken the moment someone orders, so you never sell something you don't have. Orders arrive in one list where you mark them paid, sent or cancelled (cancelling puts the stock back).",
+    category: "build",
+    colors: ["#f97316", "#db2777"],
+    icon: "cart",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Products that sell", text: "Photo galleries, sale prices, options like size or colour, categories and featured products." },
+      { title: "Basket and checkout", text: "A smooth basket that remembers what's in it, and a checkout with your delivery options." },
+      { title: "Stock you can trust", text: "Stock goes down as people order and never below zero, even when two people buy at once." },
+      { title: "Delivery your way", text: "Collection, local delivery or postage, each with its own price, plus free delivery over an amount you choose." },
+      { title: "Orders in one place", text: "New, paid, sent or cancelled. Cancelling an order puts the stock back automatically." },
+      { title: "Customers remembered", text: "With Contacts, every buyer is added. With Automations, ping Slack or Zapier on every order." },
+    ],
+    permissions: ["Adds a Shop page and basket to your website", "Stores orders with the name, email, phone and address customers enter"],
+    notes: ["Card payments aren't taken on the website yet. Customers choose how they'll pay from the options you switch on: we'll send a payment link, bank transfer, or pay on collection."],
+    connects: [
+      { app: "contacts", text: "Everyone who orders is added to Contacts." },
+      { app: "automations", text: "Send every new order to Slack, Discord, Zapier or Google Sheets." },
+      { app: "qr", text: "Print a QR code that opens your shop." },
+    ],
+    starter: { label: "Create a new online store", prompt: "An online shop selling " },
+  },
+  {
+    id: "directory",
+    name: "Directory",
+    tagline: "Build a searchable directory of businesses, places or people, and let them ask to be listed.",
+    description:
+      "Directory turns your website into a guide people come back to. Add listings with a logo, description, contact details, opening hours and tags, sort them into your own categories and pick a few to feature. Visitors search, filter by category and open a page for each listing with buttons to call, email, visit the website or get directions. Switch on submissions and businesses can ask to be listed; nothing appears until you approve it.",
+    category: "build",
+    colors: ["#0ea5e9", "#6366f1"],
+    icon: "directory",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Search and filter", text: "Instant search across names, descriptions and tags, plus category filters." },
+      { title: "A page for every listing", text: "Photos, about, hours, and one-tap call, email, website and directions buttons." },
+      { title: "Your categories", text: "Organise listings your way, from Food & drink to Trades." },
+      { title: "Featured listings", text: "Highlight sponsors or favourites at the top." },
+      { title: "Submissions you approve", text: "Let businesses ask to be listed. Nothing goes live until you say so." },
+      { title: "Found on Google", text: "Each listing has its own address, included in your sitemap." },
+    ],
+    permissions: ["Adds a Directory page, and a page for each listing, to your website", "Stores the details businesses send when they ask to be listed"],
+    connects: [
+      { app: "contacts", text: "Businesses that ask to be listed are added to Contacts." },
+      { app: "automations", text: "Get a Slack or email alert when a new listing needs approving." },
+      { app: "seo", text: "Listing pages are added to your sitemap." },
+    ],
+    starter: { label: "Create a new directory website", prompt: "A local directory of " },
+  },
+  {
+    id: "properties",
+    name: "Property Listings",
+    tagline: "A real estate website: homes for sale and to let, with search, galleries and viewing requests.",
+    description:
+      "Property Listings gives your website everything an estate or letting agent needs. Add properties with photo galleries, floor plans, price labels like Guide price or Offers over, bedrooms, bathrooms, floor area, tenure, EPC rating and key features. Visitors switch between buying and renting, filter by price, bedrooms and type, and open a full page for each home with a gallery, the key facts, a mortgage estimate and a form to request a viewing. Requests land in your Enquiries.",
+    category: "build",
+    colors: ["#10b981", "#0f766e"],
+    icon: "home",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Sale and rent", text: "Prices per month or week for lets, Guide price and Offers over for sales." },
+      { title: "Search that works", text: "Filter by price, bedrooms, type and area. Sort by newest or price." },
+      { title: "Gallery and floor plans", text: "Big photo galleries with full-screen viewing, plus floor plans and video tours." },
+      { title: "Status labels", text: "Under offer, Sold STC, Let agreed: shown on every photo so buyers know at a glance." },
+      { title: "Viewing requests", text: "A request form on every property, landing in Enquiries with the property attached." },
+      { title: "Mortgage estimate", text: "A simple repayment calculator buyers can adjust, clearly marked as an estimate." },
+    ],
+    permissions: ["Adds a Properties page, and a page for each property, to your website", "Stores viewing requests in your Enquiries"],
+    connects: [
+      { app: "contacts", text: "Everyone who asks for a viewing is added to Contacts." },
+      { app: "automations", text: "Alert your team the moment a viewing is requested." },
+      { app: "qr", text: "Put a QR code on window cards that opens the property." },
+    ],
+    starter: { label: "Create a new real estate website", prompt: "An estate agent in " },
+  },
+  {
+    id: "saas",
+    name: "SaaS Kit",
+    tagline: "Launch your software: pricing plans, an early-access waitlist, a public roadmap and a changelog.",
+    description:
+      "SaaS Kit gives a software product's website the pages every launch needs. A pricing page with up to four plans and a monthly or yearly switch, each button going to your sign-up or payment link, or to the waitlist. A waitlist that gives everyone a place in the queue and a link to share; each friend who joins moves them up. A public roadmap where customers vote and suggest ideas, and a changelog with a page for every update.",
+    category: "build",
+    colors: ["#7c3aed", "#2563eb"],
+    icon: "rocket",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Pricing page", text: "Up to four plans, monthly and yearly prices, a highlighted plan and feature lists." },
+      { title: "Waitlist with referrals", text: "Everyone gets a place and a share link. Friends who join move them up the list." },
+      { title: "Public roadmap", text: "Ideas, Planned, In progress and Shipped columns, with voting." },
+      { title: "Customer ideas", text: "Visitors suggest features. You decide what goes on the roadmap." },
+      { title: "Changelog", text: "Post updates tagged New, Improved or Fixed, each with its own page." },
+      { title: "Your links", text: "Plan buttons go to your app's sign-up, a Stripe or Paddle payment link, or the waitlist." },
+    ],
+    permissions: ["Adds Pricing, Roadmap, Changelog and Early access pages to your website", "Stores waitlist emails and ideas visitors send"],
+    notes: ["SaaS Kit builds the website for your software. It doesn't build or host the software itself, and payments are taken wherever your plan buttons link to."],
+    connects: [
+      { app: "contacts", text: "Waitlist signups are added to Contacts." },
+      { app: "automations", text: "Send every waitlist signup to your email tool through Zapier or Make." },
+      { app: "seo", text: "Changelog posts are added to your sitemap." },
+    ],
+    starter: { label: "Create a new SaaS website", prompt: "A software company that makes " },
+  },
+  {
+    id: "events",
+    name: "Events",
+    tagline: "List classes, workshops and open days. Visitors RSVP and you always know who's coming.",
+    description:
+      "Events adds an events page to your website with upcoming events first and past ones underneath. Each event has its own page with the date in your time zone, the venue with directions, a price note, and an RSVP form. Set a number of places and the form closes when you're full, even if lots of people reply at once. Online events can have a joining link that's only shown to people after they RSVP. Visitors can add events to their calendar in one tap.",
+    category: "build",
+    colors: ["#e11d48", "#f59e0b"],
+    icon: "ticket",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Upcoming and past", text: "Events sort themselves by date, in your time zone." },
+      { title: "RSVPs with limits", text: "Set the number of places, including guests. It never overbooks." },
+      { title: "Private joining links", text: "For online events, the link is only shown after someone RSVPs." },
+      { title: "Add to calendar", text: "One tap adds the event to Google, Apple or Outlook calendars." },
+      { title: "Guest list", text: "See who's coming, download the list, or cancel an RSVP to free the place." },
+      { title: "Works with Contacts", text: "Everyone who RSVPs is added to Contacts." },
+    ],
+    permissions: ["Adds an Events page, and a page for each event, to your website", "Stores the names and emails of people who RSVP"],
+    notes: ["Events takes RSVPs, not payments. If an event costs money, say how to pay in the price note."],
+    connects: [
+      { app: "contacts", text: "Everyone who RSVPs is added to Contacts." },
+      { app: "automations", text: "Post new RSVPs to Slack or your team chat." },
+    ],
+  },
+  {
+    id: "jobs",
+    name: "Careers",
+    tagline: "A careers page with job listings and an application form. Hire straight from your website.",
+    description:
+      "Careers adds a jobs page to your website. Post roles with the team, location, on-site, hybrid or remote, contract type, pay, closing date, requirements and benefits. Candidates filter the open roles, read each job's own page and apply with a short form and a link to their CV or LinkedIn. Applications arrive in your Enquiries and in the app, grouped by job. Jobs close automatically after their closing date.",
+    category: "build",
+    colors: ["#334155", "#0ea5e9"],
+    icon: "briefcase",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Every detail candidates want", text: "Pay, location, workplace, contract and closing date up front." },
+      { title: "A page per job", text: "Requirements and benefits as clear lists, and a shareable link." },
+      { title: "Easy applications", text: "Name, email, phone, a CV or LinkedIn link and a note." },
+      { title: "Closes on time", text: "Jobs stop taking applications after their closing date." },
+      { title: "Applications by job", text: "See who applied for what, and reply by email in one click." },
+      { title: "Why work here", text: "Add a few reasons to join you, shown above the roles." },
+    ],
+    permissions: ["Adds a Careers page, and a page for each job, to your website", "Stores applications in your Enquiries"],
+    notes: ["Candidates share a link to their CV (for example Google Drive, Dropbox or LinkedIn). File uploads aren't supported yet."],
+    connects: [
+      { app: "contacts", text: "Applicants are added to Contacts." },
+      { app: "automations", text: "Send new applications to Slack or your hiring tool." },
+    ],
   },
 ];
 

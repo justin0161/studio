@@ -23,6 +23,9 @@ import { normalizeReviews } from "@/lib/apps/reviews";
 import { normalizeSignups } from "@/lib/apps/signups";
 import { normalizeAutomations } from "@/lib/apps/automations";
 import { normalizeQr } from "@/lib/apps/qr";
+import { isCollectionApp, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
+import { APP_PATHS } from "@/lib/apps/site-pages";
+import { DirectoryApp, EventsApp, JobsApp, PropertiesApp, SaasApp, StoreApp, type LeadRow, type OrderRow, type RsvpRow, type WaitRow } from "./SiteBuilderApps";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };
@@ -105,6 +108,31 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     const siteBase = site.status === "published" ? (domain?.hostname ? `https://${domain.hostname}` : liveUrl) : "";
     return <QrApp {...common} initial={normalizeQr(install.settings)} siteBase={siteBase} primary={doc.theme.primary}
       pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} />;
+  }
+  if (isCollectionApp(app.id)) {
+    const appId = app.id;
+    const { data: rows } = await supabase.from("app_items").select("id,kind,slug,status,featured,sort,data,stock,capacity,taken,votes,created_at,updated_at,submitter_email")
+      .eq("site_id", siteId).eq("app_id", appId).order("featured", { ascending: false }).order("sort").order("created_at", { ascending: false }).limit(2000);
+    const own = new Set(doc.pages.map((p) => p.slug.split("/")[0]));
+    const base = { ...common, liveUrl, workspaceId: ctx.workspace.id, items: normalizeItems(rows), clashes: APP_PATHS[appId].filter((x) => own.has(x)) };
+    const leads = async (kind: string) => ((await supabase.from("leads").select("id,name,email,phone,message,data,read_at,created_at").eq("site_id", siteId).eq("data->>app", kind)
+      .order("created_at", { ascending: false }).limit(1000)).data ?? []) as LeadRow[];
+    if (appId === "store") {
+      const { data } = await supabase.from("orders").select("id,number,status,items,currency,subtotal,shipping,total,shipping_method,payment_method,name,email,phone,address,note,created_at")
+        .eq("site_id", siteId).order("created_at", { ascending: false }).limit(2000);
+      return <StoreApp {...base} initial={normalizeStore(install.settings)} orders={(data ?? []) as OrderRow[]} />;
+    }
+    if (appId === "directory") return <DirectoryApp {...base} initial={normalizeDirectory(install.settings)} />;
+    if (appId === "properties") return <PropertiesApp {...base} initial={normalizeProperties(install.settings)} leads={await leads("properties")} />;
+    if (appId === "saas") {
+      const { data } = await supabase.from("waitlist").select("id,email,name,code,referrals,created_at").eq("site_id", siteId).order("created_at").limit(10000);
+      return <SaasApp {...base} initial={normalizeSaas(install.settings)} waitlist={(data ?? []) as WaitRow[]} />;
+    }
+    if (appId === "events") {
+      const { data } = await supabase.from("event_rsvps").select("id,item_id,name,email,guests,status,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(5000);
+      return <EventsApp {...base} initial={normalizeEvents(install.settings)} rsvps={(data ?? []) as RsvpRow[]} />;
+    }
+    return <JobsApp {...base} initial={normalizeJobs(install.settings)} leads={await leads("jobs")} />;
   }
   if (app.id === "automations") {
     const { data: runs } = await supabase.from("automation_runs").select("id,rule_name,event,subject,ok,detail,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(100);

@@ -7,6 +7,8 @@ import { normalizeSeo, type SeoSettings } from "./seo";
 import { normalizeBookings } from "./bookings";
 import { normalizeReviews, normalizeSummary } from "./reviews";
 import { normalizeSignups } from "./signups";
+import { normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore, type CollectionApp } from "./collections";
+import type { PublicApps } from "./site-pages";
 
 /** A published site plus the settings of its switched-on apps, loaded once per request. */
 export const loadPublicSite = cache(async (slug: string) => {
@@ -27,7 +29,22 @@ export const loadPublicSite = cache(async (slug: string) => {
     bookings: a.bookings ? normalizeBookings(a.bookings) : null,
     signups: a.signups ? normalizeSignups(a.signups) : null,
     reviews,
+    apps: {
+      store: a.store ? normalizeStore(a.store) : null,
+      directory: a.directory ? normalizeDirectory(a.directory) : null,
+      properties: a.properties ? normalizeProperties(a.properties) : null,
+      saas: a.saas ? normalizeSaas(a.saas) : null,
+      events: a.events ? normalizeEvents(a.events) : null,
+      jobs: a.jobs ? normalizeJobs(a.jobs) : null,
+    } satisfies PublicApps,
   };
+});
+
+/** The published products, listings, properties, posts, events or jobs of a switched-on app. */
+export const loadAppItems = cache(async (slug: string, app: CollectionApp) => {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("get_app_items", { p_slug: slug, p_app: app });
+  return normalizeItems(data);
 });
 
 /** The address this request came in on, used for canonical links and the sitemap. */
@@ -38,3 +55,6 @@ export async function requestOrigin() {
   const proto = (h.get("x-forwarded-proto") ?? (safeHost.startsWith("localhost") ? "http" : "https")).split(",")[0].trim();
   return `${proto === "http" ? "http" : "https"}://${safeHost}`;
 }
+
+/** The time this request is being served, so a page renders with one consistent "now". */
+export const requestTime = cache(() => Date.now());

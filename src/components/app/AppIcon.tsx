@@ -1,8 +1,8 @@
-import { CalendarCheck, Mail, QrCode, Search, Star, Users, Workflow } from "lucide-react";
+import { Briefcase, CalendarCheck, House, Mail, MapPinned, QrCode, Rocket, Search, ShoppingBag, Star, Ticket, Users, Workflow } from "lucide-react";
 import type { AppDef } from "@/lib/apps/catalog";
 import { cn } from "@/lib/utils";
 
-const ICONS = { search: Search, calendar: CalendarCheck, star: Star, mail: Mail, users: Users, workflow: Workflow, qr: QrCode };
+const ICONS = { search: Search, calendar: CalendarCheck, star: Star, mail: Mail, users: Users, workflow: Workflow, qr: QrCode, cart: ShoppingBag, directory: MapPinned, home: House, rocket: Rocket, ticket: Ticket, briefcase: Briefcase };
 
 /** An app's icon tile: its own gradient, a glossy top edge and a crisp white glyph. */
 export function AppIcon({ app, size = 48, className }: { app: Pick<AppDef, "colors" | "icon">; size?: number; className?: string }) {

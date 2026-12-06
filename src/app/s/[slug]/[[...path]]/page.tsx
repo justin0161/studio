@@ -1,19 +1,48 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { SiteRenderer } from "@/components/site/SiteRenderer";
+import { SiteRenderer, SiteShell } from "@/components/site/SiteRenderer";
+import { AppView, appMeta, type SP } from "@/components/site/apps/pages/views";
+import { AutoSubmit, ShopBasket } from "@/components/site/apps/pages/client";
+import { appLinks, matchAppRoute, type AppRoute } from "@/lib/apps/site-pages";
+import type { Page } from "@/lib/site/schema";
 import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
-import { loadPublicSite, requestOrigin } from "@/lib/apps/public";
+import { loadAppItems, loadPublicSite, requestOrigin, requestTime } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
 
 type Params = { slug: string; path?: string[] };
+type Site = NonNullable<Awaited<ReturnType<typeof loadPublicSite>>>;
+
+/** The page the owner made at this address, or else the app page (Shop, Events...) that lives there. */
+function resolve(site: Site, path: string[] = []): { page: Page; route: null } | { page: null; route: AppRoute } | null {
+  const page = site.doc.pages.find((p) => p.slug === path.join("/"));
+  if (page) return { page, route: null };
+  const route = matchAppRoute(site.apps, path);
+  return route ? { page: null, route } : null;
+}
+
+async function appMetadata(site: Site, route: AppRoute, path: string[]): Promise<Metadata> {
+  const items = await loadAppItems(site.slug, route.app);
+  const m = appMeta(route, site.apps, items, site.doc.brand.name);
+  if (!m.found) return { title: "Not found" };
+  const url = `${await requestOrigin()}/s/${site.slug}/${path.join("/")}`;
+  const image = m.image || site.seo?.social.image || undefined;
+  return {
+    title: { absolute: m.title }, description: m.description || undefined,
+    alternates: site.seo ? { canonical: url } : undefined,
+    openGraph: { type: "website", url, title: m.title, description: m.description || undefined, siteName: site.doc.brand.name, images: image ? [{ url: image, alt: m.title }] : undefined },
+    twitter: { card: image ? "summary_large_image" : "summary", title: m.title, description: m.description || undefined, images: image ? [image] : undefined },
+  };
+}
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, path } = await params;
   const site = await loadPublicSite(slug);
   if (!site) return { title: "Not found" };
-  const page = site.doc.pages.find((p) => p.slug === (path ?? []).join("/"));
-  if (!page) return { title: "Not found" };
+  const found = resolve(site, path);
+  if (!found) return { title: "Not found" };
+  if (found.route) return appMetadata(site, found.route, path ?? []);
+  const page = found.page;
   const { title, description, noindex } = resolvePageMeta(site.doc, page, site.seo);
   const base: Metadata = { title: { absolute: title }, description, openGraph: { title, description, siteName: site.doc.brand.name } };
   const seo = site.seo;
@@ -36,23 +65,45 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 // Public, published customer website.
-export default async function PublicSite({ params }: { params: Promise<Params> }) {
+export default async function PublicSite({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SP> }) {
   const { slug, path } = await params;
   const site = await loadPublicSite(slug);
   if (!site) notFound();
-  const pageSlug = (path ?? []).join("/");
-  const page = site.doc.pages.find((p) => p.slug === pageSlug);
-  if (!page) notFound();
+  const found = resolve(site, path);
+  if (!found) notFound();
+  const base = `/s/${site.slug}`;
+  const extraLinks = appLinks(site.apps, site.doc.pages.map((p) => p.slug));
+  const basket = site.apps.store ? <ShopBasket slug={site.slug} base={base} store={site.apps.store} /> : null;
+  const apps = (pagePath: string) => (site.bookings || site.reviews || site.signups) && (
+    <SiteApps slug={site.slug} path={pagePath} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
+  );
+
+  if (found.route) {
+    const route = found.route;
+    const pagePath = "/" + (path ?? []).join("/");
+    const [items, sp, origin] = await Promise.all([loadAppItems(site.slug, route.app), searchParams, requestOrigin()]);
+    const first = (path ?? [])[0];
+    const shell: Page = { id: `app:${first}`, slug: first, title: extraLinks.find((l) => l.slug === first)?.title ?? first, seo: { title: "", description: "" }, sections: [] };
+    return (
+      <>
+        <SiteShell doc={site.doc} page={shell} ctx={{ basePath: base, mode: "public", siteId: site.id, pagePath }} showBranding={site.showBranding} extraLinks={extraLinks} after={<>{basket}<AutoSubmit /></>}>
+          <AppView route={route} ctx={{ slug: site.slug, base, apps: site.apps, items, sp, brand: site.doc.brand.name, origin, now: requestTime() }} />
+        </SiteShell>
+        <Tracker siteId={site.id} path={pagePath} />
+        {apps(pagePath)}
+      </>
+    );
+  }
+
+  const page = found.page;
   const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, `${await requestOrigin()}/s/${site.slug}`, site.reviews?.summary) : null;
   return (
     <>
       {/* Structured data is built from validated settings and escaped for a <script> tag. */}
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />}
-      <SiteRenderer doc={site.doc} page={page} basePath={`/s/${site.slug}`} mode="public" siteId={site.id} showBranding={site.showBranding} alts={site.seo?.images} />
+      <SiteRenderer doc={site.doc} page={page} basePath={base} mode="public" siteId={site.id} showBranding={site.showBranding} alts={site.seo?.images} extraLinks={extraLinks} after={basket} />
       <Tracker siteId={site.id} path={"/" + page.slug} />
-      {(site.bookings || site.reviews || site.signups) && (
-        <SiteApps slug={site.slug} path={"/" + page.slug} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
-      )}
+      {apps("/" + page.slug)}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Globe, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Globe, Info, ShieldCheck, Sparkles } from "lucide-react";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -49,6 +49,13 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
             </div>
           </div>
           <p className="mt-6 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{app.description}</p>
+          {app.starter && editor && (
+            <Link href={`/app/create?app=${app.id}`} className="group mt-6 flex max-w-3xl items-center gap-4 rounded-2xl bg-accent-soft/60 p-4 ring-1 ring-inset ring-accent/15 transition hover:ring-accent/35">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><Sparkles className="size-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{app.starter.label}</span><span className="block text-[13px] text-ink-3">Describe it and Caspa builds the website with {app.name} already installed.</span></span>
+              <ArrowRight className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5" />
+            </Link>
+          )}
 
           <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">What it does</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -75,6 +82,15 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
                   );
                 })}
               </div>
+            </>
+          )}
+
+          {app.notes && app.notes.length > 0 && (
+            <>
+              <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">Good to know</h2>
+              <ul className="mt-4 space-y-2.5">
+                {app.notes.map((n) => <li key={n} className="flex gap-3 text-[14px] leading-relaxed text-ink-2"><Info className="mt-0.5 size-4 shrink-0 text-ink-3" />{n}</li>)}
+              </ul>
             </>
           )}
 

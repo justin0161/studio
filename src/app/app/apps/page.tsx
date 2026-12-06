@@ -60,14 +60,16 @@ export default async function AppStorePage() {
         </div>
       </Link>
 
+      <WebsiteTypes installedOn={installedOn} />
+
       <BetterTogether />
 
       <div className="mb-4 flex items-end justify-between">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">All apps</h2>
-        <p className="text-[13px] text-ink-3">{APPS.length} {APPS.length === 1 ? "app" : "apps"}</p>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Grow your website</h2>
+        <p className="text-[13px] text-ink-3">{APPS.filter((a) => a.category !== "build").length} apps</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {APPS.map((app) => {
+        {APPS.filter((a) => a.category !== "build").map((app) => {
           const n = installedOn(app.id);
           return (
             <Link key={app.id} href={`/app/apps/${app.id}`} className="group flex flex-col rounded-[18px] bg-panel p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
@@ -104,6 +106,42 @@ export default async function AppStorePage() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Apps that turn a website into a shop, directory, property site, SaaS site, events or careers site. */
+function WebsiteTypes({ installedOn }: { installedOn: (id: string) => number }) {
+  const types = APPS.filter((a) => a.category === "build");
+  return (
+    <section className="mb-10">
+      <div className="mb-4">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Website types</h2>
+        <p className="mt-0.5 text-[13.5px] text-ink-3">Turn any website into an online store, a directory and more. Add one to a website you have, or start a new website with it built in.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {types.map((app) => {
+          const n = installedOn(app.id);
+          return (
+            <div key={app.id} className="group relative flex flex-col overflow-hidden rounded-[18px] bg-panel p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+              <div className="flex items-center gap-3.5">
+                <AppIcon app={app} size={46} />
+                <div className="min-w-0 flex-1">
+                  <Link href={`/app/apps/${app.id}`} className="block truncate text-[15.5px] font-semibold after:absolute after:inset-0">{app.name}</Link>
+                  <p className="text-[12.5px] text-ink-3">{n > 0 ? `On ${n} website${n === 1 ? "" : "s"}` : app.price}</p>
+                </div>
+                {n > 0 && <Check className="size-4 text-good" aria-label="Installed" />}
+              </div>
+              <p className="mt-3 flex-1 text-[13.5px] leading-relaxed text-ink-2">{app.tagline}</p>
+              {app.starter && (
+                <Link href={`/app/create?app=${app.id}`} className="relative z-10 mt-4 inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-[9px] bg-ink px-3 text-[13px] font-semibold text-on-ink transition hover:opacity-90">
+                  {app.starter.label}<ArrowRight className="size-3.5" />
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

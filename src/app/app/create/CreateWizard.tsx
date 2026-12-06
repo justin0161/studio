@@ -7,6 +7,7 @@ import { ArrowRight, Check, Globe, ImageIcon, Loader2, MessageSquareText, Upload
 import { BrandFields, type BrandDraft } from "@/components/app/BrandFields";
 import { Alert, ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { installApp } from "@/app/actions/apps";
 
 type Mode = "prompt" | "url" | "image";
 
@@ -154,10 +155,10 @@ const MODES: { id: Mode; label: string; icon: typeof Globe }[] = [
   { id: "image", label: "From a screenshot", icon: ImageIcon },
 ];
 
-export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, workspaceId }: { initialMode: Mode; live: boolean; initialPrompt?: string; backdrop?: ReactNode; workspaceId: string }) {
+export function CreateWizard({ initialMode, live, initialPrompt = "", starter = "", app, backdrop, workspaceId }: { initialMode: Mode; live: boolean; initialPrompt?: string; starter?: string; app?: { id: string; name: string } | null; backdrop?: ReactNode; workspaceId: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [prompt, setPrompt] = useState(initialPrompt);
+  const [prompt, setPrompt] = useState(initialPrompt || starter);
   const [url, setUrl] = useState("");
   const [brand, setBrand] = useState<BrandDraft>({ name: "", logo: "" });
   const [stage, setStage] = useState<"describe" | "brand">("describe");
@@ -200,6 +201,11 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
       const json = await res.json().catch(() => ({ error: "The server returned an unexpected response." }));
       if (!res.ok) throw new Error(json.error || "Something went wrong.");
       await minShow;
+      // Started from an app ("Create a new online store"): add the app to the new website and open it.
+      if (app) {
+        const r = await installApp(app.id, json.siteId);
+        if (r.ok) { router.push(`/app/apps/${app.id}/${json.siteId}?new=1`); return; }
+      }
       if (mode === "url" || json.note) { setResult(json); setBusy(false); }
       else router.push(`/editor/${json.siteId}?new=1`);
     } catch (err) {
@@ -306,6 +312,11 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
           <h1 className="text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.2rem]">
             {mode === "url" ? "Let's give your site a glow-up" : mode === "image" ? "Show us a look you love" : "What should we build?"}
           </h1>
+          {app && (
+            <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-[13px] font-medium text-accent-ink">
+              <Sparkles className="size-3.5" />{`Your new website comes with ${app.name} ready to set up`}
+            </p>
+          )}
           <p className="mx-auto mt-3 max-w-lg text-[16px] text-ink-2">
             {mode === "url" ? "Paste your current address. We keep your details and rebuild the design from scratch."
               : mode === "image" ? "Upload a screenshot. We'll take the colours and feel, and make something original."
@@ -348,7 +359,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", backdrop, 
             </label>
           )}
           <label htmlFor="prompt" className="sr-only">{mode === "prompt" ? "Describe your website" : "Anything else? (optional)"}</label>
-          <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={mode === "prompt" ? 4 : 2} maxLength={4000} autoFocus={mode === "prompt"}
+          <textarea id="prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} onFocus={(e) => { const end = e.currentTarget.value.length; e.currentTarget.setSelectionRange(end, end); }} rows={mode === "prompt" ? 4 : 2} maxLength={4000} autoFocus={mode === "prompt"}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); next(); } }}
             placeholder={mode === "prompt" ? "e.g. A bakery in Brighton that sells sourdough and celebration cakes. Warm and friendly, with a menu and contact page." : "Anything else? e.g. make it feel premium, use navy and gold (optional)"}
             className="block w-full resize-none bg-transparent px-4 py-3.5 text-[17px] leading-relaxed text-ink outline-none placeholder:text-ink-3" />

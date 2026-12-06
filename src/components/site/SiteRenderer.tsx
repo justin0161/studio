@@ -11,7 +11,7 @@ import { Check, Quote } from "lucide-react";
 
 export type RenderMode = "public" | "preview" | "editor" | "thumb";
 
-type Ctx = { basePath: string; mode: RenderMode; siteId: string | null; pagePath: string; /** Image descriptions (alt text) keyed by image URL, e.g. from the SEO app. */ alts?: Record<string, string> };
+export type Ctx = { basePath: string; mode: RenderMode; siteId: string | null; pagePath: string; /** Image descriptions (alt text) keyed by image URL, e.g. from the SEO app. */ alts?: Record<string, string> };
 
 function resolveHref(href: string, ctx: Ctx) {
   if (href.startsWith("/") && !href.startsWith("//")) return (ctx.basePath + (href === "/" ? "" : href)) || "/";
@@ -904,16 +904,26 @@ export function sectionAnchors(page: Page): Map<string, { id: string; label: str
   return out;
 }
 
+export type ShellLink = { id: string; slug: string; title: string; nav?: boolean };
+
 export function SiteShell({
-  doc, page, ctx, showBranding, children,
-}: { doc: SiteDoc; page: Page; ctx: Ctx; showBranding: boolean; children: ReactNode }) {
-  const navPages = doc.pages;
+  doc, page, ctx, showBranding, children, extraLinks = [], after,
+}: { doc: SiteDoc; page: Page; ctx: Ctx; showBranding: boolean; children: ReactNode; /** Pages added by apps, like Shop or Events. */ extraLinks?: ShellLink[]; /** Drawn inside the themed site after the footer (e.g. the shop basket). */ after?: ReactNode }) {
+  // When an app page (e.g. the real Shop) has the same name as a page the owner made, the menu shows the app page once.
+  const appTitles = new Set(extraLinks.map((l) => l.title.trim().toLowerCase()));
+  const ownPages = doc.pages.filter((p) => p.slug === "" || !appTitles.has(p.title.trim().toLowerCase()));
+  const navPages: ShellLink[] = [...ownPages, ...extraLinks];
   // The logo already links home, so the desktop nav leaves "Home" out.
   // A single-page site links to its own sections instead of other pages.
   const onePage = doc.pages.length === 1;
-  const linkPages = onePage
-    ? [...sectionAnchors(doc.pages[0]).values()].filter((a) => a.id !== "reviews").map((a) => ({ id: "#" + a.id, slug: "#" + a.id, title: a.label }))
-    : doc.pages.filter((p) => p.slug !== "");
+  const linkPages: ShellLink[] = [
+    ...(onePage
+      ? [...sectionAnchors(doc.pages[0]).values()].filter((a) => a.id !== "reviews").map((a) => ({ id: "#" + a.id, slug: "#" + a.id, title: a.label }))
+      : ownPages.filter((p) => p.slug !== "")),
+    ...extraLinks.filter((l) => l.nav !== false),
+  ];
+  // A one-page site's menu and footer list its sections, plus any app pages.
+  const listPages = onePage ? [...linkPages, ...extraLinks.filter((l) => l.nav === false)] : navPages;
   // Estimate the desktop nav's width and only show it once there's room; otherwise keep the menu button.
   const navPx = linkPages.reduce((w, p) => w + 34 + p.title.length * 8.6, 0) + (doc.nav.showCta ? 52 + doc.nav.cta.label.length * 8.8 : 0);
   const brandPx = doc.brand.logoUrl ? 140 : Math.min(320, 24 + doc.brand.name.length * 12);
@@ -954,7 +964,7 @@ export function SiteShell({
               <span className="block h-0.5 w-4 bg-current shadow-[0_5px_0_currentColor,0_-5px_0_currentColor]" />
             </summary>
             <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-[var(--s-border)] bg-[var(--s-bg)] p-2 text-[var(--s-text)] shadow-2xl">
-              {(onePage ? linkPages : navPages).map((p) => (
+              {listPages.map((p) => (
                 <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block rounded-xl px-4 py-3 font-medium hover:bg-[var(--s-surface)]">{p.title}</A>
               ))}
               {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="mt-1 block rounded-xl bg-[var(--s-primary)] px-4 py-3 text-center font-semibold text-[var(--s-on-primary)]" />}
@@ -973,7 +983,7 @@ export function SiteShell({
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--s-on-dark-muted)]">Explore</p>
             <div className="mt-5 space-y-3">
-              {(onePage ? linkPages : navPages).map((p) => <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}
+              {listPages.map((p) => <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}
             </div>
           </div>
           <div>
@@ -991,16 +1001,17 @@ export function SiteShell({
           {showBranding && <A ctx={ctx} href="/" className="rounded-full border border-white/15 px-3 py-1 text-xs hover:text-white">Made with Caspa Studio</A>}
         </div>
       </footer>
+      {after}
     </div>
   );
 }
 
 export function SiteRenderer({
-  doc, page, basePath, mode, siteId = null, showBranding = true, alts,
-}: { doc: SiteDoc; page: Page; basePath: string; mode: RenderMode; siteId?: string | null; showBranding?: boolean; alts?: Record<string, string> }) {
+  doc, page, basePath, mode, siteId = null, showBranding = true, alts, extraLinks, after,
+}: { doc: SiteDoc; page: Page; basePath: string; mode: RenderMode; siteId?: string | null; showBranding?: boolean; alts?: Record<string, string>; extraLinks?: ShellLink[]; after?: ReactNode }) {
   const ctx: Ctx = { basePath, mode, siteId, pagePath: "/" + page.slug, alts };
   return (
-    <SiteShell doc={doc} page={page} ctx={ctx} showBranding={showBranding}>
+    <SiteShell doc={doc} page={page} ctx={ctx} showBranding={showBranding} extraLinks={extraLinks} after={after}>
       {page.sections.length === 0 && (
         <div className="mx-auto max-w-2xl px-6 py-32 text-center text-[var(--s-muted)]">This page has no sections yet.</div>
       )}

@@ -8,6 +8,10 @@ export const TRIGGERS = {
   booking: { label: "Someone books an appointment", app: "Bookings", short: "New booking" },
   review: { label: "Someone leaves a review", app: "Reviews", short: "New review" },
   signup: { label: "Someone joins your email list", app: "Email Signups", short: "New subscriber" },
+  order: { label: "Someone places an order", app: "Online Store", short: "New order" },
+  rsvp: { label: "Someone RSVPs to an event", app: "Events", short: "New RSVP" },
+  listing: { label: "Someone asks to be listed", app: "Directory", short: "New listing request" },
+  waitlist: { label: "Someone joins the waitlist", app: "SaaS Kit", short: "New waitlist signup" },
 } as const;
 export type Trigger = keyof typeof TRIGGERS;
 
@@ -26,6 +30,10 @@ export const ACTIONS_FOR: Record<Trigger, ActionType[]> = {
   booking: ["confirm_booking", "tag", "stage", "webhook"],
   review: ["approve_review", "tag", "stage", "webhook"],
   signup: ["tag", "stage", "webhook"],
+  order: ["tag", "stage", "webhook"],
+  rsvp: ["tag", "stage", "webhook"],
+  listing: ["tag", "stage", "webhook"],
+  waitlist: ["tag", "stage", "webhook"],
 };
 
 export type Action = { type: ActionType; value: string };
