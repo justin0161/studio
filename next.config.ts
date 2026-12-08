@@ -8,6 +8,15 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+// Private areas: the dashboard, editor, admin, sign-in screens and APIs. They're
+// marked "noindex" so search engines never list them, even if someone links to
+// them. Published customer websites (/s/...) and the homepage stay indexable.
+const PRIVATE_PATHS = [
+  "/app", "/editor", "/admin", "/preview", "/guest", "/invite", "/api", "/auth", "/dev", "/r",
+  "/login", "/signup", "/forgot-password", "/reset-password", "/gate",
+];
+const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
+
 const nextConfig: NextConfig = {
   // The app is almost entirely per-user and dynamic, so we use classic
   // request-time rendering rather than Cache Components.
@@ -25,7 +34,13 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...PRIVATE_PATHS.flatMap((p) => [
+        { source: p, headers: noindex },
+        { source: `${p}/:path*`, headers: noindex },
+      ]),
+    ];
   },
 };
 
