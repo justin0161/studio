@@ -223,7 +223,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
         </div>
       </header>
 
-      <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,rgba(91,76,255,.07)_1px,transparent_0)] bg-[size:18px_18px] px-3 py-5 sm:px-5">
+      <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,rgba(102,91,200,.07)_1px,transparent_0)] bg-[size:18px_18px] px-3 py-5 sm:px-5">
         {log.map((e) => {
           if (e.kind === "you") return (
             <div key={e.id} className="learn-msg flex justify-end animate-[learn-msg_.3s_ease-out_both]">
@@ -242,15 +242,15 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
             </Bubble>
           );
           if (e.kind === "done") return (
-            <div key={e.id} className="learn-msg mx-auto max-w-[520px] animate-[learn-msg_.4s_ease-out_both] rounded-[20px] bg-[linear-gradient(135deg,#2a0f6b,#5b2df0)] p-5 text-center text-white shadow-lift">
+            <div key={e.id} className="learn-msg mx-auto max-w-[520px] animate-[learn-msg_.4s_ease-out_both] rounded-[20px] bg-[linear-gradient(135deg,#221d56,#5447c2)] p-5 text-center text-white shadow-lift">
               <GhostCharacter mood="happy" look={{ x: 0, y: -0.2 }} className="mx-auto size-16 animate-[caspa-float_3s_ease-in-out_infinite] motion-reduce:animate-none" />
               <p className="mt-2 text-[18px] font-semibold">{next ? "Lesson complete!" : "Course complete!"}</p>
               <p className="mt-1 text-[13.5px] text-white/80">{next ? "Nice work. Your progress is saved." : "You've finished every lesson in this course. Brilliant!"}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {next ? (
-                  <button onClick={() => onOpen(next.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3b1fb0] hover:bg-white/90 dark:text-[#3b1fb0]"><span className="opacity-70">Next</span><span>{next.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></button>
+                  <button onClick={() => onOpen(next.id)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3a3091] hover:bg-white/90 dark:text-[#3a3091]"><span className="opacity-70">Next</span><span>{next.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></button>
                 ) : nextCourse ? (
-                  <Link href={`/app/learn/${nextCourse.id}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3b1fb0] hover:bg-white/90"><span className="opacity-70">Next course</span><span>{nextCourse.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></Link>
+                  <Link href={`/app/learn/${nextCourse.id}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#3a3091] hover:bg-white/90"><span className="opacity-70">Next course</span><span>{nextCourse.title}</span><ArrowRight className="size-4 rtl:-scale-x-100" /></Link>
                 ) : null}
                 <button onClick={onReplay} className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/15 px-4 text-[13.5px] font-medium hover:bg-white/25"><RotateCcw className="size-4" />Replay lesson</button>
                 <Link href="/app/learn" className="inline-flex h-10 items-center rounded-xl bg-white/15 px-4 text-[13.5px] font-medium hover:bg-white/25">All courses</Link>
@@ -275,7 +275,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
           <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Reply to Caspa">
             {replyStep.options.map((o) => (
               <button key={o} onClick={() => chooseReply(pending!, o)}
-                className="h-10 rounded-full bg-accent px-4 text-[14px] font-medium text-white shadow-[0_6px_16px_-8px_rgba(91,76,255,.7)] transition hover:bg-accent-strong active:translate-y-px">{o}</button>
+                className="h-10 rounded-full bg-accent px-4 text-[14px] font-medium text-white shadow-[0_6px_16px_-8px_rgba(102,91,200,.7)] transition hover:bg-accent-strong active:translate-y-px">{o}</button>
             ))}
           </div>
         ) : (

@@ -12,7 +12,7 @@ export default async function GatePage({ searchParams }: { searchParams: Promise
     <main className="flex min-h-dvh items-center justify-center bg-[#100e0b] px-5 text-white">
       <div className="w-full max-w-sm text-center">
         <Logo light className="text-[22px]" />
-        <div className="mx-auto mt-10 flex size-12 items-center justify-center rounded-2xl bg-white/[.07] ring-1 ring-white/10"><Lock className="size-5 text-[#a5b4fc]" /></div>
+        <div className="mx-auto mt-10 flex size-12 items-center justify-center rounded-2xl bg-white/[.07] ring-1 ring-white/10"><Lock className="size-5 text-[#b8b2e5]" /></div>
         <h1 className="mt-5 text-2xl font-semibold tracking-[-0.03em]">This site is private for now</h1>
         <p className="mt-2 text-[15px] text-white/60">Enter the password to continue.</p>
         <form action="/gate/unlock" method="post" className="mt-8 space-y-3 text-start">
@@ -20,11 +20,11 @@ export default async function GatePage({ searchParams }: { searchParams: Promise
           <label htmlFor="gate-password" className="sr-only">Password</label>
           <input
             id="gate-password" name="password" type="password" required autoFocus autoComplete="current-password"
-            className="h-12 w-full rounded-xl bg-white px-4 text-[16px] text-[#16131f] outline-none ring-2 ring-transparent focus:ring-[#7c6cff]"
+            className="h-12 w-full rounded-xl bg-white px-4 text-[16px] text-[#151420] outline-none ring-2 ring-transparent focus:ring-[#8076d1]"
             placeholder="Password"
           />
           {sp.error ? <p role="alert" className="text-sm text-[#fca5a5]">That password isn&apos;t right. Try again.</p> : null}
-          <button className="h-12 w-full rounded-xl bg-[#5b4cff] text-[15px] font-semibold transition hover:bg-[#4a3cf0]">Continue</button>
+          <button className="h-12 w-full rounded-xl bg-[#665bc8] text-[15px] font-semibold transition hover:bg-[#574ac3]">Continue</button>
         </form>
       </div>
     </main>

@@ -50,7 +50,7 @@ export default async function AppStorePage() {
                 { t: "Another result", d: "", you: false }].map((r) => (
                 <div key={r.t} className={r.you ? "" : "opacity-40"}>
                   <div className="flex items-center gap-2"><span className="size-5 rounded-full bg-soft ring-1 ring-line" /><span className="h-2 w-24 rounded bg-soft" /></div>
-                  {r.you ? <p className="mt-1.5 text-[16px] font-medium text-[#1a0dab]">{r.t}</p> : <span className="mt-2 block h-3 w-3/4 rounded bg-soft" />}
+                  {r.you ? <p className="mt-1.5 text-[16px] font-medium text-[#2f2877]">{r.t}</p> : <span className="mt-2 block h-3 w-3/4 rounded bg-soft" />}
                   {r.you ? <p className="mt-0.5 text-[12.5px] leading-snug text-ink-2">{r.d}</p> : <span className="mt-1.5 block h-2 w-full rounded bg-soft" />}
                   {r.you && <div className="mt-2 flex gap-1.5">{["★ 4.9", "Open today", "Leeds"].map((c) => <span key={c} className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-medium text-ink-2">{c}</span>)}</div>}
                 </div>
@@ -156,9 +156,9 @@ function BetterTogether() {
   );
   return (
     <section className="relative mb-10 overflow-hidden rounded-[22px] bg-[#0f0d1f] p-6 text-white shadow-lift sm:p-8">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_0%_0%,rgba(99,102,241,.35),transparent_60%),radial-gradient(40%_70%_at_100%_100%,rgba(236,72,153,.25),transparent_60%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_0%_0%,rgba(116,106,205,.35),transparent_60%),radial-gradient(40%_70%_at_100%_100%,rgba(135,126,212,.25),transparent_60%)]" />
       <div className="relative">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#c4b5fd]">Better together</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bebae8]">Better together</p>
         <h2 className="mt-2 max-w-2xl text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">Every app feeds the next. Set it up once and your website runs the follow-up for you.</h2>
         <div className="mt-7 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
           <div className="space-y-2">

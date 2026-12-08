@@ -23,7 +23,7 @@ export function PhoneVideo({ className = "" }: { className?: string }) {
   }, [reduce]);
 
   return (
-    <div className={`relative rounded-[44px] bg-[#16141a] p-[9px] shadow-[0_50px_100px_-30px_rgba(40,20,90,.55),0_0_0_1px_rgba(255,255,255,.06)_inset] ${className}`}>
+    <div className={`relative rounded-[44px] bg-[#16141a] p-[9px] shadow-[0_50px_100px_-30px_rgba(33,27,81,.55),0_0_0_1px_rgba(255,255,255,.06)_inset] ${className}`}>
       <div className="pointer-events-none absolute left-1/2 top-[15px] z-10 h-[22px] w-[84px] -translate-x-1/2 rounded-full bg-[#16141a]" />
       <video
         ref={ref}

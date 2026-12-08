@@ -83,7 +83,7 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-on-ink hover:bg-ink-hover");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(91,76,255,.7)] hover:bg-accent-strong");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(102,91,200,.7)] hover:bg-accent-strong");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -128,7 +128,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
 
       {/* ---- server hero */}
       <div className="relative overflow-hidden rounded-2xl bg-panel shadow-card">
-        <div className="pointer-events-none absolute -end-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.14),transparent_65%)]" />
+        <div className="pointer-events-none absolute -end-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(130,121,210,.14),transparent_65%)]" />
         <div className={cn("pointer-events-none absolute -bottom-40 start-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(52,211,153,.12),transparent_65%)]" : "bg-transparent")} />
         <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
@@ -251,7 +251,7 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
               <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
             ))}
           </ul>
-          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8b7bff] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
+          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8c84d6] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
         </Panel>
         <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
           {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (

@@ -50,7 +50,7 @@ export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
   if (phase === "idle") return null;
   return (
     <div className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Welcome to Caspa Studio">
-      <div aria-hidden className={cn("absolute inset-0 bg-[#0b0618]/60 backdrop-blur-[6px] transition-opacity duration-700", phase === "open" ? "opacity-100" : "opacity-90")}
+      <div aria-hidden className={cn("absolute inset-0 bg-[#090715]/60 backdrop-blur-[6px] transition-opacity duration-700", phase === "open" ? "opacity-100" : "opacity-90")}
         style={{ animation: "intro-veil .8s ease both" }} />
       {phase === "flight" && <Flight onDone={() => setPhase("open")} onSkip={() => setPhase("open")} />}
       {phase === "open" && <Player replay={replay} onClose={() => setPhase("idle")} />}
@@ -76,7 +76,7 @@ function catmull(p: [number, number][], t: number): [number, number] {
   return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
 }
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.35 + t * 0.65;
-const SPARK_COLORS = ["#c4b5fd", "#f0abfc", "#ffffff", "#a78bfa", "#f9a8d4", "#fde68a"];
+const SPARK_COLORS = ["#bebae8", "#c3bee9", "#ffffff", "#9c94db", "#c0bbe8", "#fde68a"];
 
 function Flight({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const ghost = useRef<HTMLDivElement>(null);
@@ -134,12 +134,12 @@ function Flight({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) 
       <div ref={trail} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" />
       <div aria-hidden className="pointer-events-none absolute left-0 top-0 will-change-transform" ref={ghost} style={{ transform: "translate(-200px, 110vh)" }}>
         <div className={cn("relative size-28 sm:size-36", landed && "intro-landed")}>
-          <div className="absolute inset-[-40%] rounded-full bg-[radial-gradient(closest-side,rgba(196,181,253,.55),rgba(240,171,252,.18)_55%,transparent)] blur-md" />
-          <GhostCharacter mood={landed ? "surprised" : "happy"} look={{ x: 1, y: 0 }} className="relative size-full drop-shadow-[0_14px_30px_rgba(114,2,253,.55)]" />
+          <div className="absolute inset-[-40%] rounded-full bg-[radial-gradient(closest-side,rgba(190,186,232,.55),rgba(195,190,233,.18)_55%,transparent)] blur-md" />
+          <GhostCharacter mood={landed ? "surprised" : "happy"} look={{ x: 1, y: 0 }} className="relative size-full drop-shadow-[0_14px_30px_rgba(86,73,194,.55)]" />
         </div>
       </div>
       {landed && <div aria-hidden className="intro-ring pointer-events-none absolute left-1/2 top-1/2" />}
-      <p className="pointer-events-none absolute inset-x-0 bottom-[14vh] text-center text-[clamp(1.3rem,3vw,2rem)] font-semibold tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgba(114,2,253,.6)]" style={{ animation: "intro-title 3.4s ease both" }}>
+      <p className="pointer-events-none absolute inset-x-0 bottom-[14vh] text-center text-[clamp(1.3rem,3vw,2rem)] font-semibold tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgba(86,73,194,.6)]" style={{ animation: "intro-title 3.4s ease both" }}>
         Hello! I&apos;m Caspa.
       </p>
       <button onClick={onSkip} className="absolute end-5 top-5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-medium text-white/85 ring-1 ring-inset ring-white/15 backdrop-blur transition hover:bg-white/20">Skip</button>
@@ -203,8 +203,8 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center overflow-y-auto p-3 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="intro-card relative w-full max-w-[1180px] overflow-hidden rounded-[26px] bg-[#120a24] text-white shadow-[0_40px_120px_-20px_rgba(114,2,253,.55),0_0_0_1px_rgba(255,255,255,.08)]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_0%_0%,rgba(114,2,253,.35),transparent_60%),radial-gradient(50%_40%_at_100%_100%,rgba(236,72,153,.18),transparent_60%)]" />
+      <div className="intro-card relative w-full max-w-[1180px] overflow-hidden rounded-[26px] bg-[#0e0c23] text-white shadow-[0_40px_120px_-20px_rgba(86,73,194,.55),0_0_0_1px_rgba(255,255,255,.08)]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_0%_0%,rgba(86,73,194,.35),transparent_60%),radial-gradient(50%_40%_at_100%_100%,rgba(135,126,212,.18),transparent_60%)]" />
 
         <header className="relative flex items-center gap-3 px-5 pb-3 pt-4 sm:px-7 sm:pt-6">
           <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.2 }} className="size-10 shrink-0 motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite] sm:size-12" />
@@ -226,25 +226,25 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
             </video>
 
             {cue && !ended && (
-              <p key={cue.t} aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-[58px] mx-auto w-fit max-w-[88%] rounded-full bg-[#0b0618]/80 px-3 py-1.5 text-center text-[clamp(11px,1.5vw,17px)] sm:px-4 sm:py-2 font-semibold text-white shadow-lg ring-1 ring-white/10 backdrop-blur sm:bottom-20" style={{ animation: "intro-cue .45s cubic-bezier(.2,1.2,.3,1) both" }}>
+              <p key={cue.t} aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-[58px] mx-auto w-fit max-w-[88%] rounded-full bg-[#090715]/80 px-3 py-1.5 text-center text-[clamp(11px,1.5vw,17px)] sm:px-4 sm:py-2 font-semibold text-white shadow-lg ring-1 ring-white/10 backdrop-blur sm:bottom-20" style={{ animation: "intro-cue .45s cubic-bezier(.2,1.2,.3,1) both" }}>
                 {cue.text}
               </p>
             )}
 
             {!playing && !ended && (
-              <button onClick={toggle} aria-label="Play the intro" className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-white/95 text-[#3b0764] shadow-2xl transition hover:scale-105">
+              <button onClick={toggle} aria-label="Play the intro" className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-white/95 text-[#231e59] shadow-2xl transition hover:scale-105">
                 <Play className="ms-1 size-8" fill="currentColor" />
               </button>
             )}
 
             {ended && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0618]/85 p-6 text-center backdrop-blur-sm" style={{ animation: "intro-cue .5s ease both" }}>
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090715]/85 p-6 text-center backdrop-blur-sm" style={{ animation: "intro-cue .5s ease both" }}>
                 <GhostCharacter mood="happy" look={{ x: 0, y: 0 }} className="size-16 motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite]" />
                 <p className="mt-4 text-[clamp(1.2rem,2.6vw,1.8rem)] font-semibold tracking-[-0.02em]">You&apos;re ready. Let&apos;s build!</p>
                 <p className="mt-1.5 max-w-md text-[13.5px] text-white/65">Watch it again any time from Learn, or just ask me when you&apos;re stuck.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   <button onClick={() => seek(0)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-medium ring-1 ring-inset ring-white/15 hover:bg-white/15"><RotateCcw className="size-4" />Watch again</button>
-                  <Link href="/app/create" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#3b0764] shadow-lg hover:bg-[#f5f0ff]">Create my first website<ArrowRight className="size-4" /></Link>
+                  <Link href="/app/create" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#231e59] shadow-lg hover:bg-[#f2f1fa]">Create my first website<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
             )}
@@ -261,7 +261,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                     const fill = Math.min(1, Math.max(0, (t - c.t) / (end - c.t)));
                     return (
                       <div key={c.t} className={cn("relative h-full overflow-hidden rounded-full bg-white/25 transition-transform", hover?.i === i && "scale-y-150")} style={{ width: `${((end - c.t) / total) * 100}%` }}>
-                        <div className="absolute inset-y-0 start-0 bg-gradient-to-r from-[#c4b5fd] to-[#f0abfc]" style={{ width: `${fill * 100}%` }} />
+                        <div className="absolute inset-y-0 start-0 bg-gradient-to-r from-[#bebae8] to-[#c3bee9]" style={{ width: `${fill * 100}%` }} />
                       </div>
                     );
                   })}
@@ -293,7 +293,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                     className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[13px] transition",
                       i === chapter ? "bg-white/[.12] font-semibold text-white ring-1 ring-inset ring-white/15" : "text-white/65 hover:bg-white/[.06] hover:text-white")}>
                     <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums",
-                      i < chapter ? "bg-[#c4b5fd] text-[#3b0764]" : i === chapter ? "bg-white text-[#3b0764]" : "bg-white/10 text-white/70")}>{i + 1}</span>
+                      i < chapter ? "bg-[#bebae8] text-[#231e59]" : i === chapter ? "bg-white text-[#231e59]" : "bg-white/10 text-white/70")}>{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate">{c.title}</span>
                     <span className="hidden text-[11px] tabular-nums text-white/40 lg:inline">{fmt(c.t)}</span>
                   </button>
@@ -307,7 +307,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
           <p className="text-[12.5px] text-white/50">You can watch this again any time from <Link href="/app/learn" onClick={onClose} className="font-medium text-white/80 underline-offset-2 hover:underline">Learn</Link>.</p>
           <div className="flex gap-2">
             <button onClick={onClose} className="h-10 rounded-full px-4 text-[13.5px] font-medium text-white/75 hover:bg-white/10 hover:text-white">{replay ? "Close" : "Skip for now"}</button>
-            <Link href="/app/create" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#3b0764] hover:bg-[#f5f0ff]">Create my first website<ArrowRight className="size-4" /></Link>
+            <Link href="/app/create" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#231e59] hover:bg-[#f2f1fa]">Create my first website<ArrowRight className="size-4" /></Link>
           </div>
         </footer>
       </div>

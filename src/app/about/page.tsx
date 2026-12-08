@@ -100,7 +100,7 @@ export default async function AboutPage() {
     <div className="min-h-dvh bg-white text-ink">
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.42),transparent_70%),radial-gradient(40%_40%_at_10%_40%,rgba(192,132,252,.16),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(114,104,205,.42),transparent_70%),radial-gradient(40%_40%_at_10%_40%,rgba(158,151,220,.16),transparent_70%)]" />
         <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
 
         <header className="relative z-20">
@@ -128,7 +128,7 @@ export default async function AboutPage() {
 
         <div className="mx-auto max-w-5xl px-5 pb-28 pt-16 text-center sm:px-8 sm:pb-36 sm:pt-24">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] text-white/75 backdrop-blur">
-            <span className="size-1.5 rounded-full bg-[#a99bff]" />About Caspa · Made in Manchester, UK
+            <span className="size-1.5 rounded-full bg-[#a8a1e0]" />About Caspa · Made in Manchester, UK
           </p>
           <h1 className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.6rem] lg:text-[5.4rem]">
             The tool I wish I&apos;d had{" "}
@@ -145,7 +145,7 @@ export default async function AboutPage() {
       <section id="story" className="relative -mt-16 scroll-mt-6 px-3 sm:px-5">
         <div className="mx-auto grid max-w-6xl gap-10 rounded-[32px] bg-white p-7 shadow-[0_40px_100px_-40px_rgba(17,17,24,.35)] ring-1 ring-black/[.06] sm:p-12 lg:grid-cols-[260px_1fr] lg:gap-16 lg:p-16">
           <aside className="lg:sticky lg:top-10 lg:self-start">
-            <div className="flex size-20 items-center justify-center rounded-[24px] bg-[linear-gradient(135deg,#6a5cff,#c084fc)] text-[1.9rem] font-semibold tracking-[-0.04em] text-white shadow-[0_18px_40px_-16px_rgba(106,92,255,.8)]" aria-hidden>JH</div>
+            <div className="flex size-20 items-center justify-center rounded-[24px] bg-[linear-gradient(135deg,#7268cd,#9e97dc)] text-[1.9rem] font-semibold tracking-[-0.04em] text-white shadow-[0_18px_40px_-16px_rgba(114,104,205,.8)]" aria-hidden>JH</div>
             <p className="mt-5 text-xl font-semibold tracking-[-0.02em]">Justin Heenan</p>
             <p className="mt-1 text-[15px] text-ink-3">Founder of Caspa · Manchester, UK</p>
             <ul className="mt-6 space-y-2.5 text-[14.5px] text-ink-2">
@@ -237,7 +237,7 @@ export default async function AboutPage() {
             <div aria-hidden className="absolute start-[22px] top-0 h-full w-px bg-gradient-to-b from-accent/40 to-accent/0 md:start-0 md:top-[22px] md:h-px md:w-full md:bg-gradient-to-r" />
             {ROAD.map((r, i) => (
               <li key={r.title} className="relative flex gap-5 md:block">
-                <span className={`relative flex size-11 shrink-0 items-center justify-center rounded-2xl ring-4 ring-white ${i === ROAD.length - 1 ? "bg-accent text-white shadow-[0_12px_30px_-10px_rgba(91,76,255,.8)]" : "bg-accent-soft text-accent"}`}><r.icon className="size-5" /></span>
+                <span className={`relative flex size-11 shrink-0 items-center justify-center rounded-2xl ring-4 ring-white ${i === ROAD.length - 1 ? "bg-accent text-white shadow-[0_12px_30px_-10px_rgba(102,91,200,.8)]" : "bg-accent-soft text-accent"}`}><r.icon className="size-5" /></span>
                 <div className="md:mt-5">
                   <h3 className="text-[1.05rem] font-semibold tracking-[-0.015em]">{r.title}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{r.text}</p>
@@ -267,7 +267,7 @@ export default async function AboutPage() {
               <p className="mt-6 text-[15px] text-ink-3">Separate accounts, separate memberships, separate places to learn.</p>
             </div>
             <div className="relative isolate overflow-hidden rounded-3xl bg-[#100e0b] p-7 text-white sm:p-9">
-              <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_100%_0%,rgba(106,92,255,.45),transparent_70%)]" />
+              <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_100%_0%,rgba(114,104,205,.45),transparent_70%)]" />
               <p className="text-[13px] font-semibold text-white/60">With Caspa</p>
               <div className="mt-5 flex items-center gap-3">
                 <span className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 px-4 ring-1 ring-white/15"><Logo light className="whitespace-nowrap text-[15px]" /></span>
@@ -314,7 +314,7 @@ export default async function AboutPage() {
       {/* ------------------------------------------------------------ numbers */}
       <section className="px-3 sm:px-5">
         <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-14 text-white sm:px-12">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_0%_0%,rgba(106,92,255,.4),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_0%_0%,rgba(114,104,205,.4),transparent_70%)]" />
           <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">Caspa today</p>
           <dl className="mt-8 grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {[
@@ -325,7 +325,7 @@ export default async function AboutPage() {
             ].map(([n, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
-                <dd className="font-serif text-[2.8rem] italic leading-none tracking-[-0.02em] text-[#c9c0ff] sm:text-[3.4rem]">{n}</dd>
+                <dd className="font-serif text-[2.8rem] italic leading-none tracking-[-0.02em] text-[#c7c3eb] sm:text-[3.4rem]">{n}</dd>
                 <dd className="mt-2 text-[14px] text-white/60">{l}</dd>
               </div>
             ))}
@@ -458,7 +458,7 @@ export default async function AboutPage() {
       {/* ------------------------------------------------------------ a note from me */}
       <section className="px-3 pb-3 sm:px-5 sm:pb-5">
         <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-20 text-white sm:py-28">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(106,92,255,.5),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(114,104,205,.5),transparent_70%)]" />
           <div className="mx-auto max-w-2xl">
             <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">A note from me</p>
             <div className="mt-8 space-y-5 text-[17px] leading-[1.8] text-white/75">

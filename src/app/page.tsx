@@ -35,15 +35,15 @@ const APP_ORDER = ["store", "bookings", "events", "reviews", "contacts", "seo", 
 
 function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
   return (
-    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(91,76,255,.6)]" : "shadow-[0_0_0_1px_rgba(20,16,40,.08),0_24px_60px_-24px_rgba(60,40,160,.45)] focus-within:shadow-[0_0_0_2px_#5b4cff,0_24px_60px_-24px_rgba(60,40,160,.45)]"}`}>
+    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(102,91,200,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#665bc8,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
       <input
         id={id} name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder="Describe your business, e.g. a bakery in Brighton…"
-        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#16131f] outline-none placeholder:text-[#8a8796]"
+        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#151420] outline-none placeholder:text-[#8a8796]"
       />
-      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#16131f] px-5 text-[15px] font-semibold text-white transition hover:bg-accent">
+      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-accent">
         <span className="hidden sm:inline">Build my website</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -55,7 +55,7 @@ function HeroGhost({ className }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
       <div className="hero-ghost relative">
-        <div className="absolute inset-[18%] rounded-full bg-[#7202fd] opacity-40 blur-[80px]" />
+        <div className="absolute inset-[18%] rounded-full bg-[#5649c2] opacity-40 blur-[80px]" />
         <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
           <defs>
             <linearGradient id="hero-ghost-fill" x1="0" y1="0" x2="0" y2="1">
@@ -101,9 +101,9 @@ export default async function Home() {
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
   return (
-    <div className="min-h-dvh bg-white text-[#16131f]">
+    <div className="min-h-dvh bg-white text-[#151420]">
       {/* ------------------------------------------------------------ announcement */}
-      <a href="#apps" className="group relative z-30 flex items-center justify-center gap-2 bg-[#16131f] px-4 py-2.5 text-center text-[13px] text-white/85 transition hover:text-white">
+      <a href="#apps" className="group relative z-30 flex items-center justify-center gap-2 bg-[#151420] px-4 py-2.5 text-center text-[13px] text-white/85 transition hover:text-white">
         <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
         <span>Sell online, run events and hire staff with six new website apps</span>
         <ArrowRight className="hidden size-3.5 transition group-hover:translate-x-0.5 sm:block" />
@@ -114,16 +114,16 @@ export default async function Home() {
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Caspa Studio home"><Logo className="text-[19px]" /></Link>
           <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#16131f]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#16131f]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">About</Link>
           </nav>
           <div className="flex items-center gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
-            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#16131f] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#16131f] px-5 text-sm font-semibold text-white transition hover:bg-accent">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-accent">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative lg:hidden">
-              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#16131f] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
-              <div className="absolute end-0 top-12 w-64 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(20,16,40,.35),0_0_0_1px_rgba(20,16,40,.06)]">
+              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+              <div className="absolute end-0 top-12 w-64 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
                 <Link href={marketingHref("/about")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">About</Link>
                 <div className="my-1 border-t border-black/[.06]" />
@@ -138,14 +138,14 @@ export default async function Home() {
       {/* ------------------------------------------------------------ hero */}
       <section className="bg-[#fbf9f6] px-3 pt-3 sm:px-5 sm:pt-5">
         <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(106,92,255,.55),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(114,104,205,.55),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
           <HeroGhost className="-start-10 -top-6 w-[200px] opacity-50 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
           <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
-            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#a5b4fc]" />Small businesses</span>
+            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#b8b2e5]" />Small businesses</span>
             <span aria-hidden className="text-white/30">·</span>
-            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#a5b4fc]" />Agencies</span>
+            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#b8b2e5]" />Agencies</span>
           </p>
           <h1 className="mx-auto mt-7 max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
@@ -157,7 +157,7 @@ export default async function Home() {
           </div>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-white/65">
             {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
-              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#a5b4fc]" strokeWidth={3} /></span>{t}</li>
+              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#b8b2e5]" strokeWidth={3} /></span>{t}</li>
             ))}
           </ul>
           <p className="mt-6 text-[15px] font-medium text-white/85">Agencies: build and run every client&apos;s site from one workspace.</p>
@@ -176,7 +176,7 @@ export default async function Home() {
               {(["store", "bookings", "reviews"] as const).map((id, i) => {
                 const a = APPS.find((x) => x.id === id);
                 return a ? (
-                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold text-[#16131f] shadow-[0_18px_40px_-18px_rgba(0,0,0,.6),0_0_0_1px_rgba(20,16,40,.06)]" style={{ transform: `translateX(${i % 2 ? 18 : 0}px)` }}>
+                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold text-[#151420] shadow-[0_18px_40px_-18px_rgba(0,0,0,.6),0_0_0_1px_rgba(19,16,41,.06)]" style={{ transform: `translateX(${i % 2 ? 18 : 0}px)` }}>
                     <AppIcon app={a} size={30} />{a.name}
                   </span>
                 ) : null;
@@ -206,11 +206,11 @@ export default async function Home() {
                   "Change anything by clicking on it or by asking in plain English",
                 ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
               </ul>
-              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#16131f] px-6 text-[15px] font-semibold text-white transition hover:bg-accent">Build my website<ArrowRight className="size-4" /></a>
+              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-accent">Build my website<ArrowRight className="size-4" /></a>
             </div>
-            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#16131f] p-8 text-white sm:p-11">
+            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#151420] p-8 text-white sm:p-11">
               <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#c9c1ff]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
+              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#c8c4eb]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
               <h3 className="relative mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Launch client websites faster, and run them all in one place.</h3>
               <ul className="relative mt-8 flex-1 space-y-4 text-[16px] text-white/80">
                 {[
@@ -220,11 +220,11 @@ export default async function Home() {
                   { t: "Version history on every website, with one-click rollback" },
                   { t: "White-label branding and client management", soon: true },
                 ].map((f) => (
-                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#a99bff]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
+                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#a8a1e0]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
                 ))}
               </ul>
               <div className="relative mt-10 flex flex-wrap gap-3">
-                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#16131f] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
+                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
                 <Link href={marketingHref(ENTERPRISE_HREF)} className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/80 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Talk to our team</Link>
               </div>
             </div>
@@ -244,7 +244,7 @@ export default async function Home() {
           </div>
           <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {apps.map((a) => (
-              <a key={a.id} href={appHref(`/app/apps/${a.id}`)} className="group flex gap-4 rounded-[22px] bg-white p-5 ring-1 ring-black/[.05] transition hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(20,16,40,.45)]">
+              <a key={a.id} href={appHref(`/app/apps/${a.id}`)} className="group flex gap-4 rounded-[22px] bg-white p-5 ring-1 ring-black/[.05] transition hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(19,16,41,.45)]">
                 <AppIcon app={a} size={48} />
                 <span className="min-w-0">
                   <span className="flex items-center gap-2 font-semibold tracking-[-0.01em]">{a.name}{NEW_APPS.has(a.id) && <span className="rounded-full bg-accent/10 px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide text-accent">New</span>}</span>
@@ -258,10 +258,10 @@ export default async function Home() {
 
       {/* ------------------------------------------------------------ demo */}
       <section id="demo" className="relative isolate overflow-hidden bg-[#100e0b] py-24 text-white sm:py-32">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.4),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(114,104,205,.4),transparent_70%)]" />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a99bff]">See it work</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a8a1e0]">See it work</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Watch a website get made.</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-white/60">Describe it, name it, let Caspa build it, tweak it by asking, then publish.</p>
           </div>
@@ -285,7 +285,7 @@ export default async function Home() {
               { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Caspa Studio keeps your real name, services and contact details, then gives them a modern design.", href: appHref("/app/create?mode=url"), doc: showcase[1].doc },
               { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Caspa Studio picks up its colours and mood and creates an original site inspired by it.", href: appHref("/app/create?mode=image"), doc: showcase[0].doc },
             ].map((c) => (
-              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
+              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(31,26,77,.35)]">
                 <div className="p-8 pb-6">
                   <div className="flex items-center justify-between">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-accent shadow-sm"><c.icon className="size-5" /></span>
@@ -346,9 +346,9 @@ export default async function Home() {
           </div>
 
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
-            <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c17] p-8 text-white lg:col-span-4 sm:p-10">
+            <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c16] p-8 text-white lg:col-span-4 sm:p-10">
               <div className="pointer-events-none absolute -end-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <Sparkles className="size-6 text-[#c4bbff]" />
+              <Sparkles className="size-6 text-[#c3bee9]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
               <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Caspa Studio previews every change so you can apply or discard it.</p>
               <div className="relative mt-8 grid gap-2 sm:grid-cols-2">
@@ -402,7 +402,7 @@ export default async function Home() {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c17] text-white shadow-[0_30px_80px_-30px_rgba(91,76,255,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(102,91,200,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute end-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
@@ -413,7 +413,7 @@ export default async function Home() {
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">
-                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bbff]" : "text-accent"}`} />
+                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c3bee9]" : "text-accent"}`} />
                         <span>{f.text}{f.soon && <span className={`ms-2 inline-block rounded-full px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide ${hot ? "bg-white/10 text-white/60" : "bg-[#f0f0f4] text-ink-3"}`}>Soon</span>}</span>
                       </li>
                     ))}
@@ -462,9 +462,9 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#16131f]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#16131f]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#16131f]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#16131f]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#16131f]">About Caspa</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#16131f]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#16131f]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#16131f]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#16131f]">Enterprise</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#16131f]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#16131f]">Create account <ArrowUpRight className="size-3.5" /></a></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
         <p className="mt-14 border-t border-line pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>

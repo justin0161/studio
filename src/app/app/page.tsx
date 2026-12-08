@@ -24,7 +24,7 @@ const IDEAS = [
 function PromptBar({ hero }: { hero?: boolean }) {
   return (
     <form action="/app/create" method="get"
-      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(91,76,255,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(91,76,255,.55),0_0_0_4px_rgba(91,76,255,.12),0_12px_32px_-16px_rgba(91,76,255,.45)]")}>
+      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(102,91,200,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(102,91,200,.55),0_0_0_4px_rgba(102,91,200,.12),0_12px_32px_-16px_rgba(102,91,200,.45)]")}>
       <Sparkles className={cn("ms-2.5 shrink-0 text-accent", hero ? "size-5" : "size-[18px]")} />
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
       <input id="home-prompt" name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
@@ -171,8 +171,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     return (
       <div className="animate-fade-up">
         <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#f6f5ff_0%,#ffffff_100%)] px-5 pb-12 pt-14 text-center ring-1 ring-inset ring-accent/10 sm:px-10 sm:pb-16 sm:pt-20">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(125,112,255,.22),transparent),radial-gradient(30%_40%_at_85%_10%,rgba(240,171,252,.18),transparent),radial-gradient(30%_40%_at_15%_15%,rgba(125,211,252,.16),transparent)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(91,76,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(91,76,255,.06)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(60%_60%_at_50%_30%,black,transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(130,121,210,.22),transparent),radial-gradient(30%_40%_at_85%_10%,rgba(195,190,233,.18),transparent),radial-gradient(30%_40%_at_15%_15%,rgba(125,211,252,.16),transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(102,91,200,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(102,91,200,.06)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(60%_60%_at_50%_30%,black,transparent)]" />
           <div className="relative mx-auto max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-panel px-3 py-1 text-[12.5px] font-medium text-ink-2 shadow-card">
               <span className="size-1.5 rounded-full bg-accent" />Your website, ready in under a minute
@@ -332,7 +332,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
       {/* Build another */}
       <div className="relative mt-12 overflow-hidden rounded-2xl bg-panel p-6 shadow-card sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(125,112,255,.16),transparent_65%)]" />
+        <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(130,121,210,.16),transparent_65%)]" />
         <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_minmax(0,1.3fr)]">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />AI website builder</p>
