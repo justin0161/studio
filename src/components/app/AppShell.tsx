@@ -88,9 +88,12 @@ function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | 
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Workspace: ${workspace.name}. Switch workspace`}
         title={`${workspace.name} · ${workspace.plan} plan`}
-        className={cn("group flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2 text-start transition hover:bg-soft", open && "bg-soft")}>
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[11px] font-semibold text-white">{initial}</span>
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{workspace.name}</span>
+        className={cn("group flex w-full items-center gap-2.5 rounded-xl bg-panel p-1.5 pe-2.5 text-start shadow-[0_1px_2px_rgba(17,17,24,.05)] ring-1 ring-line transition hover:ring-line-2 dark:bg-soft/40", open && "ring-accent/40")}>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]">{initial}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{workspace.name}</span>
+          <span className="block truncate text-[11.5px] leading-tight text-ink-3">{`${workspace.plan} plan`}</span>
+        </span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
       </button>
       {open && (
@@ -170,20 +173,18 @@ const GROUPS: Group[] = [
   { title: "Build", items: [
     { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
     { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] },
+    { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
   ] },
   { title: "Grow", items: [
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
-    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
     { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
   ] },
-  { title: "Publish", items: [
-    { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-  ] },
-  { title: "Help", items: [
-    { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] },
+  { title: "Apps", items: [
+    { href: "/app/apps", label: "All apps", icon: Blocks, match: ["/app/apps"] },
   ] },
 ];
+const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/team", "/app/billing"],
   children: [{ href: "/app/settings", label: "Account" }, { href: "/app/team", label: "Team" }, { href: "/app/billing", label: "Plan & billing" }],
@@ -207,7 +208,8 @@ function useNav(props: Props) {
 function Rail(props: SidebarProps) {
   const path = usePathname();
   const groups = useNav(props);
-  const installed = sidebarApps(props.apps, props.sites.map((x) => x.id));
+  // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
+  const installed = sidebarApps(props.apps, props.sites.map((x) => x.id)).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match);
     const I = n.icon;
@@ -229,7 +231,7 @@ function Rail(props: SidebarProps) {
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
-      <ul className="flex flex-1 flex-col items-center gap-1.5">
+      <ul className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((g, i) => (
           <Fragment key={g.title}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
@@ -251,8 +253,9 @@ function Rail(props: SidebarProps) {
           </Fragment>
         ))}
       </ul>
-      <ul className="mb-3 flex flex-col items-center gap-1.5">
+      <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
         <li><AskCaspaButton variant="rail" /></li>
+        {icon(LEARN)}
         {icon(SETTINGS)}
         {props.user.isAdmin && icon(ADMIN)}
         {props.onToggle && (
@@ -280,6 +283,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const [sitesOpen, setSitesOpen] = useState(true);
   const installed = sidebarApps(props.apps, props.sites.map((x) => x.id));
   const [appsOpen, setAppsOpen] = useState(true);
+  const shortcut = useShortcutLabel();
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
     const active = isActive(path, n.match);
@@ -287,10 +291,13 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
     return (
       <div className="relative flex items-center">
         <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-          className={cn("group relative flex h-9 flex-1 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-[13.5px] transition-all duration-200",
-            active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:translate-x-0.5 hover:bg-soft hover:text-ink")}>
+          className={cn("group relative flex h-9 flex-1 items-center gap-2.5 overflow-hidden rounded-[10px] ps-1.5 pe-3 text-[13.5px] transition-all duration-200",
+            active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:bg-soft hover:text-ink")}>
           {active && <span aria-hidden className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent animate-nav-in" />}
-          <I className={cn("size-[17px] shrink-0", active ? "text-accent" : "text-ink-3 group-hover:text-ink-2")} />
+          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-[7px] transition-colors duration-200",
+            active ? "bg-accent text-white shadow-[0_2px_6px_-2px_rgba(91,76,255,.6)]" : "text-ink-3 group-hover:bg-panel group-hover:text-ink-2 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.08)]")}>
+            <I className="size-[15px]" />
+          </span>
           <span className="flex-1 truncate">{n.label}</span>
           {!!n.badge && <span className="min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-white">{n.badge}</span>}
           {!n.badge && n.hint && <span className="rounded-md bg-soft px-1.5 py-px text-[11px] tabular-nums text-ink-3">{n.hint}</span>}
@@ -307,8 +314,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   };
 
   const heading = (title: string, extra?: ReactNode) => (
-    <div className="flex items-center justify-between px-3 pb-1.5 pt-5">
-      <p className="text-[11.5px] font-semibold tracking-[-0.005em] text-ink">{title}</p>
+    <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-5">
+      <p className="shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-ink-3">{title}</p>
+      <span aria-hidden className="h-px flex-1 bg-line/70" />
       {extra}
     </div>
   );
@@ -341,6 +349,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
             <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
         </Link>
+        <button onClick={props.onSearch} aria-label="Search or jump to"
+          className="group flex h-8 w-full items-center gap-2 rounded-[10px] bg-soft px-2.5 text-[12.5px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:text-ink-2">
+          <Search className="size-[15px] shrink-0" />
+          <span className="flex-1 truncate text-start">Search</span>
+          <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[10.5px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
+        </button>
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
@@ -411,31 +425,27 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
               </ul>
             )}
           </li>
+          <li>{row(LEARN)}</li>
           {props.user.isAdmin && <li>{row(ADMIN)}</li>}
         </ul>
       </nav>
       </div>
 
-      <div className="shrink-0 space-y-2 border-t border-line/70 px-3 pb-3 pt-3">
+      <div className="shrink-0 space-y-1.5 border-t border-line/70 bg-gradient-to-b from-transparent to-soft/40 px-3 pb-3 pt-3">
         <AskCaspaButton variant="row" onClick={onNavigate} />
-        <Link href="/app/billing" onClick={onNavigate} className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#efedff] to-[#f7f5ff] dark:from-[#1f1a42] dark:to-[#17152b] p-3.5 ring-1 ring-inset ring-accent/10 transition hover:ring-accent/25">
-          <div aria-hidden className="pointer-events-none absolute -end-6 -top-6 size-20 rounded-full bg-accent/10 blur-xl transition-transform duration-500 group-hover:scale-150" />
-          <div className="relative flex items-center justify-between text-[12.5px]">
-            <span className="font-semibold text-ink">{`${workspace.plan} plan`}</span>
-            <span className={cn("inline-flex items-center gap-0.5 font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+        <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
+          <div className="flex items-center gap-2 text-[12px]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold capitalize text-accent-ink"><Sparkles className="size-3" />{workspace.plan}</span>
+            <span className="flex-1 truncate text-ink-3">{WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
+            <span className={cn("inline-flex items-center font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
-          {WEBSITE_LIMIT_ENABLED ? (
-            <>
-              <div className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-white dark:bg-white/10" aria-hidden>
-                <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
-              </div>
-              <p className="relative mt-2 text-[11.5px] text-ink-3">{`${used} of ${workspace.maxWebsites} website${workspace.maxWebsites === 1 ? "" : "s"} used`}</p>
-            </>
-          ) : (
-            <p className="relative mt-1.5 text-[11.5px] text-ink-3">{`Websites: ${used} · no limit for now`}</p>
+          {WEBSITE_LIMIT_ENABLED && (
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
+              <div className="h-full rounded-full bg-gradient-to-r from-[#7d70ff] to-[#5b4cff]" style={{ width: `${Math.max(4, pct)}%` }} />
+            </div>
           )}
         </Link>
-        <div className="border-t border-line pt-2"><UserMenu user={props.user} compact={false} /></div>
+        <UserMenu user={props.user} compact={false} />
       </div>
     </div>
   );

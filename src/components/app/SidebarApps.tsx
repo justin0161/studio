@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { APPS, type AppDef } from "@/lib/apps/catalog";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./AppIcon";
@@ -30,11 +32,35 @@ export function sidebarApps(installs: SidebarInstall[], siteIds: string[]): Side
   });
 }
 
-/** The apps listed under Apps in the sidebar. Every app shows in full; the ones switched on say "Active". */
+/** How many apps show before "Show all" when none is switched on yet. */
+const STARTER = 4;
+
+/**
+ * The apps listed under Apps in the sidebar. Switched-on apps come first and always show,
+ * with an "Active" label; the rest of the catalogue is one click away under "Show all".
+ */
 export function SidebarAppList({ apps, path, onNavigate }: { apps: SidebarApp[]; path: string; onNavigate?: () => void }) {
+  const viewing = (a: SidebarApp) => path.startsWith(`/app/apps/${a.app.id}`);
+  const on = apps.filter((a) => a.on);
+  // An app that's open but not switched on yet joins the top of the list while it's open.
+  const open = apps.filter((a) => !a.on && viewing(a));
+  const rest = apps.filter((a) => !a.on && !viewing(a));
+  const sorted = [...on, ...open, ...rest];
+  const [all, setAll] = useState(false);
+  const count = all ? sorted.length : on.length + open.length || STARTER;
+  const hidden = sorted.length - count;
   return (
-    <ul aria-label="Your apps" className="relative ms-[21px] mt-0.5 space-y-0.5 border-s border-line ps-2 animate-fade-in">
-      {apps.map((a) => <AppRow key={a.app.id} a={a} active={path.startsWith(`/app/apps/${a.app.id}`)} onNavigate={onNavigate} />)}
+    <ul aria-label="Your apps" className="relative ms-[17px] mt-0.5 space-y-0.5 border-s border-line ps-2 animate-fade-in">
+      {sorted.slice(0, count).map((a) => <AppRow key={a.app.id} a={a} active={viewing(a)} onNavigate={onNavigate} />)}
+      {(hidden > 0 || all) && (
+        <li>
+          <button onClick={() => setAll((v) => !v)} aria-expanded={all}
+            className="flex h-7 w-full items-center gap-1.5 rounded-lg ps-2 text-[12px] font-medium text-ink-3 transition hover:bg-soft hover:text-ink">
+            <ChevronDown className={cn("size-3.5 transition-transform duration-200", all && "rotate-180")} />
+            {all ? "Show fewer" : `Show all apps (${hidden} more)`}
+          </button>
+        </li>
+      )}
     </ul>
   );
 }
@@ -46,7 +72,7 @@ function AppRow({ a, active, onNavigate }: { a: SidebarApp; active: boolean; onN
         title={a.on ? (a.sites > 1 ? `${a.app.name} · active on ${a.sites} websites` : `${a.app.name} · active`) : `${a.app.name} · ${a.app.tagline}`}
         className={cn("group relative flex h-8 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px] transition-all",
           active ? "bg-accent-soft font-semibold text-accent-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-accent"
-            : "text-ink-2 hover:translate-x-0.5 hover:bg-soft hover:text-ink")}>
+            : "text-ink-2 hover:bg-soft hover:text-ink")}>
         <AppIcon app={a.app} size={18} className="shadow-none transition group-hover:scale-105" />
         <span className="flex-1 truncate">{a.app.name}</span>
         {a.on && (
