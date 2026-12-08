@@ -1,20 +1,24 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BarChart3, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, MessageSquareText,
-  MousePointerClick, Rocket, ShieldCheck, Sparkles, Users,
+  ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
+  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, Users,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
+import { appHref, marketingHref } from "@/lib/domains";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { createClient } from "@/lib/supabase/server";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice } from "@/lib/pricing";
+import { APPS } from "@/lib/apps/catalog";
+import { AppIcon } from "@/components/app/AppIcon";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
+import { PhoneVideo } from "@/components/marketing/PhoneVideo";
 
-// Every preview on this page is rendered live by Caspa Studio's own generator, so what
-// visitors see is exactly what the product makes.
+// Every website preview on this page is rendered live by Caspa Studio's own generator, and every
+// recording is of the real product, so what visitors see is exactly what the product makes.
 const SHOWCASE = [
   { label: "Restaurant", prompt: "An Italian restaurant called Nonna in Bristol with a menu page" },
   { label: "Landscaping", prompt: "A premium landscaping company called Evergreen & Stone in London, dark green, elegant" },
@@ -23,20 +27,24 @@ const SHOWCASE = [
   { label: "Weddings", prompt: "A wedding planner called Ever After Events in York" },
   { label: "SaaS", prompt: "A modern SaaS analytics startup called Lumen" },
 ];
+const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
 const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol", "A family law firm in Manchester", "A personal trainer in London"];
+// Apps that turn a website into a kind of site, shipped most recently.
+const NEW_APPS = new Set(["store", "directory", "properties", "saas", "events", "jobs"]);
+const APP_ORDER = ["store", "bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
 
-function PromptBox({ big }: { big?: boolean }) {
+function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
   return (
-    <form action="/app/create" method="get" className={`group relative flex w-full items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(91,76,255,.6)] ${big ? "max-w-2xl" : "max-w-xl"}`}>
+    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(91,76,255,.6)]" : "shadow-[0_0_0_1px_rgba(20,16,40,.08),0_24px_60px_-24px_rgba(60,40,160,.45)] focus-within:shadow-[0_0_0_2px_#5b4cff,0_24px_60px_-24px_rgba(60,40,160,.45)]"}`}>
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
-      <label htmlFor={big ? "hero-prompt" : "cta-prompt"} className="sr-only">Describe your business</label>
+      <label htmlFor={id} className="sr-only">Describe your business</label>
       <input
-        id={big ? "hero-prompt" : "cta-prompt"} name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
+        id={id} name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder="Describe your business, e.g. a bakery in Brighton…"
-        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-ink outline-none placeholder:text-ink-3"
+        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#16131f] outline-none placeholder:text-[#8a8796]"
       />
-      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-ink px-5 text-[15px] font-semibold text-white transition hover:bg-accent">
-        <span className="hidden sm:inline">Build my site</span><ArrowRight className="size-4" />
+      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#16131f] px-5 text-[15px] font-semibold text-white transition hover:bg-accent">
+        <span className="hidden sm:inline">Build my website</span><ArrowRight className="size-4" />
       </button>
     </form>
   );
@@ -44,91 +52,209 @@ function PromptBox({ big }: { big?: boolean }) {
 
 function BrowserFrame({ url, children, dark }: { url: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-[14px] ${dark ? "bg-[#2a2620] ring-1 ring-white/10" : "bg-white ring-1 ring-black/[.06]"} shadow-[0_40px_100px_-30px_rgba(0,0,0,.55)]`}>
-      <div className={`flex items-center gap-1.5 px-3.5 py-2.5 ${dark ? "border-b border-white/10" : "border-b border-black/5 bg-soft"}`}>
+    <div className={`overflow-hidden rounded-[14px] ${dark ? "bg-[#2a2620] ring-1 ring-white/10" : "bg-white ring-1 ring-black/[.06]"} shadow-[0_40px_100px_-30px_rgba(0,0,0,.45)]`}>
+      <div className={`flex items-center gap-1.5 px-3.5 py-2.5 ${dark ? "border-b border-white/10" : "border-b border-black/5 bg-[#f6f5f8]"}`}>
         <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className={`ms-3 flex-1 truncate rounded-md px-2.5 py-1 text-center text-[11px] ${dark ? "bg-white/5 text-white/50" : "bg-white text-ink-3"}`}>{url}</span>
+        <span className={`ms-3 flex-1 truncate rounded-md px-2.5 py-1 text-center text-[11px] ${dark ? "bg-white/5 text-white/50" : "bg-white text-[#77748a]"}`}>{url}</span>
       </div>
       {children}
     </div>
   );
 }
 
+const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+
 export default async function Home() {
   const supabase = await createClient();
-  const [{ data: plans }, { data: auth }] = await Promise.all([
-    supabase.from("plans").select("id,name,price_pennies,features,sort,custom_pricing").eq("active", true).order("sort"),
-    supabase.auth.getUser(),
-  ]);
+  const { data: plans } = await supabase.from("plans").select("id,name,price_pennies,features,sort,custom_pricing").eq("active", true).order("sort");
   const guest = guestAccess();
-  const startHref = auth.user || guest ? "/app/create" : "/signup";
+  const startHref = appHref(guest ? "/app/create" : "/signup");
+  const loginHref = appHref("/login");
 
   const showcase = SHOWCASE.map((s) => ({ ...s, doc: generateDemoSite({ prompt: s.prompt }) }));
+  const hero = generateDemoSite({ prompt: HERO_SITE });
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
   return (
-    <div className="min-h-dvh bg-white text-ink">
-      {/* ------------------------------------------------------------ hero */}
-      <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.45),transparent_70%),radial-gradient(40%_40%_at_85%_30%,rgba(192,132,252,.18),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.18] [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
+    <div className="min-h-dvh bg-white text-[#16131f]">
+      {/* ------------------------------------------------------------ announcement */}
+      <a href="#apps" className="group relative z-30 flex items-center justify-center gap-2 bg-[#16131f] px-4 py-2.5 text-center text-[13px] text-white/85 transition hover:text-white">
+        <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
+        <span>Sell online, run events and hire staff with six new website apps</span>
+        <ArrowRight className="hidden size-3.5 transition group-hover:translate-x-0.5 sm:block" />
+      </a>
 
-        <header className="relative z-20">
-          <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
-            <Link href="/"><Logo light className="text-[19px]" /></Link>
-            <nav className="hidden items-center gap-1 text-[14.5px] text-white/70 md:flex">
-              {[["Examples", "#examples"], ["How it works", "#how"], ["Features", "#features"], ["Pricing", "#pricing"]].map(([l, h]) => (
-                <a key={h} href={h} className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">{l}</a>
+      {/* ------------------------------------------------------------ header */}
+      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-[#fbf9f6]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href={marketingHref("/")} aria-label="Caspa Studio home"><Logo className="text-[19px]" /></Link>
+          <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#16131f]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#16131f]">About</Link>
+          </nav>
+          <div className="flex items-center gap-1.5">
+            <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
+            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#16131f] sm:inline-flex">Log in</a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#16131f] px-5 text-sm font-semibold text-white transition hover:bg-accent">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <details className="group relative lg:hidden">
+              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#16131f] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+              <div className="absolute end-0 top-12 w-64 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(20,16,40,.35),0_0_0_1px_rgba(20,16,40,.06)]">
+                {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
+                <Link href={marketingHref("/about")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">About</Link>
+                <div className="my-1 border-t border-black/[.06]" />
+                <a href={loginHref} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
+                <div className="px-2 py-2"><LanguageButton variant="pill" /></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+
+      {/* ------------------------------------------------------------ hero */}
+      <section className="relative isolate overflow-hidden bg-[#fbf9f6]">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_80%_35%,rgba(124,108,255,.22),transparent_70%),radial-gradient(35%_45%_at_10%_90%,rgba(255,170,120,.18),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(rgba(22,19,31,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(22,19,31,.045)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(70%_70%_at_50%_30%,black,transparent)]" />
+
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pb-28 lg:pt-20">
+          <div className="text-center lg:text-start">
+            <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#4a4658] shadow-[0_0_0_1px_rgba(20,16,40,.07),0_6px_16px_-10px_rgba(20,16,40,.25)]">
+              <span className="flex items-center gap-1.5"><Store className="size-3.5 text-accent" />Small businesses</span>
+              <span aria-hidden className="text-[#c9c6d3]">·</span>
+              <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-accent" />Agencies</span>
+            </p>
+            <h1 className="mx-auto mt-7 max-w-2xl text-[3.2rem] font-semibold leading-[0.96] tracking-[-0.05em] text-balance sm:text-[4.6rem] lg:mx-0 lg:text-[4.9rem]">
+              Websites that win{" "}
+              <span className="relative whitespace-nowrap font-serif font-normal italic tracking-[-0.02em] text-accent">
+                more customers.
+                <svg aria-hidden viewBox="0 0 300 18" preserveAspectRatio="none" className="absolute -bottom-2 start-0 h-[0.22em] w-full text-[#ffb27a]"><path d="M4 13 C 80 4, 200 3, 296 9" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
+              </span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-xl text-[1.1rem] leading-relaxed text-[#4a4658] sm:text-[1.2rem] lg:mx-0">
+              Describe your business in a sentence and Caspa designs a complete website with your words, photos and pages. Add a shop, bookings or events, then publish in one click.
+              <span className="mt-3 block text-[1rem] font-medium text-[#16131f] sm:text-[1.05rem]">Agencies: build and run every client&apos;s site from one workspace.</span>
+            </p>
+            <div className="mt-8 flex justify-center lg:justify-start"><PromptBox id="hero-prompt" /></div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px] lg:justify-start">
+              {SUGGESTIONS.map((s, i) => (
+                <a key={s} href={appHref(`/app/create?prompt=${encodeURIComponent(s)}`)} className={`${i > 1 ? "hidden sm:inline-block " : ""}rounded-full bg-white/70 px-3.5 py-1.5 text-[#4a4658] ring-1 ring-black/[.07] transition hover:bg-white hover:text-[#16131f] hover:ring-black/15`}>{s}</a>
               ))}
-              <Link href="/about" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">About</Link>
-            </nav>
-            <div className="flex items-center gap-2">
-              <LanguageButton dark className="h-10 rounded-full px-3" />
-              {auth.user ? (
-                <Link href="/app" className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">Dashboard</Link>
-              ) : (
-                <>
-                  <Link href="/login" className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-white/80 hover:text-white sm:inline-flex">Log in</Link>
-                  <Link href={startHref} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">{guest ? "Try it free" : "Start free"}</Link>
-                </>
-              )}
+            </div>
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-[#4a4658] lg:justify-start">
+              {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
+                <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-accent/10"><Check className="size-3 text-accent" strokeWidth={3} /></span>{t}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* A website made by Caspa (rendered live) and a real recording of its shop taking an order */}
+          <div className="relative mx-auto w-full max-w-[620px] pb-16 lg:pb-0">
+            <div className="relative me-auto w-[90%] lg:w-[94%]">
+              <BrowserFrame url={`${slug(hero.brand.name)}.studio.site`}>
+                <Thumbnail aspect={0.72}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+              </BrowserFrame>
+            </div>
+            <div className="absolute -bottom-4 end-0 w-[40%] max-w-[210px] sm:w-[34%] lg:-bottom-24 lg:-end-8">
+              <PhoneVideo />
+            </div>
+            <div className="absolute -top-5 end-2 hidden flex-col gap-2 sm:flex lg:-end-4">
+              {(["store", "bookings", "reviews"] as const).map((id, i) => {
+                const a = APPS.find((x) => x.id === id);
+                return a ? (
+                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold shadow-[0_18px_40px_-18px_rgba(20,16,40,.45),0_0_0_1px_rgba(20,16,40,.06)]" style={{ transform: `translateX(${i % 2 ? -18 : 0}px)` }}>
+                    <AppIcon app={a} size={30} />{a.name}
+                  </span>
+                ) : null;
+              })}
+            </div>
+            <p className="absolute bottom-0 start-0 max-w-[58%] text-[12px] leading-snug text-[#77748a] lg:-bottom-12">Real recording: a customer orders from a Caspa shop, and the order lands in the owner&apos;s dashboard.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ who it's for */}
+      <section id="agencies" className="scroll-mt-24 py-24 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Who it&apos;s for</p>
+            <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">For the business owner. And the agency behind them.</h2>
+          </div>
+          <div className="mt-16 grid gap-5 lg:grid-cols-2">
+            <div className="flex flex-col rounded-[30px] bg-[#fbf3ea] p-8 sm:p-11">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-[#9a4a12]"><Store className="size-4" />Small businesses</span>
+              <h3 className="mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Get online and start selling, without the faff.</h3>
+              <ul className="mt-8 flex-1 space-y-4 text-[16px] text-[#3c3848]">
+                {[
+                  "A complete website from one sentence, with your own words and photos",
+                  "Sell online with a shop, basket and checkout, and orders in one list",
+                  "Take bookings, event RSVPs and enquiries, all in your dashboard",
+                  "Change anything by clicking on it or by asking in plain English",
+                ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
+              </ul>
+              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#16131f] px-6 text-[15px] font-semibold text-white transition hover:bg-accent">Build my website<ArrowRight className="size-4" /></a>
+            </div>
+            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#16131f] p-8 text-white sm:p-11">
+              <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
+              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#c9c1ff]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
+              <h3 className="relative mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Launch client websites faster, and run them all in one place.</h3>
+              <ul className="relative mt-8 flex-1 space-y-4 text-[16px] text-white/80">
+                {[
+                  { t: "Up to 30 client websites on the Agency plan" },
+                  { t: "Redesign a client's current website from its web address" },
+                  { t: "Team roles: owner, admin, editor and viewer" },
+                  { t: "Version history on every website, with one-click rollback" },
+                  { t: "White-label branding and client management", soon: true },
+                ].map((f) => (
+                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#a99bff]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
+                ))}
+              </ul>
+              <div className="relative mt-10 flex flex-wrap gap-3">
+                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#16131f] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
+                <Link href={marketingHref(ENTERPRISE_HREF)} className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/80 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Talk to our team</Link>
+              </div>
             </div>
           </div>
-        </header>
+        </div>
+      </section>
 
-        <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 text-center sm:px-8 sm:pt-24">
-          <a href="#examples" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 ps-1 pe-3 text-[13px] text-white/80 backdrop-blur transition hover:bg-white/10">
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
-            Describe it, redesign it, or start from a screenshot <ArrowRight className="size-3.5" />
-          </a>
-          <h1 className="mx-auto mt-8 max-w-5xl text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.045em] text-balance sm:text-[5rem] lg:text-[6.4rem]">
-            Your business,{" "}
-            <span className="bg-[linear-gradient(100deg,#e4dfff_5%,#a99bff_50%,#8b7bff_95%)] bg-clip-text pe-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">beautifully online.</span>
-          </h1>
-          <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
-            Tell Caspa Studio about your business. In seconds it designs a complete, multi-page website with real photography and copy. Edit it by chatting or dragging, then publish in one click.
-          </p>
-          <div className="mt-10 flex justify-center px-1"><PromptBox big /></div>
-          <div className="mt-5 flex flex-wrap justify-center gap-2 text-[13px]">
-            {SUGGESTIONS.map((s) => (
-              <Link key={s} href={`/app/create?prompt=${encodeURIComponent(s)}`} className="rounded-full border border-white/10 bg-white/[.04] px-3.5 py-1.5 text-white/65 transition hover:border-white/25 hover:text-white">{s}</Link>
+      {/* ------------------------------------------------------------ apps */}
+      <section id="apps" className="scroll-mt-24 bg-[#f4f2ee] py-24 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Apps</p>
+              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Add what your business needs.</h2>
+            </div>
+            <p className="max-w-sm text-[#4a4658]">Install apps on any website in a click. They add real pages and forms, and everything they collect lands in your dashboard.</p>
+          </div>
+          <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {apps.map((a) => (
+              <a key={a.id} href={appHref(`/app/apps/${a.id}`)} className="group flex gap-4 rounded-[22px] bg-white p-5 ring-1 ring-black/[.05] transition hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(20,16,40,.45)]">
+                <AppIcon app={a} size={48} />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 font-semibold tracking-[-0.01em]">{a.name}{NEW_APPS.has(a.id) && <span className="rounded-full bg-accent/10 px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide text-accent">New</span>}</span>
+                  <span className="mt-1 block text-[14px] leading-snug text-[#5d596b]">{a.tagline}</span>
+                </span>
+              </a>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Product demo: a real screen recording of the app, from description to live website */}
-        <div className="relative mx-auto max-w-6xl px-5 pb-0 pt-10 sm:px-8">
-          <div className="mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13.5px] text-white/60">
-            <span className="inline-flex items-center gap-2 font-medium text-white/85"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#a99bff] opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-[#a99bff]" /></span>Watch a website get made</span>
-            <span aria-hidden className="hidden sm:inline">·</span>
-            <span>Describe it, name it, let AI build it, tweak it, publish</span>
+      {/* ------------------------------------------------------------ demo */}
+      <section id="demo" className="relative isolate overflow-hidden bg-[#100e0b] py-24 text-white sm:py-32">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(106,92,255,.4),transparent_70%)]" />
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a99bff]">See it work</p>
+            <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Watch a website get made.</h2>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-white/60">Describe it, name it, let Caspa build it, tweak it by asking, then publish.</p>
           </div>
-          <BrowserFrame url="Caspa Studio" dark>
-            <DemoVideo />
-          </BrowserFrame>
-          <p className="mt-3 text-center text-[12px] text-white/40">Real recording of Caspa Studio, sped up to fit.</p>
+          <div className="mt-14">
+            <BrowserFrame url="Caspa Studio" dark><DemoVideo /></BrowserFrame>
+            <p className="mt-3 text-center text-[12px] text-white/40">Real recording of Caspa Studio, sped up to fit.</p>
+          </div>
         </div>
-        <div className="h-24 bg-gradient-to-b from-transparent to-white" />
       </section>
 
       {/* ------------------------------------------------------------ how */}
@@ -140,9 +266,9 @@ export default async function Home() {
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-3">
             {[
-              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Caspa Studio what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: "/app/create", doc: showcase[3].doc },
-              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Caspa Studio keeps your real name, services and contact details, then gives them a modern design.", href: "/app/create?mode=url", doc: showcase[1].doc },
-              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Caspa Studio picks up its colours and mood and creates an original site inspired by it.", href: "/app/create?mode=image", doc: showcase[0].doc },
+              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Caspa Studio what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: appHref("/app/create"), doc: showcase[3].doc },
+              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Caspa Studio keeps your real name, services and contact details, then gives them a modern design.", href: appHref("/app/create?mode=url"), doc: showcase[1].doc },
+              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Caspa Studio picks up its colours and mood and creates an original site inspired by it.", href: appHref("/app/create?mode=image"), doc: showcase[0].doc },
             ].map((c) => (
               <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(30,20,90,.35)]">
                 <div className="p-8 pb-6">
@@ -159,7 +285,7 @@ export default async function Home() {
                     <Thumbnail aspect={0.62}><SiteRenderer doc={c.doc} page={c.doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   </div>
                 </div>
-                <Link href={c.href} className="absolute inset-0 z-10 rounded-[28px]" aria-label={c.title} />
+                <a href={c.href} className="absolute inset-0 z-10 rounded-[28px]" aria-label={c.title} />
               </div>
             ))}
           </div>
@@ -277,9 +403,9 @@ export default async function Home() {
                       </li>
                     ))}
                   </ul>
-                  <Link href={custom ? ENTERPRISE_HREF : startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0f0f4] text-ink hover:bg-[#e7e7ed]"}`}>
+                  <a href={custom ? marketingHref(ENTERPRISE_HREF) : startHref} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-[#f0f0f4] text-ink hover:bg-[#e7e7ed]"}`}>
                     {custom ? "Contact us" : p.price_pennies ? `Start with ${p.name}` : "Start free"}
-                  </Link>
+                  </a>
                 </div>
               );
             })}
@@ -295,6 +421,8 @@ export default async function Home() {
           <div className="divide-y divide-line border-y border-line">
             {[
               ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
+              ["Can I use Caspa Studio for client work?", "Yes. Create a workspace, invite your team as owners, admins, editors or viewers, and build a website for each client. The Agency plan includes up to 30 websites. White-label branding and client management are coming soon."],
+              ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
               ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
               ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],
               ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
@@ -302,9 +430,9 @@ export default async function Home() {
             ].map(([q, a], i) => (
               <details key={q} className="group py-6" open={i === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold tracking-[-0.01em]">
-                  {q}<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-soft text-xl text-accent transition group-open:rotate-45">+</span>
+                  {q}<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f4f2ee] text-xl text-accent transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-4 max-w-2xl leading-relaxed text-ink-2">{a}</p>
+                <p className="mt-4 max-w-2xl leading-relaxed text-[#4a4658]">{a}</p>
               </details>
             ))}
           </div>
@@ -317,7 +445,7 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(106,92,255,.5),transparent_70%)]" />
           <h2 className="mx-auto max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
-          <div className="mt-10 flex justify-center"><PromptBox /></div>
+          <div className="mt-10 flex justify-center"><PromptBox id="cta-prompt" dark /></div>
         </div>
       </section>
 
@@ -325,16 +453,16 @@ export default async function Home() {
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div>
             <Logo className="text-[19px]" />
-            <p className="mt-3 max-w-xs text-sm text-ink-3">The AI website builder for small businesses, built in the UK.</p>
+            <p className="mt-3 max-w-xs text-sm text-[#77748a]">The AI website builder for small businesses and agencies, built in the UK.</p>
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#how" className="block text-ink-2 hover:text-ink">How it works</a><a href="#features" className="block text-ink-2 hover:text-ink">Features</a><a href="#pricing" className="block text-ink-2 hover:text-ink">Pricing</a><Link href="/about" className="block text-ink-2 hover:text-ink">About Caspa</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Start</p><Link href="/app/create" className="block text-ink-2 hover:text-ink">Describe your business</Link><Link href="/app/create?mode=url" className="block text-ink-2 hover:text-ink">Redesign a website</Link><Link href="/app/templates" className="block text-ink-2 hover:text-ink">Templates</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Account</p><Link href="/login" className="block text-ink-2 hover:text-ink">Log in</Link><Link href="/signup" className="inline-flex items-center gap-1 text-ink-2 hover:text-ink">Create account <ArrowUpRight className="size-3.5" /></Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#16131f]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#16131f]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#16131f]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#16131f]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#16131f]">About Caspa</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#16131f]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#16131f]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#16131f]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#16131f]">Enterprise</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#16131f]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#16131f]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
-        <p className="mt-14 border-t border-line pt-6 text-sm text-ink-3">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>
+        <p className="mt-14 border-t border-line pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>
       </footer>
     </div>
   );

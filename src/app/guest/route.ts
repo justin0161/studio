@@ -2,13 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { guestAccess } from "@/lib/config";
 import { safeNext } from "@/lib/utils";
+import { requestOrigin } from "@/lib/domains";
 
 // Starts a private guest session (Supabase anonymous sign-in) so people can try
 // Caspa Studio without creating an account. Each guest gets their own workspace,
 // protected by the same Row Level Security as normal accounts.
 export async function GET(request: NextRequest) {
   const next = safeNext(request.nextUrl.searchParams.get("next"));
-  const to = (path: string) => NextResponse.redirect(new URL(path, request.url));
+  const origin = requestOrigin(request.headers.get("x-forwarded-host") ?? request.headers.get("host"), request.nextUrl.origin);
+  const to = (path: string) => NextResponse.redirect(new URL(path, origin));
   if (!guestAccess()) return to(`/login?next=${encodeURIComponent(next)}`);
 
   const supabase = await createClient();

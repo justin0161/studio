@@ -11,6 +11,7 @@ import { LanguageButton } from "@/i18n/LanguagePicker";
 import { TEMPLATES } from "@/lib/site/templates";
 import { COURSES, ALL_LESSON_KEYS } from "@/lib/learn/courses";
 import { APPS } from "@/lib/apps/catalog";
+import { appHref } from "@/lib/domains";
 
 export const metadata: Metadata = {
   title: "About Caspa",
@@ -83,7 +84,7 @@ export default async function AboutPage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const guest = guestAccess();
-  const startHref = auth.user || guest ? "/app/create" : "/signup";
+  const startHref = appHref(auth.user || guest ? "/app/create" : "/signup");
   const themes = TEMPLATES.length.toLocaleString("en-GB");
   const lessons = ALL_LESSON_KEYS.size;
 
@@ -114,11 +115,11 @@ export default async function AboutPage() {
             <div className="flex items-center gap-2">
               <LanguageButton dark className="h-10 rounded-full px-3" />
               {auth.user ? (
-                <Link href="/app" className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">Dashboard</Link>
+                <a href={appHref("/app")} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">Dashboard</a>
               ) : (
                 <>
-                  <Link href="/login" className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-white/80 hover:text-white sm:inline-flex">Log in</Link>
-                  <Link href={startHref} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">{guest ? "Try it free" : "Start free"}</Link>
+                  <a href={appHref("/login")} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-white/80 hover:text-white sm:inline-flex">Log in</a>
+                  <a href={startHref} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">{guest ? "Try it free" : "Start free"}</a>
                 </>
               )}
             </div>
@@ -471,7 +472,7 @@ export default async function AboutPage() {
             <p className="mt-6 text-center text-[15px] font-semibold">Justin Heenan</p>
             <p className="text-center text-[14px] text-white/50">Founder, Caspa · Manchester, UK</p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <Link href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-ink transition hover:bg-white/90">Start building <ArrowRight className="size-4" /></Link>
+              <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-ink transition hover:bg-white/90">Start building <ArrowRight className="size-4" /></a>
               <Link href="/#examples" className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-[15px] font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">See examples</Link>
             </div>
           </div>
@@ -480,7 +481,7 @@ export default async function AboutPage() {
 
       <footer className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 py-10 text-sm text-ink-3 sm:flex-row sm:items-center sm:px-8">
         <div className="flex items-center gap-4"><Logo className="text-[17px]" /><span>© {new Date().getFullYear()} Caspa Studio. All rights reserved.</span></div>
-        <div className="flex items-center gap-5"><Link href="/" className="hover:text-ink">Home</Link><Link href="/#pricing" className="hover:text-ink">Pricing</Link><Link href="/login" className="hover:text-ink">Log in</Link></div>
+        <div className="flex items-center gap-5"><Link href="/" className="hover:text-ink">Home</Link><Link href="/#pricing" className="hover:text-ink">Pricing</Link><a href={appHref("/login")} className="hover:text-ink">Log in</a></div>
       </footer>
     </div>
   );
