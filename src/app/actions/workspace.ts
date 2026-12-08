@@ -6,28 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { canManage, getContext, type Role } from "@/lib/data";
 import type { ActionResult } from "./sites";
 
-export async function switchWorkspace(workspaceId: string): Promise<ActionResult> {
-  const ctx = await getContext();
-  if (!ctx.workspaces.some((w) => w.id === workspaceId)) return { ok: false, error: "Workspace not found." };
-  const supabase = await createClient();
-  const { error } = await supabase.from("profiles").update({ current_workspace_id: workspaceId }).eq("id", ctx.userId);
-  if (error) return { ok: false, error: error.message };
-  revalidatePath("/", "layout");
-  return { ok: true };
-}
-
-export async function createWorkspace(name: string): Promise<ActionResult<{ id: string }>> {
-  const ctx = await getContext();
-  const clean = name.trim().slice(0, 80);
-  if (!clean) return { ok: false, error: "Please enter a name." };
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("workspaces").insert({ name: clean, owner_id: ctx.userId }).select("id").single();
-  if (error || !data) return { ok: false, error: error?.message ?? "Could not create workspace." };
-  await supabase.from("profiles").update({ current_workspace_id: data.id }).eq("id", ctx.userId);
-  revalidatePath("/", "layout");
-  return { ok: true, id: data.id };
-}
-
 export async function renameWorkspace(name: string): Promise<ActionResult> {
   const ctx = await getContext();
   if (!canManage(ctx.role)) return { ok: false, error: "Only owners and admins can rename the workspace." };

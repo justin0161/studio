@@ -26,7 +26,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       collapsed={jar.get("sidebar")?.value === "rail"}
       user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, maxWebsites: ctx.plan.max_websites }}
-      workspaces={ctx.workspaces}
       unreadLeads={count ?? 0}
       demo={!aiLive()}
       points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}

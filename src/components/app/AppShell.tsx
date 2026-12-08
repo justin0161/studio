@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ComponentType, type ReactNode } from "react";
-import { BarChart3, Bell, Blocks, Check, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
-import { switchWorkspace, createWorkspace } from "@/app/actions/workspace";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
@@ -23,7 +22,6 @@ type Props = {
   collapsed: boolean;
   user: { name: string; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string; maxWebsites: number };
-  workspaces: { id: string; name: string; role: string }[];
   unreadLeads: number;
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
@@ -76,46 +74,6 @@ function Tip({ show, children }: { show: boolean; children: ReactNode }) {
 }
 
 const menuItem = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 transition-colors hover:bg-soft hover:text-ink";
-
-function WorkspaceSwitcher({ workspace, workspaces }: Pick<Props, "workspace" | "workspaces">) {
-  const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const close = useCallback(() => setOpen(false), []);
-  const ref = useDismiss(open, close);
-  const initial = workspace.name.charAt(0).toUpperCase() || "W";
-  return (
-    <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Workspace: ${workspace.name}. Switch workspace`}
-        title={`${workspace.name} · ${workspace.plan} plan`}
-        className={cn("group flex w-full items-center gap-2.5 rounded-xl bg-panel p-1.5 pe-2.5 text-start shadow-[0_1px_2px_rgba(17,17,24,.05)] ring-1 ring-line transition hover:ring-line-2 dark:bg-soft/40", open && "ring-accent/40")}>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#f0abfc] via-[#a78bfa] to-[#6366f1] text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]">{initial}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{workspace.name}</span>
-          <span className="block truncate text-[11.5px] leading-tight text-ink-3">{`${workspace.plan} plan`}</span>
-        </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
-      </button>
-      {open && (
-        <div className="absolute inset-x-0 z-50 mt-1.5 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line animate-palette">
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-3">Workspaces</p>
-          {workspaces.map((w) => (
-            <button key={w.id} disabled={pending} onClick={() => start(async () => { await switchWorkspace(w.id); setOpen(false); router.refresh(); })} className={menuItem}>
-              <span className="flex size-6 items-center justify-center rounded-md bg-ink text-[11px] font-semibold text-on-ink">{w.name.charAt(0).toUpperCase()}</span>
-              <span className="flex-1 truncate text-ink">{w.name}</span>
-              {w.id === workspace.id ? <Check className="size-4 text-accent" /> : <span className="text-[11px] capitalize text-ink-3">{w.role}</span>}
-            </button>
-          ))}
-          <div className="my-1 h-px bg-line" />
-          <button disabled={pending} className={menuItem}
-            onClick={() => { const name = prompt("Name your new workspace (for example a client or brand):"); if (name) start(async () => { const r = await createWorkspace(name); if (!r.ok) alert(r.error); setOpen(false); router.push("/app"); router.refresh(); }); }}>
-            <span className="flex size-6 items-center justify-center rounded-md border border-dashed border-line-2"><Plus className="size-3.5" /></span> New workspace
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) {
   const [open, setOpen] = useState(false);
@@ -342,7 +300,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="space-y-3 px-3">
-        <WorkspaceSwitcher workspace={workspace} workspaces={props.workspaces} />
         <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
             className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_2px_6px_-2px_rgba(91,76,255,.5)] transition hover:bg-accent-strong",
               creating && "ring-2 ring-accent/30 ring-offset-2 ring-offset-white")}>
