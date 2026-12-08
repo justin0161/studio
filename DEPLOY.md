@@ -31,6 +31,26 @@ Add these in Vercel → your project → **Settings → Environment Variables**,
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `..._ANON_KEY`) | No | Default to the connected Supabase project. The Vercel ↔ Supabase integration sets these automatically; they must point at the project **rfonpwclxkgoiolmzyqk**, which has the database tables. |
 | `STRIPE_SECRET_KEY` | Not yet | Billing isn't built yet; this only removes the "not connected" notice. Leave it empty for now. |
 
+## Homepage and app on separate domains
+
+Example: the homepage on `caspastudio.com` and the app on `app.caspastudio.com`. One Vercel project serves both.
+
+1. **Vercel → your project → Settings → Domains:** add `caspastudio.com`, `www.caspastudio.com` (choose "Redirect to caspastudio.com") and `app.caspastudio.com`. Vercel then shows the DNS records each one needs.
+2. **At your domain registrar (e.g. GoDaddy → My Products → the domain → DNS):** add exactly the records Vercel shows, usually:
+   - an **A** record with name `@` pointing at the IP Vercel gives you (replace or delete any existing `@` A record, such as GoDaddy's "Parked" one);
+   - a **CNAME** record with name `www` and the value Vercel gives you;
+   - a **CNAME** record with name `app` and the value Vercel gives you.
+
+   Turn off any domain forwarding on the registrar. Wait until Vercel shows "Valid Configuration" for all three (often minutes, up to a few hours).
+3. **Vercel → Settings → Environment Variables** (Production): add
+   - `NEXT_PUBLIC_MARKETING_URL` = `https://caspastudio.com`
+   - `NEXT_PUBLIC_APP_URL` = `https://app.caspastudio.com`
+
+   These aren't secret. Then redeploy, because they're built into the pages.
+4. **Supabase → Authentication → URL Configuration:** set **Site URL** to `https://app.caspastudio.com` and add `https://app.caspastudio.com/**` to **Redirect URLs**.
+
+With both variables set, app pages opened on the homepage domain move to the app domain and the reverse, and the app domain's root opens the dashboard. Other addresses (like `*.vercel.app` previews) are left alone. The homepage can't see the login on the app domain, so it always shows "Log in" and "Start free".
+
 ## Guest access (testing without logging in)
 
 Guest access is **on** by default. Visitors who open the dashboard get a private guest account automatically, with no login screen.
