@@ -414,9 +414,9 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 }
 
 /* The big ghost behind the homepage hero */
-@keyframes hero-ghost-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(-1deg); } }
+@keyframes hero-ghost-float { 0%, 100% { transform: translateY(0) rotate(4deg); } 50% { transform: translateY(-16px) rotate(1deg); } }
 @keyframes hero-ghost-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-.hero-ghost { transform: rotate(-4deg); }
+.hero-ghost { transform: rotate(4deg); }
 .hero-ghost-eyes { transform-box: fill-box; transform-origin: 50% 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-ghost { animation: hero-ghost-float 9s ease-in-out infinite; }
