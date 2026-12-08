@@ -144,11 +144,19 @@ export async function claudeGenerate(opts: {
   return { doc, summary: [], inputTokens: r.input, outputTokens: r.output, model: r.model };
 }
 
-export async function claudeEdit(opts: { model: string; effort: string; doc: SiteDoc; instruction: string; pageId: string }): Promise<AiResult> {
+export async function claudeEdit(opts: {
+  model: string; effort: string; doc: SiteDoc; instruction: string; pageId: string;
+  /** The section the customer has selected in the editor, if any. */
+  section?: { id: string; type: string };
+  /** Earlier turns of this editing conversation, oldest first. */
+  history?: { role: "user" | "ai"; text: string }[];
+}): Promise<AiResult> {
+  const focus = opts.section ? `\nThey have selected the "${opts.section.type}" section with id "${opts.section.id}". Apply the instruction to that section unless it clearly asks for something else.` : "";
+  const earlier = opts.history?.length ? `\n\nEarlier in this conversation (for context only; those changes are already in the document):\n${opts.history.map((h) => `${h.role === "user" ? "Customer" : "You"}: ${h.text}`).join("\n")}` : "";
   const r = await run(opts.model, opts.effort, [
     {
       type: "text",
-      text: `Here is the current website document:\n<site>\n${JSON.stringify(opts.doc)}\n</site>\nThe customer is currently viewing the page with id "${opts.pageId}".\n\nCustomer instruction: ${opts.instruction}\n\nApply the instruction. Preserve all existing content, ids and pages unless the instruction asks to change them. Return ONLY a JSON object of the form {"summary": string[] /* short plain-English list of what you changed */, "document": SiteDoc}.`,
+      text: `Here is the current website document:\n<site>\n${JSON.stringify(opts.doc)}\n</site>\nThe customer is currently viewing the page with id "${opts.pageId}".${focus}${earlier}\n\nCustomer instruction: ${opts.instruction}\n\nApply the instruction. Preserve all existing content, ids and pages unless the instruction asks to change them. Return ONLY a JSON object of the form {"summary": string[] /* short plain-English list of what you changed */, "document": SiteDoc}.`,
     },
   ]);
   const parsed = extractJson(r.text) as { summary?: unknown; document?: unknown };

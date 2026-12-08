@@ -510,3 +510,10 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
   .hero-ghost { animation: hero-ghost-float 9s ease-in-out infinite; }
   .hero-ghost-eyes { animation: hero-ghost-blink 6s ease-in-out infinite; }
 }
+
+/* Editor AI chat: an indeterminate progress sweep while the AI works. */
+@keyframes ai-progress { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.ai-progress { animation: ai-progress 1.4s cubic-bezier(.4,0,.2,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .ai-progress { animation: none; width: 100%; opacity: .5; } }
+/* Text being typed over in the editor canvas. */
+.inline-editing { outline: 2px solid #5043c0 !important; outline-offset: 3px; border-radius: 3px; cursor: text; box-shadow: 0 0 0 6px rgba(80,67,192,.15); caret-color: #5043c0; }

@@ -32,12 +32,58 @@ const PAGE_WORDS: Record<string, { title: string; sections: SectionType[] }> = {
 
 export type EditResult = { doc: SiteDoc; changes: string[] };
 
-export function applyDemoEdit(input: SiteDoc, instruction: string, pageId: string): EditResult {
+/**
+ * Changes aimed at one selected section ("give this section a dark background", "move it up").
+ * Returns null when the instruction isn't one of these, so the page-wide rules run instead.
+ */
+function applySectionEdit(doc: SiteDoc, page: Page, sectionId: string, t: string, ind: ReturnType<typeof detectIndustry>): string[] | null {
+  const i = page.sections.findIndex((s) => s.id === sectionId);
+  if (i < 0) return null;
+  const sec = page.sections[i];
+  const name = SECTION_LIBRARY[sec.type].label.toLowerCase();
+  const out: string[] = [];
+  if (/\b(remove|delete|get rid of)\b/.test(t)) { page.sections.splice(i, 1); return [`Removed the ${name} section`]; }
+  if (/\b(duplicate|copy)\b/.test(t)) { page.sections.splice(i + 1, 0, { ...structuredClone(sec), id: newId("s") }); return [`Duplicated the ${name} section`]; }
+  if (/move (it |this( section)? )?up|\bhigher\b/.test(t)) { if (i > 0) { page.sections.splice(i - 1, 0, ...page.sections.splice(i, 1)); out.push(`Moved the ${name} section up`); } else out.push(`The ${name} section is already at the top`); }
+  else if (/move (it |this( section)? )?down|\blower\b/.test(t)) { if (i < page.sections.length - 1) { page.sections.splice(i + 1, 0, ...page.sections.splice(i, 1)); out.push(`Moved the ${name} section down`); } else out.push(`The ${name} section is already at the bottom`); }
+  if (/\bdark\b|black background/.test(t)) { sec.style.tone = "dark"; out.push(`Gave the ${name} section a dark background`); }
+  else if (/brand colou?r|primary colou?r|colou?rful/.test(t)) { sec.style.tone = "primary"; out.push(`Gave the ${name} section your brand colour`); }
+  else if (/\bsoft\b|subtle|tinted|grey background|gray background/.test(t)) { sec.style.tone = "muted"; out.push(`Gave the ${name} section a soft background`); }
+  else if (/plain|white background|\blight\b/.test(t)) { sec.style.tone = "default"; out.push(`Gave the ${name} section a plain background`); }
+  if (/more space|spacious|breathing room|more padding|bigger/.test(t)) { sec.style.padding = "lg"; out.push(`Added more space around the ${name} section`); }
+  else if (/less space|tighter|compact|less padding|smaller/.test(t)) { sec.style.padding = "sm"; out.push(`Tightened the space around the ${name} section`); }
+  if (/cent(er|re)/.test(t)) { sec.style.align = "center"; out.push(`Centred the ${name} section`); }
+  else if (/\bleft\b/.test(t)) { sec.style.align = "left"; out.push(`Aligned the ${name} section to the left`); }
+  if (/rewrite|headline|punchier|better (words|copy|text)/.test(t)) {
+    const p = sec.props as unknown as Record<string, unknown>;
+    if (sec.type === "hero") {
+      const options = ind.headlines.filter((h) => h !== p.heading);
+      p.heading = options[Math.floor(Math.random() * options.length)] ?? p.heading;
+      p.subheading = ind.intro;
+      out.push("Rewrote the headline and introduction");
+    } else if (sec.type === "textImage") { p.text = ind.about; out.push("Rewrote the about text"); }
+  }
+  if (/(replace|change|new|swap).*(image|photo|picture)/.test(t) && "image" in (sec.props as object)) {
+    const picker = new PhotoPicker(ind.photos ?? "office", String(Date.now()));
+    JSON.stringify(doc).match(/https:\/\/images\.unsplash\.com\/photo-[\w-]+/g)?.forEach((u) => picker.markUsed(u));
+    const isHero = sec.type === "hero";
+    (sec.props as { image: string }).image = picker.take(isHero ? "hero" : "scene", isHero ? 2000 : 1200, isHero ? 1300 : 900);
+    out.push(`Replaced the photo in the ${name} section`);
+  }
+  return out.length ? out : null;
+}
+
+export function applyDemoEdit(input: SiteDoc, instruction: string, pageId: string, sectionId?: string): EditResult {
   const doc: SiteDoc = structuredClone(input);
   const t = instruction.toLowerCase();
   const changes: string[] = [];
   const page: Page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0];
   const ind = detectIndustry(JSON.stringify(doc).slice(0, 4000));
+
+  if (sectionId) {
+    const scoped = applySectionEdit(doc, page, sectionId, t, ind);
+    if (scoped) return { doc: normalizeDoc(doc), changes: scoped };
+  }
 
   // ---- colours / theme
   const colors = parseColors(instruction);

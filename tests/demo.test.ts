@@ -43,6 +43,30 @@ describe("demo editor", () => {
     applyDemoEdit(base, "make it dark", base.pages[0].id);
     expect(base).toEqual(copy);
   });
+  it("applies a change to just the selected section", () => {
+    const page = base.pages[0];
+    const target = page.sections[1];
+    const { doc, changes } = applyDemoEdit(base, "Give it a dark background", page.id, target.id);
+    const after = doc.pages[0].sections;
+    expect(after.find((s) => s.id === target.id)?.style.tone).toBe("dark");
+    expect(after.filter((s) => s.id !== target.id).map((s) => s.style.tone)).toEqual(page.sections.filter((s) => s.id !== target.id).map((s) => s.style.tone));
+    expect(doc.theme).toEqual(base.theme);
+    expect(changes).toHaveLength(1);
+  });
+  it("moves and removes the selected section", () => {
+    const page = base.pages[0];
+    const target = page.sections[2];
+    const moved = applyDemoEdit(base, "Move it up", page.id, target.id).doc.pages[0].sections;
+    expect(moved[1].id).toBe(target.id);
+    const removed = applyDemoEdit(base, "delete this section", page.id, target.id).doc.pages[0].sections;
+    expect(removed.some((s) => s.id === target.id)).toBe(false);
+    expect(removed).toHaveLength(page.sections.length - 1);
+  });
+  it("falls back to page-wide edits for requests about the whole site", () => {
+    const page = base.pages[0];
+    const { doc } = applyDemoEdit(base, "make the main colour red", page.id, page.sections[0].id);
+    expect(doc.theme.primary).not.toBe(base.theme.primary);
+  });
 });
 
 describe("business name detection", () => {

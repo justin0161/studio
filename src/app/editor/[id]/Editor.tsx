@@ -2,12 +2,13 @@
 
 import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, FileText, History, ImageIcon, Loader2, Monitor, MousePointerClick,
   Palette, Plus, Redo2, Rocket, Smartphone, Sparkles, Tablet, Trash2, Undo2, X, ExternalLink, CloudOff, Wand2, Type, PartyPopper,
-  ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, Server, ChevronLeft, ChevronRight, Layers,
+  ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, Server, ChevronLeft, ChevronRight, Layers, Maximize2, Scan,
 } from "lucide-react";
+import { AiChat, useAiChat, type ChatTarget, type Proposal } from "./AiChat";
 import { SECTION_ICON, sectionSummary } from "./sectionMeta";
 import { assessSite, polishSite, type QualityReport } from "@/lib/site/quality";
 import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRenderer";
@@ -28,8 +29,32 @@ type Props = {
 };
 
 type Device = "desktop" | "tablet" | "mobile";
-const DEVICE_WIDTH: Record<Device, string> = { desktop: "100%", tablet: "820px", mobile: "390px" };
-type ChatMsg = { role: "user" | "ai"; text: string; changes?: string[]; error?: boolean };
+/** The width each device is laid out at. The canvas is then scaled to fit the space between the panels. */
+const DEVICE_WIDTH: Record<Device, number> = { desktop: 1280, tablet: 820, mobile: 390 };
+
+/** Three columns (tools, page, AI) need a wide screen; below this the tools and AI share one panel. */
+const WIDE = "(min-width: 1360px)";
+const subscribeWide = (cb: () => void) => { const mq = window.matchMedia(WIDE); mq.addEventListener("change", cb); return () => mq.removeEventListener("change", cb); };
+function useWide() {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+}
+
+type Leaf = { path: (string | number)[]; value: string };
+/** Every piece of text in a section's content, with where it lives, so text clicked on the page can be found again. */
+function textLeaves(v: unknown, path: (string | number)[] = [], out: Leaf[] = []): Leaf[] {
+  if (typeof v === "string") { if (v.trim()) out.push({ path, value: v }); }
+  else if (Array.isArray(v)) v.forEach((x, i) => textLeaves(x, [...path, i], out));
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) textLeaves(x, [...path, k], out);
+  return out;
+}
+const squash = (t: string) => t.replace(/\s+/g, " ").trim();
+const isUrl = (t: string) => /^(https?:)?\/\/|^\//.test(t);
+const urlBase = (t: string) => t.split("?")[0].replace(/^https?:/, "");
+function setIn(obj: unknown, path: (string | number)[], value: unknown) {
+  let o = obj as Record<string | number, unknown>;
+  for (const k of path.slice(0, -1)) o = o[k] as Record<string | number, unknown>;
+  o[path[path.length - 1]] = value;
+}
 
 function useHistoryState(initial: SiteDoc) {
   const [state, setState] = useState({ past: [] as SiteDoc[], present: initial, future: [] as SiteDoc[] });
@@ -93,7 +118,16 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const [published, setPublished] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
-  const [proposal, setProposal] = useState<{ doc: SiteDoc; changes: string[] } | null>(null);
+  const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [compare, setCompare] = useState(false);
+  const [decided, setDecided] = useState<Record<string, { before: SiteDoc; after: SiteDoc }>>({});
+  const chat = useAiChat(site.id);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const wide = useWide();
+  const [fit, setFit] = useState(true);
+  const [avail, setAvail] = useState(0);
+  const [remount, setRemount] = useState<Record<string, number>>({});
+  const [imageEdit, setImageEdit] = useState<{ sectionId: string; path: (string | number)[]; value: string } | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [welcome, setWelcome] = useState(isNew);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -113,7 +147,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   };
 
   const dirty = doc !== savedDoc && JSON.stringify(doc) !== JSON.stringify(savedDoc);
-  const shown = proposal?.doc ?? doc;
+  const shown = proposal && !compare ? proposal.doc : doc;
   const page: Page = shown.pages.find((p) => p.id === pageId) ?? shown.pages[0];
   const section = page.sections.find((s) => s.id === selected) ?? null;
   const fieldCtx: FieldCtx = useMemo(() => ({ workspaceId: site.workspaceId, siteId: site.id, pageSlugs: doc.pages.map((p) => ({ slug: p.slug, title: p.title })) }), [site, doc.pages]);
@@ -122,6 +156,33 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   useEffect(() => { if (isNew) window.history.replaceState(null, "", `/editor/${site.id}`); }, [isNew, site.id]);
 
   const openTab = (t: Tab) => { setTab(t); setSheet(true); };
+  /** Put the cursor in the AI chat, opening it first on smaller screens. */
+  const askAi = () => {
+    if (!wide) { setTab("ai"); setSheet(window.matchMedia("(max-width: 1023px)").matches); }
+    setTimeout(() => composer.current?.focus(), 60);
+  };
+  const chatTarget: ChatTarget = section && !proposal ? { id: section.id, type: section.type, label: SECTION_LIBRARY[section.type].label } : null;
+
+  // ------------------------------------------------------------ AI proposals
+  const keepProposal = () => {
+    if (!proposal) return;
+    const p = proposal, before = doc;
+    commit(p.doc);
+    setDecided((d) => ({ ...d, [p.msgId]: { before, after: p.doc } }));
+    chat.mark(p.msgId, "kept");
+    setProposal(null); setCompare(false);
+    if (!p.doc.pages.some((x) => x.id === pageId)) setPageId(p.doc.pages[0].id);
+    // Every kept AI change becomes a version you can go back to.
+    if (canEdit) saveDraft(site.id, p.doc, "AI changes", true).then((r) => { if (r.ok) setSavedDoc(p.doc); });
+  };
+  const discardProposal = () => { if (proposal) chat.mark(proposal.msgId, "discarded"); setProposal(null); setCompare(false); };
+  const revertAi = (msgId: string) => {
+    const d = decided[msgId];
+    if (!d || doc !== d.after) return;
+    commit(d.before);
+    chat.mark(msgId, "reverted");
+    if (!d.before.pages.some((x) => x.id === pageId)) setPageId(d.before.pages[0].id);
+  };
   /** Select a section from the outline and bring it into view on the page. */
   const focusSection = (id: string) => {
     setSelected(id); setTab("edit");
@@ -206,34 +267,105 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
     if ((e.target as HTMLElement).closest("button[type=submit]")) e.preventDefault();
   };
 
+  // ------------------------------------------------------------ inline editing
+  /** Double-click text on the page to type straight into it; double-click a photo to swap it. */
+  const onCanvasDoubleClick = (e: React.MouseEvent, s: Section) => {
+    if (!canEdit || proposal) return;
+    const hit = e.target as HTMLElement;
+    const wrapper = e.currentTarget as HTMLElement;
+    if (hit.tagName === "IMG") {
+      const src = urlBase((hit as HTMLImageElement).getAttribute("src") ?? "");
+      const leaf = textLeaves(s.props).find((l) => isUrl(l.value) && (urlBase(l.value) === src || src.includes(urlBase(l.value))));
+      if (leaf) { e.preventDefault(); setImageEdit({ sectionId: s.id, path: leaf.path, value: leaf.value }); }
+      return;
+    }
+    const leaves = textLeaves(s.props).filter((l) => !isUrl(l.value));
+    let el: HTMLElement | null = hit;
+    for (let depth = 0; el && el !== wrapper && depth < 4; depth++, el = el.parentElement) {
+      const text = squash(el.textContent ?? "");
+      const leaf = text && leaves.find((l) => squash(l.value) === text);
+      if (leaf) { e.preventDefault(); startInlineEdit(el, s.id, leaf); return; }
+    }
+  };
+  const startInlineEdit = (el: HTMLElement, sectionId: string, leaf: Leaf) => {
+    const original = el.textContent ?? "";
+    try { el.contentEditable = "plaintext-only"; } catch { el.contentEditable = "true"; }
+    el.classList.add("inline-editing");
+    el.spellcheck = true;
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel?.removeAllRanges(); sel?.addRange(range);
+    let done = false;
+    const finish = (save: boolean) => {
+      if (done) return;
+      done = true;
+      el.removeEventListener("keydown", onKey); el.removeEventListener("blur", onBlur);
+      const next = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+      el.removeAttribute("contenteditable"); el.classList.remove("inline-editing");
+      if (save && next && next !== squash(original)) updateSection(sectionId, (sec) => setIn(sec.props, leaf.path, next));
+      // Draw the section afresh from the document, so the page never keeps typed-over markup.
+      setRemount((r) => ({ ...r, [sectionId]: (r[sectionId] ?? 0) + 1 }));
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      ev.stopPropagation();
+      if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+      else if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+    };
+    const onBlur = () => finish(true);
+    el.addEventListener("keydown", onKey);
+    el.addEventListener("blur", onBlur);
+  };
+
+  // ------------------------------------------------------------ canvas size
+  const mainRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setAvail(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const baseWidth = DEVICE_WIDTH[device];
+  const scale = !avail || !fit ? 1 : Math.min(1, avail / baseWidth);
+  const unzoom = scale < 1 ? ({ zoom: 1 / scale } as React.CSSProperties) : undefined;
+  const firstOffset = Math.round(88 * scale);
+
   const canvas = (
-    <div className={cn("mx-auto overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_30px_80px_-30px_rgba(21,17,51,.35)] transition-[width] duration-300", device === "desktop" ? "rounded-xl" : "rounded-[28px] ring-[6px] ring-ink")}
-      style={{ width: DEVICE_WIDTH[device], maxWidth: "100%" }}>
+    <div className={cn("mx-auto shrink-0 overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_30px_80px_-30px_rgba(21,17,51,.35)]", device === "desktop" ? "rounded-xl" : "rounded-[28px] ring-[6px] ring-ink")}
+      style={{ width: baseWidth * scale }}>
       {device === "desktop" && (
         <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-3.5 py-2">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
           <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">/s/{site.slug}{page.slug ? "/" + page.slug : ""}</span>
         </div>
       )}
-      <div onClickCapture={onCanvasClick}>
+      <div onClickCapture={onCanvasClick} style={{ width: baseWidth, zoom: scale }}>
         <SiteShell doc={shown} page={page} ctx={ctx} showBranding={showBranding}>
           {page.sections.map((s, i) => (
-            <div key={s.id} id={`sec-${s.id}`} onClick={() => { if (!proposal) { setSelected(s.id); setTab("edit"); } }}
-              className={cn("group/sec relative scroll-mt-4", !proposal && "cursor-pointer", selected === s.id ? "outline-2 -outline-offset-2 outline-accent" : !proposal && "hover:outline-2 hover:-outline-offset-2 hover:outline-accent/40")}>
-              <SectionView section={s} ctx={ctx} />
+            <div key={s.id} id={`sec-${s.id}`} onClick={() => { if (!proposal) { setSelected(s.id); if (wide || tab !== "ai") setTab("edit"); } }}
+              onDoubleClick={(e) => onCanvasDoubleClick(e, s)}
+              className={cn("group/sec relative scroll-mt-4", !proposal && "cursor-pointer", selected === s.id && !proposal ? "outline-[3px] -outline-offset-[3px] outline-accent" : !proposal && "hover:outline-2 hover:-outline-offset-2 hover:outline-accent/40")}>
+              <SectionView key={remount[s.id] ?? 0} section={s} ctx={ctx} />
               {!proposal && canEdit && (
                 <>
-                  {/* Section label and tools. The first section sits under the site's menu, so they drop below it. */}
-                  <span className={cn("pointer-events-none absolute start-3 z-20 items-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-[11.5px] font-semibold text-white shadow-lg", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")}>
+                  {/* Section label and tools, drawn at screen size however far the page is zoomed out. The first section sits under the site's menu, so they drop below it. */}
+                  <span className={cn("pointer-events-none absolute start-3 z-20 items-center gap-1.5 rounded-lg bg-accent px-2 py-1 text-[11.5px] font-semibold text-white shadow-lg", selected === s.id ? "flex" : "hidden group-hover/sec:flex")}
+                    style={{ ...unzoom, top: i === 0 ? firstOffset : 12 }}>
                     {(() => { const I = SECTION_ICON[s.type].icon; return <I className="size-3.5" />; })()}{SECTION_LIBRARY[s.type].label}
+                    {selected === s.id && <span className="font-normal text-white/75">· double-click text to edit</span>}
                   </span>
-                  <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", i === 0 ? "top-[88px]" : "top-3", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}>
+                  <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}
+                    style={{ ...unzoom, top: i === 0 ? firstOffset : 12 }}>
+                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#8c84d6] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
+                    <span className="mx-0.5 h-4 w-px bg-white/15" />
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15" onClick={() => duplicateSection(s.id)} title="Duplicate" aria-label="Duplicate section"><Copy className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 hover:text-red-300" onClick={() => removeSection(s.id)} title="Delete" aria-label="Delete section"><Trash2 className="size-3.5" /></button>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(80,67,192,.7)] group-hover/sec:flex">
+                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} style={unzoom} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(80,67,192,.7)] group-hover/sec:flex">
                     <Plus className="size-3.5" /> Add section
                   </button>
                 </>
@@ -258,31 +390,35 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
     { id: "pages", label: "Pages", icon: FileText },
     { id: "design", label: "Design", icon: Palette },
   ];
-  const panel = (
-    <div className="flex h-full flex-col">
-      <div className="p-3 pb-0">
-        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-soft p-1">
-          {TABS.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              className={cn("flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-medium transition",
-                tab === t.id ? (t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8c84d6] text-white shadow-[0_4px_12px_-4px_rgba(80,67,192,.6)]" : "bg-white text-ink shadow-sm") : "text-ink-3 hover:text-ink")}>
-              <t.icon className="size-3.5" />{t.label}
-            </button>
-          ))}
-        </div>
+  const aiChat = (
+    <AiChat chat={chat} live={live} canEdit={canEdit} doc={doc} pageId={pageId} pageTitle={page.title}
+      target={chatTarget} onClearTarget={() => setSelected(null)}
+      proposal={proposal} compare={compare} onCompare={setCompare} onProposal={(p) => { setProposal(p); setCompare(false); }}
+      onKeep={keepProposal} onDiscard={discardProposal} onRevert={revertAi} canRevert={(id) => decided[id]?.after === doc}
+      composerRef={composer} />
+  );
+  const toolTab: Tab = wide && tab === "ai" ? "edit" : tab;
+  const tabBar = (list: typeof TABS) => (
+    <div className="p-3 pb-0">
+      <div className={cn("grid gap-1 rounded-2xl bg-soft p-1", list.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+        {list.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={cn("flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-medium transition",
+              toolTab === t.id ? (t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8c84d6] text-white shadow-[0_4px_12px_-4px_rgba(80,67,192,.6)]" : "bg-white text-ink shadow-sm") : "text-ink-3 hover:text-ink")}>
+            <t.icon className="size-3.5" />{t.id === "edit" && wide ? "Layers" : t.label}
+          </button>
+        ))}
       </div>
-      <div className={cn("min-h-0 flex-1 flex-col", tab === "ai" ? "flex" : "hidden")}>
-        <AiPanel live={live} canEdit={canEdit} siteId={site.id} doc={doc} pageId={pageId} pageTitle={page.title} proposal={proposal}
-          onProposal={setProposal}
-          onApply={() => { if (!proposal) return; commit(proposal.doc); setProposal(null); if (!proposal.doc.pages.some((p) => p.id === pageId)) setPageId(proposal.doc.pages[0].id); }}
-        />
-      </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto", tab !== "edit" && "hidden")}>
+    </div>
+  );
+  const tools = (
+    <>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto", toolTab !== "edit" && "hidden")}>
         {section ? (
           <SectionInspector key={section.id} section={section} ctx={fieldCtx} disabled={!canEdit || !!proposal} onDone={() => setSelected(null)}
             index={page.sections.findIndex((x) => x.id === section.id)} count={page.sections.length}
             onMove={(d) => { const i = page.sections.findIndex((x) => x.id === section.id); moveSection(i, i + d); }}
-            onDuplicate={() => duplicateSection(section.id)} onDelete={() => removeSection(section.id)}
+            onDuplicate={() => duplicateSection(section.id)} onDelete={() => removeSection(section.id)} onAskAi={askAi}
             onProps={(key, v) => updateSection(section.id, (s) => { (s.props as Record<string, unknown>)[key] = v; }, `${section.id}.${key}`)}
             onStyle={(key, v) => updateSection(section.id, (s) => { (s.style as Record<string, unknown>)[key] = v; })} />
         ) : (
@@ -290,12 +426,27 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
             onMove={(from, to) => moveSection(from, to)} pages={doc.pages} onPage={(id) => { setPageId(id); setSelected(null); }} />
         )}
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", tab !== "pages" && "hidden")}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", toolTab !== "pages" && "hidden")}>
         <PagesPanel doc={doc} pageId={pageId} setPageId={(id) => { setPageId(id); setSelected(null); }} commit={commit} canEdit={canEdit && !proposal} />
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", tab !== "design" && "hidden")}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto p-4", toolTab !== "design" && "hidden")}>
         <DesignPanel doc={doc} commit={commit} canEdit={canEdit && !proposal} fieldCtx={fieldCtx} />
       </div>
+    </>
+  );
+  /** On narrower screens the AI and the tools share one tabbed panel. */
+  const panel = (
+    <div className="flex h-full flex-col">
+      {tabBar(TABS)}
+      <div className={cn("mt-3 min-h-0 flex-1 flex-col border-t border-line", toolTab === "ai" ? "flex" : "hidden")}>{aiChat}</div>
+      {tools}
+    </div>
+  );
+  /** On wide screens: tools on the left, the AI always open on the right. */
+  const toolPanel = (
+    <div className="flex h-full flex-col">
+      {tabBar(TABS.filter((t) => t.id !== "ai"))}
+      <div className="mt-3 flex min-h-0 flex-1 flex-col border-t border-line">{tools}</div>
     </div>
   );
 
@@ -303,7 +454,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const iconBtn = "size-9 items-center justify-center rounded-xl text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
-    <div className="flex h-dvh flex-col bg-[#eeeef1]">
+    <div className="flex h-dvh flex-col overflow-clip bg-[#eeeef1]">
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
         <Link href="/app" className={cn(iconBtn, "inline-flex")} title="Back to your websites" aria-label="Back to your websites"><ArrowLeft className="size-[18px]" /></Link>
@@ -319,7 +470,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </p>
         </div>
 
-        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 lg:flex">
+        <div className="mx-auto hidden items-center gap-2 px-2 lg:flex">
           <div className="relative">
             <button onClick={() => setPageMenu((o) => !o)} className="inline-flex h-9 items-center gap-2 rounded-xl border border-line-2 bg-panel ps-3 pe-2.5 text-[13px] font-medium hover:bg-soft" aria-expanded={pageMenu}>
               <FileText className="size-3.5 text-ink-3" />{page.title}<ChevronDown className="size-3.5 text-ink-3" />
@@ -345,7 +496,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
         </div>
 
-        <div className="ms-auto flex items-center gap-1">
+        <div className="ms-auto flex items-center gap-1 lg:ms-0">
           <div className="hidden items-center rounded-xl bg-soft p-0.5 sm:flex">
             <button onClick={undo} disabled={!canUndo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 className="size-4" /></button>
             <button onClick={redo} disabled={!canRedo || !!proposal} className={cn(iconBtn, "inline-flex size-8 rounded-[10px] hover:bg-panel")} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Redo2 className="size-4" /></button>
@@ -370,18 +521,32 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
-        <main className="relative min-w-0 flex-1 overflow-y-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-8 lg:pb-10" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+        {wide && <aside className="w-[312px] shrink-0 border-e border-line bg-panel">{toolPanel}</aside>}
+        <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
               <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8c84d6]"><Sparkles className="size-4" /></span>
-              <span className="flex-1 font-medium">Previewing AI changes</span>
-              <button onClick={() => setProposal(null)} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
-              <button onClick={() => { commit(proposal.doc); setProposal(null); }} className="rounded-xl bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink hover:bg-white/90">Keep changes</button>
+              <span className="min-w-0 flex-1"><span className="block font-medium">{compare ? "Showing your page before" : "Previewing AI changes"}</span><span className="block truncate text-[12px] text-white/60">{proposal.changes.length} change{proposal.changes.length === 1 ? "" : "s"} · {proposal.changes[0]}</span></span>
+              <div className="flex items-center rounded-xl bg-white/10 p-0.5 text-[12.5px] font-medium">
+                <button onClick={() => setCompare(true)} aria-pressed={compare} className={cn("rounded-[10px] px-2.5 py-1", compare ? "bg-white text-ink" : "text-white/70 hover:text-white")}>Before</button>
+                <button onClick={() => setCompare(false)} aria-pressed={!compare} className={cn("rounded-[10px] px-2.5 py-1", !compare ? "bg-white text-ink" : "text-white/70 hover:text-white")}>After</button>
+              </div>
+              <button onClick={discardProposal} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
+              <button onClick={keepProposal} className="rounded-xl bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink hover:bg-white/90">Keep changes</button>
             </div>
           )}
           {canvas}
+          {(scale < 1 || !fit) && (
+            <div className="pointer-events-none sticky bottom-0 z-30 -mb-6 hidden justify-end pt-3 lg:flex">
+              <button onClick={() => setFit((f) => !f)} title={fit ? "Show the page at full size" : "Fit the page to the screen"}
+                className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-panel/95 px-3 text-[12.5px] font-medium tabular-nums text-ink-2 shadow-lg backdrop-blur hover:text-ink">
+                {fit ? <><Scan className="size-3.5" />{Math.round(scale * 100)}% · Fit</> : <><Maximize2 className="size-3.5" />100% · Full size</>}
+              </button>
+            </div>
+          )}
         </main>
-        <aside className="hidden w-[380px] shrink-0 border-s border-line bg-panel lg:block">{panel}</aside>
+        {wide ? <aside className="w-[400px] shrink-0 border-s border-line bg-panel">{aiChat}</aside>
+          : <aside className="hidden w-[380px] shrink-0 border-s border-line bg-panel lg:block">{panel}</aside>}
 
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
@@ -422,6 +587,15 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         </Modal>
       )}
 
+      {imageEdit && (
+        <Modal onClose={() => setImageEdit(null)} className="max-w-md p-5">
+          <div className="mb-4 flex items-center justify-between"><p className="flex items-center gap-2 text-lg font-semibold"><ImageIcon className="size-5 text-accent" />Change this photo</p><button onClick={() => setImageEdit(null)} className={cn(iconBtn, "inline-flex")} aria-label="Close"><X className="size-4" /></button></div>
+          <FieldEditor field={{ key: "image", label: "Photo", kind: "image" }} value={imageEdit.value} ctx={fieldCtx}
+            onChange={(v) => { const value = String(v); updateSection(imageEdit.sectionId, (sec) => setIn(sec.props, imageEdit.path, value)); setImageEdit({ ...imageEdit, value }); }} />
+          <button onClick={() => setImageEdit(null)} className="mt-5 h-11 w-full rounded-xl bg-ink text-sm font-semibold text-white hover:bg-black">Done</button>
+        </Modal>
+      )}
+
       {historyOpen && (
         <Modal onClose={() => setHistoryOpen(false)} className="max-w-md p-5">
           <div className="mb-3 flex items-center justify-between"><p className="text-lg font-semibold">Version history</p><button onClick={() => setHistoryOpen(false)} className={cn(iconBtn, "inline-flex")} aria-label="Close"><X className="size-4" /></button></div>
@@ -452,7 +626,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
             <div className="space-y-2 p-5">
               {[
                 { icon: Wand2, title: "Ask AI to change anything", text: "“Make it more premium”, “add a pricing section”…", go: () => { setTab("ai"); setWelcome(false); } },
-                { icon: Type, title: "Click any text or photo to edit it", text: "Everything on the page is editable.", go: () => { setTab("edit"); setWelcome(false); } },
+                { icon: Type, title: "Double-click any text or photo to edit it", text: "Type straight onto the page, or use the panel.", go: () => { setTab("edit"); setWelcome(false); } },
                 { icon: Rocket, title: "Publish when you're happy", text: "Your site goes live straight away with HTTPS.", go: () => setWelcome(false) },
               ].map((x, i) => (
                 <button key={x.title} onClick={x.go} className="flex w-full items-center gap-3.5 rounded-2xl p-3 text-start transition hover:bg-soft animate-build-in" style={{ animationDelay: `${200 + i * 90}ms` }}>
@@ -692,7 +866,7 @@ function Outline({ page, pages, canEdit, onPick, onAdd, onMove, onPage }: {
     <div className="p-4">
       <div className="mb-4 rounded-2xl bg-gradient-to-br from-accent-soft to-white p-4 ring-1 ring-inset ring-accent/10">
         <p className="flex items-center gap-2 text-[14px] font-semibold"><MousePointerClick className="size-4 text-accent" />Click any section to edit it</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">Pick one below or click it on the page. Change words, photos, buttons and colours, then move it, copy it or delete it.</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">Pick one below or click it on the page. Double-click any text to type over it, or a photo to swap it.</p>
       </div>
       {pages.length > 1 && (
         <div className="mb-3 flex gap-1 overflow-x-auto pb-1">
@@ -737,9 +911,9 @@ function Outline({ page, pages, canEdit, onPick, onAdd, onMove, onPage }: {
   );
 }
 
-function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, index, count, onMove, onDuplicate, onDelete }: {
+function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, index, count, onMove, onDuplicate, onDelete, onAskAi }: {
   section: Section; ctx: FieldCtx; onProps: (k: string, v: unknown) => void; onStyle: (k: string, v: unknown) => void; disabled: boolean; onDone: () => void;
-  index: number; count: number; onMove: (d: number) => void; onDuplicate: () => void; onDelete: () => void;
+  index: number; count: number; onMove: (d: number) => void; onDuplicate: () => void; onDelete: () => void; onAskAi: () => void;
 }) {
   const lib = SECTION_LIBRARY[section.type];
   const m = SECTION_ICON[section.type];
@@ -764,6 +938,11 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
         )}
       </div>
       <fieldset disabled={disabled} className="space-y-5 p-4">
+        <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#f4f2ff] to-white p-3 ring-1 ring-inset ring-accent/10">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-accent text-white"><Type className="size-4" /></span>
+          <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink-2"><span className="font-semibold text-ink">Tip:</span> double-click any text on the page to type over it, or a photo to swap it.</p>
+          <button type="button" onClick={onAskAi} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2 py-1 text-[12px] font-semibold text-accent shadow-sm ring-1 ring-accent/15 hover:bg-accent-soft"><Sparkles className="size-3" />Ask AI</button>
+        </div>
         <div>
           <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Content</p>
           <div className="space-y-4">
@@ -848,105 +1027,6 @@ function SiteCheck({ report, fixed, canFix, onFix, onClose }: { report: QualityR
         <p className="flex-1 text-[12.5px] text-ink-3">{designIssues ? `${designIssues} design issue${designIssues === 1 ? "" : "s"} can be fixed automatically.` : "Design checks all pass."}</p>
         {canFix && <button onClick={onFix} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white hover:bg-accent-ink"><Wand2 className="size-4" />Fix automatically</button>}
         <button onClick={onClose} className="h-10 rounded-xl border border-line-2 px-4 text-[13.5px] font-medium hover:bg-soft">Done</button>
-      </div>
-    </div>
-  );
-}
-
-const AI_IDEAS: { text: string; icon: typeof Sparkles }[] = [
-  { text: "Make the homepage more premium", icon: Wand2 },
-  { text: "Change the colours to black and gold", icon: Palette },
-  { text: "Rewrite the headline", icon: Type },
-  { text: "Replace the hero image", icon: ImageIcon },
-  { text: "Add a pricing section", icon: Plus },
-  { text: "Add customer testimonials", icon: Sparkles },
-];
-
-function AiPanel({ live, canEdit, siteId, doc, pageId, pageTitle, proposal, onProposal, onApply }: {
-  live: boolean; canEdit: boolean; siteId: string; doc: SiteDoc; pageId: string; pageTitle: string;
-  proposal: { doc: SiteDoc; changes: string[] } | null; onProposal: (p: { doc: SiteDoc; changes: string[] } | null) => void; onApply: () => void;
-}) {
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
-
-  async function send(instruction: string) {
-    if (!instruction.trim() || busy) return;
-    setMessages((m) => [...m, { role: "user", text: instruction }]);
-    setText("");
-    setBusy(true);
-    try {
-      const res = await fetch("/api/ai/edit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ siteId, doc, instruction, pageId }) });
-      const json = await res.json().catch(() => ({ error: "Unexpected response" }));
-      if (!res.ok) throw new Error(json.error);
-      if (!json.changes?.length) {
-        setMessages((m) => [...m, { role: "ai", text: live ? "I didn't find anything to change for that request." : "In demo mode I couldn't match that to a change. Try one of the ideas above, or add a Claude API key to unlock free-form editing." }]);
-      } else {
-        onProposal({ doc: json.doc, changes: json.changes });
-        setMessages((m) => [...m, { role: "ai", text: "Done. Take a look at the page, then keep or discard.", changes: json.changes }]);
-      }
-    } catch (e) {
-      setMessages((m) => [...m, { role: "ai", text: e instanceof Error ? e.message : "Something went wrong.", error: true }]);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {messages.length === 0 && (
-          <div className="animate-fade-up">
-            <p className="text-[17px] font-semibold tracking-tight">What would you like to change?</p>
-            <p className="mt-1 text-[13px] text-ink-3">Ask in plain English. You&apos;ll see a preview on the <strong className="font-medium text-ink-2">{pageTitle}</strong> page before anything is kept.</p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {AI_IDEAS.map((idea, i) => (
-                <button key={idea.text} disabled={!canEdit || busy || !!proposal} onClick={() => send(idea.text)}
-                  className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-start text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(80,67,192,.45)] disabled:opacity-50 animate-build-in"
-                  style={{ animationDelay: `${i * 50}ms` }}>
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-soft text-ink-3 transition group-hover:bg-accent-soft group-hover:text-accent"><idea.icon className="size-3.5" /></span>
-                  {idea.text}
-                </button>
-              ))}
-            </div>
-            {!live && <p className="mt-4 rounded-xl bg-warn-soft px-3 py-2.5 text-[12px] leading-snug text-warn">Demo mode understands common requests like colours, style, new sections and pages, and headlines. Add a Claude API key for anything you can think of.</p>}
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={cn("max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[13.5px] animate-fade-up", m.role === "user" ? "ms-auto rounded-br-md bg-ink text-white" : m.error ? "rounded-bl-md bg-bad-soft text-bad" : "rounded-bl-md bg-soft")}>
-            <p>{m.text}</p>
-            {m.changes && <ul className="mt-2 space-y-1.5">{m.changes.map((c, j) => <li key={j} className="flex gap-1.5 text-[13px]"><Check className="mt-0.5 size-3.5 shrink-0 text-good" />{c}</li>)}</ul>}
-          </div>
-        ))}
-        {busy && (
-          <div className="flex w-fit items-center gap-2.5 rounded-2xl rounded-bl-md bg-soft px-3.5 py-2.5 text-[13px] text-ink-2">
-            <span className="flex gap-1">{[0, 1, 2].map((d) => <span key={d} className="size-1.5 animate-bounce rounded-full bg-accent" style={{ animationDelay: `${d * 120}ms` }} />)}</span>
-            {live ? "Working on it… this can take up to a minute." : "Working on it…"}
-          </div>
-        )}
-        {proposal && !busy && (
-          <div className="grid grid-cols-2 gap-2 animate-fade-up">
-            <button onClick={() => onProposal(null)} className="h-10 rounded-xl border border-line-2 text-[13px] font-medium hover:bg-soft">Discard</button>
-            <button onClick={onApply} className="h-10 rounded-xl bg-accent text-[13px] font-semibold text-white hover:bg-accent-ink">Keep changes</button>
-          </div>
-        )}
-        {messages.length > 0 && !busy && !proposal && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {AI_IDEAS.slice(0, 4).map((idea) => <button key={idea.text} disabled={!canEdit} onClick={() => send(idea.text)} className="rounded-full border border-line px-2.5 py-1 text-[11.5px] text-ink-2 hover:border-accent/40 hover:text-accent">{idea.text}</button>)}
-          </div>
-        )}
-        <div ref={endRef} />
-      </div>
-      <div className="p-3 pt-0">
-        <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex items-end gap-2 rounded-2xl border border-line-2 bg-white p-1.5 transition focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/15">
-          <textarea value={text} onChange={(e) => setText(e.target.value)} disabled={!canEdit || busy || !!proposal} rows={2} maxLength={2000} aria-label="Tell the AI what to change"
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(text); } }}
-            placeholder={proposal ? "Keep or discard the preview first" : "Describe a change…"}
-            className="min-h-[44px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] outline-none placeholder:text-ink-3" />
-          <button type="submit" disabled={!canEdit || busy || !text.trim() || !!proposal} className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8c84d6] text-white transition hover:opacity-90 disabled:from-ink/20 disabled:to-ink/20" aria-label="Send"><ArrowUp className="size-4" /></button>
-        </form>
       </div>
     </div>
   );
