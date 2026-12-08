@@ -1,5 +1,5 @@
 import {
-  BarChart3, Box, CircleHelp, Clapperboard, Orbit, Rocket, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
+  BarChart3, Box, Boxes, CircleHelp, Clapperboard, Orbit, Rocket, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
 } from "lucide-react";
 import type { Section, SectionType } from "@/lib/site/schema";
 
@@ -21,6 +21,7 @@ export const SECTION_ICON: Record<SectionType, { icon: LucideIcon; tint: string 
   showcase: { icon: Box, tint: "bg-[#1e1b4b] text-[#a5b4fc]" },
   orbit: { icon: Orbit, tint: "bg-[#082f49] text-[#7dd3fc]" },
   depth: { icon: Rocket, tint: "bg-[#2e1065] text-[#e9d5ff]" },
+  space: { icon: Boxes, tint: "bg-[#0f172a] text-[#99f6e4]" },
 };
 
 /** A one-line reminder of what a section says, e.g. its headline. */

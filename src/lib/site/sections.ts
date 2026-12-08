@@ -214,6 +214,22 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     ],
     defaults: () => ({ eyebrow: "", heading: "Step inside", text: "", cta: { label: "Get in touch", href: "/contact" }, images: [1, 2, 3, 4, 5, 6].map((n) => ({ src: img("depth-" + n + newId(""), 800, 600), caption: "" })) }),
   },
+  space: {
+    label: "3D scene",
+    description: "Your photos built into a 3D cube, spiral, card deck or tilted wall that moves as visitors scroll",
+    fields: [
+      { key: "variant", label: "Shape", kind: "select", options: [
+        { value: "cube", label: "Turning cube (one side per photo)" }, { value: "helix", label: "Spiral staircase of photos" },
+        { value: "stack", label: "Deck of cards, dealt one by one" }, { value: "wall", label: "Tilted wall of photos" } ] },
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "text", label: "Intro", kind: "textarea" },
+      { key: "cta", label: "Button", kind: "link" },
+      { key: "items", label: "Photos", kind: "list", itemLabel: "Photo", newItem: { title: "New photo", text: "", image: img("space-" + Date.now(), 900, 900) }, fields: [
+        { key: "image", label: "Image", kind: "image" }, { key: "title", label: "Title", kind: "text" }, { key: "text", label: "Description", kind: "textarea" } ] },
+    ],
+    defaults: () => ({ eyebrow: "Take a look", heading: "Everything we do, from every side", text: "", cta: { label: "", href: "/contact" }, variant: "cube", items: ["One", "Two", "Three", "Four"].map((title, n) => ({ title, text: "", image: img("space-" + n + newId(""), 900, 900) })) }),
+  },
   contact: {
     label: "Contact form",
     description: "Enquiry form and contact details",

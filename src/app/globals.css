@@ -281,6 +281,53 @@ body {
 .s-depth-copy { opacity: clamp(.16, (var(--p) - .4) * 2.2, 1); transform: scale(calc(.84 + .16 * clamp(0, (var(--p) - .25) * 1.5, 1))); }
 .s-depth[data-step="0"] .s-depth-copy a { pointer-events: none; }
 
+/* 3D scenes ("space" sections): photos built into real 3D objects. --s and --p come from
+   ScrollStage on live pages, or are fixed inline for the still versions. */
+.s-space { --fw-max: 210px; --fw-room: 84cqw; --hc: 150px; --hr: 210px; --hy: 62px; --dw: 220px; --wt: 190px; --wg: 12px; }
+@container (min-width: 48rem) { .s-space { --fw-max: 300px; --fw-room: 50cqw; --hc: 200px; --hr: 330px; --hy: 84px; --dw: 300px; --wt: 270px; --wg: 18px; } }
+@container (min-width: 72rem) { .s-space { --fw-max: 380px; --hc: 230px; --hr: 400px; --hy: 96px; --dw: 340px; --wt: 300px; } }
+.s-sp-copy { --d: max(var(--s) - var(--i), var(--i) - var(--s)); opacity: clamp(0, 1 - var(--d) * 2.4, 1); transform: translateY(calc((var(--i) - var(--s)) * 28px)); }
+
+/* Prism: one photo per side, turning a side per step, lit from the front. */
+.s-cube { --fw: min(var(--fw-max), calc(var(--fw-room) * var(--sn))); transform: translateZ(calc(var(--fw) * var(--ap) * -1)) rotateX(-13deg) rotateY(calc(var(--s) * -360deg / var(--n) - 8deg)); }
+.s-cube-face {
+  width: var(--fw); height: var(--fw); left: calc(var(--fw) / -2); top: calc(var(--fw) / -2); border-radius: 4px; backface-visibility: hidden;
+  transform: rotateY(calc(var(--k) * 360deg / var(--n))) translateZ(calc(var(--fw) * var(--ap) - .5px));
+  filter: brightness(calc(.55 + .45 * cos((var(--k) - var(--s)) * 360deg / var(--n))));
+}
+.s-cube-lid {
+  width: calc(var(--fw) * var(--rc) * 2); height: calc(var(--fw) * var(--rc) * 2); left: calc(var(--fw) * var(--rc) * -1); top: calc(var(--fw) * var(--rc) * -1);
+  transform: translateY(calc(var(--fw) / -2)) rotateX(90deg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--s-primary) 85%, #fff), color-mix(in srgb, var(--s-primary) 70%, #000));
+}
+.s-cube-base { transform: translateY(calc(var(--fw) / 2)) rotateX(90deg); background: color-mix(in srgb, var(--s-primary) 40%, #000); }
+
+/* Spiral staircase: each photo a step higher and a turn further round. */
+.s-helix { transform: translateZ(calc(var(--hr) * -1)) translateY(calc(var(--s) * var(--hy))) rotateY(calc(var(--s) * -36deg)); }
+.s-helix-card {
+  --d: max(var(--s) - var(--i), var(--i) - var(--s));
+  width: var(--hc); aspect-ratio: 3 / 4; left: calc(var(--hc) / -2); top: calc(var(--hc) * -2 / 3); border-radius: calc(var(--s-radius) * .9);
+  transform: rotateY(calc(var(--i) * 36deg)) translateY(calc(var(--i) * var(--hy) * -1)) translateZ(var(--hr));
+  opacity: clamp(.1, 1 - var(--d) * .2, 1); filter: brightness(calc(1 - min(var(--d), 4) * .12));
+}
+.s-helix-spine { width: 2px; height: 2400px; left: -1px; top: -1200px; background: linear-gradient(transparent, color-mix(in srgb, var(--t-fg) 22%, transparent) 30% 70%, transparent); }
+
+/* Deck of cards: the top card lifts up and away, the rest move forward. */
+.s-deck-card {
+  --x: clamp(0, var(--s) - var(--i), 1);
+  --q: max(var(--i) - var(--s), 0);
+  width: var(--dw); aspect-ratio: 3 / 4; left: calc(var(--dw) / -2); top: calc(var(--dw) * -2 / 3); border-radius: calc(var(--s-radius) * 1.2); transform-origin: 50% 100%;
+  transform: translate3d(calc(var(--x) * -34%), calc(var(--q) * -20px - var(--x) * 125%), calc(var(--q) * -90px)) rotateX(calc(var(--x) * 40deg)) rotateZ(calc(var(--q) * var(--tilt) - var(--x) * 14deg));
+  opacity: min(clamp(0, 1 - var(--x) * 1.15, 1), clamp(0, 4 - var(--q), 1)); filter: brightness(calc(1 - min(var(--q), 3) * .1));
+}
+
+/* Tilted wall: an isometric plane of photos, its columns gliding past each other. */
+.s-wall { transform: translate(-50%, -56%) rotateX(calc(50deg - var(--p) * 12deg)) rotateZ(calc(-30deg + var(--p) * 8deg)); }
+.s-wall-tile { width: var(--wt); aspect-ratio: 4 / 5; border-radius: calc(var(--s-radius) * .9); box-shadow: 0 30px 50px -30px rgba(0, 0, 0, .55); }
+.s-wall-up { transform: translateY(calc(8% - var(--p) * 26%)); }
+.s-wall-down { transform: translateY(calc(-22% + var(--p) * 26%)); }
+.s-wall-fade { background: linear-gradient(0deg, var(--t-bg) 4%, color-mix(in srgb, var(--t-bg) 88%, transparent) 26%, transparent 62%); }
+
 /* Zoom banner: a photo card under the headline grows until it fills the screen. */
 .s-zoom { --z: clamp(0, var(--p) * 1.6, 1); --end: clamp(0, (var(--p) - .62) * 3, 1); }
 .s-zoom-frame { clip-path: inset(calc((1 - var(--z)) * 40%) calc((1 - var(--z)) * 22%) calc((1 - var(--z)) * 7%) round calc((1 - var(--z)) * 28px)); }
@@ -289,6 +336,47 @@ body {
 .s-zoom-end { opacity: var(--end); transform: translateY(calc((1 - var(--end)) * 40px)); }
 .s-zoom[data-step="0"] .s-zoom-end { pointer-events: none; }
 .s-zoom-hint { opacity: clamp(0, 1 - var(--p) * 5, 1); animation: s-hint 1.6s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------- 3D theme tiles (theme library)
+   Small looping demos of each kind of 3D, built from real photos. Still for reduced motion. */
+.d3-tile { perspective: 520px; }
+.d3-tile > div { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.d3-tile img { backface-visibility: hidden; max-width: none; }
+@keyframes d3-turn { from { transform: rotateX(-14deg) rotateY(0deg); } to { transform: rotateX(-14deg) rotateY(-360deg); } }
+@keyframes d3-turn-flat { from { transform: translateZ(-90px) rotateX(-6deg) rotateY(0deg); } to { transform: translateZ(-90px) rotateX(-6deg) rotateY(-360deg); } }
+.d3-cube { animation: d3-turn 9s cubic-bezier(.65, 0, .35, 1) infinite; }
+.d3-cube-face { width: 64px; height: 64px; left: -32px; top: -32px; border-radius: 2px; transform: rotateY(calc(var(--k) * 90deg)) translateZ(32px); }
+.d3-cube-lid { position: absolute; width: 64px; height: 64px; left: -32px; top: -32px; transform: translateY(-32px) rotateX(90deg); background: linear-gradient(135deg, #8d84d9, #4a3fa8); }
+.d3-helix { animation: d3-climb 9s linear infinite; }
+@keyframes d3-climb { from { transform: translateY(24px) rotateY(0deg); } to { transform: translateY(24px) rotateY(-360deg); } }
+.d3-helix-card { width: 34px; height: 44px; left: -17px; top: -22px; border-radius: 4px; transform: rotateY(calc(var(--k) * 45deg)) translateY(calc(var(--k) * -8px)) translateZ(62px); backface-visibility: visible !important; }
+.d3-ring { animation: d3-turn-flat 12s linear infinite; }
+.d3-ring-card { width: 44px; height: 58px; left: -22px; top: -29px; border-radius: 4px; transform: rotateY(calc(var(--k) * 45deg)) translateZ(88px); backface-visibility: visible !important; }
+.d3-deck-card { width: 62px; height: 82px; left: -31px; top: -41px; border-radius: 7px; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7);
+  transform: translate3d(0, calc(var(--k) * -6px), calc(var(--k) * -26px)) rotateZ(calc(var(--k) * 4deg - 4deg)); }
+.d3-deck-card:last-child { animation: d3-deal 3.2s cubic-bezier(.6, 0, .3, 1) infinite; transform-origin: 50% 100%; }
+@keyframes d3-deal { 0%, 30% { transform: none; opacity: 1; } 62% { transform: translate3d(-30px, -70px, 0) rotateX(36deg) rotateZ(-14deg); opacity: 0; } 63% { transform: translate3d(0, 0, -90px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.d3-wall { display: flex; gap: 6px; transform: translate(-50%, -52%) rotateX(52deg) rotateZ(-32deg) !important; }
+.d3-wall-col { display: flex; flex-direction: column; gap: 6px; animation: d3-glide 7s ease-in-out infinite alternate; }
+.d3-wall-up { animation-direction: alternate-reverse; }
+@keyframes d3-glide { from { transform: translateY(-18%); } to { transform: translateY(8%); } }
+.d3-wall-tile { position: relative !important; width: 46px; height: 58px; border-radius: 4px; box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .7); }
+.d3-depth { inset: 0; left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
+.d3-fly { width: 54px; height: 40px; border-radius: 4px; animation: d3-fly 5s linear infinite; animation-delay: calc(var(--k) * -1s); }
+@keyframes d3-fly { 0% { transform: translate(-50%, -50%) translateZ(-700px); opacity: 0; } 30% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(-50%, -50%) translateZ(380px); opacity: 0; } }
+.d3-coin { width: 76px; height: 76px; margin: -38px 0 0 -38px; animation: d3-spin 5s ease-in-out infinite; }
+@keyframes d3-spin { from { transform: rotateX(12deg) rotateY(0deg); } to { transform: rotateX(12deg) rotateY(360deg); } }
+.d3-coin-edge { position: absolute; inset: 0; border-radius: 9999px; background: #3b3552; }
+.d3-coin-face { inset: 0; width: 100%; height: 100%; border-radius: 9999px; transform: translateZ(6px); }
+.d3-coin-back { transform: translateZ(-6px) rotateY(180deg); filter: brightness(.7); }
+.d3-story { inset: 0; left: 0 !important; top: 0 !important; width: 100%; height: 100%; }
+.d3-scene { inset: 0; width: 100%; height: 100%; animation: d3-wipe 7.5s cubic-bezier(.7, 0, .3, 1) infinite; animation-delay: calc(var(--k) * 2.5s - 7.5s); }
+@keyframes d3-wipe { 0% { clip-path: inset(100% 0 0 0); transform: scale(1.25); } 18%, 40% { clip-path: inset(0 0 0 0); transform: scale(1); } 52%, 100% { clip-path: inset(0 0 0 0); transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .d3-tile *, .d3-tile > div { animation: none !important; }
+  .d3-fly { transform: translate(-50%, -50%) translateZ(calc(var(--k) * -80px)); }
+  .d3-scene:first-child { clip-path: none; }
+}
 
 /* ---------------------------------------------------------------- website apps (bookings, reviews, signups) */
 @keyframes a-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }

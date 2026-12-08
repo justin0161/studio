@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Star, Store, X } from "lucide-react";
+import { ArrowUpRight, Box, ChevronDown, ChevronLeft, ChevronRight, Clock, LayoutTemplate, Loader2, Palette, Search, SlidersHorizontal, Star, Store, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { suggest, type Suggestion } from "@/lib/site/template-suggest";
@@ -27,10 +27,12 @@ const current = () => new URLSearchParams(heading ?? window.location.search);
 const KIND_ICON = { business: Store, category: LayoutTemplate, colour: Palette, template: ArrowUpRight };
 
 /** Search box and filters for the template library. State lives in the URL, so results can be shared and the back button works. */
-export function TemplateFilters({ categories, pages, looks, motions, colours, sorts, total, topCount, suggestions, popular }: {
+export function TemplateFilters({ categories, pages, looks, motions, colours, sorts, total, topCount, d3Count, suggestions, popular }: {
   categories: Option[]; pages: Option[]; looks: Option[]; motions: Option[]; colours: Colour[]; sorts: Option[]; total: number;
   /** How many top picks match the other filters. */
   topCount: number;
+  /** How many 3D themes match the other filters. */
+  d3Count: number;
   suggestions: Suggestion[]; popular: string[];
 }) {
   const router = useRouter();
@@ -127,6 +129,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   const motion = params.get("motion");
   const colour = params.get("colour");
   const top = params.get("top") === "1";
+  const d3 = params.get("d3");
   const sort = params.get("sort") ?? "best";
 
   const typed = q.trim();
@@ -161,6 +164,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
   const pills: { label: string; clear: () => void }[] = [
     ...(params.get("q") ? [{ label: `“${params.get("q")}”`, clear: () => { setQ(""); } }] : []),
     ...(top ? [{ label: "Top picks", clear: () => set({ top: null }) }] : []),
+    ...(d3 ? [{ label: "3D themes", clear: () => set({ d3: null }) }] : []),
     ...(category ? [{ label: categories.find((c) => c.key === category)?.label ?? category, clear: () => set({ category: null }) }] : []),
     ...(colour ? [{ label: colours.find((c) => c.key === colour)?.label ?? colour, clear: () => set({ colour: null }) }] : []),
     ...(look ? [{ label: looks.find((c) => c.key === look)?.label ?? look, clear: () => set({ look: null }) }] : []),
@@ -308,9 +312,12 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
       {/* 3. Categories, one tidy row with arrows */}
       <div className="relative mt-3">
         <div ref={rail} onScroll={measure} className="flex gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Category">
-          <button type="button" className={chip(!category && !top)} onClick={() => set({ category: null, top: null })} aria-pressed={!category && !top}>All themes {n(total)}</button>
+          <button type="button" className={chip(!category && !top && !d3)} onClick={() => set({ category: null, top: null, d3: null })} aria-pressed={!category && !top && !d3}>All themes {n(total)}</button>
           <button type="button" className={cn(chip(top), !top && "border-amber-300/80 bg-amber-50 text-amber-900 hover:border-amber-400 hover:text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200")} aria-pressed={top} onClick={() => set({ top: top ? null : "1" })}>
             <Star className={cn("size-3.5", top ? "fill-current" : "fill-amber-400 text-amber-500")} />Top picks {n(topCount)}
+          </button>
+          <button type="button" className={cn(chip(!!d3), !d3 && "border-accent/30 bg-accent-soft text-accent-ink hover:border-accent/60")} aria-pressed={!!d3} onClick={() => set({ d3: d3 ? null : "any" })}>
+            <Box className="size-3.5" />3D themes {n(d3Count)}
           </button>
           <span aria-hidden className="mx-1 w-px shrink-0 self-stretch bg-line" />
           {categories.map((c) => (

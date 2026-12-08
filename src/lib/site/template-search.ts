@@ -5,10 +5,11 @@
 import { INDUSTRIES } from "./industries";
 import { distance, fold, type Suggestion } from "./template-suggest";
 export type { Suggestion };
+import { DIMENSIONS, dimensionsOf } from "./three-d";
 import { MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, categoryLabel, industryOf, pageCount, type Template } from "./templates";
 
 export type TemplateSort = "best" | "name" | "most-pages" | "fewest-pages";
-export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; /** "1": top picks only. */ top?: string };
+export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; /** "1": top picks only. */ top?: string; /** "any": every 3D theme, or one kind of 3D (three-d.ts). */ d3?: string };
 export type TemplateSearch = {
   results: Template[];
   /** "all": every word matched. "some": nothing matched every word, so these are the closest. */
@@ -108,7 +109,7 @@ function stems(w: string): string[] {
 // ---------- index ----------
 
 type Field = { text: string; tokens: string[]; weight: number };
-type Entry = { tpl: Template; order: number; fields: Field[]; colours: string[] };
+type Entry = { tpl: Template; order: number; fields: Field[]; colours: string[]; dims: string[] };
 
 const field = (text: string, weight: number): Field => { const t = fold(text); return { text: ` ${t} `, tokens: t.split(" ").filter(Boolean), weight }; };
 
@@ -119,8 +120,9 @@ function index(): Entry[] {
   INDEX = TEMPLATES.map((tpl, order) => {
     const ind = industryOf(tpl);
     const colours = colourOf(tpl);
+    const dims: string[] = dimensionsOf(tpl);
     return {
-      tpl, order, colours,
+      tpl, order, colours, dims,
       fields: [
         field(tpl.name, 10),
         field(ind.label, 8),
@@ -131,6 +133,7 @@ function index(): Entry[] {
         field(`${colours.join(" ")} ${pageCount(tpl) === 1 ? "one page single page" : `${pageCount(tpl)} pages multi page`} ${tpl.motion === "subtle" ? "" : `animated ${tpl.motion}`}`, 3),
         field(tpl.location, 2),
         field(tpl.topPick ? "top pick" : "", 3),
+        field(dims.length ? `3d ${DIMENSIONS.filter((d) => dims.includes(d.key)).map((d) => d.label).join(" ")}` : "", 4),
       ],
     };
   });
@@ -212,7 +215,8 @@ export function searchTemplateLibrary(f: TemplateFilters): TemplateSearch {
     (!pf || pf.test(pageCount(e.tpl))) &&
     (!mf || mf.test(e.tpl.motion)) &&
     (!f.colour || e.colours.includes(f.colour)) &&
-    (f.top !== "1" || !!e.tpl.topPick);
+    (f.top !== "1" || !!e.tpl.topPick) &&
+    (!f.d3 || (f.d3 === "any" ? e.dims.length > 0 : e.dims.includes(f.d3)));
 
   let words = queryWords(f.q ?? "");
   // "one page" and "top pick" are one idea, not two words.

@@ -1,7 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type {
   ContactProps, CtaProps, DepthProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, MarqueeProps, OrbitProps, Page, PricingProps, Section,
-  ShowcaseProps, SiteDoc, StatsProps, StoryProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
+  ShowcaseProps, SiteDoc, SpaceProps, StatsProps, StoryProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
 } from "@/lib/site/schema";
 import { contrastText, fontHref, mix, themeVars } from "@/lib/site/theme";
 import { ScrollStage } from "./ScrollStage";
@@ -850,6 +850,205 @@ function Depth({ p, s, ctx }: { p: DepthProps; s: Section; ctx: Ctx }) {
   );
 }
 
+// ------------------------------------------------------------------ 3D scenes
+// Photos built into real 3D objects with CSS transforms (globals.css, "3D scenes"):
+// a turning prism, a climbing spiral, a dealt deck of cards and a tilted wall.
+// Still versions are the same objects held at a flattering angle, so thumbnails,
+// the editor and reduced motion still look three-dimensional, just without moving.
+
+type SpaceItem = SpaceProps["items"][number];
+/** Where each still version is held: a step for the stepped shapes, a progress for the wall. */
+const SPACE_STILL: Record<SpaceProps["variant"], { s: number; p: number }> = { cube: { s: 0.4, p: 0.1 }, helix: { s: 1.5, p: 0.3 }, stack: { s: 0, p: 0 }, wall: { s: 0, p: 0.45 } };
+
+function SpaceHead({ p, s, ctx, center }: { p: SpaceProps; s: Section; ctx: Ctx; center?: boolean }) {
+  return (
+    <div className={center ? "mx-auto max-w-3xl text-center" : "max-w-md"}>
+      {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+      {p.heading && <h2 className={H2}><Accented text={p.heading} /></h2>}
+      {p.text && <p className={`mt-4 text-[1.05rem] leading-relaxed text-[var(--t-muted)] text-pretty ${center ? "mx-auto max-w-xl" : ""}`}>{p.text}</p>}
+      {p.cta.label && <div className="mt-7"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} /></div>}
+    </div>
+  );
+}
+
+function SpaceCard({ it, ctx, label = true, dup }: { it: SpaceItem; ctx: Ctx; label?: boolean; dup?: boolean }) {
+  return (
+    <>
+      <Img src={it.image} alt={dup ? "" : alt(ctx, it.image, it.title)} className="absolute inset-0 size-full" />
+      {label && it.title && <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3.5 pt-10 text-[14px] font-semibold text-white">{it.title}</span>}
+    </>
+  );
+}
+
+/** The words for each photo, crossfading as each one takes centre stage. */
+function SpaceCaptions({ items }: { items: SpaceItem[] }) {
+  return (
+    <div className="relative min-h-[7.5rem] @3xl:min-h-[9rem]">
+      {items.map((it, i) => (
+        <div key={i} className="s-sp-copy absolute inset-x-0 top-0" style={{ "--i": i } as CSSProperties}>
+          <p className="font-mono text-[12.5px] uppercase tracking-[0.2em] text-[var(--t-muted)]">{pad2(i + 1)} / {pad2(items.length)}</p>
+          <h3 className={`${DISPLAY} mt-2 text-[1.7rem] leading-tight @3xl:text-[2.1rem]`}>{it.title}</h3>
+          {it.text && <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-[var(--t-muted)] text-pretty">{it.text}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Every photo's words laid out in full, under the still versions. */
+function SpaceList({ items }: { items: SpaceItem[] }) {
+  if (!items.some((it) => it.title || it.text)) return null;
+  return (
+    <ol className={`${WRAP} mt-12 grid gap-x-8 gap-y-6 @3xl:grid-cols-2 @5xl:grid-cols-3`}>
+      {items.map((it, i) => (
+        <li key={i} className="border-t border-[var(--t-border)] pt-4">
+          <p className="font-mono text-[12px] tracking-[0.2em] text-[var(--t-muted)]">{pad2(i + 1)}</p>
+          {it.title && <h3 className="mt-1 text-[1.15rem] font-semibold">{it.title}</h3>}
+          {it.text && <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--t-muted)] text-pretty">{it.text}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function SpaceTabs({ items }: { items: SpaceItem[] }) {
+  return (
+    <div className="absolute inset-x-0 bottom-6 z-10 flex justify-center px-5">
+      <div className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-black/35 p-1 text-white backdrop-blur-md [scrollbar-width:none]">
+        {items.map((it, i) => (
+          <button key={i} type="button" data-goto={i} style={{ "--i": i } as CSSProperties} className="s-tab shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium">{it.title || pad2(i + 1)}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A prism with one photo per side (four sides make a cube), turning a side at a time. */
+function SpaceCube({ items, ctx }: { items: SpaceItem[]; ctx: Ctx }) {
+  const n = Math.max(items.length, 3);
+  const ap = 1 / (2 * Math.tan(Math.PI / n)), rc = 1 / (2 * Math.sin(Math.PI / n));
+  // The lid: the prism's outline seen from above, as a polygon.
+  const lid = Array.from({ length: n }, (_, k) => { const a = ((k + 0.5) * 2 * Math.PI) / n; return `${(50 + 50 * Math.sin(a)).toFixed(2)}% ${(50 + 50 * Math.cos(a)).toFixed(2)}%`; }).join(",");
+  return (
+    <div className="s-cube absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ "--n": n, "--ap": ap, "--rc": rc, "--sn": Math.sin(Math.PI / n) } as CSSProperties}>
+      {items.map((it, i) => (
+        <figure key={i} className="s-cube-face absolute overflow-hidden" style={{ "--k": i } as CSSProperties}><SpaceCard it={it} ctx={ctx} /></figure>
+      ))}
+      <span aria-hidden className="s-cube-lid absolute" style={{ clipPath: `polygon(${lid})` }} />
+      <span aria-hidden className="s-cube-lid s-cube-base absolute" style={{ clipPath: `polygon(${lid})` }} />
+    </div>
+  );
+}
+
+/** Photos climbing a spiral staircase that turns as visitors scroll. */
+function SpaceHelix({ items, ctx }: { items: SpaceItem[]; ctx: Ctx }) {
+  return (
+    <div className="s-helix absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
+      <span aria-hidden className="s-helix-spine absolute" />
+      {items.map((it, i) => (
+        <figure key={i} className="s-helix-card absolute overflow-hidden shadow-[0_30px_60px_-28px_rgba(0,0,0,.55)]" style={{ "--i": i } as CSSProperties}><SpaceCard it={it} ctx={ctx} /></figure>
+      ))}
+    </div>
+  );
+}
+
+/** A deck of photo cards: the top card lifts away to reveal the next. */
+function SpaceStack({ items, ctx }: { items: SpaceItem[]; ctx: Ctx }) {
+  return (
+    <div className="s-deck absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
+      {items.map((it, i) => (
+        <figure key={i} className="s-deck-card absolute overflow-hidden shadow-[0_40px_70px_-30px_rgba(0,0,0,.6)]" style={{ "--i": i, "--tilt": `${i % 2 ? -2.6 : 2.2}deg`, zIndex: items.length - i } as CSSProperties}>
+          <SpaceCard it={it} ctx={ctx} label={false} />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 pt-16 text-white">
+            <span className="font-mono text-[11.5px] tracking-[0.2em] text-white/70">{pad2(i + 1)}</span>
+            <span className={`${DISPLAY} mt-1 block text-[1.5rem] leading-tight`}>{it.title}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** A tilted, isometric wall of photos whose columns slide past each other. */
+function SpaceWall({ items, ctx }: { items: SpaceItem[]; ctx: Ctx }) {
+  const cols = 5, per = 5;
+  return (
+    <div aria-hidden className="s-wall absolute left-1/2 top-1/2 flex gap-[var(--wg)] [transform-style:preserve-3d]">
+      {Array.from({ length: cols }, (_, c) => (
+        <div key={c} className={`s-wall-col flex shrink-0 flex-col gap-[var(--wg)] ${c % 2 ? "s-wall-up" : "s-wall-down"}`}>
+          {Array.from({ length: per }, (_, r) => {
+            const it = items[(c * 2 + r) % items.length];
+            return <figure key={r} className="s-wall-tile relative shrink-0 overflow-hidden"><SpaceCard it={it} ctx={ctx} dup /></figure>;
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SpaceScene({ p, ctx }: { p: SpaceProps; ctx: Ctx }) {
+  if (p.variant === "helix") return <SpaceHelix items={p.items} ctx={ctx} />;
+  if (p.variant === "stack") return <SpaceStack items={p.items} ctx={ctx} />;
+  if (p.variant === "wall") return <SpaceWall items={p.items} ctx={ctx} />;
+  return <SpaceCube items={p.items} ctx={ctx} />;
+}
+
+function Space({ p, s, ctx }: { p: SpaceProps; s: Section; ctx: Ctx }) {
+  const n = p.items.length;
+  if (!n) return null;
+  const v = p.variant;
+  const label = p.heading || p.eyebrow || "3D scene";
+
+  if (v === "wall") {
+    const layer = (
+      <>
+        <div className="absolute inset-0 [perspective:1800px]"><SpaceScene p={p} ctx={ctx} /></div>
+        <div aria-hidden className="s-wall-fade pointer-events-none absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0 z-10"><div className={`${WRAP} pb-16 @3xl:pb-24`}><SpaceHead p={p} s={s} ctx={ctx} /></div></div>
+        <ul className="sr-only">{p.items.map((it, i) => <li key={i}>{it.title}{it.text ? `: ${it.text}` : ""}</li>)}</ul>
+      </>
+    );
+    const still = (
+      <div className="s-space s-space-wall relative h-[640px] overflow-hidden @3xl:h-[760px]" style={{ "--p": SPACE_STILL.wall.p, "--s": 0 } as CSSProperties}>{layer}</div>
+    );
+    return (
+      <Animated ctx={ctx} still={still}>
+        <ScrollStage steps={2} length={2.4} label={label} className="s-space s-space-wall">{layer}</ScrollStage>
+      </Animated>
+    );
+  }
+
+  const object = (
+    <div className={`absolute inset-x-0 bottom-[4%] top-[40%] @3xl:inset-y-0 @3xl:left-[40%] @3xl:right-0 ${v === "helix" ? "[perspective:1500px]" : "[perspective:1300px]"}`}>
+      <SpaceScene p={p} ctx={ctx} />
+    </div>
+  );
+  const still = (
+    <div className={PAD[s.style.padding]}>
+      <div className={`${WRAP}`}><SpaceHead p={p} s={s} ctx={ctx} center /></div>
+      <div className={`s-space s-space-${v} relative mt-4 h-[460px] @3xl:h-[560px]`} style={{ "--s": SPACE_STILL[v].s, "--p": SPACE_STILL[v].p } as CSSProperties}>
+        <div className={`absolute inset-0 ${v === "helix" ? "[perspective:1500px]" : "[perspective:1300px]"}`}><SpaceScene p={p} ctx={ctx} /></div>
+      </div>
+      <SpaceList items={p.items} />
+    </div>
+  );
+  const steps = v === "stack" ? n * 0.75 + 0.6 : v === "helix" ? n * 0.6 + 0.8 : n * 0.8 + 0.6;
+  return (
+    <Animated ctx={ctx} still={still}>
+      <ScrollStage steps={n} length={steps} label={label} className={`s-space s-space-${v}`}>
+        <div className="absolute inset-x-0 top-0 z-10 @3xl:inset-y-0 @3xl:right-auto @3xl:w-[44%]">
+          <div className="flex h-full flex-col px-5 pt-24 @3xl:justify-center @3xl:ps-10 @3xl:pt-0 @5xl:ps-[max(2.5rem,calc((100cqw-76rem)/2+2.5rem))]">
+            <SpaceHead p={p} s={s} ctx={ctx} />
+            <div className="mt-8 hidden @3xl:block"><SpaceCaptions items={p.items} /></div>
+          </div>
+        </div>
+        {object}
+        <SpaceTabs items={p.items} />
+      </ScrollStage>
+    </Animated>
+  );
+}
+
 export function SectionView({ section, ctx, anchor }: { section: Section; ctx: Ctx; anchor?: string }) {
   const s = section;
   const bannerCta = s.type === "cta" && (s.style.tone === "primary" || s.style.tone === "dark");
@@ -871,9 +1070,10 @@ export function SectionView({ section, ctx, anchor }: { section: Section; ctx: C
     case "showcase": body = <Showcase p={s.props as ShowcaseProps} s={s} ctx={ctx} />; break;
     case "orbit": body = <Orbit p={s.props as OrbitProps} s={s} ctx={ctx} />; break;
     case "depth": body = <Depth p={s.props as DepthProps} s={s} ctx={ctx} />; break;
+    case "space": body = <Space p={s.props as SpaceProps} s={s} ctx={ctx} />; break;
   }
   // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
-  const reveal = live(ctx) && !["hero", "marquee", "story", "showcase", "orbit", "depth"].includes(s.type);
+  const reveal = live(ctx) && !["hero", "marquee", "story", "showcase", "orbit", "depth", "space"].includes(s.type);
   return (
     <section id={anchor} className={`scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
       {body}

@@ -119,7 +119,7 @@ describe("signature templates", () => {
   });
   it.each(sig.map((t) => [t.id, t] as const))("%s keeps every photo chosen for its scenes, each used once", (_id, t) => {
     const im = t.immersive!;
-    const chosen = [...(im.story?.scenes.map((x) => x[3]) ?? []), ...(im.showcase?.items.map((x) => x[3]) ?? []), ...(im.orbit?.photos.map((x) => x[0]) ?? []), ...(im.depth?.photos ?? [])];
+    const chosen = [...(im.space?.items.map((x) => x[2]) ?? []), ...(im.story?.scenes.map((x) => x[3]) ?? []), ...(im.showcase?.items.map((x) => x[3]) ?? []), ...(im.orbit?.photos.map((x) => x[0]) ?? []), ...(im.depth?.photos ?? [])];
     expect(new Set(chosen).size).toBe(chosen.length);
     const json = JSON.stringify(buildTemplate(t).pages[0]);
     for (const id of chosen) expect(json, id).toContain(id);

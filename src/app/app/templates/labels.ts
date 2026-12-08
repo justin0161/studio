@@ -21,3 +21,15 @@ export const SORT_LABELS: Labels = { best: { label: "Best match" }, name: { labe
 
 /** The on-screen label for a filter option, falling back to the library's own. */
 export const labelFor = (labels: Labels, key: string, fallback: string) => labels[key]?.label ?? fallback;
+
+/** The kinds of 3D (lib/site/three-d.ts), as shown in the "3D themes" section. */
+export const DIMENSION_LABELS: Record<string, { label: string; text: string }> = {
+  cube: { label: "Turning cube", text: "A solid cube of photos turns one side at a time" },
+  helix: { label: "Spiral staircase", text: "Photos climb a 3D spiral as you scroll" },
+  stack: { label: "Card deck", text: "A deck of photo cards, dealt one by one" },
+  wall: { label: "Tilted wall", text: "An isometric wall of photos glides past" },
+  orbit: { label: "Photo ring", text: "A carousel of photos turning in 3D space" },
+  depth: { label: "Fly-through", text: "Photos rush past towards the viewer" },
+  showcase: { label: "Spinning objects", text: "Photos become thick discs and tiles that spin" },
+  story: { label: "Scroll story", text: "Full-screen scenes wipe in one after another" },
+};

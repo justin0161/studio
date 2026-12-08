@@ -5,7 +5,7 @@
 // banner layout and set of pages. No two templates share the same combination, and
 // tests/templates.test.ts checks every one passes the full site check.
 
-import type { FontKey, Section, SiteDoc, Theme, Tone } from "./schema";
+import type { FontKey, Section, SiteDoc, SpaceVariant, Theme, Tone } from "./schema";
 import { createSection } from "./sections";
 import { unsplash } from "./photos";
 import type { Industry, Look } from "./industries";
@@ -14,6 +14,7 @@ import { generateDemoSite, type TemplateDesign } from "./demo-generator";
 import { polishSite } from "./quality";
 import { MODERN_TEMPLATES } from "./templates-modern";
 import { SIGNATURE_TEMPLATES } from "./templates-signature";
+import { SPACE_TEMPLATES } from "./templates-3d";
 import { DESIGN_STYLES, generateTemplates } from "./templates-generated";
 
 export const TEMPLATE_CATEGORIES = [
@@ -71,12 +72,17 @@ export type Immersive = {
   showcase?: { eyebrow: string; heading: string; variant: "word" | "stage"; items: [title: string, value: string, text: string, photo: string, color: string][] };
   orbit?: { eyebrow: string; heading: string; text: string; tone?: Tone; photos: [photo: string, caption: string][] };
   depth?: { eyebrow: string; heading: string; text: string; tone?: Tone; photos: string[] };
-  /** The order they appear in. Defaults to story, showcase, orbit, depth. */
-  order?: ("story" | "showcase" | "orbit" | "depth")[];
+  /** A 3D object built from photos: a turning cube, a spiral, a card deck or a tilted wall. */
+  space?: { variant: SpaceVariant; eyebrow: string; heading: string; text: string; tone?: Tone; cta?: boolean; items: [title: string, text: string, photo: string][] };
+  /** The order they appear in. Defaults to space, story, showcase, orbit, depth. */
+  order?: ImmersiveKey[];
 };
 
-function immersivePhotos(im: Immersive): string[] {
+export type ImmersiveKey = "space" | "story" | "showcase" | "orbit" | "depth";
+
+export function immersivePhotos(im: Immersive): string[] {
   return [
+    ...(im.space?.items.map((x) => x[2]) ?? []),
     ...(im.story?.scenes.map((x) => x[3]) ?? []), ...(im.showcase?.items.map((x) => x[3]) ?? []),
     ...(im.orbit?.photos.map((x) => x[0]) ?? []), ...(im.depth?.photos ?? []),
   ];
@@ -88,7 +94,8 @@ function addImmersive(doc: SiteDoc, im: Immersive): void {
   const slugs = new Set(doc.pages.map((p) => p.slug));
   const contactHref = slugs.has("contact") ? "/contact" : "#contact";
   const made: Section[] = [];
-  for (const key of im.order ?? (["story", "showcase", "orbit", "depth"] as const)) {
+  for (const key of im.order ?? (["space", "story", "showcase", "orbit", "depth"] as const)) {
+    if (key === "space" && im.space) made.push(createSection("space", { variant: im.space.variant, eyebrow: im.space.eyebrow, heading: im.space.heading, text: im.space.text, cta: im.space.cta ? { label: "Get in touch", href: contactHref } : { label: "", href: "#" }, items: im.space.items.map(([title, text, photo]) => ({ title, text, image: unsplash(photo, 900, 1100) })) }, { tone: im.space.tone ?? "default" }));
     if (key === "story" && im.story) made.push(createSection("story", { eyebrow: im.story.eyebrow, heading: im.story.heading, scenes: im.story.scenes.map(([title, text, detail, photo]) => ({ title, text, detail, image: unsplash(photo, 2000, 1300) })) }));
     if (key === "showcase" && im.showcase) made.push(createSection("showcase", { eyebrow: im.showcase.eyebrow, heading: im.showcase.heading, variant: im.showcase.variant, items: im.showcase.items.map(([title, value, text, photo, color]) => ({ title, value, text, color, image: unsplash(photo, 900, 900) })) }));
     if (key === "orbit" && im.orbit) made.push(createSection("orbit", { eyebrow: im.orbit.eyebrow, heading: im.orbit.heading, text: im.orbit.text, images: im.orbit.photos.map(([photo, caption]) => ({ src: unsplash(photo, 700, 940), caption })) }, { tone: im.orbit.tone ?? "default" }));
@@ -254,7 +261,7 @@ const CLASSIC: Template[] = [
 // ---------------------------------------------------------------- helpers
 
 /** The hand-made collection: signature scroll-driven 3D designs, the animated modern set and the originals. */
-export const HANDMADE_TEMPLATES: Template[] = [...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES, ...CLASSIC];
+export const HANDMADE_TEMPLATES: Template[] = [...SPACE_TEMPLATES, ...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES, ...CLASSIC];
 
 const TOP_PICKS_PER_CATEGORY = 6;
 const FLAGSHIP = new Set(DESIGN_STYLES.filter((s) => s.flagship).map((s) => s.key));

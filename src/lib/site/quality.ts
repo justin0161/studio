@@ -147,6 +147,7 @@ function images(doc: SiteDoc): ImgRef[] {
     if (section.type === "team") for (const m of p.members as { image: string }[]) out.push({ section, page, role: "portrait", get: () => m.image, set: (v) => { m.image = v; } });
     if (section.type === "story") for (const sc of p.scenes as { image: string }[]) out.push({ section, page, role: "scene", get: () => sc.image, set: (v) => { sc.image = v; } });
     if (section.type === "showcase") for (const it of p.items as { image: string }[]) out.push({ section, page, role: "detail", get: () => it.image, set: (v) => { it.image = v; } });
+    if (section.type === "space") for (const it of p.items as { image: string }[]) out.push({ section, page, role: "detail", get: () => it.image, set: (v) => { it.image = v; } });
     if (section.type === "orbit" || section.type === "depth") for (const im of p.images as { src: string }[]) out.push({ section, page, role: "detail", get: () => im.src, set: (v) => { im.src = v; } });
   }
   return out;

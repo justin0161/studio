@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye, LayoutTemplate, SearchX, Sparkles, Star } from "lucide-react";
+import { Box, Eye, LayoutTemplate, SearchX, Sparkles, Star } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
@@ -12,15 +12,17 @@ import { COLOUR_FILTERS, SORTS, searchTemplateLibrary, suggestionIndex, type Tem
 import { TemplateFilters } from "./TemplateFilters";
 import { CATEGORY_LABELS, COLOUR_LABELS, LOOK_LABELS, MOTION_LABELS, PAGE_LABELS, SORT_LABELS, labelFor } from "./labels";
 import { UseTemplateButton } from "./UseTemplateButton";
+import { ThreeDShowcase, type DimensionTile } from "./ThreeDShowcase";
+import { DIMENSIONS, dimensionPhotos, dimensionsOf } from "@/lib/site/three-d";
 
 export const metadata: Metadata = { title: "Themes" };
 
 const PAGE_SIZE = 24;
 
-export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; top?: string; show?: string }> }) {
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; top?: string; d3?: string; show?: string }> }) {
   const ctx = await getContext();
   const sp = await searchParams;
-  const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort, top: sp.top === "1" ? "1" : undefined };
+  const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort, top: sp.top === "1" ? "1" : undefined, d3: sp.d3 === "any" || DIMENSIONS.some((d) => d.key === sp.d3) ? sp.d3 : undefined };
   const search = searchTemplateLibrary(filters);
   const results = search.results;
   const show = Math.min(results.length, Math.max(PAGE_SIZE, Number(sp.show) || PAGE_SIZE));
@@ -39,14 +41,24 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const byType = new Map<string, number>();
   for (const t of TEMPLATES) byType.set(industryOf(t).label, (byType.get(industryOf(t).label) ?? 0) + 1);
   const topCount = count({ ...filters, top: "1" });
+  const d3Count = count({ ...filters, d3: "any" });
+  // The 3D section shows on the library's front page, and while browsing 3D themes.
+  const href = (patch: Partial<Filters>) => `/app/templates?${new URLSearchParams(Object.entries({ ...filters, ...patch }).filter(([, v]) => v) as [string, string][])}`;
+  const showD3 = !filters.q && !filters.category && !filters.top;
+  const d3Tiles: DimensionTile[] = showD3 ? DIMENSIONS.map((d) => ({
+    key: d.key, count: count({ ...filters, d3: d.key }), href: href({ d3: filters.d3 === d.key ? undefined : d.key }),
+    photos: dimensionPhotos(TEMPLATES.find((t) => dimensionsOf(t).includes(d.key))!, 8),
+  })) : [];
   const popular = ["Top picks", ...[...byType].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k), "One page", "Dark", "Cinematic"];
 
   return (
     <div className="animate-fade-up">
       <PageHeader icon={<LayoutTemplate />} title="Themes" description={`${TEMPLATES.length.toLocaleString("en-GB")} complete websites for ${byType.size} kinds of business, each with real copy, photos and pages. Top picks are marked with a star. Pick one, then make it yours.`} />
 
-      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined, top: undefined })} topCount={topCount}
+      <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined, top: undefined, d3: undefined })} topCount={topCount} d3Count={d3Count}
         suggestions={suggestionIndex()} popular={popular} />
+
+      {showD3 && <ThreeDShowcase tiles={d3Tiles} active={filters.d3} total={d3Count} allHref={href({ d3: filters.d3 === "any" ? undefined : "any" })} />}
 
       <div className="mt-6 space-y-2" aria-live="polite">
         {search.corrected && fixLink && (
@@ -90,7 +102,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                     {tpl.topPick && <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-950 shadow-sm"><Star className="size-3 fill-current" />Top pick</span>}
                     <span className="rounded-full bg-black/70 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">{n === 1 ? "One page" : `${n} pages`}</span>
                   </span>
-                  {tpl.motion !== "subtle" && (
+                  {tpl.immersive ? (
+                    <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-sm backdrop-blur">
+                      <Box className="size-3" />3D
+                    </span>
+                  ) : tpl.motion !== "subtle" && (
                     <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-950 shadow-sm backdrop-blur">
                       <Sparkles className="size-3 text-accent" />{tpl.motion === "cinematic" ? "Cinematic" : "Animated"}
                     </span>

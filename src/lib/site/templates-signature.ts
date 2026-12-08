@@ -9,7 +9,7 @@ import type { Look } from "./industries";
 import type { Immersive, Template } from "./templates";
 import { CATEGORY } from "./templates-modern";
 
-function sig(
+export function sig(
   id: string, name: string, industry: string, style: string, look: Look, hero: Template["hero"],
   [primary, background, text]: [string, string, string], fonts: [FontKey, FontKey], radius: Theme["radius"],
   pages: string[], location: string, tags: string[], [headline, intro]: [string, string], immersive: Immersive,

@@ -21,6 +21,7 @@ export const SECTION_TYPES = [
   "showcase",
   "orbit",
   "depth",
+  "space",
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
@@ -94,6 +95,17 @@ export type ShowcaseProps = {
 export type OrbitProps = { eyebrow: string; heading: string; text: string; images: { src: string; caption: string }[] };
 /** Photos rush towards the camera as visitors scroll, then the message lands. */
 export type DepthProps = { eyebrow: string; heading: string; text: string; cta: Link; images: { src: string; caption: string }[] };
+/** The ways a 3D scene can be built from photos. */
+export const SPACE_VARIANTS = ["cube", "helix", "stack", "wall"] as const;
+export type SpaceVariant = (typeof SPACE_VARIANTS)[number];
+/**
+ * A 3D scene made of photos: a cube that turns face by face, a spiral staircase that climbs,
+ * a deck of cards dealt one by one, or a tilted wall that slides past. All move with the scroll.
+ */
+export type SpaceProps = {
+  eyebrow: string; heading: string; text: string; cta: Link; variant: SpaceVariant;
+  items: { title: string; text: string; image: string }[];
+};
 export type PricingProps = {
   heading: string; subheading: string;
   plans: { name: string; price: string; period: string; description: string; features: string[]; cta: Link; highlighted: boolean }[];
@@ -110,7 +122,7 @@ export type SectionPropsMap = {
   hero: HeroProps; features: FeaturesProps; textImage: TextImageProps; stats: StatsProps;
   gallery: GalleryProps; testimonials: TestimonialsProps; pricing: PricingProps; team: TeamProps;
   faq: FaqProps; cta: CtaProps; contact: ContactProps; marquee: MarqueeProps;
-  story: StoryProps; showcase: ShowcaseProps; orbit: OrbitProps; depth: DepthProps;
+  story: StoryProps; showcase: ShowcaseProps; orbit: OrbitProps; depth: DepthProps; space: SpaceProps;
 };
 
 export type Section<T extends SectionType = SectionType> = {
@@ -296,6 +308,12 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
           eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400), cta: link(p.cta),
           images: arr(p.images, 10, (x) => { const o = obj(x); const src = safeImage(o.src); return src ? { src, caption: str(o.caption, 60) } : null; }),
         } satisfies DepthProps;
+      case "space":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400), cta: link(p.cta),
+          variant: oneOf(p.variant, SPACE_VARIANTS, "cube"),
+          items: arr(p.items, 12, (x) => { const o = obj(x); const image = safeImage(o.image); return image ? { title: str(o.title, 60), text: str(o.text, 300), image } : null; }),
+        } satisfies SpaceProps;
       case "contact":
         return {
           heading: str(p.heading, 160, "Get in touch"), text: str(p.text, 600), email: str(p.email, 254), phone: str(p.phone, 40),
