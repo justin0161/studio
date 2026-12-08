@@ -2,18 +2,31 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { guestAccess, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/config";
 import { requestOrigin, routeForHost } from "@/lib/domains";
+import { GATE_COOKIE, gateOpenPath, gatePassword, gateToken } from "@/lib/gate";
 
 const PROTECTED = ["/app", "/editor", "/admin", "/preview", "/invite"];
 // Paths where the Supabase session is read and refreshed.
 const SESSION = [...PROTECTED, "/login", "/signup"];
 const under = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(p + "/"));
 
+// 0. When SITE_PASSWORD is set, nothing opens until the visitor has entered it.
 // 1. When the marketing site and the app have separate addresses, sends each page to its own address.
 // 2. Refreshes the Supabase session cookie and redirects signed-out users away from private areas.
 // Real authorisation happens server-side and in Row Level Security.
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(",")[0].trim();
+  const password = gatePassword();
+  if (password && !gateOpenPath(path)) {
+    const ok = request.cookies.get(GATE_COOKIE)?.value === (await gateToken(password));
+    if (!ok) {
+      if (path.startsWith("/api/")) return NextResponse.json({ error: "This site is password protected." }, { status: 401 });
+      const url = new URL("/gate", requestOrigin(host, request.nextUrl.origin));
+      url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+      return NextResponse.redirect(url, 307);
+    }
+  }
+  if (gateOpenPath(path)) return NextResponse.next();
   const move = routeForHost(host, path, request.nextUrl.search);
   if (move) return NextResponse.redirect(move.redirect, move.status);
   if (!under(path, SESSION)) return NextResponse.next();

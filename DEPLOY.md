@@ -51,6 +51,10 @@ Example: the homepage on `caspastudio.com` and the app on `app.caspastudio.com`.
 
 With both variables set, app pages opened on the homepage domain move to the app domain and the reverse, and the app domain's root opens the dashboard. Other addresses (like `*.vercel.app` previews) are left alone. The homepage can't see the login on the app domain, so it always shows "Log in" and "Start free".
 
+## Password-protecting the whole site
+
+To keep every address (homepage, app, published sites and APIs) private while you're testing, add `SITE_PASSWORD` in Vercel → Settings → Environment Variables (Production, marked **Sensitive**) and redeploy. Visitors see a password screen; once they enter it, a cookie lets them in for 30 days, shared between `caspastudio.com` and `app.caspastudio.com`. Delete the variable and redeploy to open the site to everyone. Never put the password in the code.
+
 ## Guest access (testing without logging in)
 
 Guest access is **on** by default. Visitors who open the dashboard get a private guest account automatically, with no login screen.

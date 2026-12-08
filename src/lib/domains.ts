@@ -40,7 +40,7 @@ export function resolveDomains(marketing: string | undefined | null, app: string
 }
 
 // Written out in full so Next.js can build the values into browser code.
-const DOMAINS = resolveDomains(process.env.NEXT_PUBLIC_MARKETING_URL, process.env.NEXT_PUBLIC_APP_URL);
+export const DOMAINS = resolveDomains(process.env.NEXT_PUBLIC_MARKETING_URL, process.env.NEXT_PUBLIC_APP_URL);
 
 export function domains(): Domains | null {
   return DOMAINS;
