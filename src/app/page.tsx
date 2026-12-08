@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
-import { Logo } from "@/components/ui";
+import { GHOST_PATH, GHOST_VIOLET, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { PhoneVideo } from "@/components/marketing/PhoneVideo";
@@ -47,6 +47,30 @@ function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
         <span className="hidden sm:inline">Build my website</span><ArrowRight className="size-4" />
       </button>
     </form>
+  );
+}
+
+/** The Caspa ghost, drawn large and faint behind the hero, looking in at the headline. */
+function HeroGhost({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
+      <div className="hero-ghost relative">
+        <div className="absolute inset-[18%] rounded-full bg-[#7202fd] opacity-40 blur-[80px]" />
+        <svg viewBox="270 90 980 820" className="relative w-full overflow-visible rtl:-scale-x-100">
+          <defs>
+            <linearGradient id="hero-ghost-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity=".09" />
+              <stop offset="1" stopColor="#fff" stopOpacity=".015" />
+            </linearGradient>
+          </defs>
+          <path d={GHOST_PATH} fill="url(#hero-ghost-fill)" stroke={GHOST_VIOLET} strokeOpacity=".75" strokeWidth="26" strokeLinejoin="round" strokeLinecap="round" />
+          <g className="hero-ghost-eyes" fill={GHOST_VIOLET} fillOpacity=".9">
+            <ellipse cx="892" cy="370" rx="56" ry="78" transform="rotate(-8 892 370)" />
+            <ellipse cx="1067" cy="346" rx="46" ry="71" transform="rotate(-14 1067 346)" />
+          </g>
+        </svg>
+      </div>
+    </div>
   );
 }
 
@@ -116,6 +140,7 @@ export default async function Home() {
         <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(106,92,255,.55),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
+          <HeroGhost className="-end-10 -top-6 w-[200px] opacity-50 sm:-end-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-end-32 lg:top-20 lg:w-[520px] xl:-end-16" />
 
           <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
             <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#a5b4fc]" />Small businesses</span>
