@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUp, Check, ImageIcon, Layers, Loader2, Palette, Plus, Sparkles, SquarePen, Square, Type, Undo2, Wand2, X, FileText } from "lucide-react";
+import { ArrowUp, Check, ImageIcon, Layers, Loader2, Palette, Plus, Sparkles, SquarePen, Square, Type, Undo2, Wand2, X } from "lucide-react";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import type { SectionType, SiteDoc } from "@/lib/site/schema";
 import { cn } from "@/lib/utils";
@@ -95,10 +95,11 @@ function sectionIdeas(type: SectionType): { text: string; icon: typeof Sparkles 
   return [...look, { text: "Move it up", icon: ArrowUp }, { text: "Duplicate it", icon: Plus }];
 }
 
-const PAGE_IDEAS: { group: string; items: { text: string; icon: typeof Sparkles }[] }[] = [
-  { group: "Style", items: [{ text: "Make it more premium", icon: Wand2 }, { text: "Change the colours to black and gold", icon: Palette }, { text: "Use rounder corners", icon: Square }] },
-  { group: "Words & photos", items: [{ text: "Rewrite the headline", icon: Type }, { text: "Replace the hero image", icon: ImageIcon }] },
-  { group: "Add", items: [{ text: "Add a pricing section", icon: Plus }, { text: "Add customer testimonials", icon: Plus }, { text: "Add an FAQ page", icon: FileText }] },
+const PAGE_IDEAS: { text: string; icon: typeof Sparkles }[] = [
+  { text: "Make it more premium", icon: Wand2 },
+  { text: "Change the colours to black and gold", icon: Palette },
+  { text: "Rewrite the headline", icon: Type },
+  { text: "Add customer testimonials", icon: Plus },
 ];
 
 function Avatar({ busy, size = "md" }: { busy?: boolean; size?: "sm" | "md" }) {
@@ -109,10 +110,10 @@ function Avatar({ busy, size = "md" }: { busy?: boolean; size?: "sm" | "md" }) {
   );
 }
 
-export function AiChat({ chat, live, canEdit, doc, pageId, pageTitle, target, onClearTarget, proposal, compare, onCompare, onProposal, onKeep, onDiscard, onRevert, canRevert, composerRef, className }: {
-  chat: AiChatState; live: boolean; canEdit: boolean; doc: SiteDoc; pageId: string; pageTitle: string;
+export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget, proposal, onProposal, onKeep, onDiscard, onRevert, canRevert, composerRef, className }: {
+  chat: AiChatState; live: boolean; canEdit: boolean; doc: SiteDoc; pageId: string;
   target: ChatTarget; onClearTarget: () => void;
-  proposal: Proposal | null; compare: boolean; onCompare: (v: boolean) => void; onProposal: (p: Proposal) => void;
+  proposal: Proposal | null; onProposal: (p: Proposal) => void;
   onKeep: () => void; onDiscard: () => void; onRevert: (msgId: string) => void; canRevert: (msgId: string) => boolean;
   composerRef?: React.RefObject<HTMLTextAreaElement | null>; className?: string;
 }) {
@@ -146,98 +147,66 @@ export function AiChat({ chat, live, canEdit, doc, pageId, pageTitle, target, on
   const ideas = target ? sectionIdeas(target.type) : null;
   const elapsed = busy ? Math.max(0, Math.round(((now || startedAt) - startedAt) / 1000)) : 0;
 
+  const suggestions = ideas ?? PAGE_IDEAS;
   return (
     <div className={cn("flex h-full min-h-0 flex-col bg-panel", className)}>
-      {/* header */}
-      <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <Avatar busy={busy} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold leading-tight tracking-tight">Caspa AI</p>
-          <p className="flex items-center gap-1.5 text-[12px] text-ink-3">
-            <span className={cn("size-1.5 rounded-full", busy ? "animate-pulse bg-accent" : live ? "bg-good" : "bg-warn")} />
-            {busy ? "Working on your site…" : live ? "Can change anything on your site" : "Demo mode"}
-          </p>
-        </div>
-        {messages.length > 0 && (
-          <button onClick={chat.clear} disabled={busy} title="Start a new conversation" className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-3 transition hover:bg-soft hover:text-ink disabled:opacity-40">
-            <SquarePen className="size-3.5" />New chat
-          </button>
-        )}
-      </div>
-
-      {/* conversation */}
-      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        {messages.length === 0 && (
+      <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5">
+        {messages.length === 0 ? (
           <div className="animate-fade-up">
-            <div className="rounded-[20px] bg-gradient-to-br from-[#f4f2ff] via-white to-white p-4 ring-1 ring-inset ring-accent/10">
-              <p className="text-[17px] font-semibold tracking-tight">{target ? `What should change in the ${target.label} section?` : "What would you like to change?"}</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
-                Ask in plain words. You&apos;ll see it on the <strong className="font-medium text-ink-2">{pageTitle}</strong> page first, and nothing is kept until you say so.
-              </p>
+            <div className="flex flex-col items-center px-2 pt-4 text-center">
+              <Avatar busy={busy} />
+              <p className="mt-3 text-[18px] font-semibold tracking-tight">{target ? `Change the ${target.label} section` : "What would you like to change?"}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Type it below in your own words. You&apos;ll see it first, and nothing changes until you press Keep.</p>
             </div>
-            {ideas ? (
-              <IdeaGrid ideas={ideas} disabled={locked} onPick={send} />
-            ) : PAGE_IDEAS.map((g, gi) => (
-              <div key={g.group} className="mt-4">
-                <p className="mb-2 px-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{g.group}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {g.items.map((idea, i) => (
-                    <button key={idea.text} disabled={locked} onClick={() => send(idea.text)} style={{ animationDelay: `${(gi * 3 + i) * 40}ms` }}
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1.5 ps-2 pe-3 text-[12.5px] font-medium text-ink-2 transition hover:-translate-y-px hover:border-accent/30 hover:text-ink hover:shadow-[0_8px_18px_-10px_rgba(80,67,192,.5)] disabled:opacity-50 animate-build-in">
-                      <span className="flex size-5 items-center justify-center rounded-full bg-soft text-ink-3 transition group-hover:bg-accent-soft group-hover:text-accent"><idea.icon className="size-3" /></span>{idea.text}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            {!live && <p className="mt-5 rounded-xl bg-warn-soft px-3 py-2.5 text-[12px] leading-snug text-warn">Demo mode understands common requests: colours, style, sections, pages, headlines and photos. Add a Claude API key and it can do anything you describe.</p>}
+            <p className="mb-2 mt-6 px-1 text-[12px] font-medium text-ink-3">Try one of these</p>
+            <div className="space-y-1.5">
+              {suggestions.map((idea) => (
+                <button key={idea.text} disabled={locked} onClick={() => send(idea.text)}
+                  className="group flex w-full items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5 text-start text-[13.5px] font-medium text-ink-2 transition hover:border-accent/40 hover:text-ink disabled:opacity-50">
+                  <idea.icon className="size-4 shrink-0 text-ink-3 group-hover:text-accent" />
+                  <span className="flex-1">{idea.text}</span>
+                  <ArrowUp className="size-3.5 rotate-45 text-ink-3 opacity-0 transition group-hover:opacity-100" />
+                </button>
+              ))}
+            </div>
+            {!live && <p className="mt-4 px-1 text-[12px] leading-snug text-ink-3">Demo mode: it understands simple requests like these.</p>}
+          </div>
+        ) : (
+          <div className="flex justify-end">
+            <button onClick={chat.clear} disabled={busy} className="inline-flex items-center gap-1 text-[12px] font-medium text-ink-3 hover:text-ink disabled:opacity-40"><SquarePen className="size-3" />New chat</button>
           </div>
         )}
 
         {messages.map((m) => m.role === "user" ? (
-          <div key={m.id} className="flex flex-col items-end gap-1 animate-fade-up">
-            {m.target && <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent"><Layers className="size-3" />{m.target}</span>}
-            <p className="max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-br-md bg-ink px-3.5 py-2.5 text-[13.5px] leading-relaxed text-white">{m.text}</p>
+          <div key={m.id} className="flex justify-end animate-fade-up">
+            <p className="max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-br-md bg-ink px-3.5 py-2.5 text-[14px] leading-relaxed text-white">{m.text}</p>
           </div>
         ) : (
           <div key={m.id} className="flex gap-2.5 animate-fade-up">
             <Avatar size="sm" />
-            <div className={cn("min-w-0 flex-1 rounded-[18px] rounded-tl-md text-[13.5px] leading-relaxed",
-              m.error ? "bg-bad-soft px-3.5 py-2.5 text-bad" : m.changes ? "border border-line bg-white shadow-[0_10px_30px_-18px_rgba(21,17,51,.35)]" : "bg-soft px-3.5 py-2.5 text-ink-2")}>
+            <div className={cn("min-w-0 flex-1 rounded-[18px] rounded-tl-md px-3.5 py-3 text-[14px] leading-relaxed", m.error ? "bg-bad-soft text-bad" : "bg-soft text-ink-2")}>
               {m.changes ? (
                 <>
-                  <div className="px-3.5 pt-3">
-                    <p className="text-ink-2">{m.text}</p>
-                    <ul className="mt-2.5 space-y-1.5">
-                      {m.changes.map((c, j) => (
-                        <li key={j} className="flex gap-2 text-[13px]">
-                          <span className={cn("mt-[3px] flex size-4 shrink-0 items-center justify-center rounded-full", m.status === "discarded" || m.status === "reverted" ? "bg-soft text-ink-3" : "bg-good-soft text-good")}><Check className="size-2.5" strokeWidth={3} /></span>
-                          <span className={cn(m.status === "discarded" || m.status === "reverted" ? "text-ink-3 line-through decoration-ink/20" : "text-ink")}>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="mt-3 border-t border-line px-2 py-2">
-                    {m.status === "pending" && proposal?.msgId === m.id ? (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <div className="flex items-center rounded-[10px] bg-soft p-0.5 text-[12px] font-medium" role="group" aria-label="Compare">
-                          <button onClick={() => onCompare(true)} aria-pressed={compare} className={cn("rounded-lg px-2.5 py-1 transition", compare ? "bg-white text-ink shadow-sm" : "text-ink-3 hover:text-ink")}>Before</button>
-                          <button onClick={() => onCompare(false)} aria-pressed={!compare} className={cn("rounded-lg px-2.5 py-1 transition", !compare ? "bg-white text-ink shadow-sm" : "text-ink-3 hover:text-ink")}>After</button>
-                        </div>
-                        <span className="flex-1" />
-                        <button onClick={onDiscard} className="h-8 rounded-[10px] px-3 text-[12.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink">Discard</button>
-                        <button onClick={onKeep} className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[12.5px] font-semibold text-white shadow-[0_6px_14px_-6px_rgba(80,67,192,.8)] transition hover:bg-accent-ink"><Check className="size-3.5" />Keep</button>
-                      </div>
-                    ) : m.status === "kept" ? (
-                      <div className="flex items-center gap-2 px-1.5 text-[12.5px]">
-                        <span className="inline-flex items-center gap-1 font-medium text-good"><Check className="size-3.5" />Kept</span>
-                        <span className="flex-1" />
-                        {canRevert(m.id) && <button onClick={() => onRevert(m.id)} disabled={busy || !!proposal} className="inline-flex h-7 items-center gap-1 rounded-lg px-2 font-medium text-ink-3 transition hover:bg-soft hover:text-ink disabled:opacity-40"><Undo2 className="size-3.5" />Undo this</button>}
-                      </div>
-                    ) : (
-                      <p className="px-1.5 text-[12.5px] text-ink-3">{m.status === "reverted" ? "Undone" : "Not kept"}</p>
-                    )}
-                  </div>
+                  <ul className="space-y-1">
+                    {m.changes.map((c, j) => (
+                      <li key={j} className={cn("flex gap-2", m.status === "discarded" || m.status === "reverted" ? "text-ink-3 line-through decoration-ink/20" : "text-ink")}>
+                        <Check className={cn("mt-1 size-3.5 shrink-0", m.status === "discarded" || m.status === "reverted" ? "text-ink-3" : "text-good")} strokeWidth={3} />{c}
+                      </li>
+                    ))}
+                  </ul>
+                  {m.status === "pending" && proposal?.msgId === m.id ? (
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button onClick={onDiscard} className="h-10 rounded-xl border border-line-2 bg-white text-[13.5px] font-medium text-ink-2 transition hover:text-ink">Discard</button>
+                      <button onClick={onKeep} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-accent text-[13.5px] font-semibold text-white transition hover:bg-accent-ink"><Check className="size-4" />Keep</button>
+                    </div>
+                  ) : m.status === "kept" ? (
+                    <p className="mt-2 flex items-center gap-2 text-[12.5px]">
+                      <span className="font-medium text-good">Kept</span>
+                      {canRevert(m.id) && <button onClick={() => onRevert(m.id)} disabled={busy || !!proposal} className="inline-flex items-center gap-1 font-medium text-ink-3 hover:text-ink disabled:opacity-40"><Undo2 className="size-3" />Undo</button>}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-[12.5px] text-ink-3">{m.status === "reverted" ? "Undone" : "Not kept"}</p>
+                  )}
                 </>
               ) : (
                 <p>{m.text}</p>
@@ -247,76 +216,39 @@ export function AiChat({ chat, live, canEdit, doc, pageId, pageTitle, target, on
         ))}
 
         {busy && (
-          <div className="flex gap-2.5 animate-fade-up">
+          <div className="flex items-center gap-2.5 animate-fade-up">
             <Avatar size="sm" busy />
-            <div className="flex-1 overflow-hidden rounded-[18px] rounded-tl-md border border-accent/15 bg-gradient-to-r from-[#f6f5ff] to-white px-3.5 py-3">
-              <div className="flex items-center gap-2 text-[13px] font-medium text-ink-2">
-                <Loader2 className="size-3.5 animate-spin text-accent" />
-                {elapsed < 4 ? "Reading your page…" : elapsed < 12 ? "Making the changes…" : "Checking everything looks right…"}
-                <span className="ms-auto tabular-nums text-[12px] font-normal text-ink-3">{elapsed}s</span>
-              </div>
-              <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-accent/10"><div className="ai-progress h-full w-1/3 rounded-full bg-gradient-to-r from-accent to-[#8c84d6]" /></div>
-              <button onClick={chat.stop} className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-line-2 bg-white px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:text-ink"><Square className="size-3 fill-current" />Stop</button>
+            <div className="flex flex-1 items-center gap-2 rounded-[18px] rounded-tl-md bg-soft px-3.5 py-2.5 text-[13.5px] text-ink-2">
+              <Loader2 className="size-4 animate-spin text-accent" />Working on it…
+              <span className="tabular-nums text-[12px] text-ink-3">{elapsed}s</span>
+              <button onClick={chat.stop} className="ms-auto text-[12.5px] font-medium text-ink-3 hover:text-ink">Stop</button>
             </div>
           </div>
         )}
-
-        {messages.length > 0 && !busy && !proposal && ideas && (
-          <div className="ps-[38px]"><IdeaGrid ideas={ideas} disabled={locked} onPick={send} compact /></div>
-        )}
       </div>
 
-      {/* composer */}
-      <div className="border-t border-line bg-panel p-3">
-        <div className="mb-2 flex items-center gap-1.5 text-[12px]">
-          <span className="text-ink-3">Changing</span>
-          {target ? (
-            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-accent-soft py-0.5 ps-2 pe-1 font-medium text-accent">
-              <Layers className="size-3 shrink-0" /><span className="truncate">{target.label} section</span>
-              <button onClick={onClearTarget} className="rounded-full p-0.5 hover:bg-accent/15" aria-label="Change the whole page instead" title="Change the whole page instead"><X className="size-3" /></button>
-            </span>
-          ) : (
-            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-soft px-2 py-0.5 font-medium text-ink-2"><FileText className="size-3 shrink-0" /><span className="truncate">{pageTitle} page</span></span>
-          )}
-          {!target && <span className="truncate text-ink-3">· click a section to focus on it</span>}
-        </div>
+      <div className="p-3">
         <form onSubmit={(e) => { e.preventDefault(); send(text); }}
-          className={cn("rounded-[18px] border bg-white p-1.5 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10", proposal ? "border-line" : "border-line-2")}>
-          <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} disabled={locked} rows={1} maxLength={2000} aria-label="Tell the AI what to change"
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }}
-            placeholder={proposal ? "Keep or discard the preview first" : target ? `e.g. “Make this section feel warmer”` : "Describe a change…"}
-            className="block max-h-[168px] min-h-[44px] w-full resize-none bg-transparent px-2.5 py-2 text-[14px] leading-relaxed outline-none placeholder:text-ink-3 disabled:cursor-not-allowed" />
-          <div className="flex items-center justify-between ps-2.5">
-            <span className="text-[11px] text-ink-3"><kbd className="font-sans">Enter</kbd> to send · <kbd className="font-sans">Shift+Enter</kbd> new line</span>
+          className="rounded-[18px] border border-line-2 bg-white p-1.5 shadow-[0_8px_24px_-16px_rgba(21,17,51,.35)] transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
+          {target && (
+            <span className="ms-1 mt-0.5 inline-flex max-w-full items-center gap-1 rounded-full bg-accent-soft py-0.5 ps-2 pe-1 text-[12px] font-medium text-accent">
+              <Layers className="size-3 shrink-0" /><span className="truncate">{target.label}</span>
+              <button type="button" onClick={onClearTarget} className="rounded-full p-0.5 hover:bg-accent/15" aria-label="Change the whole page instead" title="Change the whole page instead"><X className="size-3" /></button>
+            </span>
+          )}
+          <div className="flex items-end gap-1.5">
+            <textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} disabled={locked} rows={1} maxLength={2000} aria-label="Tell the AI what to change"
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }}
+              placeholder={proposal ? "Keep or discard first" : "Describe a change…"}
+              className="block max-h-[168px] min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-[14.5px] leading-relaxed outline-none placeholder:text-ink-3 disabled:cursor-not-allowed" />
             {busy ? (
-              <button type="button" onClick={chat.stop} className="flex size-9 items-center justify-center rounded-xl bg-ink text-white transition hover:bg-black" aria-label="Stop"><Square className="size-3.5 fill-current" /></button>
+              <button type="button" onClick={chat.stop} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-white hover:bg-black" aria-label="Stop"><Square className="size-3.5 fill-current" /></button>
             ) : (
-              <button type="submit" disabled={locked || !text.trim()} className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8c84d6] text-white shadow-[0_6px_14px_-6px_rgba(80,67,192,.8)] transition hover:opacity-90 disabled:from-ink/15 disabled:to-ink/15 disabled:shadow-none" aria-label="Send"><ArrowUp className="size-4" /></button>
+              <button type="submit" disabled={locked || !text.trim()} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition hover:bg-accent-ink disabled:bg-ink/15" aria-label="Send"><ArrowUp className="size-4" /></button>
             )}
           </div>
         </form>
       </div>
-    </div>
-  );
-}
-
-function IdeaGrid({ ideas, disabled, onPick, compact }: { ideas: { text: string; icon: typeof Sparkles }[]; disabled: boolean; onPick: (t: string) => void; compact?: boolean }) {
-  if (compact) {
-    return (
-      <div className="flex flex-wrap gap-1.5">
-        {ideas.map((i) => <button key={i.text} disabled={disabled} onClick={() => onPick(i.text)} className="rounded-full border border-line bg-white px-2.5 py-1 text-[11.5px] font-medium text-ink-2 transition hover:border-accent/40 hover:text-accent disabled:opacity-50">{i.text}</button>)}
-      </div>
-    );
-  }
-  return (
-    <div className="mt-4 grid grid-cols-2 gap-2">
-      {ideas.map((idea, i) => (
-        <button key={idea.text} disabled={disabled} onClick={() => onPick(idea.text)} style={{ animationDelay: `${i * 50}ms` }}
-          className="group flex flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 text-start text-[12.5px] font-medium leading-snug text-ink-2 transition hover:-translate-y-0.5 hover:border-accent/30 hover:text-ink hover:shadow-[0_10px_24px_-12px_rgba(80,67,192,.45)] disabled:opacity-50 animate-build-in">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-soft text-ink-3 transition group-hover:bg-accent-soft group-hover:text-accent"><idea.icon className="size-3.5" /></span>
-          {idea.text}
-        </button>
-      ))}
     </div>
   );
 }
