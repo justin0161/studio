@@ -112,64 +112,54 @@ export default async function Home() {
       </header>
 
       {/* ------------------------------------------------------------ hero */}
-      <section className="relative isolate overflow-hidden bg-[#fbf9f6]">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_80%_35%,rgba(124,108,255,.22),transparent_70%),radial-gradient(35%_45%_at_10%_90%,rgba(255,170,120,.18),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(rgba(22,19,31,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(22,19,31,.045)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(70%_70%_at_50%_30%,black,transparent)]" />
+      <section className="bg-[#fbf9f6] px-3 pt-3 sm:px-5 sm:pt-5">
+        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(106,92,255,.55),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
 
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pb-28 lg:pt-20">
-          <div className="text-center lg:text-start">
-            <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#4a4658] shadow-[0_0_0_1px_rgba(20,16,40,.07),0_6px_16px_-10px_rgba(20,16,40,.25)]">
-              <span className="flex items-center gap-1.5"><Store className="size-3.5 text-accent" />Small businesses</span>
-              <span aria-hidden className="text-[#c9c6d3]">·</span>
-              <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-accent" />Agencies</span>
-            </p>
-            <h1 className="mx-auto mt-7 max-w-2xl text-[3.2rem] font-semibold leading-[0.96] tracking-[-0.05em] text-balance sm:text-[4.6rem] lg:mx-0 lg:text-[4.9rem]">
-              Websites that win{" "}
-              <span className="relative whitespace-nowrap font-serif font-normal italic tracking-[-0.02em] text-accent">
-                more customers.
-                <svg aria-hidden viewBox="0 0 300 18" preserveAspectRatio="none" className="absolute -bottom-2 start-0 h-[0.22em] w-full text-[#ffb27a]"><path d="M4 13 C 80 4, 200 3, 296 9" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
-              </span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-[1.1rem] leading-relaxed text-[#4a4658] sm:text-[1.2rem] lg:mx-0">
-              Describe your business in a sentence and Caspa designs a complete website with your words, photos and pages. Add a shop, bookings or events, then publish in one click.
-              <span className="mt-3 block text-[1rem] font-medium text-[#16131f] sm:text-[1.05rem]">Agencies: build and run every client&apos;s site from one workspace.</span>
-            </p>
-            <div className="mt-8 flex justify-center lg:justify-start"><PromptBox id="hero-prompt" /></div>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px] lg:justify-start">
-              {SUGGESTIONS.map((s, i) => (
-                <a key={s} href={appHref(`/app/create?prompt=${encodeURIComponent(s)}`)} className={`${i > 1 ? "hidden sm:inline-block " : ""}rounded-full bg-white/70 px-3.5 py-1.5 text-[#4a4658] ring-1 ring-black/[.07] transition hover:bg-white hover:text-[#16131f] hover:ring-black/15`}>{s}</a>
-              ))}
-            </div>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-[#4a4658] lg:justify-start">
-              {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-accent/10"><Check className="size-3 text-accent" strokeWidth={3} /></span>{t}</li>
-              ))}
-            </ul>
+          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
+            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#a5b4fc]" />Small businesses</span>
+            <span aria-hidden className="text-white/30">·</span>
+            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#a5b4fc]" />Agencies</span>
+          </p>
+          <h1 className="mx-auto mt-7 max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h1>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
+          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" dark /></div>
+          <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px]">
+            {SUGGESTIONS.map((s, i) => (
+              <a key={s} href={appHref(`/app/create?prompt=${encodeURIComponent(s)}`)} className={`${i > 1 ? "hidden sm:inline-block " : ""}rounded-full bg-white/[.06] px-3.5 py-1.5 text-white/70 ring-1 ring-white/10 transition hover:bg-white/[.12] hover:text-white`}>{s}</a>
+            ))}
           </div>
+          <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-white/65">
+            {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
+              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#a5b4fc]" strokeWidth={3} /></span>{t}</li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[15px] font-medium text-white/85">Agencies: build and run every client&apos;s site from one workspace.</p>
 
           {/* A website made by Caspa (rendered live) and a real recording of its shop taking an order */}
-          <div className="relative mx-auto w-full max-w-[620px] pb-16 lg:pb-0">
-            <div className="relative me-auto w-[90%] lg:w-[94%]">
+          <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
+            <div className="relative mx-auto w-[88%] sm:w-[84%]">
               <BrowserFrame url={`${slug(hero.brand.name)}.studio.site`}>
-                <Thumbnail aspect={0.72}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                <Thumbnail aspect={0.5}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
               </BrowserFrame>
             </div>
-            <div className="absolute -bottom-4 end-0 w-[40%] max-w-[210px] sm:w-[34%] lg:-bottom-24 lg:-end-8">
+            <div className="absolute bottom-0 end-0 w-[34%] max-w-[210px] translate-y-[8%] sm:end-[2%] sm:w-[24%]">
               <PhoneVideo />
             </div>
-            <div className="absolute -top-5 end-2 hidden flex-col gap-2 sm:flex lg:-end-4">
+            <div className="absolute top-10 start-0 hidden flex-col gap-2 sm:flex">
               {(["store", "bookings", "reviews"] as const).map((id, i) => {
                 const a = APPS.find((x) => x.id === id);
                 return a ? (
-                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold shadow-[0_18px_40px_-18px_rgba(20,16,40,.45),0_0_0_1px_rgba(20,16,40,.06)]" style={{ transform: `translateX(${i % 2 ? -18 : 0}px)` }}>
+                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold text-[#16131f] shadow-[0_18px_40px_-18px_rgba(0,0,0,.6),0_0_0_1px_rgba(20,16,40,.06)]" style={{ transform: `translateX(${i % 2 ? 18 : 0}px)` }}>
                     <AppIcon app={a} size={30} />{a.name}
                   </span>
                 ) : null;
               })}
             </div>
-            <p className="absolute bottom-0 start-0 max-w-[58%] text-[12px] leading-snug text-[#77748a] lg:-bottom-12">Real recording: a customer orders from a Caspa shop, and the order lands in the owner&apos;s dashboard.</p>
           </div>
         </div>
+        <p className="mx-auto max-w-xl px-5 pt-4 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa shop, and the order lands in the owner&apos;s dashboard.</p>
       </section>
 
       {/* ------------------------------------------------------------ who it's for */}
@@ -436,16 +426,6 @@ export default async function Home() {
               </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ final cta */}
-      <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-24 text-center text-white sm:py-32">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_100%,rgba(106,92,255,.5),transparent_70%)]" />
-          <h2 className="mx-auto max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
-          <div className="mt-10 flex justify-center"><PromptBox id="cta-prompt" dark /></div>
         </div>
       </section>
 
