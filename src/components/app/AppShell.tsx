@@ -144,8 +144,8 @@ const GROUPS: Group[] = [
 ];
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const SETTINGS: NavItem = {
-  href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/team", "/app/billing"],
-  children: [{ href: "/app/settings", label: "Account" }, { href: "/app/team", label: "Team" }, { href: "/app/billing", label: "Plan & billing" }],
+  href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/billing"],
+  children: [{ href: "/app/settings", label: "Account" }, { href: "/app/billing", label: "Plan & billing" }],
 };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
@@ -440,9 +440,9 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (c) crumbs.push({ label: c.title });
   }
   else if (top === "analytics") crumbs.push({ label: "Analytics" });
-  else if (top === "settings" || top === "team" || top === "billing") {
+  else if (top === "settings" || top === "billing") {
     crumbs.push({ label: "Settings", href: top === "settings" ? undefined : "/app/settings" });
-    crumbs.push({ label: top === "settings" ? "Account" : top === "team" ? "Team" : "Plan & billing" });
+    crumbs.push({ label: top === "settings" ? "Account" : "Plan & billing" });
   }
   return crumbs;
 }

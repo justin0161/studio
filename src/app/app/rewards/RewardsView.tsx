@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Copy, Crown, Gift, Globe, Heart, Lightbulb, Loader2, Mail, MessageSquare, Rocket, Share2, Sparkles, Users, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Copy, Crown, Gift, Globe, Heart, Lightbulb, Loader2, Mail, MessageSquare, Rocket, Share2, Sparkles, Wrench, type LucideIcon } from "lucide-react";
 import { Alert, Button, Card, PageHeader, Textarea } from "@/components/ui";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { redeemReward, submitFeedback, type RewardKind } from "@/app/actions/points";
@@ -72,11 +72,7 @@ export function RewardsView(props: Props) {
       text: `When a friend signs up with your link and publishes their first website, you get ${r.referral} and they get ${r.referred}.${data.friends_joined > data.friends_rewarded ? ` ${data.friends_joined - data.friends_rewarded} signed up and haven't published yet.` : ""}`,
       action: <button onClick={() => inviteRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className={linkBtn}>Get your link<ArrowRight className="size-3.5" /></button>,
     },
-    {
-      icon: Users, title: "Bring in a teammate", points: `+${r.team_join} each`, done: data.team_joins >= r.team_join_max, progress: [data.team_joins, r.team_join_max],
-      text: "When someone you invite to your workspace accepts.",
-      action: <Link href="/app/team" className={linkBtn}>Invite someone<ArrowRight className="size-3.5" /></Link>,
-    },
+
     {
       icon: MessageSquare, title: "Tell us what you think", points: `+${r.feedback} a week`,
       text: feedbackReady ? "Ideas, problems, things you love. We read everything." : `Thanks for your last one! Your next feedback reward unlocks on ${new Date(data.next_feedback_reward!).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.`,

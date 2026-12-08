@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
-  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, Users,
+  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { appHref, marketingHref } from "@/lib/domains";
@@ -216,7 +216,7 @@ export default async function Home() {
                 {[
                   { t: "Up to 30 client websites on the Agency plan" },
                   { t: "Redesign a client's current website from its web address" },
-                  { t: "Team roles: owner, admin, editor and viewer" },
+                  { t: "Team access with roles", soon: true },
                   { t: "Version history on every website, with one-click rollback" },
                   { t: "White-label branding and client management", soon: true },
                 ].map((f) => (
@@ -374,7 +374,7 @@ export default async function Home() {
               </div>
             ))}
             {[
-              { icon: Users, title: "Teams & clients", text: "Workspaces with owner, admin, editor and viewer roles." },
+              { icon: Globe, title: "Hosting included", text: "Publish in one click to a free Caspa Studio address." },
               { icon: History, title: "Version history", text: "Every save is kept. Roll back in one click." },
               { icon: LayoutTemplate, title: "Templates", text: "Proven starting points for 13 kinds of business." },
               { icon: ShieldCheck, title: "Secure by default", text: "Encrypted, isolated data and hardened hosting." },
@@ -436,7 +436,7 @@ export default async function Home() {
           <div className="divide-y divide-line border-y border-line">
             {[
               ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
-              ["Can I use Caspa Studio for client work?", "Yes. Create a workspace, invite your team as owners, admins, editors or viewers, and build a website for each client. The Agency plan includes up to 30 websites. White-label branding and client management are coming soon."],
+              ["Can I use Caspa Studio for client work?", "Yes. Build a website for each client from your dashboard. The Agency plan includes up to 30 websites. Team access, white-label branding and client management are coming soon."],
               ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
               ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
               ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],

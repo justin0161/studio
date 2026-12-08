@@ -431,20 +431,10 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "workspace", title: "Team, plans and points", level: "Next steps", icon: "ghost", tone: "purple", cover: "rewards",
-    blurb: "Invite your team, understand plans and earn Caspa Points.",
+    id: "workspace", title: "Plans and points", level: "Next steps", icon: "ghost", tone: "purple", cover: "rewards",
+    blurb: "Understand plans and earn Caspa Points.",
     lessons: [
-      {
-        id: "team", title: "Invite your team",
-        steps: [
-          say("Open **Settings**, then **Team**. Type someone's email, choose their role and press **Create invite**."),
-          img("team", "The Team page with members, an invite form and roles"),
-          say("Share the invite link with them. They sign in with that email to join."),
-          say("**Owners** can do everything, **admins** manage websites, domains and the team, **editors** create, edit and publish websites, and **viewers** can only look."),
-          reply("Got it"),
-          quiz("Which role can only look, without changing anything?", ["Editor", "Viewer", "Admin"], 1, "Viewers can see websites, analytics and leads, but can't change them."),
-        ],
-      },
+
       {
         id: "plans", title: "Plans and AI allowance",
         steps: [
@@ -458,7 +448,7 @@ export const COURSES: Course[] = [
       {
         id: "points", title: "Earn Caspa Points",
         steps: [
-          say("You earn **Caspa Points** for creating your first website, publishing websites, inviting friends who publish a website, teammates joining, and sharing feedback each week."),
+          say("You earn **Caspa Points** for creating your first website, publishing websites, inviting friends who publish a website, and sharing feedback each week."),
           img("rewards", "The Caspa Points page with balance, ways to earn and rewards"),
           say("Spend them on an extra website slot, or on extra AI generations once AI is switched on."),
           reply("Yay!"),

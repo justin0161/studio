@@ -15,11 +15,10 @@ export const metadata: Metadata = { title: "Billing & plans" };
 export default async function BillingPage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ data: plans }, { data: sub }, { count: siteCount }, { count: memberCount }, usage] = await Promise.all([
+  const [{ data: plans }, { data: sub }, { count: siteCount }, usage] = await Promise.all([
     supabase.from("plans").select("*").eq("active", true).order("sort"),
     supabase.from("subscriptions").select("*").eq("workspace_id", ctx.workspace.id).maybeSingle(),
     supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived"),
-    supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
     getUsage(supabase, ctx),
   ]);
   const stripeReady = Boolean(process.env.STRIPE_SECRET_KEY);
@@ -49,7 +48,6 @@ export default async function BillingPage() {
             <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">Websites</span><span className="tabular-nums">{WEBSITE_LIMIT_ENABLED ? `${siteCount ?? 0} / ${ctx.plan.max_websites}` : `${siteCount ?? 0} · no limit for now`}</span></div>{WEBSITE_LIMIT_ENABLED && <Meter value={siteCount ?? 0} max={ctx.plan.max_websites} />}</div>
             <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">AI generations &amp; edits</span><span className="tabular-nums">{usage.liveUsed} / {usage.limit}</span></div><Meter value={usage.liveUsed} max={usage.limit} />
               {!aiLive() && <p className="mt-1.5 text-xs text-ink-3">Demo mode: {usage.demoUsed} demo request{usage.demoUsed === 1 ? "" : "s"} this month (free, not counted).</p>}</div>
-            <div><div className="mb-1.5 flex justify-between"><span className="text-ink-2">Team members</span><span className="tabular-nums">{memberCount ?? 1} / {ctx.plan.team_members}</span></div><Meter value={memberCount ?? 1} max={ctx.plan.team_members} /></div>
           </div>
         </Card>
       </div>

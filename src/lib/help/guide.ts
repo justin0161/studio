@@ -114,12 +114,7 @@ export const ARTICLES: Article[] = [
     answer: "Install **Automations** and create \"when this happens, do that\" rules, or start from a recipe. For example: confirm every booking, publish 4 and 5 star reviews, or tag new subscribers. To send events to Slack, Discord, Teams, Google Chat, Zapier, Make, Pipedream or n8n, paste the webhook address from that service into a rule and press **Send a test**.",
     links: [{ label: "Automations", href: "/app/apps/automations" }],
   },
-  {
-    id: "team", title: "Invite your team",
-    words: "team invite member colleague staff add people roles owner admin editor viewer permission access share workspace",
-    answer: "Open **Team** to invite people by email. Share the invite link with them and they sign in with that email to join. Owners and admins manage everything, editors can change websites, and viewers can only look. How many people you can add depends on your plan.",
-    links: [{ label: "Team", href: "/app/team" }],
-  },
+
   {
     id: "plans", title: "Plans, upgrades and billing",
     words: "plan plans price pricing upgrade billing pay payment subscription cost free starter pro business agency limit invoice",
@@ -145,9 +140,15 @@ export const ARTICLES: Article[] = [
     links: [{ label: "Hosting", href: "/app/hosting" }],
   },
   {
+    id: "team", title: "Working with a team",
+    words: "team invite member colleague staff add people roles owner admin editor viewer permission access share workspace",
+    answer: "Team access is coming soon. For now each account has one workspace that only you can use. You can rename it in **Settings**.",
+    links: [{ label: "Settings", href: "/app/settings" }],
+  },
+  {
     id: "points", title: "Caspa Points",
     words: "points caspa points rewards reward earn spend credits ghost credits referral refer friend invite link bonus feedback redeem unlock extra website slot",
-    answer: "You earn **Caspa Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, teammates joining, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Caspa Points** in the sidebar.",
+    answer: "You earn **Caspa Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Caspa Points** in the sidebar.",
     links: [{ label: "Caspa Points", href: "/app/rewards" }],
   },
   {
@@ -261,7 +262,6 @@ export function pageHelp(path: string): PageHelp {
     where: "Learn", nudge: "Pick a course and I'll teach you, step by step. New here? Start with Your first website.",
     tips: [{ text: "Start with Your first website", href: "/app/learn/first-website" }, { text: "Learn to take bookings", href: "/app/learn/bookings" }],
   };
-  if (p === "/app/team") return { where: "your team", nudge: "Working with others? Invite them here.", tips: [{ text: "What can each role do?", ask: "How do team roles work?" }] };
   if (p === "/app/billing") return { where: "billing", nudge: "Questions about plans? Ask away.", tips: [{ text: "How do AI generations work?", ask: "How do AI generations and demo mode work?" }] };
   if (p === "/app/settings") return { where: "settings", nudge: "Need to change your password or name? It's all here.", tips: [] };
   return {
@@ -281,4 +281,4 @@ export function guideText(): string {
 }
 
 /** Pages the AI helper may link to. */
-export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/team", "/app/billing", "/app/settings", "/app/rewards", "/app/learn", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];
+export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/billing", "/app/settings", "/app/rewards", "/app/learn", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];

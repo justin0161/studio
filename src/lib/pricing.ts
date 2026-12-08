@@ -9,7 +9,7 @@ export const PLAN_FEATURES: Record<string, PlanFeature[]> = {
   free: [{ text: "1 website" }, { text: "AI website builder" }, { text: "Website editor" }, { text: "Caspa branding" }],
   pro: [{ text: "5 websites" }, { text: "Custom domains", soon: true }, { text: "Website hosting" }, { text: "Remove Caspa branding" }],
   agency: [{ text: "30 websites" }, { text: "Custom domains", soon: true }, { text: "Website hosting" }, { text: "White-label branding", soon: true }, { text: "Client management", soon: true }],
-  enterprise: [{ text: "Custom website limits" }, { text: "Unlimited team members" }, { text: "Dedicated support" }, { text: "Custom solutions" }],
+  enterprise: [{ text: "Custom website limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom solutions" }],
 };
 
 /** The plan highlighted as "Most popular". */

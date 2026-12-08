@@ -9,7 +9,7 @@ import { EnquiryForm } from "./EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Caspa Enterprise",
-  description: "Custom website limits, unlimited team members, dedicated support and custom solutions. Tell us what you need.",
+  description: "Custom website limits, dedicated support and custom solutions. Tell us what you need.",
 };
 
 export default async function EnterprisePage() {

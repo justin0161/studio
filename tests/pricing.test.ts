@@ -18,7 +18,7 @@ describe("pricing", () => {
 
   it("flags features that aren't built yet", () => {
     const soon = Object.values(PLAN_FEATURES).flat().filter((f) => f.soon).map((f) => f.text);
-    expect(new Set(soon)).toEqual(new Set(["Custom domains", "White-label branding", "Client management"]));
+    expect(new Set(soon)).toEqual(new Set(["Custom domains", "White-label branding", "Client management", "Unlimited team members"]));
   });
 
   it("falls back to the database list for unknown plans", () => {

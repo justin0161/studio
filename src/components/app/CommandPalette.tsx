@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   ArrowRight, BarChart3, Blocks, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
-  Search, Server, Settings, Shield, Sparkles, Users,
+  Search, Server, Settings, Shield, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,6 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },
-  { id: "p-team", label: "Team", href: "/app/team", icon: Users },
   { id: "p-billing", label: "Plan & billing", href: "/app/billing", icon: CreditCard },
 ];
 const ACTIONS: Omit<Entry, "group" | "words">[] = [
