@@ -8,6 +8,7 @@ import type { FontKey, Theme } from "./schema";
 import type { Look } from "./industries";
 import type { Template, TemplateCategory } from "./templates";
 import { EXTRA_NICHES } from "./industries-extra";
+import { BUSINESS_TYPES } from "./business-directory";
 
 export const CATEGORY: Record<string, TemplateCategory> = {
   restaurant: "food", bakery: "food", cafe: "food", bar: "food", brewery: "food", vineyard: "food", streetfood: "food", catering: "food",
@@ -27,6 +28,7 @@ export const CATEGORY: Record<string, TemplateCategory> = {
   charity: "community", church: "community",
   garage: "motoring", detailing: "motoring",
   ...Object.fromEntries(EXTRA_NICHES.map(([, def, category]) => [def.key, category])),
+  ...Object.fromEntries(BUSINESS_TYPES.map(([, def, category]) => [def.key, category])),
 };
 
 type Hero = Template["hero"];

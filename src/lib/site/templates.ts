@@ -34,6 +34,11 @@ export const TEMPLATE_CATEGORIES = [
   { key: "community", label: "Community & charity" },
   { key: "motoring", label: "Motoring" },
   { key: "pets", label: "Pets & animals" },
+  { key: "leisure", label: "Entertainment & leisure" },
+  { key: "industry", label: "Industrial & manufacturing" },
+  { key: "outdoor", label: "Agriculture & outdoor" },
+  { key: "lifestyle", label: "Personal & lifestyle" },
+  { key: "specialist", label: "Specialist services" },
 ] as const;
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]["key"];
 

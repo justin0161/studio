@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Box, Eye, LayoutTemplate, SearchX, Sparkles, Star } from "lucide-react";
+import { Box, ChevronDown, Eye, LayoutTemplate, SearchX, Sparkles, Star, Store } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
@@ -10,7 +10,8 @@ import {
 } from "@/lib/site/templates";
 import { COLOUR_FILTERS, SORTS, searchTemplateLibrary, suggestionIndex, type TemplateFilters as Filters } from "@/lib/site/template-search";
 import { TemplateFilters } from "./TemplateFilters";
-import { CATEGORY_LABELS, COLOUR_LABELS, LOOK_LABELS, MOTION_LABELS, PAGE_LABELS, SORT_LABELS, labelFor } from "./labels";
+import { CATEGORY_LABELS, COLOUR_LABELS, DIRECTORY_LABELS, LOOK_LABELS, MOTION_LABELS, PAGE_LABELS, SORT_LABELS, labelFor } from "./labels";
+import { BUSINESS_DIRECTORY } from "@/lib/site/business-directory";
 import { UseTemplateButton } from "./UseTemplateButton";
 import { ThreeDShowcase, type DimensionTile } from "./ThreeDShowcase";
 import { DIMENSIONS, dimensionPhotos, dimensionsOf } from "@/lib/site/three-d";
@@ -57,6 +58,35 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
 
       <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined, top: undefined, d3: undefined })} topCount={topCount} d3Count={d3Count}
         suggestions={suggestionIndex()} popular={popular} />
+
+      {showD3 && !filters.d3 && (
+        <section className="mt-8" aria-labelledby="directory-title">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-soft text-ink-2"><Store className="size-4" /></span>
+            <div>
+              <h2 id="directory-title" className="text-[15.5px] font-semibold">Every kind of business</h2>
+              <p className="text-[13px] text-ink-3">Pick your business to see its themes, or just type what you do in the search box.</p>
+            </div>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {BUSINESS_DIRECTORY.map((grp) => (
+              <details key={grp.title} className="group rounded-2xl bg-panel ring-1 ring-line open:ring-line-2 open:sm:col-span-2 open:xl:col-span-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium [&::-webkit-details-marker]:hidden">
+                  <span>{labelFor(DIRECTORY_LABELS, grp.title, grp.title)} <span className="font-normal text-ink-3">· {grp.items.length}</span></span>
+                  <ChevronDown className="size-4 text-ink-3 transition group-open:rotate-180" />
+                </summary>
+                <div className="flex flex-wrap gap-1.5 px-4 pb-4">
+                  {grp.items.map(([label]) => (
+                    <Link key={label} href={href({ q: label })} className="rounded-full bg-soft px-3 py-1.5 text-[13px] text-ink-2 ring-1 ring-inset ring-line transition hover:bg-accent-soft hover:text-accent-ink">
+                      {labelFor(DIRECTORY_LABELS, label, label)}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       {showD3 && <ThreeDShowcase tiles={d3Tiles} active={filters.d3} total={d3Count} allHref={href({ d3: filters.d3 === "any" ? undefined : "any" })} />}
 

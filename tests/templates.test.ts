@@ -3,6 +3,7 @@ import { HANDMADE_TEMPLATES, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, page
 import { DESIGN_STYLES } from "@/lib/site/templates-generated";
 import { searchTemplateLibrary, searchTemplates, suggestionIndex } from "@/lib/site/template-search";
 import { INDUSTRIES } from "@/lib/site/industries";
+import { BUSINESS_DIRECTORY } from "@/lib/site/business-directory";
 import { assessSite } from "@/lib/site/quality";
 
 function expectGoodSite(t: Template) {
@@ -109,6 +110,38 @@ describe("template library", () => {
     expect(searchTemplates({ pages: "one" }).every((t) => pageCount(t) === 1)).toBe(true);
     expect(searchTemplates({ category: "food", look: "bold" }).every((t) => t.category === "food" && t.look === "bold")).toBe(true);
     expect(searchTemplates({ q: "zzzz" })).toEqual([]);
+  });
+});
+
+describe("business directory", () => {
+  const items = BUSINESS_DIRECTORY.flatMap((g) => g.items);
+
+  it("lists every kind of business in 20 groups, each backed by real themes", () => {
+    expect(BUSINESS_DIRECTORY.length).toBe(20);
+    expect(items.length).toBe(375);
+    expect(new Set(items.map(([label]) => label.toLowerCase())).size).toBe(items.length);
+    for (const [label, key] of items) {
+      expect(INDUSTRIES.some((i) => i.key === key), label).toBe(true);
+      expect(TEMPLATES.filter((t) => t.industry === key).length, label).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("finds each business by the name people use for it, its own themes first", () => {
+    const misses: string[] = [];
+    for (const [label, key] of items) {
+      const singular = label.toLowerCase().replace(/ies$/, "y").replace(/(ch|sh|x)es$/, "$1").replace(/([^s])s$/, "$1");
+      for (const q of [label, singular]) {
+        const top = searchTemplates({ q }).slice(0, 6);
+        if (top.length < 6 || !top.every((t) => t.industry === key)) misses.push(`${q} → ${top.map((t) => t.industry).join(",")}`);
+      }
+    }
+    expect(misses).toEqual([]);
+  }, 120_000);
+
+  it("gives every new business type its own words, not a copy of another's", () => {
+    const keys = new Set(items.map(([, k]) => k));
+    const intros = INDUSTRIES.filter((i) => keys.has(i.key)).map((i) => i.intro);
+    expect(new Set(intros).size).toBe(intros.length);
   });
 });
 

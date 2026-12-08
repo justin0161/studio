@@ -1,6 +1,7 @@
 import type { FontKey, IconKey } from "./schema";
 import { MORE_NICHES } from "./industries-more";
 import { EXTRA_NICHES } from "./industries-extra";
+import { BUSINESS_DIRECTORY, BUSINESS_TYPES } from "./business-directory";
 
 export type Industry = {
   key: string;
@@ -1179,9 +1180,46 @@ NICHES.push(...EXTRA_NICHES.map(([baseKey, def]) => {
   return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
 }));
 
+// The business directory (business-directory.ts): hundreds more types, each hand-written.
+NICHES.push(...BUSINESS_TYPES.map(([baseKey, def]) => {
+  const base = NICHES.find((b) => b.key === baseKey) ?? BASE.find((b) => b.key === baseKey);
+  if (!base) throw new Error(`Unknown base industry ${baseKey}`);
+  return { ...base, ...def, copy: { ...base.copy, ...def.copy } };
+}));
+
 export const INDUSTRIES: Industry[] = [...NICHES, ...BASE];
 
+const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+/** "Pizza shops" also matches "pizza shop"; "Breweries" also "brewery"; "Coaches" also "coach". */
+const forms = (phrase: string): string[] => {
+  const words = plain(phrase).split(" ");
+  const last = words.pop()!;
+  const ends = new Set([last]);
+  if (/ies$/.test(last)) ends.add(last.slice(0, -3) + "y");
+  else if (/(ch|sh|x|ss)es$/.test(last)) ends.add(last.slice(0, -2));
+  else if (/[^s]s$/.test(last)) ends.add(last.slice(0, -1));
+  return [...ends].map((e) => [...words, e].join(" "));
+};
+// Every name a business type goes by: its label and the directory's names for it, longest first.
+let PHRASES: [phrase: string, key: string][] | null = null;
+const longestFirst = (list: [string, string][]) => list.sort((a, b) => b[0].length - a[0].length);
+const phrases = () => PHRASES ??= [
+  ...longestFirst([
+    ...BUSINESS_DIRECTORY.flatMap((g) => g.items.flatMap(([label, key]) => forms(label).map((f) => [f, key] as [string, string]))),
+    ...INDUSTRIES.filter((i) => i.key !== "general").flatMap((i) => forms(i.label).map((f) => [f, i.key] as [string, string])),
+  ]),
+  // Then two-word keywords, specific enough to name a business too ("wedding photography").
+  ...longestFirst(BUSINESS_TYPES.flatMap(([, def]) => def.keywords.filter((k) => k.includes(" ")).map((k) => [plain(k), def.key] as [string, string]))),
+];
+
 export function detectIndustry(text: string): Industry {
+  // In a short description, a business named outright ("we're a fish and chip shop") wins
+  // over keyword guessing. Whole websites mention too many things for that to be safe.
+  if (text.length <= 240) {
+    const said = ` ${plain(text)} `;
+    const named = phrases().find(([p]) => said.includes(` ${p} `));
+    if (named) return INDUSTRIES.find((i) => i.key === named[1])!;
+  }
   const t = " " + text.toLowerCase() + " ";
   let best: Industry | null = null;
   let bestScore = 0;

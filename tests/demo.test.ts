@@ -91,14 +91,18 @@ describe("industry detection", () => {
     ["Family dentist offering Invisalign in Leeds", "dental"],
     ["Emergency plumber and boiler engineer in Cardiff", "plumber"],
     ["Chartered accountants for small businesses", "accountant"],
-    ["Wedding photographer based in the Cotswolds", "photographer"],
+    ["Wedding photographer based in the Cotswolds", "weddingphoto"],
     ["A florist offering same-day bouquets", "florist"],
     ["An elegant florist in Bath with same-day flower delivery", "florist"],
-    ["A wedding planner called Ever After Events in York", "events"],
+    ["A wedding planner called Ever After Events in York", "weddingplanner"],
     ["Reformer Pilates studio in Clapham", "pilates"],
-    ["A day spa with massage and facials", "spa"],
+    ["A day spa with massage and facials", "dayspa"],
     ["A SaaS analytics startup", "tech"],
-    ["An Italian restaurant in Bristol", "restaurant"],
+    ["An Italian restaurant in Bristol", "italian"],
+    ["We're a family pub with a beer garden", "pub"],
+    ["Tree surgeon covering North Yorkshire", "treesurgeon"],
+    ["I run a mobile dog grooming van", "mobilegroom"],
+    ["CNC machining for aerospace parts", "cnc"],
   ])("%s", async (prompt, key) => {
     const { detectIndustry } = await import("@/lib/site/industries");
     expect(detectIndustry(prompt).key).toBe(key);

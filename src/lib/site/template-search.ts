@@ -3,6 +3,7 @@
 // templates first. Pure functions over the template list, so it's easy to test.
 
 import { INDUSTRIES } from "./industries";
+import { BUSINESS_DIRECTORY } from "./business-directory";
 import { distance, fold, type Suggestion } from "./template-suggest";
 export type { Suggestion };
 import { DIMENSIONS, dimensionsOf } from "./three-d";
@@ -106,6 +107,32 @@ function stems(w: string): string[] {
   return out;
 }
 
+// ---------- the business directory ----------
+
+/** What people call each business type (e.g. "Arborists" and "Tree surgeons" for one type). */
+const DIRECTORY_NAMES = new Map<string, string[]>();
+/** A whole query that names a business type, in any spelling of its last word, e.g. "italian restaurant". */
+const DIRECTORY_PHRASES = new Map<string, string>();
+for (const grp of BUSINESS_DIRECTORY) for (const [label, key] of grp.items) {
+  DIRECTORY_NAMES.set(key, [...(DIRECTORY_NAMES.get(key) ?? []), label]);
+  const words = fold(label).split(" ");
+  const last = words.pop()!;
+  for (const form of stems(last)) {
+    const phrase = [...words, form].join(" ");
+    if (!DIRECTORY_PHRASES.has(phrase)) DIRECTORY_PHRASES.set(phrase, key);
+  }
+}
+const directoryMatch = (q: string): string | undefined => {
+  const words = fold(q).split(" ").filter(Boolean);
+  if (!words.length) return undefined;
+  const last = words.pop()!;
+  for (const form of stems(last)) {
+    const hit = DIRECTORY_PHRASES.get([...words, form].join(" "));
+    if (hit) return hit;
+  }
+  return undefined;
+};
+
 // ---------- index ----------
 
 type Field = { text: string; tokens: string[]; weight: number };
@@ -126,6 +153,7 @@ function index(): Entry[] {
       fields: [
         field(tpl.name, 10),
         field(ind.label, 8),
+        field((DIRECTORY_NAMES.get(ind.key) ?? []).flatMap((n) => fold(n).split(" ").flatMap(stems)).join(" "), 5),
         field(tpl.tags.join(" "), 6),
         field(ind.keywords.join(" "), 5),
         field(tpl.style, 4),
@@ -242,7 +270,10 @@ export function searchTemplateLibrary(f: TemplateFilters): TemplateSearch {
         if (all2.length) { rows = rows2; all = all2; corrected = fixed.join(" "); }
       }
     }
-    if (all.length) scored = all.map((r) => ({ e: r.e, score: r.total * 1000 - r.e.order }));
+    // A query that names a business type exactly ("Pubs", "Tree surgeons") puts that type first.
+    const named = directoryMatch(f.q ?? "");
+    const bonus = (e: Entry) => (named && e.tpl.industry === named ? 100 : 0);
+    if (all.length) scored = all.map((r) => ({ e: r.e, score: (r.total + bonus(r.e)) * 1000 - r.e.order }));
     else {
       // Nothing matches every word: show the closest, best first.
       const some = rows.filter((r) => r.total > 0);
@@ -279,7 +310,7 @@ export function suggestionIndex(): Suggestion[] {
   for (const t of TEMPLATES) byIndustry.set(t.industry, (byIndustry.get(t.industry) ?? 0) + 1);
   const entries = index();
   return [
-    ...INDUSTRIES.filter((i) => byIndustry.has(i.key)).map((i): Suggestion => ({ kind: "business", label: i.label, count: byIndustry.get(i.key), q: i.label, hint: i.keywords.slice(0, 8).join(" ") })),
+    ...INDUSTRIES.filter((i) => byIndustry.has(i.key)).map((i): Suggestion => ({ kind: "business", label: i.label, count: byIndustry.get(i.key), q: i.label, hint: [...(DIRECTORY_NAMES.get(i.key) ?? []), ...i.keywords.slice(0, 8)].join(" ") })),
     ...[...new Set(TEMPLATES.map((t) => t.category))].map((c): Suggestion => ({ kind: "category", label: categoryLabel(c), category: c, count: TEMPLATES.filter((t) => t.category === c).length })),
     ...COLOUR_FILTERS.map((c): Suggestion => ({ kind: "colour", label: c.label, colour: c.key, count: entries.filter((e) => e.colours.includes(c.key)).length })),
     ...TEMPLATES.filter((t) => t.topPick || !t.styleKey).map((t): Suggestion => ({ kind: "template", label: t.name, id: t.id, hint: industryOf(t).label })),

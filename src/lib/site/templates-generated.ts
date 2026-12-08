@@ -9,6 +9,7 @@
 import { INDUSTRIES, type Industry, type Look } from "./industries";
 import type { FontKey, Theme } from "./schema";
 import { CATEGORY } from "./templates-modern";
+import { BUSINESS_TYPES } from "./business-directory";
 import type { Template, TemplateCategory } from "./templates";
 
 type Mode = "light" | "warm" | "pastel" | "earth" | "vivid" | "mono" | "dark" | "midnight" | "ink";
@@ -41,7 +42,7 @@ export const DESIGN_STYLES: DesignStyle[] = [
   { key: "swiss", label: "Swiss grid minimal", look: "bold", hero: "centered", motion: "lively", radius: "none", fonts: ["inter-tight", "inter-tight"], mode: "mono", plan: "story", tags: ["minimal", "grid", "typographic", "clean"], stems: ["Grid", "Form", "Axis", "Plain", "Line", "Index", "Frame", "Modul"] },
   { key: "bento", label: "Bento grid modern", look: "bold", hero: "split", motion: "lively", radius: "lg", fonts: ["geist", "geist"], mode: "light", plan: "complete", tags: ["bento", "cards", "modern", "app-like"], stems: ["Bento", "Tile", "Block", "Cube", "Mosaic", "Panel", "Kit", "Stack"] },
   { key: "magazine", label: "Magazine editorial", look: "editorial", hero: "editorial", motion: "lively", radius: "none", fonts: ["newsreader", "figtree"], mode: "warm", plan: "full", tags: ["magazine", "serif", "editorial", "story-led"], stems: ["Folio", "Chapter", "Journal", "Column", "Margin", "Edition", "Press", "Quill"], flagship: true },
-  { key: "pastel", label: "Soft pastel calm", look: "soft", hero: "split", motion: "lively", radius: "lg", fonts: ["figtree", "figtree"], mode: "pastel", plan: "core", tags: ["pastel", "friendly", "calm", "rounded"], stems: ["Petal", "Cloud", "Blush", "Meadow", "Dew", "Mellow", "Honey", "Breeze"], notFor: ["motoring"] },
+  { key: "pastel", label: "Soft pastel calm", look: "soft", hero: "split", motion: "lively", radius: "lg", fonts: ["figtree", "figtree"], mode: "pastel", plan: "core", tags: ["pastel", "friendly", "calm", "rounded"], stems: ["Petal", "Cloud", "Blush", "Meadow", "Dew", "Mellow", "Honey", "Breeze"], notFor: ["motoring", "industry"] },
   { key: "brutal", label: "Neo-brutalist bold", look: "bold", hero: "gradient", motion: "lively", radius: "none", fonts: ["unbounded", "inter"], mode: "vivid", plan: "one", tags: ["brutalist", "loud", "bold", "one page"], stems: ["Loud", "Block", "Punch", "Hype", "Volt", "Riot", "Bang", "Kick"], notFor: ["health"] },
   { key: "luxe", label: "Quiet luxury", look: "editorial", hero: "zoom", motion: "cinematic", radius: "none", fonts: ["cormorant", "instrument-sans"], mode: "warm", plan: "story", tags: ["luxury", "elegant", "premium", "serif"], stems: ["Maison", "Atelier", "Sable", "Ivory", "Linen", "Cashmere", "Gilt", "Opaline"], flagship: true, notFor: ["education", "community"] },
   { key: "organic", label: "Organic earthy", look: "soft", hero: "image-bg", motion: "lively", radius: "lg", fonts: ["fraunces", "figtree"], mode: "earth", plan: "core", tags: ["natural", "earthy", "organic", "warm"], stems: ["Fern", "Clay", "Root", "Moss", "Willow", "Acorn", "Bramble", "Hazel"] },
@@ -58,7 +59,7 @@ export const DESIGN_STYLES: DesignStyle[] = [
   { key: "gallery", label: "Gallery minimal", look: "editorial", hero: "image-bg", motion: "lively", radius: "none", fonts: ["instrument-sans", "instrument-sans"], mode: "mono", plan: "work", tags: ["gallery", "portfolio", "minimal", "photo-led"], stems: ["Gallery", "Studio", "Exhibit", "Canvas", "Plate", "Archive", "Showroom", "Salon"] },
   { key: "forest", label: "Deep forest dark", look: "editorial", hero: "zoom", motion: "lively", radius: "sm", fonts: ["fraunces", "geist"], mode: "dark", plan: "core", tags: ["dark", "moody", "nature", "serif"], stems: ["Forest", "Pine", "Cedar", "Juniper", "Spruce", "Birch", "Alder", "Larch"] },
   { key: "product", label: "Clean product", look: "bold", hero: "gradient", motion: "lively", radius: "md", fonts: ["plus-jakarta", "plus-jakarta"], mode: "light", plan: "complete", tags: ["clean", "product", "startup", "modern"], stems: ["Bright", "Clear", "Simple", "Fresh", "Swift", "Smart", "Easy", "Neat"] },
-  { key: "boutique", label: "Boutique serif", look: "soft", hero: "editorial", motion: "lively", radius: "md", fonts: ["bodoni-moda", "figtree"], mode: "pastel", plan: "complete", tags: ["boutique", "elegant", "feminine", "serif"], stems: ["Rosé", "Belle", "Camellia", "Peony", "Lace", "Silk", "Posy", "Rosette"], notFor: ["motoring", "trades"] },
+  { key: "boutique", label: "Boutique serif", look: "soft", hero: "editorial", motion: "lively", radius: "md", fonts: ["bodoni-moda", "figtree"], mode: "pastel", plan: "complete", tags: ["boutique", "elegant", "feminine", "serif"], stems: ["Rosé", "Belle", "Camellia", "Peony", "Lace", "Silk", "Posy", "Rosette"], notFor: ["motoring", "trades", "industry", "specialist"] },
   { key: "scroll", label: "One-page scroll story", look: "soft", hero: "zoom", motion: "cinematic", radius: "lg", fonts: ["sora", "inter"], mode: "light", plan: "one", tags: ["one page", "scroll", "story", "cinematic"], stems: ["Scroll", "Journey", "Path", "Trail", "Chapter One", "Wander", "Drift", "Unfold"] },
   { key: "sand", label: "Warm minimal", look: "soft", hero: "split", motion: "cinematic", radius: "md", fonts: ["instrument-sans", "instrument-sans"], mode: "earth", plan: "story", tags: ["minimal", "warm", "neutral", "calm"], stems: ["Sand", "Dune", "Oat", "Stone", "Terra", "Ochre", "Sienna", "Umber"] },
   { key: "midnight", label: "Midnight editorial", look: "editorial", hero: "editorial", motion: "cinematic", radius: "none", fonts: ["cormorant", "geist"], mode: "midnight", plan: "core", tags: ["dark", "editorial", "luxury", "serif"], stems: ["Midnight", "Nocturne", "Starlight", "Moonrise", "Eclipse", "Dusk", "Twilight", "Lunar"], flagship: true, notFor: ["education"] },
@@ -114,7 +115,13 @@ function paletteFor(mode: Mode, brand: string): Template["palette"] {
 }
 
 const DARK_MODES: Mode[] = ["dark", "midnight", "ink"];
-const CHILDREN = new Set(["nursery", "kidsclub", "kidsparty", "tutor"]);
+const CHILDREN = new Set(["nursery", "kidsclub", "kidsparty", "tutor", "primaryschool", "softplay", "entertainer", "toys", "trampoline"]);
+// Businesses that deal with loss stay calm: no neon, loud or playful styles.
+const SOMBRE = new Set(["funeral", "funeralflorist", "memorials"]);
+const LOUD = new Set(["neon", "brutal", "playful", "retro", "kinetic"]);
+// Each business type from the directory gets this many styles, so the library stays browsable.
+const DIRECTORY_KEYS = new Set(BUSINESS_TYPES.map(([, def]) => def.key));
+const DIRECTORY_CAP = 10;
 
 // ---------- pages ----------
 
@@ -157,6 +164,7 @@ export function generateTemplates(handmade: Template[]): Template[] {
   const headlines = new Set(handmade.flatMap((t) => (t.copy ? [t.copy[0]] : [])));
   const inds = INDUSTRIES.filter((i) => CATEGORY[i.key]);
   const out: Template[] = [];
+  const count = new Map<string, number>();
 
   // Round-robin, so neighbouring templates differ in both business type and style.
   for (let round = 0; round < DESIGN_STYLES.length; round++) {
@@ -166,6 +174,8 @@ export function generateTemplates(handmade: Template[]): Template[] {
       if (st.notFor?.includes(CATEGORY[ind.key])) return;
       // Children's businesses stay bright and friendly.
       if (CHILDREN.has(ind.key) && (DARK_MODES.includes(st.mode) || st.key === "luxe")) return;
+      if (SOMBRE.has(ind.key) && (LOUD.has(st.key) || st.mode === "vivid")) return;
+      if (DIRECTORY_KEYS.has(ind.key) && (count.get(ind.key) ?? 0) >= DIRECTORY_CAP) return;
       const pages = pagesFor(st.plan, ind);
       const layout = `${ind.key}|${st.look}|${st.hero}|${pages.length}`;
       if (layouts.has(layout)) return;
@@ -190,6 +200,7 @@ export function generateTemplates(handmade: Template[]): Template[] {
       if (ids.has(id)) return;
 
       names.add(name.toLowerCase()); ids.add(id); layouts.add(layout); headlines.add(headline);
+      count.set(ind.key, (count.get(ind.key) ?? 0) + 1);
       const palette = paletteFor(st.mode, ind.palette.primary);
       out.push({
         id, name, industry: ind.key, category: CATEGORY[ind.key], style: st.label, look: st.look, palette, fonts: st.fonts,
