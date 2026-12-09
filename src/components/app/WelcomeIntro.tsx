@@ -13,7 +13,7 @@ type Phase = "idle" | "flight" | "open";
 
 /**
  * The first thing a new person sees: Caspa flies across the screen, leaving a trail of sparkles,
- * then opens the intro video. Plays by itself once per person; Learn and the help menu replay it.
+ * then opens the intro video. Plays by itself once, the first time someone signs in to a real account; Learn and the help menu replay it.
  */
 export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
   const path = usePathname() || "/app";
@@ -28,9 +28,14 @@ export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
   }, []);
 
   // First visit: wait a moment so the dashboard has painted, then fly in. Not in the middle of creating a website.
+  // It counts as seen the moment it starts, so leaving or skipping part-way never brings it back.
   useEffect(() => {
     if (!firstVisit || marked.current || path.startsWith("/app/create")) return;
-    const t = setTimeout(() => open(false), 900);
+    const t = setTimeout(() => {
+      marked.current = true;
+      markIntroSeen().catch(() => {});
+      open(false);
+    }, 900);
     return () => clearTimeout(t);
   }, [firstVisit, path, open]);
 
@@ -39,13 +44,6 @@ export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
     window.addEventListener(INTRO_EVENT, on);
     return () => window.removeEventListener(INTRO_EVENT, on);
   }, [open]);
-
-  // Once the video is showing, it counts as seen (it's always one click away in Learn).
-  useEffect(() => {
-    if (phase !== "open" || marked.current || !firstVisit) return;
-    marked.current = true;
-    markIntroSeen().catch(() => {});
-  }, [phase, firstVisit]);
 
   if (phase === "idle") return null;
   return (

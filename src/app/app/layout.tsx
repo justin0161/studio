@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       // Of the thousands of themes, the palette names the hand-made ones and top picks.
       templates={TEMPLATES.filter((t) => t.topPick || !t.styleKey).map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
       templateTotal={TEMPLATES.length}
-      firstVisit={!ctx.profile.intro_seen}
+      firstVisit={!ctx.profile.intro_seen && !ctx.isGuest}
     >
       {children}
     </AppShell>
