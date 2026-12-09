@@ -440,6 +440,7 @@ export default async function Home() {
               ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
               ["Can I use Caspa Studio for client work?", "Yes. Build a website for each client from your dashboard. The Agency plan includes up to 30 websites. Team access, white-label branding and client management are coming soon."],
               ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
+              ["Is the website limit per month?", "No. It’s how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
               ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on the Starter plan and above."],
               ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],
               ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
