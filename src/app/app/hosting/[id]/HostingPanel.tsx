@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { addDomain, deleteSite, publishSite, removeDomain, renameSite, restoreVersion, unpublishSite } from "@/app/actions/sites";
 import { HandoverPanel, type PendingHandover } from "./HandoverPanel";
 import { changeSlug, checkDomainDns, checkHealth, deleteSiteFile, getBackup, listSiteFiles, type DnsRecordCheck, type HealthRow, type SiteFile } from "@/app/actions/hosting";
+import { SITES, siteHref, siteUrl } from "@/lib/domains";
 
 type Tab = "overview" | "domains" | "files" | "backups" | "handover" | "settings";
 
@@ -98,7 +99,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
   const [error, setError] = useState("");
   const [status, setStatus] = useState(data.site.status);
   const online = status === "published";
-  const liveUrl = `${data.origin}/s/${data.site.slug}`;
+  const liveUrl = siteUrl(data.site.slug, data.origin);
 
   const setTab = (t: Tab) => {
     setTabState(t);
@@ -139,7 +140,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       {/* ---- the website, in one simple card */}
       <div className="rounded-2xl bg-panel p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <a href={online ? `/s/${data.site.slug}` : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="block w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-line sm:w-44" aria-label={online ? "Visit site" : "Edit website"}>
+          <a href={online ? siteHref(data.site.slug) : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="block w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-line sm:w-44" aria-label={online ? "Visit site" : "Edit website"}>
             <div className={cn(!online && "opacity-70 grayscale")}>{preview}</div>
           </a>
           <div className="min-w-0 flex-1">
@@ -156,7 +157,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
             {online
-              ? <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={btnDark}><ExternalLink className="size-4" />Visit site</a>
+              ? <a href={siteHref(data.site.slug)} target="_blank" rel="noopener" className={btnDark}><ExternalLink className="size-4" />Visit site</a>
               : data.canEdit && <button onClick={goLive} disabled={pending} className={cn(btn, "bg-good text-white hover:brightness-110")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Put it online</button>}
             <Link href={`/editor/${data.site.id}`} className={btnGhost}><PenLine className="size-4" />Edit website</Link>
           </div>
@@ -309,7 +310,7 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
   const [host, setHost] = useState("");
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const liveUrl = `${data.origin}/s/${data.site.slug}`;
+  const liveUrl = siteUrl(data.site.slug, data.origin);
   return (
     <div className="space-y-5">
       <Panel title="Your free address" description={online ? "This is your website's address right now. Share it anywhere." : "Your website will be at this address once you put it online."}>
@@ -317,7 +318,7 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
           <Lock className="size-4 shrink-0 text-good" />
           <p className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{liveUrl.replace(/^https?:\/\//, "")}</p>
           <CopyButton text={liveUrl} />
-          {online && <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-line"><ExternalLink className="size-3.5" />Open</a>}
+          {online && <a href={siteHref(data.site.slug)} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-line"><ExternalLink className="size-3.5" />Open</a>}
         </div>
       </Panel>
 
@@ -580,13 +581,14 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
         <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await changeSlug(data.site.id, slug); say("slug", r as { ok: boolean; error?: string }, "Address updated."); if (r.ok) router.refresh(); }); }}>
           <div className="flex gap-2">
             <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line-2 bg-panel ps-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
-              <span className="shrink-0 text-[13px] text-ink-3">/s/</span>
+              {!SITES && <span className="shrink-0 text-[13px] text-ink-3">/s/</span>}
               <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="h-full min-w-0 flex-1 bg-transparent px-1 text-[14px] outline-none" disabled={!data.canEdit} aria-label="Web address" maxLength={48} />
+              {SITES && <span className="shrink-0 pe-3 text-[13px] text-ink-3">.{SITES.host}</span>}
             </div>
             <button disabled={busy || !data.canEdit || slug === data.site.slug} className={btnDark}>Save</button>
           </div>
         </form>
-        <p className="mt-2 truncate text-[12.5px] text-ink-3">{data.origin.replace(/^https?:\/\//, "")}/s/{slug || "…"}</p>
+        <p className="mt-2 truncate text-[12.5px] text-ink-3">{siteUrl(slug || "…", data.origin).replace(/^https?:\/\//, "")}</p>
         {msgFor("slug")}
       </Panel>
       <Panel title="Server details" description="For reference." className="lg:col-span-2">

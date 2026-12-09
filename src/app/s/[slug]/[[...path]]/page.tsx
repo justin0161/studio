@@ -7,7 +7,7 @@ import { appLinks, matchAppRoute, type AppRoute } from "@/lib/apps/site-pages";
 import type { Page } from "@/lib/site/schema";
 import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
-import { loadAppItems, loadPublicSite, requestOrigin, requestTime } from "@/lib/apps/public";
+import { loadAppItems, loadPublicSite, requestOrigin, requestTime, siteBaseUrl, sitePathBase } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
 
 type Params = { slug: string; path?: string[] };
@@ -25,7 +25,7 @@ async function appMetadata(site: Site, route: AppRoute, path: string[]): Promise
   const items = await loadAppItems(site.slug, route.app);
   const m = appMeta(route, site.apps, items, site.doc.brand.name);
   if (!m.found) return { title: "Not found" };
-  const url = `${await requestOrigin()}/s/${site.slug}/${path.join("/")}`;
+  const url = `${await siteBaseUrl(site.slug)}/${path.join("/")}`;
   const image = m.image || site.seo?.social.image || undefined;
   return {
     title: { absolute: m.title }, description: m.description || undefined,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!seo) return base;
 
   // SEO Booster is installed: canonical address, sharing cards, indexing rules and verification.
-  const url = pageUrl(`${await requestOrigin()}/s/${site.slug}`, page);
+  const url = pageUrl(await siteBaseUrl(site.slug), page);
   const image = seo.social.image || undefined;
   return {
     ...base,
@@ -71,7 +71,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
   if (!site) notFound();
   const found = resolve(site, path);
   if (!found) notFound();
-  const base = `/s/${site.slug}`;
+  const base = await sitePathBase(site.slug);
   const extraLinks = appLinks(site.apps, site.doc.pages.map((p) => p.slug));
   const basket = site.apps.store ? <ShopBasket slug={site.slug} base={base} store={site.apps.store} /> : null;
   const apps = (pagePath: string) => (site.bookings || site.reviews || site.signups) && (
@@ -96,7 +96,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
   }
 
   const page = found.page;
-  const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, `${await requestOrigin()}/s/${site.slug}`, site.reviews?.summary) : null;
+  const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, await siteBaseUrl(site.slug), site.reviews?.summary) : null;
   return (
     <>
       {/* Structured data is built from validated settings and escaped for a <script> tag. */}

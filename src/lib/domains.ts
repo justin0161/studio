@@ -58,6 +58,83 @@ export function resolvePress(raw: string | undefined | null, d: Domains | null):
 
 export const PRESS = resolvePress(process.env.NEXT_PUBLIC_PRESS_URL, DOMAINS);
 
+/**
+ * Customer websites, each on its own address: NEXT_PUBLIC_SITES_DOMAIN=caspa.website gives
+ * every published website https://<its-name>.caspa.website. The domain and its wildcard
+ * (*.caspa.website) must both point at this deployment. Without it, websites stay at /s/<name>.
+ * Customer websites deliberately live on a separate domain from the app, so they never share
+ * its cookies and a bad page can't harm the app's reputation.
+ */
+export type SitesDomain = { host: string; protocol: "https:" | "http:" };
+
+export function resolveSitesDomain(raw: string | undefined | null, d: Domains | null = null): SitesDomain | null {
+  let v = (raw ?? "").trim().toLowerCase().replace(/\/+$/, "");
+  if (!v) return null;
+  let protocol: SitesDomain["protocol"] = "https:";
+  const m = v.match(/^(https?):\/\//);
+  if (m) { protocol = `${m[1]}:` as SitesDomain["protocol"]; v = v.slice(m[0].length); }
+  const [name, port] = v.split(":");
+  if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(name) && !/^[a-z0-9-]+\.localhost$/.test(name)) return null;
+  if (port !== undefined && !/^\d{2,5}$/.test(port)) return null;
+  const local = name.endsWith(".localhost");
+  if (protocol === "http:" && !local) return null;
+  if (local && !m) protocol = "http:";
+  if (d && (d.marketing.hostname === name || d.app.hostname === name)) return null;
+  return { host: port ? `${name}:${port}` : name, protocol };
+}
+
+export const SITES = resolveSitesDomain(process.env.NEXT_PUBLIC_SITES_DOMAIN, DOMAINS);
+
+/** Names that can't be used as a website's address (they would look official or clash with services). */
+export const RESERVED_SITE_NAMES: ReadonlySet<string> = new Set([
+  "www", "app", "api", "admin", "administrator", "mail", "email", "webmail", "smtp", "imap", "pop", "ftp", "mx", "ns1", "ns2",
+  "press", "blog", "help", "support", "docs", "status", "dashboard", "login", "signin", "signup", "register", "auth", "account",
+  "accounts", "billing", "pay", "payments", "checkout", "cdn", "static", "assets", "media", "img", "images", "files",
+  "dev", "staging", "test", "demo", "preview", "sandbox", "caspa", "caspastudio", "caspa-studio", "studio", "official",
+  "security", "abuse", "postmaster", "hostmaster", "webmaster", "root", "team", "news", "legal", "privacy", "terms",
+]);
+
+const SITE_NAME_RE = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
+
+/** True when this can be a website's address: the right shape and not reserved. */
+export function isAllowedSiteName(name: string): boolean {
+  return SITE_NAME_RE.test(name) && !name.startsWith("xn--") && !RESERVED_SITE_NAMES.has(name);
+}
+
+/**
+ * For a request to "<name>.caspa.website": the website name ("" for a name that isn't a valid,
+ * allowed website address). null when the request isn't for a customer website address.
+ */
+export function siteNameFromHost(host: string, sites: SitesDomain | null = SITES): string | null {
+  if (!sites) return null;
+  const h = host.split(",")[0].trim().toLowerCase();
+  const suffix = "." + sites.host;
+  if (!h.endsWith(suffix)) return null;
+  const label = h.slice(0, -suffix.length);
+  if (label === "www") return null;
+  return isAllowedSiteName(label) ? label : "";
+}
+
+/** The public link to a website: https://name.caspa.website/page, or /s/name/page when sites have no domain yet. */
+export function siteHref(name: string, path = "", sites: SitesDomain | null = SITES): string {
+  const p = path && !path.startsWith("/") ? "/" + path : path;
+  return sites ? `${sites.protocol}//${name}.${sites.host}${p === "/" ? "" : p}` : `/s/${name}${p === "/" ? "" : p}`;
+}
+
+/** An absolute link to a website, using `origin` (the app's address) while websites still live at /s/name. */
+export function siteUrl(name: string, origin: string, path = "", sites: SitesDomain | null = SITES): string {
+  const href = siteHref(name, path, sites);
+  return sites ? href : origin + href;
+}
+
+/** How a website's address is shown to people: "name.caspa.website" or "/s/name". */
+export function siteAddress(name: string, sites: SitesDomain | null = SITES): string {
+  return sites ? `${name}.${sites.host}` : `/s/${name}`;
+}
+
+/** The customer-website domain for mock browser frames and examples. */
+export const SITES_LABEL = SITES?.host ?? "caspa.website";
+
 /** A link to a press page ("" for the newsroom, or an article's slug). */
 export function pressHref(slug = "", press: URL | null = PRESS, d: Domains | null = DOMAINS): string {
   if (press) return press.origin + (slug ? `/${slug}` : "/");
@@ -92,9 +169,22 @@ const underPress = (path: string) => path === PRESS_PATH || path.startsWith(PRES
  * - App address: "/" opens the dashboard; marketing pages move to the marketing address.
  * - Any other address (for example a preview deployment) is left alone.
  */
-export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS, press: URL | null = PRESS): HostDecision {
+export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS, press: URL | null = PRESS, sites: SitesDomain | null = SITES): HostDecision {
+  const h = host.split(",")[0].trim().toLowerCase();
+  if (sites) {
+    // A customer website: every page is that website's page ("-" is never a website, so unknown names get "not found").
+    const name = siteNameFromHost(h, sites);
+    if (name !== null) {
+      if (path.startsWith("/api/") || path.startsWith("/_next/")) return null;
+      return { rewrite: `/s/${name || "-"}${path === "/" ? "" : path}${search}` };
+    }
+    // The bare domain has no website of its own.
+    if (h === sites.host || h === "www." + sites.host) return d ? { redirect: d.marketing.origin + "/", status: 308 } : null;
+    // Old /s/<name> links move to the website's own address.
+    const old = path.match(/^\/s\/([a-z0-9-]+)(\/.*)?$/);
+    if (old && isAllowedSiteName(old[1])) return { redirect: siteHref(old[1], old[2] ?? "", sites) + search, status: 308 };
+  }
   if (!d) return null;
-  const h = host.toLowerCase();
   if (press) {
     if (h === press.host) {
       // The press address shows the press pages from its root: "/" is the newsroom, "/x" an article.
@@ -123,6 +213,7 @@ export function routeForHost(host: string, path: string, search: string, d: Doma
  */
 export function requestOrigin(host: string | null | undefined, fallback: string, d: Domains | null = DOMAINS): string {
   const h = (host ?? "").split(",")[0].trim().toLowerCase();
+  if (SITES && siteNameFromHost(h)) return `${SITES.protocol}//${h}`;
   if (d && h === d.app.host) return d.app.origin;
   if (d && h === d.marketing.host) return d.marketing.origin;
   if (PRESS && h === PRESS.host) return PRESS.origin;

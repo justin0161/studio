@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
+import { SITES, siteHref, siteNameFromHost } from "@/lib/domains";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { normalizeSeo, type SeoSettings } from "./seo";
@@ -54,6 +55,17 @@ export async function requestOrigin() {
   const safeHost = /^[a-z0-9.-]+(:\d+)?$/i.test(host) ? host : "localhost:3000";
   const proto = (h.get("x-forwarded-proto") ?? (safeHost.startsWith("localhost") ? "http" : "https")).split(",")[0].trim();
   return `${proto === "http" ? "http" : "https"}://${safeHost}`;
+}
+
+/** The full address of a website's home page, for canonical links, sharing cards and the sitemap. */
+export async function siteBaseUrl(slug: string) {
+  return SITES ? siteHref(slug) : `${await requestOrigin()}/s/${slug}`;
+}
+
+/** The path prefix for links inside a website: "" on its own address, "/s/<name>" otherwise. */
+export async function sitePathBase(slug: string) {
+  const h = await headers();
+  return siteNameFromHost(h.get("x-forwarded-host") ?? h.get("host") ?? "") === slug ? "" : `/s/${slug}`;
 }
 
 /** The time this request is being served, so a page renders with one consistent "now". */

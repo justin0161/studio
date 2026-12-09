@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Archive, BarChart3, Handshake, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
 import { archiveSite, deleteSite, duplicateSite, publishSite, renameSite, unpublishSite } from "@/app/actions/sites";
 import { cn } from "@/lib/utils";
+import { siteHref } from "@/lib/domains";
 
 export type SiteRow = { id: string; name: string; slug: string; status: "draft" | "published" | "archived" };
 
@@ -47,7 +48,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
         <div className="absolute end-0 z-40 mt-1.5 w-52 rounded-xl bg-panel p-1.5 shadow-pop animate-fade-up">
           {site.status !== "archived" && <Link className={item} href={`/editor/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
-          {site.status === "published" && <a className={item} href={`/s/${site.slug}`} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
+          {site.status === "published" && <a className={item} href={siteHref(site.slug)} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
           <div className="my-1 border-t border-line" />
           {site.status === "draft" && <button className={item} onClick={() => run(() => publishSite(site.id), (r) => window.open(String(r.url), "_blank"))}><Rocket className="size-4" />Publish</button>}
           {site.status === "published" && <>

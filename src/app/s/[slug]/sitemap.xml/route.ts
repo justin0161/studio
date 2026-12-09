@@ -1,4 +1,4 @@
-import { loadAppItems, loadPublicSite, requestOrigin } from "@/lib/apps/public";
+import { loadAppItems, loadPublicSite, siteBaseUrl } from "@/lib/apps/public";
 import { sitemapXml } from "@/lib/apps/seo";
 import { appLinks } from "@/lib/apps/site-pages";
 import { COLLECTION_APPS, KINDS, jobOpen } from "@/lib/apps/collections";
@@ -21,6 +21,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     if (i.kind === "job" && !jobOpen(i, today)) continue;
     extra.push({ path: `${path}/${i.slug}`, lastmod: i.updated_at });
   }
-  const xml = sitemapXml(site.doc, site.seo, `${await requestOrigin()}/s/${site.slug}`, site.seo?.optimisedAt ?? new Date().toISOString(), extra.slice(0, 5000));
+  const xml = sitemapXml(site.doc, site.seo, await siteBaseUrl(site.slug), site.seo?.optimisedAt ?? new Date().toISOString(), extra.slice(0, 5000));
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=600" } });
 }

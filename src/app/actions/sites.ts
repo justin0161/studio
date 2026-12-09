@@ -11,6 +11,7 @@ import { randomId, slugify } from "@/lib/utils";
 import { applyBrand, isWorkspaceLogo } from "@/lib/site/brand";
 import { SUPABASE_URL } from "@/lib/config";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
+import { isAllowedSiteName, siteHref } from "@/lib/domains";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -24,6 +25,7 @@ function friendly(e: { message?: string; code?: string } | null | undefined): st
 function baseSlug(name: string) {
   let s = slugify(name, 36);
   if (s.length < 3) s = (s + "-site").replace(/^-/, "");
+  if (!isAllowedSiteName(s)) s = `${s.replace(/^xn--/, "")}-site`.slice(0, 48).replace(/^-+/, "");
   return s;
 }
 
@@ -106,7 +108,7 @@ export async function publishSite(siteId: string, raw?: unknown): Promise<Action
   if (!check || (Array.isArray(check) && check.length === 0)) return { ok: false, error: "Publishing could not be verified. Please try again." };
   revalidatePath("/app", "layout");
   revalidatePath(`/s/${site.slug}`, "layout");
-  return { ok: true, url: `/s/${site.slug}` };
+  return { ok: true, url: siteHref(site.slug) };
 }
 
 export async function unpublishSite(siteId: string): Promise<ActionResult> {

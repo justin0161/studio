@@ -26,6 +26,7 @@ import { normalizeQr } from "@/lib/apps/qr";
 import { isCollectionApp, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
 import { APP_PATHS } from "@/lib/apps/site-pages";
 import { DirectoryApp, EventsApp, JobsApp, PropertiesApp, SaasApp, StoreApp, type LeadRow, type OrderRow, type RsvpRow, type WaitRow } from "./SiteBuilderApps";
+import { siteUrl } from "@/lib/domains";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };
@@ -65,7 +66,7 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     );
   }
 
-  const liveUrl = `${await requestOrigin()}/s/${site.slug}`;
+  const liveUrl = siteUrl(site.slug, await requestOrigin());
   const doc = normalizeDoc(site.published ?? site.draft);
   const common = { siteId: site.id, siteName: site.name, enabled: install.enabled, editable: editor, published: site.status === "published", installed };
   // Server pages render once per request, so reading the clock here is fine.

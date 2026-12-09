@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { compile, norm, sourceKey, translatable, translate, validTranslation, type Compiled, type Dict } from "./engine";
 import { isBundled } from "./languages";
 import { setLiveTranslator } from "./live";
+import { siteNameFromHost } from "@/lib/domains";
 
 // Translates the whole interface in place. React renders English; this swaps
 // each piece of interface text (and placeholders, tooltips and labels) for the
@@ -31,8 +32,8 @@ function writeCache(lang: string, d: Dict) {
 export function Translator() {
   useEffect(() => {
     const html = document.documentElement;
-    // Published websites (/s/…) are in their owner's words and never translated.
-    const lang = location.pathname.startsWith("/s/") ? "en" : html.lang;
+    // Published websites (/s/… or name.caspa.website) are in their owner's words and never translated.
+    const lang = location.pathname.startsWith("/s/") || siteNameFromHost(location.host) !== null ? "en" : html.lang;
     const reveal = () => html.classList.remove("i18n-pending");
     if (!lang || lang === "en" || lang.startsWith("en-")) { reveal(); return; }
 

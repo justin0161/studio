@@ -8,6 +8,7 @@ import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { daysAgo, timeAgo } from "@/lib/utils";
+import { siteAddress } from "@/lib/domains";
 
 export const metadata: Metadata = { title: "Server" };
 
@@ -46,7 +47,7 @@ export default async function HostingPage() {
               <Link key={s.id} href={`/app/hosting/${s.id}`} className="group overflow-hidden rounded-[18px] bg-panel shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
                 <div className="relative p-2 pb-0">
                   <div className="overflow-hidden rounded-[12px] bg-white ring-1 ring-ink/[.06]">
-                    <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ms-2 truncate text-[11px] text-ink-3">/s/{s.slug}</span></div>
+                    <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ms-2 truncate text-[11px] text-ink-3">{siteAddress(s.slug)}</span></div>
                     <Thumbnail aspect={0.5} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
                   </div>
                 </div>
@@ -58,7 +59,7 @@ export default async function HostingPage() {
                       {online ? "Online" : "Offline"}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-[13px] text-ink-3">{siteDomains[0]?.hostname ?? `Free address · /s/${s.slug}`}</p>
+                  <p className="mt-1 truncate text-[13px] text-ink-3">{siteDomains[0]?.hostname ?? `Free address · ${siteAddress(s.slug)}`}</p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     {[{ v: views[i].toLocaleString("en-GB"), l: "Visits (30d)" }, { v: doc.pages.length, l: "Pages" }, { v: siteDomains.length, l: siteDomains.length === 1 ? "Domain" : "Domains" }].map((x) => (
                       <div key={x.l} className="rounded-xl bg-soft px-2 py-2.5"><p className="text-[17px] font-semibold tabular-nums">{x.v}</p><p className="text-[11.5px] text-ink-3">{x.l}</p></div>

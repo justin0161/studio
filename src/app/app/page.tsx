@@ -11,6 +11,7 @@ import { Thumbnail } from "@/components/site/Thumbnail";
 import { Showcase } from "@/components/app/Showcase";
 import { Sparkline } from "@/components/app/Sparkline";
 import { ButtonLink } from "@/components/ui";
+import { siteAddress, siteHref } from "@/lib/domains";
 
 export const metadata: Metadata = { title: "My websites" };
 
@@ -244,7 +245,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           const live = s.status === "published";
           const archived = s.status === "archived";
           const domain = domains.find((d) => d.site_id === s.id && d.status === "active") ?? domains.find((d) => d.site_id === s.id);
-          const address = domain?.hostname ?? `/s/${s.slug}`;
+          const address = domain?.hostname ?? siteAddress(s.slug);
           const stats = [
             { icon: Users, value: nf(viewsBySite.get(s.id) ?? 0), label: "Visits · 30 days" },
             { icon: FileText, value: nf(doc.pages.length), label: doc.pages.length === 1 ? "Page" : "Pages" },
@@ -292,7 +293,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
                     <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-3.5" />Edit website</Link>
                     {live
-                      ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : `/s/${s.slug}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
+                      ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : siteHref(s.slug)} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
                       : <a href={`/preview/${s.id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-3.5" />Preview</a>}
                   </div>
                 )}

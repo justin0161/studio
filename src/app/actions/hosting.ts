@@ -8,6 +8,7 @@ import { canEdit, canManage, getContext } from "@/lib/data";
 import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import type { ActionResult } from "./sites";
 import { DNS_TARGET_A, DNS_TARGET_CNAME } from "@/lib/hosting";
+import { isAllowedSiteName, siteUrl } from "@/lib/domains";
 
 async function origin() {
   const h = await headers();
@@ -34,17 +35,17 @@ export async function checkHealth(siteId: string): Promise<ActionResult<{ rows: 
   const base = await origin();
   const pages = doc.pages.slice(0, 12);
   const rows = await Promise.all(pages.map(async (p): Promise<HealthRow> => {
-    const path = `/s/${site.slug}${p.slug ? "/" + p.slug : ""}`;
+    const path = "/" + p.slug;
     const t0 = Date.now();
     try {
-      const r = await fetch(base + path, { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10000) });
+      const r = await fetch(siteUrl(site.slug, base, path), { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(10000) });
       const body = await r.arrayBuffer();
       return { path, title: p.title, status: r.status, ms: Date.now() - t0, kb: Math.round(body.byteLength / 102.4) / 10, ok: r.status === 200 };
     } catch {
       return { path, title: p.title, status: 0, ms: Date.now() - t0, kb: 0, ok: false };
     }
   }));
-  return { ok: true, rows, https: base.startsWith("https://"), checkedAt: new Date().toISOString() };
+  return { ok: true, rows, https: siteUrl(site.slug, base).startsWith("https://"), checkedAt: new Date().toISOString() };
 }
 
 // ------------------------------------------------------------ DNS
@@ -133,6 +134,7 @@ export async function changeSlug(siteId: string, slug: string): Promise<ActionRe
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
   const clean = slug.trim().toLowerCase();
   if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(clean)) return { ok: false, error: "Use 3–48 lowercase letters, numbers and hyphens, starting and ending with a letter or number." };
+  if (!isAllowedSiteName(clean)) return { ok: false, error: "That address is reserved. Please choose another." };
   const { supabase, site } = await loadSite(siteId);
   if (!site) return { ok: false, error: "Website not found." };
   if (clean === site.slug) return { ok: true, slug: clean };

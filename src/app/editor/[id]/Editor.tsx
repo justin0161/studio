@@ -18,6 +18,10 @@ import { FONTS } from "@/lib/site/theme";
 import { listVersions, publishSite, restoreVersion, saveDraft, unpublishSite } from "@/app/actions/sites";
 import { cn, slugify, timeAgo } from "@/lib/utils";
 import { FieldEditor, type FieldCtx } from "./fields";
+import { siteAddress } from "@/lib/domains";
+
+/** A published link as a full address (websites on their own domain already are). */
+const absolute = (href: string) => (/^https?:\/\//.test(href) ? href : (typeof window !== "undefined" ? window.location.origin : "") + href);
 
 type Props = {
   site: { id: string; name: string; slug: string; status: string; workspaceId: string };
@@ -331,7 +335,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {device === "desktop" && (
         <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-3.5 py-2">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">/s/{site.slug}{page.slug ? "/" + page.slug : ""}</span>
+          <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">{siteAddress(site.slug)}{page.slug ? "/" + page.slug : ""}</span>
         </div>
       )}
       <div onClickCapture={onCanvasClick} style={{ width: baseWidth, zoom: scale }}>
@@ -627,8 +631,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
             <p className="mt-5 text-[1.7rem] font-semibold tracking-[-0.02em]">You&apos;re live!</p>
             <p className="mt-1 text-[15px] text-ink-2">{doc.brand.name} is on the internet. Share the link:</p>
             <div className="mt-5 flex items-center gap-2 rounded-2xl bg-soft p-1.5 ps-4">
-              <a href={published} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-start text-[13px] font-medium text-accent hover:underline">{typeof window !== "undefined" ? window.location.origin : ""}{published}</a>
-              <button onClick={async () => { try { await navigator.clipboard.writeText(window.location.origin + published); setCopied(true); } catch { setCopied(false); } }}
+              <a href={published} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-start text-[13px] font-medium text-accent hover:underline">{absolute(published).replace(/^https?:\/\//, "")}</a>
+              <button onClick={async () => { try { await navigator.clipboard.writeText(absolute(published)); setCopied(true); } catch { setCopied(false); } }}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-medium shadow-sm hover:bg-white/80">
                 {copied ? <><Check className="size-3.5 text-good" />Copied</> : <><Copy className="size-3.5" />Copy</>}
               </button>

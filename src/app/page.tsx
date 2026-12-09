@@ -6,7 +6,7 @@ import {
   MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, ShoppingBag, CalendarCheck, Star, Users, Workflow,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
-import { appHref, marketingHref } from "@/lib/domains";
+import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
 import { ResourcesMenu } from "@/components/marketing/Chrome";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
@@ -194,7 +194,7 @@ export default async function Home() {
           {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
           <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
             <div className="relative mx-auto w-[88%] sm:w-[84%]">
-              <BrowserFrame url={`${slug(hero.brand.name)}.studio.site`}>
+              <BrowserFrame url={`${slug(hero.brand.name)}.${SITES_LABEL}`}>
                 <Thumbnail aspect={0.5}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
               </BrowserFrame>
             </div>
