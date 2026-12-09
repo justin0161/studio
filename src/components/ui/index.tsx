@@ -183,20 +183,35 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
   );
 }
 
+/** The brand tile: a solid rounded square with Caspa's ghost cut out of it. */
+export function BrandTile({ className, light }: { className?: string; light?: boolean }) {
+  return (
+    <svg viewBox="0 0 32 32" className={cn("size-[1.15em] shrink-0", light ? "text-white" : "text-black dark:text-white", className)} aria-hidden>
+      <rect width="32" height="32" rx="9" fill="currentColor" />
+      <g transform="translate(5.2 5.6) scale(0.7)" className={light ? "fill-black" : "fill-white dark:fill-black"}>
+        <path transform={GHOST_FIT} d={GHOST_PATH} />
+      </g>
+      <g transform="translate(5.2 5.6) scale(0.7)" className={light ? "fill-white" : "fill-black dark:fill-white"}>
+        <g transform={GHOST_FIT}>{GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}</g>
+      </g>
+    </svg>
+  );
+}
+
 export function Logo({ className, light, stacked }: { className?: string; light?: boolean; stacked?: boolean }) {
   const tone = light ? "text-white" : "text-black dark:text-white";
-  // Narrow spaces (the app's icon rail): "Studio" sits under "Caspa".
+  // Narrow spaces (the app's icon rail): just the tile.
   if (stacked) return (
-    <span dir="ltr" className={cn("caspa-logo inline-flex flex-col items-center leading-none", tone, className)}>
+    <span dir="ltr" className={cn("caspa-logo inline-flex items-center", tone, className)}>
       <span className="sr-only">Caspa Studio</span>
-      <span aria-hidden className="text-[1.3em] font-bold tracking-[-0.045em]">Caspa</span>
-      <span aria-hidden className="mt-[0.2em] text-[0.62em] font-semibold uppercase tracking-[0.14em] opacity-60">Studio</span>
+      <BrandTile light={light} className="size-[1.6em]" />
     </span>
   );
   return (
-    <span className={cn("caspa-logo inline-flex items-center whitespace-nowrap", tone, className)}>
-      <span dir="ltr" className="caspa-word relative text-[1.3em] font-bold leading-none tracking-[-0.045em]">
-        Caspa Studio
+    <span dir="ltr" className={cn("caspa-logo inline-flex items-center gap-[0.45em] whitespace-nowrap", tone, className)}>
+      <BrandTile light={light} />
+      <span className="caspa-word text-[1.12em] leading-none tracking-[-0.03em]">
+        <span className="font-semibold">Caspa</span><span className="font-normal opacity-60"> Studio</span>
       </span>
     </span>
   );

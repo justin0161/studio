@@ -10,6 +10,7 @@ import { appHref, marketingHref } from "@/lib/domains";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
+import { TEMPLATES, buildTemplate, industryOf } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
@@ -24,14 +25,42 @@ import { COURSES } from "@/lib/learn/courses";
 
 // Every website preview on this page is rendered live by Caspa Studio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
-const SHOWCASE = [
-  { label: "Restaurant", prompt: "An Italian restaurant called Nonna in Bristol with a menu page" },
-  { label: "Landscaping", prompt: "A premium landscaping company called Evergreen & Stone in London, dark green, elegant" },
-  { label: "Fitness", prompt: "A bold gym called Forge Fitness in Leeds with pricing" },
-  { label: "Salon & spa", prompt: "A calm day spa called Still Water in Bath" },
-  { label: "Weddings", prompt: "A wedding planner called Ever After Events in York" },
-  { label: "SaaS", prompt: "A modern SaaS analytics startup called Lumen" },
+// Questions people ask (and search for) before choosing a website builder. Shown on the page and
+// given to search engines as FAQ structured data, so keep every answer true to the product today.
+const HOME_FAQ: { title: string; items: [string, string][] }[] = [
+  { title: "Getting started", items: [
+    ["What is Caspa Studio?", "Caspa Studio is an AI website builder for small businesses and agencies. You describe your business in a sentence and it builds a complete website, with pages, words and photos, that you can then edit and publish."],
+    ["How does the AI website builder work?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
+    ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure Caspa Studio address. Paid plans are coming soon."],
+    ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
+    ["Can I start from a theme instead?", "Yes. The Themes Library has thousands of ready-made websites for hundreds of kinds of business. Preview one, then make it yours."],
+    ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
+    ["Are there lessons to help me?", "Yes. Free, short courses take you from your first website to getting found on Google, with real screens and quick checks. They're included on every plan."],
+  ] },
+  { title: "Your website", items: [
+    ["Can I edit my website after it's made?", "Yes, as much as you like. Click on any text or photo to change it, add or remove sections and pages, or ask the AI to make changes for you. Your work is saved as you go, and earlier versions are kept so you can go back."],
+    ["Will my website work on phones?", "Yes. Every website is designed to look right on phones, tablets and computers."],
+    ["Will my website show up on Google?", "Each published website has page titles, descriptions and a sitemap that search engines can read, and the SEO Booster app helps you improve them. No one can guarantee a ranking, but the basics are done for you."],
+    ["Can I use my own domain name?", "Every website gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
+    ["Is my website secure?", "Yes. Every website on a Caspa Studio address is served over HTTPS, and your data is kept private to your account."],
+    ["Who owns the content?", "You do. Your words, images and enquiries belong to you, and you can download a copy of your website and export your enquiries at any time."],
+  ] },
+  { title: "Selling, bookings and enquiries", items: [
+    ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
+    ["Can customers book appointments?", "Yes. The Bookings app lets customers request a time on your website, and the bookings arrive in your dashboard."],
+    ["Where do messages from my contact form go?", "Straight into the Enquiries inbox in your Caspa Studio dashboard, where you can reply, mark them as read or export them to a spreadsheet."],
+    ["What other apps are there?", "Apps add features to your website in one click, including a shop, bookings, events, reviews, email sign-ups and a QR code creator. Some apps need a paid plan when they launch."],
+  ] },
+  { title: "Plans and agencies", items: [
+    ["Is the website limit per month?", "No. It's how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
+    ["Can I use Caspa Studio for client work?", "Yes. Build a website for each client from one dashboard. The Agency plan is for up to 25 client websites at a time. Team access, white-label branding and client handover tools are coming soon."],
+    ["Can I move from a website builder that's closing?", "Yes. If you're leaving Universe or Mozilla Solo, our step-by-step guides show you how to get your business back online with Caspa Studio."],
+    ["Where is Caspa Studio based?", "Caspa Studio is made in the UK."],
+  ] },
 ];
+
+// Hand-picked from the Themes Library: the best-looking themes, across different kinds of business.
+const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-coffee", "cornerstone-build", "waggle-pet-care"];
 const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
 // Apps that turn a website into a kind of site, shipped most recently.
 const NEW_APPS = new Set(["store", "directory", "properties", "saas", "events", "jobs"]);
@@ -99,7 +128,7 @@ export default async function Home() {
   const startHref = appHref(guest ? "/app/create" : "/signup");
   const loginHref = appHref("/login");
 
-  const showcase = SHOWCASE.map((s) => ({ ...s, doc: generateDemoSite({ prompt: s.prompt }) }));
+  const showcase = SHOWCASE_IDS.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t) => t !== undefined).map((t) => ({ t, doc: buildTemplate(t), kind: industryOf(t).label }));
   const hero = generateDemoSite({ prompt: HERO_SITE });
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
@@ -164,7 +193,7 @@ export default async function Home() {
       <section id="agencies" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Who it&apos;s for</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Who it&apos;s for</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">For the business owner. And the agency behind them.</h2>
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-2">
@@ -187,7 +216,7 @@ export default async function Home() {
               <h3 className="relative mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Launch client websites faster, and run them all in one place.</h3>
               <ul className="relative mt-8 flex-1 space-y-4 text-[16px] text-white/80">
                 {[
-                  { t: "Up to 30 client websites on the Agency plan" },
+                  { t: "Up to 25 client websites at a time on the Agency plan" },
                   { t: "Redesign a client's current website from its web address" },
                   { t: "Team access with roles", soon: true },
                   { t: "Version history on every website, with one-click rollback" },
@@ -210,7 +239,7 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Apps</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Apps</p>
               <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Add what your business needs.</h2>
             </div>
             <p className="max-w-sm text-[#4a4658]">Install apps on any website in a click. They add real pages and forms, and everything they collect lands in your dashboard.</p>
@@ -249,7 +278,7 @@ export default async function Home() {
       <section id="how" className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-3xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Three ways to start</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Three ways to start</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">From idea to live website, however you like to work.</h2>
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-3">
@@ -266,7 +295,7 @@ export default async function Home() {
                   </div>
                   <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{c.title}</h3>
                   <p className="mt-3 leading-relaxed text-ink-2">{c.text}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-accent">Try it <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#151420]">Try it <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
                 </div>
                 <div className="mt-auto px-8">
                   <div className="overflow-hidden rounded-t-2xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,.25)] ring-1 ring-black/5">
@@ -285,25 +314,28 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Made with Caspa Studio</p>
-              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Designed for every kind of business.</h2>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Themes Library</p>
+              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Start from a website that already looks finished.</h2>
             </div>
-            <p className="max-w-sm text-ink-2">Each of these was generated live from a single sentence by Caspa Studio&apos;s built-in designer, with no editing.</p>
+            <div className="max-w-sm">
+              <p className="text-[#4a4658]">A few of our favourite themes. Every one comes with real words, photos and pages for its kind of business, ready to make your own.</p>
+              <a href={appHref("/app/templates")} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#151420] underline-offset-4 hover:underline">Browse the Themes Library<ArrowRight className="size-4" /></a>
+            </div>
           </div>
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {showcase.map((s) => (
-              <figure key={s.label} className="group">
-                <BrowserFrame url={`${slug(s.doc.brand.name)}.studio.site`}>
-                  <Thumbnail aspect={0.75}><SiteRenderer doc={s.doc} page={s.doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                </BrowserFrame>
-                <figcaption className="mt-4 flex items-start justify-between gap-4 px-1">
+          <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {showcase.map(({ t, doc, kind }) => (
+              <a key={t.id} href={appHref(`/app/templates/${t.id}`)} className="group block">
+                <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(17,17,24,.06),0_24px_48px_-28px_rgba(17,17,24,.35)] ring-1 ring-black/[.06] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.06),0_40px_70px_-30px_rgba(17,17,24,.45)]">
+                  <Thumbnail aspect={0.72}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-4 px-1">
                   <span>
-                    <span className="block font-semibold">{s.doc.brand.name}</span>
-                    <span className="mt-0.5 block text-sm text-ink-3">&ldquo;{s.prompt}&rdquo;</span>
+                    <span className="block text-[16px] font-semibold">{t.name}</span>
+                    <span className="mt-0.5 block text-[14px] text-[#77748a]">{kind}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-medium text-ink-2 ring-1 ring-black/5">{s.label}</span>
-                </figcaption>
-              </figure>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#151420] opacity-0 transition group-hover:opacity-100">Preview<ArrowRight className="size-3.5" /></span>
+                </div>
+              </a>
             ))}
           </div>
         </div>
@@ -313,7 +345,7 @@ export default async function Home() {
       <section id="features" className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Everything in one place</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Everything in one place</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Build it, run it, grow it.</h2>
             <p className="mx-auto mt-5 max-w-xl text-lg text-ink-2">Not just a page builder. Caspa Studio hosts your site, collects your enquiries and shows you what&apos;s working.</p>
           </div>
@@ -349,7 +381,7 @@ export default async function Home() {
             {[
               { icon: Globe, title: "Hosting included", text: "Publish in one click to a free Caspa Studio address." },
               { icon: History, title: "Version history", text: "Every save is kept. Roll back in one click." },
-              { icon: LayoutTemplate, title: "Themes Library", text: "Proven starting points for 13 kinds of business." },
+              { icon: LayoutTemplate, title: "Themes Library", text: "Thousands of ready-made websites for hundreds of kinds of business." },
               { icon: ShieldCheck, title: "Secure by default", text: "Encrypted, isolated data and hardened hosting." },
             ].map((f) => (
               <div key={f.title} className="rounded-[28px] p-8 ring-1 ring-black/[.07] lg:col-span-3 xl:col-span-3">
@@ -366,7 +398,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ learn */}
       <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#1e195b,#4f2bd8_55%,#6256c7)] p-8 text-white sm:p-12 lg:p-14">
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] bg-[radial-gradient(60%_80%_at_100%_0%,rgba(90,72,224,.35),transparent_70%)] p-8 text-white sm:p-12 lg:p-14">
             <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-white/10 blur-3xl" />
             <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
               <div>
@@ -374,7 +406,7 @@ export default async function Home() {
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
                 <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-white/75">{`${COURSES.length} short courses from Caspa, our ghost teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#33289e] transition hover:bg-white/90">Explore the courses<ArrowRight className="size-4" /></Link>
+                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">Explore the courses<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
               <div className="flex items-center gap-6">
@@ -397,7 +429,7 @@ export default async function Home() {
       <section id="pricing" className="bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Pricing</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Pricing</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
           </div>
           <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -407,7 +439,7 @@ export default async function Home() {
               const yearly = yearlyNote(p);
               return (
                 <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(90,72,224,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
-                  {hot && <span className="absolute start-7 -top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Best for most businesses</span>}
+                  {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#151420]">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
                     {planPrice(p)}
@@ -418,7 +450,7 @@ export default async function Home() {
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">
-                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bef5]" : "text-accent"}`} />
+                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bef5]" : "text-[#151420]"}`} />
                         <span>{f.text}{f.soon && <span className={`ms-2 inline-block rounded-full px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide ${hot ? "bg-white/10 text-white/60" : "bg-[#f0f0f4] text-ink-3"}`}>Soon</span>}</span>
                       </li>
                     ))}
@@ -435,26 +467,29 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ faq */}
-      <section className="py-24 sm:py-32">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1fr_1.5fr]">
-          <h2 className="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>
-          <div className="divide-y divide-line border-y border-line">
-            {[
-              ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
-              ["Can I use Caspa Studio for client work?", "Yes. Build a website for each client from your dashboard. The Agency plan includes up to 30 websites. Team access, white-label branding and client management are coming soon."],
-              ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
-              ["Is the website limit per month?", "No. It’s how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
-              ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on the Starter plan and above."],
-              ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],
-              ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
-              ["Who owns the content?", "You do. Your text, images and enquiries belong to you, and you can export your leads at any time."],
-            ].map(([q, a], i) => (
-              <details key={q} className="group py-6" open={i === 0}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold tracking-[-0.01em]">
-                  {q}<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f4f2ee] text-xl text-accent transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl leading-relaxed text-[#4a4658]">{a}</p>
-              </details>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: HOME_FAQ.flatMap((g) => g.items).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replace(/</g, "\\u003c") }} />
+      <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="max-w-2xl">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">FAQ</p>
+            <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>
+            <p className="mt-4 text-[17px] text-[#4a4658]">Everything people ask before they build their website with Caspa Studio.</p>
+          </div>
+          <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+            {HOME_FAQ.map((g) => (
+              <div key={g.title}>
+                <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">{g.title}</h3>
+                <div className="mt-3 divide-y divide-black/[.07] border-y border-black/[.07]">
+                  {g.items.map(([q, a]) => (
+                    <details key={q} className="group py-5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16.5px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                        {q}<span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f4f2ee] text-lg text-[#151420] transition group-open:rotate-45">+</span>
+                      </summary>
+                      <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#4a4658]">{a}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -473,7 +508,7 @@ export default async function Home() {
               <Link key={g.slug} href={`/switch/${g.slug}`} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
                 <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
                 <span className="mt-4 text-[18px] font-semibold">{`Moving from ${g.service}`}</span>
-                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence and reconnect your domain." : "Rebuild your site from its current address before it goes offline."}</span>
+                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence, free to start." : "Rebuild your site from its current address before it goes offline."}</span>
                 <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </Link>
             ))}

@@ -33,7 +33,7 @@ const GETS = [
   "A complete website from one sentence: pages, words and photos",
   "Edit anything by clicking on it, or ask in plain English",
   "Shop, bookings, events, reviews and enquiry forms built in",
-  "Free, secure address, and your own domain on paid plans",
+  "Free, secure address, with your own domain coming soon",
   "Messages, orders and bookings in one dashboard",
   "Free step-by-step courses, and help whenever you need it",
 ];
@@ -130,7 +130,7 @@ export default async function SwitchPage({ params }: { params: Promise<{ from: s
           <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
               <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">What you get with Caspa Studio</h2>
-              <p className="mt-3 text-[16px] text-[#4a4658]">Everything a small business website needs, in one place, made in the UK. Start free and upgrade only when you want your own domain or more websites.</p>
+              <p className="mt-3 text-[16px] text-[#4a4658]">Everything a small business website needs, in one place, made in the UK. Start free today, with no card needed.</p>
               <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{primary.label}<ArrowRight className="size-4" /></a>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
