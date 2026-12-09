@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = JSON.parse(await req.text()); } catch { return new NextResponse(null, { status: 204 }); }
   const path = typeof b.path === "string" ? b.path.slice(0, 300) : "";
-  if (!path.startsWith("/") || !isMarketingPath(path)) return new NextResponse(null, { status: 204 });
+  if (!path.startsWith("/") || !isMarketingPath(path) || path.startsWith("/admin")) return new NextResponse(null, { status: 204 });
   const ua = req.headers.get("user-agent") ?? "";
   const dev = device(ua);
   if (dev === "bot") return new NextResponse(null, { status: 204 });

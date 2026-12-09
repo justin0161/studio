@@ -11,6 +11,7 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { createClient } from "@/lib/supabase/server";
+import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
@@ -459,6 +460,27 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ------------------------------------------------------------ switching */}
+      <section id="switch" aria-labelledby="switch-title" className="scroll-mt-24 border-t border-black/[.06] bg-[#f6f5f2]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Switching to Caspa Studio</p>
+            <h2 id="switch-title" className="mt-3 text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.3rem]">Is your website builder closing down?</h2>
+            <p className="mt-3 max-w-md text-[16px] text-[#4a4658]">Step-by-step guides to get your business back online, fast.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {SWITCH_GUIDES.map((g) => (
+              <Link key={g.slug} href={`/switch/${g.slug}`} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
+                <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
+                <span className="mt-4 text-[18px] font-semibold">Moving from {g.service}</span>
+                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence and reconnect your domain." : "Rebuild your site from its current address before it goes offline."}</span>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <footer className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div>
@@ -466,9 +488,10 @@ export default async function Home() {
             <p className="mt-3 max-w-xs text-sm text-[#77748a]">The AI website builder for small businesses and agencies, built in the UK.</p>
             <LanguageButton variant="pill" className="mt-5" />
           </div>
-          <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Switching</p>{SWITCH_GUIDES.map((g) => <Link key={g.slug} href={`/switch/${g.slug}`} className="block text-[#4a4658] hover:text-[#151420]">{g.service} alternative</Link>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
