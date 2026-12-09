@@ -34,6 +34,18 @@ export const CATEGORY_LABEL: Record<AppCategory, string> = {
   customers: "Customers",
 };
 
+/**
+ * Which plans can install each app: 0 every plan, 1 Starter and up, 2 Business and up.
+ * Must match private.app_min_level() in the database, which enforces it.
+ */
+const APP_LEVEL: Record<string, number> = { qr: 0, contacts: 0, signups: 0, seo: 1, reviews: 1, automations: 1 };
+export const appLevel = (appId: string) => APP_LEVEL[appId] ?? 2;
+/** The cheapest plan that includes an app. */
+export const appPlanName = (appId: string) => ["Free", "Starter", "Business"][appLevel(appId)];
+/** Short label for the app's price: which plan it comes with. */
+export const appPrice = (appId: string) => ["Free", "From Starter", "From Business"][appLevel(appId)];
+export const appIncluded = (plan: { app_level?: number | null }, appId: string) => (plan.app_level ?? 0) >= appLevel(appId);
+
 export const APPS: AppDef[] = [
   {
     id: "seo",

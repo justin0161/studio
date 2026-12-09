@@ -7,6 +7,7 @@ export type Role = "owner" | "admin" | "editor" | "viewer";
 export type Plan = {
   id: string; name: string; price_pennies: number; max_websites: number; ai_generations_per_month: number;
   ai_cost_cap_usd: number; custom_domains: boolean; remove_branding: boolean; team_members: number; features: string[]; sort: number; active: boolean; custom_pricing: boolean;
+  monthly_visits: number; app_level: number; price_yearly_pennies: number | null; extra_site_pennies: number | null;
 };
 
 export type AppContext = {
@@ -40,7 +41,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   if (list.length === 0) throw new Error("No workspace found for this account.");
   const current = list.find((m) => m.workspaces!.id === profile?.current_workspace_id) ?? list[0];
 
-  // Professional bought with Caspa Points has run out: move the workspace back to Free before anything reads its plan.
+  // A plan bought with Caspa Points has run out: move the workspace back to Free before anything reads its plan.
   const until = current.workspaces!.points_plan_until;
   if (until && Date.parse(until) <= Date.now() && current.workspaces!.id === profile?.current_workspace_id) {
     const { data: planId } = await supabase.rpc("refresh_points_plan");

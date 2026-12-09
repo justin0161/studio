@@ -9,7 +9,7 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
-import { appById, CATEGORY_LABEL } from "@/lib/apps/catalog";
+import { appById, appIncluded, appPlanName, appPrice, CATEGORY_LABEL } from "@/lib/apps/catalog";
 import { auditSeo, normalizeSeo } from "@/lib/apps/seo";
 import { InstallButton } from "../InstallButton";
 import { ScoreBadge } from "./ScoreRing";
@@ -30,6 +30,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
     supabase.from("domains").select("site_id").eq("workspace_id", ctx.workspace.id),
   ]);
   const editor = canEdit(ctx.role);
+  const lockedPlan = appIncluded(ctx.plan, app.id) ? null : appPlanName(app.id);
 
   return (
     <div className="animate-fade-up">
@@ -43,13 +44,13 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
               <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.03em]">{app.name}</h1>
               <p className="mt-1 text-[14px] text-ink-3">{app.developer} · {CATEGORY_LABEL[app.category]}</p>
               <div className="mt-3 flex flex-wrap gap-2 text-[12.5px] font-medium">
-                <span className="rounded-full bg-good-soft px-2.5 py-1 text-good">{app.price}</span>
+                <span className="rounded-full bg-good-soft px-2.5 py-1 text-good">{appPrice(app.id)}</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-ink-2"><ShieldCheck className="size-3.5" />Built by Caspa Studio</span>
               </div>
             </div>
           </div>
           <p className="mt-6 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{app.description}</p>
-          {app.starter && editor && (
+          {app.starter && editor && !lockedPlan && (
             <Link href={`/app/create?app=${app.id}`} className="group mt-6 flex max-w-3xl items-center gap-4 rounded-2xl bg-accent-soft/60 p-4 ring-1 ring-inset ring-accent/15 transition hover:ring-accent/35">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><Sparkles className="size-5" /></span>
               <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{app.starter.label}</span><span className="block text-[13px] text-ink-3">Describe it and Caspa builds the website with {app.name} already installed.</span></span>
@@ -107,7 +108,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
           <Card className="overflow-hidden">
             <div className="border-b border-line px-5 py-4">
               <p className="text-[15px] font-semibold">Your websites</p>
-              <p className="mt-0.5 text-[13px] text-ink-3">{editor ? "Install on any website. Each one is set up separately." : "Ask an owner or editor to install apps."}</p>
+              <p className="mt-0.5 text-[13px] text-ink-3">{lockedPlan ? `${app.name} comes with the ${lockedPlan} plan and above.` : editor ? "Install on any website. Each one is set up separately." : "Ask an owner or editor to install apps."}</p>
             </div>
             {(sites ?? []).length === 0 ? (
               <EmptyState icon={<Globe />} title="No websites yet" description="Create a website, then add apps to it." action={<ButtonLink href="/app/create" size="sm">Create a website</ButtonLink>} />
@@ -130,7 +131,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
                         <Link href={`/app/apps/${app.id}/${s.id}`} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-soft">
                           {score !== null && <ScoreBadge score={score} />}Open<ArrowRight className="size-3.5" />
                         </Link>
-                      ) : editor ? <InstallButton appId={app.id} siteId={s.id} /> : null}
+                      ) : editor ? <InstallButton appId={app.id} siteId={s.id} lockedPlan={lockedPlan} /> : null}
                     </li>
                   );
                 })}

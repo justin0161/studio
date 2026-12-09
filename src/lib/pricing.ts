@@ -6,19 +6,22 @@
 export type PlanFeature = { text: string; soon?: boolean };
 
 export const PLAN_FEATURES: Record<string, PlanFeature[]> = {
-  free: [{ text: "1 website" }, { text: "AI website builder" }, { text: "Website editor" }, { text: "Caspa branding" }],
-  pro: [{ text: "5 websites" }, { text: "Custom domains", soon: true }, { text: "Website hosting" }, { text: "Remove Caspa branding" }],
-  agency: [{ text: "30 websites" }, { text: "Custom domains", soon: true }, { text: "Website hosting" }, { text: "White-label branding", soon: true }, { text: "Client management", soon: true }],
-  enterprise: [{ text: "Custom website limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom solutions" }],
+  free: [{ text: "1 website" }, { text: "Free Caspa Studio address" }, { text: "3 AI generations a month" }, { text: "Contacts, email sign-ups and QR codes" }, { text: "2,000 visits a month" }, { text: "Caspa branding" }],
+  starter: [{ text: "1 website" }, { text: "Your own domain", soon: true }, { text: "No Caspa branding" }, { text: "20 AI generations a month" }, { text: "SEO, reviews and automations" }, { text: "25,000 visits a month" }, { text: "Email support" }],
+  business: [{ text: "3 websites" }, { text: "Your own domains", soon: true }, { text: "Every app: shop, bookings, events and more" }, { text: "60 AI generations a month" }, { text: "100,000 visits a month" }, { text: "3 team members", soon: true }, { text: "Priority email support" }],
+  agency: [{ text: "25 client websites" }, { text: "Extra websites $5 each", soon: true }, { text: "White-label branding", soon: true }, { text: "Client handover tools", soon: true }, { text: "300 AI generations a month, shared" }, { text: "500,000 visits a month, shared" }, { text: "10 team members", soon: true }],
+  enterprise: [{ text: "Custom website and visit limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom contract and invoicing" }],
+  // Retired, but still shown to workspaces that are on it.
+  pro: [{ text: "5 websites" }, { text: "Custom domains", soon: true }, { text: "Every app" }, { text: "Remove Caspa branding" }],
 };
 
-/** The plan highlighted as "Most popular". */
-export const FEATURED_PLAN = "pro";
+/** The plan highlighted on the pricing cards. */
+export const FEATURED_PLAN = "starter";
 
 /** Plans priced by conversation go to the enquiry form instead of checkout. */
 export const ENTERPRISE_HREF = "/enterprise";
 
-export type PricedPlan = { id: string; price_pennies: number; custom_pricing?: boolean | null; features?: string[] | null };
+export type PricedPlan = { id: string; price_pennies: number; price_yearly_pennies?: number | null; custom_pricing?: boolean | null; features?: string[] | null };
 
 export function planFeatures(p: PricedPlan): PlanFeature[] {
   return PLAN_FEATURES[p.id] ?? (p.features ?? []).map((text) => ({ text }));
@@ -32,4 +35,10 @@ export function usd(cents: number) {
 /** "$99", "$0" or "Custom" for plans priced by conversation. */
 export function planPrice(p: PricedPlan) {
   return p.custom_pricing ? "Custom" : usd(p.price_pennies);
+}
+
+/** "$15/mo billed yearly", or null when a plan has no yearly price. */
+export function yearlyNote(p: PricedPlan) {
+  if (p.custom_pricing || !p.price_yearly_pennies) return null;
+  return `or ${usd(Math.round(p.price_yearly_pennies / 12))}/mo billed yearly`;
 }

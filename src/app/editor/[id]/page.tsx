@@ -19,7 +19,7 @@ export default async function EditorPage({ params, searchParams }: { params: Pro
   const role = ctx.workspaces.find((w) => w.id === site.workspace_id)?.role ?? (ctx.profile.is_admin ? "viewer" : null);
   if (!role) notFound();
   const { data: ws } = await supabase.from("workspaces").select("plan_id, points_plan_until, plans(remove_branding)").eq("id", site.workspace_id).single();
-  // Professional bought with points that has run out no longer removes the branding (same rule as the published site).
+  // Business bought with points that has run out no longer removes the branding (same rule as the published site).
   // eslint-disable-next-line react-hooks/purity -- server render, one timestamp per request
   const pointsExpired = ws?.points_plan_until ? Date.parse(ws.points_plan_until) <= Date.now() : false;
   const showBranding = pointsExpired || !(ws?.plans as unknown as { remove_branding: boolean } | null)?.remove_branding;

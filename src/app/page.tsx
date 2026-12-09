@@ -9,7 +9,7 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { createClient } from "@/lib/supabase/server";
-import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice } from "@/lib/pricing";
+import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
 import { GHOST_PATH, GHOST_VIOLET, Logo } from "@/components/ui";
@@ -90,7 +90,7 @@ const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"
 
 export default async function Home() {
   const supabase = await createClient();
-  const { data: plans } = await supabase.from("plans").select("id,name,price_pennies,features,sort,custom_pricing").eq("active", true).order("sort");
+  const { data: plans } = await supabase.from("plans").select("id,name,price_pennies,price_yearly_pennies,features,sort,custom_pricing").eq("active", true).order("sort");
   const guest = guestAccess();
   const startHref = appHref(guest ? "/app/create" : "/signup");
   const loginHref = appHref("/login");
@@ -397,19 +397,21 @@ export default async function Home() {
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Pricing</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
           </div>
-          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {(plans ?? []).map((p) => {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
+              const yearly = yearlyNote(p);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(102,91,200,.7)] lg:-my-4 lg:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
-                  {hot && <span className="absolute end-5 top-5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Most popular</span>}
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(102,91,200,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                  {hot && <span className="absolute start-7 -top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
                     {planPrice(p)}
                     {!custom && <span className={`ms-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span>}
                   </p>
                   {custom && <p className="mt-2 text-[13px] text-ink-3">Priced for your needs</p>}
+                  {yearly && <p className={`mt-2 text-[13px] ${hot ? "text-white/55" : "text-ink-3"}`}>{yearly}</p>}
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">
@@ -425,7 +427,7 @@ export default async function Home() {
               );
             })}
           </div>
-          <p className="mt-8 text-center text-sm text-ink-3">Prices in US dollars. Paid plans are coming soon, so everyone can start on the free plan today. Features marked “Soon” are on the way.</p>
+          <p className="mt-8 text-center text-sm text-ink-3">Prices in US dollars. Paid plans are coming soon, so everyone can start on the free plan today. Features marked “Soon” are on the way. Visitor numbers are a guide: we’ll get in touch before anything changes, and your site stays online.</p>
         </div>
       </section>
 
@@ -438,7 +440,7 @@ export default async function Home() {
               ["Do I need any design or technical skills?", "No. Describe your business in a sentence and Caspa Studio builds the whole site. You can then change anything by clicking on it or by asking the AI in plain English."],
               ["Can I use Caspa Studio for client work?", "Yes. Build a website for each client from your dashboard. The Agency plan includes up to 30 websites. Team access, white-label branding and client management are coming soon."],
               ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
-              ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
+              ["Can I use my own domain name?", "Every site gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on the Starter plan and above."],
               ["Where do enquiries from my contact form go?", "Straight into the Leads inbox in your dashboard, where you can mark them as read or export them to a spreadsheet."],
               ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
               ["Who owns the content?", "You do. Your text, images and enquiries belong to you, and you can export your leads at any time."],

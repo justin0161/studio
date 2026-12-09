@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { normalizeDoc } from "@/lib/site/schema";
-import { appById } from "@/lib/apps/catalog";
+import { appById, appIncluded, appPlanName } from "@/lib/apps/catalog";
 import { emptySeo, normalizeSeo, optimiseSeo, type SeoSettings } from "@/lib/apps/seo";
 import { defaultBookings, normalizeBookings } from "@/lib/apps/bookings";
 import { defaultReviews, normalizeReviews } from "@/lib/apps/reviews";
@@ -39,6 +39,11 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
   const r = await editableSite(siteId);
   if ("error" in r) return { ok: false, error: r.error! };
   const { ctx, supabase, site } = r;
+  // Already installed (perhaps on an earlier plan): nothing to do, and it stays installed.
+  const { data: existing } = await supabase.from("site_apps").select("app_id").eq("site_id", siteId).eq("app_id", appId).maybeSingle();
+  if (existing) { refresh(appId, siteId, site.slug); return { ok: true }; }
+  // The database checks this too; checking here gives a clearer message.
+  if (!appIncluded(ctx.plan, appId)) return { ok: false, error: `${app.name} is included from the ${appPlanName(appId)} plan up. Upgrade in Plan & billing to add it.` };
   // Every app starts set up from the site's own content, so installing it already helps.
   const doc = normalizeDoc(site.published ?? site.draft);
   const settings =
@@ -59,7 +64,7 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
     { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
     { onConflict: "site_id,app_id", ignoreDuplicates: true },
   );
-  if (error) return { ok: false, error: error.code === "42501" ? "You don't have permission to do that." : "Couldn't install the app. Please try again." };
+  if (error) return { ok: false, error: error.code === "42501" ? "You don't have permission to do that." : error.code === "P0001" ? `${app.name} isn't included in your plan.` : "Couldn't install the app. Please try again." };
   // Contacts brings in everyone who has already been in touch through this website.
   if (appId === "contacts") await supabase.rpc("backfill_contacts", { p_site: siteId });
   await supabase.from("audit_log").insert({ actor_id: ctx.userId, workspace_id: ctx.workspace.id, action: "app.install", target: siteId, meta: { appId } });

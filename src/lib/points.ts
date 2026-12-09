@@ -14,7 +14,7 @@ export type Rewards = {
   rules: PointsRules; balance: number; earned: number; code: string;
   first_site: boolean; published: number; team_joins: number; friends_joined: number; friends_rewarded: number;
   next_feedback_reward: string | null; website_slots: number; ai_boosts_this_month: number; can_redeem: boolean;
-  /** The workspace's plan, and when Professional bought with points runs out (null if it isn't on points time). */
+  /** The workspace's plan, and when Business bought with points runs out (null if it isn't on points time). */
   plan_id: string; points_plan_until: string | null;
   events: PointsEvent[];
 };

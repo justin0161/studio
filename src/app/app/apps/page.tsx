@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { APPS, CATEGORY_LABEL } from "@/lib/apps/catalog";
+import { APPS, appPrice, CATEGORY_LABEL } from "@/lib/apps/catalog";
 
 export const metadata: Metadata = { title: "Apps" };
 
@@ -34,7 +34,7 @@ export default async function AppStorePage() {
               <AppIcon app={featured} size={60} />
               <div>
                 <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{featured.name}</h2>
-                <p className="text-[13.5px] text-white/55">{featured.developer} · {featured.price}</p>
+                <p className="text-[13.5px] text-white/55">{featured.developer} · {appPrice(featured.id)}</p>
               </div>
             </div>
             <p className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-white/75">{featured.tagline}</p>
@@ -79,7 +79,7 @@ export default async function AppStorePage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-[15.5px] font-semibold">{app.name}</p>
                     {n > 0 ? <span className="inline-flex items-center gap-1 rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good"><Check className="size-3" />Installed</span>
-                      : <span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-2">{app.price}</span>}
+                      : <span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-2">{appPrice(app.id)}</span>}
                   </div>
                   <p className="text-[12.5px] text-ink-3">{CATEGORY_LABEL[app.category]}</p>
                 </div>
@@ -127,7 +127,7 @@ function WebsiteTypes({ installedOn }: { installedOn: (id: string) => number }) 
                 <AppIcon app={app} size={46} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/app/apps/${app.id}`} className="block truncate text-[15.5px] font-semibold after:absolute after:inset-0">{app.name}</Link>
-                  <p className="text-[12.5px] text-ink-3">{n > 0 ? `On ${n} website${n === 1 ? "" : "s"}` : app.price}</p>
+                  <p className="text-[12.5px] text-ink-3">{n > 0 ? `On ${n} website${n === 1 ? "" : "s"}` : appPrice(app.id)}</p>
                 </div>
                 {n > 0 && <Check className="size-4 text-good" aria-label="Installed" />}
               </div>

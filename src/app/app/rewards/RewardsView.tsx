@@ -42,10 +42,10 @@ export function RewardsView(props: Props) {
   const shown = useCountUp(balance);
   const onPointsPlan = Boolean(data.points_plan_until);
   const paidPlan = data.plan_id !== "free" && !onPointsPlan;
-  // The goal bar points at Professional unless the workspace already pays for a plan.
+  // The goal bar points at Business unless the workspace already pays for a plan.
   const goals = [...(props.aiLive ? [r.ai_boost_cost] : []), ...(paidPlan ? [] : [r.plan_upgrade_cost])];
   const nextGoal = goals.find((c) => c > balance) ?? goals[goals.length - 1] ?? r.ai_boost_cost;
-  const goalName = nextGoal === r.plan_upgrade_cost && !paidPlan ? `${r.plan_upgrade_days} days of Professional` : "an AI boost";
+  const goalName = nextGoal === r.plan_upgrade_cost && !paidPlan ? `${r.plan_upgrade_days} days of Business` : "an AI boost";
   const until = data.points_plan_until ? new Date(data.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
   const feedbackRef = useRef<HTMLDivElement>(null);
   const inviteRef = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export function RewardsView(props: Props) {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Caspa Points" description="Earn points for building and sharing. Spend them on Professional, extra websites and AI." />
+      <PageHeader title="Caspa Points" description="Earn points for building and sharing. Spend them on Business, extra websites and AI." />
 
       {props.isGuest && <Alert tone="accent" className="mb-6">Your points are saved to this guest session. <Link href="/signup" className="font-semibold underline">Save your work</Link> to keep them for good.</Alert>}
 
@@ -151,13 +151,13 @@ export function RewardsView(props: Props) {
           <section>
             <h2 className="mb-3 text-[17px] font-semibold tracking-[-0.01em]">Spend your points</h2>
             <div className="space-y-3">
-              <RewardCard reward="plan_upgrade" icon={Crown} featured title={onPointsPlan ? `Add ${r.plan_upgrade_days} more days of Professional` : `Professional for ${r.plan_upgrade_days} days`}
-                confirmText={onPointsPlan ? `Spend ${fmtPoints(r.plan_upgrade_cost)} points to add ${r.plan_upgrade_days} more days of Professional?` : `Spend ${fmtPoints(r.plan_upgrade_cost)} points to move ${props.workspaceName} to Professional for ${r.plan_upgrade_days} days?`}
+              <RewardCard reward="plan_upgrade" icon={Crown} featured title={onPointsPlan ? `Add ${r.plan_upgrade_days} more days of Business` : `Business for ${r.plan_upgrade_days} days`}
+                confirmText={onPointsPlan ? `Spend ${fmtPoints(r.plan_upgrade_cost)} points to add ${r.plan_upgrade_days} more days of Business?` : `Spend ${fmtPoints(r.plan_upgrade_cost)} points to move ${props.workspaceName} to Business for ${r.plan_upgrade_days} days?`}
                 cost={r.plan_upgrade_cost} balance={balance} canRedeem={data.can_redeem}
                 text={`Upgrades ${props.workspaceName}: up to 5 websites and no Caspa branding on your published sites. It goes back to Free when the time runs out, and nothing you've made is lost.`}
-                status={onPointsPlan ? `Professional until ${until}` : undefined}
-                limit={paidPlan ? "This workspace is already on a paid plan, so it has everything Professional includes." : undefined}
-                maxed={paidPlan} maxedLabel="Already included" doneText={`You're on Professional. Enjoy!`} onDone={(b) => { setBalance(b); router.refresh(); }} />
+                status={onPointsPlan ? `Business until ${until}` : undefined}
+                limit={paidPlan ? "This workspace is already on a paid plan, so it has everything Business includes." : undefined}
+                maxed={paidPlan} maxedLabel="Already included" doneText={`You're on Business. Enjoy!`} onDone={(b) => { setBalance(b); router.refresh(); }} />
               <RewardCard reward="website_slot" icon={Globe} title="An extra website" cost={r.website_slot_cost} balance={balance} canRedeem={data.can_redeem}
                 text={WEBSITE_LIMIT_ENABLED ? `Adds one more website to ${props.workspaceName}, for good. You're using ${props.sitesUsed} of ${props.maxWebsites}.` : `Adds one more website to ${props.workspaceName}, for good.`}
                 limit={!WEBSITE_LIMIT_ENABLED ? "There's no website limit right now, so you can already make as many as you like." : data.website_slots >= r.website_slot_max ? `You've unlocked the most extra websites (${r.website_slot_max}).` : data.website_slots ? `${data.website_slots} of ${r.website_slot_max} unlocked` : undefined}

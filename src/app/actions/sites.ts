@@ -192,7 +192,7 @@ export async function listVersions(siteId: string) {
 export async function addDomain(siteId: string, hostname: string): Promise<ActionResult> {
   const ctx = await getContext();
   if (!canManage(ctx.role)) return { ok: false, error: "Only owners and admins can manage domains." };
-  if (!ctx.plan.custom_domains) return { ok: false, error: `Custom domains aren't included in the ${ctx.plan.name} plan. Upgrade to Professional or above.` };
+  if (!ctx.plan.custom_domains) return { ok: false, error: `Custom domains aren't included in the ${ctx.plan.name} plan. Upgrade to Starter or above.` };
   const host = hostname.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(host)) return { ok: false, error: "Enter a domain like www.example.com" };
   const supabase = await createClient();
