@@ -12,6 +12,7 @@ import { cn, timeAgo, formatDateTime } from "@/lib/utils";
 import { dnsRecordsFor, formatBytes } from "@/lib/hosting";
 import { createClient } from "@/lib/supabase/client";
 import { addDomain, deleteSite, publishSite, removeDomain, renameSite, restoreVersion, unpublishSite } from "@/app/actions/sites";
+import { PublishAddressDialog, SiteNameField, useSiteNameCheck } from "@/components/app/SiteAddress";
 import { HandoverPanel, type PendingHandover } from "./HandoverPanel";
 import { changeSlug, checkDomainDns, checkHealth, deleteSiteFile, getBackup, listSiteFiles, type DnsRecordCheck, type HealthRow, type SiteFile } from "@/app/actions/hosting";
 import { SITES, siteHref, siteUrl } from "@/lib/domains";
@@ -108,12 +109,13 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
     window.history.replaceState(null, "", url.pathname + url.search);
   };
 
-  const goLive = () => start(async () => {
-    setError("");
+  const [pickAddress, setPickAddress] = useState(false);
+  const goLive = () => { setError(""); setPickAddress(true); };
+  const publishNow = async () => {
     const r = await publishSite(data.site.id);
-    if (!r.ok) return setError(r.error);
-    setStatus("published"); router.refresh();
-  });
+    if (r.ok) { setPickAddress(false); setStatus("published"); router.refresh(); }
+    return r;
+  };
   const goOffline = () => {
     if (!confirm("Take this website offline? Visitors will see a 'not found' page until you put it back online.")) return;
     start(async () => {
@@ -128,6 +130,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
 
   return (
     <div className="mx-auto max-w-4xl animate-fade-up">
+      {pickAddress && <PublishAddressDialog siteId={data.site.id} slug={data.site.slug} onClose={() => setPickAddress(false)} publish={publishNow} />}
       <Link href="/app/hosting" className="mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />Your server</Link>
 
       {data.received && (
@@ -561,6 +564,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
   const router = useRouter();
   const [name, setName] = useState(data.site.name);
   const [slug, setSlug] = useState(data.site.slug);
+  const slugCheck = useSiteNameCheck(slug, data.site.id);
   const [msg, setMsg] = useState<{ key: string; tone: "good" | "bad"; text: string } | null>(null);
   const [busy, start] = useTransition();
   const [confirmName, setConfirmName] = useState("");
@@ -577,18 +581,11 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
         </form>
         {msgFor("name")}
       </Panel>
-      <Panel title="Free web address" description="Changing it breaks any links you've already shared.">
-        <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await changeSlug(data.site.id, slug); say("slug", r as { ok: boolean; error?: string }, "Address updated."); if (r.ok) router.refresh(); }); }}>
-          <div className="flex gap-2">
-            <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line-2 bg-panel ps-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
-              {!SITES && <span className="shrink-0 text-[13px] text-ink-3">/s/</span>}
-              <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="h-full min-w-0 flex-1 bg-transparent px-1 text-[14px] outline-none" disabled={!data.canEdit} aria-label="Web address" maxLength={48} />
-              {SITES && <span className="shrink-0 pe-3 text-[13px] text-ink-3">.{SITES.host}</span>}
-            </div>
-            <button disabled={busy || !data.canEdit || slug === data.site.slug} className={btnDark}>Save</button>
-          </div>
+      <Panel title="Free web address" description="Pick any free name. Changing it breaks links you've already shared.">
+        <form onSubmit={(e) => { e.preventDefault(); if (!slugCheck.usable) return; start(async () => { const r = await changeSlug(data.site.id, slugCheck.name); say("slug", r as { ok: boolean; error?: string }, "Address updated."); if (r.ok) router.refresh(); }); }}>
+          <SiteNameField value={slug} onChange={(v) => { setSlug(v); setMsg(null); }} check={slugCheck} disabled={!data.canEdit || busy} />
+          <button disabled={busy || !data.canEdit || slugCheck.name === data.site.slug || !slugCheck.usable} className={cn(btnDark, "mt-3")}>Save address</button>
         </form>
-        <p className="mt-2 truncate text-[12.5px] text-ink-3">{siteUrl(slug || "…", data.origin).replace(/^https?:\/\//, "")}</p>
         {msgFor("slug")}
       </Panel>
       <Panel title="Server details" description="For reference." className="lg:col-span-2">

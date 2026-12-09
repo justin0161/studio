@@ -11,8 +11,8 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  title: { default: "Caspa Studio: build your website with AI, then run your business from it", template: "%s · Caspa Studio" },
-  description: "Build your website with AI, then add the tools to run your business. Sell products, take bookings, collect reviews, manage customers and automate your workflows, all from one place.",
+  title: { default: "Caspa Studio: your business, built smarter", template: "%s · Caspa Studio" },
+  description: "Build it. Run it. Grow it. Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.",
 };
 
 export const viewport: Viewport = { themeColor: "#f4f4f5", width: "device-width", initialScale: 1 };

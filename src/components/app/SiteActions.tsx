@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Archive, BarChart3, Handshake, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
 import { archiveSite, deleteSite, duplicateSite, publishSite, renameSite, unpublishSite } from "@/app/actions/sites";
 import { cn } from "@/lib/utils";
+import { PublishAddressDialog } from "@/components/app/SiteAddress";
 import { siteHref } from "@/lib/domains";
 
 export type SiteRow = { id: string; name: string; slug: string; status: "draft" | "published" | "archived" };
@@ -14,6 +15,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
+  const [pickAddress, setPickAddress] = useState(false);
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -36,6 +38,8 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
   const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 hover:bg-soft hover:text-ink";
   return (
     <div className="relative" ref={ref}>
+      {pickAddress && <PublishAddressDialog siteId={site.id} slug={site.slug} onClose={() => setPickAddress(false)}
+        publish={async () => { const r = await publishSite(site.id); if (r.ok) { setPickAddress(false); setMsg(null); router.refresh(); window.open(r.url, "_blank", "noopener"); } return r; }} />}
       <div className="flex items-center gap-1.5">
         {!compact && site.status !== "archived" && (
           <Link href={`/editor/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-hover"><Pencil className="size-3.5" /> Edit</Link>
@@ -50,7 +54,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
           {site.status === "published" && <a className={item} href={siteHref(site.slug)} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
           <div className="my-1 border-t border-line" />
-          {site.status === "draft" && <button className={item} onClick={() => run(() => publishSite(site.id), (r) => window.open(String(r.url), "_blank"))}><Rocket className="size-4" />Publish</button>}
+          {site.status === "draft" && <button className={item} onClick={() => { setOpen(false); setPickAddress(true); }}><Rocket className="size-4" />Publish</button>}
           {site.status === "published" && <>
             <button className={item} onClick={() => run(() => publishSite(site.id))}><Rocket className="size-4" />Publish latest draft</button>
             <button className={item} onClick={() => { if (confirm("Take this website offline? Visitors will no longer be able to see it.")) run(() => unpublishSite(site.id)); }}><CloudOff className="size-4" />Unpublish</button>

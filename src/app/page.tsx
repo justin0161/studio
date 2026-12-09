@@ -175,8 +175,9 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
           <HeroGhost className="-start-14 -top-10 w-[170px] opacity-35 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <h1 className="mx-auto mt-7 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Build your website with AI. Then run your business from it.</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/60">Describe your business and Caspa Studio builds the whole site. Then add the tools to sell products, take bookings, collect reviews, manage customers and automate your workflows. All from one place.</p>
+          <h1 className="mx-auto mt-7 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
+          <p className="mx-auto mt-5 text-[1.35rem] font-medium tracking-tight text-[#c4bef5] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/60">Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" dark /></div>
           <ul className="mx-auto mt-7 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Built in">
             {[

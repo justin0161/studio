@@ -9,6 +9,7 @@ import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import type { ActionResult } from "./sites";
 import { DNS_TARGET_A, DNS_TARGET_CNAME } from "@/lib/hosting";
 import { isAllowedSiteName, siteUrl } from "@/lib/domains";
+import { cleanSiteName, siteNameIdeas, siteNameProblem, type SiteNameStatus } from "@/lib/site-names";
 
 async function origin() {
   const h = await headers();
@@ -129,12 +130,33 @@ export async function deleteSiteFile(siteId: string, name: string): Promise<Acti
 
 // ------------------------------------------------------------ settings & backups
 
+export type SiteNameCheck = { name: string; status: SiteNameStatus; message: string; ideas: string[] };
+
+/** Live check for the address picker: is this name free for this website? Offers free alternatives when it isn't. */
+export async function checkSiteName(raw: string, siteId?: string): Promise<SiteNameCheck> {
+  await getContext();
+  const name = cleanSiteName(String(raw ?? ""));
+  const problem = siteNameProblem(name);
+  if (problem?.status === "invalid") return { name, ...problem, ideas: [] };
+  const ideas = siteNameIdeas(name);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("site_name_status", { p_names: [name, ...ideas], p_site: siteId ?? null });
+  if (error || !Array.isArray(data)) return { name, status: "invalid", message: "Couldn't check that address right now. Please try again.", ideas: [] };
+  const status = new Map((data as { name: string; status: string }[]).map((r) => [r.name, r.status]));
+  const free = ideas.filter((n) => status.get(n) === "available").slice(0, 4);
+  if (problem) return { name, ...problem, ideas: free };
+  const s = status.get(name);
+  if (s === "yours") return { name, status: "yours", message: "This is your website's current address.", ideas: [] };
+  if (s === "available") return { name, status: "available", message: "Available. It's yours if you want it.", ideas: [] };
+  return { name, status: "taken", message: "Sorry, that address is already taken.", ideas: free };
+}
+
 export async function changeSlug(siteId: string, slug: string): Promise<ActionResult<{ slug: string }>> {
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
-  const clean = slug.trim().toLowerCase();
-  if (!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(clean)) return { ok: false, error: "Use 3–48 lowercase letters, numbers and hyphens, starting and ending with a letter or number." };
-  if (!isAllowedSiteName(clean)) return { ok: false, error: "That address is reserved. Please choose another." };
+  const clean = cleanSiteName(String(slug ?? ""));
+  const problem = siteNameProblem(clean);
+  if (problem || !isAllowedSiteName(clean)) return { ok: false, error: problem?.message ?? "Use only letters, numbers and hyphens." };
   const { supabase, site } = await loadSite(siteId);
   if (!site) return { ok: false, error: "Website not found." };
   if (clean === site.slug) return { ok: true, slug: clean };

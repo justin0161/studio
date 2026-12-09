@@ -15,6 +15,7 @@ import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRe
 import { SECTION_LIBRARY, createSection } from "@/lib/site/sections";
 import { FONT_KEYS, SECTION_TYPES, newId, type Page, type Section, type SectionType, type SiteDoc } from "@/lib/site/schema";
 import { FONTS } from "@/lib/site/theme";
+import { PublishAddressDialog } from "@/components/app/SiteAddress";
 import { listVersions, publishSite, restoreVersion, saveDraft, unpublishSite } from "@/app/actions/sites";
 import { cn, slugify, timeAgo } from "@/lib/utils";
 import { FieldEditor, type FieldCtx } from "./fields";
@@ -112,6 +113,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState("");
   const [status, setStatus] = useState(site.status);
+  const [slug, setSlug] = useState(site.slug);
+  const [pickAddress, setPickAddress] = useState(false);
   const [published, setPublished] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
@@ -234,13 +237,17 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("beforeunload", onUnload); };
   }, [save, undo, redo, dirty]);
 
+  async function doPublish() {
+    setSaveState("saving");
+    const r = await publishSite(site.id, doc);
+    if (!r.ok) { setSaveState("error"); setSaveError(r.error); return r; }
+    setSavedDoc(doc); setSaveState("saved"); setStatus("published"); setPublished(r.url); setCopied(false); setPickAddress(false);
+    return r;
+  }
   function publish() {
-    start(async () => {
-      setSaveState("saving");
-      const r = await publishSite(site.id, doc);
-      if (!r.ok) { setSaveState("error"); setSaveError(r.error); return; }
-      setSavedDoc(doc); setSaveState("saved"); setStatus("published"); setPublished(r.url); setCopied(false);
-    });
+    // Going live (first time, or after being taken offline): choose the web address first.
+    if (status !== "published") { setPickAddress(true); return; }
+    start(async () => { await doPublish(); });
   }
 
   const previewHref = `/preview/${site.id}${page.slug ? "/" + page.slug : ""}`;
@@ -335,7 +342,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
       {device === "desktop" && (
         <div className="flex items-center gap-1.5 border-b border-black/5 bg-soft px-3.5 py-2">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">{siteAddress(site.slug)}{page.slug ? "/" + page.slug : ""}</span>
+          <span className="ms-3 flex-1 truncate rounded-md bg-white px-2.5 py-0.5 text-center text-[11px] text-ink-3">{siteAddress(slug)}{page.slug ? "/" + page.slug : ""}</span>
         </div>
       )}
       <div onClickCapture={onCanvasClick} style={{ width: baseWidth, zoom: scale }}>
@@ -623,6 +630,10 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         </Modal>
       )}
 
+      {pickAddress && (
+        <PublishAddressDialog siteId={site.id} slug={slug} onClose={() => setPickAddress(false)}
+          publish={async (name) => { setSlug(name); return doPublish(); }} />
+      )}
       {published && (
         <Modal onClose={() => setPublished(null)} className="max-w-md overflow-visible p-0">
           <Confetti />
