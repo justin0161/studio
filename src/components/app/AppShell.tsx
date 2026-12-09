@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -22,7 +22,7 @@ type Props = {
   children: ReactNode;
   collapsed: boolean;
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
-  workspace: { id: string; name: string; plan: string; maxWebsites: number };
+  workspace: { id: string; name: string; plan: string; planId: string; maxWebsites: number };
   unreadLeads: number;
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
@@ -145,7 +145,7 @@ const GROUPS: Group[] = [
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/billing"],
-  children: [{ href: "/app/settings", label: "Account" }, { href: "/app/billing", label: "Plan & billing" }],
+  children: [{ href: "/app/settings", label: "Account" }, { href: "/app/billing", label: "Upgrade & plan" }],
 };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
@@ -394,7 +394,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold capitalize text-accent-ink"><Sparkles className="size-3" />{workspace.plan}</span>
             <span className="flex-1 truncate text-ink-3">{WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
-            <span className={cn("inline-flex items-center font-medium", full ? "text-accent" : "text-ink-3 group-hover:text-ink")}>{full ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+            <span className={cn("inline-flex items-center font-medium", full || workspace.planId === "free" ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>{full || workspace.planId === "free" ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
           {WEBSITE_LIMIT_ENABLED && (
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
@@ -442,7 +442,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   else if (top === "analytics") crumbs.push({ label: "Analytics" });
   else if (top === "settings" || top === "billing") {
     crumbs.push({ label: "Settings", href: top === "settings" ? undefined : "/app/settings" });
-    crumbs.push({ label: top === "settings" ? "Account" : "Plan & billing" });
+    crumbs.push({ label: top === "settings" ? "Account" : "Upgrade & plan" });
   }
   return crumbs;
 }
@@ -487,6 +487,9 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, o
         )}
         {user.isGuest && (
           <Link href="/signup" className="inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-accent transition hover:bg-accent-soft">Save your work</Link>
+        )}
+        {!user.isGuest && workspace.planId === "free" && (
+          <Link href="/app/billing" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
         <ThemeToggle />
         <LanguageButton ai={!demo} />

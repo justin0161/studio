@@ -21,7 +21,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },
-  { id: "p-billing", label: "Plan & billing", href: "/app/billing", icon: CreditCard },
+  { id: "p-billing", label: "Upgrade & plan", hint: "See how to upgrade", href: "/app/billing", icon: CreditCard },
 ];
 const ACTIONS: Omit<Entry, "group" | "words">[] = [
   { id: "a-new", label: "Create a new website", hint: "Describe your business", href: "/app/create", icon: Sparkles },

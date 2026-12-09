@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, Crown } from "lucide-react";
+import { ArrowRight, Check, CreditCard, Crown, UserPlus } from "lucide-react";
 import { Alert, Badge, Card, Meter, PageHeader } from "@/components/ui";
 import { getContext, type Plan } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -9,20 +9,28 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ENTERPRISE_HREF, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
+import { fmtPoints, type Rewards } from "@/lib/points";
 
-export const metadata: Metadata = { title: "Billing & plans" };
+export const metadata: Metadata = { title: "Upgrade & plan" };
 
 export default async function BillingPage() {
   const ctx = await getContext();
   const supabase = await createClient();
   const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
-  const [{ data: plans }, { data: sub }, { count: siteCount }, usage, { count: visitCount }] = await Promise.all([
+  const [{ data: plans }, { data: sub }, { count: siteCount }, usage, { count: visitCount }, { data: rewardsData }] = await Promise.all([
     supabase.from("plans").select("*").eq("active", true).order("sort"),
     supabase.from("subscriptions").select("*").eq("workspace_id", ctx.workspace.id).maybeSingle(),
     supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived"),
     getUsage(supabase, ctx),
     supabase.from("page_views").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", monthStart),
+    ctx.isGuest ? Promise.resolve({ data: null }) : supabase.rpc("get_rewards").then((r) => (r.error ? { data: null } : r)),
   ]);
+  const rewards = rewardsData as Rewards | null;
+  const rules = rewards?.rules;
+  const onFree = ctx.plan.id === "free";
+  const upgradePlan = ((plans ?? []) as Plan[]).find((p) => p.id === rules?.plan_upgrade_plan)?.name ?? "Business";
+  const balance = rewards?.balance ?? 0;
+  const enough = !!rules && balance >= rules.plan_upgrade_cost;
   const visits = visitCount ?? 0;
   const visitLimit = ctx.plan.monthly_visits ?? 0;
   const overVisits = visitLimit > 0 && visits >= visitLimit;
@@ -30,7 +38,44 @@ export default async function BillingPage() {
   const stripeReady = Boolean(process.env.STRIPE_SECRET_KEY);
   return (
     <div className="animate-fade-up">
-      <PageHeader sub title="Plan & billing" description="Your subscription, usage and plan options." />
+      <PageHeader sub title="Upgrade & plan" description="Your plan, what you've used, and how to get more." />
+
+      {onFree && (
+        <section className="mb-6 rounded-2xl bg-panel p-6 shadow-card sm:p-7">
+          <h2 className="text-[1.25rem] font-semibold tracking-[-0.02em]">How to upgrade</h2>
+          <p className="mt-1 text-[14px] text-ink-3">{`${upgradePlan} gives you more websites, every app and no Caspa Studio branding on your published sites.`}</p>
+          <ol className="mt-5 grid gap-3 md:grid-cols-2">
+            <li className="flex flex-col rounded-xl border border-line p-5">
+              <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><Crown className="size-4" />Use Caspa Points<span className="rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good">Available now</span></p>
+              {ctx.isGuest ? (
+                <>
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">Create a free account first. Then you earn points by making and publishing websites and inviting friends, and spend them on an upgrade. No card needed.</p>
+                  <Link href="/signup" className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink hover:bg-ink-hover"><UserPlus className="size-4" />Create a free account</Link>
+                </>
+              ) : rules ? (
+                <>
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">{`Spend ${fmtPoints(rules.plan_upgrade_cost)} points to move to ${upgradePlan} for ${rules.plan_upgrade_days} days. No card needed. You earn points by making and publishing websites and inviting friends.`}</p>
+                  <div className="mt-4">
+                    <div className="flex justify-between text-[12.5px] text-ink-3"><span>{`You have ${fmtPoints(balance)} points`}</span><span>{`${fmtPoints(rules.plan_upgrade_cost)} needed`}</span></div>
+                    <div className="mt-1.5"><Meter value={Math.min(balance, rules.plan_upgrade_cost)} max={rules.plan_upgrade_cost} /></div>
+                  </div>
+                  <Link href="/app/rewards" className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink hover:bg-ink-hover">{enough ? `Upgrade to ${upgradePlan}` : "Earn more points"}<ArrowRight className="size-4" /></Link>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">Earn points by making and publishing websites and inviting friends, then spend them on an upgrade. No card needed.</p>
+                  <Link href="/app/rewards" className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink hover:bg-ink-hover">See my points<ArrowRight className="size-4" /></Link>
+                </>
+              )}
+            </li>
+            <li className="flex flex-col rounded-xl border border-line p-5">
+              <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><CreditCard className="size-4" />Pay monthly by card<span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-3">Coming soon</span></p>
+              <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">Monthly plans, including your own domain, are on the way. You can see them below. Nobody can be charged until they launch.</p>
+              <a href="#plans" className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-xl border border-line-2 px-4 text-[13.5px] font-semibold hover:bg-soft">Compare plans</a>
+            </li>
+          </ol>
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Card className="p-6">
           <p className="text-[13px] text-ink-3">Current plan</p>
@@ -40,11 +85,6 @@ export default async function BillingPage() {
           </div>
           <p className="mt-1 text-ink-2">{ctx.workspace.points_plan_until ? "Paid for with Caspa Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
           {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free. <Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></p>}
-          {ctx.plan.id === "free" && (
-            <Link href="/app/rewards" className="mt-4 flex items-center gap-3 rounded-xl bg-[#f1f0fd] p-3 text-[13px] text-[#372e89] transition hover:bg-[#e9e7f7] dark:bg-[#211c53] dark:text-[#dbd8f2]">
-              <Crown className="size-4 shrink-0" /><span className="flex-1">Upgrade to Business with Caspa Points. No card needed.</span><span className="font-semibold">See points →</span>
-            </Link>
-          )}
           {sub?.current_period_end && <p className="mt-1 text-sm text-ink-3">{sub.cancel_at_period_end ? "Cancels" : "Renews"} on {new Date(sub.current_period_end).toLocaleDateString("en-GB")}</p>}
           {sub?.status === "past_due" && <Alert tone="bad" className="mt-4">Your last payment failed. Please update your payment method to avoid interruption.</Alert>}
         </Card>
@@ -63,13 +103,8 @@ export default async function BillingPage() {
         </Card>
       </div>
 
-      {!stripeReady && (
-        <Alert tone="warn" className="mt-6">
-          <strong>Payments aren&apos;t connected yet.</strong> Plan upgrades will work through Stripe Checkout once the platform owner adds the Stripe keys. No one can be charged until then. Administrators can change a workspace&apos;s plan from the admin area for testing.
-        </Alert>
-      )}
-
-      <h2 className="mb-4 mt-10 text-lg font-semibold">Plans</h2>
+      <h2 id="plans" className="mb-1 mt-10 scroll-mt-24 text-lg font-semibold">Plans</h2>
+      <p className="mb-4 text-[13.5px] text-ink-3">{stripeReady ? "Pick the plan that fits." : "Paying by card is coming soon. Until then, Caspa Points is the way to upgrade."}</p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {((plans ?? []) as Plan[]).map((p) => {
           const current = p.id === ctx.plan.id;
@@ -83,11 +118,13 @@ export default async function BillingPage() {
                   <li key={f.text} className="flex gap-2"><Check className="size-4 shrink-0 text-accent" /><span>{f.text}{f.soon && <span className="ms-1.5 rounded-full bg-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-3">Soon</span>}</span></li>
                 ))}
               </ul>
-              {p.custom_pricing && !current ? (
+              {!current && !stripeReady && p.id === rules?.plan_upgrade_plan && !ctx.isGuest ? (
+                <Link href="/app/rewards" className="mt-5 inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade with points</Link>
+              ) : p.custom_pricing && !current ? (
                 <Link href={ENTERPRISE_HREF} className="mt-5 inline-flex h-9 items-center justify-center rounded-[10px] bg-ink text-[13px] font-medium text-on-ink transition hover:bg-ink-hover">Contact us</Link>
               ) : (
                 <button disabled title={stripeReady ? undefined : "Payments are not connected yet"} className="mt-5 h-9 rounded-[10px] border border-line-2 text-[13px] font-medium text-ink-3">
-                  {current ? "Your plan" : stripeReady ? `Switch to ${p.name}` : "Available soon"}
+                  {current ? "Your plan" : stripeReady ? `Switch to ${p.name}` : "Coming soon"}
                 </button>
               )}
             </Card>
