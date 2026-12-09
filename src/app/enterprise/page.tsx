@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export default async function EnterprisePage() {
 
   return (
     <div className="min-h-dvh bg-white text-ink">
+      <VisitBeacon />
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(114,104,205,.42),transparent_70%)]" />
         <header className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">

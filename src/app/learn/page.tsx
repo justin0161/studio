@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, HelpCircle, ImageIcon, MessageCircle, MousePointerClick, PlayCircle, Sparkles } from "lucide-react";
 import { guestAccess } from "@/lib/config";
@@ -61,6 +62,7 @@ export default async function LearnLandingPage() {
 
   return (
     <div className="min-h-dvh bg-white text-ink">
+      <VisitBeacon />
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_0%,rgba(114,104,205,.45),transparent_70%),radial-gradient(40%_40%_at_5%_60%,rgba(158,151,220,.14),transparent_70%)]" />

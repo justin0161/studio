@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
   GraduationCap,
   ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
@@ -105,6 +106,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-dvh bg-white text-[#151420]">
+      <VisitBeacon />
       {/* ------------------------------------------------------------ announcement */}
       <a href="#apps" className="group relative z-30 flex items-center justify-center gap-2 bg-[#151420] px-4 py-2.5 text-center text-[13px] text-white/85 transition hover:text-white">
         <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
@@ -500,7 +502,7 @@ export default async function Home() {
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
+            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/admin/command")} className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
         <p className="mt-14 border-t border-line pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>

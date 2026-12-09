@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import Link from "next/link";
 import {
   ArrowRight, BarChart3, BookOpen, CalendarCheck, ChevronDown, Clock, Compass, Globe, Heart, Inbox, Layers, Mail,
@@ -98,6 +99,7 @@ export default async function AboutPage() {
 
   return (
     <div className="min-h-dvh bg-white text-ink">
+      <VisitBeacon />
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(114,104,205,.42),transparent_70%),radial-gradient(40%_40%_at_10%_40%,rgba(158,151,220,.16),transparent_70%)]" />
