@@ -92,7 +92,7 @@ export default async function SwitchPage({ params }: { params: Promise<{ from: s
 
         {/* What's happening */}
         <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">What&apos;s happening to {g.service}</h2>
+          <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`What's happening to ${g.service}`}</h2>
           <p className="mt-3 max-w-2xl text-[16px] text-[#4a4658]">{g.status}</p>
           <dl className="mt-10 grid gap-4 sm:grid-cols-2">
             {g.facts.map((f) => (
@@ -102,13 +102,13 @@ export default async function SwitchPage({ params }: { params: Promise<{ from: s
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-[12.5px] text-[#77748a]">Based on {g.service}&apos;s shutdown notice as widely reported. Last checked {CHECKED}. Check {g.service}&apos;s own notice for anything that affects your account.</p>
+          <p className="mt-5 text-[12.5px] text-[#77748a]">{`Based on ${g.service}'s shutdown notice as widely reported. Last checked ${CHECKED}. Check ${g.service}'s own notice for anything that affects your account.`}</p>
         </section>
 
         {/* Steps */}
         <section id="steps" className="scroll-mt-10 bg-[#f6f5f2]">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">How to move from {g.service} to Caspa Studio</h2>
+            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`How to move from ${g.service} to Caspa Studio`}</h2>
             <p className="mt-3 max-w-2xl text-[16px] text-[#4a4658]">Four simple steps, and you can start right now.</p>
             <ol className="mt-10 grid gap-4 lg:grid-cols-2">
               {g.steps.map((s, i) => (
@@ -142,7 +142,7 @@ export default async function SwitchPage({ params }: { params: Promise<{ from: s
         {/* FAQ */}
         <section className="border-t border-black/[.06]">
           <div className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
-            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">Questions from {g.service} users</h2>
+            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`Questions from ${g.service} users`}</h2>
             <div className="mt-8 divide-y divide-black/[.07] border-y border-black/[.07]">
               {g.faq.map((f) => (
                 <details key={f.q} className="group py-5">

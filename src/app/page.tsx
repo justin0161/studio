@@ -472,7 +472,7 @@ export default async function Home() {
             {SWITCH_GUIDES.map((g) => (
               <Link key={g.slug} href={`/switch/${g.slug}`} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
                 <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
-                <span className="mt-4 text-[18px] font-semibold">Moving from {g.service}</span>
+                <span className="mt-4 text-[18px] font-semibold">{`Moving from ${g.service}`}</span>
                 <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence and reconnect your domain." : "Rebuild your site from its current address before it goes offline."}</span>
                 <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </Link>
