@@ -200,7 +200,7 @@ function Rail(props: SidebarProps) {
                   <li key={a.app.id}>
                     <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
                       className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-accent-soft")}>
-                      <AppIcon app={a.app} size={20} className="shadow-none transition duration-200 group-hover:scale-110" />
+                      <AppIcon app={a.app} size={22} className="transition duration-200 group-hover:scale-110" />
                       {a.on && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                       <Tip show>{a.app.name}{!a.on ? " · Off" : ""}</Tip>
                     </Link>

@@ -54,7 +54,7 @@ export const APPS: AppDef[] = [
     description:
       "SEO Booster reads your website and writes a search-friendly title and description for every page, tells Google exactly what your business is and where it is, describes every image, builds a sitemap and checks everything against the things search engines look for. Fine-tune any of it, with a live preview of how each page appears in Google.",
     category: "marketing",
-    colors: ["#22c55e", "#0ea5e9"],
+    colors: ["#34d399", "#059669"],
     icon: "search",
     price: "Free",
     developer: "Caspa Studio",
@@ -80,7 +80,7 @@ export const APPS: AppDef[] = [
     description:
       "Bookings adds a \"Book now\" button to every page. Visitors choose a service, a day and a free time, and leave their details. Only times inside your opening hours that aren't already taken are offered, so you're never double-booked. Confirm, complete or cancel bookings from one simple list.",
     category: "sales",
-    colors: ["#6366f1", "#0ea5e9"],
+    colors: ["#60a5fa", "#2563eb"],
     icon: "calendar",
     price: "Free",
     developer: "Caspa Studio",
@@ -105,7 +105,7 @@ export const APPS: AppDef[] = [
     description:
       "Reviews adds a rating badge to your website that opens your published reviews and lets happy customers write a new one. You approve what goes live (or let great reviews publish themselves), reply publicly, and hide anything unfair. Your average rating also feeds into SEO Booster's business details for search engines.",
     category: "marketing",
-    colors: ["#f59e0b", "#ef4444"],
+    colors: ["#fbbf24", "#d97706"],
     icon: "star",
     price: "Free",
     developer: "Caspa Studio",
@@ -131,7 +131,7 @@ export const APPS: AppDef[] = [
     description:
       "Email Signups shows a well-timed popup (or a slim bar) inviting visitors to join your list, with an optional reward such as a discount code revealed when they sign up. It never shows again to someone who closed it or joined. Download your list any time, or send each new subscriber to Mailchimp and friends through Automations.",
     category: "marketing",
-    colors: ["#ec4899", "#8b5cf6"],
+    colors: ["#a78bfa", "#7c3aed"],
     icon: "mail",
     price: "Free",
     developer: "Caspa Studio",
@@ -156,7 +156,7 @@ export const APPS: AppDef[] = [
     description:
       "Contacts gathers everyone from your contact form, bookings, reviews and email signups into one tidy list, with no copying and pasting. Each person has a stage (New, Contacted, Customer, VIP), tags, private notes and a timeline of everything they've done. Installing it brings in everyone who has already been in touch.",
     category: "customers",
-    colors: ["#14b8a6", "#3b82f6"],
+    colors: ["#2dd4bf", "#0f766e"],
     icon: "users",
     price: "Free",
     developer: "Caspa Studio",
@@ -183,7 +183,7 @@ export const APPS: AppDef[] = [
     description:
       "Automations connects everything. Pick what happens (a new enquiry, booking, review or subscriber), add a condition if you like, and choose what should happen next: confirm the booking, publish the review, tag the person, move them to a stage, or send the details to Slack, Discord, Zapier, Make, Google Chat or Teams. Start from a ready-made recipe in one click and watch every run in the activity log.",
     category: "operations",
-    colors: ["#0f172a", "#7c3aed"],
+    colors: ["#818cf8", "#4338ca"],
     icon: "workflow",
     price: "Free",
     developer: "Caspa Studio",
@@ -210,7 +210,7 @@ export const APPS: AppDef[] = [
     description:
       "QR Codes makes good-looking codes that take people straight to your website or any page on it, or share your Wi-Fi, phone number, email or contact card. Pick colours, shapes and a logo, add a call to action like \"Scan to book\", and download a sharp PNG or SVG for print. Every design is test-scanned before you download it, so you know it works.",
     category: "marketing",
-    colors: ["#111827", "#7202fd"],
+    colors: ["#52525b", "#18181b"],
     icon: "qr",
     price: "Free",
     developer: "Caspa Studio",
@@ -231,7 +231,7 @@ export const APPS: AppDef[] = [
     description:
       "Online Store adds a shop to your website. Add products with photos, prices, sale prices, options like sizes, and how many you have. Visitors browse by category, search, add to their basket and check out with their details and your delivery options. Every price is worked out again on our servers and stock is taken the moment someone orders, so you never sell something you don't have. Orders arrive in one list where you mark them paid, sent or cancelled (cancelling puts the stock back).",
     category: "build",
-    colors: ["#f97316", "#db2777"],
+    colors: ["#f472b6", "#db2777"],
     icon: "cart",
     price: "Free",
     developer: "Caspa Studio",
@@ -259,7 +259,7 @@ export const APPS: AppDef[] = [
     description:
       "Directory turns your website into a guide people come back to. Add listings with a logo, description, contact details, opening hours and tags, sort them into your own categories and pick a few to feature. Visitors search, filter by category and open a page for each listing with buttons to call, email, visit the website or get directions. Switch on submissions and businesses can ask to be listed; nothing appears until you approve it.",
     category: "build",
-    colors: ["#0ea5e9", "#6366f1"],
+    colors: ["#38bdf8", "#0369a1"],
     icon: "directory",
     price: "Free",
     developer: "Caspa Studio",
@@ -286,7 +286,7 @@ export const APPS: AppDef[] = [
     description:
       "Property Listings gives your website everything an estate or letting agent needs. Add properties with photo galleries, floor plans, price labels like Guide price or Offers over, bedrooms, bathrooms, floor area, tenure, EPC rating and key features. Visitors switch between buying and renting, filter by price, bedrooms and type, and open a full page for each home with a gallery, the key facts, a mortgage estimate and a form to request a viewing. Requests land in your Enquiries.",
     category: "build",
-    colors: ["#10b981", "#0f766e"],
+    colors: ["#fb923c", "#c2410c"],
     icon: "home",
     price: "Free",
     developer: "Caspa Studio",
@@ -313,7 +313,7 @@ export const APPS: AppDef[] = [
     description:
       "SaaS Kit gives a software product's website the pages every launch needs. A pricing page with up to four plans and a monthly or yearly switch, each button going to your sign-up or payment link, or to the waitlist. A waitlist that gives everyone a place in the queue and a link to share; each friend who joins moves them up. A public roadmap where customers vote and suggest ideas, and a changelog with a page for every update.",
     category: "build",
-    colors: ["#7c3aed", "#2563eb"],
+    colors: ["#e879f9", "#a21caf"],
     icon: "rocket",
     price: "Free",
     developer: "Caspa Studio",
@@ -341,7 +341,7 @@ export const APPS: AppDef[] = [
     description:
       "Events adds an events page to your website with upcoming events first and past ones underneath. Each event has its own page with the date in your time zone, the venue with directions, a price note, and an RSVP form. Set a number of places and the form closes when you're full, even if lots of people reply at once. Online events can have a joining link that's only shown to people after they RSVP. Visitors can add events to their calendar in one tap.",
     category: "build",
-    colors: ["#e11d48", "#f59e0b"],
+    colors: ["#f87171", "#b91c1c"],
     icon: "ticket",
     price: "Free",
     developer: "Caspa Studio",
@@ -367,7 +367,7 @@ export const APPS: AppDef[] = [
     description:
       "Careers adds a jobs page to your website. Post roles with the team, location, on-site, hybrid or remote, contract type, pay, closing date, requirements and benefits. Candidates filter the open roles, read each job's own page and apply with a short form and a link to their CV or LinkedIn. Applications arrive in your Enquiries and in the app, grouped by job. Jobs close automatically after their closing date.",
     category: "build",
-    colors: ["#334155", "#0ea5e9"],
+    colors: ["#a8a29e", "#57534e"],
     icon: "briefcase",
     price: "Free",
     developer: "Caspa Studio",

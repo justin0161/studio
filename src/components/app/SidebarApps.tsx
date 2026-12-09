@@ -73,7 +73,7 @@ function AppRow({ a, active, onNavigate }: { a: SidebarApp; active: boolean; onN
         className={cn("group relative flex h-8 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px] transition-all",
           active ? "bg-accent-soft font-semibold text-accent-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-accent"
             : "text-ink-2 hover:bg-soft hover:text-ink")}>
-        <AppIcon app={a.app} size={18} className="shadow-none transition group-hover:scale-105" />
+        <AppIcon app={a.app} size={20} className="transition group-hover:scale-105" />
         <span className="flex-1 truncate">{a.app.name}</span>
         {a.on && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ecfdf5] px-1.5 py-px text-[10.5px] font-semibold text-[#047857] dark:bg-[#064e3b]/60 dark:text-[#6ee7b7]">
