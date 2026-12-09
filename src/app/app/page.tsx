@@ -335,7 +335,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(130,121,210,.16),transparent_65%)]" />
         <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_minmax(0,1.3fr)]">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />AI website builder</p>
+            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />Build with AI</p>
             <h2 className="mt-2 text-[1.3rem] font-semibold tracking-[-0.025em]">Build another website in seconds</h2>
             <p className="mt-1 max-w-md text-[14px] text-ink-3">Describe the business in a sentence. We design the pages, write the words and choose the photos.</p>
           </div>

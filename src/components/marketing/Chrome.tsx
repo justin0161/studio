@@ -53,7 +53,7 @@ export function MarketingFooter() {
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
             <Logo className="text-[17px]" />
-            <p className="mt-3 max-w-xs text-sm text-[#77748a]">The AI website builder for small businesses and agencies, built in the UK.</p>
+            <p className="mt-3 max-w-xs text-sm text-[#77748a]">Build your website with AI, then run your business from it. Made in the UK.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-2.5 text-sm sm:grid-cols-3">
             {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}

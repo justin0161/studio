@@ -16,7 +16,7 @@ import { appHref } from "@/lib/domains";
 
 export const metadata: Metadata = {
   title: "About Caspa Studio",
-  description: "Why Justin Heenan, a self-taught web developer and designer from Manchester, built Caspa Studio: the easy, all-in-one website builder he wished he'd had when he started.",
+  description: "Why Justin Heenan, a self-taught web developer and designer from Manchester, built Caspa Studio: the easy, all-in-one place to build a website and run a business that he wished he'd had when he started.",
 };
 
 const CHAPTERS = [

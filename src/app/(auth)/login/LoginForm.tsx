@@ -31,7 +31,7 @@ export function LoginForm({ next, error: initialError }: { next?: string; error?
   return (
     <div className="animate-fade-up">
       <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-      <p className="mt-1.5 text-sm text-ink-2">Log in to manage your websites.</p>
+      <p className="mt-1.5 text-sm text-ink-2">Log in to your website and business tools.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <div><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required autoComplete="email" autoFocus /></div>
         <div>

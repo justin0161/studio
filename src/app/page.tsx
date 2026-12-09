@@ -3,7 +3,7 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
   GraduationCap,
   ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
-  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store,
+  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, ShoppingBag, CalendarCheck, Star, Users, Workflow,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { appHref, marketingHref } from "@/lib/domains";
@@ -31,8 +31,9 @@ import { COURSES } from "@/lib/learn/courses";
 // given to search engines as FAQ structured data, so keep every answer true to the product today.
 const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   { title: "Getting started", items: [
-    ["What is Caspa Studio?", "Caspa Studio is an AI website builder for small businesses and agencies. You describe your business in a sentence and it builds a complete website, with pages, words and photos, that you can then edit and publish."],
-    ["How does the AI website builder work?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
+    ["What is Caspa Studio?", "Caspa Studio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to sell products, take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
+    ["Is Caspa Studio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add a shop, bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
+    ["How does the AI build my website?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
     ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure Caspa Studio address. Paid plans are coming soon."],
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
     ["Can I start from a theme instead?", "Yes. The Themes Library has thousands of ready-made websites for hundreds of kinds of business. Preview one, then make it yours."],
@@ -174,9 +175,20 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
           <HeroGhost className="-start-14 -top-10 w-[170px] opacity-35 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <h1 className="mx-auto mt-7 max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">Tell Caspa Studio what you do. It builds the whole site for you: pages, words and photos.</p>
+          <h1 className="mx-auto mt-7 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Build your website with AI. Then run your business from it.</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/60">Describe your business and Caspa Studio builds the whole site. Then add the tools to sell products, take bookings, collect reviews, manage customers and automate your workflows. All from one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" dark /></div>
+          <ul className="mx-auto mt-7 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Built in">
+            {[
+              { icon: ShoppingBag, label: "Sell products", app: "store" },
+              { icon: CalendarCheck, label: "Take bookings", app: "bookings" },
+              { icon: Star, label: "Collect reviews", app: "reviews" },
+              { icon: Users, label: "Manage customers", app: "contacts" },
+              { icon: Workflow, label: "Automate workflows", app: "automations" },
+            ].map(({ icon: Icon, label, app }) => (
+              <li key={app}><a href={appHref(`/app/apps/${app}`)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[.07] px-3.5 text-[13.5px] font-medium text-white/80 ring-1 ring-white/10 transition hover:bg-white/[.12] hover:text-white"><Icon className="size-4 text-[#c4bef5]" />{label}</a></li>
+            ))}
+          </ul>
           <p className="mx-auto mt-5 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-white/50"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Hosting included</span><span className="whitespace-nowrap">Made in the UK</span></p>
 
           {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
@@ -245,9 +257,9 @@ export default async function Home() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Apps</p>
-              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Add what your business needs.</h2>
+              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">The tools to run your business, built in.</h2>
             </div>
-            <p className="max-w-sm text-[#4a4658]">Install apps on any website in a click. They add real pages and forms, and everything they collect lands in your dashboard.</p>
+            <p className="max-w-sm text-[#4a4658]">Add a shop, bookings, reviews, a customer list and automations in a click. Everything they collect lands in one dashboard, so you&apos;re not juggling separate tools.</p>
           </div>
           <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {apps.map((a) => (
@@ -525,7 +537,7 @@ export default async function Home() {
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div>
             <Logo className="text-[19px]" />
-            <p className="mt-3 max-w-xs text-sm text-[#77748a]">The AI website builder for small businesses and agencies, built in the UK.</p>
+            <p className="mt-3 max-w-xs text-sm text-[#77748a]">Build your website with AI, then run your business from it. Made in the UK.</p>
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
