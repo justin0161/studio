@@ -50,7 +50,9 @@ export async function proxy(request: NextRequest) {
   const isGuest = data?.claims?.is_anonymous === true;
 
   const origin = requestOrigin(host, request.nextUrl.origin);
-  if (!signedIn && under(path, PROTECTED)) {
+  // The admin page has its own password screen, so it doesn't send people to the login page.
+  const ownLock = path === "/admin/command" || path.startsWith("/admin/command/");
+  if (!signedIn && under(path, PROTECTED) && !ownLock) {
     const url = new URL(path, origin);
     // With guest access on, start a guest session instead of asking for a login
     // (except for the admin area, which always needs a real admin account).

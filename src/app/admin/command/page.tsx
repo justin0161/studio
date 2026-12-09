@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Globe2, MonitorSmartphone, MousePointerClick, Radar, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { ArrowLeft, Globe2, KeyRound, Lock, MonitorSmartphone, MousePointerClick, Radar, Users } from "lucide-react";
+import { adminPageAccess } from "@/lib/admin/page-access";
+import { lockAdminPage, unlockAdminPage } from "./actions";
 import { COUNTRY, flag } from "@/lib/admin/geo";
 import { HoloScene, type DayPoint } from "./HoloScene";
 import { MediaVault, type MediaRow } from "./MediaVault";
@@ -43,10 +44,49 @@ function Readout({ label, value, sub, icon: Icon }: { label: string; value: stri
   );
 }
 
-export default async function AdminCommandPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const requested = Number((await searchParams).days);
+function LockScreen({ wrong, setup }: { wrong: boolean; setup: { password: boolean; serviceKey: boolean } }) {
+  const ready = setup.password && setup.serviceKey;
+  return (
+    <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-[#02050c] px-4 text-[#d7f6ff]">
+      <div aria-hidden className="holo-grid pointer-events-none fixed inset-0" />
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(50%_40%_at_50%_40%,rgba(56,225,255,.14),transparent_70%)]" />
+      <div className="holo-panel relative w-full max-w-sm p-7 text-center">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#38e1ff]/10 text-[#38e1ff] ring-1 ring-[#38e1ff]/40"><Radar className="size-7" /></span>
+        <p className="holo-label mt-5">Caspa Studio</p>
+        <h1 className="mt-1 text-[22px] font-semibold text-white">Admin page</h1>
+        {ready ? (
+          <form action={unlockAdminPage} className="mt-6 space-y-3 text-start">
+            <label className="block text-[12.5px] font-medium text-[#8fd9ee]" htmlFor="admin-pw">Password</label>
+            <div className="relative">
+              <KeyRound className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[#5fd8f5]" />
+              <input id="admin-pw" name="password" type="password" required autoFocus autoComplete="current-password"
+                className="h-11 w-full rounded-lg border border-[#38e1ff]/30 bg-[#020a14] ps-9 pe-3 text-white outline-none focus:border-[#38e1ff]" />
+            </div>
+            {wrong && <p role="alert" className="text-[13px] text-[#fca5a5]">That password isn&apos;t right.</p>}
+            <button className="h-11 w-full rounded-lg bg-[#38e1ff] font-bold text-[#021019] transition hover:bg-[#7fe7ff]">Open admin page</button>
+          </form>
+        ) : (
+          <div className="mt-5 space-y-2 text-start text-[13.5px] leading-relaxed text-[#9fc3d2]">
+            <p>The admin page isn&apos;t set up yet. In Vercel, open the project&apos;s <strong className="text-white">Settings → Environment Variables</strong> and add:</p>
+            <ul className="space-y-1 font-mono text-[12.5px]">
+              <li className={setup.password ? "text-[#4ade80]" : "text-[#ffcf7a]"}>{setup.password ? "✓" : "•"} ADMIN_PAGE_PASSWORD</li>
+              <li className={setup.serviceKey ? "text-[#4ade80]" : "text-[#ffcf7a]"}>{setup.serviceKey ? "✓" : "•"} SUPABASE_SERVICE_ROLE_KEY</li>
+            </ul>
+            <p>Then redeploy. Signed-in platform admins can already open this page.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default async function AdminCommandPage({ searchParams }: { searchParams: Promise<{ days?: string; wrong?: string }> }) {
+  const sp = await searchParams;
+  const access = await adminPageAccess();
+  if (!access.ok) return <LockScreen wrong={sp.wrong === "1"} setup={access.setup} />;
+  const requested = Number(sp.days);
   const days = (RANGES as readonly number[]).includes(requested) ? requested : 30;
-  const supabase = await createClient();
+  const supabase = access.db;
   const [{ data: raw, error }, { data: media }] = await Promise.all([
     supabase.rpc("admin_command_stats", { p_days: days }),
     supabase.from("admin_media").select("id,path,name,mime,size,tags,width,height,duration,created_at").order("created_at", { ascending: false }).limit(500),
@@ -63,7 +103,7 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
 
       <div className="relative mx-auto max-w-[1600px] px-4 pb-16 sm:px-6">
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#38e1ff]/15 py-4">
-          <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>
+          {access.via === "account" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
           <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Caspa Studio · Admin page</p>
           <nav aria-label="Time range" className="ms-auto flex gap-1 rounded-lg border border-[#38e1ff]/20 p-1">
             {RANGES.map((r) => (
@@ -72,6 +112,9 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
             ))}
           </nav>
           <Live />
+          {access.via === "password" && (
+            <form action={lockAdminPage}><button className="inline-flex items-center gap-1.5 rounded-lg border border-[#38e1ff]/25 px-3 py-1.5 text-[12.5px] text-[#8fd9ee] hover:border-[#38e1ff]/70 hover:text-white"><Lock className="size-3.5" />Lock</button></form>
+          )}
         </header>
 
         {error || !s ? (

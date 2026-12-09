@@ -1,9 +1,15 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getContext } from "@/lib/data";
 import { Radar } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
-export default function AdminPanelLayout({ children }: { children: React.ReactNode }) {
+// Server-side authorisation: signed-out visitors go to the login page (from getContext) and anyone who
+// isn't a platform admin gets a 404. Every admin query is also protected by Row Level Security.
+export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await getContext();
+  if (!ctx.profile.is_admin) notFound();
   return (
     <>
       <header className="border-b border-line bg-panel">

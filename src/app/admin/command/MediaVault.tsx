@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Download, File as FileIcon, Film, Image as ImageIcon, Loader2, Search, Tag, Trash2, UploadCloud, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { mediaDelete, mediaLink, mediaSave, mediaTags, mediaUploadSlot, mediaUrls } from "./actions";
 import { cn } from "@/lib/utils";
 
 export type MediaRow = { id: string; path: string; name: string; mime: string; size: number; tags: string[]; width: number | null; height: number | null; duration: number | null; created_at: string };
@@ -13,7 +14,6 @@ const BUCKET = "admin-media";
 const kindOf = (mime: string): Exclude<Kind, "all"> => (mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : "other");
 const bytes = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(2)} GB`);
 const secs = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-const safeName = (n: string) => n.normalize("NFKD").replace(/[^\w.\-]+/g, "-").replace(/-+/g, "-").slice(-120) || "file";
 
 /** Reads an image's size or a video's size and length before upload, so the library can show them. */
 function measure(file: File): Promise<{ width?: number; height?: number; duration?: number }> {
@@ -43,11 +43,8 @@ export function MediaVault({ initial }: { initial: MediaRow[] }) {
   useEffect(() => {
     const missing = items.filter((m) => !urls[m.path] && kindOf(m.mime) !== "other").map((m) => m.path);
     if (!missing.length) return;
-    supabase.storage.from(BUCKET).createSignedUrls(missing, 3600).then(({ data }) => {
-      if (!data) return;
-      setUrls((u) => ({ ...u, ...Object.fromEntries(data.filter((d) => d.signedUrl && d.path).map((d) => [d.path as string, d.signedUrl as string])) }));
-    });
-  }, [items, urls, supabase]);
+    mediaUrls(missing).then((r) => { if (r.ok) setUrls((u) => ({ ...u, ...r.data })); });
+  }, [items, urls]);
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -63,42 +60,41 @@ export function MediaVault({ initial }: { initial: MediaRow[] }) {
     for (const file of files) {
       const key = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       setUploads((u) => [{ key, name: file.name, state: "uploading" }, ...u]);
-      const now = new Date();
-      const path = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}-${safeName(file.name)}`;
+      const fail = (error: string) => setUploads((u) => u.map((x) => (x.key === key ? { ...x, state: "error", error } : x)));
+      const slot = await mediaUploadSlot(file.name);
+      if (!slot.ok) { fail(slot.error); continue; }
       const meta = await measure(file);
-      const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-      if (upErr) { setUploads((u) => u.map((x) => (x.key === key ? { ...x, state: "error", error: upErr.message } : x))); continue; }
-      const { data, error: dbErr } = await supabase.from("admin_media").insert({
-        path, name: file.name.slice(0, 300), mime: file.type || "application/octet-stream", size: file.size, tags: tagList,
-        width: meta.width ?? null, height: meta.height ?? null, duration: meta.duration && isFinite(meta.duration) ? meta.duration : null,
-      }).select("*").single();
-      if (dbErr || !data) { await supabase.storage.from(BUCKET).remove([path]); setUploads((u) => u.map((x) => (x.key === key ? { ...x, state: "error", error: "Couldn't save it to the library." } : x))); continue; }
-      setItems((list) => [data as MediaRow, ...list]);
+      const { error: upErr } = await supabase.storage.from(BUCKET).uploadToSignedUrl(slot.data.path, slot.data.token, file, { contentType: file.type || "application/octet-stream" });
+      if (upErr) { fail(upErr.message); continue; }
+      const saved = await mediaSave({ path: slot.data.path, name: file.name, mime: file.type || "application/octet-stream", size: file.size, tags: tagList, width: meta.width ?? null, height: meta.height ?? null, duration: meta.duration ?? null });
+      if (!saved.ok) { fail(saved.error); continue; }
+      setItems((list) => [saved.data, ...list]);
       setUploads((u) => u.map((x) => (x.key === key ? { ...x, state: "done" } : x)));
     }
   }, [supabase, tags]);
 
   const download = async (m: MediaRow) => {
-    const { data, error: e } = await supabase.storage.from(BUCKET).createSignedUrl(m.path, 120, { download: m.name });
-    if (e || !data) return setError("Couldn't create a download link.");
-    const a = document.createElement("a"); a.href = data.signedUrl; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+    const r = await mediaLink(m.id, "download");
+    if (!r.ok) return setError(r.error);
+    const a = document.createElement("a"); a.href = r.data; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
   };
   const copyLink = async (m: MediaRow) => {
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(m.path, 7 * 24 * 3600);
-    if (data) { await navigator.clipboard.writeText(data.signedUrl).catch(() => {}); setError("Private link copied. It works for 7 days."); }
+    const r = await mediaLink(m.id, "share");
+    if (!r.ok) return setError(r.error);
+    await navigator.clipboard.writeText(r.data).catch(() => {});
+    setError("Private link copied. It works for 7 days.");
   };
   const remove = async (m: MediaRow) => {
     if (!confirm(`Delete “${m.name}” for good?`)) return;
-    const { error: e1 } = await supabase.storage.from(BUCKET).remove([m.path]);
-    const { error: e2 } = await supabase.from("admin_media").delete().eq("id", m.id);
-    if (e1 || e2) return setError("Couldn't delete it. Please try again.");
+    const r = await mediaDelete(m.id);
+    if (!r.ok) return setError(r.error);
     setItems((list) => list.filter((x) => x.id !== m.id));
     setOpen(null);
   };
   const saveTags = async (m: MediaRow, raw: string) => {
     const next = raw.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12);
-    const { error: e } = await supabase.from("admin_media").update({ tags: next }).eq("id", m.id);
-    if (e) return setError("Couldn't save the tags.");
+    const r = await mediaTags(m.id, next);
+    if (!r.ok) return setError(r.error);
     setItems((list) => list.map((x) => (x.id === m.id ? { ...x, tags: next } : x)));
   };
 

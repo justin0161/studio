@@ -1,0 +1,61 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { createClient as createSupabase, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/server";
+import { SUPABASE_URL } from "@/lib/config";
+
+// The admin page opens with a password instead of an account. Both secrets are server-only
+// environment variables (set them in Vercel, never in code):
+//   ADMIN_PAGE_PASSWORD        the password for the admin page
+//   SUPABASE_SERVICE_ROLE_KEY  lets the server read the admin data once the password is right
+// A signed-in platform admin can also open it without the password.
+
+export const ADMIN_PAGE_COOKIE = "caspa_admin_page";
+export const ADMIN_PAGE_MAX_AGE = 60 * 60 * 12;
+
+export function adminPagePassword(): string | null {
+  const p = process.env.ADMIN_PAGE_PASSWORD?.trim();
+  return p ? p : null;
+}
+function serviceKey(): string | null {
+  const k = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return k ? k : null;
+}
+
+/** The cookie value: a hash of the password, so the password itself is never stored in the browser. */
+export async function adminPageToken(password: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`caspa-admin-page:${password}:${serviceKey() ?? ""}`));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Compares two strings in constant time. */
+export function sameSecret(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
+export type AdminPageAccess =
+  | { ok: true; via: "password" | "account"; db: SupabaseClient }
+  | { ok: false; setup: { password: boolean; serviceKey: boolean } };
+
+/** Who may use the admin page right now, and a database client to use for it. */
+export async function adminPageAccess(): Promise<AdminPageAccess> {
+  const password = adminPagePassword(), key = serviceKey();
+  if (password && key) {
+    const jar = await cookies();
+    const given = jar.get(ADMIN_PAGE_COOKIE)?.value ?? "";
+    if (given && sameSecret(given, await adminPageToken(password))) {
+      return { ok: true, via: "password", db: createSupabase(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } }) };
+    }
+  }
+  // A signed-in platform admin gets in with their own account (the database checks it too).
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (data.user) {
+    const { data: me } = await supabase.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle();
+    if (me?.is_admin) return { ok: true, via: "account", db: supabase as unknown as SupabaseClient };
+  }
+  return { ok: false, setup: { password: Boolean(password), serviceKey: Boolean(key) } };
+}
