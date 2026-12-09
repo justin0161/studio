@@ -10,6 +10,7 @@ import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeTo
 import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
+import { UserAvatar } from "./UserAvatar";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
@@ -20,7 +21,7 @@ import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 type Props = {
   children: ReactNode;
   collapsed: boolean;
-  user: { name: string; email: string; isAdmin: boolean; isGuest: boolean };
+  user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string; maxWebsites: number };
   unreadLeads: number;
   demo: boolean;
@@ -80,12 +81,7 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
   const label = user.isGuest ? "Guest" : user.name || user.email.split("@")[0] || "Your account";
-  const avatar = (
-    <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#bebae8] to-[#8279d2] text-[13px] font-semibold text-white ring-2 ring-panel shadow-[0_4px_12px_-4px_rgba(102,91,200,.6)]">
-      {label.charAt(0).toUpperCase()}
-      <span className="absolute -bottom-px -end-px size-2.5 rounded-full bg-[#34d399] ring-2 ring-panel" />
-    </span>
-  );
+  const avatar = <UserAvatar name={user.isGuest ? "Guest" : user.name || user.email} photo={user.isGuest ? null : user.photo} size={36} online />;
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu"
@@ -104,9 +100,13 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
       </button>
       {open && (
         <div className={cn("absolute bottom-0 z-50 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", compact ? "start-full ms-3" : "inset-x-0 bottom-full mb-1.5 w-auto")}>
-          <div className="px-2.5 pb-2 pt-1.5">
-            <p className="truncate text-[13px] font-medium">{label}</p>
-            <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
+          <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">
+            <UserAvatar name={user.isGuest ? "Guest" : user.name || user.email} photo={user.isGuest ? null : user.photo} size={40} />
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-semibold">{label}</p>
+              <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
+              {!user.isGuest && <Link href="/app/settings#photo" onClick={close} className="text-[12px] font-medium text-accent hover:underline">{user.photo ? "Change photo" : "Add a photo"}</Link>}
+            </div>
           </div>
           <div className="mb-1 h-px bg-line" />
           <div className="px-1 pb-1.5 pt-0.5">

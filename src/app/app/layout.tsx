@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
-      user={{ name: ctx.profile.full_name ?? "", email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
+      user={{ name: ctx.profile.full_name ?? "", photo: ctx.profile.avatar_url, email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, maxWebsites: ctx.plan.max_websites }}
       unreadLeads={count ?? 0}
       demo={!aiLive()}

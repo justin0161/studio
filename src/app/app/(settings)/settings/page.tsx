@@ -4,6 +4,7 @@ import { canManage, getContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ProfileForm, WorkspaceForm, PasswordForm } from "./SettingsForms";
+import { PhotoForm } from "./PhotoForm";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -11,8 +12,9 @@ export default async function SettingsPage() {
   const ctx = await getContext();
   return (
     <div className="animate-fade-up">
-      <PageHeader sub title="Account" description="Your profile, language, password and workspace." />
+      <PageHeader sub title="Account" description="Your photo, profile, language, password and workspace." />
       <div className="max-w-2xl space-y-6">
+        <Card id="photo" className="scroll-mt-24 p-6"><p className="text-[15px] font-semibold">Profile photo</p><PhotoForm userId={ctx.userId} name={ctx.profile.full_name || ctx.email} photo={ctx.profile.avatar_url} guest={ctx.isGuest} /></Card>
         <Card className="p-6"><p className="text-[15px] font-semibold">Profile</p><ProfileForm name={ctx.profile.full_name ?? ""} email={ctx.email} /></Card>
         <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>

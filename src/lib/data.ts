@@ -14,7 +14,7 @@ export type AppContext = {
   userId: string;
   email: string;
   isGuest: boolean;
-  profile: { full_name: string | null; is_admin: boolean; current_workspace_id: string | null; intro_seen: boolean };
+  profile: { full_name: string | null; avatar_url: string | null; is_admin: boolean; current_workspace_id: string | null; intro_seen: boolean };
   workspace: { id: string; name: string; plan_id: string; owner_id: string; points_plan_until: string | null };
   role: Role;
   plan: Plan;
@@ -32,7 +32,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   const user = { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "", isGuest: claims.is_anonymous === true };
 
   const [{ data: profile }, { data: memberships }] = await Promise.all([
-    supabase.from("profiles").select("full_name,is_admin,current_workspace_id,intro_seen_at").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name,avatar_url,is_admin,current_workspace_id,intro_seen_at").eq("id", user.id).single(),
     supabase.from("workspace_members").select("role, workspaces(id,name,plan_id,owner_id,points_plan_until)").eq("user_id", user.id),
   ]);
 
@@ -59,7 +59,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
     userId: user.id,
     email: user.email ?? "",
     isGuest: user.isGuest,
-    profile: { full_name: profile?.full_name ?? null, is_admin: Boolean(profile?.is_admin), current_workspace_id: profile?.current_workspace_id ?? null, intro_seen: Boolean(profile?.intro_seen_at) },
+    profile: { full_name: profile?.full_name ?? null, avatar_url: profile?.avatar_url ?? null, is_admin: Boolean(profile?.is_admin), current_workspace_id: profile?.current_workspace_id ?? null, intro_seen: Boolean(profile?.intro_seen_at) },
     workspace: current.workspaces!,
     role: current.role,
     plan: { ...(plan as Plan), max_websites: (plan as Plan).max_websites + bonusSlots },
