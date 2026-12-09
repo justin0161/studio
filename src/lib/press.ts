@@ -1,24 +1,27 @@
+import { marketingHref } from "@/lib/domains";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 
 /**
- * Everything in the press section, newest first. Only real articles go here: each one is a page
- * on the site. Add a new entry when there's genuine news to share.
+ * Everything in the press room, newest first. Only real items go here. An item links to its own
+ * page, which can live elsewhere on the site (a guide in /alternatives, for example).
  */
-export type PressArticle = {
-  slug: string;
-  kind: "Guide" | "News";
+export type PressItem = {
+  id: string;
+  kind: "Announcement" | "Guide";
   title: string;
   summary: string;
   /** YYYY-MM-DD */
   published: string;
+  href: string;
 };
 
-export const PRESS_ARTICLES: PressArticle[] = SWITCH_GUIDES.map((g) => ({
-  slug: g.pressSlug,
+export const PRESS_ITEMS: PressItem[] = SWITCH_GUIDES.map((g) => ({
+  id: g.slug,
   kind: "Guide" as const,
-  title: g.title,
+  title: g.closed ? `Caspa Studio publishes a guide for former ${g.service} users` : `Caspa Studio publishes a guide for ${g.service} users before the ${g.date} shutdown`,
   summary: g.description,
   published: g.published,
+  href: marketingHref(`/alternatives/${g.slug}`),
 })).sort((a, b) => b.published.localeCompare(a.published));
 
 export function pressDate(iso: string): string {
