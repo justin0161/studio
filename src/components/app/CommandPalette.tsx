@@ -15,8 +15,8 @@ type Entry = { id: string; group: string; label: string; hint?: string; href: st
 
 const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-sites", label: "My websites", href: "/app", icon: LayoutGrid },
-  { id: "p-templates", label: "Themes", href: "/app/templates", icon: LayoutTemplate },
-  { id: "p-hosting", label: "Hosting & domains", href: "/app/hosting", icon: Server },
+  { id: "p-templates", label: "Themes Library", href: "/app/templates", icon: LayoutTemplate },
+  { id: "p-hosting", label: "Server & domains", href: "/app/hosting", icon: Server },
   { id: "p-leads", label: "Enquiries", href: "/app/leads", icon: Inbox },
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
@@ -48,7 +48,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/editor/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
-      e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} hosting`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting domain publish backup files` });
+      e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} on your server`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting server domain publish backup files` });
     }
     for (const p of PAGES) e.push({ ...p, group: "Go to", words: p.label });
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });

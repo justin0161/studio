@@ -36,6 +36,8 @@ describe("links", () => {
     expect(isMarketingPath("/app")).toBe(false);
     expect(isMarketingPath("/aboutus")).toBe(false);
     expect(isMarketingPath("/s/bakery")).toBe(false);
+    expect(isMarketingPath("/admin/command")).toBe(true);
+    expect(isMarketingPath("/admin")).toBe(false);
   });
 });
 

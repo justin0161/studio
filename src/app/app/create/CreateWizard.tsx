@@ -75,7 +75,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
   const show = (n: number) => step >= n;
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-bg">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(114,104,205,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(102,91,200,.10),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(114,104,205,.18),transparent),radial-gradient(40%_40%_at_100%_100%,rgba(90,72,224,.10),transparent)]" />
       <div className="relative mx-auto grid min-h-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1fr_340px] lg:px-8">
         <div className="order-2 lg:order-1">
           <div className="theme-light overflow-hidden rounded-[18px] bg-white shadow-[0_40px_100px_-30px_rgba(17,17,24,.45)] ring-1 ring-black/[.06] dark:ring-white/10">
@@ -96,7 +96,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
                 </div>
               )}
               {show(1) && (
-                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#0d0c16] via-accent to-[#8c84d6]" : "bg-soft")}>
+                <div className={cn("relative h-[38%] overflow-hidden rounded-2xl p-6 transition-colors duration-1000 animate-build-in", show(3) ? "bg-gradient-to-br from-[#0d0c16] via-accent to-[#8478ea]" : "bg-soft")}>
                   <div className="shimmer absolute inset-0" />
                   <div className="relative space-y-2.5">
                     <span className={cn("block h-5 w-3/5 rounded-full transition-colors duration-700", show(3) ? "bg-white/90" : "bg-black/15")} />
@@ -116,7 +116,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
                 <div className="grid grid-cols-3 gap-3">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="space-y-2 rounded-xl border border-line p-3 animate-build-in" style={{ animationDelay: `${i * 120}ms` }}>
-                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#8c84d6]/15", "bg-black/10"][i])} />
+                      <span className={cn("block aspect-[4/3] rounded-lg", ["bg-accent/15", "bg-[#8478ea]/15", "bg-black/10"][i])} />
                       <span className="block h-2 w-3/4 rounded-full bg-black/40" />
                       <span className="block h-2 w-1/2 rounded-full bg-black/10" />
                     </div>
@@ -130,7 +130,7 @@ function Building({ mode, step, live, label, brand }: { mode: Mode; step: number
           <span className="inline-flex items-center gap-2 rounded-full bg-panel px-3 py-1 text-[13px] font-medium text-accent shadow-sm ring-1 ring-accent/15"><Sparkles className="size-3.5" />{live ? "AI is designing" : "Designing (demo mode)"}</span>
           <h1 className="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Building your website</h1>
           {label && <p className="mt-2 line-clamp-2 text-[15px] text-ink-2">&ldquo;{label}&rdquo;</p>}
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#8c84d6] transition-all duration-700" style={{ width: `${pct}%` }} /></div>
+          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-ink/5"><div className="h-full rounded-full bg-gradient-to-r from-accent to-[#8478ea] transition-all duration-700" style={{ width: `${pct}%` }} /></div>
           <ul className="mt-6 space-y-3.5">
             {steps.map((s, i) => (
               <li key={s} className={cn("flex items-center gap-3 text-[15px] transition-colors", i <= step ? "text-ink" : "text-ink-3")}>
@@ -283,14 +283,14 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", starter = 
           <h1 className="mt-2 text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.6rem]">What&apos;s your website called?</h1>
           <p className="mt-3 max-w-lg text-[16px] text-ink-2">Add your name and logo now and they&apos;ll be on your website from the very first look.</p>
           <form onSubmit={(e) => { e.preventDefault(); void generate(); }}
-            className="mt-8 rounded-[18px] bg-panel p-5 shadow-[0_30px_80px_-24px_rgba(102,91,200,.35)] ring-1 ring-black/[.06] dark:ring-white/10 sm:p-7">
+            className="mt-8 rounded-[18px] bg-panel p-5 shadow-[0_30px_80px_-24px_rgba(90,72,224,.35)] ring-1 ring-black/[.06] dark:ring-white/10 sm:p-7">
             <BrandFields workspaceId={workspaceId} value={brand} onChange={setBrand} autoFocus
               namePlaceholder={mode === "url" ? "Leave blank to keep the name from your current site" : "e.g. Hazel & Co Florists"} />
             <div className="mt-7 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" onClick={() => { const none = { name: "", logo: "" }; setBrand(none); void generate(none); }} className="text-[14px] font-medium text-ink-3 hover:text-ink">
                 {mode === "url" ? "Skip, keep my current name" : "Skip, choose a name for me"}
               </button>
-              <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-[15px] font-semibold text-on-ink transition hover:bg-accent">
+              <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-[15px] font-semibold text-on-ink transition hover:bg-ink-hover">
                 <Sparkles className="size-4" />{mode === "url" ? "Redesign my website" : "Build my website"}
               </button>
             </div>
@@ -306,7 +306,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", starter = 
   return (
     <div className="relative">
       {backdrop && <div className="fixed inset-0 -z-10 hidden md:block">{backdrop}</div>}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(114,104,205,.2),rgba(102,91,200,.08),transparent)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(114,104,205,.2),rgba(90,72,224,.08),transparent)] blur-2xl" />
       <div className="relative mx-auto max-w-3xl pt-2 sm:pt-8 animate-fade-up">
         <div className="text-center">
           <h1 className="text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.2rem]">
@@ -325,7 +325,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", starter = 
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); next(); }}
-          className="mt-9 rounded-[18px] bg-panel p-2 shadow-[0_30px_80px_-24px_rgba(102,91,200,.4)] ring-1 ring-black/[.06] dark:ring-white/10 transition focus-within:ring-2 focus-within:ring-accent/40">
+          className="mt-9 rounded-[18px] bg-panel p-2 shadow-[0_30px_80px_-24px_rgba(90,72,224,.4)] ring-1 ring-black/[.06] dark:ring-white/10 transition focus-within:ring-2 focus-within:ring-accent/40">
           {mode === "url" && (
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <Globe className="size-5 shrink-0 text-accent" />
@@ -373,7 +373,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", starter = 
               ))}
             </div>
             <button type="submit" disabled={!canSubmit} aria-label="Next: name your website"
-              className="ms-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-on-ink transition hover:bg-accent disabled:bg-ink/25">
+              className="ms-auto inline-flex h-12 items-center gap-2 rounded-2xl bg-ink px-5 text-[15px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:bg-ink/25">
               Next<ArrowRight className="size-4" />
             </button>
           </div>

@@ -41,7 +41,7 @@ export default async function BillingPage() {
           <p className="mt-1 text-ink-2">{ctx.workspace.points_plan_until ? "Paid for with Caspa Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
           {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free. <Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></p>}
           {ctx.plan.id === "free" && (
-            <Link href="/app/rewards" className="mt-4 flex items-center gap-3 rounded-xl bg-[#f2f1fa] p-3 text-[13px] text-[#372e89] transition hover:bg-[#e9e7f7] dark:bg-[#211c53] dark:text-[#dbd8f2]">
+            <Link href="/app/rewards" className="mt-4 flex items-center gap-3 rounded-xl bg-[#f1f0fd] p-3 text-[13px] text-[#372e89] transition hover:bg-[#e9e7f7] dark:bg-[#211c53] dark:text-[#dbd8f2]">
               <Crown className="size-4 shrink-0" /><span className="flex-1">Upgrade to Business with Caspa Points. No card needed.</span><span className="font-semibold">See points →</span>
             </Link>
           )}

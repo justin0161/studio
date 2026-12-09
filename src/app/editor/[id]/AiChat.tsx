@@ -197,7 +197,7 @@ export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget
                   {m.status === "pending" && proposal?.msgId === m.id ? (
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <button onClick={onDiscard} className="h-10 rounded-xl border border-line-2 bg-white text-[13.5px] font-medium text-ink-2 transition hover:text-ink">Discard</button>
-                      <button onClick={onKeep} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-accent text-[13.5px] font-semibold text-white transition hover:bg-accent-ink"><Check className="size-4" />Keep</button>
+                      <button onClick={onKeep} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-ink text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Check className="size-4" />Keep</button>
                     </div>
                   ) : m.status === "kept" ? (
                     <p className="mt-2 flex items-center gap-2 text-[12.5px]">
@@ -244,7 +244,7 @@ export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget
             {busy ? (
               <button type="button" onClick={chat.stop} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-white hover:bg-black" aria-label="Stop"><Square className="size-3.5 fill-current" /></button>
             ) : (
-              <button type="submit" disabled={locked || !text.trim()} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition hover:bg-accent-ink disabled:bg-ink/15" aria-label="Send"><ArrowUp className="size-4" /></button>
+              <button type="submit" disabled={locked || !text.trim()} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink text-on-ink transition hover:bg-ink-hover disabled:bg-ink/15" aria-label="Send"><ArrowUp className="size-4" /></button>
             )}
           </div>
         </form>

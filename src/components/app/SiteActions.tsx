@@ -56,7 +56,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
           </>}
           <button className={item} onClick={() => { const n = prompt("Rename website", site.name); if (n && n !== site.name) run(() => renameSite(site.id, n)); }}><Type className="size-4" />Rename</button>
           <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/editor/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>
-          <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Hosting &amp; domain</Link>
+          <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Server &amp; domain</Link>
           <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
           <div className="my-1 border-t border-line" />
           {site.status !== "archived"

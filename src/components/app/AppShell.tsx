@@ -130,8 +130,8 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const GROUPS: Group[] = [
   { title: "Build", items: [
     { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
-    { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] },
-    { href: "/app/hosting", label: "Hosting & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
+    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
   ] },
   { title: "Grow", items: [
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
@@ -175,7 +175,7 @@ function Rail(props: SidebarProps) {
       <li key={n.href}>
         <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label}
           className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
-            active ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1px_rgba(102,91,200,.12)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+            active ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1px_rgba(90,72,224,.12)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
           <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
           <Tip show>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
@@ -253,7 +253,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:bg-soft hover:text-ink")}>
           {active && <span aria-hidden className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent animate-nav-in" />}
           <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-[7px] transition-colors duration-200",
-            active ? "bg-accent text-white shadow-[0_2px_6px_-2px_rgba(102,91,200,.6)]" : "text-ink-3 group-hover:bg-panel group-hover:text-ink-2 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.08)]")}>
+            active ? "bg-accent text-white shadow-[0_2px_6px_-2px_rgba(90,72,224,.6)]" : "text-ink-3 group-hover:bg-panel group-hover:text-ink-2 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.08)]")}>
             <I className="size-[15px]" />
           </span>
           <span className="flex-1 truncate">{n.label}</span>
@@ -301,9 +301,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-3 px-3">
         <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
-            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-accent text-[13px] font-semibold text-white shadow-[0_2px_6px_-2px_rgba(102,91,200,.5)] transition hover:bg-accent-strong",
-              creating && "ring-2 ring-accent/30 ring-offset-2 ring-offset-white")}>
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
+            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink shadow-[0_1px_2px_rgba(17,17,24,.3)] transition hover:bg-ink-hover",
+              creating && "ring-2 ring-ink/25 ring-offset-2 ring-offset-panel")}>
+            <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-on-ink/20 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
             <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
         </Link>
         <button onClick={props.onSearch} aria-label="Search or jump to"
@@ -398,7 +398,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
           </div>
           {WEBSITE_LIMIT_ENABLED && (
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-[#8279d2] to-[#665bc8]" style={{ width: `${Math.max(4, pct)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#8279d2] to-[#5a48e0]" style={{ width: `${Math.max(4, pct)}%` }} />
             </div>
           )}
         </Link>
@@ -417,13 +417,13 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   if (!top || top === "sites") crumbs.push({ label: "My websites" });
   else if (top === "create") crumbs.push({ label: "My websites", href: "/app" }, { label: "New website" });
   else if (top === "templates") {
-    crumbs.push({ label: "Themes", href: parts[2] ? "/app/templates" : undefined });
+    crumbs.push({ label: "Themes Library", href: parts[2] ? "/app/templates" : undefined });
     const t = parts[2] && templates.find((x) => x.id === parts[2]);
     // Generated themes aren't in the list sent to the browser; their ids are their names.
     if (t) crumbs.push({ label: t.name });
     else if (parts[2]) crumbs.push({ label: decodeURIComponent(parts[2]).split("-").map((w) => (w === "and" ? "&" : w.charAt(0).toUpperCase() + w.slice(1))).join(" ") });
   } else if (top === "hosting" || top === "domains") {
-    crumbs.push({ label: "Hosting", href: parts[2] ? "/app/hosting" : undefined });
+    crumbs.push({ label: "Server", href: parts[2] ? "/app/hosting" : undefined });
     const s = parts[2] && sites.find((x) => x.id === parts[2]);
     if (s) crumbs.push({ label: s.name });
   } else if (top === "apps") {
@@ -556,7 +556,7 @@ export function AppShell(props: Props) {
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <Link href="/app/create" className="ms-1 flex size-9 items-center justify-center rounded-[10px] bg-accent text-white" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
+          <Link href="/app/create" className="ms-1 flex size-9 items-center justify-center rounded-[10px] bg-ink text-on-ink" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
         </div>
       </header>
 

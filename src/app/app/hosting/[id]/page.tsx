@@ -10,7 +10,7 @@ import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { HostingPanel, type HostingData } from "./HostingPanel";
 
-export const metadata: Metadata = { title: "Hosting" };
+export const metadata: Metadata = { title: "Server" };
 
 const TABS = ["overview", "domains", "files", "backups", "settings"] as const;
 

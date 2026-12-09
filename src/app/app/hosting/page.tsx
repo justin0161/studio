@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { daysAgo, timeAgo } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Hosting" };
+export const metadata: Metadata = { title: "Server" };
 
 export default async function HostingPage() {
   const ctx = await getContext();
@@ -25,7 +25,7 @@ export default async function HostingPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Server />} title="Hosting" description="Put websites online, connect your own domain, and manage files, backups and health."
+      <PageHeader icon={<Server />} title="Your server" description="This is where your websites live online. Put them live, add your own domain, and look after files and backups."
         actions={
           <div className="flex flex-wrap gap-2 text-[12.5px]">
             {[{ icon: Globe, t: `${live} of ${(sites ?? []).length} online` }, { icon: Lock, t: "HTTPS everywhere" }, { icon: Zap, t: "Global CDN" }].map((x) => (
@@ -35,7 +35,7 @@ export default async function HostingPage() {
         } />
 
       {(sites ?? []).length === 0 ? (
-        <Card><EmptyState icon={<Globe className="size-5" />} title="Nothing to host yet" description="Create a website first. It gets its own hosting the moment you make it." action={<ButtonLink href="/app/create">Create a website</ButtonLink>} /></Card>
+        <Card><EmptyState icon={<Globe className="size-5" />} title="Your server is empty" description="Create a website first. It gets a home on your server the moment you make it." action={<ButtonLink href="/app/create">Create a website</ButtonLink>} /></Card>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(sites ?? []).map((s, i) => {

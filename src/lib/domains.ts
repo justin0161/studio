@@ -13,7 +13,7 @@
  */
 
 /** Pages that belong to the marketing site. Everything else belongs to the application. */
-export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn"] as const;
+export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn", "/admin/command"] as const;
 
 export type Domains = { marketing: URL; app: URL };
 

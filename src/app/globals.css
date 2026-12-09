@@ -15,9 +15,9 @@
   --line: #e9e9ec;
   --line-2: #d9d9de;
   --soft: #f4f4f6;
-  --accent: #665bc8;
-  --accent-ink: #5043c0;
-  --accent-soft: #efedf9;
+  --accent: #5a48e0;
+  --accent-ink: #4636c4;
+  --accent-soft: #eeedfc;
   --good: #059669;
   --good-soft: #ecfdf5;
   --warn: #b45309;
@@ -27,7 +27,7 @@
   /* Text on an ink-coloured button, its hover, and the accent button's hover. */
   --on-ink: #ffffff;
   --ink-hover: #27272a;
-  --accent-strong: #5043c0;
+  --accent-strong: #4636c4;
   --sh-card: 0 0 0 1px rgba(17,17,24,.06), 0 1px 2px rgba(17,17,24,.04), 0 2px 6px -2px rgba(17,17,24,.04);
   --sh-lift: 0 0 0 1px rgba(17,17,24,.06), 0 12px 32px -12px rgba(17,17,24,.18), 0 4px 10px -6px rgba(17,17,24,.08);
   --sh-pop: 0 0 0 1px rgba(17,17,24,.08), 0 24px 60px -16px rgba(17,17,24,.28), 0 8px 20px -10px rgba(17,17,24,.12);
@@ -50,10 +50,10 @@
   --line: #25252e;
   --line-2: #33333e;
   --soft: #1c1c25;
-  --accent: #8179d2;
-  --accent-ink: #b4afe4;
-  --accent-soft: #221e46;
-  --accent-strong: #7368cd;
+  --accent: #8a7ef0;
+  --accent-ink: #bdb6f5;
+  --accent-soft: #1e1a45;
+  --accent-strong: #7566ea;
   --good: #34d399;
   --good-soft: #0e2a21;
   --warn: #fbbf24;
@@ -485,7 +485,7 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 @keyframes intro-ring { from { opacity: .9; transform: translate(-50%, -50%) scale(.2); } to { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
 .intro-ring {
   width: 220px; height: 220px; border-radius: 9999px; border: 3px solid #dddbf3;
-  box-shadow: 0 0 40px #9c94db, inset 0 0 40px #c3bee9; animation: intro-ring .8s cubic-bezier(.2,.7,.3,1) forwards;
+  box-shadow: 0 0 40px #9c94db, inset 0 0 40px #c4bef5; animation: intro-ring .8s cubic-bezier(.2,.7,.3,1) forwards;
 }
 @keyframes intro-title { 0%, 12% { opacity: 0; transform: translateY(14px); filter: blur(8px); } 30%, 82% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 @keyframes intro-card-in { from { opacity: 0; transform: scale(.55) translateY(30px); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
@@ -510,7 +510,7 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .ai-progress { animation: ai-progress 1.4s cubic-bezier(.4,0,.2,1) infinite; }
 @media (prefers-reduced-motion: reduce) { .ai-progress { animation: none; width: 100%; opacity: .5; } }
 /* Text being typed over in the editor canvas. */
-.inline-editing { outline: 2px solid #5043c0 !important; outline-offset: 3px; border-radius: 3px; cursor: text; box-shadow: 0 0 0 6px rgba(80,67,192,.15); caret-color: #5043c0; }
+.inline-editing { outline: 2px solid #4636c4 !important; outline-offset: 3px; border-radius: 3px; cursor: text; box-shadow: 0 0 0 6px rgba(80,67,192,.15); caret-color: #4636c4; }
 
 /* ---------------------------------------------------------------- admin page (holographic HUD) */
 .holo-panel { position: relative; border-radius: 14px; background: linear-gradient(180deg, rgba(8, 28, 46, .72), rgba(3, 12, 22, .78)); border: 1px solid rgba(56, 225, 255, .18); box-shadow: inset 0 1px 0 rgba(127, 231, 255, .08), 0 0 40px -20px rgba(56, 225, 255, .35); backdrop-filter: blur(6px); }

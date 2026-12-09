@@ -69,7 +69,7 @@ function useHistoryState(initial: SiteDoc) {
 
 /** A little burst of colour for big moments (deterministic, so it renders the same on every pass). */
 function Confetti() {
-  const colours = ["#5043c0", "#8c84d6", "#16140f", "#f5b041", "#0f8a5f", "#e8e4da"];
+  const colours = ["#4636c4", "#8478ea", "#16140f", "#f5b041", "#0f8a5f", "#e8e4da"];
   return (
     <div aria-hidden className="pointer-events-none absolute left-1/2 top-16 z-10">
       {Array.from({ length: 36 }, (_, i) => {
@@ -350,7 +350,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
                   </span>
                   <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}
                     style={{ ...unzoom, top: i === 0 ? firstOffset : 12 }}>
-                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#8c84d6] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
+                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#8478ea] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
                     <span className="mx-0.5 h-4 w-px bg-white/15" />
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
@@ -489,7 +489,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
                   ))}
                   <Link href={`/app/hosting/${site.id}`} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-soft">
                     <Globe className="size-4 shrink-0 text-ink-3" />
-                    <span><span className="block text-[13.5px] font-medium">Domain &amp; hosting</span><span className="block text-[12px] text-ink-3">Use your own web address</span></span>
+                    <span><span className="block text-[13.5px] font-medium">Domain &amp; server</span><span className="block text-[12px] text-ink-3">Use your own web address</span></span>
                   </Link>
                 </div>
               </>
@@ -497,7 +497,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
           </div>
           <a href={previewHref} target="_blank" rel="noopener" onClick={openPreview} className="ms-1 hidden h-10 items-center gap-1.5 rounded-xl border border-line-2 px-3.5 text-[13.5px] font-medium hover:bg-soft sm:inline-flex"><Eye className="size-4" />Preview</a>
           <button onClick={publish} disabled={!canEdit || pending || !!proposal}
-            className="ms-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(80,67,192,.7)] transition hover:bg-accent-ink disabled:opacity-50">
+            className="ms-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
             {pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}{status === "published" ? <><span className="sm:hidden">Update</span><span className="hidden sm:inline">Update site</span></> : "Publish"}
           </button>
         </div>
@@ -509,7 +509,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8c84d6]"><Sparkles className="size-4" /></span>
+              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#8478ea]"><Sparkles className="size-4" /></span>
               <span className="min-w-0 flex-1 font-medium">{compare ? "This is your page before" : "This is a preview"}</span>
               <button onClick={() => setCompare((c) => !c)} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">{compare ? "Show the change" : "Show before"}</button>
               <button onClick={discardProposal} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
@@ -523,7 +523,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8c84d6] text-white" : "text-white/75")}>
+            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#8478ea] text-white" : "text-white/75")}>
               <t.icon className="size-4" />{t.label}
             </button>
           ))}
@@ -592,7 +592,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
         <Modal onClose={() => setWelcome(false)} className="max-w-lg overflow-visible p-0">
           <Confetti />
           <div className="overflow-hidden rounded-[24px]">
-            <div className="relative bg-gradient-to-br from-[#14120e] via-accent to-[#8c84d6] px-7 pb-7 pt-9 text-white">
+            <div className="relative bg-gradient-to-br from-[#14120e] via-accent to-[#8478ea] px-7 pb-7 pt-9 text-white">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15 animate-pop"><PartyPopper className="size-6" /></span>
               <p className="mt-5 text-[1.7rem] font-semibold leading-tight tracking-[-0.02em]">{doc.brand.name} is ready</p>
               <p className="mt-1.5 text-[15px] text-white/75">We built {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}: {doc.pages.map((p) => p.title).join(", ")}.</p>
@@ -638,7 +638,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
               <a href={published} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-sm font-semibold text-white hover:bg-black"><ExternalLink className="size-4" />Visit site</a>
             </div>
             <Link href={`/app/hosting/${site.id}?tab=domains`} className="mt-3 flex items-center justify-between rounded-2xl border border-line p-3.5 text-start transition hover:border-accent/40 hover:bg-accent-soft/40">
-              <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it and manage hosting</span></span></span>
+              <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it on your server</span></span></span>
               <ArrowUpRight className="size-4 text-ink-3" />
             </Link>
             <button className="mt-5 inline-flex items-center gap-1 text-xs text-ink-3 hover:text-bad" onClick={() => start(async () => { const r = await unpublishSite(site.id); if (r.ok) { setStatus("draft"); setPublished(null); } })}><CloudOff className="size-3" />Take it offline</button>
@@ -979,7 +979,7 @@ function SiteCheck({ report, fixed, canFix, onFix, onClose }: { report: QualityR
       </div>
       <div className="flex items-center gap-2 border-t border-line p-4">
         <p className="flex-1 text-[12.5px] text-ink-3">{designIssues ? `${designIssues} design issue${designIssues === 1 ? "" : "s"} can be fixed automatically.` : "Design checks all pass."}</p>
-        {canFix && <button onClick={onFix} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white hover:bg-accent-ink"><Wand2 className="size-4" />Fix automatically</button>}
+        {canFix && <button onClick={onFix} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink hover:bg-ink-hover"><Wand2 className="size-4" />Fix automatically</button>}
         <button onClick={onClose} className="h-10 rounded-xl border border-line-2 px-4 text-[13.5px] font-medium hover:bg-soft">Done</button>
       </div>
     </div>

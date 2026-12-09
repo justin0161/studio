@@ -436,7 +436,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       {open && (
         <section role="dialog" aria-label="Caspa, your helper"
           className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? "max-h-[min(580px,calc(100dvh-1.5rem))]" : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", "origin-bottom-left overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
-          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#5649c2,#5a4fc4)] px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#4a3ad0,#5a4fc4)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold leading-tight">Caspa</p>
@@ -482,7 +482,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <div className="grid gap-1.5 animate-[helper-msg_.3s_.08s_ease-out_both]">
                 {help.tips.map((t) => {
                   const cls = "flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-start text-[13px] font-medium text-ink-2 transition hover:border-accent hover:bg-accent-soft/40 hover:text-ink";
-                  const dot = <span className="size-1.5 shrink-0 rounded-full bg-[#5649c2]" />;
+                  const dot = <span className="size-1.5 shrink-0 rounded-full bg-[#4a3ad0]" />;
                   return t.href
                     ? <Link key={t.text} href={t.href} onClick={() => setOpen(false)} className={cls}>{dot}{t.text}</Link>
                     : t.ask ? <button key={t.text} onClick={() => void ask(t.ask!)} className={cls}>{dot}{t.text}</button>
@@ -501,7 +501,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
             <div className="flex items-center gap-2 rounded-full bg-soft py-1 ps-4 pe-1 ring-1 ring-transparent transition focus-within:bg-panel focus-within:ring-accent">
               <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} placeholder="Ask me anything about Caspa…" aria-label="Ask Caspa a question"
                 className="h-9 min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-ink-3" />
-              <button disabled={!draft.trim() || busy} aria-label="Send" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-white transition disabled:opacity-30"><ArrowUp className="size-4" /></button>
+              <button disabled={!draft.trim() || busy} aria-label="Send" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition disabled:opacity-30"><ArrowUp className="size-4" /></button>
             </div>
             <p className="mt-2 px-2 text-center text-[11px] text-ink-3">{aiLive ? "AI answers can make mistakes. Check anything important." : `I answer from my built-in guide (${ARTICLES.length} topics).`}<span className="hidden [@media(pointer:fine)]:inline"> Press <kbd className="rounded bg-soft px-1 font-sans">?</kbd> any time.</span></p>
           </form>
@@ -510,7 +510,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
       {cheer && !open && (
         <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
-          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#5649c2,#5a4fc4)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#4a3ad0,#5a4fc4)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
             <span aria-hidden className="pointer-events-none absolute -end-3 -top-3 text-[44px] opacity-20">✦</span>
             <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute end-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
             <p className="pe-5 font-medium">{cheer}</p>
@@ -532,7 +532,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <p>{nudge}</p>
             </div>
             <div className="mt-2.5 flex gap-2">
-              <button onClick={openPanel} className="rounded-full bg-accent px-3 py-1.5 text-[12.5px] font-semibold text-white">Show me</button>
+              <button onClick={openPanel} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-on-ink">Show me</button>
               <button onClick={() => { setNudge(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-ink-3 hover:bg-soft">Not now</button>
             </div>
             {pointer(inApp ? "bg-panel ring-1 ring-line [clip-path:polygon(0_0,0_100%,100%_100%)] rtl:[clip-path:polygon(0_0,100%_0,100%_100%)]" : "bg-panel ring-1 ring-line")}
@@ -544,12 +544,12 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
         onPointerEnter={() => setMood((m) => (m === "idle" || m === "sleep" ? "happy" : m))}
         onPointerLeave={() => setMood((m) => (m === "happy" && !nudge && !cheer ? "idle" : m))}
         className="group relative size-16 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:size-[72px]">
-        <span aria-hidden className="helper-shadow absolute bottom-0 left-1/2 h-2 w-9 -translate-x-1/2 rounded-[50%] bg-[#221d56]/25 blur-[2px]" />
+        <span aria-hidden className="helper-shadow absolute bottom-0 left-1/2 h-2 w-9 -translate-x-1/2 rounded-[50%] bg-[#1e195b]/25 blur-[2px]" />
         <span key={boo} className={cn("helper-body absolute inset-0 block", boo > 0 && "helper-boo")}>
           <GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_6px_12px_rgba(86,73,194,.28)]" />
         </span>
         {mood === "sleep" && (
-          <span aria-hidden className="pointer-events-none absolute -top-1 end-1 text-[12px] font-bold text-[#5649c2]">
+          <span aria-hidden className="pointer-events-none absolute -top-1 end-1 text-[12px] font-bold text-[#4a3ad0]">
             {["z", "z", "Z"].map((z, i) => <span key={i} className="helper-z absolute" style={{ animationDelay: `${i * 0.8}s`, right: `${i * 6}px` }}>{z}</span>)}
           </span>
         )}

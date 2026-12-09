@@ -240,7 +240,7 @@ export default async function AboutPage() {
             <div aria-hidden className="absolute start-[22px] top-0 h-full w-px bg-gradient-to-b from-accent/40 to-accent/0 md:start-0 md:top-[22px] md:h-px md:w-full md:bg-gradient-to-r" />
             {ROAD.map((r, i) => (
               <li key={r.title} className="relative flex gap-5 md:block">
-                <span className={`relative flex size-11 shrink-0 items-center justify-center rounded-2xl ring-4 ring-white ${i === ROAD.length - 1 ? "bg-accent text-white shadow-[0_12px_30px_-10px_rgba(102,91,200,.8)]" : "bg-accent-soft text-accent"}`}><r.icon className="size-5" /></span>
+                <span className={`relative flex size-11 shrink-0 items-center justify-center rounded-2xl ring-4 ring-white ${i === ROAD.length - 1 ? "bg-accent text-white shadow-[0_12px_30px_-10px_rgba(90,72,224,.8)]" : "bg-accent-soft text-accent"}`}><r.icon className="size-5" /></span>
                 <div className="md:mt-5">
                   <h3 className="text-[1.05rem] font-semibold tracking-[-0.015em]">{r.title}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">{r.text}</p>

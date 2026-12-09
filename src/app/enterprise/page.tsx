@@ -39,12 +39,12 @@ export default async function EnterprisePage() {
 
       <section className="relative -mt-24 px-4 pb-24 sm:px-6">
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_1.5fr]">
-          <div className="rounded-3xl bg-[#0d0c16] p-7 text-white shadow-[0_30px_80px_-30px_rgba(102,91,200,.7)] sm:p-8 lg:self-start">
+          <div className="rounded-3xl bg-[#0d0c16] p-7 text-white shadow-[0_30px_80px_-30px_rgba(90,72,224,.7)] sm:p-8 lg:self-start">
             <p className="font-semibold">Enterprise</p>
             <p className="mt-4 text-[2.4rem] font-semibold leading-none tracking-[-0.04em]">Custom</p>
             <p className="mt-2 text-[13px] text-white/50">Priced for your needs</p>
             <ul className="mt-7 space-y-3 border-t border-white/10 pt-7 text-[14.5px] text-white/80">
-              {PLAN_FEATURES.enterprise.map((f) => <li key={f.text} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-[#c3bee9]" />{f.text}</li>)}
+              {PLAN_FEATURES.enterprise.map((f) => <li key={f.text} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-[#c4bef5]" />{f.text}</li>)}
             </ul>
           </div>
           <EnquiryForm email={email} />

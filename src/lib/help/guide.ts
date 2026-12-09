@@ -45,14 +45,14 @@ export const ARTICLES: Article[] = [
   {
     id: "undo", title: "Undo, save and restore old versions",
     words: "undo redo mistake save saved autosave version history restore backup go back revert lost",
-    answer: "Use **Undo** (Ctrl+Z) and **Redo** (Ctrl+Shift+Z) in the editor. Your draft autosaves, and a version is kept every time you press Ctrl+S, publish, apply AI changes or restore. Open **Version history** in the editor, or the website's Hosting page, to restore any of them or download a copy.",
-    links: [{ label: "Hosting", href: "/app/hosting" }],
+    answer: "Use **Undo** (Ctrl+Z) and **Redo** (Ctrl+Shift+Z) in the editor. Your draft autosaves, and a version is kept every time you press Ctrl+S, publish, apply AI changes or restore. Open **Version history** in the editor, or the website's page on your **Server**, to restore any of them or download a copy.",
+    links: [{ label: "Server", href: "/app/hosting" }],
   },
   {
     id: "publish", title: "Put your website online",
     words: "publish live online launch go live put online share address url link visitors offline unpublish",
-    answer: "Press **Publish** in the editor, or open **Hosting**, choose the website and put it online. It goes live straight away on a free, secure Caspa Studio address you can share anywhere. You can take it offline later and your work is kept.",
-    links: [{ label: "Hosting", href: "/app/hosting" }],
+    answer: "Press **Publish** in the editor, or open **Server**, choose the website and put it online. It goes live straight away on a free, secure Caspa Studio address you can share anywhere. You can take it offline later and your work is kept.",
+    links: [{ label: "Server", href: "/app/hosting" }],
   },
   {
     id: "domain", title: "Use your own domain",
@@ -136,8 +136,8 @@ export const ARTICLES: Article[] = [
   {
     id: "images", title: "Upload your own photos",
     words: "upload image images photo photos logo picture files storage media library",
-    answer: "In the editor, click a photo and choose to replace it, or open the website's Hosting page and drop images into **Files**. Your uploads can then be used anywhere in the editor. Stock photos are served by Unsplash and don't count towards your storage.",
-    links: [{ label: "Hosting", href: "/app/hosting" }],
+    answer: "In the editor, click a photo and choose to replace it, or open the website's page on your **Server** and drop images into **Files**. Your uploads can then be used anywhere in the editor. Stock photos are served by Unsplash and don't count towards your storage.",
+    links: [{ label: "Server", href: "/app/hosting" }],
   },
   {
     id: "team", title: "Working with a team",

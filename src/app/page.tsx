@@ -39,7 +39,7 @@ const APP_ORDER = ["store", "bookings", "events", "reviews", "contacts", "seo", 
 
 function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
   return (
-    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(102,91,200,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#665bc8,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
+    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(90,72,224,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#5a48e0,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
       <input
@@ -47,7 +47,7 @@ function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
         placeholder="Describe your business, e.g. a bakery in Brighton…"
         className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#151420] outline-none placeholder:text-[#8a8796]"
       />
-      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-accent">
+      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">
         <span className="hidden sm:inline">Build my website</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -59,7 +59,7 @@ function HeroGhost({ className }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
       <div className="hero-ghost relative">
-        <div className="absolute inset-[18%] rounded-full bg-[#5649c2] opacity-40 blur-[80px]" />
+        <div className="absolute inset-[18%] rounded-full bg-[#4a3ad0] opacity-40 blur-[80px]" />
         <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
           <defs>
             <linearGradient id="hero-ghost-fill" x1="0" y1="0" x2="0" y2="1">
@@ -125,7 +125,7 @@ export default async function Home() {
           <div className="flex items-center gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-accent">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative lg:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 w-64 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
@@ -148,9 +148,9 @@ export default async function Home() {
           <HeroGhost className="-start-10 -top-6 w-[200px] opacity-50 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
           <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
-            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#b8b2e5]" />Small businesses</span>
+            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#b9b2f2]" />Small businesses</span>
             <span aria-hidden className="text-white/30">·</span>
-            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#b8b2e5]" />Agencies</span>
+            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#b9b2f2]" />Agencies</span>
           </p>
           <h1 className="mx-auto mt-7 max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
@@ -162,7 +162,7 @@ export default async function Home() {
           </div>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-white/65">
             {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
-              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#b8b2e5]" strokeWidth={3} /></span>{t}</li>
+              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#b9b2f2]" strokeWidth={3} /></span>{t}</li>
             ))}
           </ul>
           <p className="mt-6 text-[15px] font-medium text-white/85">Agencies: build and run every client&apos;s site from one workspace.</p>
@@ -211,7 +211,7 @@ export default async function Home() {
                   "Change anything by clicking on it or by asking in plain English",
                 ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
               </ul>
-              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-accent">Build my website<ArrowRight className="size-4" /></a>
+              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Build my website<ArrowRight className="size-4" /></a>
             </div>
             <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#151420] p-8 text-white sm:p-11">
               <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
@@ -353,7 +353,7 @@ export default async function Home() {
           <div className="mt-16 grid gap-5 lg:grid-cols-6">
             <div className="relative overflow-hidden rounded-[28px] bg-[#0d0c16] p-8 text-white lg:col-span-4 sm:p-10">
               <div className="pointer-events-none absolute -end-20 -top-20 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <Sparkles className="size-6 text-[#c3bee9]" />
+              <Sparkles className="size-6 text-[#c4bef5]" />
               <h3 className="mt-6 max-w-md text-3xl font-semibold tracking-[-0.03em]">Change anything by asking.</h3>
               <p className="mt-3 max-w-md text-white/60">&ldquo;Make it feel more premium.&rdquo; &ldquo;Add a pricing page.&rdquo; &ldquo;Use navy and gold.&rdquo; Caspa Studio previews every change so you can apply or discard it.</p>
               <div className="relative mt-8 grid gap-2 sm:grid-cols-2">
@@ -381,7 +381,7 @@ export default async function Home() {
             {[
               { icon: Globe, title: "Hosting included", text: "Publish in one click to a free Caspa Studio address." },
               { icon: History, title: "Version history", text: "Every save is kept. Roll back in one click." },
-              { icon: LayoutTemplate, title: "Templates", text: "Proven starting points for 13 kinds of business." },
+              { icon: LayoutTemplate, title: "Themes Library", text: "Proven starting points for 13 kinds of business." },
               { icon: ShieldCheck, title: "Secure by default", text: "Encrypted, isolated data and hardened hosting." },
             ].map((f) => (
               <div key={f.title} className="rounded-[28px] p-8 ring-1 ring-black/[.07] lg:col-span-3 xl:col-span-3">
@@ -398,7 +398,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ learn */}
       <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#221d56,#4f2bd8_55%,#6256c7)] p-8 text-white sm:p-12 lg:p-14">
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#1e195b,#4f2bd8_55%,#6256c7)] p-8 text-white sm:p-12 lg:p-14">
             <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-white/10 blur-3xl" />
             <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
               <div>
@@ -406,7 +406,7 @@ export default async function Home() {
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
                 <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-white/75">{`${COURSES.length} short courses from Caspa, our ghost teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#3a3091] transition hover:bg-white/90">Explore the courses<ArrowRight className="size-4" /></Link>
+                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#33289e] transition hover:bg-white/90">Explore the courses<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
               <div className="flex items-center gap-6">
@@ -438,7 +438,7 @@ export default async function Home() {
               const custom = Boolean(p.custom_pricing);
               const yearly = yearlyNote(p);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(102,91,200,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(90,72,224,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute start-7 -top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
                   <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
@@ -450,7 +450,7 @@ export default async function Home() {
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">
-                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c3bee9]" : "text-accent"}`} />
+                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bef5]" : "text-accent"}`} />
                         <span>{f.text}{f.soon && <span className={`ms-2 inline-block rounded-full px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide ${hot ? "bg-white/10 text-white/60" : "bg-[#f0f0f4] text-ink-3"}`}>Soon</span>}</span>
                       </li>
                     ))}
@@ -501,8 +501,8 @@ export default async function Home() {
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/admin/command")} className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
+            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
         <p className="mt-14 border-t border-line pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>

@@ -16,7 +16,7 @@ import { UseTemplateButton } from "./UseTemplateButton";
 import { ThreeDShowcase, type DimensionTile } from "./ThreeDShowcase";
 import { DIMENSIONS, dimensionPhotos, dimensionsOf } from "@/lib/site/three-d";
 
-export const metadata: Metadata = { title: "Themes" };
+export const metadata: Metadata = { title: "Themes Library" };
 
 const PAGE_SIZE = 24;
 
@@ -54,7 +54,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<LayoutTemplate />} title="Themes" description={`${TEMPLATES.length.toLocaleString("en-GB")} complete websites for ${byType.size} kinds of business, each with real copy, photos and pages. Top picks are marked with a star. Pick one, then make it yours.`} />
+      <PageHeader icon={<LayoutTemplate />} title="Themes Library" description={`${TEMPLATES.length.toLocaleString("en-GB")} complete websites for ${byType.size} kinds of business, each with real copy, photos and pages. Top picks are marked with a star. Pick one, then make it yours.`} />
 
       <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))} total={count({ ...filters, category: undefined, top: undefined, d3: undefined })} topCount={topCount} d3Count={d3Count}
         suggestions={suggestionIndex()} popular={popular} />

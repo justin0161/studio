@@ -16,7 +16,7 @@ export function Sparkline({ points, className, id }: { points: number[]; classNa
         </linearGradient>
       </defs>
       <path d={area} fill={`url(#spark-${id})`} />
-      <path d={line} fill="none" stroke={flat ? "#d7d7e0" : "#665bc8"} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" strokeDasharray={flat ? "3 4" : undefined} />
+      <path d={line} fill="none" stroke={flat ? "#d7d7e0" : "#5a48e0"} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" strokeDasharray={flat ? "3 4" : undefined} />
     </svg>
   );
 }

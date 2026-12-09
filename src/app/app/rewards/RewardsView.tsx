@@ -93,22 +93,22 @@ export function RewardsView(props: Props) {
         <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-5">
             <div className="relative size-20 shrink-0 sm:size-24">
-              <div aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#bebae8,#c3bee9,#5649c2,#bebae8)] p-[3px] motion-safe:animate-[spin_8s_linear_infinite]"><div className="size-full rounded-full bg-[#100e29]" /></div>
+              <div aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#bfb9f4,#c4bef5,#4a3ad0,#bfb9f4)] p-[3px] motion-safe:animate-[spin_8s_linear_infinite]"><div className="size-full rounded-full bg-[#100e29]" /></div>
               <GhostCharacter mood="happy" look={{ x: 0, y: 0 }} className="absolute inset-2.5 size-[calc(100%-1.25rem)] motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite]" />
             </div>
             <div className="relative">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bebae8]">Your balance</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bfb9f4]">Your balance</p>
               <p className="mt-1 flex items-baseline gap-2.5">
                 <span className="text-[3rem] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[3.6rem]" aria-live="polite">{fmtPoints(shown)}</span>
                 <span className="text-[15px] font-medium text-white/70">points</span>
               </p>
               <p className="mt-2 text-[13px] text-white/60">{fmtPoints(data.earned)} earned all time</p>
-              {gain && <span key={gain.key} aria-hidden className="absolute -top-2 start-32 rounded-full bg-[#c3bee9] px-2.5 py-0.5 text-[13px] font-bold text-[#231e59] motion-safe:animate-[points-pop_1.6s_ease-out_both]">+{gain.n}</span>}
+              {gain && <span key={gain.key} aria-hidden className="absolute -top-2 start-32 rounded-full bg-[#c4bef5] px-2.5 py-0.5 text-[13px] font-bold text-[#1f1a5e] motion-safe:animate-[points-pop_1.6s_ease-out_both]">+{gain.n}</span>}
             </div>
           </div>
           <div className="w-full max-w-sm rounded-2xl bg-white/[.07] p-4 ring-1 ring-inset ring-white/10 md:w-72">
             <p className="text-[12.5px] text-white/70">{balance >= nextGoal ? "You can unlock a reward" : `${fmtPoints(nextGoal - balance)} more for ${goalName}`}</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#bebae8] to-[#c3bee9] transition-[width] duration-700" style={{ width: `${Math.min(100, (balance / nextGoal) * 100)}%` }} /></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#bfb9f4] to-[#c4bef5] transition-[width] duration-700" style={{ width: `${Math.min(100, (balance / nextGoal) * 100)}%` }} /></div>
             <p className="mt-2 text-[11.5px] tabular-nums text-white/50">{fmtPoints(Math.min(balance, nextGoal))} / {fmtPoints(nextGoal)}</p>
           </div>
         </div>
@@ -125,12 +125,12 @@ export function RewardsView(props: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p className="text-[14.5px] font-semibold">{w.title}</p>
-                      <span className="rounded-full bg-[#f2f1fa] px-2 py-0.5 text-[11.5px] font-bold text-[#5649c2] dark:bg-[#211c53] dark:text-[#c5c0ea]">{w.points}</span>
+                      <span className="rounded-full bg-[#f1f0fd] px-2 py-0.5 text-[11.5px] font-bold text-[#4a3ad0] dark:bg-[#211c53] dark:text-[#c5c0ea]">{w.points}</span>
                     </div>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{w.text}</p>
                     {w.progress && (
                       <div className="mt-2.5 flex items-center gap-2.5">
-                        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-[#5649c2]" style={{ width: `${(w.progress[0] / w.progress[1]) * 100}%` }} /></div>
+                        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-[#4a3ad0]" style={{ width: `${(w.progress[0] / w.progress[1]) * 100}%` }} /></div>
                         <span className="text-[11.5px] tabular-nums text-ink-3">{w.progress[0]} of {w.progress[1]}</span>
                       </div>
                     )}
@@ -183,7 +183,7 @@ export function RewardsView(props: Props) {
                         <p className="truncate text-[13.5px] font-medium">{e.note || e.kind}</p>
                         <p className="text-[11.5px] text-ink-3">{new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
                       </div>
-                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#5649c2] dark:text-[#b7b2e5]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
+                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#4a3ad0] dark:text-[#b7b2e5]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
                     </li>
                   ))}
                 </ul>
@@ -296,10 +296,10 @@ function RewardCard(props: {
     });
   };
   return (
-    <Card className={cn("p-4", props.featured && "relative overflow-hidden ring-2 ring-[#5649c2]/25 dark:ring-[#b7b2e5]/25")}>
-      {props.featured && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f2f1fa] to-transparent dark:from-[#211c53]/60" />}
+    <Card className={cn("p-4", props.featured && "relative overflow-hidden ring-2 ring-[#4a3ad0]/25 dark:ring-[#b7b2e5]/25")}>
+      {props.featured && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f1f0fd] to-transparent dark:from-[#211c53]/60" />}
       <div className="relative flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eceaf8] to-[#eeedf9] text-[#5649c2] dark:from-[#201b4d] dark:to-[#211d4b] dark:text-[#c5c0ea]"><props.icon className="size-5" /></span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eceaf8] to-[#eeedf9] text-[#4a3ad0] dark:from-[#201b4d] dark:to-[#211d4b] dark:text-[#c5c0ea]"><props.icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold">{props.title}</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3">{props.text}</p>
@@ -310,7 +310,7 @@ function RewardCard(props: {
       {error && <p role="alert" className="mt-3 text-[12.5px] text-bad">{error}</p>}
       {ok && <p className="mt-3 text-[12.5px] font-medium text-good">{props.doneText ?? "Unlocked! It’s ready to use."}</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[13px] font-bold tabular-nums text-[#5649c2] dark:text-[#b7b2e5]">{fmtPoints(props.cost)} points</span>
+        <span className="text-[13px] font-bold tabular-nums text-[#4a3ad0] dark:text-[#b7b2e5]">{fmtPoints(props.cost)} points</span>
         <Button size="sm" variant="accent" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : null}{props.maxed ? (props.maxedLabel ?? "Limit reached") : short ? `${fmtPoints(props.cost - props.balance)} to go` : "Unlock"}
         </Button>

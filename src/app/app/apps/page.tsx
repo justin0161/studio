@@ -158,7 +158,7 @@ function BetterTogether() {
     <section className="relative mb-10 overflow-hidden rounded-[22px] bg-[#0f0d1f] p-6 text-white shadow-lift sm:p-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_0%_0%,rgba(116,106,205,.35),transparent_60%),radial-gradient(40%_70%_at_100%_100%,rgba(135,126,212,.25),transparent_60%)]" />
       <div className="relative">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bebae8]">Better together</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bfb9f4]">Better together</p>
         <h2 className="mt-2 max-w-2xl text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">Every app feeds the next. Set it up once and your website runs the follow-up for you.</h2>
         <div className="mt-7 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
           <div className="space-y-2">

@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-on-ink hover:bg-ink-hover",
-  accent: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(102,91,200,.7)]",
+  accent: "bg-ink text-on-ink hover:bg-ink-hover shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
@@ -146,7 +146,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.07]">
-      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#8c84d6]")} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#8478ea]")} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -157,7 +157,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
  */
 /** The Caspa ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
-export const GHOST_VIOLET = "#3f34a8";
+export const GHOST_VIOLET = "#3a2fb4";
 /** Eyes and a small, easy smile, in the artwork's source units (shared by every drawing of the ghost). */
 export const GHOST_EYES = [{ cx: 892, cy: 376, rx: 51, ry: 66, r: -6 }, { cx: 1066, cy: 352, rx: 45, ry: 61, r: -8 }];
 export const GHOST_SMILE = "M931 490Q1003 520 1057 460";

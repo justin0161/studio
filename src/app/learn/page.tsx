@@ -100,16 +100,16 @@ export default async function LearnLandingPage() {
               <a href="#courses" className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-[15px] font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">See all courses</a>
             </div>
             <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[14px] text-white/70">
-              <li className="flex items-center gap-2"><BookOpen className="size-4 text-[#c3bee9]" />{`${COURSES.length} courses`}</li>
-              <li className="flex items-center gap-2"><Sparkles className="size-4 text-[#c3bee9]" />{`${lessons} lessons`}</li>
-              <li className="flex items-center gap-2"><Clock className="size-4 text-[#c3bee9]" />{`About ${minutes} minutes in total`}</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="size-4 text-[#c3bee9]" />Free on every plan</li>
+              <li className="flex items-center gap-2"><BookOpen className="size-4 text-[#c4bef5]" />{`${COURSES.length} courses`}</li>
+              <li className="flex items-center gap-2"><Sparkles className="size-4 text-[#c4bef5]" />{`${lessons} lessons`}</li>
+              <li className="flex items-center gap-2"><Clock className="size-4 text-[#c4bef5]" />{`About ${minutes} minutes in total`}</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="size-4 text-[#c4bef5]" />Free on every plan</li>
             </ul>
           </div>
 
           {/* The start of the first lesson, as a chat */}
           <div className="relative">
-            <div className="rounded-[26px] bg-white p-5 text-ink shadow-[0_40px_100px_-30px_rgba(102,91,200,.65)] sm:p-6">
+            <div className="rounded-[26px] bg-white p-5 text-ink shadow-[0_40px_100px_-30px_rgba(90,72,224,.65)] sm:p-6">
               <div className="flex items-center gap-3 border-b border-line pb-4">
                 <span className="grid size-11 place-items-center rounded-full bg-accent-soft"><GhostCharacter mood="happy" look={{ x: 0.2, y: 0 }} className="size-8" /></span>
                 <div className="min-w-0">
@@ -215,11 +215,11 @@ export default async function LearnLandingPage() {
 
       {/* ------------------------------------------------------------ final call */}
       <section className="px-3 py-3 sm:px-5 sm:py-5">
-        <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#221d56,#4f2bd8_55%,#6256c7)] px-6 py-16 text-center text-white sm:py-20">
+        <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1e195b,#4f2bd8_55%,#6256c7)] px-6 py-16 text-center text-white sm:py-20">
           <GhostCharacter mood="happy" look={{ x: 0, y: 0.2 }} className="mx-auto size-20 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite]" />
           <h2 className="mx-auto mt-6 max-w-2xl text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance sm:text-[3rem]">Your first lesson takes a few minutes.</h2>
           <p className="mx-auto mt-4 max-w-lg text-[16px] text-white/75">By the end of the first course you&apos;ll have a real website for your business.</p>
-          <a href={startAt(`/app/learn/${first.id}?lesson=${firstLesson.id}`)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#3a3091] transition hover:bg-white/90">Start learning free<ArrowRight className="size-4" /></a>
+          <a href={startAt(`/app/learn/${first.id}?lesson=${firstLesson.id}`)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#33289e] transition hover:bg-white/90">Start learning free<ArrowRight className="size-4" /></a>
         </div>
       </section>
 

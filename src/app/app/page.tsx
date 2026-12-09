@@ -24,13 +24,13 @@ const IDEAS = [
 function PromptBar({ hero }: { hero?: boolean }) {
   return (
     <form action="/app/create" method="get"
-      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(102,91,200,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(102,91,200,.55),0_0_0_4px_rgba(102,91,200,.12),0_12px_32px_-16px_rgba(102,91,200,.45)]")}>
+      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(90,72,224,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(90,72,224,.55),0_0_0_4px_rgba(90,72,224,.12),0_12px_32px_-16px_rgba(90,72,224,.45)]")}>
       <Sparkles className={cn("ms-2.5 shrink-0 text-accent", hero ? "size-5" : "size-[18px]")} />
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
       <input id="home-prompt" name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder={hero ? "Describe your business, e.g. a florist in Bath…" : "Describe a business, e.g. a florist in Bath…"}
         className={cn("min-w-0 flex-1 bg-transparent px-1 text-ink outline-none placeholder:text-ink-3", hero ? "py-3 text-[16px]" : "py-2 text-[14.5px]")} />
-      <button className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink font-medium text-on-ink transition hover:bg-accent", hero ? "h-11 px-5 text-[14.5px]" : "h-9 px-3.5 text-[13.5px]")}>
+      <button className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink font-medium text-on-ink transition hover:bg-ink-hover", hero ? "h-11 px-5 text-[14.5px]" : "h-9 px-3.5 text-[13.5px]")}>
         <span className="hidden sm:inline">{hero ? "Build my website" : "Build"}</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -172,7 +172,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="animate-fade-up">
         <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#f6f5ff_0%,#ffffff_100%)] px-5 pb-12 pt-14 text-center ring-1 ring-inset ring-accent/10 sm:px-10 sm:pb-16 sm:pt-20">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(130,121,210,.22),transparent),radial-gradient(30%_40%_at_85%_10%,rgba(195,190,233,.18),transparent),radial-gradient(30%_40%_at_15%_15%,rgba(125,211,252,.16),transparent)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(102,91,200,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(102,91,200,.06)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(60%_60%_at_50%_30%,black,transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(90,72,224,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(90,72,224,.06)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(60%_60%_at_50%_30%,black,transparent)]" />
           <div className="relative mx-auto max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-panel px-3 py-1 text-[12.5px] font-medium text-ink-2 shadow-card">
               <span className="size-1.5 rounded-full bg-accent" />Your website, ready in under a minute
@@ -218,7 +218,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           </p>
         </div>
         <div className="flex gap-2">
-          <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Themes</ButtonLink>
+          <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Themes Library</ButtonLink>
           <ButtonLink href="/app/create" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
         </div>
       </div>
@@ -290,7 +290,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 </div>
                 {!archived && (
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
-                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-accent"><Pencil className="size-3.5" />Edit website</Link>
+                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-3.5" />Edit website</Link>
                     {live
                       ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : `/s/${s.slug}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
                       : <a href={`/preview/${s.id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-3.5" />Preview</a>}

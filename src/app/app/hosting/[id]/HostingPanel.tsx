@@ -83,7 +83,7 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-on-ink hover:bg-ink-hover");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(102,91,200,.7)] hover:bg-accent-strong");
+const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(90,72,224,.7)] hover:bg-accent-strong");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -240,7 +240,7 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
         <HealthCheck data={data} online={online} />
       </div>
       <div className="space-y-4">
-        <Panel title="Your hosting" description="Managed for you. Nothing to install or update.">
+        <Panel title="Your server" description="Where this website lives. We look after it, so there's nothing to install or update.">
           <ul className="space-y-3 text-[14px]">
             {[
               { icon: Zap, t: "Fast, global delivery", d: "Pages are served from a worldwide edge network." },
@@ -251,7 +251,7 @@ function Overview({ data, online, goLive, pending, setTab }: { data: HostingData
               <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
             ))}
           </ul>
-          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8c84d6] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
+          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8478ea] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
         </Panel>
         <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
           {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (
@@ -620,7 +620,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
         <p className="mt-2 truncate text-[12.5px] text-ink-3">{data.origin.replace(/^https?:\/\//, "")}/s/{slug || "…"}</p>
         {msgFor("slug")}
       </Panel>
-      <Panel title="Hosting details" description="For reference." className="lg:col-span-2">
+      <Panel title="Server details" description="For reference." className="lg:col-span-2">
         <dl className="grid gap-x-8 gap-y-3 text-[13.5px] sm:grid-cols-2">
           {[
             ["Status", online ? "Online" : "Offline"],
