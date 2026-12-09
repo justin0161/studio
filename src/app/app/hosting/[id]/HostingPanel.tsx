@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 import {
-  Activity, AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, CloudOff, Copy, Download, ExternalLink, FileText,
-  FolderOpen, Gauge, Globe, HardDrive, History, ImageIcon, Inbox, Loader2, Lock, MousePointerClick, PenLine, Plus, RefreshCw, Rocket,
-  RotateCcw, Server, Settings2, ShieldCheck, Trash2, Upload, X, Zap,
+  AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, CloudOff, Copy, Download, ExternalLink, FileText,
+  FolderOpen, Gauge, Globe, HardDrive, History, ImageIcon, Loader2, Lock, PenLine, Plus, RefreshCw, Rocket,
+  RotateCcw, Settings2, Trash2, Upload, X, Zap,
 } from "lucide-react";
 import { cn, timeAgo, formatDateTime } from "@/lib/utils";
 import { dnsRecordsFor, formatBytes } from "@/lib/hosting";
@@ -35,8 +34,8 @@ export type HostingData = {
 
 const TABS: { key: Tab; label: string; icon: typeof Gauge }[] = [
   { key: "overview", label: "Overview", icon: Gauge },
-  { key: "domains", label: "Domains", icon: Globe },
-  { key: "files", label: "Files", icon: FolderOpen },
+  { key: "domains", label: "Domain", icon: Globe },
+  { key: "files", label: "Pages & photos", icon: FolderOpen },
   { key: "backups", label: "Backups", icon: History },
   { key: "settings", label: "Settings", icon: Settings2 },
 ];
@@ -83,7 +82,6 @@ function Dot({ on, pulse }: { on: boolean; pulse?: boolean }) {
 
 const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition disabled:opacity-50";
 const btnDark = cn(btn, "bg-ink text-on-ink hover:bg-ink-hover");
-const btnAccent = cn(btn, "bg-accent text-white shadow-[0_6px_18px_-6px_rgba(90,72,224,.7)] hover:bg-accent-strong");
 const btnGhost = cn(btn, "border border-line-2 bg-panel text-ink hover:bg-soft");
 
 // ---------------------------------------------------------------- main
@@ -123,79 +121,57 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
   const trend = data.stats.prevViews ? Math.round(((data.stats.views - data.stats.prevViews) / data.stats.prevViews) * 100) : null;
 
   return (
-    <div className="animate-fade-up">
-      <Link href="/app/hosting" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All hosting</Link>
+    <div className="mx-auto max-w-4xl animate-fade-up">
+      <Link href="/app/hosting" className="mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />Your server</Link>
 
-      {/* ---- server hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-panel shadow-card">
-        <div className="pointer-events-none absolute -end-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(130,121,210,.14),transparent_65%)]" />
-        <div className={cn("pointer-events-none absolute -bottom-40 start-10 size-[380px] rounded-full", online ? "bg-[radial-gradient(circle,rgba(52,211,153,.12),transparent_65%)]" : "bg-transparent")} />
-        <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_400px] lg:items-center">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-semibold", online ? "bg-good-soft text-good" : "bg-soft text-ink-3")}>
-                <Dot on={online} pulse />{online ? "Online · serving visitors" : "Offline · only you can see it"}
-              </span>
-              {online && data.unpublishedChanges && <span className="rounded-full bg-warn-soft px-3 py-1 text-[12.5px] font-semibold text-warn">Unpublished changes</span>}
-            </div>
-            <h1 className="mt-4 truncate text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{data.site.name}</h1>
-            <div className="mt-4 flex max-w-xl items-center gap-2 rounded-xl bg-soft p-1.5 ps-4 ring-1 ring-inset ring-ink/[.05]">
-              <Lock className="size-3.5 shrink-0 text-good" />
-              <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-2">{liveUrl.replace(/^https?:\/\//, "")}</span>
+      {/* ---- the website, in one simple card */}
+      <div className="rounded-2xl bg-panel p-5 shadow-card sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <a href={online ? `/s/${data.site.slug}` : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="block w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-line sm:w-44" aria-label={online ? "Visit site" : "Edit website"}>
+            <div className={cn(!online && "opacity-70 grayscale")}>{preview}</div>
+          </a>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-[-0.03em]">{data.site.name}</h1>
+            <p className="mt-1.5 flex items-center gap-2 text-[14px]">
+              <Dot on={online} pulse />
+              <span className={online ? "font-medium text-good" : "text-ink-3"}>{online ? "Online. Anyone can visit it." : "Offline. Only you can see it."}</span>
+            </p>
+            <div className="mt-3 flex max-w-md items-center gap-2 rounded-xl bg-soft p-1 ps-3">
+              <Lock className="size-3.5 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{liveUrl.replace(/^https?:\/\//, "")}</span>
               <CopyButton text={liveUrl} className="bg-panel text-ink shadow-card hover:bg-soft" />
             </div>
-            {data.domains[0] && <p className="mt-2 text-[13px] text-ink-3">Custom domain: <span className="text-ink-2">{data.domains[0].hostname}</span> · {domainStatusText(data.domains[0].status)}</p>}
-            <div className="mt-6 flex flex-wrap gap-2">
-              {online ? (
-                <>
-                  <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={cn(btn, "bg-ink text-on-ink hover:bg-ink-hover")}><ExternalLink className="size-4" />Visit site</a>
-                  {data.unpublishedChanges && data.canEdit && <button onClick={goLive} disabled={pending} className={btnAccent}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Publish changes</button>}
-                </>
-              ) : (
-                data.canEdit && <button onClick={goLive} disabled={pending} className={cn(btn, "h-11 bg-good px-5 text-white shadow-[0_10px_30px_-10px_rgba(16,185,129,.8)] hover:brightness-110")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Put it online</button>
-              )}
-              <Link href={`/editor/${data.site.id}`} className={cn(btn, "bg-panel text-ink shadow-card hover:bg-soft")}><PenLine className="size-4" />Edit website</Link>
-            </div>
-            {error && <p className="mt-3 text-[13px] text-bad">{error}</p>}
           </div>
-          <a href={online ? `/s/${data.site.slug}` : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="group block">
-            <div className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(9,9,11,.07),0_24px_60px_-24px_rgba(9,9,11,.3)] transition group-hover:-translate-y-1">
-              <div className="flex items-center gap-1.5 border-b border-line px-3 py-2"><span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" /><span className="ms-2 truncate text-[11px] text-ink-3">{data.domains.find((d) => d.status === "active")?.hostname ?? `/s/${data.site.slug}`}</span></div>
-              <div className={cn(!online && "opacity-60 grayscale")}>{preview}</div>
-            </div>
-          </a>
+          <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
+            {online
+              ? <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className={btnDark}><ExternalLink className="size-4" />Visit site</a>
+              : data.canEdit && <button onClick={goLive} disabled={pending} className={cn(btn, "bg-good text-white hover:brightness-110")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Put it online</button>}
+            <Link href={`/editor/${data.site.id}`} className={btnGhost}><PenLine className="size-4" />Edit website</Link>
+          </div>
         </div>
-        <div className="relative grid grid-cols-2 border-t border-line sm:grid-cols-4">
-          {[
-            { icon: MousePointerClick, label: "Visits · 30 days", value: data.stats.views.toLocaleString("en-GB"), hint: trend === null ? undefined : `${trend >= 0 ? "+" : ""}${trend}% vs previous` },
-            { icon: Inbox, label: "Enquiries · 30 days", value: String(data.stats.leads) },
-            { icon: FileText, label: "Pages", value: String(data.pages.length) },
-            { icon: ShieldCheck, label: "Site check", value: `${data.quality.passed}/${data.quality.total}` },
-          ].map((s, i) => (
-            <div key={s.label} className={cn("px-6 py-4 sm:px-9", i % 2 === 1 && "border-s border-line", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-s")}>
-              <p className="flex items-center gap-1.5 text-[12px] text-ink-3"><s.icon className="size-3.5" />{s.label}</p>
-              <p className="mt-1 text-[22px] font-semibold tabular-nums">{s.value}</p>
-              {s.hint && <p className="text-[11.5px] text-ink-3">{s.hint}</p>}
-            </div>
-          ))}
-        </div>
+        {online && data.unpublishedChanges && data.canEdit && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13.5px] text-warn">
+            <span>You&apos;ve made changes that visitors can&apos;t see yet.</span>
+            <button onClick={goLive} disabled={pending} className={cn(btnDark, "h-9")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Publish changes</button>
+          </div>
+        )}
+        {error && <p className="mt-3 text-[13px] text-bad">{error}</p>}
       </div>
 
       {/* ---- tabs */}
-      <nav className="sticky top-[var(--app-top)] z-20 -mx-4 mt-6 overflow-x-auto bg-canvas/85 px-4 py-2 backdrop-blur-xl sm:mx-0 sm:px-0">
-        <div className="inline-flex gap-1 rounded-2xl bg-panel shadow-card p-1">
+      <nav className="sticky top-[var(--app-top)] z-20 -mx-4 mt-6 overflow-x-auto border-b border-line bg-canvas/90 px-4 backdrop-blur-xl sm:mx-0 sm:px-0">
+        <div className="flex gap-1">
           {TABS.map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-[13.5px] font-medium transition", tab === t.key ? "bg-ink text-on-ink shadow-sm" : "text-ink-2 hover:bg-soft hover:text-ink")}>
-              <t.icon className="size-4" />{t.label}
-              {t.key === "domains" && data.domains.length > 0 && <span className={cn("rounded-full px-1.5 text-[11px]", tab === t.key ? "bg-white/20" : "bg-soft")}>{data.domains.length}</span>}
+            <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? "page" : undefined}
+              className={cn("-mb-px whitespace-nowrap border-b-2 px-3.5 py-3 text-[14px] font-medium transition", tab === t.key ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink")}>
+              {t.label}
             </button>
           ))}
         </div>
       </nav>
 
-      <div className="mt-4">
-        {tab === "overview" && <Overview data={data} online={online} goLive={goLive} pending={pending} setTab={setTab} />}
+      <div className="mt-6">
+        {tab === "overview" && <Overview data={data} online={online} goLive={goLive} pending={pending} setTab={setTab} trend={trend} />}
         {tab === "domains" && <Domains data={data} online={online} />}
         {tab === "files" && <Files data={data} />}
         {tab === "backups" && <Backups data={data} />}
@@ -211,61 +187,55 @@ function domainStatusText(s: string) {
 
 // ---------------------------------------------------------------- overview
 
-function Overview({ data, online, goLive, pending, setTab }: { data: HostingData; online: boolean; goLive: () => void; pending: boolean; setTab: (t: Tab) => void }) {
+function Overview({ data, online, goLive, pending, setTab, trend }: { data: HostingData; online: boolean; goLive: () => void; pending: boolean; setTab: (t: Tab) => void; trend: number | null }) {
+  const todos = data.quality.todos.length;
   const steps = [
-    { done: true, title: "Website built", text: `${data.pages.length} pages, ready to go.`, action: null },
-    { done: online, title: "Put it online", text: online ? "Your free HTTPS address is live." : "One click and it's live on a free, secure address.", action: !online && data.canEdit ? <button onClick={goLive} disabled={pending} className={cn(btnAccent, "h-9")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Go live</button> : null },
-    { done: data.hasContact, title: "Add your contact details", text: data.hasContact ? "Visitors can reach you directly." : "Add an email or phone number so customers can reach you.", action: !data.hasContact ? <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Add details</Link> : null },
-    { done: data.domains.some((d) => d.status === "verified" || d.status === "active"), title: "Connect your own domain", text: data.domains.length ? `${data.domains[0].hostname}: ${domainStatusText(data.domains[0].status).toLowerCase()}.` : data.plan.customDomains ? "Use an address like www.yourbusiness.co.uk." : `Available on paid plans (you're on ${data.plan.name}).`, action: <button onClick={() => setTab("domains")} className={cn(btnGhost, "h-9")}>{data.domains.length ? "View" : "Connect"}</button> },
-    { done: data.quality.todos.length === 0, title: "Pass the site check", text: data.quality.todos.length ? `${data.quality.todos.length} thing${data.quality.todos.length === 1 ? "" : "s"} to tidy up, e.g. ${data.quality.todos[0].label.toLowerCase()}.` : "Design, photos, links and wording all check out.", action: data.quality.todos.length ? <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Review</Link> : null },
+    { done: true, title: "Website made", text: `${data.pages.length} pages, ready to go.`, action: null },
+    { done: online, title: "Put it online", text: "One click and anyone can visit it, on a free, secure address.", action: data.canEdit ? <button onClick={goLive} disabled={pending} className={cn(btnDark, "h-9")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Go live</button> : null },
+    { done: data.hasContact, title: "Add your contact details", text: "Add an email or phone number so customers can reach you.", action: <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Add details</Link> },
+    { done: todos === 0, title: "Tidy up a few things", text: todos === 1 ? `One small thing to fix: ${data.quality.todos[0].label.toLowerCase()}.` : todos ? `${todos} small things to fix, like: ${data.quality.todos[0].label.toLowerCase()}.` : "", action: <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Fix</Link> },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
+  const left = steps.filter((s) => !s.done);
+  const done = steps.filter((s) => s.done);
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-      <div className="space-y-4">
-        <Panel title="Go-online checklist" description={doneCount === steps.length ? "Everything's done. Your website is fully set up." : `${doneCount} of ${steps.length} done`}
-          action={<div className="flex h-2 w-28 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-gradient-to-r from-accent to-good transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>}>
-          <ol className="space-y-1">
-            {steps.map((s, i) => (
-              <li key={s.title} className={cn("flex items-center gap-4 rounded-2xl p-3", !s.done && "bg-soft/60")}>
-                {s.done
-                  ? <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-good text-white"><Check className="size-4" strokeWidth={3} /></span>
-                  : <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-line-2 text-[13px] font-semibold text-ink-3">{i + 1}</span>}
-                <div className="min-w-0 flex-1"><p className={cn("text-[14.5px] font-semibold", s.done && "text-ink-2")}>{s.title}</p><p className="text-[13px] text-ink-3">{s.text}</p></div>
+    <div className="space-y-5">
+      <Panel title={left.length ? "What to do next" : "You're all set"} description={left.length ? `${done.length} of ${steps.length} done` : "Your website is online and ready for customers."}>
+        {left.length > 0 && (
+          <ol className="space-y-2">
+            {left.map((s) => (
+              <li key={s.title} className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-4">
+                <span className="size-5 shrink-0 rounded-full border-2 border-line-2" />
+                <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{s.title}</p><p className="text-[13.5px] text-ink-3">{s.text}</p></div>
                 {s.action}
               </li>
             ))}
           </ol>
-        </Panel>
-        <HealthCheck data={data} online={online} />
+        )}
+        <p className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-ink-3", left.length > 0 && "mt-4")}>
+          {done.map((s) => <span key={s.title} className="inline-flex items-center gap-1.5"><Check className="size-4 text-good" strokeWidth={3} />{s.title}</span>)}
+        </p>
+      </Panel>
+
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { label: "Visits", sub: "last 30 days", value: data.stats.views.toLocaleString("en-GB"), hint: trend === null ? "" : `${trend >= 0 ? `+${trend}` : trend}% on the month before` },
+          { label: "Enquiries", sub: "last 30 days", value: String(data.stats.leads), hint: "" },
+          { label: "Pages", sub: "on your website", value: String(data.pages.length), hint: "" },
+        ].map((x) => (
+          <div key={x.label} className="rounded-2xl bg-panel p-4 shadow-card sm:p-5">
+            <p className="text-[13px] font-medium text-ink-2">{x.label}</p>
+            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums leading-none">{x.value}</p>
+            <p className="mt-1.5 text-[12px] text-ink-3">{x.hint || x.sub}</p>
+          </div>
+        ))}
       </div>
-      <div className="space-y-4">
-        <Panel title="Your server" description="Where this website lives. We look after it, so there's nothing to install or update.">
-          <ul className="space-y-3 text-[14px]">
-            {[
-              { icon: Zap, t: "Fast, global delivery", d: "Pages are served from a worldwide edge network." },
-              { icon: Lock, t: "HTTPS included", d: "Every Caspa Studio address is encrypted automatically." },
-              { icon: History, t: "Version history", d: `${data.versions.length} saved version${data.versions.length === 1 ? "" : "s"} you can restore any time.` },
-              { icon: Server, t: `${data.plan.name} plan`, d: `${WEBSITE_LIMIT_ENABLED ? `${data.plan.maxWebsites} website${data.plan.maxWebsites === 1 ? "" : "s"}` : "No website limit for now"} · ${data.plan.customDomains ? "custom domains included" : "free Caspa Studio address"}` },
-            ].map((x) => (
-              <li key={x.t} className="flex gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-4" /></span><span><span className="block font-semibold">{x.t}</span><span className="block text-[13px] text-ink-3">{x.d}</span></span></li>
-            ))}
-          </ul>
-          {!data.plan.customDomains && <Link href="/app/billing" className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-accent to-[#8478ea] p-4 text-white"><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-white/75">Upgrade to connect www.yourbusiness.co.uk</span></span><ArrowUpRight className="size-5" /></Link>}
-        </Panel>
-        <Panel title="Recent activity" action={data.versions.length > 0 ? <button onClick={() => setTab("backups")} className="text-[13px] font-medium text-accent hover:underline">See all</button> : undefined}>
-          {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">Nothing yet.</p> : (
-            <ul className="relative space-y-4 before:absolute before:bottom-2 before:start-[7px] before:top-2 before:w-px before:bg-line">
-              {data.versions.slice(0, 6).map((v) => (
-                <li key={v.id} className="relative flex gap-3 ps-6">
-                  <span className={cn("absolute start-0 top-1 size-[15px] rounded-full border-[3px] border-panel", v.kind === "publish" ? "bg-good" : v.kind === "ai" || v.kind === "generate" ? "bg-accent" : "bg-line-2")} />
-                  <div className="min-w-0"><p className="truncate text-[13.5px] font-medium">{versionLabel(v)}</p><p className="text-[12px] text-ink-3">{timeAgo(v.created_at)}</p></div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+
+      {online && <HealthCheck data={data} />}
+
+      <p className="text-[13px] text-ink-3">
+        {`Your website is served over HTTPS and every change is saved, so you can go back to an earlier version any time. `}
+        <button onClick={() => setTab("backups")} className="font-medium text-ink underline-offset-4 hover:underline">See backups</button>
+      </p>
     </div>
   );
 }
@@ -275,55 +245,47 @@ function versionLabel(v: { kind: string; label: string | null }) {
   return { save: "Saved changes", publish: "Published", ai: "AI changes", restore: "Restored a backup", generate: "Website created" }[v.kind] ?? v.kind;
 }
 
-function HealthCheck({ data, online }: { data: HostingData; online: boolean }) {
+function HealthCheck({ data }: { data: HostingData }) {
   const [rows, setRows] = useState<HealthRow[] | null>(null);
-  const [meta, setMeta] = useState<{ https: boolean; checkedAt: string } | null>(null);
+  const [checkedAt, setCheckedAt] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const run = useCallback(async () => {
     setBusy(true); setErr("");
     const r = await checkHealth(data.site.id);
     setBusy(false);
     if (!r.ok) { setErr(r.error); setRows(null); return; }
-    setRows(r.rows); setMeta({ https: r.https, checkedAt: r.checkedAt });
+    setRows(r.rows); setCheckedAt(r.checkedAt);
   }, [data.site.id]);
   const ran = useRef(false);
-  useEffect(() => { if (online && !ran.current) { ran.current = true; const t = setTimeout(run, 0); return () => clearTimeout(t); } }, [online, run]);
+  useEffect(() => { if (!ran.current) { ran.current = true; const t = setTimeout(run, 0); return () => clearTimeout(t); } }, [run]);
 
-  const allOk = rows?.every((r) => r.ok);
-  const avg = rows?.length ? Math.round(rows.reduce((a, r) => a + r.ms, 0) / rows.length) : 0;
+  const broken = rows?.filter((r) => !r.ok).length ?? 0;
+  const tone = err || broken ? "text-warn" : "text-good";
   return (
-    <Panel title={<span className="inline-flex items-center gap-2"><Activity className="size-4 text-accent" />Live health check</span>}
-      description={online ? "We load every page of your live site, just like a visitor would." : "Available once your website is online."}
-      action={online ? <button onClick={run} disabled={busy} className={cn(btnGhost, "h-9")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}{busy ? "Checking…" : "Run again"}</button> : undefined}>
-      {!online ? (
-        <div className="flex items-center gap-3 rounded-2xl bg-soft p-4 text-[13.5px] text-ink-2"><CloudOff className="size-5 text-ink-3" />Your website is offline, so there&apos;s nothing to check yet.</div>
-      ) : err ? (
-        <p className="rounded-2xl bg-bad-soft p-4 text-[13.5px] text-bad">{err}</p>
-      ) : !rows ? (
-        <div className="space-y-2">{data.pages.slice(0, 4).map((p) => <div key={p.id} className="h-11 rounded-xl shimmer" />)}</div>
-      ) : (
-        <>
-          <div className={cn("mb-4 flex items-center gap-3 rounded-2xl p-4", allOk ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-            {allOk ? <CheckCircle2 className="size-6" /> : <AlertTriangle className="size-6" />}
-            <div className="text-[13.5px]"><p className="font-semibold">{allOk ? `All ${rows.length} pages are up` : `${rows.filter((r) => !r.ok).length} page(s) need attention`}</p>
-              <p className="opacity-80">Average response {avg} ms{meta?.https ? " · HTTPS secured" : ""} · checked {meta ? timeAgo(meta.checkedAt) : ""}</p></div>
-          </div>
-          <ul className="divide-y divide-line rounded-2xl border border-line">
-            {rows.map((r) => (
-              <li key={r.path} className="flex items-center gap-3 px-4 py-2.5 text-[13.5px]">
-                <span className={cn("size-2 shrink-0 rounded-full", r.ok ? "bg-good" : "bg-bad")} />
-                <span className="w-28 shrink-0 truncate font-medium">{r.title}</span>
-                <span className="min-w-0 flex-1 truncate text-ink-3">{r.path.replace(`/s/${data.site.slug}`, "") || "/"}</span>
-                <span className={cn("rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold tabular-nums", r.ok ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}>{r.status || "ERR"}</span>
-                <span className="hidden w-16 text-end tabular-nums text-ink-3 sm:block">{r.ms} ms</span>
-                <span className="hidden w-16 text-end tabular-nums text-ink-3 sm:block">{r.kb} KB</span>
-              </li>
-            ))}
-          </ul>
-        </>
+    <section className="rounded-2xl bg-panel p-5 shadow-card">
+      <div className="flex flex-wrap items-center gap-3">
+        {busy || !rows && !err ? <Loader2 className="size-5 animate-spin text-ink-3" /> : err || broken ? <AlertTriangle className={cn("size-5", tone)} /> : <CheckCircle2 className={cn("size-5", tone)} />}
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold">{busy || (!rows && !err) ? "Checking your pages…" : err ? "We couldn't check your website" : broken === 1 ? "1 page isn't loading" : broken ? `${broken} pages aren't loading` : `All ${rows!.length} pages are working`}</p>
+          <p className="text-[13px] text-ink-3">{err || (rows ? `We opened every page like a visitor would · ${timeAgo(checkedAt)}` : "We open every page like a visitor would.")}</p>
+        </div>
+        {rows && <button onClick={() => setOpen((o) => !o)} className="text-[13px] font-medium text-ink-2 hover:text-ink">{open ? "Hide details" : "Details"}</button>}
+        <button onClick={run} disabled={busy} className={cn(btnGhost, "h-9")}><RefreshCw className={cn("size-4", busy && "animate-spin")} />Check again</button>
+      </div>
+      {open && rows && (
+        <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
+          {rows.map((r) => (
+            <li key={r.path} className="flex items-center gap-3 px-4 py-2.5 text-[13.5px]">
+              <span className={cn("size-2 shrink-0 rounded-full", r.ok ? "bg-good" : "bg-bad")} />
+              <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+              <span className={cn("text-[12.5px]", r.ok ? "text-ink-3" : "font-semibold text-bad")}>{r.ok ? `Loads in ${r.ms} ms` : `Not loading (${r.status || "error"})`}</span>
+            </li>
+          ))}
+        </ul>
       )}
-    </Panel>
+    </section>
   );
 }
 
@@ -336,53 +298,47 @@ function Domains({ data, online }: { data: HostingData; online: boolean }) {
   const [pending, start] = useTransition();
   const liveUrl = `${data.origin}/s/${data.site.slug}`;
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-      <div className="space-y-4">
-        <Panel title="Free Caspa Studio address" description="Always on, always secure. Share it anywhere.">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-4">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-good-soft text-good"><Lock className="size-4" /></span>
-            <div className="min-w-0 flex-1"><p className="truncate font-semibold">{liveUrl.replace(/^https?:\/\//, "")}</p><p className="text-[13px] text-ink-3">{online ? "Live with HTTPS" : "Goes live when you put the website online"}</p></div>
-            <CopyButton text={liveUrl} />
-            {online && <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-line"><ExternalLink className="size-3.5" />Open</a>}
-          </div>
-        </Panel>
-
-        {data.domains.map((d) => <DomainCard key={d.id} d={d} canManage={data.canManage} />)}
-
-        <Panel title={data.domains.length ? "Connect another domain" : "Connect your own domain"} description="Already own a domain? Point it here in three steps. Don't have one yet? Buy one from any registrar (for example 123-reg, GoDaddy, Namecheap or Cloudflare), then come back.">
-          {!data.plan.customDomains ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft p-4 text-[13.5px]"><span>Custom domains aren&apos;t included in the {data.plan.name} plan.</span><Link href="/app/billing" className={cn(btnAccent, "h-9")}>Upgrade</Link></div>
-          ) : !data.canManage ? (
-            <p className="text-[13.5px] text-ink-3">Ask a workspace owner or admin to connect a domain.</p>
-          ) : (
-            <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await addDomain(data.site.id, host); if (!r.ok) setErr(r.error); else { setHost(""); setErr(""); router.refresh(); } }); }}>
-              <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line-2 bg-panel px-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
-                <Globe className="size-4 text-ink-3" />
-                <input value={host} onChange={(e) => setHost(e.target.value)} placeholder="www.yourbusiness.co.uk" className="h-full flex-1 bg-transparent text-[14px] outline-none" aria-label="Domain name" />
-              </div>
-              <button disabled={pending || host.trim().length < 4} className={cn(btnDark, "h-11")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}Connect</button>
-            </form>
-          )}
-          {err && <p className="mt-2 text-[13px] text-bad">{err}</p>}
-        </Panel>
-      </div>
-      <div className="space-y-4">
-        <Panel title="How it works">
-          <ol className="space-y-4">
-            {[
-              { t: "Add your domain", d: "Type it in on the left. We'll show you exactly what to change." },
-              { t: "Update your DNS", d: "Log in where you bought the domain, open its DNS settings and add the records we give you. Copy and paste, nothing else." },
-              { t: "We check it for you", d: "Press \"Check DNS\". Changes can take from a few minutes to 48 hours to spread across the internet." },
-            ].map((s, i) => (
-              <li key={s.t} className="flex gap-3"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white">{i + 1}</span><span><span className="block text-[14px] font-semibold">{s.t}</span><span className="block text-[13px] leading-relaxed text-ink-3">{s.d}</span></span></li>
-            ))}
-          </ol>
-        </Panel>
-        <div className="rounded-[18px] border border-warn/30 bg-warn-soft p-5 text-[13px] leading-relaxed text-warn">
-          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4" />Final step not switched on yet</p>
-          <p className="mt-1.5">We can check that your DNS is set up correctly. Serving your site on your own domain (with its own SSL certificate) also needs the platform owner to connect Caspa Studio&apos;s hosting account. Until then, a domain shows &ldquo;DNS verified&rdquo; at most, and your free Caspa Studio address is the live one.</p>
+    <div className="space-y-5">
+      <Panel title="Your free address" description={online ? "This is your website's address right now. Share it anywhere." : "Your website will be at this address once you put it online."}>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3 ps-4">
+          <Lock className="size-4 shrink-0 text-good" />
+          <p className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">{liveUrl.replace(/^https?:\/\//, "")}</p>
+          <CopyButton text={liveUrl} />
+          {online && <a href={`/s/${data.site.slug}`} target="_blank" rel="noopener" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-soft px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-line"><ExternalLink className="size-3.5" />Open</a>}
         </div>
-      </div>
+      </Panel>
+
+      {!data.plan.customDomains ? (
+        <section className="rounded-2xl bg-panel p-6 shadow-card">
+          <div className="flex flex-wrap items-start gap-4">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-soft"><Globe className="size-5 text-ink-2" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-2 text-[16px] font-semibold">Use your own domain<span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-3">Coming soon</span></p>
+              <p className="mt-1 max-w-xl text-[14px] leading-relaxed text-ink-3">{`Soon you'll be able to use an address like www.yourbusiness.co.uk on a paid plan. Until then, your free address above works and is secure.`}</p>
+            </div>
+            <Link href="/app/billing" className={btnGhost}>See plans<ArrowUpRight className="size-4" /></Link>
+          </div>
+        </section>
+      ) : (
+        <>
+          {data.domains.map((d) => <DomainCard key={d.id} d={d} canManage={data.canManage} />)}
+          <Panel title={data.domains.length ? "Add another domain" : "Use your own domain"} description="Type the domain you own. We'll show you exactly what to change where you bought it.">
+            {!data.canManage ? (
+              <p className="text-[13.5px] text-ink-3">Ask a workspace owner or admin to connect a domain.</p>
+            ) : (
+              <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await addDomain(data.site.id, host); if (!r.ok) setErr(r.error); else { setHost(""); setErr(""); router.refresh(); } }); }}>
+                <div className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line-2 bg-panel px-3 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
+                  <Globe className="size-4 text-ink-3" />
+                  <input value={host} onChange={(e) => setHost(e.target.value)} placeholder="www.yourbusiness.co.uk" className="h-full flex-1 bg-transparent text-[14px] outline-none" aria-label="Domain name" />
+                </div>
+                <button disabled={pending || host.trim().length < 4} className={cn(btnDark, "h-11")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}Connect</button>
+              </form>
+            )}
+            {err && <p className="mt-2 text-[13px] text-bad">{err}</p>}
+            <p className="mt-4 text-[13px] leading-relaxed text-ink-3">{`We can check your domain's settings for you. Showing your website on your own domain isn't switched on yet, so for now your free address stays the live one.`}</p>
+          </Panel>
+        </>
+      )}
     </div>
   );
 }
@@ -488,7 +444,7 @@ function Files({ data }: { data: HostingData }) {
               <span className="flex size-9 items-center justify-center rounded-xl bg-soft"><FileText className="size-4 text-ink-2" /></span>
               <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-semibold">{p.title}</p><p className="truncate font-mono text-[12px] text-ink-3">/{p.slug} · {p.sections} section{p.sections === 1 ? "" : "s"}</p></div>
               {!p.live && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">Not live</span>}
-              <Link href={`/editor/${data.site.id}`} className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-accent hover:bg-accent-soft">Edit</Link>
+              <Link href={`/editor/${data.site.id}`} className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-ink-2 hover:bg-soft hover:text-ink">Edit</Link>
             </li>
           ))}
         </ul>
