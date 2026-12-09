@@ -32,7 +32,6 @@ const SHOWCASE = [
   { label: "SaaS", prompt: "A modern SaaS analytics startup called Lumen" },
 ];
 const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
-const SUGGESTIONS = ["A dog groomer in Leeds", "An Italian restaurant in Bristol", "A family law firm in Manchester", "A personal trainer in London"];
 // Apps that turn a website into a kind of site, shipped most recently.
 const NEW_APPS = new Set(["store", "directory", "properties", "saas", "events", "jobs"]);
 const APP_ORDER = ["store", "bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
@@ -107,15 +106,8 @@ export default async function Home() {
   return (
     <div className="min-h-dvh bg-white text-[#151420]">
       <VisitBeacon />
-      {/* ------------------------------------------------------------ announcement */}
-      <a href="#apps" className="group relative z-30 flex items-center justify-center gap-2 bg-[#151420] px-4 py-2.5 text-center text-[13px] text-white/85 transition hover:text-white">
-        <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
-        <span>Sell online, run events and hire staff with six new website apps</span>
-        <ArrowRight className="hidden size-3.5 transition group-hover:translate-x-0.5 sm:block" />
-      </a>
-
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-[#fbf9f6]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-[#fbf9f6]">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Caspa Studio home"><Logo className="text-[19px]" /></Link>
           <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
@@ -141,31 +133,16 @@ export default async function Home() {
       </header>
 
       {/* ------------------------------------------------------------ hero */}
-      <section className="bg-[#fbf9f6] px-3 pt-3 sm:px-5 sm:pt-5">
-        <div className="relative isolate overflow-hidden rounded-[32px] bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(114,104,205,.55),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
+      <section className="bg-[#100e0b]">
+        <div className="relative isolate overflow-hidden bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(90,72,224,.38),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
           <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
-          <HeroGhost className="-start-10 -top-6 w-[200px] opacity-50 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
+          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-35 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/[.07] px-3.5 py-1.5 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
-            <span className="flex items-center gap-1.5"><Store className="size-3.5 text-[#b9b2f2]" />Small businesses</span>
-            <span aria-hidden className="text-white/30">·</span>
-            <span className="flex items-center gap-1.5"><Building2 className="size-3.5 text-[#b9b2f2]" />Agencies</span>
-          </p>
           <h1 className="mx-auto mt-7 max-w-4xl text-[2.8rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.8rem]">Your new website is one sentence away.</h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">No card, no templates to wrestle with. Just tell Caspa Studio what you do.</p>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">Tell Caspa Studio what you do. It builds the whole site for you: pages, words and photos.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" dark /></div>
-          <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px]">
-            {SUGGESTIONS.map((s, i) => (
-              <a key={s} href={appHref(`/app/create?prompt=${encodeURIComponent(s)}`)} className={`${i > 1 ? "hidden sm:inline-block " : ""}rounded-full bg-white/[.06] px-3.5 py-1.5 text-white/70 ring-1 ring-white/10 transition hover:bg-white/[.12] hover:text-white`}>{s}</a>
-            ))}
-          </div>
-          <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-[14px] text-white/65">
-            {["Free plan, no card needed", "Hosting included", "Shop, bookings and events built in", "Made in the UK"].map((t) => (
-              <li key={t} className="flex items-center gap-2"><span className="flex size-5 items-center justify-center rounded-full bg-white/10"><Check className="size-3 text-[#b9b2f2]" strokeWidth={3} /></span>{t}</li>
-            ))}
-          </ul>
-          <p className="mt-6 text-[15px] font-medium text-white/85">Agencies: build and run every client&apos;s site from one workspace.</p>
+          <p className="mx-auto mt-5 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-white/50"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Hosting included</span><span className="whitespace-nowrap">Made in the UK</span></p>
 
           {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
           <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
@@ -177,19 +154,9 @@ export default async function Home() {
             <div className="absolute bottom-0 end-0 w-[34%] max-w-[210px] translate-y-[8%] sm:end-[2%] sm:w-[24%]">
               <PhoneVideo />
             </div>
-            <div className="absolute top-10 start-0 hidden flex-col gap-2 sm:flex">
-              {(["store", "bookings", "reviews"] as const).map((id, i) => {
-                const a = APPS.find((x) => x.id === id);
-                return a ? (
-                  <span key={id} className="flex items-center gap-2.5 rounded-2xl bg-white py-2 ps-2 pe-4 text-[13.5px] font-semibold text-[#151420] shadow-[0_18px_40px_-18px_rgba(0,0,0,.6),0_0_0_1px_rgba(19,16,41,.06)]" style={{ transform: `translateX(${i % 2 ? 18 : 0}px)` }}>
-                    <AppIcon app={a} size={30} />{a.name}
-                  </span>
-                ) : null;
-              })}
-            </div>
           </div>
         </div>
-        <p className="mx-auto max-w-xl px-5 pt-4 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
+        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-white/40">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
       </section>
 
       {/* ------------------------------------------------------------ who it's for */}
