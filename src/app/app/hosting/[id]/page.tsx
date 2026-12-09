@@ -12,10 +12,12 @@ import { HostingPanel, type HostingData } from "./HostingPanel";
 
 export const metadata: Metadata = { title: "Server" };
 
-const TABS = ["overview", "domains", "files", "backups", "settings"] as const;
+const isPast = (iso: string) => Date.parse(iso) <= Date.now();
 
-export default async function SiteHostingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
-  const [{ id }, { tab }] = await Promise.all([params, searchParams]);
+const TABS = ["overview", "domains", "files", "backups", "handover", "settings"] as const;
+
+export default async function SiteHostingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; received?: string }> }) {
+  const [{ id }, { tab, received }] = await Promise.all([params, searchParams]);
   const ctx = await getContext();
   const supabase = await createClient();
   const { data: site } = await supabase.from("sites").select("id,workspace_id,name,slug,status,draft,published,published_at,updated_at,created_at").eq("id", id).eq("workspace_id", ctx.workspace.id).maybeSingle();
@@ -23,12 +25,14 @@ export default async function SiteHostingPage({ params, searchParams }: { params
 
   const since = daysAgo(30).toISOString();
   const before = daysAgo(60).toISOString();
-  const [{ data: domains }, { data: versions }, views, prevViews, leads] = await Promise.all([
+  const [{ data: domains }, { data: versions }, views, prevViews, leads, { data: handover }] = await Promise.all([
     supabase.from("domains").select("id,hostname,status,verification_token,last_checked_at,created_at").eq("site_id", id).order("created_at"),
     supabase.from("site_versions").select("id,kind,label,created_at").eq("site_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("page_views").select("id", { count: "exact", head: true }).eq("site_id", id).eq("event", "pageview").gte("created_at", since).then((r) => r.count ?? 0),
     supabase.from("page_views").select("id", { count: "exact", head: true }).eq("site_id", id).eq("event", "pageview").gte("created_at", before).lt("created_at", since).then((r) => r.count ?? 0),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).gte("created_at", since).then((r) => r.count ?? 0),
+    // Only owners and admins can read handovers (Row Level Security), so this is empty for everyone else.
+    supabase.from("site_handovers").select("id,client_email,client_name,keep_copy,expires_at,created_at").eq("site_id", id).eq("status", "pending").maybeSingle(),
   ]);
 
   const draft = normalizeDoc(site.draft);
@@ -51,6 +55,9 @@ export default async function SiteHostingPage({ params, searchParams }: { params
     plan: { name: ctx.plan.name, customDomains: ctx.plan.custom_domains, maxWebsites: ctx.plan.max_websites },
     canEdit: canEdit(ctx.role),
     canManage: canManage(ctx.role),
+    isGuest: ctx.isGuest,
+    handover: handover ? { id: handover.id, expired: isPast(handover.expires_at), clientEmail: handover.client_email, clientName: handover.client_name, keepCopy: handover.keep_copy, expiresAt: handover.expires_at, createdAt: handover.created_at } : null,
+    received: received === "1",
     tab: (TABS as readonly string[]).includes(tab ?? "") ? (tab as HostingData["tab"]) : "overview",
   };
 

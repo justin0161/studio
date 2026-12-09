@@ -6,7 +6,7 @@ import { GATE_COOKIE, gateOpenPath, gatePassword, gateToken } from "@/lib/gate";
 
 const PROTECTED = ["/app", "/editor", "/admin", "/preview", "/invite"];
 // Paths where the Supabase session is read and refreshed.
-const SESSION = [...PROTECTED, "/login", "/signup"];
+const SESSION = [...PROTECTED, "/login", "/signup", "/handover"];
 const under = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(p + "/"));
 
 // 0. When SITE_PASSWORD is set, nothing opens until the visitor has entered it.

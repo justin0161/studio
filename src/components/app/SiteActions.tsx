@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Archive, BarChart3, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
+import { Archive, BarChart3, Handshake, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
 import { archiveSite, deleteSite, duplicateSite, publishSite, renameSite, unpublishSite } from "@/app/actions/sites";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +58,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
           <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/editor/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>
           <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Server &amp; domain</Link>
           <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
+          {canManage && site.status !== "archived" && <Link className={item} href={`/app/hosting/${site.id}?tab=handover`}><Handshake className="size-4" />Hand over to a client</Link>}
           <div className="my-1 border-t border-line" />
           {site.status !== "archived"
             ? <button className={item} onClick={() => { if (confirm("Archive this website? It will be unpublished and won't count towards your plan limit.")) run(() => archiveSite(site.id, true)); }}><Archive className="size-4" />Archive</button>

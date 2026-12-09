@@ -6,15 +6,16 @@ import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode
 import {
   AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, CloudOff, Copy, Download, ExternalLink, FileText,
   FolderOpen, Gauge, Globe, HardDrive, History, ImageIcon, Loader2, Lock, PenLine, Plus, RefreshCw, Rocket,
-  RotateCcw, Settings2, Trash2, Upload, X, Zap,
+  Handshake, PartyPopper, RotateCcw, Settings2, Trash2, Upload, X, Zap,
 } from "lucide-react";
 import { cn, timeAgo, formatDateTime } from "@/lib/utils";
 import { dnsRecordsFor, formatBytes } from "@/lib/hosting";
 import { createClient } from "@/lib/supabase/client";
 import { addDomain, deleteSite, publishSite, removeDomain, renameSite, restoreVersion, unpublishSite } from "@/app/actions/sites";
+import { HandoverPanel, type PendingHandover } from "./HandoverPanel";
 import { changeSlug, checkDomainDns, checkHealth, deleteSiteFile, getBackup, listSiteFiles, type DnsRecordCheck, type HealthRow, type SiteFile } from "@/app/actions/hosting";
 
-type Tab = "overview" | "domains" | "files" | "backups" | "settings";
+type Tab = "overview" | "domains" | "files" | "backups" | "handover" | "settings";
 
 export type HostingData = {
   site: { id: string; workspaceId: string; name: string; slug: string; status: string; publishedAt: string | null; updatedAt: string; createdAt: string };
@@ -29,6 +30,9 @@ export type HostingData = {
   plan: { name: string; customDomains: boolean; maxWebsites: number };
   canEdit: boolean;
   canManage: boolean;
+  isGuest: boolean;
+  handover: PendingHandover | null;
+  received: boolean;
   tab: Tab;
 };
 
@@ -37,6 +41,7 @@ const TABS: { key: Tab; label: string; icon: typeof Gauge }[] = [
   { key: "domains", label: "Domain", icon: Globe },
   { key: "files", label: "Pages & photos", icon: FolderOpen },
   { key: "backups", label: "Backups", icon: History },
+  { key: "handover", label: "Hand over", icon: Handshake },
   { key: "settings", label: "Settings", icon: Settings2 },
 ];
 
@@ -124,6 +129,13 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
     <div className="mx-auto max-w-4xl animate-fade-up">
       <Link href="/app/hosting" className="mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />Your server</Link>
 
+      {data.received && (
+        <div className="mb-5 flex items-start gap-3 rounded-2xl bg-good-soft p-4 text-[14px] text-good">
+          <PartyPopper className="mt-0.5 size-5 shrink-0" />
+          <div><p className="font-semibold">{`${data.site.name} is now yours`}</p><p className="mt-0.5 text-ink-2">It&apos;s in your account and only you can change it. Click Edit website to make changes.</p></div>
+        </div>
+      )}
+
       {/* ---- the website, in one simple card */}
       <div className="rounded-2xl bg-panel p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -175,6 +187,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
         {tab === "domains" && <Domains data={data} online={online} />}
         {tab === "files" && <Files data={data} />}
         {tab === "backups" && <Backups data={data} />}
+        {tab === "handover" && <HandoverPanel siteId={data.site.id} siteName={data.site.name} pending={data.handover} canManage={data.canManage} isGuest={data.isGuest} />}
         {tab === "settings" && <SettingsTab data={data} online={online} goOffline={goOffline} pending={pending} />}
       </div>
     </div>
