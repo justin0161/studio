@@ -196,10 +196,7 @@ export function Logo({ className, light, stacked }: { className?: string; light?
   return (
     <span className={cn("caspa-logo inline-flex items-center whitespace-nowrap", tone, className)}>
       <span dir="ltr" className="caspa-word relative text-[1.3em] font-bold leading-none tracking-[-0.045em]">
-        <span className="sr-only">Caspa Studio</span>
-        {"Caspa Studio".split("").map((ch, i) => (
-          <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 45}ms` }}>{ch === " " ? "\u00a0" : ch}</span>
-        ))}
+        Caspa Studio
       </span>
     </span>
   );

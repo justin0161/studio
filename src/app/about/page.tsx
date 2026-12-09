@@ -110,6 +110,7 @@ export default async function AboutPage() {
               {[["Examples", "/#examples"], ["Features", "/#features"], ["Pricing", "/#pricing"]].map(([l, h]) => (
                 <Link key={h} href={h} className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">{l}</Link>
               ))}
+              <Link href="/learn" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">Learn</Link>
               <Link href="/about" aria-current="page" className="rounded-full bg-white/10 px-4 py-2 text-white">About</Link>
             </nav>
             <div className="flex items-center gap-2">

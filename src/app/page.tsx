@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  GraduationCap,
   ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
   MousePointerClick, Rocket, ShieldCheck, Sparkles, Store,
 } from "lucide-react";
@@ -16,6 +17,8 @@ import { GHOST_EYES, GHOST_PATH, GHOST_SMILE, GHOST_VIOLET, Logo } from "@/compo
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { PhoneVideo } from "@/components/marketing/PhoneVideo";
+import { GhostCharacter } from "@/components/helper/CaspaHelper";
+import { COURSES } from "@/lib/learn/courses";
 
 // Every website preview on this page is rendered live by Caspa Studio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -86,7 +89,7 @@ function BrowserFrame({ url, children, dark }: { url: string; children: React.Re
   );
 }
 
-const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Learn", "/learn"], ["Pricing", "#pricing"]];
 
 export default async function Home() {
   const supabase = await createClient();
@@ -390,6 +393,36 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ------------------------------------------------------------ learn */}
+      <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#221d56,#4f2bd8_55%,#6256c7)] p-8 text-white sm:p-12 lg:p-14">
+            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-white/10 blur-3xl" />
+            <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-inset ring-white/20"><GraduationCap className="size-4" />Free website courses</p>
+                <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
+                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-white/75">{`${COURSES.length} short courses from Caspa, our ghost teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#3a3091] transition hover:bg-white/90">Explore the courses<ArrowRight className="size-4" /></Link>
+                </div>
+              </div>
+              <div className="flex items-center gap-6">
+                <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.1 }} className="hidden size-24 shrink-0 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] sm:block" />
+                <ul className="flex-1 space-y-2.5">
+                  {COURSES.filter((c) => c.level === "Beginner").slice(0, 2).concat(COURSES.filter((c) => c.level === "Grow your business").slice(0, 2)).map((c) => (
+                    <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-inset ring-white/15">
+                      <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{c.title}</span><span className="block truncate text-[13px] text-white/65">{c.blurb}</span></span>
+                      <span className="shrink-0 text-[12.5px] text-white/60">{`${c.lessons.length} lessons`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------------ pricing */}
       <section id="pricing" className="bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -465,7 +498,7 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
