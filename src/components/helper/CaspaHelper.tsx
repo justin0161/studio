@@ -15,35 +15,31 @@ import { RichText } from "@/components/ui/RichText";
 export type Mood = "idle" | "happy" | "think" | "sleep" | "surprised";
 const FIT = "scale(0.0333333) translate(-277 -22)";
 // Eye centres in the 32-unit box (traced from the brand artwork).
-const EYES = [{ x: 20.5, y: 11.6, rx: 1.87, ry: 2.6, r: -8 }, { x: 26.33, y: 10.8, rx: 1.53, ry: 2.37, r: -14 }];
+const EYES = [{ x: 20.5, y: 11.8, rx: 1.7, ry: 2.2, r: -6 }, { x: 26.3, y: 11, rx: 1.5, ry: 2.05, r: -8 }];
 
-/** The Caspa ghost with expressions. Eyes follow `look` (-1..1 on each axis). */
+/** The Caspa ghost with expressions. Eyes follow `look` (-1..1 on each axis). Plain eyes and an easy smile: friendly, not cutesy. */
 export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { x: number; y: number }; className?: string }) {
   const lx = mood === "think" ? -0.5 : mood === "sleep" ? 0 : look.x * 0.75;
   const ly = mood === "think" ? -0.7 : mood === "sleep" ? 0 : look.y * 0.6;
+  const squint = mood === "happy" ? 0.82 : mood === "surprised" ? 1.12 : 1;
   return (
     <svg viewBox="0 0 32 32" className={cn("overflow-visible", className)} aria-hidden>
-      <path transform={FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="44" strokeLinejoin="round" strokeLinecap="round" />
-      <g className="transition-opacity duration-300" style={{ opacity: mood === "happy" || mood === "surprised" ? 0.85 : 0 }} fill="#c0bbe8">
-        <ellipse cx="18.4" cy="15.4" rx="1.4" ry=".75" />
-        <ellipse cx="27.7" cy="14.4" rx="1.1" ry=".65" />
-      </g>
+      <path transform={FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="52" strokeLinejoin="round" strokeLinecap="round" />
       <g style={{ transform: `translate(${lx}px, ${ly}px)`, transition: "transform .18s ease-out" }}>
         {EYES.map((e, i) =>
-          mood === "happy" ? (
-            <path key={i} d={`M${e.x - 1.5} ${e.y + 0.7}Q${e.x} ${e.y - 1.7} ${e.x + 1.5} ${e.y + 0.7}`} fill="none" stroke={GHOST_VIOLET} strokeWidth=".95" strokeLinecap="round" />
-          ) : mood === "sleep" ? (
-            <path key={i} d={`M${e.x - 1.4} ${e.y + 0.3}Q${e.x} ${e.y + 1.5} ${e.x + 1.4} ${e.y + 0.3}`} fill="none" stroke={GHOST_VIOLET} strokeWidth=".85" strokeLinecap="round" />
+          mood === "sleep" ? (
+            <path key={i} d={`M${e.x - 1.4} ${e.y + 0.4}L${e.x + 1.4} ${e.y + 0.1}`} fill="none" stroke={GHOST_VIOLET} strokeWidth=".95" strokeLinecap="round" />
           ) : (
             <g key={i} className="helper-blink" style={{ transformOrigin: `${e.x}px ${e.y}px` }}>
-              <ellipse cx={e.x} cy={e.y} rx={e.rx * (mood === "surprised" ? 1.15 : 1)} ry={e.ry * (mood === "surprised" ? 1.12 : 1)} transform={`rotate(${e.r} ${e.x} ${e.y})`} fill={GHOST_VIOLET} />
-              <circle cx={e.x - e.rx * 0.32} cy={e.y - e.ry * 0.42} r={e.rx * 0.32} fill="#fff" opacity=".9" />
+              <ellipse cx={e.x} cy={e.y} rx={e.rx * (mood === "surprised" ? 1.1 : 1)} ry={e.ry * squint} transform={`rotate(${e.r} ${e.x} ${e.y})`} fill={GHOST_VIOLET} />
             </g>
           ),
         )}
       </g>
-      {mood === "happy" && <path d="M22.3 15.3Q23.7 17 25.1 15.1" fill="none" stroke={GHOST_VIOLET} strokeWidth=".8" strokeLinecap="round" />}
-      {mood === "surprised" && <ellipse cx="23.6" cy="16.1" rx=".75" ry=".95" fill={GHOST_VIOLET} />}
+      {mood === "happy" && <path d="M21.3 15.1Q23.8 17.7 26.3 14.4" fill="none" stroke={GHOST_VIOLET} strokeWidth="1" strokeLinecap="round" />}
+      {(mood === "idle" || mood === "think") && <path d="M21.8 15.6Q24.2 16.6 26 14.6" fill="none" stroke={GHOST_VIOLET} strokeWidth=".95" strokeLinecap="round" />}
+      {mood === "sleep" && <path d="M22.6 15.6L25.2 15.2" fill="none" stroke={GHOST_VIOLET} strokeWidth=".9" strokeLinecap="round" />}
+      {mood === "surprised" && <ellipse cx="23.8" cy="15.9" rx=".8" ry="1" fill={GHOST_VIOLET} />}
     </svg>
   );
 }

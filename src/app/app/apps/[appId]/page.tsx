@@ -53,7 +53,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
           {app.starter && editor && !lockedPlan && (
             <Link href={`/app/create?app=${app.id}`} className="group mt-6 flex max-w-3xl items-center gap-4 rounded-2xl bg-accent-soft/60 p-4 ring-1 ring-inset ring-accent/15 transition hover:ring-accent/35">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><Sparkles className="size-5" /></span>
-              <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{app.starter.label}</span><span className="block text-[13px] text-ink-3">Describe it and Caspa builds the website with {app.name} already installed.</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{app.starter.label}</span><span className="block text-[13px] text-ink-3">Describe it and Caspa Studio builds the website with {app.name} already installed.</span></span>
               <ArrowRight className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5" />
             </Link>
           )}

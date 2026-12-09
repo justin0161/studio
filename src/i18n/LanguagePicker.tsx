@@ -144,7 +144,7 @@ function LanguageDialog({ ai, current, onClose }: { ai: boolean; current: string
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-[18px]" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[16px] font-semibold">Choose your language</h2>
-            <p className="mt-0.5 text-[12.5px] text-ink-3">Changes the whole of Caspa for you. Your websites stay in the language you wrote them in.</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-3">Changes the whole of Caspa Studio for you. Your websites stay in the language you wrote them in.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="-me-1 flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>
         </div>

@@ -8,7 +8,7 @@ import { PLAN_FEATURES } from "@/lib/pricing";
 import { EnquiryForm } from "./EnquiryForm";
 
 export const metadata: Metadata = {
-  title: "Caspa Enterprise",
+  title: "Caspa Studio Enterprise",
   description: "Custom website limits, dedicated support and custom solutions. Tell us what you need.",
 };
 
@@ -30,7 +30,7 @@ export default async function EnterprisePage() {
         </header>
         <div className="mx-auto max-w-3xl px-5 pb-36 pt-14 text-center sm:px-8 sm:pt-20">
           <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a8a1e0]">Enterprise</p>
-          <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4rem]">Caspa, shaped around your business.</h1>
+          <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4rem]">Caspa Studio, shaped around your business.</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/65">For teams and organisations that need more than our standard plans. Tell us what you need and we&apos;ll put together a plan and a price that fit.</p>
         </div>
       </section>

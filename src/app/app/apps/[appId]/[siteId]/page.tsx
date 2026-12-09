@@ -103,7 +103,7 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     return <ContactsApp {...common} rows={(contacts ?? []) as ContactRow[]} activity={activity} />;
   }
   if (app.id === "qr") {
-    // Codes for pages link to the website's own domain when one is connected, or its Caspa address.
+    // Codes for pages link to the website's own domain when one is connected, or its Caspa Studio address.
     const { data: domain } = await supabase.from("domains").select("hostname").eq("site_id", siteId).eq("status", "active").order("created_at").limit(1).maybeSingle();
     const siteBase = site.status === "published" ? (domain?.hostname ? `https://${domain.hostname}` : liveUrl) : "";
     return <QrApp {...common} initial={normalizeQr(install.settings)} siteBase={siteBase} primary={doc.theme.primary}

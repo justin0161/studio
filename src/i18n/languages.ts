@@ -1,4 +1,4 @@
-// Languages people can use Caspa in. English is the source language; the
+// Languages people can use Caspa Studio in. English is the source language; the
 // BUNDLED languages ship with full translations; every other language is
 // translated on demand (by Claude when live AI is on, or by the browser's own
 // on-device translator where the browser has one).

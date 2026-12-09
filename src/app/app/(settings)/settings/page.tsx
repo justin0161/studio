@@ -17,7 +17,7 @@ export default async function SettingsPage() {
         <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
             <p className="text-[15px] font-semibold">Language</p>
-            <p className="mt-1 text-sm text-ink-3">Caspa&apos;s menus, buttons and help in your language. Saved on this device.</p>
+            <p className="mt-1 text-sm text-ink-3">Caspa Studio&apos;s menus, buttons and help in your language. Saved on this device.</p>
           </div>
           <LanguageButton variant="pill" ai={aiLive()} />
         </Card>

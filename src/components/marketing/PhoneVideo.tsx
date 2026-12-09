@@ -3,7 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 /**
- * A real screen recording in a phone frame: a Caspa website, a customer ordering from its shop, and the
+ * A real screen recording in a phone frame: a Caspa Studio website, a customer ordering from its shop, and the
  * order arriving in the owner's dashboard. Plays silently on a loop while on screen; people who prefer
  * reduced motion see a still frame.
  */
@@ -29,7 +29,7 @@ export function PhoneVideo({ className = "" }: { className?: string }) {
         ref={ref}
         className="block aspect-[9/16] w-full rounded-[36px] bg-[#f6f1ea] object-cover"
         muted loop playsInline preload="metadata" poster="/video/hero-phone-poster.webp"
-        aria-label="Recording: a bakery's Caspa website, a customer ordering a cake from its shop, and the order arriving in the owner's dashboard"
+        aria-label="Recording: a bakery's Caspa Studio website, a customer ordering a cake from its shop, and the order arriving in the owner's dashboard"
       >
         <source src="/video/hero-phone.webm" type="video/webm" />
         <source src="/video/hero-phone.mp4" type="video/mp4" />

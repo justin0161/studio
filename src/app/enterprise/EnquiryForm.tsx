@@ -46,7 +46,7 @@ export function EnquiryForm({ email }: { email: string }) {
           </Select>
         </div>
       </div>
-      <div><Label htmlFor="enq-msg">What do you need?</Label><Textarea id="enq-msg" required minLength={10} maxLength={3000} rows={5} placeholder="Tell us about your business, your websites and anything you'd like Caspa to do for you." value={v.message} onChange={set("message")} /></div>
+      <div><Label htmlFor="enq-msg">What do you need?</Label><Textarea id="enq-msg" required minLength={10} maxLength={3000} rows={5} placeholder="Tell us about your business, your websites and anything you'd like Caspa Studio to do for you." value={v.message} onChange={set("message")} /></div>
       <div aria-hidden className="absolute -start-[9999px] h-0 overflow-hidden">
         <label htmlFor="enq-website">Leave this empty</label><input id="enq-website" tabIndex={-1} autoComplete="off" value={v.website} onChange={set("website")} />
       </div>

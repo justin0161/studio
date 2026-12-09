@@ -185,7 +185,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Caspa home" className="flex h-16 shrink-0 items-center justify-center"><Logo className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Caspa Studio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
@@ -290,7 +290,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The menu scrolls; Ask Caspa, the plan and the account stay pinned at the foot. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Caspa home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Caspa Studio home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -548,7 +548,7 @@ export function AppShell(props: Props) {
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        <Link href="/app" aria-label="Caspa home"><Logo className="text-[15px]" /></Link>
+        <Link href="/app" aria-label="Caspa Studio home"><Logo className="text-[15px]" /></Link>
         <div className="ms-auto flex items-center gap-0.5">
           <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />

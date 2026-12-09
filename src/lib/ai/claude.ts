@@ -194,7 +194,7 @@ ${opts.guide}`;
     output_config: { effort: "low" },
     messages,
   });
-  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Caspa.");
+  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Caspa Studio.");
   const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   let answer = text.trim();
   let links: { label: string; href: string }[] = [];

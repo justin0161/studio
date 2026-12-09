@@ -59,7 +59,7 @@ export function RewardsView(props: Props) {
   const ways: { icon: LucideIcon; title: string; points: string; text: string; done?: boolean; progress?: [number, number]; action: React.ReactNode }[] = [
     {
       icon: Sparkles, title: "Create your first website", points: `+${r.first_site}`, done: data.first_site,
-      text: data.first_site ? "Done. Nice work!" : "Describe your business and Caspa builds it in about a minute.",
+      text: data.first_site ? "Done. Nice work!" : "Describe your business and Caspa Studio builds it in about a minute.",
       action: !data.first_site && <Link href="/app/create" className={linkBtn}>Make a website<ArrowRight className="size-3.5" /></Link>,
     },
     {
@@ -154,7 +154,7 @@ export function RewardsView(props: Props) {
               <RewardCard reward="plan_upgrade" icon={Crown} featured title={onPointsPlan ? `Add ${r.plan_upgrade_days} more days of Business` : `Business for ${r.plan_upgrade_days} days`}
                 confirmText={onPointsPlan ? `Spend ${fmtPoints(r.plan_upgrade_cost)} points to add ${r.plan_upgrade_days} more days of Business?` : `Spend ${fmtPoints(r.plan_upgrade_cost)} points to move ${props.workspaceName} to Business for ${r.plan_upgrade_days} days?`}
                 cost={r.plan_upgrade_cost} balance={balance} canRedeem={data.can_redeem}
-                text={`Upgrades ${props.workspaceName}: up to 5 websites and no Caspa branding on your published sites. It goes back to Free when the time runs out, and nothing you've made is lost.`}
+                text={`Upgrades ${props.workspaceName}: up to 3 websites at a time, every app and no Caspa Studio branding on your published sites. It goes back to Free when the time runs out, and nothing you've made is lost.`}
                 status={onPointsPlan ? `Business until ${until}` : undefined}
                 limit={paidPlan ? "This workspace is already on a paid plan, so it has everything Business includes." : undefined}
                 maxed={paidPlan} maxedLabel="Already included" doneText={`You're on Business. Enjoy!`} onDone={(b) => { setBalance(b); router.refresh(); }} />
@@ -202,7 +202,7 @@ function InviteCard({ url, rules }: { url: string; rules: Rewards["rules"] }) {
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   useEffect(() => { requestAnimationFrame(() => setCanShare(typeof navigator.share === "function")); }, []);
-  const text = `I'm building my website with Caspa. Join with my link and we both get bonus points:`;
+  const text = `I'm building my website with Caspa Studio. Join with my link and we both get bonus points:`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { window.prompt("Copy your invite link:", url); }
@@ -217,9 +217,9 @@ function InviteCard({ url, rules }: { url: string; rules: Rewards["rules"] }) {
         <Button size="sm" variant={copied ? "secondary" : "accent"} onClick={copy}>{copied ? <><Check className="size-3.5" />Copied</> : <><Copy className="size-3.5" />Copy</>}</Button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a href={`mailto:?subject=${encodeURIComponent("Build your website with Caspa")}&body=${encodeURIComponent(`${text}\n\n${url}`)}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 hover:border-line-2 hover:text-ink"><Mail className="size-3.5" />Email</a>
+        <a href={`mailto:?subject=${encodeURIComponent("Build your website with Caspa Studio")}&body=${encodeURIComponent(`${text}\n\n${url}`)}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 hover:border-line-2 hover:text-ink"><Mail className="size-3.5" />Email</a>
         <a href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 hover:border-line-2 hover:text-ink"><MessageSquare className="size-3.5" />WhatsApp</a>
-        {canShare && <button onClick={() => navigator.share({ title: "Caspa", text, url }).catch(() => {})} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 hover:border-line-2 hover:text-ink"><Share2 className="size-3.5" />More</button>}
+        {canShare && <button onClick={() => navigator.share({ title: "Caspa Studio", text, url }).catch(() => {})} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-medium text-ink-2 hover:border-line-2 hover:text-ink"><Share2 className="size-3.5" />More</button>}
       </div>
     </Card>
   );
@@ -264,7 +264,7 @@ function FeedbackCard({ rewardReady, points, onEarned }: { rewardReady: boolean;
               );
             })}
           </div>
-          <Textarea rows={3} maxLength={4000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="What would make Caspa better for you?" aria-label="Your feedback" />
+          <Textarea rows={3} maxLength={4000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="What would make Caspa Studio better for you?" aria-label="Your feedback" />
           {error && <p role="alert" className="text-[12.5px] text-bad">{error}</p>}
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11.5px] tabular-nums text-ink-3">{msg.trim().length < 20 && rewardReady ? `${Math.max(0, 20 - msg.trim().length)} more characters for points` : ""}</span>

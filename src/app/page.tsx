@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
-import { GHOST_PATH, GHOST_VIOLET, Logo } from "@/components/ui";
+import { GHOST_EYES, GHOST_PATH, GHOST_SMILE, GHOST_VIOLET, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { PhoneVideo } from "@/components/marketing/PhoneVideo";
@@ -65,9 +65,9 @@ function HeroGhost({ className }: { className?: string }) {
           </defs>
           <path d={GHOST_PATH} fill="url(#hero-ghost-fill)" stroke={GHOST_VIOLET} strokeOpacity=".75" strokeWidth="26" strokeLinejoin="round" strokeLinecap="round" />
           <g className="hero-ghost-eyes" fill={GHOST_VIOLET} fillOpacity=".9">
-            <ellipse cx="892" cy="370" rx="56" ry="78" transform="rotate(-8 892 370)" />
-            <ellipse cx="1067" cy="346" rx="46" ry="71" transform="rotate(-14 1067 346)" />
+            {GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}
           </g>
+          <path d={GHOST_SMILE} fill="none" stroke={GHOST_VIOLET} strokeOpacity=".9" strokeWidth="26" strokeLinecap="round" />
         </svg>
       </div>
     </div>
@@ -162,7 +162,7 @@ export default async function Home() {
           </ul>
           <p className="mt-6 text-[15px] font-medium text-white/85">Agencies: build and run every client&apos;s site from one workspace.</p>
 
-          {/* A website made by Caspa (rendered live) and a real recording of its shop taking an order */}
+          {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
           <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
             <div className="relative mx-auto w-[88%] sm:w-[84%]">
               <BrowserFrame url={`${slug(hero.brand.name)}.studio.site`}>
@@ -184,7 +184,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-        <p className="mx-auto max-w-xl px-5 pt-4 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa shop, and the order lands in the owner&apos;s dashboard.</p>
+        <p className="mx-auto max-w-xl px-5 pt-4 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
       </section>
 
       {/* ------------------------------------------------------------ who it's for */}
@@ -263,7 +263,7 @@ export default async function Home() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a8a1e0]">See it work</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Watch a website get made.</h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-white/60">Describe it, name it, let Caspa build it, tweak it by asking, then publish.</p>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-white/60">Describe it, name it, let Caspa Studio build it, tweak it by asking, then publish.</p>
           </div>
           <div className="mt-14">
             <BrowserFrame url="Caspa Studio" dark><DemoVideo /></BrowserFrame>
@@ -465,7 +465,7 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Templates</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>

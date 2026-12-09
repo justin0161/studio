@@ -103,7 +103,7 @@ export async function testWebhook(url: string): Promise<ActionResult<{ service: 
   if ("error" in e) return { ok: false, error: e.error! };
   if (!webhookAllowed(url)) return { ok: false, error: "Use a Slack, Discord, Zapier, Make, Google Chat, Teams, Pipedream or n8n webhook address starting with https://" };
   const service = webhookService(url);
-  const summary = `Test from Caspa Automations for ${e.ctx.workspace.name}. If you can see this, it works!`;
+  const summary = `Test from Caspa Studio Automations for ${e.ctx.workspace.name}. If you can see this, it works!`;
   const body = service === "Discord" ? { content: summary } : ["Slack", "Google Chat", "Microsoft Teams"].includes(service) ? { text: summary } : { event: "test", summary, sent_at: new Date().toISOString() };
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(8000) });

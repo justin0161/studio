@@ -78,7 +78,7 @@ export function QrApp(props: {
   return (
     <InstalledApp appId="qr" siteId={siteId} siteName={props.siteName} enabled={props.enabled} editable={editable} published={props.published}
       installed={props.installed} tabs={tabs} tab={tab} onTab={setTab} notice={s.notice}
-      removeText="Your saved codes are deleted from Caspa. Codes you've already printed or shared keep working.">
+      removeText="Your saved codes are deleted from Caspa Studio. Codes you've already printed or shared keep working.">
       {tab === "saved" ? (
         codes.length === 0 ? (
           <Empty icon={QrCode} title="No saved codes yet" text="Design a code and save it to keep it here, ready to download again any time." action={<Button variant="accent" onClick={() => setTab("create")}><Plus className="size-4" />Create a QR code</Button>} />

@@ -157,7 +157,10 @@ export function Meter({ value, max }: { value: number; max: number }) {
  */
 /** The Caspa ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
-export const GHOST_VIOLET = "#5649c2";
+export const GHOST_VIOLET = "#3f34a8";
+/** Eyes and a small, easy smile, in the artwork's source units (shared by every drawing of the ghost). */
+export const GHOST_EYES = [{ cx: 892, cy: 376, rx: 51, ry: 66, r: -6 }, { cx: 1066, cy: 352, rx: 45, ry: 61, r: -8 }];
+export const GHOST_SMILE = "M931 490Q1003 520 1057 460";
 const GHOST_FIT = "scale(0.0333333) translate(-277 -22)";
 
 export function LogoMark({ className }: { className?: string; light?: boolean }) {
@@ -165,28 +168,37 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
     <svg viewBox="0 0 32 32" className={cn("caspa-ghost size-8 shrink-0 overflow-visible", className)} aria-hidden>
       <g className="gh-float">
         <g className="gh-body">
-          <path transform={GHOST_FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="50" strokeLinejoin="round" strokeLinecap="round" />
+          <path transform={GHOST_FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="56" strokeLinejoin="round" strokeLinecap="round" />
           <g className="gh-look">
             <g className="gh-eyes" fill={GHOST_VIOLET}>
               <g transform={GHOST_FIT}>
-                <ellipse cx="892" cy="370" rx="56" ry="78" transform="rotate(-8 892 370)" />
-                <ellipse cx="1067" cy="346" rx="46" ry="71" transform="rotate(-14 1067 346)" />
+                {GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}
               </g>
             </g>
           </g>
+          <path transform={GHOST_FIT} d={GHOST_SMILE} fill="none" stroke={GHOST_VIOLET} strokeWidth="34" strokeLinecap="round" />
         </g>
       </g>
     </svg>
   );
 }
 
-export function Logo({ className, light }: { className?: string; light?: boolean }) {
+export function Logo({ className, light, stacked }: { className?: string; light?: boolean; stacked?: boolean }) {
+  const tone = light ? "text-white" : "text-black dark:text-white";
+  // Narrow spaces (the app's icon rail): "Studio" sits under "Caspa".
+  if (stacked) return (
+    <span dir="ltr" className={cn("caspa-logo inline-flex flex-col items-center leading-none", tone, className)}>
+      <span className="sr-only">Caspa Studio</span>
+      <span aria-hidden className="text-[1.3em] font-bold tracking-[-0.045em]">Caspa</span>
+      <span aria-hidden className="mt-[0.2em] text-[0.62em] font-semibold uppercase tracking-[0.14em] opacity-60">Studio</span>
+    </span>
+  );
   return (
-    <span className={cn("caspa-logo inline-flex items-center", light ? "text-white" : "text-black dark:text-white", className)}>
+    <span className={cn("caspa-logo inline-flex items-center whitespace-nowrap", tone, className)}>
       <span dir="ltr" className="caspa-word relative text-[1.3em] font-bold leading-none tracking-[-0.045em]">
-        <span className="sr-only">Caspa</span>
-        {"Caspa".split("").map((ch, i) => (
-          <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 55}ms` }}>{ch}</span>
+        <span className="sr-only">Caspa Studio</span>
+        {"Caspa Studio".split("").map((ch, i) => (
+          <span key={i} aria-hidden className="caspa-letter inline-block" style={{ animationDelay: `${120 + i * 45}ms` }}>{ch === " " ? "\u00a0" : ch}</span>
         ))}
       </span>
     </span>
