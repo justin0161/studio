@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { appHref, isMarketingPath, marketingHref, parseBaseUrl, requestOrigin, resolveDomains, routeForHost } from "@/lib/domains";
+import { appHref, isMarketingPath, marketingHref, parseBaseUrl, pressHref, requestOrigin, resolveDomains, resolvePress, routeForHost } from "@/lib/domains";
 
 const d = resolveDomains("https://example.com", "https://app.example.com")!;
+
+const redirectOf = (x: ReturnType<typeof routeForHost>) => (x && "redirect" in x ? x.redirect : undefined);
 
 describe("domain settings", () => {
   it("accepts plain https origins and drops trailing slashes", () => {
@@ -50,8 +52,8 @@ describe("routing by address", () => {
   });
   it("sends app pages from the marketing address to the app address, keeping the query", () => {
     expect(routeForHost("example.com", "/app/create", "?prompt=a%20bakery", d)).toEqual({ redirect: "https://app.example.com/app/create?prompt=a%20bakery", status: 308 });
-    expect(routeForHost("EXAMPLE.COM", "/login", "", d)?.redirect).toBe("https://app.example.com/login");
-    expect(routeForHost("example.com", "/s/crumb-co/shop", "", d)?.redirect).toBe("https://app.example.com/s/crumb-co/shop");
+    expect(redirectOf(routeForHost("EXAMPLE.COM", "/login", "", d))).toBe("https://app.example.com/login");
+    expect(redirectOf(routeForHost("example.com", "/s/crumb-co/shop", "", d))).toBe("https://app.example.com/s/crumb-co/shop");
   });
   it("opens the dashboard at the app address's root and sends marketing pages home", () => {
     expect(routeForHost("app.example.com", "/", "", d)).toEqual({ redirect: "https://app.example.com/app", status: 307 });
@@ -71,5 +73,32 @@ describe("redirect origin", () => {
     expect(requestOrigin("example.com, proxy", "http://localhost:3000", d)).toBe("https://example.com");
     expect(requestOrigin("evil.test", "http://localhost:3000", d)).toBe("http://localhost:3000");
     expect(requestOrigin("app.example.com", "http://localhost:3000", null)).toBe("http://localhost:3000");
+  });
+});
+
+describe("press address", () => {
+  const d = resolveDomains("https://example.com", "https://app.example.com")!;
+  const press = resolvePress("https://press.example.com", d)!;
+  it("is only used when it differs from the other two", () => {
+    expect(resolvePress("https://example.com", d)).toBeNull();
+    expect(resolvePress("", d)).toBeNull();
+    expect(resolvePress("https://press.example.com", null)).toBeNull();
+  });
+  it("serves the press pages from its root", () => {
+    expect(routeForHost("press.example.com", "/", "", d, press)).toEqual({ rewrite: "/press" });
+    expect(routeForHost("press.example.com", "/some-story", "?a=1", d, press)).toEqual({ rewrite: "/press/some-story?a=1" });
+    expect(routeForHost("press.example.com", "/press/some-story", "", d, press)).toEqual({ redirect: "https://press.example.com/some-story", status: 308 });
+    expect(routeForHost("press.example.com", "/api/visit", "", d, press)).toBeNull();
+  });
+  it("sends /press on the other addresses to the press address", () => {
+    expect(routeForHost("example.com", "/press", "", d, press)).toEqual({ redirect: "https://press.example.com/", status: 308 });
+    expect(routeForHost("app.example.com", "/press/x", "", d, press)).toEqual({ redirect: "https://press.example.com/x", status: 308 });
+    expect(routeForHost("example.com", "/pressure", "", d, press)).toEqual({ redirect: "https://app.example.com/pressure", status: 308 });
+  });
+  it("builds links", () => {
+    expect(pressHref("", press, d)).toBe("https://press.example.com/");
+    expect(pressHref("x", press, d)).toBe("https://press.example.com/x");
+    expect(pressHref("x", null, d)).toBe("https://example.com/press/x");
+    expect(pressHref("", null, null)).toBe("/press");
   });
 });

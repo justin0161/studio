@@ -1,7 +1,7 @@
 // A simple password lock for the whole site, turned on by the SITE_PASSWORD
 // environment variable (server-only, never sent to the browser). Visitors enter
 // it once; a cookie holding a hash of it then lets them in for 30 days.
-import { DOMAINS, type Domains } from "@/lib/domains";
+import { DOMAINS, PRESS, type Domains } from "@/lib/domains";
 
 export const GATE_COOKIE = "caspa_gate";
 export const GATE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -34,10 +34,11 @@ export function safeNext(next: string | null | undefined): string {
  * the cookie is shared by both so the password is only asked once. Otherwise it stays on
  * the address it was entered on.
  */
-export function gateCookieDomain(host: string | null | undefined, d: Domains | null = DOMAINS): string | undefined {
+export function gateCookieDomain(host: string | null | undefined, d: Domains | null = DOMAINS, press: URL | null = PRESS): string | undefined {
   if (!d) return undefined;
   const h = (host ?? "").split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
   const parent = d.marketing.hostname;
   if (d.app.hostname.endsWith(`.${parent}`) && (h === parent || h === d.app.hostname)) return parent;
+  if (press && press.hostname.endsWith(`.${parent}`) && h === press.hostname) return parent;
   return undefined;
 }

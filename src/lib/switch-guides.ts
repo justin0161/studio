@@ -4,6 +4,10 @@
  */
 export type SwitchGuide = {
   slug: string;
+  /** The article's address in the press section. */
+  pressSlug: string;
+  /** When the article was first published (YYYY-MM-DD). */
+  published: string;
   service: string;
   /** Short, factual summary of what's happening. */
   status: string;
@@ -31,6 +35,8 @@ const SHARED_FAQ = [
 export const SWITCH_GUIDES: SwitchGuide[] = [
   {
     slug: "universe",
+    pressSlug: "universe-website-builder-shutting-down",
+    published: "2026-12-09",
     service: "Universe",
     status: "Universe, the website builder app for iPhone, iPad and the web, is shutting down. Its notice says sites stay online until 31 December 2026.",
     date: "31 December 2026",
@@ -61,6 +67,8 @@ export const SWITCH_GUIDES: SwitchGuide[] = [
   },
   {
     slug: "mozilla-solo",
+    pressSlug: "mozilla-solo-shut-down-what-to-do-next",
+    published: "2026-12-09",
     service: "Mozilla Solo",
     status: "Mozilla closed Solo, its AI website builder, and deleted Solo websites and data on 30 November 2026.",
     date: "30 November 2026",
@@ -93,4 +101,8 @@ export const SWITCH_GUIDES: SwitchGuide[] = [
 
 export function switchGuide(slug: string): SwitchGuide | undefined {
   return SWITCH_GUIDES.find((g) => g.slug === slug);
+}
+
+export function guideByPressSlug(slug: string): SwitchGuide | undefined {
+  return SWITCH_GUIDES.find((g) => g.pressSlug === slug);
 }

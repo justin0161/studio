@@ -28,6 +28,7 @@ export async function proxy(request: NextRequest) {
   }
   if (gateOpenPath(path)) return NextResponse.next();
   const move = routeForHost(host, path, request.nextUrl.search);
+  if (move && "rewrite" in move) return NextResponse.rewrite(new URL(move.rewrite, request.nextUrl.origin));
   if (move) return NextResponse.redirect(move.redirect, move.status);
   if (!under(path, SESSION)) return NextResponse.next();
 

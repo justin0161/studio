@@ -13,7 +13,10 @@
  */
 
 /** Pages that belong to the marketing site. Everything else belongs to the application. */
-export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn", "/switch", "/admin/command"] as const;
+export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn", "/switch", "/press", "/admin/command"] as const;
+
+/** Where the press pages live inside the app. On the press address they're served from "/". */
+export const PRESS_PATH = "/press";
 
 export type Domains = { marketing: URL; app: URL };
 
@@ -42,6 +45,25 @@ export function resolveDomains(marketing: string | undefined | null, app: string
 // Written out in full so Next.js can build the values into browser code.
 export const DOMAINS = resolveDomains(process.env.NEXT_PUBLIC_MARKETING_URL, process.env.NEXT_PUBLIC_APP_URL);
 
+/**
+ * The press and news site, e.g. https://press.example.com (NEXT_PUBLIC_PRESS_URL). Optional:
+ * without it (or with the same address as the marketing site or app) the press pages stay at
+ * /press on the marketing site.
+ */
+export function resolvePress(raw: string | undefined | null, d: Domains | null): URL | null {
+  const p = parseBaseUrl(raw);
+  if (!p || !d || p.host === d.marketing.host || p.host === d.app.host) return null;
+  return p;
+}
+
+export const PRESS = resolvePress(process.env.NEXT_PUBLIC_PRESS_URL, DOMAINS);
+
+/** A link to a press page ("" for the newsroom, or an article's slug). */
+export function pressHref(slug = "", press: URL | null = PRESS, d: Domains | null = DOMAINS): string {
+  if (press) return press.origin + (slug ? `/${slug}` : "/");
+  return marketingHref(PRESS_PATH + (slug ? `/${slug}` : ""), d);
+}
+
 export function domains(): Domains | null {
   return DOMAINS;
 }
@@ -60,7 +82,9 @@ export function marketingHref(path: string, d: Domains | null = DOMAINS): string
   return d ? d.marketing.origin + path : path;
 }
 
-export type HostDecision = { redirect: string; status: 307 | 308 } | null;
+export type HostDecision = { redirect: string; status: 307 | 308 } | { rewrite: string } | null;
+
+const underPress = (path: string) => path === PRESS_PATH || path.startsWith(PRESS_PATH + "/");
 
 /**
  * Where a request should go when the two addresses are split.
@@ -68,9 +92,20 @@ export type HostDecision = { redirect: string; status: 307 | 308 } | null;
  * - App address: "/" opens the dashboard; marketing pages move to the marketing address.
  * - Any other address (for example a preview deployment) is left alone.
  */
-export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS): HostDecision {
+export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS, press: URL | null = PRESS): HostDecision {
   if (!d) return null;
   const h = host.toLowerCase();
+  if (press) {
+    if (h === press.host) {
+      // The press address shows the press pages from its root: "/" is the newsroom, "/x" an article.
+      if (path.startsWith("/api/") || path.startsWith("/_next/")) return null;
+      if (underPress(path)) return { redirect: press.origin + (path.slice(PRESS_PATH.length) || "/") + search, status: 308 };
+      return { rewrite: PRESS_PATH + (path === "/" ? "" : path) + search };
+    }
+    if ((h === d.marketing.host || h === d.app.host) && underPress(path)) {
+      return { redirect: press.origin + (path.slice(PRESS_PATH.length) || "/") + search, status: 308 };
+    }
+  }
   if (h === d.marketing.host) {
     if (isMarketingPath(path) || path.startsWith("/api/") || path.startsWith("/_next/")) return null;
     return { redirect: d.app.origin + path + search, status: 308 };
@@ -90,5 +125,6 @@ export function requestOrigin(host: string | null | undefined, fallback: string,
   const h = (host ?? "").split(",")[0].trim().toLowerCase();
   if (d && h === d.app.host) return d.app.origin;
   if (d && h === d.marketing.host) return d.marketing.origin;
+  if (PRESS && h === PRESS.host) return PRESS.origin;
   return fallback;
 }

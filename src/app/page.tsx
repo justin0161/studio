@@ -6,7 +6,7 @@ import {
   MousePointerClick, Rocket, ShieldCheck, Sparkles, Store,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
-import { appHref, marketingHref } from "@/lib/domains";
+import { appHref, marketingHref, pressHref } from "@/lib/domains";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
@@ -143,6 +143,7 @@ export default async function Home() {
           <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
             {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
             <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">About</Link>
+            <a href={pressHref()} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">Press</a>
           </nav>
           <div className="flex items-center gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
@@ -153,6 +154,7 @@ export default async function Home() {
               <div className="absolute end-0 top-12 w-64 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
                 <Link href={marketingHref("/about")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">About</Link>
+                <a href={pressHref()} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Press</a>
                 <div className="my-1 border-t border-black/[.06]" />
                 <a href={loginHref} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
                 <div className="px-2 py-2"><LanguageButton variant="pill" /></div>
@@ -505,7 +507,7 @@ export default async function Home() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {SWITCH_GUIDES.map((g) => (
-              <Link key={g.slug} href={`/switch/${g.slug}`} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
+              <Link key={g.slug} href={pressHref(g.pressSlug)} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
                 <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
                 <span className="mt-4 text-[18px] font-semibold">{`Moving from ${g.service}`}</span>
                 <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence, free to start." : "Rebuild your site from its current address before it goes offline."}</span>
@@ -526,7 +528,7 @@ export default async function Home() {
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#features" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Caspa Studio</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Switching</p>{SWITCH_GUIDES.map((g) => <Link key={g.slug} href={`/switch/${g.slug}`} className="block text-[#4a4658] hover:text-[#151420]">{g.service} alternative</Link>)}</div>
+            <div className="space-y-2.5"><p className="font-semibold">Press</p><a href={pressHref()} className="block text-[#4a4658] hover:text-[#151420]">Latest news</a>{SWITCH_GUIDES.map((g) => <Link key={g.slug} href={pressHref(g.pressSlug)} className="block text-[#4a4658] hover:text-[#151420]">{`Moving from ${g.service}`}</Link>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
