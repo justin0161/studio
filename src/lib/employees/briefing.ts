@@ -12,9 +12,9 @@ export type WorkRow = {
 export type DeskLead = { id: string; site_id: string; name: string; email: string; message: string; read_at: string | null; created_at: string };
 export type DeskReview = { id: string; site_id: string; name: string; rating: number; body: string; reply: string | null; created_at: string };
 export type SiteScore = { id: string; name: string; live: boolean; score: number; total: number; misses: string[] };
-export type Duty = { ivy: boolean; rex: boolean };
+export type Duty = { enquiry: boolean; review: boolean };
 
-/** Ollie's free check of each website (no AI needed): how many search basics are in place. */
+/** Dex's free check of each website (no AI needed): how many search basics are in place. */
 export async function siteScores(supabase: SupabaseClient, ctx: AppContext): Promise<SiteScore[]> {
   const { data } = await supabase.from("sites").select("id,name,status,draft").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }).limit(12);
   return (data ?? []).map((s) => {
@@ -26,7 +26,7 @@ export async function siteScores(supabase: SupabaseClient, ctx: AppContext): Pro
 export async function loadDuty(supabase: SupabaseClient, ctx: AppContext): Promise<Duty> {
   const { data } = await supabase.from("employee_duty").select("employee,on_duty").eq("workspace_id", ctx.workspace.id);
   const off = new Set((data ?? []).filter((d) => !d.on_duty).map((d) => d.employee));
-  return { ivy: !off.has("ivy"), rex: !off.has("rex") };
+  return { enquiry: !off.has("enquiry"), review: !off.has("review") };
 }
 
 export async function loadWork(supabase: SupabaseClient, ctx: AppContext, employee?: EmployeeId, limit = 60): Promise<WorkRow[]> {

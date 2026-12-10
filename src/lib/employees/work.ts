@@ -3,7 +3,7 @@
 import type { SiteDoc } from "@/lib/site/schema";
 import {
   cleanText, SEO_DESC, SEO_TITLE,
-  type EmailGoal, type IvyResult, type JunoResult, type MaeResult, type OllieResult, type Platform, type RexResult, type Tone,
+  type EmailGoal, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult, type Tone,
 } from "./roster";
 
 export type PageFacts = { id: string; title: string; slug: string; seoTitle: string; seoDescription: string; summary: string };
@@ -61,19 +61,19 @@ const firstName = (name: string) => (name.trim().split(/\s+/)[0] || "").replace(
 
 /* ------------------------------------------------------------ validation */
 
-export function checkIvy(raw: unknown): IvyResult | null {
+export function checkEnquiry(raw: unknown): EnquiryResult | null {
   const o = (raw ?? {}) as Record<string, unknown>;
   const body = cleanText(o.body, 4000);
   return body ? { subject: cleanText(o.subject, 140) || "Thanks for getting in touch", body } : null;
 }
 
-export function checkRex(raw: unknown): RexResult | null {
+export function checkReview(raw: unknown): ReviewResult | null {
   const reply = cleanText((raw as Record<string, unknown> | null)?.reply, 1500);
   return reply ? { reply } : null;
 }
 
 const PLATFORM_SET = new Set<Platform>(["instagram", "facebook", "linkedin"]);
-export function checkJuno(raw: unknown): JunoResult | null {
+export function checkSocial(raw: unknown): SocialResult | null {
   const list = Array.isArray((raw as Record<string, unknown> | null)?.posts) ? ((raw as Record<string, unknown>).posts as unknown[]) : [];
   const posts = list.flatMap((x) => {
     const o = (x ?? {}) as Record<string, unknown>;
@@ -88,15 +88,15 @@ export function checkJuno(raw: unknown): JunoResult | null {
   return posts.length ? { posts } : null;
 }
 
-export function checkMae(raw: unknown): MaeResult | null {
+export function checkEmail(raw: unknown): EmailResult | null {
   const o = (raw ?? {}) as Record<string, unknown>;
   const body = cleanText(o.body, 5000);
   const subjects = (Array.isArray(o.subjects) ? o.subjects : []).map((x) => cleanText(x, 120)).filter(Boolean).slice(0, 4);
   return body && subjects.length ? { subjects, preview: cleanText(o.preview, 140), body } : null;
 }
 
-/** Merges Ollie's suggestions with the real pages, so only pages that exist can be changed. */
-export function checkOllie(raw: unknown, f: BusinessFacts): OllieResult | null {
+/** Merges Dex's suggestions with the real pages, so only pages that exist can be changed. */
+export function checkSeo(raw: unknown, f: BusinessFacts): SeoResult | null {
   const o = (raw ?? {}) as Record<string, unknown>;
   const byId = new Map(f.pages.map((p) => [p.id, p]));
   const pages = (Array.isArray(o.pages) ? o.pages : []).flatMap((x) => {
@@ -112,9 +112,9 @@ export function checkOllie(raw: unknown, f: BusinessFacts): OllieResult | null {
   return { checks: seoChecks(f), pages, tips };
 }
 
-/* -------------------------------------------------------------- Ollie's checks */
+/* -------------------------------------------------------------- Dex's checks */
 
-export function seoChecks(f: BusinessFacts): OllieResult["checks"] {
+export function seoChecks(f: BusinessFacts): SeoResult["checks"] {
   const titles = f.pages.map((p) => p.seoTitle);
   const descs = f.pages.map((p) => p.seoDescription);
   const fits = (v: string, r: { min: number; max: number }) => v.length >= r.min && v.length <= r.max;
@@ -148,7 +148,7 @@ function fitDesc(parts: string[]): string {
 
 /* ------------------------------------------------------------ template drafts */
 
-export function draftIvy(f: BusinessFacts, msg: { name: string; message: string }, tone: Tone): IvyResult {
+export function draftEnquiry(f: BusinessFacts, msg: { name: string; message: string }, tone: Tone): EnquiryResult {
   const m = msg.message.toLowerCase();
   const hi = tone === "professional" ? `Dear ${firstName(msg.name)},` : `Hi ${firstName(msg.name)},`;
   const intent =
@@ -165,7 +165,7 @@ export function draftIvy(f: BusinessFacts, msg: { name: string; message: string 
   return { subject: `Re: your enquiry to ${f.name}`, body: lines.join("\n") };
 }
 
-export function draftRex(f: BusinessFacts, r: { name: string; rating: number; body: string }, tone: Tone): RexResult {
+export function draftReview(f: BusinessFacts, r: { name: string; rating: number; body: string }, tone: Tone): ReviewResult {
   const who = firstName(r.name);
   const contact = f.email ? `email us at ${f.email}` : f.phone ? `call us on ${f.phone}` : "get in touch with us directly";
   let reply: string;
@@ -184,7 +184,7 @@ export function draftRex(f: BusinessFacts, r: { name: string; rating: number; bo
 const TAGS: Record<Platform, number> = { instagram: 6, facebook: 2, linkedin: 3 };
 const tagify = (v: string) => v.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map((w) => w[0]?.toUpperCase() + w.slice(1)).join("");
 
-export function draftJuno(f: BusinessFacts, topic: string, platforms: Platform[], count: number): JunoResult {
+export function draftSocial(f: BusinessFacts, topic: string, platforms: Platform[], count: number): SocialResult {
   const items = uniq([topic, ...f.services]).filter(Boolean);
   const pool = items.length ? items : [f.tagline || f.name];
   const link = f.url ? `\n\n${f.url}` : "";
@@ -195,7 +195,7 @@ export function draftJuno(f: BusinessFacts, topic: string, platforms: Platform[]
     (x: string) => `Thinking about ${x.toLowerCase()}? Send us a message and we'll help you get started.`,
   ];
   const photos = ["A bright, close-up photo of your work", "A short video behind the scenes", "A photo of you or your team at work", "A happy customer (with their permission)"];
-  const posts: JunoResult["posts"] = [];
+  const posts: SocialResult["posts"] = [];
   for (let i = 0; i < count; i++) {
     for (const [pi, platform] of platforms.entries()) {
       // Each platform gets a different angle, so the posts don't repeat across apps.
@@ -211,7 +211,7 @@ export function draftJuno(f: BusinessFacts, topic: string, platforms: Platform[]
   return { posts };
 }
 
-export function draftOllie(f: BusinessFacts): OllieResult {
+export function draftSeo(f: BusinessFacts): SeoResult {
   const pages = f.pages.map((p, i) => {
     const extra = f.tagline || f.services[0] || "";
     // Short subpage titles ("About | Name") get a few words about the business so they reach a useful length.
@@ -232,13 +232,13 @@ export function draftOllie(f: BusinessFacts): OllieResult {
   return { checks: seoChecks(f), pages, tips };
 }
 
-export function draftMae(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone): MaeResult {
+export function draftEmail(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone): EmailResult {
   const d = details.trim();
   const cta = f.url ? `\n\n${goal === "event" ? "Save your place" : goal === "offer" ? "Claim the offer" : "Visit our website"}: ${f.url}` : "";
   const hello = tone === "professional" ? "Hello," : "Hi there,";
   const sign = `\n\n${tone === "professional" ? "Kind regards" : "Speak soon"},\n${f.name}`;
   const what = d || (goal === "newsletter" ? `what's been happening at ${f.name}` : f.services[0] || f.name);
-  const T: Record<EmailGoal, MaeResult> = {
+  const T: Record<EmailGoal, EmailResult> = {
     newsletter: {
       subjects: [`What's new at ${f.name}`, `A quick hello from ${f.name}`, "This month, in a nutshell"],
       preview: `News, ideas and a little something from ${f.name}.`,

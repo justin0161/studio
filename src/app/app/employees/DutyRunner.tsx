@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 /**
- * When Ivy or Rex are on duty and new enquiries or reviews have arrived, they prepare
+ * When Pip or Millie are on duty and new enquiries or reviews have arrived, they prepare
  * drafts as soon as the owner opens the team. Nothing is sent or posted without the owner.
  */
 export function DutyRunner({ pending }: { pending: number }) {

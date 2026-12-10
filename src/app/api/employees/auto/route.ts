@@ -11,7 +11,7 @@ const PER_VISIT = 3;
 const RECENT_DAYS = 14;
 
 /**
- * "On duty": when the owner opens their AI team, Ivy and Rex prepare drafts for any new
+ * "On duty": when the owner opens their AI team, Pip and Millie prepare drafts for any new
  * enquiries and reviews that don't have one yet. Nothing is ever sent or posted without the owner.
  */
 export async function POST(req: Request) {
@@ -28,14 +28,14 @@ export async function POST(req: Request) {
   const off = new Set((duty ?? []).filter((d) => !d.on_duty).map((d) => d.employee));
   const handled = new Set((work ?? []).map((w) => `${w.source}:${w.source_id}`));
 
-  const queue: { employee: "ivy" | "rex"; leadId?: string; reviewId?: string }[] = [];
-  if (!off.has("ivy")) {
+  const queue: { employee: "enquiry" | "review"; leadId?: string; reviewId?: string }[] = [];
+  if (!off.has("enquiry")) {
     const { data } = await supabase.from("leads").select("id").eq("workspace_id", ctx.workspace.id).is("read_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
-    for (const l of data ?? []) if (!handled.has(`lead:${l.id}`)) queue.push({ employee: "ivy", leadId: l.id });
+    for (const l of data ?? []) if (!handled.has(`lead:${l.id}`)) queue.push({ employee: "enquiry", leadId: l.id });
   }
-  if (!off.has("rex")) {
+  if (!off.has("review")) {
     const { data } = await supabase.from("reviews").select("id").eq("workspace_id", ctx.workspace.id).is("reply", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
-    for (const r of data ?? []) if (!handled.has(`review:${r.id}`)) queue.push({ employee: "rex", reviewId: r.id });
+    for (const r of data ?? []) if (!handled.has(`review:${r.id}`)) queue.push({ employee: "review", reviewId: r.id });
   }
 
   const origin = new URL(req.url).origin;

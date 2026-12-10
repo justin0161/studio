@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, CheckCheck, ClipboardCopy, Mail, Send, Sparkles, Star, X } from "lucide-react";
-import { PLATFORMS, type Employee, type IvyResult, type JunoResult, type MaeResult, type OllieResult, type Platform, type RexResult } from "@/lib/employees/roster";
+import { PLATFORMS, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
 import { replyToReview } from "@/app/actions/app-data";
 import { applySeoChanges, setWorkStatus } from "@/app/actions/employees";
 import { cn } from "@/lib/utils";
@@ -66,7 +66,7 @@ function mailto(to: string | undefined, subject: string, body: string) {
   return `mailto:${to ? encodeURIComponent(to) : ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-export function IvyOut({ e, data, to, workId, canEdit = true }: { e: Employee; data: IvyResult; to?: string; workId?: string | null; canEdit?: boolean }) {
+export function EnquiryOut({ e, data, to, workId, canEdit = true }: { e: Employee; data: EnquiryResult; to?: string; workId?: string | null; canEdit?: boolean }) {
   const [sent, setSent] = useState(false);
   const [subject, setSubject] = useState(data.subject);
   const [body, setBody] = useState(data.body);
@@ -92,7 +92,7 @@ export function IvyOut({ e, data, to, workId, canEdit = true }: { e: Employee; d
   );
 }
 
-export function RexOut({ e, data, reviewId, canEdit, workId }: { e: Employee; data: RexResult; reviewId?: string; canEdit: boolean; workId?: string | null }) {
+export function ReviewOut({ e, data, reviewId, canEdit, workId }: { e: Employee; data: ReviewResult; reviewId?: string; canEdit: boolean; workId?: string | null }) {
   const [reply, setReply] = useState(data.reply);
   const [state, setState] = useState<"idle" | "saving" | "done" | string>("idle");
   return (
@@ -116,7 +116,7 @@ export function RexOut({ e, data, reviewId, canEdit, workId }: { e: Employee; da
   );
 }
 
-export function JunoOut({ data }: { data: JunoResult }) {
+export function SocialOut({ data }: { data: SocialResult }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {data.posts.map((p, i) => {
@@ -135,7 +135,7 @@ export function JunoOut({ data }: { data: JunoResult }) {
   );
 }
 
-export function OllieOut({ e, data, siteId, canEdit, workId }: { e: Employee; data: OllieResult; siteId: string; canEdit: boolean; workId?: string | null }) {
+export function SeoOut({ e, data, siteId, canEdit, workId }: { e: Employee; data: SeoResult; siteId: string; canEdit: boolean; workId?: string | null }) {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(data.pages.map((p) => p.pageId)));
   const [state, setState] = useState<"idle" | "saving" | "done" | string>("idle");
   const score = data.checks.filter((c) => c.ok).length;
@@ -180,7 +180,7 @@ export function OllieOut({ e, data, siteId, canEdit, workId }: { e: Employee; da
       })}
       {data.tips.length > 0 && (
         <OutCard>
-          <p className="text-[13.5px] font-semibold">Ollie&apos;s tips</p>
+          <p className="text-[13.5px] font-semibold">Dex&apos;s tips</p>
           <ul className="mt-2 space-y-1.5">{data.tips.map((t) => <li key={t} className="flex gap-2 text-[13.5px] text-ink-2"><Sparkles className="mt-0.5 size-3.5 shrink-0" style={{ color: e.colors.rim }} />{t}</li>)}</ul>
         </OutCard>
       )}
@@ -204,7 +204,7 @@ export function OllieOut({ e, data, siteId, canEdit, workId }: { e: Employee; da
   );
 }
 
-export function MaeOut({ e, data }: { e: Employee; data: MaeResult }) {
+export function EmailOut({ e, data }: { e: Employee; data: EmailResult }) {
   const [subject, setSubject] = useState(data.subjects[0] ?? "");
   const [body, setBody] = useState(data.body);
   return (

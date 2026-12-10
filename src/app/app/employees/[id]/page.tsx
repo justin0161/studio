@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { employeeById } from "@/lib/employees/roster";
+import { DESK_ALIASES, employeeById } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
 
@@ -14,6 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function EmployeeDeskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lead?: string; review?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
+  // Old addresses and teammates' names lead to the right desk; Bruno looks after workflows.
+  if (id === "bruno") redirect("/app/workflows");
+  if (DESK_ALIASES[id]) {
+    const q = new URLSearchParams(Object.entries(sp).filter((kv): kv is [string, string] => typeof kv[1] === "string")).toString();
+    redirect(`/app/employees/${DESK_ALIASES[id]}${q ? `?${q}` : ""}`);
+  }
   const e = employeeById(id);
   if (!e) notFound();
   const ctx = await getContext();
@@ -22,12 +28,12 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   const [{ data: sites }, work, duty] = await Promise.all([
     supabase.from("sites").select("id,name,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
     loadWork(supabase, ctx, e.id),
-    e.id === "ivy" || e.id === "rex" ? loadDuty(supabase, ctx) : Promise.resolve(null),
+    e.id === "enquiry" || e.id === "review" ? loadDuty(supabase, ctx) : Promise.resolve(null),
   ]);
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
-  if (e.id === "ivy") leads = await loadLeads(supabase, ctx);
-  if (e.id === "rex") reviews = await loadReviews(supabase, ctx);
-  if (e.id === "ollie") scores = await siteScores(supabase, ctx);
+  if (e.id === "enquiry") leads = await loadLeads(supabase, ctx);
+  if (e.id === "review") reviews = await loadReviews(supabase, ctx);
+  if (e.id === "seo") scores = await siteScores(supabase, ctx);
 
   return (
     <EmployeeDesk
@@ -37,7 +43,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       leads={leads}
       reviews={reviews}
       work={work}
-      duty={duty ? duty[e.id as "ivy" | "rex"] : null}
+      duty={duty ? duty[e.id as "enquiry" | "review"] : null}
       canEdit={canEdit(ctx.role)}
       initialLead={sp.lead}
       initialReview={sp.review}

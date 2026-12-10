@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarHeart, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { Field, inputCls, IvyOut, JunoOut, MaeOut, OllieOut, RexOut, Segmented, Stars } from "@/components/employees/Results";
+import { Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
-  EMPLOYEES, TONES, employeeById,
+  EMPLOYEES, TEAM, TONES, employeeById,
   type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
@@ -22,15 +22,15 @@ type Props = {
 type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
 const DONE: Record<EmployeeId, string> = {
-  ivy: "Here's your reply. Change anything you like, then send it.",
-  rex: "Here's a reply you can be proud of. Edit it if you like, then post it.",
-  juno: "Your posts are ready! Copy them into each app and add the photo.",
-  ollie: "All checked. Here's how your pages could look in Google.",
-  mae: "Done. Pick a subject line, then copy the email into your email tool.",
+  enquiry: "Here's your reply. Change anything you like, then send it.",
+  review: "Here's a reply you can be proud of. Edit it if you like, then post it.",
+  social: "Your posts are ready! Copy them into each app and add the photo.",
+  seo: "All checked. Here's how your pages could look in Google.",
+  email: "Done. Pick a subject line, then copy the email into your email tool.",
 };
 const DUTY_TEXT: Partial<Record<EmployeeId, string>> = {
-  ivy: "When you open Caspa, I draft replies to new enquiries. Nothing is sent without you.",
-  rex: "When you open Caspa, I draft replies to new reviews. Nothing is posted without you.",
+  enquiry: "When you open Caspa, I draft replies to new enquiries. Nothing is sent without you.",
+  review: "When you open Caspa, I draft replies to new reviews. Nothing is posted without you.",
 };
 const GOALS: { value: EmailGoal; label: string; desc: string; icon: ReactNode; placeholder: string }[] = [
   { value: "newsletter", label: "Newsletter", desc: "A friendly update", icon: <Newspaper />, placeholder: "e.g. we've hired a new stylist and opened on Sundays" },
@@ -41,6 +41,7 @@ const GOALS: { value: EmailGoal; label: string; desc: string; icon: ReactNode; p
 
 export function EmployeeDesk(props: Props) {
   const e = employeeById(props.employeeId)!;
+  const jobs = EMPLOYEES.filter((j) => j.member === e.member);
   const router = useRouter();
   const [tab, setTab] = useState<"work" | "history">("work");
   const [busy, setBusy] = useState(false);
@@ -53,18 +54,18 @@ export function EmployeeDesk(props: Props) {
 
   const [siteId, setSiteId] = useState(props.sites[0]?.id ?? "");
   const [tone, setTone] = useState<Tone>("friendly");
-  // Ivy and Rex: the inbox
-  const firstPick = props.employeeId === "ivy"
+  // Pip and Millie: the inbox
+  const firstPick = props.employeeId === "enquiry"
     ? (props.initialLead && props.leads.some((l) => l.id === props.initialLead) ? props.initialLead : props.leads[0]?.id)
     : (props.initialReview && props.reviews.some((r) => r.id === props.initialReview) ? props.initialReview : props.reviews.find((r) => !r.reply)?.id ?? props.reviews[0]?.id);
   const [pick, setPick] = useState<string>(firstPick ?? "paste");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(5);
-  // Juno
-  const [junoTile, setJunoTile] = useState<"week" | "promote" | "everywhere" | null>(null);
+  // Ziggy
+  const [socialTile, setSocialTile] = useState<"week" | "promote" | "everywhere" | null>(null);
   const [topic, setTopic] = useState("");
-  // Mae
+  // Ziggy
   const [goal, setGoal] = useState<EmailGoal | null>(null);
   const [details, setDetails] = useState("");
 
@@ -101,7 +102,7 @@ export function EmployeeDesk(props: Props) {
   }
 
   const noSites = props.sites.length === 0;
-  const say = error || (busy ? e.working[line] : out ? DONE[e.id] : (e.id === "ivy" || e.id === "rex") && readyCount
+  const say = error || (busy ? e.working[line] : out ? DONE[e.id] : (e.id === "enquiry" || e.id === "review") && readyCount
     ? (readyCount === 1 ? "I've drafted 1 reply for you. Check it and send it when you're happy." : `I've drafted ${readyCount} replies for you. Check them and send when you're happy.`)
     : e.hello);
   const mood = busy ? "working" : out ? "happy" : "idle";
@@ -115,7 +116,7 @@ export function EmployeeDesk(props: Props) {
       <section className="relative overflow-hidden rounded-[28px] p-5 ring-1 ring-line sm:p-7" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 60%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full blur-3xl" style={{ background: `${e.colors.from}33` }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex shrink-0 justify-center"><EmployeeAvatar id={e.id} mood={mood} className="size-36 sm:size-40" /></div>
+          <div className="flex shrink-0 justify-center"><EmployeeAvatar id={e.member} mood={mood} className="size-36 sm:size-40" /></div>
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold uppercase tracking-[0.1em]" style={{ color: e.colors.rim }}>{e.role}</p>
             <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em]">{e.name}</h1>
@@ -131,7 +132,7 @@ export function EmployeeDesk(props: Props) {
               <label className="flex cursor-pointer items-center justify-between gap-3">
                 <span className="text-[14px] font-semibold">{duty ? "On duty" : "Off duty"}</span>
                 <button type="button" role="switch" aria-checked={duty} aria-label="On duty" disabled={!props.canEdit}
-                  onClick={async () => { const next = !duty; setDuty(next); const r = await setOnDuty(e.id as "ivy" | "rex", next); if (!r.ok) setDuty(!next); }}
+                  onClick={async () => { const next = !duty; setDuty(next); const r = await setOnDuty(e.id as "enquiry" | "review", next); if (!r.ok) setDuty(!next); }}
                   className="relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50" style={{ background: duty ? e.colors.rim : "#d4d4d8" }}>
                   <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-all", duty ? "start-[22px]" : "start-0.5")} />
                 </button>
@@ -148,11 +149,21 @@ export function EmployeeDesk(props: Props) {
           <TabBtn on={tab === "work"} onClick={() => setTab("work")} e={e}><Wand2 className="size-4" />New job</TabBtn>
           <TabBtn on={tab === "history"} onClick={() => setTab("history")} e={e}><History className="size-4" />History{history.length ? ` (${history.length})` : ""}</TabBtn>
         </div>
+        {/* Someone with more than one job (Ziggy does posts and emails) can switch between them here */}
+        {jobs.length > 1 && (
+          <div className="inline-flex gap-1 rounded-full bg-soft p-1">
+            {jobs.map((j) => (
+              <Link key={j.id} href={`/app/employees/${j.id}`} aria-current={j.id === e.id ? "page" : undefined}
+                className={cn("rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition", j.id === e.id ? "bg-panel shadow-card" : "text-ink-3 hover:text-ink")}
+                style={j.id === e.id ? { color: e.colors.rim } : undefined}>{j.label}</Link>
+            ))}
+          </div>
+        )}
         <div className="flex items-center gap-1">
-          {EMPLOYEES.map((x) => (
-            <Link key={x.id} href={`/app/employees/${x.id}`} aria-label={`${x.name}, ${x.role}`} aria-current={x.id === e.id ? "page" : undefined} title={x.name}
-              className={cn("flex size-10 items-center justify-center rounded-xl transition", x.id === e.id ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
-              <EmployeeAvatar id={x.id} still className="size-8" />
+          {TEAM.map((m) => (
+            <Link key={m.id} href={m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows"} aria-label={`${m.name}, ${m.title}`} aria-current={m.id === e.member ? "page" : undefined} title={m.name}
+              className={cn("flex size-10 items-center justify-center rounded-xl transition", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
+              <EmployeeAvatar id={m.id} still className="size-8" />
             </Link>
           ))}
         </div>
@@ -167,23 +178,23 @@ export function EmployeeDesk(props: Props) {
           </Panel>
         ) : tab === "history" ? (
           <HistoryList e={e} rows={history} canEdit={props.canEdit} sites={props.sites} onDismiss={(id) => setWork((w) => w.filter((x) => x.id !== id))} />
-        ) : (e.id === "ivy" || e.id === "rex") ? (
+        ) : (e.id === "enquiry" || e.id === "review") ? (
           <Inbox {...{ e, props, pick, setPick, drafts, busy, run, out, tone, setTone, siteId, setSiteId, name, setName, message, setMessage, rating, setRating, grad }} />
         ) : (
           <div className="space-y-4">
-            {props.sites.length > 1 && e.id !== "ollie" && <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />}
+            {props.sites.length > 1 && e.id !== "seo" && <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />}
 
-            {e.id === "juno" && (
+            {e.id === "social" && (
               <>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <Tile e={e} icon={<CalendarRange />} title="Plan this week" desc="2 posts each for Instagram and Facebook" on={junoTile === "week"} disabled={busy || !props.canEdit}
-                    onClick={() => { setJunoTile("week"); run({ count: 2, platforms: ["instagram", "facebook"] }); }} />
-                  <Tile e={e} icon={<Megaphone />} title="Promote something" desc="Tell me what, and I'll do the rest" on={junoTile === "promote"} disabled={busy || !props.canEdit}
-                    onClick={() => setJunoTile("promote")} />
-                  <Tile e={e} icon={<Send />} title="One post everywhere" desc="1 post each for Instagram, Facebook and LinkedIn" on={junoTile === "everywhere"} disabled={busy || !props.canEdit}
-                    onClick={() => { setJunoTile("everywhere"); run({ count: 1, platforms: ["instagram", "facebook", "linkedin"] }); }} />
+                  <Tile e={e} icon={<CalendarRange />} title="Plan this week" desc="2 posts each for Instagram and Facebook" on={socialTile === "week"} disabled={busy || !props.canEdit}
+                    onClick={() => { setSocialTile("week"); run({ count: 2, platforms: ["instagram", "facebook"] }); }} />
+                  <Tile e={e} icon={<Megaphone />} title="Promote something" desc="Tell me what, and I'll do the rest" on={socialTile === "promote"} disabled={busy || !props.canEdit}
+                    onClick={() => setSocialTile("promote")} />
+                  <Tile e={e} icon={<Send />} title="One post everywhere" desc="1 post each for Instagram, Facebook and LinkedIn" on={socialTile === "everywhere"} disabled={busy || !props.canEdit}
+                    onClick={() => { setSocialTile("everywhere"); run({ count: 1, platforms: ["instagram", "facebook", "linkedin"] }); }} />
                 </div>
-                {junoTile === "promote" && (
+                {socialTile === "promote" && (
                   <Panel className="animate-fade-up p-5">
                     <Field label="What should we shout about?" hint="An offer, something new, an event, a busy week ahead…">
                       <input autoFocus value={topic} onChange={(x) => setTopic(x.target.value)} maxLength={600} placeholder="e.g. our new autumn menu, 10% off this weekend…" className={inputCls}
@@ -200,7 +211,7 @@ export function EmployeeDesk(props: Props) {
               </>
             )}
 
-            {e.id === "ollie" && (
+            {e.id === "seo" && (
               <div className="grid gap-3 sm:grid-cols-2">
                 {props.scores.map((s) => (
                   <Panel key={s.id} className="flex flex-col p-5">
@@ -213,14 +224,14 @@ export function EmployeeDesk(props: Props) {
                     </div>
                     {s.misses.length > 0 && <ul className="mt-3 space-y-1">{s.misses.slice(0, 3).map((m) => <li key={m} className="flex gap-2 text-[13px] text-ink-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-red-400" />{m}</li>)}</ul>}
                     <div className="mt-auto pt-4">
-                      <Go e={e} busy={busy && siteId === s.id} disabled={busy || !props.canEdit} onClick={() => { setSiteId(s.id); run({}, s.id); }}>{s.score === s.total ? "Polish my titles" : "Fix it with Ollie"}</Go>
+                      <Go e={e} busy={busy && siteId === s.id} disabled={busy || !props.canEdit} onClick={() => { setSiteId(s.id); run({}, s.id); }}>{s.score === s.total ? "Polish my titles" : "Fix it with Dex"}</Go>
                     </div>
                   </Panel>
                 ))}
               </div>
             )}
 
-            {e.id === "mae" && (
+            {e.id === "email" && (
               <>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {GOALS.map((g) => <Tile key={g.value} e={e} icon={g.icon} title={g.label} desc={g.desc} on={goal === g.value} disabled={busy} onClick={() => setGoal(g.value)} />)}
@@ -245,7 +256,7 @@ export function EmployeeDesk(props: Props) {
   );
 }
 
-/* ------------------------------------------------------------ Ivy and Rex: an inbox with drafts */
+/* ------------------------------------------------------------ Pip and Millie: an inbox with drafts */
 
 function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone, siteId, setSiteId, name, setName, message, setMessage, rating, setRating, grad }: {
   e: Employee; props: Props; pick: string; setPick: (v: string) => void; drafts: Map<string, WorkRow>; busy: boolean;
@@ -253,8 +264,8 @@ function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone,
   siteId: string; setSiteId: (v: string) => void; name: string; setName: (v: string) => void; message: string; setMessage: (v: string) => void;
   rating: number; setRating: (n: number) => void; grad: string;
 }) {
-  const ivy = e.id === "ivy";
-  const items = ivy
+  const enquiry = e.id === "enquiry";
+  const items = enquiry
     ? props.leads.map((l) => ({ id: l.id, site: l.site_id, who: l.name || "Visitor", text: l.message, date: l.created_at, rating: 0, email: l.email, handled: !!l.read_at }))
     : props.reviews.map((r) => ({ id: r.id, site: r.site_id, who: r.name || "Customer", text: r.body, date: r.created_at, rating: r.rating, email: "", handled: !!r.reply }));
   const current = items.find((i) => i.id === pick);
@@ -270,23 +281,23 @@ function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone,
         <button type="button" onClick={() => setPick("paste")}
           className={cn("flex w-full items-center gap-3 border-b border-line px-4 py-3.5 text-start transition", pick === "paste" ? "bg-soft" : "hover:bg-soft/60")}>
           <span className="flex size-9 items-center justify-center rounded-xl text-white" style={{ background: grad }}><ClipboardPaste className="size-4" /></span>
-          <span><span className="block text-[14px] font-semibold">{ivy ? "Paste a message" : "Paste a review"}</span><span className="block text-[12.5px] text-ink-3">{ivy ? "From email, WhatsApp or anywhere" : "From Google, Facebook or anywhere"}</span></span>
+          <span><span className="block text-[14px] font-semibold">{enquiry ? "Paste a message" : "Paste a review"}</span><span className="block text-[12.5px] text-ink-3">{enquiry ? "From email, WhatsApp or anywhere" : "From Google, Facebook or anywhere"}</span></span>
         </button>
         {items.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13.5px] text-ink-3">{ivy ? "No enquiries yet. When people use the contact forms on your websites, they'll show up here." : "No reviews yet. When customers review you with the Reviews app, they'll show up here."}</p>
+          <p className="px-4 py-6 text-center text-[13.5px] text-ink-3">{enquiry ? "No enquiries yet. When people use the contact forms on your websites, they'll show up here." : "No reviews yet. When customers review you with the Reviews app, they'll show up here."}</p>
         ) : (
           <ul className="max-h-[520px] divide-y divide-line overflow-y-auto">
             {items.map((i) => {
               const d = drafts.get(i.id);
-              const chip = d?.status === "done" || (i.handled && !ivy) ? { t: ivy ? "Sent" : "Replied", c: "bg-soft text-ink-3" }
-                : d ? { t: "Draft ready", c: "" } : !i.handled ? { t: ivy ? "New" : "Needs a reply", c: "bg-soft text-ink-2" } : null;
+              const chip = d?.status === "done" || (i.handled && !enquiry) ? { t: enquiry ? "Sent" : "Replied", c: "bg-soft text-ink-3" }
+                : d ? { t: "Draft ready", c: "" } : !i.handled ? { t: enquiry ? "New" : "Needs a reply", c: "bg-soft text-ink-2" } : null;
               return (
                 <li key={i.id}>
                   <button type="button" onClick={() => setPick(i.id)} aria-pressed={pick === i.id}
                     className={cn("block w-full px-4 py-3 text-start transition", pick === i.id ? "bg-soft" : "hover:bg-soft/60")}
                     style={pick === i.id ? { boxShadow: `inset 3px 0 0 ${e.colors.rim}` } : undefined}>
                     <span className="flex items-center justify-between gap-2">
-                      <span className="flex min-w-0 items-center gap-2">{!ivy && <Stars n={i.rating} />}<span className="truncate text-[14px] font-semibold">{i.who}</span></span>
+                      <span className="flex min-w-0 items-center gap-2">{!enquiry && <Stars n={i.rating} />}<span className="truncate text-[14px] font-semibold">{i.who}</span></span>
                       {chip && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", chip.c)} style={chip.t === "Draft ready" ? { background: e.colors.soft, color: e.colors.face } : undefined}>{chip.t}</span>}
                     </span>
                     {i.text && <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-3">{i.text}</span>}
@@ -302,7 +313,7 @@ function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone,
         {pick === "paste" || !current ? (
           <Panel className="p-5">
             {props.sites.length > 1 && <div className="mb-3"><SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} /></div>}
-            {!ivy && (
+            {!enquiry && (
               <div className="mb-3 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} stars`} onClick={() => setRating(n)}>
@@ -312,33 +323,33 @@ function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone,
               </div>
             )}
             <div className="space-y-3">
-              <input value={name} onChange={(x) => setName(x.target.value)} maxLength={120} placeholder={ivy ? "Their name" : "Reviewer's name"} aria-label={ivy ? "Their name" : "Reviewer's name"} className={inputCls} />
+              <input value={name} onChange={(x) => setName(x.target.value)} maxLength={120} placeholder={enquiry ? "Their name" : "Reviewer's name"} aria-label={enquiry ? "Their name" : "Reviewer's name"} className={inputCls} />
               <textarea value={message} onChange={(x) => setMessage(x.target.value)} maxLength={4000} rows={5} className={inputCls}
-                placeholder={ivy ? "Paste the message you got, from email, WhatsApp or anywhere…" : "Paste the review, from Google, Facebook or anywhere…"} aria-label={ivy ? "Message" : "Review"} />
+                placeholder={enquiry ? "Paste the message you got, from email, WhatsApp or anywhere…" : "Paste the review, from Google, Facebook or anywhere…"} aria-label={enquiry ? "Message" : "Review"} />
             </div>
             <div className="mt-3"><Segmented options={TONES} value={tone} onChange={setTone} e={e} /></div>
-            <Go e={e} busy={busy} disabled={message.trim().length < 3 || !props.canEdit} onClick={() => run({ name, message, rating })}>{ivy ? "Write my reply" : "Write the reply"}</Go>
+            <Go e={e} busy={busy} disabled={message.trim().length < 3 || !props.canEdit} onClick={() => run({ name, message, rating })}>{enquiry ? "Write my reply" : "Write the reply"}</Go>
           </Panel>
         ) : (
           <>
             <Panel className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-[14.5px] font-semibold">{!ivy && <Stars n={current.rating} />}{current.who}{current.email && <span className="font-normal text-ink-3">· {current.email}</span>}</p>
+                <p className="flex items-center gap-2 text-[14.5px] font-semibold">{!enquiry && <Stars n={current.rating} />}{current.who}{current.email && <span className="font-normal text-ink-3">· {current.email}</span>}</p>
                 <span className="text-[12px] text-ink-3">{formatDateTime(current.date)}</span>
               </div>
               <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{current.text || "(No written comment)"}</p>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
                 <Segmented options={TONES} value={tone} onChange={setTone} e={e} />
-                <button type="button" disabled={busy || !props.canEdit} onClick={() => run(ivy ? { leadId: current.id } : { reviewId: current.id }, current.site)}
+                <button type="button" disabled={busy || !props.canEdit} onClick={() => run(enquiry ? { leadId: current.id } : { reviewId: current.id }, current.site)}
                   className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold text-white transition hover:brightness-105 disabled:opacity-50" style={{ background: grad }}>
-                  <Sparkles className={cn("size-4", busy && "animate-spin")} />{busy ? "Working on it…" : shown ? "Write another version" : ivy ? "Write my reply" : "Write the reply"}
+                  <Sparkles className={cn("size-4", busy && "animate-spin")} />{busy ? "Working on it…" : shown ? "Write another version" : enquiry ? "Write my reply" : "Write the reply"}
                 </button>
               </div>
             </Panel>
-            {!shown && !busy && <p className="px-1 text-[13.5px] text-ink-3">{ivy ? "I haven't written this one yet. Press the button and I'll draft it in seconds." : "I haven't written this one yet. Press the button and I'll have a reply ready in seconds."}</p>}
+            {!shown && !busy && <p className="px-1 text-[13.5px] text-ink-3">{enquiry ? "I haven't written this one yet. Press the button and I'll draft it in seconds." : "I haven't written this one yet. Press the button and I'll have a reply ready in seconds."}</p>}
           </>
         )}
-        {shown && <ResultBlock e={e} out={shown} canEdit={props.canEdit} to={current?.email || undefined} reviewId={!ivy ? current?.id : undefined} />}
+        {shown && <ResultBlock e={e} out={shown} canEdit={props.canEdit} to={current?.email || undefined} reviewId={!enquiry ? current?.id : undefined} />}
       </div>
     </div>
   );
@@ -358,11 +369,11 @@ function ResultBlock({ e, out, canEdit, to, reviewId }: { e: Employee; out: Out;
           {out.fallback ? "My AI was busy, so this is a template draft." : "This is a template draft."} Read it through and change anything before you use it.
         </p>
       )}
-      {out.r.employee === "ivy" && <IvyOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} to={to} workId={out.workId} canEdit={canEdit} />}
-      {out.r.employee === "rex" && <RexOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} reviewId={reviewId} canEdit={canEdit} workId={out.workId} />}
-      {out.r.employee === "juno" && <JunoOut key={`${out.workId}${out.run}`} data={out.r.data} />}
-      {out.r.employee === "ollie" && <OllieOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
-      {out.r.employee === "mae" && <MaeOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
+      {out.r.employee === "enquiry" && <EnquiryOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} to={to} workId={out.workId} canEdit={canEdit} />}
+      {out.r.employee === "review" && <ReviewOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} reviewId={reviewId} canEdit={canEdit} workId={out.workId} />}
+      {out.r.employee === "social" && <SocialOut key={`${out.workId}${out.run}`} data={out.r.data} />}
+      {out.r.employee === "seo" && <SeoOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
+      {out.r.employee === "email" && <EmailOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
     </div>
   );
 }
@@ -371,7 +382,7 @@ function HistoryList({ e, rows, canEdit, sites, onDismiss }: { e: Employee; rows
   const [open, setOpen] = useState<string | null>(rows[0]?.id ?? null);
   if (!rows.length) return (
     <Panel className="p-8 text-center">
-      <EmployeeAvatar id={e.id} className="mx-auto size-20" />
+      <EmployeeAvatar id={e.member} className="mx-auto size-20" />
       <p className="mt-2 text-[15px] font-semibold">Nothing here yet</p>
       <p className="mt-1 text-[13.5px] text-ink-3">Everything I write for you is kept here, so you can come back to it any time.</p>
     </Panel>

@@ -1,5 +1,5 @@
 // The AI team, modelled in 3D. Rendered to images by render.mjs; see README.md.
-// Everyone is sculpted after Caspa, the mascot: a round head on a soft body with a wavy hem,
+// Everyone is sculpted after Caspa, the mascot and manager: a round head on a soft body with a wavy hem,
 // stubby arms, thick brows, the same eyes, the same lighting and a bold outline in their own
 // colour, so they read as one family.
 import * as THREE from "three";
@@ -18,31 +18,31 @@ export const CAST = {
     eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
     brows: [[-0.02, 0.06], [0.06, 0.12]], mouth: "smirk", arms: [[-0.25, -1, 0.9], [1, -0.2]],
   },
-  ivy: {
+  pip: {
     R: 1, H: 1.45, sx: 1, flare: 0.12, lean: 0.1, sweep: -0.1, lobes: 8, amp: 0.15, rotY: 0.2, tilt: 0.03,
     body: "#c9f4e2", sheen: "#ffffff", iris: "#10a678", deep: "#0b7a58", line: "#0e9f6e",
     eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.78, low: 0.5 },
     brows: [[0.06, 0.14], [-0.06, 0.14]], mouth: "open", arms: [[-0.9, 0.9], [0.55, -0.9]],
   },
-  rex: {
+  bruno: {
     R: 1.06, H: 1.5, sx: 1.12, flare: 0.08, lean: -0.06, sweep: -0.08, lobes: 9, amp: 0.13, rotY: -0.18, tilt: 0,
     body: "#ffe6ad", sheen: "#fff6dd", iris: "#a8620e", deep: "#8a4f06", line: "#d97706",
     eye: { e: 0.24, th: 0.28, y: 0.12, up: 1.12, low: 0.82 },
-    brows: [[-0.04, 0.08], [0.12, 0.16]], mouth: "smile", arms: [[-0.75, -0.75], [0.75, -0.75]],
+    brows: [[-0.04, 0.08], [0.12, 0.16]], mouth: "smile", arms: [[-0.75, -0.75], [0.7, -0.25, 0.8]],
   },
-  juno: {
+  ziggy: {
     R: 0.98, H: 1.5, sx: 1, flare: 0.16, lean: 0.16, sweep: -0.14, lobes: 7, amp: 0.18, rotY: 0.24, tilt: -0.1,
     body: "#ffd2e9", sheen: "#fff0f8", iris: "#d42a87", deep: "#a8196a", line: "#db2777",
     eye: { e: 0.29, th: 0.29, y: 0.13, up: 0.66, low: 0.6 },
     brows: [[0.12, 0.2], [-0.12, 0.2]], mouth: "grin", arms: [[-0.85, -0.4], [0.75, 0.95]],
   },
-  ollie: {
+  dex: {
     R: 0.92, H: 1.8, sx: 0.96, flare: 0.06, lean: -0.08, sweep: -0.1, lobes: 8, amp: 0.14, rotY: -0.14, tilt: 0,
     body: "#d3e3ff", sheen: "#f2f7ff", iris: "#2b5ae0", deep: "#1e3a8a", line: "#2563eb",
     eye: { e: 0.24, th: 0.29, y: 0.14, up: 0.86, low: 0.36 },
     brows: [[0.04, 0.24], [-0.14, 0.17]], mouth: "o", arms: [[-0.85, -0.55], [0.75, 0.55]],
   },
-  mae: {
+  millie: {
     R: 1, H: 1.45, sx: 1, flare: 0.14, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.17, rotY: 0.12, tilt: 0.07,
     body: "#ffdcc7", sheen: "#fff1e8", iris: "#d2451a", deep: "#9a3412", line: "#ea580c",
     eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.9, low: 0.48, wink: "left" },
@@ -142,14 +142,16 @@ function eyeTexture(iris) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-function screenTexture() {
-  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 448;
+function listTexture() {
+  const cv = document.createElement("canvas"); cv.width = 210; cv.height = 260;
   const x = cv.getContext("2d");
-  const g = x.createLinearGradient(0, 0, 256, 448); g.addColorStop(0, "#ff8ac6"); g.addColorStop(1, "#8b5cf6");
-  x.fillStyle = g; x.fillRect(0, 0, 256, 448);
-  x.fillStyle = "rgba(255,255,255,.9)"; x.beginPath(); x.roundRect(28, 40, 200, 200, 22); x.fill();
-  x.fillStyle = "#f472b6"; x.beginPath(); x.moveTo(128, 190); x.bezierCurveTo(60, 140, 80, 80, 128, 112); x.bezierCurveTo(176, 80, 196, 140, 128, 190); x.fill();
-  x.fillStyle = "rgba(255,255,255,.85)"; x.beginPath(); x.roundRect(28, 270, 200, 18, 9); x.fill(); x.beginPath(); x.roundRect(28, 304, 140, 18, 9); x.fill();
+  x.fillStyle = "#fffdf7"; x.fillRect(0, 0, 210, 260);
+  for (let i = 0; i < 4; i++) {
+    const y = 40 + i * 56;
+    x.strokeStyle = "#16a34a"; x.lineWidth = 9; x.lineCap = "round"; x.lineJoin = "round";
+    x.beginPath(); x.moveTo(22, y); x.lineTo(34, y + 12); x.lineTo(56, y - 12); x.stroke();
+    x.fillStyle = "#cbbfa8"; x.beginPath(); x.roundRect(72, y - 6, 112 - (i % 2) * 30, 12, 6); x.fill();
+  }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -226,7 +228,7 @@ export function build(id, { blink = false } = {}) {
     const lidUp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.05, 48, 24, 0, Math.PI * 2, 0, E.up), lidMat));
     const lidLow = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.045, 48, 24, 0, Math.PI * 2, Math.PI - E.low, E.low), lidMat));
     // a little slant gives each of them their own look
-    lidUp.rotation.z = side * ({ caspa: -0.06, rex: -0.08, juno: 0.08 }[id] ?? 0.02);
+    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
   }
@@ -293,7 +295,7 @@ export function build(id, { blink = false } = {}) {
 
   /* signature items */
   const metal = new THREE.MeshPhysicalMaterial({ color: "#2b2838", roughness: 0.28, metalness: 0.4, clearcoat: 0.6 });
-  if (id === "ivy") {
+  if (id === "pip") {
     const band = shadowy(new THREE.Mesh(new THREE.TorusGeometry(c.R * 1.06, 0.05, 16, 64, Math.PI), metal));
     band.scale.x = c.sx; band.position.set(0, 0.04, -0.05); band.rotation.x = -0.12; group.add(band);
     const accent = new THREE.MeshPhysicalMaterial({ color: "#7cf5cf", roughness: 0.3, emissive: new THREE.Color("#2fd9a3"), emissiveIntensity: 0.4 });
@@ -307,7 +309,7 @@ export function build(id, { blink = false } = {}) {
     group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(mic, 32, 0.028, 10), metal)));
     const tip = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 16), metal)); tip.position.set(0.34, -0.44, 1.13); group.add(tip);
   }
-  if (id === "rex") {
+  if (id === "bruno") {
     const s = surf(0, -0.95 * c.R);
     const satin = new THREE.MeshPhysicalMaterial({ color: "#22306b", roughness: 0.3, sheen: 1, sheenColor: new THREE.Color("#9fb4ff"), clearcoat: 0.6 });
     const tie = new THREE.Group(); tie.position.copy(s.p).addScaledVector(s.n, 0.06); orient(tie, s.n);
@@ -317,8 +319,15 @@ export function build(id, { blink = false } = {}) {
     }
     const knot = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), satin)); knot.scale.set(0.06, 0.075, 0.06); knot.position.z = 0.03; tie.add(knot);
     group.add(tie);
+    // a clipboard with today's list, all ticked off
+    const cb = new THREE.Group(); cb.position.copy(hands[1]).add(V(0.02, 0.12, 0.14)); cb.rotation.set(-0.25, -0.45, 0.12);
+    const board = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.5, 0.66, 0.05), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }), new THREE.MeshPhysicalMaterial({ color: "#8a5a2b", roughness: 0.5, clearcoat: 0.4 })));
+    cb.add(board);
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.52), new THREE.MeshBasicMaterial({ map: listTexture() })); sheet.position.set(0, -0.04, 0.045); cb.add(sheet);
+    const clip = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.04), metal)); clip.position.set(0, 0.31, 0.05); cb.add(clip);
+    group.add(cb);
   }
-  if (id === "juno") {
+  if (id === "ziggy") {
     const lens = new THREE.MeshPhysicalMaterial({ color: "#2a1238", roughness: 0.05, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 });
     const frame = new THREE.MeshPhysicalMaterial({ color: "#ff4fa3", roughness: 0.25, clearcoat: 0.8 });
     const pts = [];
@@ -331,16 +340,19 @@ export function build(id, { blink = false } = {}) {
     }
     const mid = pts[0].clone().add(pts[1]).multiplyScalar(0.5).add(V(0, 0.05, 0.03));
     group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(pts[0].clone().add(V(0.15, 0.02, 0)), mid, pts[1].clone().add(V(-0.15, 0.02, 0))), 16, 0.02, 8), frame));
-    // her phone, showing a post
-    const ph = new THREE.Group(); ph.position.copy(hands[1]).add(V(0.05, 0.12, 0.05)); ph.rotation.set(-0.1, -0.35, -0.12);
-    const caseMat = new THREE.MeshPhysicalMaterial({ color: "#2b1a4a", roughness: 0.3, clearcoat: 0.8 });
-    const bodyP = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.34, 0.6, 0.07), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), caseMat));
-    ph.add(bodyP);
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.29, 0.52), new THREE.MeshBasicMaterial({ map: screenTexture() }));
-    scr.position.z = 0.058; ph.add(scr);
-    group.add(ph);
+    // a megaphone, ready to make some noise
+    const mp = new THREE.Group(); mp.position.copy(hands[1]).add(V(0.02, 0.06, 0.1)); mp.rotation.set(0.25, -0.5, -0.75); mp.scale.setScalar(1.35);
+    const shell = new THREE.MeshPhysicalMaterial({ color: "#ffd23f", roughness: 0.3, clearcoat: 0.8, side: THREE.DoubleSide });
+    const inner = new THREE.MeshPhysicalMaterial({ color: "#7428ea", roughness: 0.5, side: THREE.BackSide });
+    const cone = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.1, 0.55, 40, 1, true), shell)); cone.position.y = 0.28; mp.add(cone);
+    const coneIn = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.095, 0.54, 40, 1, true), inner); coneIn.position.y = 0.28; mp.add(coneIn);
+    const lip = shadowy(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 12, 48), new THREE.MeshPhysicalMaterial({ color: "#ff4fa3", roughness: 0.3, clearcoat: 0.8 })));
+    lip.rotation.x = Math.PI / 2; lip.position.y = 0.555; mp.add(lip);
+    const grip = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.12, 6, 12), new THREE.MeshPhysicalMaterial({ color: "#2b1a4a", roughness: 0.35, clearcoat: 0.6 })));
+    grip.position.set(0, 0.06, 0.1); grip.rotation.x = 0.4; mp.add(grip);
+    group.add(mp);
   }
-  if (id === "ollie") {
+  if (id === "dex") {
     const frame = new THREE.MeshPhysicalMaterial({ color: "#1d2240", roughness: 0.25, metalness: 0.2, clearcoat: 0.9 });
     const glass = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, transparent: true, opacity: 0.14, clearcoat: 1 });
     const centers = [];
@@ -368,7 +380,7 @@ export function build(id, { blink = false } = {}) {
     handle.position.set(0, -0.44, 0); mg.add(handle);
     group.add(mg);
   }
-  if (id === "mae") {
+  if (id === "millie") {
     const felt = new THREE.MeshPhysicalMaterial({ color: "#5b2a91", roughness: 0.85, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#b48cff") });
     const beret = new THREE.Group(); beret.position.set(0.14, c.R * 0.86, -0.04); beret.rotation.set(-0.12, 0, -0.32);
     const cap = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), felt)); cap.scale.set(c.R * 0.98, 0.3, c.R * 0.95); beret.add(cap);
@@ -382,8 +394,9 @@ export function build(id, { blink = false } = {}) {
     const flapS = new THREE.Shape(); flapS.moveTo(-0.3, 0.2); flapS.lineTo(0.3, 0.2); flapS.lineTo(0, -0.04); flapS.closePath();
     const flapM = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(flapS, { depth: 0.012, bevelEnabled: false }), new THREE.MeshPhysicalMaterial({ color: "#fff1e2", roughness: 0.6 })));
     flapM.position.z = 0.045; env.add(flapM);
-    const seal = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 32), new THREE.MeshPhysicalMaterial({ color: "#e5484d", roughness: 0.35, clearcoat: 0.6 })));
-    seal.rotation.x = Math.PI / 2; seal.position.set(0, -0.03, 0.07); env.add(seal);
+    const heart = new THREE.Shape(); heart.moveTo(0, -0.06); heart.bezierCurveTo(-0.11, 0.01, -0.06, 0.09, 0, 0.04); heart.bezierCurveTo(0.06, 0.09, 0.11, 0.01, 0, -0.06);
+    const seal = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: "#e5484d", roughness: 0.35, clearcoat: 0.6 })));
+    seal.position.set(0, -0.02, 0.06); env.add(seal);
     group.add(env);
   }
 
@@ -430,7 +443,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { ivy: V(0.6, 0.4, 0), rex: V(-0.3, 0.2, 0), juno: V(1.2, 0.8, 0), ollie: V(1.4, 1.2, 0), mae: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

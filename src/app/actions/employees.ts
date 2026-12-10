@@ -1,7 +1,7 @@
 "use server";
 
-// Things the AI employees do for you once you've said yes: Ollie's search titles go into the website's draft
-// (saved as a version you can restore), drafts are marked done or dismissed, and Ivy and Rex go on or off duty.
+// Things the AI employees do for you once you've said yes: Dex's search titles go into the website's draft
+// (saved as a version you can restore), drafts are marked done or dismissed, and Pip and Millie go on or off duty.
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
@@ -28,14 +28,14 @@ export async function applySeoChanges(siteId: string, changes: { pageId: string;
     applied++;
   }
   if (!applied) return { ok: false, error: "There was nothing to apply." };
-  const r = await saveDraft(siteId, doc, "Search titles by Ollie");
+  const r = await saveDraft(siteId, doc, "Search titles by Dex");
   if (!r.ok) return r;
   if (workId) await setWorkStatus(workId, "done");
   revalidatePath("/app/employees", "layout");
   return { ok: true, applied };
 }
 
-/** Marks a piece of work as used ("done") or cleared away ("dismissed"). Ivy's sent replies also mark the enquiry as read. */
+/** Marks a piece of work as used ("done") or cleared away ("dismissed"). Pip's sent replies also mark the enquiry as read. */
 export async function setWorkStatus(workId: string, status: "ready" | "done" | "dismissed"): Promise<ActionResult> {
   if (!UUID.test(workId) || !["ready", "done", "dismissed"].includes(status)) return { ok: false, error: "Not found." };
   const ctx = await getContext();
@@ -51,8 +51,8 @@ export async function setWorkStatus(workId: string, status: "ready" | "done" | "
   return { ok: true };
 }
 
-export async function setOnDuty(employee: "ivy" | "rex", onDuty: boolean): Promise<ActionResult> {
-  if (employee !== "ivy" && employee !== "rex") return { ok: false, error: "Unknown team member." };
+export async function setOnDuty(employee: "enquiry" | "review", onDuty: boolean): Promise<ActionResult> {
+  if (employee !== "enquiry" && employee !== "review") return { ok: false, error: "Unknown team member." };
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
   const supabase = await createClient();

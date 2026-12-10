@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const root = resolve(fileURLToPath(import.meta.url), "../../..");
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
-const ids = (args.only ?? "ivy,rex,juno,ollie,mae,caspa").split(",");
+const ids = (args.only ?? "caspa,pip,bruno,millie,dex,ziggy").split(",");
 const ALLOWED = ["/node_modules/three/", "/scripts/employees-3d/"];
 
 const page = `<!doctype html><html><head><meta charset="utf-8">

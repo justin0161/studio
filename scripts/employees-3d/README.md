@@ -10,6 +10,6 @@ them as small WebP images in `public/employees/`, which `EmployeeAvatar` shows.
 
 ```bash
 node scripts/employees-3d/render.mjs                 # all of them, into public/employees
-node scripts/employees-3d/render.mjs --only=juno     # just one
+node scripts/employees-3d/render.mjs --only=ziggy     # just one
 node scripts/employees-3d/render.mjs --out=/tmp/av   # full-size PNGs somewhere else, for checking
 ```

@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
-import type { EmployeeId } from "@/lib/employees/roster";
+import type { MemberId } from "@/lib/employees/roster";
 
 export type AvatarMood = "idle" | "working" | "happy";
-export type AvatarId = EmployeeId | "caspa";
+export type AvatarId = MemberId;
 
 /** Each character blinks at their own moment, so the team never blinks in unison. */
-const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", ivy: "1.3s", rex: "3.1s", juno: "0.6s", ollie: "2.2s", mae: "4s" };
+const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", pip: "1.3s", bruno: "3.1s", millie: "4s", dex: "2.2s", ziggy: "0.6s" };
 
 /**
  * The AI team, rendered in 3D (see scripts/employees-3d). They float, blink now and then,

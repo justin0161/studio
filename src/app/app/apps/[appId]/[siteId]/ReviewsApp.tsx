@@ -140,7 +140,7 @@ export function ReviewsApp(props: {
                           {r.status !== "approved" && <Button size="sm" variant="accent" onClick={() => setStatus(r.id, "approved")}><Check className="size-3.5" />Publish</Button>}
                           {r.status !== "hidden" && <Button size="sm" variant="secondary" onClick={() => setStatus(r.id, "hidden")}><EyeOff className="size-3.5" />Hide</Button>}
                           {replying !== r.id && <Button size="sm" variant="ghost" onClick={() => { setReplying(r.id); setDraft(r.reply ?? ""); }}><MessageSquareReply className="size-3.5" />{r.reply ? "Edit reply" : "Reply"}</Button>}
-                          {replying !== r.id && !r.reply && <Link href={`/app/employees/rex?review=${r.id}`} className={buttonClass("ghost", "sm")}><Sparkles className="size-3.5 text-amber-600" />Ask Rex</Link>}
+                          {replying !== r.id && !r.reply && <Link href={`/app/employees/review?review=${r.id}`} className={buttonClass("ghost", "sm")}><Sparkles className="size-3.5 text-orange-600" />Ask Millie</Link>}
                           <Button size="sm" variant="ghost" className="ms-auto text-bad" aria-label="Delete review" onClick={() => confirm("Delete this review for good?") && act(r.id, () => deleteReview(r.id), () => setRows((x) => x.filter((y) => y.id !== r.id)))}><Trash2 className="size-3.5" /></Button>
                         </>
                       )}

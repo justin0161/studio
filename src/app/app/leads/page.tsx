@@ -55,7 +55,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed">{l.message}</p>
-              <Link href={`/app/employees/ivy?lead=${l.id}`} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900"><Sparkles className="size-3.5" />Ask Ivy to write a reply</Link>
+              <Link href={`/app/employees/enquiry?lead=${l.id}`} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900"><Sparkles className="size-3.5" />Ask Pip to write a reply</Link>
             </Card>
           ))}
         </div>

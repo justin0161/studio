@@ -7,8 +7,8 @@ import { claudeTask } from "@/lib/ai/claude";
 import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
 import { EMAIL_GOALS, employeeById, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
-import { checkIvy, checkJuno, checkMae, checkOllie, checkRex, draftIvy, draftJuno, draftMae, draftOllie, draftRex, factsFromDoc } from "./work";
-import { ivyPrompt, junoPrompt, maePrompt, olliePrompt, rexPrompt } from "./prompts";
+import { checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
+import { enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -34,23 +34,23 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const tone: Tone = b.tone === "professional" || b.tone === "brief" ? b.tone : "friendly";
 
   let siteId = str(b.siteId, 40);
-  let ivyMsg = { name: str(b.name, 120), message: str(b.message, 4000) };
+  let enquiryMsg = { name: str(b.name, 120), message: str(b.message, 4000) };
   let review = { name: str(b.name, 120), rating: Math.min(5, Math.max(1, Math.round(Number(b.rating) || 5))), body: str(b.message, 3000) };
   let source: { type: "lead" | "review"; id: string } | null = null;
-  if (id === "ivy" && UUID.test(str(b.leadId, 40))) {
+  if (id === "enquiry" && UUID.test(str(b.leadId, 40))) {
     const { data } = await supabase.from("leads").select("id,site_id,name,message").eq("id", str(b.leadId, 40)).eq("workspace_id", ctx.workspace.id).maybeSingle();
     if (!data) return fail(404, "That enquiry wasn't found.");
-    siteId = data.site_id; ivyMsg = { name: data.name ?? "", message: String(data.message ?? "").slice(0, 4000) };
+    siteId = data.site_id; enquiryMsg = { name: data.name ?? "", message: String(data.message ?? "").slice(0, 4000) };
     source = { type: "lead", id: data.id };
   }
-  if (id === "rex" && UUID.test(str(b.reviewId, 40))) {
+  if (id === "review" && UUID.test(str(b.reviewId, 40))) {
     const { data } = await supabase.from("reviews").select("id,site_id,name,rating,body").eq("id", str(b.reviewId, 40)).eq("workspace_id", ctx.workspace.id).maybeSingle();
     if (!data) return fail(404, "That review wasn't found.");
     siteId = data.site_id; review = { name: data.name ?? "", rating: Number(data.rating) || 5, body: String(data.body ?? "").slice(0, 3000) };
     source = { type: "review", id: data.id };
   }
-  if (id === "ivy" && ivyMsg.message.length < 3) return fail(400, "Choose an enquiry or paste a message first.");
-  if (id === "rex" && !source && review.body.length < 3) return fail(400, "Choose a review or paste one first.");
+  if (id === "enquiry" && enquiryMsg.message.length < 3) return fail(400, "Choose an enquiry or paste a message first.");
+  if (id === "review" && !source && review.body.length < 3) return fail(400, "Choose a review or paste one first.");
   if (!UUID.test(siteId)) return fail(400, "Choose a website first.");
 
   const { data: site } = await supabase.from("sites").select("id,name,slug,status,draft").eq("id", siteId).eq("workspace_id", ctx.workspace.id).maybeSingle();
@@ -68,11 +68,11 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   type Job = { prompt: { system: string; prompt: string }; check: (raw: unknown) => EmployeeResult | null; draft: () => EmployeeResult; title: (r: EmployeeResult) => string };
   const wrap = (employee: EmployeeId, data: unknown) => (data ? ({ employee, data } as EmployeeResult) : null);
   const jobs: Record<EmployeeId, () => Job> = {
-    ivy: () => ({ prompt: ivyPrompt(f, ivyMsg, tone), check: (r) => wrap("ivy", checkIvy(r)), draft: () => ({ employee: "ivy", data: draftIvy(f, ivyMsg, tone) }), title: () => `Reply to ${ivyMsg.name || "an enquiry"}` }),
-    rex: () => ({ prompt: rexPrompt(f, review, tone), check: (r) => wrap("rex", checkRex(r)), draft: () => ({ employee: "rex", data: draftRex(f, review, tone) }), title: () => `Reply to ${review.name || "a customer"} (${review.rating} stars)` }),
-    juno: () => ({ prompt: junoPrompt(f, topic, ps, count), check: (r) => wrap("juno", checkJuno(r)), draft: () => ({ employee: "juno", data: draftJuno(f, topic, ps, count) }), title: (r) => (topic ? `${r.employee === "juno" ? r.data.posts.length : 0} posts: ${topic}` : `${r.employee === "juno" ? r.data.posts.length : 0} posts for ${site.name}`) }),
-    ollie: () => ({ prompt: olliePrompt(f), check: (r) => wrap("ollie", checkOllie(r, f)), draft: () => ({ employee: "ollie", data: draftOllie(f) }), title: () => `Search check for ${site.name}` }),
-    mae: () => ({ prompt: maePrompt(f, goal, details, tone), check: (r) => wrap("mae", checkMae(r)), draft: () => ({ employee: "mae", data: draftMae(f, goal, details, tone) }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "mae" ? r.data.subjects[0] : ""}` }),
+    enquiry: () => ({ prompt: enquiryPrompt(f, enquiryMsg, tone), check: (r) => wrap("enquiry", checkEnquiry(r)), draft: () => ({ employee: "enquiry", data: draftEnquiry(f, enquiryMsg, tone) }), title: () => `Reply to ${enquiryMsg.name || "an enquiry"}` }),
+    review: () => ({ prompt: reviewPrompt(f, review, tone), check: (r) => wrap("review", checkReview(r)), draft: () => ({ employee: "review", data: draftReview(f, review, tone) }), title: () => `Reply to ${review.name || "a customer"} (${review.rating} stars)` }),
+    social: () => ({ prompt: socialPrompt(f, topic, ps, count), check: (r) => wrap("social", checkSocial(r)), draft: () => ({ employee: "social", data: draftSocial(f, topic, ps, count) }), title: (r) => (topic ? `${r.employee === "social" ? r.data.posts.length : 0} posts: ${topic}` : `${r.employee === "social" ? r.data.posts.length : 0} posts for ${site.name}`) }),
+    seo: () => ({ prompt: seoPrompt(f), check: (r) => wrap("seo", checkSeo(r, f)), draft: () => ({ employee: "seo", data: draftSeo(f) }), title: () => `Search check for ${site.name}` }),
+    email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => wrap("email", checkEmail(r)), draft: () => ({ employee: "email", data: draftEmail(f, goal, details, tone) }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
   };
   const job = jobs[id]();
 

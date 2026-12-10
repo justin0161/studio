@@ -11,7 +11,7 @@ const TONE: Record<Tone, string> = {
 
 export function systemFor(id: EmployeeId, shape: string): string {
   const e = employeeById(id)!;
-  return `You are ${e.name}, the ${e.role.toLowerCase()} on the AI team inside Caspa Studio. You work for one small business and write on its behalf.
+  return `You are ${e.name}, who looks after ${e.role.toLowerCase()} on the AI team inside Caspa Studio. You work for one small business and write on its behalf.
 Your personality: ${e.personality}
 How you write: ${e.voice}
 
@@ -25,31 +25,31 @@ ${shape}`;
 
 const biz = (f: BusinessFacts) => `<business>\n${briefText(f)}\n</business>`;
 
-export function ivyPrompt(f: BusinessFacts, m: { name: string; message: string }, tone: Tone) {
+export function enquiryPrompt(f: BusinessFacts, m: { name: string; message: string }, tone: Tone) {
   return {
-    system: systemFor("ivy", `{"subject": string, "body": string /* the full email, starting with a greeting and ending with a sign-off from the business, with blank lines between paragraphs */}`),
+    system: systemFor("enquiry", `{"subject": string, "body": string /* the full email, starting with a greeting and ending with a sign-off from the business, with blank lines between paragraphs */}`),
     prompt: `${biz(f)}\n\nAn enquiry from ${m.name || "a visitor"}:\n<customer>\n${m.message}\n</customer>\n\nWrite the reply email. Tone: ${TONE[tone]}.`,
   };
 }
 
-export function rexPrompt(f: BusinessFacts, r: { name: string; rating: number; body: string }, tone: Tone) {
+export function reviewPrompt(f: BusinessFacts, r: { name: string; rating: number; body: string }, tone: Tone) {
   return {
-    system: systemFor("rex", `{"reply": string /* the public reply, 1 to 4 sentences, no greeting line or signature needed */}`),
+    system: systemFor("review", `{"reply": string /* the public reply, 1 to 4 sentences, no greeting line or signature needed */}`),
     prompt: `${biz(f)}\n\nA ${r.rating}-star review from ${r.name || "a customer"}:\n<customer>\n${r.body || "(no written comment)"}\n</customer>\n\nWrite the public reply from the business. Tone: ${TONE[tone]}. Remember it will be shown publicly on the website.`,
   };
 }
 
-export function junoPrompt(f: BusinessFacts, topic: string, platforms: Platform[], count: number) {
+export function socialPrompt(f: BusinessFacts, topic: string, platforms: Platform[], count: number) {
   return {
-    system: systemFor("juno", `{"posts": [{"platform": "instagram"|"facebook"|"linkedin", "text": string, "hashtags": string[] /* without # */, "photo": string /* a short idea for the photo or video to post with it */}]}`),
+    system: systemFor("social", `{"posts": [{"platform": "instagram"|"facebook"|"linkedin", "text": string, "hashtags": string[] /* without # */, "photo": string /* a short idea for the photo or video to post with it */}]}`),
     prompt: `${biz(f)}\n\n${topic ? `What the owner wants to promote:\n<owner_notes>\n${topic}\n</owner_notes>\n\n` : ""}Write ${count} different post${count === 1 ? "" : "s"} for EACH of these platforms: ${platforms.join(", ")} (${count * platforms.length} posts in total). Vary the angle of each post (a highlight, behind the scenes, a tip, a question, a call to book). Instagram: up to 6 hashtags, end with "Link in bio". Facebook: 1 or 2 hashtags${f.url ? ` and include the website ${f.url}` : ""}. LinkedIn: professional, 3 hashtags at most${f.url ? `, include ${f.url}` : ""}.`,
   };
 }
 
-export function olliePrompt(f: BusinessFacts) {
+export function seoPrompt(f: BusinessFacts) {
   const pages = f.pages.map((p) => ({ pageId: p.id, page: p.title, currentTitle: p.seoTitle, currentDescription: p.seoDescription, content: p.summary }));
   return {
-    system: systemFor("ollie", `{"pages": [{"pageId": string, "title": string, "description": string}], "tips": string[] /* 2 to 4 short, practical tips for this business, each one sentence */}`),
+    system: systemFor("seo", `{"pages": [{"pageId": string, "title": string, "description": string}], "tips": string[] /* 2 to 4 short, practical tips for this business, each one sentence */}`),
     prompt: `${biz(f)}\n\nThe website's pages (content is a summary of each page's headings and text):\n${JSON.stringify(pages)}\n\nWrite a better search title and description for EVERY page, using its exact pageId. Titles: 30 to 60 characters, most important words first, ending with " | ${f.name}" where it fits. Descriptions: 110 to 155 characters, saying what the page offers${f.address ? " and where" : ""}, ending with a gentle call to action. Each title and description must be different.`,
   };
 }
@@ -61,9 +61,9 @@ const GOAL: Record<EmailGoal, string> = {
   announcement: "an announcement of big news",
 };
 
-export function maePrompt(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone) {
+export function emailPrompt(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone) {
   return {
-    system: systemFor("mae", `{"subjects": string[] /* 3 subject lines, each under 60 characters */, "preview": string /* preview text under 100 characters */, "body": string /* the full email, with a greeting, short paragraphs separated by blank lines, one call to action and a sign-off from the business */}`),
+    system: systemFor("email", `{"subjects": string[] /* 3 subject lines, each under 60 characters */, "preview": string /* preview text under 100 characters */, "body": string /* the full email, with a greeting, short paragraphs separated by blank lines, one call to action and a sign-off from the business */}`),
     prompt: `${biz(f)}\n\nWrite ${GOAL[goal]} for the people on this business's mailing list. Tone: ${TONE[tone]}.\n${details ? `The owner's notes:\n<owner_notes>\n${details}\n</owner_notes>` : "The owner didn't add notes, so base it on the business information and leave [gaps] for any specifics."}${f.url ? `\nLink people to ${f.url}.` : ""}`,
   };
 }
