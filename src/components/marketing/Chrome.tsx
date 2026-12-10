@@ -60,6 +60,7 @@ export function MarketingFooter() {
             <a href={marketingHref("/")} className="text-[#4a4658] hover:text-[#151420]">Home</a>
             <a href={marketingHref("/#pricing")} className="text-[#4a4658] hover:text-[#151420]">Pricing</a>
             <a href={marketingHref("/about")} className="text-[#4a4658] hover:text-[#151420]">About</a>
+            <a href={marketingHref("/privacy")} className="text-[#4a4658] hover:text-[#151420]">Privacy policy</a>
           </div>
         </div>
         <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>

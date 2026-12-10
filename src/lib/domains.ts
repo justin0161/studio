@@ -13,7 +13,7 @@
  */
 
 /** Pages that belong to the marketing site. Everything else belongs to the application. */
-export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn", "/switch", "/press", "/alternatives", "/compare", "/tools", "/blog", "/websites-for", "/glossary", "/free-website-address", "/admin/command"] as const;
+export const MARKETING_PATHS = ["/", "/about", "/enterprise", "/learn", "/switch", "/press", "/alternatives", "/compare", "/tools", "/blog", "/websites-for", "/glossary", "/free-website-address", "/privacy", "/admin/command"] as const;
 
 /** Where the press pages live inside the app. On the press address they're served from "/". */
 export const PRESS_PATH = "/press";

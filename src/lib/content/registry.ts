@@ -49,6 +49,7 @@ const STATIC: Record<string, PageInfo> = {
   "/websites-for": { title: "Websites for every kind of business", description: "What a website needs for your type of business, and how to build it.", kind: "Industries" },
   "/compare": { title: "Compare Caspa Studio", description: "Caspa Studio side by side with other website builders.", kind: "Compare" },
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
+  "/privacy": { title: "Privacy policy", description: "How Caspa Studio collects, uses and protects personal information.", kind: "Legal" },
   "/tools": { title: "Free tools for small businesses", description: "Useful, free and no sign-up needed.", kind: "Free tools" },
   "/tools/qr-code-generator": { title: "Free QR code generator", description: "QR codes for your website, Wi-Fi, email, phone or texts.", kind: "Free tool" },
   "/free-website-address": { title: "Free website address: yourname.caspa.website", description: "A free, secure web address with hosting included, on every plan.", kind: "Free tool" },

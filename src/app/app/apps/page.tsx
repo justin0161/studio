@@ -39,7 +39,7 @@ export default async function AppStorePage() {
           <p className="text-[13px] text-ink-3">{`${grow.length} apps`}</p>
         </div>
         <div className="grid gap-x-10 md:grid-cols-2">
-          {grow.map((a) => <AppRow key={a.id} app={a} href={`/app/apps/${a.id}`} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? `${CATEGORY_LABEL[a.category]} · on ${installedOn(a.id)} website${installedOn(a.id) === 1 ? "" : "s"}` : a.tagline} />)}
+          {grow.map((a) => <AppRow key={a.id} app={a} href={`/app/apps/${a.id}`} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? (installedOn(a.id) === 1 ? `${CATEGORY_LABEL[a.category]} · on 1 website` : `${CATEGORY_LABEL[a.category]} · on ${installedOn(a.id)} websites`) : a.tagline} />)}
         </div>
       </section>
 

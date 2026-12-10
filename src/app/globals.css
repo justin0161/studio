@@ -402,6 +402,32 @@ body {
   .caspa-logo:hover .gh-body, a:hover .caspa-ghost .gh-body, a:focus-visible .caspa-ghost .gh-body { animation: gh-boo .7s cubic-bezier(.3,1.4,.5,1) both; }
 }
 
+/* ---------------------------------------------------------------- AI employees */
+@keyframes emp-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-1.2deg); } }
+@keyframes emp-shadow { 0%, 100% { transform: scaleX(1); opacity: .14; } 50% { transform: scaleX(.84); opacity: .08; } }
+@keyframes emp-blink { 0%, 46%, 52%, 100% { transform: scaleY(1); } 49% { transform: scaleY(.08); } }
+@keyframes emp-wave { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-22deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-16deg); } }
+@keyframes emp-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .45; } }
+@keyframes emp-scan { 0%, 100% { transform: rotate(0) translate(0, 0); } 50% { transform: rotate(-10deg) translate(-3px, -2px); } }
+@keyframes emp-orbit { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-6px, 5px) rotate(-8deg); } }
+@keyframes emp-hop { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-9px) scale(1.04, .97); } 55% { transform: translateY(0) scale(1.05, .94); } 75% { transform: translateY(-3px); } }
+.emp-av .emp-bob, .emp-av .emp-shadow { transform-box: view-box; transform-origin: 60px 112px; }
+.emp-av .emp-pupil { transition: transform .3s ease; }
+.emp-av.emp-working .emp-pupil { transform: translate(-1.4px, -2.4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .emp-live .emp-bob { animation: emp-bob 3.4s ease-in-out infinite; }
+  .emp-live .emp-shadow { animation: emp-shadow 3.4s ease-in-out infinite; }
+  .emp-live .emp-eye { animation: emp-blink 5s ease-in-out infinite; }
+  .emp-live .emp-wave { animation: emp-wave 3.6s ease-in-out infinite; }
+  .emp-live .emp-twinkle { animation: emp-twinkle 2.4s ease-in-out infinite; }
+  .emp-live .emp-scan { animation: emp-scan 2.6s ease-in-out infinite; }
+  .emp-live .emp-orbit { animation: emp-orbit 3s ease-in-out infinite; }
+  .emp-live.emp-working .emp-bob { animation-duration: 1.1s; }
+  .emp-live.emp-working .emp-shadow { animation-duration: 1.1s; }
+  .emp-live.emp-happy .emp-bob { animation: emp-hop .9s cubic-bezier(.3,1.4,.5,1) 2; }
+  a:hover > .emp-live .emp-bob, button:hover > .emp-live .emp-bob { animation: emp-hop .8s cubic-bezier(.3,1.4,.5,1); }
+}
+
 /* ---------------------------------------------------------------- app motion */
 .thumb-pan { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(.4,0,.2,1); }
 @media (prefers-reduced-motion: no-preference) {

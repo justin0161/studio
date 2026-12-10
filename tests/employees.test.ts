@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateDemoSite } from "@/lib/site/demo-generator";
 import { EMPLOYEES, SEO_DESC, SEO_TITLE } from "@/lib/employees/roster";
+import { isMarketingPath } from "@/lib/domains";
 import {
   checkIvy, checkJuno, checkMae, checkOllie, checkRex, draftIvy, draftJuno, draftMae, draftOllie, draftRex, factsFromDoc, seoChecks,
 } from "@/lib/employees/work";
@@ -15,6 +16,8 @@ describe("AI employees", () => {
     expect(new Set(EMPLOYEES.map((e) => e.id)).size).toBe(5);
     expect(new Set(EMPLOYEES.map((e) => e.accessory)).size).toBe(5);
     expect(new Set(EMPLOYEES.map((e) => e.colors.rim)).size).toBe(5);
+    expect(new Set(EMPLOYEES.map((e) => e.catchphrase)).size).toBe(5);
+    for (const e of EMPLOYEES) expect(e.catchphrase.length).toBeLessThan(50);
   });
 
   it("learns the business from its website", () => {
@@ -87,5 +90,11 @@ describe("AI employees", () => {
     expect(junoPrompt(f, "offer", ["facebook"], 1).prompt).toContain("<owner_notes>");
     expect(olliePrompt(f).prompt).toContain(f.pages[0].id);
     expect(maePrompt(f, "event", "", "friendly").prompt).toContain("invitation");
+  });
+});
+
+describe("privacy policy", () => {
+  it("is served on the marketing site", () => {
+    expect(isMarketingPath("/privacy")).toBe(true);
   });
 });

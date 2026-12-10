@@ -1,33 +1,25 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ClipboardCopy, Mail, Send, Sparkles, Star, X } from "lucide-react";
-import { EmployeeGhost } from "@/components/employees/EmployeeGhost";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CalendarHeart, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { Field, inputCls, IvyOut, JunoOut, MaeOut, OllieOut, RexOut, Segmented, Stars } from "@/components/employees/Results";
 import {
-  EMAIL_GOALS, EMPLOYEES, PLATFORMS, TONES, employeeById,
-  type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type IvyResult, type JunoResult, type MaeResult, type OllieResult, type Platform, type RexResult, type Tone,
+  EMPLOYEES, TONES, employeeById,
+  type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
-import { replyToReview } from "@/app/actions/app-data";
-import { applySeoChanges } from "@/app/actions/employees";
+import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
+import { setOnDuty, setWorkStatus } from "@/app/actions/employees";
 import { cn, formatDateTime } from "@/lib/utils";
 
-export type DeskLead = { id: string; site_id: string; name: string; email: string; message: string; read_at: string | null; created_at: string };
-export type DeskReview = { id: string; site_id: string; name: string; rating: number; body: string; reply: string | null; created_at: string };
 type Site = { id: string; name: string; live: boolean };
-
 type Props = {
-  employeeId: EmployeeId; sites: Site[]; leads: DeskLead[]; reviews: DeskReview[]; canEdit: boolean;
-  initialLead?: string; initialReview?: string;
+  employeeId: EmployeeId; sites: Site[]; scores: SiteScore[]; leads: DeskLead[]; reviews: DeskReview[]; work: WorkRow[];
+  duty: boolean | null; canEdit: boolean; initialLead?: string; initialReview?: string;
 };
-
-const ACTION: Record<EmployeeId, string> = {
-  ivy: "Write my reply",
-  rex: "Write the reply",
-  juno: "Plan my posts",
-  ollie: "Check my website",
-  mae: "Write my email",
-};
+type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
 const DONE: Record<EmployeeId, string> = {
   ivy: "Here's your reply. Change anything you like, then send it.",
@@ -36,31 +28,44 @@ const DONE: Record<EmployeeId, string> = {
   ollie: "All checked. Here's how your pages could look in Google.",
   mae: "Done. Pick a subject line, then copy the email into your email tool.",
 };
+const DUTY_TEXT: Partial<Record<EmployeeId, string>> = {
+  ivy: "When you open Caspa, I draft replies to new enquiries. Nothing is sent without you.",
+  rex: "When you open Caspa, I draft replies to new reviews. Nothing is posted without you.",
+};
+const GOALS: { value: EmailGoal; label: string; desc: string; icon: ReactNode; placeholder: string }[] = [
+  { value: "newsletter", label: "Newsletter", desc: "A friendly update", icon: <Newspaper />, placeholder: "e.g. we've hired a new stylist and opened on Sundays" },
+  { value: "offer", label: "Special offer", desc: "A deal for your list", icon: <Tag />, placeholder: "e.g. 20% off all treatments until Sunday" },
+  { value: "event", label: "Event invite", desc: "Get people along", icon: <CalendarHeart />, placeholder: "e.g. late-night opening on Friday 12th from 6pm" },
+  { value: "announcement", label: "Big news", desc: "Something new", icon: <Megaphone />, placeholder: "e.g. we've moved to a bigger studio on the high street" },
+];
 
 export function EmployeeDesk(props: Props) {
   const e = employeeById(props.employeeId)!;
+  const router = useRouter();
+  const [tab, setTab] = useState<"work" | "history">("work");
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState(0);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ r: EmployeeResult; live: boolean; fallback?: boolean; run: number } | null>(null);
+  const [out, setOut] = useState<Out | null>(null);
   const [runs, setRuns] = useState(0);
+  const [work, setWork] = useState(props.work);
+  const [duty, setDuty] = useState(props.duty);
 
-  // Shared choices
   const [siteId, setSiteId] = useState(props.sites[0]?.id ?? "");
   const [tone, setTone] = useState<Tone>("friendly");
-  // Ivy and Rex
-  const [mode, setMode] = useState<"list" | "paste">(props.leads.length || props.reviews.length ? "list" : "paste");
-  const [leadId, setLeadId] = useState(props.initialLead && props.leads.some((l) => l.id === props.initialLead) ? props.initialLead : props.leads.find((l) => !l.read_at)?.id ?? props.leads[0]?.id ?? "");
-  const [reviewId, setReviewId] = useState(props.initialReview && props.reviews.some((r) => r.id === props.initialReview) ? props.initialReview : props.reviews.find((r) => !r.reply)?.id ?? props.reviews[0]?.id ?? "");
+  // Ivy and Rex: the inbox
+  const firstPick = props.employeeId === "ivy"
+    ? (props.initialLead && props.leads.some((l) => l.id === props.initialLead) ? props.initialLead : props.leads[0]?.id)
+    : (props.initialReview && props.reviews.some((r) => r.id === props.initialReview) ? props.initialReview : props.reviews.find((r) => !r.reply)?.id ?? props.reviews[0]?.id);
+  const [pick, setPick] = useState<string>(firstPick ?? "paste");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(5);
   // Juno
+  const [junoTile, setJunoTile] = useState<"week" | "promote" | "everywhere" | null>(null);
   const [topic, setTopic] = useState("");
-  const [platforms, setPlatforms] = useState<Platform[]>(["instagram", "facebook"]);
-  const [count, setCount] = useState(2);
   // Mae
-  const [goal, setGoal] = useState<EmailGoal>("newsletter");
+  const [goal, setGoal] = useState<EmailGoal | null>(null);
   const [details, setDetails] = useState("");
 
   useEffect(() => {
@@ -69,26 +74,25 @@ export function EmployeeDesk(props: Props) {
     return () => clearInterval(t);
   }, [busy, e.working.length]);
 
-  const usingList = (e.id === "ivy" || e.id === "rex") && mode === "list";
-  const ready =
-    e.id === "ivy" ? (usingList ? !!leadId : message.trim().length >= 3 && !!siteId)
-    : e.id === "rex" ? (usingList ? !!reviewId : message.trim().length >= 3 && !!siteId)
-    : e.id === "juno" ? !!siteId && platforms.length > 0
-    : !!siteId;
+  // Drafts already written for each enquiry or review
+  const drafts = useMemo(() => new Map(work.filter((w) => w.source_id).map((w) => [w.source_id!, w])), [work]);
+  const readyCount = work.filter((w) => w.status === "ready" && w.source_id).length;
+  const history = work.filter((w) => w.employee === e.id);
 
-  async function work() {
-    if (!ready || busy) return;
-    setBusy(true); setLine(0); setError(""); setResult(null);
-    const body = {
-      employee: e.id, siteId, tone, name, message, rating, topic, platforms, count, goal, details,
-      leadId: e.id === "ivy" && usingList ? leadId : undefined,
-      reviewId: e.id === "rex" && usingList ? reviewId : undefined,
-    };
+  async function run(body: Record<string, unknown>, forSite = siteId) {
+    if (busy) return;
+    setBusy(true); setLine(0); setError(""); setOut(null);
     try {
-      const res = await fetch("/api/employees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/employees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ employee: e.id, siteId: forSite, tone, ...body }) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.result) setError(j.error || "Something went wrong. Please try again.");
-      else { setResult({ r: j.result, live: !!j.live, fallback: !!j.fallback, run: runs + 1 }); setRuns((n) => n + 1); }
+      if (!res.ok || !j.result) { setError(j.error || "Something went wrong. Please try again."); return; }
+      const n = runs + 1; setRuns(n);
+      setOut({ r: j.result, live: !!j.live, fallback: !!j.fallback, workId: j.workId ?? null, siteId: forSite, run: n });
+      if (j.workId) {
+        const src = typeof body.leadId === "string" ? { source: "lead" as const, source_id: body.leadId } : typeof body.reviewId === "string" ? { source: "review" as const, source_id: body.reviewId } : { source: null, source_id: null };
+        setWork((w) => [{ id: j.workId, site_id: forSite, employee: e.id, ...src, title: "", result: j.result.data, live: !!j.live, status: "ready" as const, created_at: new Date().toISOString() }, ...w.filter((x) => x.id !== j.workId)]);
+      }
+      router.refresh();
     } catch {
       setError("You seem to be offline. Check your connection and try again.");
     } finally {
@@ -97,459 +101,365 @@ export function EmployeeDesk(props: Props) {
   }
 
   const noSites = props.sites.length === 0;
-  const say = error ? error : busy ? e.working[line] : result ? DONE[e.id] : e.hello;
+  const say = error || (busy ? e.working[line] : out ? DONE[e.id] : (e.id === "ivy" || e.id === "rex") && readyCount
+    ? (readyCount === 1 ? "I've drafted 1 reply for you. Check it and send it when you're happy." : `I've drafted ${readyCount} replies for you. Check them and send when you're happy.`)
+    : e.hello);
+  const mood = busy ? "working" : out ? "happy" : "idle";
+  const grad = `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})`;
 
   return (
     <div className="animate-fade-up">
       <Link href="/app/employees" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />AI team</Link>
-      <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-        {/* Who they are */}
-        <aside className="h-fit overflow-hidden rounded-[24px] bg-panel shadow-card ring-1 ring-line lg:sticky lg:top-4">
-          <div className="relative flex h-44 items-center justify-center" style={{ background: `radial-gradient(120% 100% at 50% 0%, ${e.colors.from}55, ${e.colors.soft} 70%)` }}>
-            <EmployeeGhost employee={e} busy={busy} className="size-32 drop-shadow-[0_18px_28px_rgba(0,0,0,.18)]" />
-          </div>
-          <div className="p-5">
-            <h1 className="text-[1.5rem] font-semibold tracking-[-0.03em]">{e.name}</h1>
-            <p className="text-[13.5px] font-semibold" style={{ color: e.colors.rim }}>{e.role}</p>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-2">{e.personality}</p>
-            <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">What I do</p>
-            <ul className="mt-2 space-y-1.5">
-              {e.does.map((d) => <li key={d} className="flex gap-2 text-[13.5px] text-ink-2"><Check className="mt-0.5 size-3.5 shrink-0" style={{ color: e.colors.rim }} />{d}</li>)}
-            </ul>
-            <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">The team</p>
-            <div className="mt-2 flex gap-1.5">
-              {EMPLOYEES.map((x) => (
-                <Link key={x.id} href={`/app/employees/${x.id}`} aria-label={`${x.name}, ${x.role}`} aria-current={x.id === e.id ? "page" : undefined}
-                  className={cn("flex size-11 items-center justify-center rounded-2xl transition", x.id === e.id ? "ring-2" : "opacity-70 hover:opacity-100")}
-                  style={{ background: x.colors.soft, ...(x.id === e.id ? { boxShadow: `0 0 0 2px ${x.colors.rim}` } : {}) }}>
-                  <EmployeeGhost employee={x} className="size-8" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </aside>
 
-        {/* Their desk */}
-        <section className="min-w-0 space-y-4">
-          <div className="flex items-start gap-3">
-            <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-2xl" style={{ background: e.colors.soft }}><EmployeeGhost employee={e} busy={busy} className="size-8" /></span>
+      {/* Who they are */}
+      <section className="relative overflow-hidden rounded-[28px] p-5 ring-1 ring-line sm:p-7" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 60%)` }}>
+        <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full blur-3xl" style={{ background: `${e.colors.from}33` }} />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 justify-center"><EmployeeAvatar id={e.id} mood={mood} className="size-36 sm:size-40" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.1em]" style={{ color: e.colors.rim }}>{e.role}</p>
+            <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em]">{e.name}</h1>
+            <p className="mt-1 text-[15px] italic text-ink-2">“{e.catchphrase}”</p>
             <div role="status" aria-live="polite"
-              className={cn("relative rounded-[20px] rounded-ss-md px-4 py-3 text-[15px] leading-snug shadow-card ring-1", error ? "bg-red-50 text-red-800 ring-red-200" : "bg-panel ring-line")}>
-              {busy && <span className="me-2 inline-flex gap-1 align-middle">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full" style={{ background: e.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>}
-              {say}
+              className={cn("mt-4 inline-flex max-w-xl items-start gap-2 rounded-2xl rounded-ss-sm px-4 py-2.5 text-[15px] leading-snug shadow-card ring-1", error ? "bg-red-50 text-red-800 ring-red-200" : "bg-panel ring-line")}>
+              {busy && <span className="mt-1.5 inline-flex shrink-0 gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full" style={{ background: e.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>}
+              <span>{say}</span>
             </div>
           </div>
-
-          {noSites ? (
-            <div className="rounded-[22px] bg-panel p-8 text-center shadow-card ring-1 ring-line">
-              <p className="text-[16px] font-semibold">I learn your business from your website.</p>
-              <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll get to work.</p>
-              <Link href="/app/create" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>Create a website</Link>
+          {duty !== null && (
+            <div className="rounded-2xl bg-panel/80 p-4 ring-1 ring-line backdrop-blur sm:w-64">
+              <label className="flex cursor-pointer items-center justify-between gap-3">
+                <span className="text-[14px] font-semibold">{duty ? "On duty" : "Off duty"}</span>
+                <button type="button" role="switch" aria-checked={duty} aria-label="On duty" disabled={!props.canEdit}
+                  onClick={async () => { const next = !duty; setDuty(next); const r = await setOnDuty(e.id as "ivy" | "rex", next); if (!r.ok) setDuty(!next); }}
+                  className="relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50" style={{ background: duty ? e.colors.rim : "#d4d4d8" }}>
+                  <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-all", duty ? "start-[22px]" : "start-0.5")} />
+                </button>
+              </label>
+              <p className="mt-1.5 text-[12.5px] leading-snug text-ink-3">{DUTY_TEXT[e.id]}</p>
             </div>
-          ) : (
-            <div className="rounded-[22px] bg-panel p-5 shadow-card ring-1 ring-line sm:p-6">
-              {e.id === "ivy" && (
-                <PickOrPaste e={e} mode={mode} setMode={setMode} hasList={props.leads.length > 0} listLabel="Your enquiries" pasteLabel="Paste a message">
-                  {mode === "list" ? (
-                    <div className="max-h-80 space-y-2 overflow-y-auto pe-1">
-                      {props.leads.map((l) => (
-                        <Choice key={l.id} e={e} on={leadId === l.id} onClick={() => setLeadId(l.id)}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate font-semibold">{!l.read_at && <span className="me-1.5 inline-block size-2 rounded-full align-middle" style={{ background: e.colors.rim }} />}{l.name || "Visitor"}</span>
-                            <span className="shrink-0 text-[12px] text-ink-3">{formatDateTime(l.created_at)}</span>
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-[13.5px] text-ink-2">{l.message}</p>
-                        </Choice>
-                      ))}
-                    </div>
-                  ) : (
-                    <Paste e={e} sites={props.sites} siteId={siteId} setSiteId={setSiteId} name={name} setName={setName} message={message} setMessage={setMessage} who="Their name" placeholder="Paste the message you got, from email, WhatsApp or anywhere…" />
-                  )}
-                </PickOrPaste>
-              )}
+          )}
+        </div>
+      </section>
 
-              {e.id === "rex" && (
-                <PickOrPaste e={e} mode={mode} setMode={setMode} hasList={props.reviews.length > 0} listLabel="Your reviews" pasteLabel="Paste a review">
-                  {mode === "list" ? (
-                    <div className="max-h-80 space-y-2 overflow-y-auto pe-1">
-                      {props.reviews.map((r) => (
-                        <Choice key={r.id} e={e} on={reviewId === r.id} onClick={() => setReviewId(r.id)}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="flex min-w-0 items-center gap-2"><Stars n={r.rating} /><span className="truncate font-semibold">{r.name || "Customer"}</span></span>
-                            {r.reply ? <span className="shrink-0 rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-3">Replied</span> : <span className="shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold" style={{ background: e.colors.soft, color: e.colors.face }}>Needs a reply</span>}
-                          </div>
-                          {r.body && <p className="mt-1 line-clamp-2 text-[13.5px] text-ink-2">{r.body}</p>}
-                        </Choice>
-                      ))}
-                    </div>
-                  ) : (
-                    <>
-                      <div className="mb-3 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} stars`} onClick={() => setRating(n)}>
-                            <Star className={cn("size-6 transition", n <= rating ? "fill-amber-400 text-amber-400" : "text-ink-3/40")} />
-                          </button>
-                        ))}
-                      </div>
-                      <Paste e={e} sites={props.sites} siteId={siteId} setSiteId={setSiteId} name={name} setName={setName} message={message} setMessage={setMessage} who="Reviewer's name" placeholder="Paste the review, from Google, Facebook or anywhere…" />
-                    </>
-                  )}
-                </PickOrPaste>
-              )}
+      {/* Teammates and tabs */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex gap-1 rounded-full bg-soft p-1">
+          <TabBtn on={tab === "work"} onClick={() => setTab("work")} e={e}><Wand2 className="size-4" />New job</TabBtn>
+          <TabBtn on={tab === "history"} onClick={() => setTab("history")} e={e}><History className="size-4" />History{history.length ? ` (${history.length})` : ""}</TabBtn>
+        </div>
+        <div className="flex items-center gap-1">
+          {EMPLOYEES.map((x) => (
+            <Link key={x.id} href={`/app/employees/${x.id}`} aria-label={`${x.name}, ${x.role}`} aria-current={x.id === e.id ? "page" : undefined} title={x.name}
+              className={cn("flex size-10 items-center justify-center rounded-xl transition", x.id === e.id ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
+              <EmployeeAvatar id={x.id} still className="size-8" />
+            </Link>
+          ))}
+        </div>
+      </div>
 
-              {e.id === "juno" && (
-                <div className="space-y-4">
-                  <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />
-                  <Field label="What should we shout about?" hint="Optional. Leave it empty and I'll pick from your website.">
-                    <input value={topic} onChange={(x) => setTopic(x.target.value)} maxLength={600} placeholder="e.g. our new autumn menu, 10% off this weekend…" className={inputCls} />
+      <div className="mt-4">
+        {noSites ? (
+          <Panel className="p-8 text-center">
+            <p className="text-[16px] font-semibold">I learn your business from your website.</p>
+            <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll get to work.</p>
+            <Link href="/app/create" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
+          </Panel>
+        ) : tab === "history" ? (
+          <HistoryList e={e} rows={history} canEdit={props.canEdit} sites={props.sites} onDismiss={(id) => setWork((w) => w.filter((x) => x.id !== id))} />
+        ) : (e.id === "ivy" || e.id === "rex") ? (
+          <Inbox {...{ e, props, pick, setPick, drafts, busy, run, out, tone, setTone, siteId, setSiteId, name, setName, message, setMessage, rating, setRating, grad }} />
+        ) : (
+          <div className="space-y-4">
+            {props.sites.length > 1 && e.id !== "ollie" && <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />}
+
+            {e.id === "juno" && (
+              <>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Tile e={e} icon={<CalendarRange />} title="Plan this week" desc="2 posts each for Instagram and Facebook" on={junoTile === "week"} disabled={busy || !props.canEdit}
+                    onClick={() => { setJunoTile("week"); run({ count: 2, platforms: ["instagram", "facebook"] }); }} />
+                  <Tile e={e} icon={<Megaphone />} title="Promote something" desc="Tell me what, and I'll do the rest" on={junoTile === "promote"} disabled={busy || !props.canEdit}
+                    onClick={() => setJunoTile("promote")} />
+                  <Tile e={e} icon={<Send />} title="One post everywhere" desc="1 post each for Instagram, Facebook and LinkedIn" on={junoTile === "everywhere"} disabled={busy || !props.canEdit}
+                    onClick={() => { setJunoTile("everywhere"); run({ count: 1, platforms: ["instagram", "facebook", "linkedin"] }); }} />
+                </div>
+                {junoTile === "promote" && (
+                  <Panel className="animate-fade-up p-5">
+                    <Field label="What should we shout about?" hint="An offer, something new, an event, a busy week ahead…">
+                      <input autoFocus value={topic} onChange={(x) => setTopic(x.target.value)} maxLength={600} placeholder="e.g. our new autumn menu, 10% off this weekend…" className={inputCls}
+                        onKeyDown={(x) => { if (x.key === "Enter" && topic.trim()) run({ topic, count: 2, platforms: ["instagram", "facebook"] }); }} />
+                    </Field>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {["A new service", "This week's special", "Behind the scenes", "A customer favourite", "Meet the team"].map((x) => (
                         <button key={x} type="button" onClick={() => setTopic(x)} className="rounded-full bg-soft px-3 py-1 text-[12.5px] text-ink-2 transition hover:bg-line">{x}</button>
                       ))}
                     </div>
-                  </Field>
-                  <Field label="Where do you post?">
-                    <div className="flex flex-wrap gap-2">
-                      {PLATFORMS.map((p) => {
-                        const on = platforms.includes(p.value);
-                        return (
-                          <button key={p.value} type="button" aria-pressed={on}
-                            onClick={() => setPlatforms((ps) => (on ? ps.filter((x) => x !== p.value) : [...ps, p.value]))}
-                            className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium ring-1 transition", on ? "text-white ring-transparent" : "bg-panel text-ink-2 ring-line hover:ring-line-2")}
-                            style={on ? { background: PLATFORM_BG[p.value] } : undefined}>
-                            {on && <Check className="size-3.5" />}{p.label}
-                          </button>
-                        );
-                      })}
+                    <Go e={e} busy={busy} disabled={!topic.trim() || !props.canEdit} onClick={() => run({ topic, count: 2, platforms: ["instagram", "facebook"] })}>Plan my posts</Go>
+                  </Panel>
+                )}
+              </>
+            )}
+
+            {e.id === "ollie" && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {props.scores.map((s) => (
+                  <Panel key={s.id} className="flex flex-col p-5">
+                    <div className="flex items-center gap-4">
+                      <ScoreRing e={e} score={s.score} total={s.total} />
+                      <div className="min-w-0">
+                        <p className="truncate text-[16px] font-semibold">{s.name}</p>
+                        <p className="text-[13px] text-ink-3">{s.score === s.total ? "Every search basic is in place" : s.total - s.score === 1 ? "1 thing to fix" : `${s.total - s.score} things to fix`}</p>
+                      </div>
                     </div>
-                  </Field>
-                  <Field label="Posts for each">
-                    <Segmented options={[1, 2, 3].map((n) => ({ value: n, label: String(n) }))} value={count} onChange={setCount} e={e} />
-                  </Field>
-                </div>
-              )}
-
-              {e.id === "ollie" && (
-                <div className="space-y-3">
-                  <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />
-                  <p className="text-[13.5px] text-ink-3">I&apos;ll read every page, score how it looks in search results and write better titles and descriptions. Nothing changes until you say so.</p>
-                </div>
-              )}
-
-              {e.id === "mae" && (
-                <div className="space-y-4">
-                  <SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} />
-                  <Field label="What kind of email?">
-                    <Segmented options={EMAIL_GOALS} value={goal} onChange={setGoal} e={e} />
-                  </Field>
-                  <Field label="What's the news?" hint="The more you tell me, the better. Add dates, offers or anything people should know.">
-                    <textarea value={details} onChange={(x) => setDetails(x.target.value)} maxLength={1500} rows={4} className={inputCls}
-                      placeholder={goal === "offer" ? "e.g. 20% off all treatments until Sunday" : goal === "event" ? "e.g. late-night opening on Friday 12th from 6pm" : "e.g. we've hired a new stylist and opened on Sundays"} />
-                  </Field>
-                </div>
-              )}
-
-              {(e.id === "ivy" || e.id === "rex" || e.id === "mae") && (
-                <div className="mt-4"><Field label="Tone"><Segmented options={TONES} value={tone} onChange={setTone} e={e} /></Field></div>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={work} disabled={!ready || busy}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_8px_22px_-8px_var(--c)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-50"
-                  style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})`, ["--c" as string]: e.colors.rim }}>
-                  <Sparkles className={cn("size-4", busy && "animate-spin")} />{busy ? "Working on it…" : result ? "Try another version" : ACTION[e.id]}
-                </button>
-                {!props.canEdit && <span className="text-[13px] text-ink-3">You have view-only access to this workspace.</span>}
+                    {s.misses.length > 0 && <ul className="mt-3 space-y-1">{s.misses.slice(0, 3).map((m) => <li key={m} className="flex gap-2 text-[13px] text-ink-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-red-400" />{m}</li>)}</ul>}
+                    <div className="mt-auto pt-4">
+                      <Go e={e} busy={busy && siteId === s.id} disabled={busy || !props.canEdit} onClick={() => { setSiteId(s.id); run({}, s.id); }}>{s.score === s.total ? "Polish my titles" : "Fix it with Ollie"}</Go>
+                    </div>
+                  </Panel>
+                ))}
               </div>
-            </div>
-          )}
+            )}
 
-          {result && (
-            <div className="animate-fade-up space-y-3">
-              {!result.live && (
-                <p className="rounded-xl bg-soft px-3.5 py-2 text-[13px] text-ink-3">
-                  {result.fallback ? "My AI was busy, so this is a template draft." : "This is a template draft."} Read it through and change anything before you use it.
-                </p>
-              )}
-              {result.r.employee === "ivy" && <IvyOut key={result.run} e={e} data={result.r.data} to={usingList ? props.leads.find((l) => l.id === leadId)?.email : undefined} />}
-              {result.r.employee === "rex" && <RexOut key={result.run} e={e} data={result.r.data} reviewId={usingList ? reviewId : undefined} canEdit={props.canEdit} />}
-              {result.r.employee === "juno" && <JunoOut key={result.run} data={result.r.data} />}
-              {result.r.employee === "ollie" && <OllieOut key={result.run} e={e} data={result.r.data} siteId={siteId} canEdit={props.canEdit} />}
-              {result.r.employee === "mae" && <MaeOut key={result.run} e={e} data={result.r.data} />}
-            </div>
-          )}
-        </section>
+            {e.id === "mae" && (
+              <>
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {GOALS.map((g) => <Tile key={g.value} e={e} icon={g.icon} title={g.label} desc={g.desc} on={goal === g.value} disabled={busy} onClick={() => setGoal(g.value)} />)}
+                </div>
+                {goal && (
+                  <Panel className="animate-fade-up p-5">
+                    <Field label="What's the news?" hint="Optional, but the more you tell me, the better. Add dates, offers or anything people should know.">
+                      <textarea autoFocus value={details} onChange={(x) => setDetails(x.target.value)} maxLength={1500} rows={3} className={inputCls} placeholder={GOALS.find((g) => g.value === goal)!.placeholder} />
+                    </Field>
+                    <div className="mt-3"><Segmented options={TONES} value={tone} onChange={setTone} e={e} /></div>
+                    <Go e={e} busy={busy} disabled={!props.canEdit} onClick={() => run({ goal, details })}>Write my email</Go>
+                  </Panel>
+                )}
+              </>
+            )}
+
+            {out && <ResultBlock e={e} out={out} canEdit={props.canEdit} />}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------ inputs */
+/* ------------------------------------------------------------ Ivy and Rex: an inbox with drafts */
 
-const inputCls = "w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-ink-3/70 focus:border-accent focus:ring-4 focus:ring-accent/10";
-const PLATFORM_BG: Record<Platform, string> = {
-  instagram: "linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af)",
-  facebook: "#1877f2",
-  linkedin: "#0a66c2",
-};
+function Inbox({ e, props, pick, setPick, drafts, busy, run, out, tone, setTone, siteId, setSiteId, name, setName, message, setMessage, rating, setRating, grad }: {
+  e: Employee; props: Props; pick: string; setPick: (v: string) => void; drafts: Map<string, WorkRow>; busy: boolean;
+  run: (b: Record<string, unknown>, s?: string) => void; out: Out | null; tone: Tone; setTone: (t: Tone) => void;
+  siteId: string; setSiteId: (v: string) => void; name: string; setName: (v: string) => void; message: string; setMessage: (v: string) => void;
+  rating: number; setRating: (n: number) => void; grad: string;
+}) {
+  const ivy = e.id === "ivy";
+  const items = ivy
+    ? props.leads.map((l) => ({ id: l.id, site: l.site_id, who: l.name || "Visitor", text: l.message, date: l.created_at, rating: 0, email: l.email, handled: !!l.read_at }))
+    : props.reviews.map((r) => ({ id: r.id, site: r.site_id, who: r.name || "Customer", text: r.body, date: r.created_at, rating: r.rating, email: "", handled: !!r.reply }));
+  const current = items.find((i) => i.id === pick);
+  const draft = current ? drafts.get(current.id) : undefined;
+  // What to show on the right: a fresh result for this item, else the saved draft.
+  const shown: Out | null = out && current && (out.r.employee === e.id) && pickMatches(out, current.id, drafts)
+    ? out
+    : draft && current ? { r: { employee: e.id, data: draft.result } as EmployeeResult, live: draft.live, workId: draft.id, siteId: draft.site_id ?? "", run: 0 } : (pick === "paste" ? out : null);
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div>
-      <p className="text-[13.5px] font-semibold">{label}</p>
-      {hint && <p className="text-[12.5px] text-ink-3">{hint}</p>}
-      <div className="mt-2">{children}</div>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
+      <Panel className="h-fit overflow-hidden">
+        <button type="button" onClick={() => setPick("paste")}
+          className={cn("flex w-full items-center gap-3 border-b border-line px-4 py-3.5 text-start transition", pick === "paste" ? "bg-soft" : "hover:bg-soft/60")}>
+          <span className="flex size-9 items-center justify-center rounded-xl text-white" style={{ background: grad }}><ClipboardPaste className="size-4" /></span>
+          <span><span className="block text-[14px] font-semibold">{ivy ? "Paste a message" : "Paste a review"}</span><span className="block text-[12.5px] text-ink-3">{ivy ? "From email, WhatsApp or anywhere" : "From Google, Facebook or anywhere"}</span></span>
+        </button>
+        {items.length === 0 ? (
+          <p className="px-4 py-6 text-center text-[13.5px] text-ink-3">{ivy ? "No enquiries yet. When people use the contact forms on your websites, they'll show up here." : "No reviews yet. When customers review you with the Reviews app, they'll show up here."}</p>
+        ) : (
+          <ul className="max-h-[520px] divide-y divide-line overflow-y-auto">
+            {items.map((i) => {
+              const d = drafts.get(i.id);
+              const chip = d?.status === "done" || (i.handled && !ivy) ? { t: ivy ? "Sent" : "Replied", c: "bg-soft text-ink-3" }
+                : d ? { t: "Draft ready", c: "" } : !i.handled ? { t: ivy ? "New" : "Needs a reply", c: "bg-soft text-ink-2" } : null;
+              return (
+                <li key={i.id}>
+                  <button type="button" onClick={() => setPick(i.id)} aria-pressed={pick === i.id}
+                    className={cn("block w-full px-4 py-3 text-start transition", pick === i.id ? "bg-soft" : "hover:bg-soft/60")}
+                    style={pick === i.id ? { boxShadow: `inset 3px 0 0 ${e.colors.rim}` } : undefined}>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2">{!ivy && <Stars n={i.rating} />}<span className="truncate text-[14px] font-semibold">{i.who}</span></span>
+                      {chip && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", chip.c)} style={chip.t === "Draft ready" ? { background: e.colors.soft, color: e.colors.face } : undefined}>{chip.t}</span>}
+                    </span>
+                    {i.text && <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-3">{i.text}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+
+      <div className="min-w-0 space-y-3">
+        {pick === "paste" || !current ? (
+          <Panel className="p-5">
+            {props.sites.length > 1 && <div className="mb-3"><SitePicker sites={props.sites} siteId={siteId} setSiteId={setSiteId} /></div>}
+            {!ivy && (
+              <div className="mb-3 flex items-center gap-1" role="radiogroup" aria-label="Star rating">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} stars`} onClick={() => setRating(n)}>
+                    <Star className={cn("size-6 transition", n <= rating ? "fill-amber-400 text-amber-400" : "text-ink-3/40")} />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="space-y-3">
+              <input value={name} onChange={(x) => setName(x.target.value)} maxLength={120} placeholder={ivy ? "Their name" : "Reviewer's name"} aria-label={ivy ? "Their name" : "Reviewer's name"} className={inputCls} />
+              <textarea value={message} onChange={(x) => setMessage(x.target.value)} maxLength={4000} rows={5} className={inputCls}
+                placeholder={ivy ? "Paste the message you got, from email, WhatsApp or anywhere…" : "Paste the review, from Google, Facebook or anywhere…"} aria-label={ivy ? "Message" : "Review"} />
+            </div>
+            <div className="mt-3"><Segmented options={TONES} value={tone} onChange={setTone} e={e} /></div>
+            <Go e={e} busy={busy} disabled={message.trim().length < 3 || !props.canEdit} onClick={() => run({ name, message, rating })}>{ivy ? "Write my reply" : "Write the reply"}</Go>
+          </Panel>
+        ) : (
+          <>
+            <Panel className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-[14.5px] font-semibold">{!ivy && <Stars n={current.rating} />}{current.who}{current.email && <span className="font-normal text-ink-3">· {current.email}</span>}</p>
+                <span className="text-[12px] text-ink-3">{formatDateTime(current.date)}</span>
+              </div>
+              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{current.text || "(No written comment)"}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                <Segmented options={TONES} value={tone} onChange={setTone} e={e} />
+                <button type="button" disabled={busy || !props.canEdit} onClick={() => run(ivy ? { leadId: current.id } : { reviewId: current.id }, current.site)}
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold text-white transition hover:brightness-105 disabled:opacity-50" style={{ background: grad }}>
+                  <Sparkles className={cn("size-4", busy && "animate-spin")} />{busy ? "Working on it…" : shown ? "Write another version" : ivy ? "Write my reply" : "Write the reply"}
+                </button>
+              </div>
+            </Panel>
+            {!shown && !busy && <p className="px-1 text-[13.5px] text-ink-3">{ivy ? "I haven't written this one yet. Press the button and I'll draft it in seconds." : "I haven't written this one yet. Press the button and I'll have a reply ready in seconds."}</p>}
+          </>
+        )}
+        {shown && <ResultBlock e={e} out={shown} canEdit={props.canEdit} to={current?.email || undefined} reviewId={!ivy ? current?.id : undefined} />}
+      </div>
     </div>
   );
 }
 
-function Segmented<T extends string | number>({ options, value, onChange, e }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; e: Employee }) {
+function pickMatches(out: Out, id: string, drafts: Map<string, WorkRow>) {
+  return !!out.workId && drafts.get(id)?.id === out.workId;
+}
+
+/* ------------------------------------------------------------ results and history */
+
+function ResultBlock({ e, out, canEdit, to, reviewId }: { e: Employee; out: Out; canEdit: boolean; to?: string; reviewId?: string }) {
   return (
-    <div className="inline-flex flex-wrap gap-1 rounded-full bg-soft p-1" role="radiogroup">
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("rounded-full px-3.5 py-1.5 text-[13.5px] transition", value === o.value ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}
-          style={value === o.value ? { color: e.colors.face } : undefined}>
-          {o.label}
-        </button>
+    <div className="animate-fade-up space-y-3">
+      {!out.live && (
+        <p className="rounded-xl bg-soft px-3.5 py-2 text-[13px] text-ink-3">
+          {out.fallback ? "My AI was busy, so this is a template draft." : "This is a template draft."} Read it through and change anything before you use it.
+        </p>
+      )}
+      {out.r.employee === "ivy" && <IvyOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} to={to} workId={out.workId} canEdit={canEdit} />}
+      {out.r.employee === "rex" && <RexOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} reviewId={reviewId} canEdit={canEdit} workId={out.workId} />}
+      {out.r.employee === "juno" && <JunoOut key={`${out.workId}${out.run}`} data={out.r.data} />}
+      {out.r.employee === "ollie" && <OllieOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
+      {out.r.employee === "mae" && <MaeOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
+    </div>
+  );
+}
+
+function HistoryList({ e, rows, canEdit, sites, onDismiss }: { e: Employee; rows: WorkRow[]; canEdit: boolean; sites: Site[]; onDismiss: (id: string) => void }) {
+  const [open, setOpen] = useState<string | null>(rows[0]?.id ?? null);
+  if (!rows.length) return (
+    <Panel className="p-8 text-center">
+      <EmployeeAvatar id={e.id} className="mx-auto size-20" />
+      <p className="mt-2 text-[15px] font-semibold">Nothing here yet</p>
+      <p className="mt-1 text-[13.5px] text-ink-3">Everything I write for you is kept here, so you can come back to it any time.</p>
+    </Panel>
+  );
+  const siteName = new Map(sites.map((s) => [s.id, s.name]));
+  return (
+    <div className="space-y-2">
+      {rows.map((w) => (
+        <Panel key={w.id} className="overflow-hidden">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <button type="button" onClick={() => setOpen(open === w.id ? null : w.id)} aria-expanded={open === w.id} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ background: e.colors.soft, color: e.colors.face }}>{w.status === "done" ? <Check className="size-4" /> : <Sparkles className="size-4" />}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-semibold">{w.title || e.role}</span>
+                <span className="block text-[12px] text-ink-3">{formatDateTime(w.created_at)}{w.site_id && siteName.get(w.site_id) ? ` · ${siteName.get(w.site_id)}` : ""}{w.status === "done" ? " · Done" : ""}{w.live ? "" : " · Template"}</span>
+              </span>
+              <ChevronDown className={cn("ms-auto size-4 shrink-0 text-ink-3 transition", open === w.id && "rotate-180")} />
+            </button>
+            {canEdit && (
+              <button type="button" aria-label="Clear from history" title="Clear from history" onClick={async () => { const r = await setWorkStatus(w.id, "dismissed"); if (r.ok) onDismiss(w.id); }}
+                className="rounded-lg p-1.5 text-ink-3 transition hover:bg-soft hover:text-ink"><Trash2 className="size-4" /></button>
+            )}
+          </div>
+          {open === w.id && (
+            <div className="border-t border-line bg-canvas/50 p-3">
+              <ResultBlock e={e} out={{ r: { employee: w.employee, data: w.result } as EmployeeResult, live: true, workId: w.id, siteId: w.site_id ?? "", run: 0 }} canEdit={canEdit} reviewId={w.source === "review" ? w.source_id ?? undefined : undefined} />
+            </div>
+          )}
+        </Panel>
       ))}
     </div>
   );
 }
 
-function SitePicker({ sites, siteId, setSiteId }: { sites: Site[]; siteId: string; setSiteId: (v: string) => void }) {
-  if (sites.length === 1) return <p className="text-[13.5px] text-ink-3">Working on <span className="font-semibold text-ink">{sites[0].name}</span></p>;
+/* ------------------------------------------------------------ small parts */
+
+function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("rounded-[22px] bg-panel shadow-card ring-1 ring-line", className)}>{children}</div>;
+}
+
+function TabBtn({ on, onClick, e, children }: { on: boolean; onClick: () => void; e: Employee; children: ReactNode }) {
   return (
-    <label className="block">
-      <span className="text-[13.5px] font-semibold">Which website?</span>
-      <select value={siteId} onChange={(x) => setSiteId(x.target.value)} className={cn(inputCls, "mt-2")}>
+    <button type="button" onClick={onClick} aria-pressed={on}
+      className={cn("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] transition", on ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}
+      style={on ? { color: e.colors.face } : undefined}>{children}</button>
+  );
+}
+
+function Tile({ e, icon, title, desc, on, disabled, onClick }: { e: Employee; icon: ReactNode; title: string; desc: string; on: boolean; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on}
+      className="group flex flex-col items-start rounded-[20px] bg-panel p-4 text-start shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-pop disabled:pointer-events-none disabled:opacity-60"
+      style={on ? { boxShadow: `inset 0 0 0 2px ${e.colors.rim}` } : undefined}>
+      <span className="flex size-10 items-center justify-center rounded-xl text-white [&>svg]:size-5" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>{icon}</span>
+      <span className="mt-3 text-[15px] font-semibold">{title}</span>
+      <span className="mt-0.5 text-[13px] leading-snug text-ink-3">{desc}</span>
+    </button>
+  );
+}
+
+function Go({ e, busy, disabled, onClick, children }: { e: Employee; busy: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled || busy}
+      className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-[0_8px_22px_-10px_var(--c)] transition hover:brightness-105 active:scale-[.98] disabled:opacity-50"
+      style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})`, ["--c" as string]: e.colors.rim }}>
+      <Sparkles className={cn("size-4", busy && "animate-spin")} />{busy ? "Working on it…" : children}
+    </button>
+  );
+}
+
+function SitePicker({ sites, siteId, setSiteId }: { sites: Site[]; siteId: string; setSiteId: (v: string) => void }) {
+  return (
+    <label className="flex flex-wrap items-center gap-2 text-[13.5px]">
+      <span className="font-semibold">Which website?</span>
+      <select value={siteId} onChange={(x) => setSiteId(x.target.value)} className="rounded-full border border-line bg-panel px-3 py-1.5 text-[13.5px]">
         {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
     </label>
   );
 }
 
-function PickOrPaste({ e, mode, setMode, hasList, listLabel, pasteLabel, children }: {
-  e: Employee; mode: "list" | "paste"; setMode: (m: "list" | "paste") => void; hasList: boolean; listLabel: string; pasteLabel: string; children: ReactNode;
-}) {
+export function ScoreRing({ e, score, total, size = 64 }: { e: Employee; score: number; total: number; size?: number }) {
   return (
-    <div>
-      <div className="mb-4">
-        <Segmented e={e} value={mode} onChange={setMode} options={[{ value: "list" as const, label: listLabel }, { value: "paste" as const, label: pasteLabel }]} />
+    <div className="relative flex shrink-0 items-center justify-center rounded-full" style={{ width: size, height: size, background: `conic-gradient(${e.colors.rim} ${(score / Math.max(1, total)) * 360}deg, rgba(120,120,140,.18) 0)` }}>
+      <div className="flex flex-col items-center justify-center rounded-full bg-panel" style={{ width: size - 10, height: size - 10 }}>
+        <span className="text-[17px] font-semibold leading-none">{score}/{total}</span>
       </div>
-      {mode === "list" && !hasList
-        ? <p className="rounded-xl bg-soft px-4 py-6 text-center text-[14px] text-ink-3">Nothing here yet. When people use the forms on your websites, they&apos;ll show up here. You can paste one in the meantime.</p>
-        : children}
     </div>
-  );
-}
-
-function Choice({ e, on, onClick, children }: { e: Employee; on: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={on}
-      className={cn("block w-full rounded-2xl px-4 py-3 text-start ring-1 transition", on ? "ring-2" : "ring-line hover:bg-soft")}
-      style={on ? { background: e.colors.soft, boxShadow: `inset 0 0 0 2px ${e.colors.rim}` } : undefined}>
-      {children}
-    </button>
-  );
-}
-
-function Paste({ e, sites, siteId, setSiteId, name, setName, message, setMessage, who, placeholder }: {
-  e: Employee; sites: Site[]; siteId: string; setSiteId: (v: string) => void; name: string; setName: (v: string) => void;
-  message: string; setMessage: (v: string) => void; who: string; placeholder: string;
-}) {
-  return (
-    <div className="space-y-3" data-employee={e.id}>
-      <SitePicker sites={sites} siteId={siteId} setSiteId={setSiteId} />
-      <input value={name} onChange={(x) => setName(x.target.value)} maxLength={120} placeholder={who} aria-label={who} className={inputCls} />
-      <textarea value={message} onChange={(x) => setMessage(x.target.value)} maxLength={4000} rows={5} placeholder={placeholder} aria-label={placeholder} className={inputCls} />
-    </div>
-  );
-}
-
-function Stars({ n }: { n: number }) {
-  return <span className="inline-flex shrink-0" aria-label={`${n} stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={cn("size-3.5", i <= n ? "fill-amber-400 text-amber-400" : "text-ink-3/30")} />)}</span>;
-}
-
-/* ------------------------------------------------------------ results */
-
-function Copy({ text, label = "Copy", e }: { text: string; label?: string; e?: Employee }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button type="button"
-      onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1800); } catch { /* clipboard blocked */ } }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-soft"
-      style={done && e ? { color: e.colors.face } : undefined}>
-      {done ? <Check className="size-3.5" /> : <ClipboardCopy className="size-3.5" />}{done ? "Copied" : label}
-    </button>
-  );
-}
-
-function OutCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-[22px] bg-panel p-5 shadow-card ring-1 ring-line", className)}>{children}</div>;
-}
-
-function mailto(to: string | undefined, subject: string, body: string) {
-  return `mailto:${to ? encodeURIComponent(to) : ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-function IvyOut({ e, data, to }: { e: Employee; data: IvyResult; to?: string }) {
-  const [subject, setSubject] = useState(data.subject);
-  const [body, setBody] = useState(data.body);
-  return (
-    <OutCard>
-      <label className="block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Subject</label>
-      <input value={subject} onChange={(x) => setSubject(x.target.value)} className={cn(inputCls, "mt-1.5 font-semibold")} />
-      <label className="mt-4 block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Reply</label>
-      <textarea value={body} onChange={(x) => setBody(x.target.value)} rows={Math.min(18, body.split("\n").length + 2)} className={cn(inputCls, "mt-1.5 leading-relaxed")} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <a href={mailto(to, subject, body)} className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-white" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-          <Mail className="size-3.5" />{to ? `Open email to ${to}` : "Open in my email"}
-        </a>
-        <Copy text={body} label="Copy reply" e={e} />
-      </div>
-    </OutCard>
-  );
-}
-
-function RexOut({ e, data, reviewId, canEdit }: { e: Employee; data: RexResult; reviewId?: string; canEdit: boolean }) {
-  const [reply, setReply] = useState(data.reply);
-  const [state, setState] = useState<"idle" | "saving" | "done" | string>("idle");
-  return (
-    <OutCard>
-      <label className="block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Your reply</label>
-      <textarea value={reply} onChange={(x) => setReply(x.target.value)} rows={5} className={cn(inputCls, "mt-1.5 leading-relaxed")} />
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {reviewId && canEdit && (
-          <button type="button" disabled={state === "saving" || state === "done" || !reply.trim()}
-            onClick={async () => { setState("saving"); const r = await replyToReview(reviewId, reply); setState(r.ok ? "done" : r.error); }}
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-white disabled:opacity-60" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-            {state === "done" ? <Check className="size-3.5" /> : <Send className="size-3.5" />}{state === "done" ? "Posted" : state === "saving" ? "Posting…" : "Post reply on my website"}
-          </button>
-        )}
-        <Copy text={reply} label="Copy reply" e={e} />
-      </div>
-      {state === "done" && <p className="mt-3 text-[13px] text-ink-3">Posted. It shows under the review on your website whenever the review is published.</p>}
-      {state !== "idle" && state !== "saving" && state !== "done" && <p className="mt-3 text-[13px] text-red-700">{state}</p>}
-      {!reviewId && <p className="mt-3 text-[13px] text-ink-3">Paste this reply wherever the review was left.</p>}
-    </OutCard>
-  );
-}
-
-function JunoOut({ data }: { data: JunoResult }) {
-  return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {data.posts.map((p, i) => {
-        const full = `${p.text}${p.hashtags.length ? `\n\n${p.hashtags.map((h) => `#${h}`).join(" ")}` : ""}`;
-        return (
-          <OutCard key={i} className="flex flex-col">
-            <span className="inline-flex w-fit rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-white" style={{ background: PLATFORM_BG[p.platform] }}>{PLATFORMS.find((x) => x.value === p.platform)?.label}</span>
-            <p className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed">{p.text}</p>
-            {p.hashtags.length > 0 && <p className="mt-2 text-[13.5px] font-medium text-[#1877f2]">{p.hashtags.map((h) => `#${h}`).join(" ")}</p>}
-            {p.photo && <p className="mt-3 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-2"><span className="font-semibold">Photo idea: </span>{p.photo}</p>}
-            <div className="mt-auto pt-4"><Copy text={full} label="Copy post" /></div>
-          </OutCard>
-        );
-      })}
-    </div>
-  );
-}
-
-function OllieOut({ e, data, siteId, canEdit }: { e: Employee; data: OllieResult; siteId: string; canEdit: boolean }) {
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(data.pages.map((p) => p.pageId)));
-  const [state, setState] = useState<"idle" | "saving" | "done" | string>("idle");
-  const score = data.checks.filter((c) => c.ok).length;
-  return (
-    <div className="space-y-3">
-      <OutCard>
-        <div className="flex flex-wrap items-center gap-5">
-          <div className="relative flex size-20 shrink-0 items-center justify-center rounded-full" style={{ background: `conic-gradient(${e.colors.rim} ${(score / data.checks.length) * 360}deg, var(--color-line, #e5e7eb) 0)` }}>
-            <div className="flex size-16 flex-col items-center justify-center rounded-full bg-panel">
-              <span className="text-[20px] font-semibold leading-none">{score}/{data.checks.length}</span>
-              <span className="text-[10.5px] text-ink-3">today</span>
-            </div>
-          </div>
-          <ul className="grid flex-1 gap-1.5 sm:grid-cols-2">
-            {data.checks.map((c) => (
-              <li key={c.label} className="flex gap-2 text-[13.5px]">
-                {c.ok ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <X className="mt-0.5 size-4 shrink-0 text-red-500" />}
-                <span className={c.ok ? "text-ink-2" : "font-medium"}>{c.label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </OutCard>
-      {data.pages.map((p) => {
-        const on = picked.has(p.pageId);
-        return (
-          <OutCard key={p.pageId}>
-            <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={on} onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(p.pageId)) n.delete(p.pageId); else n.add(p.pageId); return n; })}
-                className="mt-1 size-4 shrink-0" style={{ accentColor: e.colors.rim }} />
-              <span className="min-w-0 flex-1">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">{p.page}</span>
-                <span className="mt-1.5 block rounded-xl bg-soft p-3.5">
-                  <span className="block truncate text-[17px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{p.title}</span>
-                  <span className="mt-1 block text-[13.5px] leading-snug text-ink-2">{p.description}</span>
-                </span>
-                <span className="mt-2 block text-[12.5px] text-ink-3"><span className="font-semibold">Before: </span>{p.oldTitle || "No title"} · {p.oldDescription || "No description"}</span>
-              </span>
-            </label>
-          </OutCard>
-        );
-      })}
-      {data.tips.length > 0 && (
-        <OutCard>
-          <p className="text-[13.5px] font-semibold">Ollie&apos;s tips</p>
-          <ul className="mt-2 space-y-1.5">{data.tips.map((t) => <li key={t} className="flex gap-2 text-[13.5px] text-ink-2"><Sparkles className="mt-0.5 size-3.5 shrink-0" style={{ color: e.colors.rim }} />{t}</li>)}</ul>
-        </OutCard>
-      )}
-      {canEdit && (
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={!picked.size || state === "saving" || state === "done"}
-            onClick={async () => {
-              setState("saving");
-              const r = await applySeoChanges(siteId, data.pages.filter((p) => picked.has(p.pageId)).map(({ pageId, title, description }) => ({ pageId, title, description })));
-              setState(r.ok ? "done" : r.error);
-            }}
-            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14.5px] font-semibold text-white disabled:opacity-60" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-            {state === "done" ? <Check className="size-4" /> : <Sparkles className="size-4" />}
-            {state === "done" ? "Saved to your website" : state === "saving" ? "Saving…" : picked.size === 1 ? "Apply 1 page to my website" : `Apply ${picked.size} pages to my website`}
-          </button>
-          {state === "done" && <span className="text-[13.5px] text-ink-2">Saved in your draft. <Link href={`/editor/${siteId}`} className="font-semibold text-accent hover:underline">Open the editor</Link> and publish to make it live.</span>}
-          {state !== "idle" && state !== "saving" && state !== "done" && <span className="text-[13px] text-red-700">{state}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MaeOut({ e, data }: { e: Employee; data: MaeResult }) {
-  const [subject, setSubject] = useState(data.subjects[0] ?? "");
-  const [body, setBody] = useState(data.body);
-  return (
-    <OutCard>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Pick a subject line</p>
-      <div className="mt-2 space-y-1.5">
-        {data.subjects.map((s) => (
-          <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={subject === s}
-            className={cn("flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-start text-[14.5px] ring-1 transition", subject === s ? "font-semibold" : "ring-line hover:bg-soft")}
-            style={subject === s ? { background: e.colors.soft, boxShadow: `inset 0 0 0 2px ${e.colors.rim}`, color: e.colors.face } : undefined}>
-            {subject === s ? <Check className="size-4 shrink-0" /> : <span className="size-4 shrink-0" />}{s}
-          </button>
-        ))}
-      </div>
-      {data.preview && <p className="mt-3 text-[13px] text-ink-3"><span className="font-semibold">Preview text: </span>{data.preview}</p>}
-      <label className="mt-4 block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Email</label>
-      <textarea value={body} onChange={(x) => setBody(x.target.value)} rows={Math.min(20, body.split("\n").length + 2)} className={cn(inputCls, "mt-1.5 leading-relaxed")} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <a href={mailto(undefined, subject, body)} className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-white" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-          <Mail className="size-3.5" />Open in my email
-        </a>
-        <Copy text={`${subject}\n\n${body}`} label="Copy email" e={e} />
-        <Copy text={subject} label="Copy subject" e={e} />
-      </div>
-    </OutCard>
   );
 }
 

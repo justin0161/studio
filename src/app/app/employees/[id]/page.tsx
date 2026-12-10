@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { employeeById } from "@/lib/employees/roster";
-import { EmployeeDesk, type DeskLead, type DeskReview } from "./EmployeeDesk";
+import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
+import { EmployeeDesk } from "./EmployeeDesk";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const e = employeeById((await params).id);
@@ -17,25 +18,26 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   if (!e) notFound();
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data: sites } = await supabase.from("sites").select("id,name,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false });
 
-  let leads: DeskLead[] = [];
-  let reviews: DeskReview[] = [];
-  if (e.id === "ivy") {
-    const { data } = await supabase.from("leads").select("id,site_id,name,email,message,read_at,created_at").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(30);
-    leads = (data ?? []) as DeskLead[];
-  }
-  if (e.id === "rex") {
-    const { data } = await supabase.from("reviews").select("id,site_id,name,rating,body,reply,created_at").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(30);
-    reviews = (data ?? []) as DeskReview[];
-  }
+  const [{ data: sites }, work, duty] = await Promise.all([
+    supabase.from("sites").select("id,name,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
+    loadWork(supabase, ctx, e.id),
+    e.id === "ivy" || e.id === "rex" ? loadDuty(supabase, ctx) : Promise.resolve(null),
+  ]);
+  let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
+  if (e.id === "ivy") leads = await loadLeads(supabase, ctx);
+  if (e.id === "rex") reviews = await loadReviews(supabase, ctx);
+  if (e.id === "ollie") scores = await siteScores(supabase, ctx);
 
   return (
     <EmployeeDesk
       employeeId={e.id}
       sites={(sites ?? []).map((s) => ({ id: s.id, name: s.name, live: s.status === "published" }))}
+      scores={scores}
       leads={leads}
       reviews={reviews}
+      work={work}
+      duty={duty ? duty[e.id as "ivy" | "rex"] : null}
       canEdit={canEdit(ctx.role)}
       initialLead={sp.lead}
       initialReview={sp.review}
