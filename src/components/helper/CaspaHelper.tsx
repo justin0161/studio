@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, BellOff, BellRing, Clapperboard, EyeOff, X } from "lucide-react";
 import { openIntro } from "@/lib/intro";
 import { ARTICLES, pageHelp, searchGuide, type HelpLink } from "@/lib/help/guide";
-import { GHOST_PATH, GHOST_VIOLET } from "@/components/ui";
+import { GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_VIOLET } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/RichText";
 
@@ -15,7 +15,7 @@ import { RichText } from "@/components/ui/RichText";
 export type Mood = "idle" | "happy" | "think" | "sleep" | "surprised";
 const FIT = "scale(0.0333333) translate(-277 -22)";
 // Eye centres in the 32-unit box (traced from the brand artwork).
-const EYES = [{ x: 20.5, y: 11.8, rx: 1.7, ry: 2.2, r: -6 }, { x: 26.3, y: 11, rx: 1.5, ry: 2.05, r: -8 }];
+const EYES = [{ x: 20.5, y: 11.7, rx: 1.55, ry: 2, r: 0 }, { x: 26.2, y: 11, rx: 1.45, ry: 1.9, r: 0 }];
 
 /** The Caspa ghost with expressions. Eyes follow `look` (-1..1 on each axis). Plain eyes and an easy smile: friendly, not cutesy. */
 export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { x: number; y: number }; className?: string }) {
@@ -24,22 +24,22 @@ export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { 
   const squint = mood === "happy" ? 0.82 : mood === "surprised" ? 1.12 : 1;
   return (
     <svg viewBox="0 0 32 32" className={cn("overflow-visible", className)} aria-hidden>
-      <path transform={FIT} d={GHOST_PATH} fill="#fff" stroke={GHOST_VIOLET} strokeWidth="52" strokeLinejoin="round" strokeLinecap="round" />
+      <path transform={FIT} d={GHOST_PATH} fill={GHOST_VIOLET} stroke={GHOST_RIM} strokeWidth="40" strokeLinejoin="round" strokeLinecap="round" />
       <g style={{ transform: `translate(${lx}px, ${ly}px)`, transition: "transform .18s ease-out" }}>
         {EYES.map((e, i) =>
           mood === "sleep" ? (
-            <path key={i} d={`M${e.x - 1.4} ${e.y + 0.4}L${e.x + 1.4} ${e.y + 0.1}`} fill="none" stroke={GHOST_VIOLET} strokeWidth=".95" strokeLinecap="round" />
+            <path key={i} d={`M${e.x - 1.4} ${e.y + 0.4}L${e.x + 1.4} ${e.y + 0.1}`} fill="none" stroke={GHOST_FACE} strokeWidth=".95" strokeLinecap="round" />
           ) : (
             <g key={i} className="helper-blink" style={{ transformOrigin: `${e.x}px ${e.y}px` }}>
-              <ellipse cx={e.x} cy={e.y} rx={e.rx * (mood === "surprised" ? 1.1 : 1)} ry={e.ry * squint} transform={`rotate(${e.r} ${e.x} ${e.y})`} fill={GHOST_VIOLET} />
+              <ellipse cx={e.x} cy={e.y} rx={e.rx * (mood === "surprised" ? 1.1 : 1)} ry={e.ry * squint} transform={`rotate(${e.r} ${e.x} ${e.y})`} fill={GHOST_FACE} />
             </g>
           ),
         )}
       </g>
-      {mood === "happy" && <path d="M21.3 15.1Q23.8 17.7 26.3 14.4" fill="none" stroke={GHOST_VIOLET} strokeWidth="1" strokeLinecap="round" />}
-      {(mood === "idle" || mood === "think") && <path d="M21.8 15.6Q24.2 16.6 26 14.6" fill="none" stroke={GHOST_VIOLET} strokeWidth=".95" strokeLinecap="round" />}
-      {mood === "sleep" && <path d="M22.6 15.6L25.2 15.2" fill="none" stroke={GHOST_VIOLET} strokeWidth=".9" strokeLinecap="round" />}
-      {mood === "surprised" && <ellipse cx="23.8" cy="15.9" rx=".8" ry="1" fill={GHOST_VIOLET} />}
+      {mood === "happy" && <path d="M21.6 15.1Q23.9 17 26 14.5" fill="none" stroke={GHOST_FACE} strokeWidth="1" strokeLinecap="round" />}
+      {(mood === "idle" || mood === "think") && <path d="M22 15.4Q24 16.2 25.7 14.8" fill="none" stroke={GHOST_FACE} strokeWidth=".95" strokeLinecap="round" />}
+      {mood === "sleep" && <path d="M22.6 15.6L25.2 15.2" fill="none" stroke={GHOST_FACE} strokeWidth=".9" strokeLinecap="round" />}
+      {mood === "surprised" && <ellipse cx="23.8" cy="15.9" rx=".8" ry="1" fill={GHOST_FACE} />}
     </svg>
   );
 }
@@ -151,7 +151,7 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
   const ghost = (size: string) => (
     <span className={cn("caspa-mini relative shrink-0", size)}>
       <span className="helper-body absolute inset-0 block"><GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_3px_6px_rgba(86,73,194,.25)]" /></span>
-      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#9e97dc] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#9e97dc]")} />}
+      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#4b37d2] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#4b37d2]")} />}
     </span>
   );
 
@@ -560,7 +560,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 }
 
 function Pulse(): ReactNode {
-  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#9e97dc] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
+  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#4b37d2] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
 }
 
 let lifts = 0;

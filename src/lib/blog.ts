@@ -1,3 +1,4 @@
+import type { TopicId } from "@/lib/content/types";
 /**
  * Blog posts: practical advice for small business websites. Write from experience and common
  * sense. No made-up statistics or quotes; if a fact needs a source, link to it or leave it out.
@@ -11,15 +12,19 @@ export type BlogPost = {
   readMinutes: number;
   intro: string;
   sections: { heading: string; paragraphs: string[]; list?: string[] }[];
+  topic?: TopicId;
+  related?: string[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "small-business-website-checklist",
     title: "What every small business website needs: a simple checklist",
-    description: "A plain-English checklist of what a small business website needs to win customers: clear words, contact details, proof, photos, a page for each service and the basics that help you get found on Google.",
+    description: "A plain-English checklist of what a small business website needs to win customers: clear words, contact details, proof, photos and the basics of being found.",
     published: "2026-12-09",
     readMinutes: 6,
+    topic: "start",
+    related: ["/blog/what-pages-should-a-small-business-website-have", "/blog/website-launch-checklist", "/blog/how-to-get-your-business-on-google", "/websites-for"],
     intro: "Most small business websites don't need to be clever. They need to answer a visitor's questions quickly and make it easy to get in touch. Here's what to check, in the order visitors notice it.",
     sections: [
       {

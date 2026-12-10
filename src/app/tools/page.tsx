@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowRight, QrCode } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Code2, Contrast, Link2, QrCode, Search } from "lucide-react";
+import { TOOL_PAGES } from "@/lib/content/tools";
 import { MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { DOMAINS, marketingHref } from "@/lib/domains";
@@ -16,8 +17,11 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const ICONS = { serp: Search, contrast: Contrast, schema: Code2, plain: BookOpenCheck, utm: Link2 };
+
 const TOOLS = [
   { href: "/tools/qr-code-generator", icon: QrCode, name: "QR code generator", text: "QR codes for your website, Wi-Fi, email, phone or texts. Download as PNG or SVG." },
+  ...TOOL_PAGES.map((t) => ({ href: `/tools/${t.slug}`, icon: ICONS[t.tool], name: t.name, text: t.blurb })),
 ];
 
 export default function ToolsIndex() {

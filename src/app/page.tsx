@@ -18,7 +18,7 @@ import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
-import { GHOST_EYES, GHOST_PATH, GHOST_SMILE, GHOST_VIOLET, Logo } from "@/components/ui";
+import { GHOST_EYES, GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_SMILE, GHOST_VIOLET, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { PhoneVideo } from "@/components/marketing/PhoneVideo";
@@ -95,15 +95,15 @@ function HeroGhost({ className }: { className?: string }) {
         <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
           <defs>
             <linearGradient id="hero-ghost-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity=".09" />
-              <stop offset="1" stopColor="#fff" stopOpacity=".015" />
+              <stop offset="0" stopColor={GHOST_VIOLET} />
+              <stop offset="1" stopColor="#170c4d" />
             </linearGradient>
           </defs>
-          <path d={GHOST_PATH} fill="url(#hero-ghost-fill)" stroke={GHOST_VIOLET} strokeOpacity=".75" strokeWidth="26" strokeLinejoin="round" strokeLinecap="round" />
-          <g className="hero-ghost-eyes" fill={GHOST_VIOLET} fillOpacity=".9">
+          <path d={GHOST_PATH} fill="url(#hero-ghost-fill)" stroke={GHOST_RIM} strokeOpacity=".9" strokeWidth="18" strokeLinejoin="round" strokeLinecap="round" />
+          <g className="hero-ghost-eyes" fill={GHOST_FACE} fillOpacity=".92">
             {GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}
           </g>
-          <path d={GHOST_SMILE} fill="none" stroke={GHOST_VIOLET} strokeOpacity=".9" strokeWidth="26" strokeLinecap="round" />
+          <path d={GHOST_SMILE} fill="none" stroke={GHOST_FACE} strokeOpacity=".92" strokeWidth="24" strokeLinecap="round" />
         </svg>
       </div>
     </div>

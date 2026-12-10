@@ -1,4 +1,5 @@
-import { marketingHref } from "@/lib/domains";
+import { marketingHref, pressHref } from "@/lib/domains";
+import { ANNOUNCEMENTS } from "@/lib/content/announcements";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 
 /**
@@ -15,14 +16,17 @@ export type PressItem = {
   href: string;
 };
 
-export const PRESS_ITEMS: PressItem[] = SWITCH_GUIDES.map((g) => ({
+export const PRESS_ITEMS: PressItem[] = [
+  ...ANNOUNCEMENTS.map((a) => ({ id: a.slug, kind: "Announcement" as const, title: a.title, summary: a.description, published: a.published, href: pressHref(a.slug) })),
+  ...SWITCH_GUIDES.map((g) => ({
   id: g.slug,
   kind: "Guide" as const,
   title: g.closed ? `Caspa Studio publishes a guide for former ${g.service} users` : `Caspa Studio publishes a guide for ${g.service} users before the ${g.date} shutdown`,
   summary: g.description,
   published: g.published,
   href: marketingHref(`/alternatives/${g.slug}`),
-})).sort((a, b) => b.published.localeCompare(a.published));
+  })),
+].sort((a, b) => b.published.localeCompare(a.published));
 
 export function pressDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);

@@ -290,7 +290,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The menu scrolls; Ask Caspa, the plan and the account stay pinned at the foot. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Caspa Studio home" className="rounded-lg"><Logo className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Caspa Studio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
