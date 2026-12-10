@@ -3,7 +3,7 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
   GraduationCap,
   ArrowRight, ArrowUpRight, BarChart3, Building2, Check, Globe, History, ImageIcon, Inbox, LayoutTemplate, Menu, MessageSquareText,
-  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, ShoppingBag, CalendarCheck, Star, Users, Workflow,
+  MousePointerClick, Rocket, ShieldCheck, Sparkles, Store, Star,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
@@ -140,7 +140,7 @@ export default async function Home() {
     <div className="min-h-dvh bg-white text-[#151420]">
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-[#fbf9f6]">
+      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Caspa Studio home"><Logo className="text-[19px]" /></Link>
           <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
@@ -169,28 +169,30 @@ export default async function Home() {
       </header>
 
       {/* ------------------------------------------------------------ hero */}
-      <section className="bg-[#100e0b]">
-        <div className="relative isolate overflow-hidden bg-[#100e0b] px-5 pt-16 text-center text-white sm:px-8 sm:pt-24">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_100%,rgba(90,72,224,.38),transparent_70%),radial-gradient(40%_35%_at_50%_0%,rgba(255,170,120,.12),transparent_70%)]" />
-          <div className="pointer-events-none absolute inset-0 -z-10 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(60%_55%_at_50%_30%,black,transparent)]" />
-          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-35 sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-55 lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
+      <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_70%)]">
+        <div className="relative isolate overflow-hidden px-5 pt-16 text-center text-[#151420] sm:px-8 sm:pt-24">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.12),transparent_70%)]" />
+          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.10] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.14] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <h1 className="mx-auto mt-7 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
-          <p className="mx-auto mt-5 text-[1.35rem] font-medium tracking-tight text-[#c4bef5] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/60">Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.</p>
-          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" dark /></div>
-          <ul className="mx-auto mt-7 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Built in">
+          <h1 className="mx-auto mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
+          <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.</p>
+          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" /></div>
+          <p className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Hosting included</span><span className="whitespace-nowrap">Made in the UK</span></p>
+
+          {/* What you get, in three plain steps that match "Build it. Run it. Grow it." */}
+          <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
-              { icon: ShoppingBag, label: "Sell products", app: "store" },
-              { icon: CalendarCheck, label: "Take bookings", app: "bookings" },
-              { icon: Star, label: "Collect reviews", app: "reviews" },
-              { icon: Users, label: "Manage customers", app: "contacts" },
-              { icon: Workflow, label: "Automate workflows", app: "automations" },
-            ].map(({ icon: Icon, label, app }) => (
-              <li key={app}><a href={appHref(`/app/apps/${app}`)} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[.07] px-3.5 text-[13.5px] font-medium text-white/80 ring-1 ring-white/10 transition hover:bg-white/[.12] hover:text-white"><Icon className="size-4 text-[#c4bef5]" />{label}</a></li>
+              { icon: Sparkles, step: "Build it", text: "Describe your business in a sentence and get a complete website, with words and photos, in minutes." },
+              { icon: Inbox, step: "Run it", text: "Orders, bookings, enquiries and customers all land in one simple dashboard." },
+              { icon: Star, step: "Grow it", text: "Collect reviews, grow an email list and let workflows handle the follow-ups for you." },
+            ].map(({ icon: Icon, step, text }) => (
+              <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#efedff] text-[#3a2fb4]"><Icon className="size-5" /></span>
+                <span><span className="block text-[15.5px] font-semibold">{step}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#4a4658]">{text}</span></span>
+              </li>
             ))}
-          </ul>
-          <p className="mx-auto mt-5 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-white/50"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Hosting included</span><span className="whitespace-nowrap">Made in the UK</span></p>
+          </ol>
 
           {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
           <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
@@ -204,7 +206,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-white/40">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
+        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
       </section>
 
       {/* ------------------------------------------------------------ who it's for */}
