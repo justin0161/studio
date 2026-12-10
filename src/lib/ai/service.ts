@@ -4,7 +4,7 @@ import { aiLive } from "@/lib/config";
 import { monthStart, type AppContext } from "@/lib/data";
 import { costUsd, DEFAULT_MODEL } from "./claude";
 
-export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help" | "translate";
+export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help" | "translate" | "employee";
 
 export class LimitError extends Error {}
 
@@ -28,8 +28,8 @@ export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promi
   const rows = data ?? [];
   return {
     // Helper answers and translations share the cost cap but are not website generations.
-    liveUsed: rows.filter((r) => !r.demo && r.success && r.kind !== "help" && r.kind !== "translate").length,
-    demoUsed: rows.filter((r) => r.demo && r.kind !== "help" && r.kind !== "translate").length,
+    liveUsed: rows.filter((r) => !r.demo && r.success && !["help", "translate", "employee"].includes(r.kind)).length,
+    demoUsed: rows.filter((r) => r.demo && !["help", "translate", "employee"].includes(r.kind)).length,
     limit: ctx.plan.ai_generations_per_month + bonus, // includes AI boosts bought with Caspa Points
     costUsd: rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0),
     costCap: Number(ctx.plan.ai_cost_cap_usd),
@@ -37,13 +37,14 @@ export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promi
 }
 
 /** Server-side checks before any AI request. Demo generations are free and don't count towards the monthly allowance. */
-export async function checkAiAllowed(supabase: SupabaseClient, ctx: AppContext) {
+/** `costOnly`: for writing jobs that aren't website generations (they share the cost cap, not the generation count). */
+export async function checkAiAllowed(supabase: SupabaseClient, ctx: AppContext, opts: { costOnly?: boolean } = {}) {
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count } = await supabase.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", ctx.userId).gte("created_at", since);
   if ((count ?? 0) >= 8) throw new LimitError("You're going a little fast. Please wait a minute and try again.");
   if (!aiLive()) return;
   const u = await getUsage(supabase, ctx);
-  if (u.liveUsed >= u.limit) throw new LimitError(`You've used all ${u.limit} AI generations included in the ${ctx.plan.name} plan this month. Upgrade for more.`);
+  if (!opts.costOnly && u.liveUsed >= u.limit) throw new LimitError(`You've used all ${u.limit} AI generations included in the ${ctx.plan.name} plan this month. Upgrade for more.`);
   if (u.costUsd >= u.costCap) throw new LimitError("You've reached this month's AI usage allowance for your plan. Upgrade for more.");
 }
 

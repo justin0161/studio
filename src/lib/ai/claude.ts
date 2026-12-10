@@ -245,3 +245,19 @@ Reply with ONLY a JSON object mapping each item's number to its translation, for
   for (const [k, v] of Object.entries(j ?? {})) if (typeof v === "string" && /^\d+$/.test(k)) out[Number(k)] = v;
   return { out, input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? TRANSLATE_MODEL };
 }
+
+/** A short writing job for one of the AI employees. Returns the parsed JSON; the caller validates it. */
+export async function claudeTask(opts: { model: string; system: string; prompt: string; maxTokens?: number }): Promise<{ json: unknown; input: number; output: number; model: string }> {
+  const msg = await client().beta.messages.create({
+    model: opts.model,
+    max_tokens: opts.maxTokens ?? 6000,
+    system: opts.system,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    messages: [{ role: "user", content: opts.prompt }],
+  });
+  if (msg.stop_reason === "refusal") throw new Error("This request was declined.");
+  const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+  return { json: extractJson(text), input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? opts.model };
+}

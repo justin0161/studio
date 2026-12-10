@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, EyeOff, Inbox, Loader2, MessageSquareReply, Settings2, Star, Trash2 } from "lucide-react";
-import { Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
+import Link from "next/link";
+import { Check, EyeOff, Inbox, Loader2, MessageSquareReply, Settings2, Sparkles, Star, Trash2 } from "lucide-react";
+import { Button, buttonClass, Card, Input, Label, Select, Textarea } from "@/components/ui";
 import { REVIEW_STATUS, type ReviewSettings, type ReviewStatus } from "@/lib/apps/reviews";
 import { deleteReview, replyToReview, setReviewStatus } from "@/app/actions/app-data";
 import { cn } from "@/lib/utils";
@@ -139,6 +140,7 @@ export function ReviewsApp(props: {
                           {r.status !== "approved" && <Button size="sm" variant="accent" onClick={() => setStatus(r.id, "approved")}><Check className="size-3.5" />Publish</Button>}
                           {r.status !== "hidden" && <Button size="sm" variant="secondary" onClick={() => setStatus(r.id, "hidden")}><EyeOff className="size-3.5" />Hide</Button>}
                           {replying !== r.id && <Button size="sm" variant="ghost" onClick={() => { setReplying(r.id); setDraft(r.reply ?? ""); }}><MessageSquareReply className="size-3.5" />{r.reply ? "Edit reply" : "Reply"}</Button>}
+                          {replying !== r.id && !r.reply && <Link href={`/app/employees/rex?review=${r.id}`} className={buttonClass("ghost", "sm")}><Sparkles className="size-3.5 text-amber-600" />Ask Rex</Link>}
                           <Button size="sm" variant="ghost" className="ms-auto text-bad" aria-label="Delete review" onClick={() => confirm("Delete this review for good?") && act(r.id, () => deleteReview(r.id), () => setRows((x) => x.filter((y) => y.id !== r.id)))}><Trash2 className="size-3.5" /></Button>
                         </>
                       )}

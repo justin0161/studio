@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { employeeById } from "@/lib/employees/roster";
+import { BarChart3, Bell, Blocks, Bot, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -131,6 +132,7 @@ const GROUPS: Group[] = [
   { title: "Main", items: [
     { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
     { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
@@ -369,6 +371,10 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
     const s = parts[3] && sites.find((x) => x.id === parts[3]);
     if (s) crumbs.push({ label: s.name });
+  } else if (top === "employees") {
+    crumbs.push({ label: "AI employees", href: parts[2] ? "/app/employees" : undefined });
+    const em = parts[2] ? employeeById(parts[2]) : undefined;
+    if (em) crumbs.push({ label: em.name });
   } else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Caspa Points" });
   else if (top === "learn") {
@@ -492,7 +498,7 @@ export function AppShell(props: Props) {
         <div className="ms-auto flex items-center gap-0.5">
           <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />
-          <button onClick={() => setPalette(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Search or jump to"><Search className="size-5" /></button>
+          <button onClick={() => setPalette(true)} className="hidden rounded-lg p-2 text-ink-2 hover:bg-soft min-[400px]:block" aria-label="Search or jump to"><Search className="size-5" /></button>
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
