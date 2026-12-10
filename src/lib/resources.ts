@@ -2,6 +2,7 @@ import { marketingHref, pressHref } from "@/lib/domains";
 
 /** The Resources menu: every public section that helps people decide, learn or get something done. */
 export const RESOURCES = [
+  { label: "Free web address", text: "Your own yourname.caspa.website, free", href: () => marketingHref("/free-website-address") },
   { label: "Blog", text: "Tips for small business websites", href: () => marketingHref("/blog") },
   { label: "For your business", text: "Website ideas for your kind of business", href: () => marketingHref("/websites-for") },
   { label: "Compare", text: "Caspa Studio side by side with others", href: () => marketingHref("/compare") },

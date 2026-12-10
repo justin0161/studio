@@ -51,6 +51,7 @@ const STATIC: Record<string, PageInfo> = {
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
   "/tools": { title: "Free tools for small businesses", description: "Useful, free and no sign-up needed.", kind: "Free tools" },
   "/tools/qr-code-generator": { title: "Free QR code generator", description: "QR codes for your website, Wi-Fi, email, phone or texts.", kind: "Free tool" },
+  "/free-website-address": { title: "Free website address: yourname.caspa.website", description: "A free, secure web address with hosting included, on every plan.", kind: "Free tool" },
   "/learn": { title: "Free website courses", description: "Learn to build and grow your website, step by step.", kind: "Courses" },
   "/about": { title: "About Caspa Studio", description: "Who we are and what we're building.", kind: "About" },
   "/enterprise": { title: "Caspa Studio for larger teams", description: "Custom plans for bigger organisations.", kind: "Enterprise" },

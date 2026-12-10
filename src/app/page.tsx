@@ -158,7 +158,7 @@ export default async function Home() {
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From bookings and enquiries to customers, reviews and automation. All in one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" /></div>
-          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Free yourbusiness.caspa.website address</span><span className="whitespace-nowrap">Hosting included</span></p>
+          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a><span className="whitespace-nowrap">Hosting included</span></p>
 
           {/* What you get, in three plain steps that match "Build it. Run it. Grow it." */}
           <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">

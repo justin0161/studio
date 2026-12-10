@@ -157,12 +157,12 @@ export function Meter({ value, max }: { value: number; max: number }) {
  */
 /** The Caspa ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
-/** Deep brand purple for Caspa's body, a slightly lighter rim so it stays crisp on dark backgrounds, and white features. */
-export const GHOST_VIOLET = "#2a1a86";
-export const GHOST_RIM = "#4b37d2";
-export const GHOST_FACE = "#ffffff";
 /** The Caspa Studio logo: a white ghost with a bright purple outline and purple eyes. */
 export const LOGO_PURPLE = "#7428ea";
+/** Caspa the mascot matches the logo: a white body, the logo purple for the outline and the face. */
+export const GHOST_VIOLET = "#ffffff";
+export const GHOST_RIM = LOGO_PURPLE;
+export const GHOST_FACE = LOGO_PURPLE;
 /** Eyes and a small, easy smile, in the artwork's source units (shared by every drawing of the ghost). */
 export const GHOST_EYES = [{ cx: 892, cy: 372, rx: 46, ry: 60, r: 0 }, { cx: 1062, cy: 352, rx: 43, ry: 57, r: 0 }];
 export const GHOST_SMILE = "M940 484Q1000 506 1050 470";
@@ -173,7 +173,7 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
     <svg viewBox="0 0 32 32" className={cn("caspa-ghost size-8 shrink-0 overflow-visible", className)} aria-hidden>
       <g className="gh-float">
         <g className="gh-body">
-          <path transform={GHOST_FIT} d={GHOST_PATH} fill={GHOST_VIOLET} stroke={GHOST_RIM} strokeWidth="40" strokeLinejoin="round" strokeLinecap="round" />
+          <path transform={GHOST_FIT} d={GHOST_PATH} fill={GHOST_VIOLET} stroke={GHOST_RIM} strokeWidth="52" strokeLinejoin="round" strokeLinecap="round" />
           <g className="gh-look">
             <g className="gh-eyes" fill={GHOST_FACE}>
               <g transform={GHOST_FIT}>

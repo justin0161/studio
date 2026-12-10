@@ -24,7 +24,7 @@ export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { 
   const squint = mood === "happy" ? 0.82 : mood === "surprised" ? 1.12 : 1;
   return (
     <svg viewBox="0 0 32 32" className={cn("overflow-visible", className)} aria-hidden>
-      <path transform={FIT} d={GHOST_PATH} fill={GHOST_VIOLET} stroke={GHOST_RIM} strokeWidth="40" strokeLinejoin="round" strokeLinecap="round" />
+      <path transform={FIT} d={GHOST_PATH} fill={GHOST_VIOLET} stroke={GHOST_RIM} strokeWidth="52" strokeLinejoin="round" strokeLinecap="round" />
       <g style={{ transform: `translate(${lx}px, ${ly}px)`, transition: "transform .18s ease-out" }}>
         {EYES.map((e, i) =>
           mood === "sleep" ? (
@@ -151,7 +151,7 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
   const ghost = (size: string) => (
     <span className={cn("caspa-mini relative shrink-0", size)}>
       <span className="helper-body absolute inset-0 block"><GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_3px_6px_rgba(86,73,194,.25)]" /></span>
-      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#4b37d2] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#4b37d2]")} />}
+      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#7428ea] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#7428ea]")} />}
     </span>
   );
 
@@ -168,15 +168,28 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
   return (
     <button ref={ref} onClick={go} aria-expanded={s.open} aria-haspopup="dialog"
       onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
-      className={cn("group relative flex h-12 w-full items-center gap-3 overflow-hidden rounded-[12px] ps-2 pe-2.5 text-start ring-1 ring-inset transition-all duration-200",
-        s.open ? "bg-accent-soft ring-accent/25" : "bg-gradient-to-r from-[#f1f0fa] to-panel ring-line hover:ring-accent/30 dark:from-[#201c47]")}>
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/40 blur-sm transition-transform duration-700 group-hover:translate-x-[420%] dark:bg-white/10" />
-      {ghost("size-8")}
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] font-semibold leading-tight text-ink">Ask Caspa</span>
-        <span className={cn("block truncate text-[11.5px] leading-tight", s.alert ? "font-medium text-[#7065cc]" : "text-ink-3")}>{status}</span>
+      className={cn("group relative block w-full overflow-hidden rounded-[16px] p-2.5 text-start ring-1 ring-inset transition-all duration-300",
+        s.open
+          ? "bg-[linear-gradient(145deg,#efe8ff,#f8f3ff)] ring-[#7428ea]/30 dark:bg-[linear-gradient(145deg,#2a2052,#1c1838)]"
+          : "bg-[linear-gradient(145deg,#f5f0ff_0%,#fbf8ff_60%,#fff5fb_100%)] ring-[#7428ea]/12 hover:-translate-y-px hover:shadow-[0_14px_30px_-18px_rgba(116,40,234,.55)] hover:ring-[#7428ea]/30 dark:bg-[linear-gradient(145deg,#221c45,#18162e)]")}>
+      {/* Soft purple glow and a light sweep on hover */}
+      <span aria-hidden className="pointer-events-none absolute -end-6 -top-8 size-20 rounded-full bg-[#7428ea]/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-[#7428ea]/30" />
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/50 blur-sm transition-transform duration-700 group-hover:translate-x-[420%] dark:bg-white/10" />
+      <span className="relative flex items-center gap-2.5">
+        {ghost("size-9")}
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-[13.5px] font-semibold leading-tight text-ink">Ask Caspa
+            <span className="relative flex size-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e]/60 motion-reduce:hidden" /><span className="relative size-1.5 rounded-full bg-[#22c55e]" /></span>
+          </span>
+          <span className={cn("mt-0.5 block truncate text-[11.5px] leading-tight", s.alert ? "font-medium text-[#7428ea]" : "text-ink-3")}>{status}</span>
+        </span>
       </span>
-      <kbd aria-hidden className="hidden rounded-md bg-panel px-1.5 py-px font-sans text-[11px] text-ink-3 ring-1 ring-line [@media(pointer:fine)]:inline">?</kbd>
+      {/* Looks like a message box, so it's obvious you can just ask */}
+      <span className="relative mt-2.5 flex h-8 items-center gap-2 rounded-[10px] bg-white/80 ps-2.5 pe-1 text-[12px] text-ink-3 shadow-[0_1px_2px_rgba(116,40,234,.08)] ring-1 ring-inset ring-[#7428ea]/10 dark:bg-white/5">
+        <span className="min-w-0 flex-1 truncate">Ask me anything…</span>
+        <kbd aria-hidden className="hidden rounded bg-soft px-1 font-sans text-[10.5px] text-ink-3 [@media(pointer:fine)]:inline">?</kbd>
+        <span aria-hidden className="flex size-6 items-center justify-center rounded-[7px] bg-[#7428ea] text-white transition group-hover:scale-105"><ArrowUp className="size-3.5" strokeWidth={2.5} /></span>
+      </span>
     </button>
   );
 }
@@ -436,7 +449,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       {open && (
         <section role="dialog" aria-label="Caspa, your helper"
           className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? "max-h-[min(580px,calc(100dvh-1.5rem))]" : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", "origin-bottom-left overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
-          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#4a3ad0,#5a4fc4)] px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#7428ea,#9b4dff)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold leading-tight">Caspa</p>
@@ -510,7 +523,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
       {cheer && !open && (
         <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
-          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#4a3ad0,#5a4fc4)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7428ea,#9b4dff)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
             <span aria-hidden className="pointer-events-none absolute -end-3 -top-3 text-[44px] opacity-20">✦</span>
             <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute end-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
             <p className="pe-5 font-medium">{cheer}</p>
@@ -560,7 +573,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 }
 
 function Pulse(): ReactNode {
-  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#4b37d2] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
+  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#7428ea] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
 }
 
 let lifts = 0;
