@@ -2,7 +2,7 @@
 // Shared by the server (prompts) and the browser (cards and workspaces), so nothing secret lives here.
 
 export type EmployeeId = "ivy" | "rex" | "juno" | "ollie" | "mae";
-export type Accessory = "headset" | "monocle" | "heart-shades" | "magnifier" | "beret";
+export type Accessory = "headset" | "bowtie" | "sunglasses" | "glasses" | "beret";
 
 export type Employee = {
   id: EmployeeId;
@@ -47,11 +47,11 @@ export const EMPLOYEES: Employee[] = [
     name: "Rex",
     role: "Reviews manager",
     tagline: "Replies to every review with grace, even the tricky ones.",
-    personality: "A gentleman of the old school, moustache and all. Calm, gracious and unflappable, Rex never takes the bait and always leaves a good impression.",
+    personality: "A gentleman of the old school, bow tie and all. Calm, gracious and unflappable, Rex never takes the bait and always leaves a good impression.",
     does: ["Reads the reviews on your websites", "Writes a thoughtful public reply", "Posts it on your website in one click"],
     hello: "Good to see you. I'm Rex. Choose a review and I'll write a reply you'll be proud of.",
     working: ["Reading the review…", "Finding the right tone…", "Polishing the reply…"],
-    accessory: "monocle",
+    accessory: "bowtie",
     catchphrase: "Every review deserves a gracious reply.",
     colors: { body: "#fff4dc", rim: "#d97706", face: "#92400e", from: "#fbbf24", to: "#d97706", soft: "#fffbeb" },
     voice: "Gracious, calm and sincere. Thank the reviewer by first name, mention something specific they said, and keep it short. For unhappy reviews: apologise without arguing, never admit legal fault, and invite them to get in touch directly.",
@@ -65,7 +65,7 @@ export const EMPLOYEES: Employee[] = [
     does: ["Learns your business from your website", "Writes posts for Instagram, Facebook and LinkedIn", "Suggests the photo to go with each post"],
     hello: "Hey hey, I'm Juno! Tell me what you want to shout about and I'll plan your posts.",
     working: ["Scrolling for inspiration…", "Writing hooks…", "Picking hashtags…"],
-    accessory: "heart-shades",
+    accessory: "sunglasses",
     catchphrase: "Let's make them stop scrolling!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
     voice: "Upbeat, natural and human, never cheesy. Strong first line, short paragraphs, a clear call to action, a few emojis where they fit (fewer on LinkedIn).",
@@ -79,7 +79,7 @@ export const EMPLOYEES: Employee[] = [
     does: ["Checks the titles and descriptions of every page", "Rewrites them so people click", "Applies the fixes to your website for you"],
     hello: "Hello, I'm Ollie. Choose a website and I'll check how it looks in Google.",
     working: ["Reading every page…", "Checking titles and descriptions…", "Writing better ones…"],
-    accessory: "magnifier",
+    accessory: "glasses",
     catchphrase: "If Google can't read it, I'll fix it.",
     colors: { body: "#e1edff", rim: "#2563eb", face: "#1e3a8a", from: "#60a5fa", to: "#2563eb", soft: "#eff6ff" },
     voice: "Clear and precise. Page titles of 30 to 60 characters with the business name at the end, descriptions of 120 to 155 characters that say what the page offers and where, written for people first.",
