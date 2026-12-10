@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { StartCta, JsonLd } from "@/components/marketing/Chrome";
 import { ContentShell, IndexHero } from "@/components/marketing/ContentShell";
 import { pageHref } from "@/components/marketing/ArticleView";
@@ -11,6 +12,7 @@ const DESCRIPTION = "Website and online marketing words explained simply: domain
 export const metadata = indexMetadata(TITLE, DESCRIPTION, "/glossary");
 
 export default function GlossaryIndex() {
+  if (!GLOSSARY.length) notFound();
   const terms = [...GLOSSARY].sort((a, b) => glossaryTermName(a).localeCompare(glossaryTermName(b)));
   return (
     <ContentShell section={{ label: "Glossary", href: "/glossary" }}>

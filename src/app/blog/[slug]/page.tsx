@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/marketing/ArticleView";
 import { ContentShell } from "@/components/marketing/ContentShell";
-import { ALL_BLOG } from "@/lib/content/registry";
+import { ALL_BLOG, HUB_TOPICS } from "@/lib/content/registry";
 import { articleMetadata } from "@/lib/content/meta";
 import { TOPICS } from "@/lib/content/types";
 
@@ -22,7 +22,7 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
   const a = find((await params).slug);
   if (!a) notFound();
   const topic = a.topic ? TOPICS[a.topic] : null;
-  const crumbs = [{ label: "Blog", href: "/blog" }, ...(a.topic && topic ? [{ label: topic.title, href: `/blog/topic/${a.topic}` }] : [])];
+  const crumbs = [{ label: "Blog", href: "/blog" }, ...(a.topic && topic && HUB_TOPICS.includes(a.topic) ? [{ label: topic.title, href: `/blog/topic/${a.topic}` }] : [])];
   return (
     <ContentShell section={{ label: "Blog", href: "/blog" }}>
       <ArticleView

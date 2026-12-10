@@ -20,7 +20,7 @@ export const TOOL_PAGES: (Article & { tool: "serp" | "contrast" | "schema" | "pl
       { p: "Full guide: [how to write page titles and meta descriptions](/blog/how-to-write-page-titles-and-meta-descriptions). Google's own guidance: [title links](https://developers.google.com/search/docs/appearance/title-link) and [snippets](https://developers.google.com/search/docs/appearance/snippet)." },
       { tip: "Lengths here are a guide, measured roughly in characters. Google truncates by pixel width, so very wide letters run out sooner." },
     ],
-    related: ["/blog/how-to-write-page-titles-and-meta-descriptions", "/glossary/title-tag", "/glossary/meta-description", "/tools/plain-english-checker"],
+    related: ["/blog/how-to-write-page-titles-and-meta-descriptions", "/blog/how-to-get-your-business-on-google", "/blog/local-seo-for-small-businesses", "/glossary/title-tag", "/glossary/meta-description", "/tools/plain-english-checker"],
   },
   {
     slug: "colour-contrast-checker", tool: "contrast", name: "Colour contrast checker",
@@ -38,7 +38,7 @@ export const TOOL_PAGES: (Article & { tool: "serp" | "contrast" | "schema" | "pl
       { list: ["Pale grey text on white is the most common problem.", "Check buttons as well as body text.", "Text over photos needs a dark overlay or a solid background behind it."] },
       { p: "More in [website accessibility basics](/blog/website-accessibility-basics)." },
     ],
-    related: ["/blog/website-accessibility-basics", "/blog/mobile-friendly-website-guide", "/glossary/responsive-design", "/tools/plain-english-checker"],
+    related: ["/blog/website-accessibility-basics", "/blog/what-pages-should-a-small-business-website-have", "/tools/google-search-preview", "/blog/mobile-friendly-website-guide", "/glossary/responsive-design", "/tools/plain-english-checker"],
   },
   {
     slug: "local-business-schema-generator", tool: "schema", name: "Local business schema generator",

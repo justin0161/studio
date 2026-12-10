@@ -425,7 +425,7 @@ export const GUIDES_SELL: Article[] = [
     faq: [
       { q: "Do I need to register as a business to sell online?", a: "If you're selling regularly to make a profit, you're likely trading and need to tell HMRC. GOV.UK explains [how to set up as a sole trader](https://www.gov.uk/set-up-sole-trader)." },
     ],
-    related: ["/blog/writing-product-descriptions", "/blog/delivery-and-returns-pages", "/blog/what-business-details-must-be-on-your-website", "/websites-for/makers-and-crafters"],
+    related: ["/blog/online-booking-for-small-businesses", "/blog/how-to-get-more-reviews", "/blog/writing-product-descriptions", "/blog/delivery-and-returns-pages", "/blog/what-business-details-must-be-on-your-website", "/websites-for/makers-and-crafters"],
   },
   {
     slug: "writing-product-descriptions",
@@ -538,7 +538,7 @@ export const GUIDES_SELL: Article[] = [
       { tip: "Show prices and durations clearly. Surprises at the appointment lead to unhappy customers." },
       { cta: "Caspa Studio's Bookings app adds a \"Book now\" button to every page, only offers free times inside your opening hours and never double-books." },
     ],
-    related: ["/blog/reducing-no-shows", "/blog/automating-small-business-admin", "/websites-for/hairdressers", "/websites-for/personal-trainers"],
+    related: ["/websites-for/hairdressers", "/blog/how-to-start-selling-online", "/blog/reducing-no-shows", "/blog/automating-small-business-admin", "/websites-for/personal-trainers"],
   },
   {
     slug: "reducing-no-shows",

@@ -4,7 +4,6 @@ import { marketingHref, pressHref } from "@/lib/domains";
 export const RESOURCES = [
   { label: "Blog", text: "Tips for small business websites", href: () => marketingHref("/blog") },
   { label: "For your business", text: "Website ideas for your kind of business", href: () => marketingHref("/websites-for") },
-  { label: "Glossary", text: "Website words in plain English", href: () => marketingHref("/glossary") },
   { label: "Compare", text: "Caspa Studio side by side with others", href: () => marketingHref("/compare") },
   { label: "Alternatives", text: "Moving from a builder that's closing", href: () => marketingHref("/alternatives") },
   { label: "Free tools", text: "Useful tools, no sign-up needed", href: () => marketingHref("/tools") },

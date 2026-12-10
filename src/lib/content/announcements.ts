@@ -29,7 +29,7 @@ export const ANNOUNCEMENTS: Article[] = [
       { h2: "Availability" },
       { p: "Available now to all Caspa Studio users. Read more about [choosing a web address](/blog/choosing-a-web-address) and [what a subdomain is](/glossary/subdomain)." },
     ],
-    related: ["/blog/choosing-a-web-address", "/glossary/subdomain", "/press/agency-website-handover", "/press/built-in-business-apps"],
+    related: ["/blog/how-to-make-a-website-for-your-small-business", "/blog/choosing-a-web-address", "/glossary/subdomain", "/press/agency-website-handover", "/press/built-in-business-apps"],
   },
   {
     slug: "agency-website-handover",

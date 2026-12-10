@@ -29,7 +29,9 @@ export function Rich({ text }: { text: string }) {
   let i = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    if (m[1]) {
+    if (m[1] && m[2].startsWith("/") && !pageInfo(m[2])) {
+      parts.push(m[1]); // a page that isn't live yet
+    } else if (m[1]) {
       const href = m[2];
       const external = /^https?:/.test(href);
       parts.push(
@@ -109,7 +111,7 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
 }) {
   const startHref = ctaHref ?? appHref("/app/create");
   const toc = a.body.flatMap((b) => ("h2" in b ? [b.h2] : []));
-  const related = (a.related ?? []).map((p) => ({ path: p, info: pageInfo(p) })).filter((r) => r.info);
+  const related = [...new Set(a.related ?? [])].map((p) => ({ path: p, info: pageInfo(p) })).filter((r) => r.info);
   const url = pageHref(path);
   const updated = a.updated ?? a.published;
   const ld: object[] = [

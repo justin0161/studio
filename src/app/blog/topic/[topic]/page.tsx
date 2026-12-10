@@ -4,16 +4,16 @@ import { Fragment } from "react";
 import { StartCta, JsonLd } from "@/components/marketing/Chrome";
 import { CardGrid, ContentShell, IndexHero } from "@/components/marketing/ContentShell";
 import { pageHref } from "@/components/marketing/ArticleView";
-import { ALL_BLOG } from "@/lib/content/registry";
+import { ALL_BLOG, HUB_TOPICS } from "@/lib/content/registry";
 import { indexMetadata } from "@/lib/content/meta";
 import { TOPICS, type TopicId } from "@/lib/content/types";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return Object.keys(TOPICS).map((topic) => ({ topic }));
+  return HUB_TOPICS.map((topic) => ({ topic }));
 }
 
-const topicOf = (id: string) => (id in TOPICS ? TOPICS[id as TopicId] : null);
+const topicOf = (id: string) => ((HUB_TOPICS as string[]).includes(id) ? TOPICS[id as TopicId] : null);
 
 export async function generateMetadata({ params }: { params: Promise<{ topic: string }> }): Promise<Metadata> {
   const id = (await params).topic;
@@ -26,7 +26,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   const t = topicOf(id);
   if (!t) notFound();
   const posts = ALL_BLOG.filter((a) => a.topic === id);
-  const others = (Object.keys(TOPICS) as TopicId[]).filter((k) => k !== id);
+  const others = HUB_TOPICS.filter((k) => k !== id);
   const path = `/blog/topic/${id}`;
   return (
     <ContentShell section={{ label: "Blog", href: "/blog" }}>

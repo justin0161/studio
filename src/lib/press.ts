@@ -1,5 +1,5 @@
 import { marketingHref, pressHref } from "@/lib/domains";
-import { ANNOUNCEMENTS } from "@/lib/content/announcements";
+import { ANNOUNCEMENTS } from "@/lib/content/registry";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 
 /**

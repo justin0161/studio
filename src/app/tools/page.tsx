@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, BookOpenCheck, Code2, Contrast, Link2, QrCode, Search } from "lucide-react";
-import { TOOL_PAGES } from "@/lib/content/tools";
+import { TOOL_PAGES } from "@/lib/content/registry";
 import { MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { DOMAINS, marketingHref } from "@/lib/domains";

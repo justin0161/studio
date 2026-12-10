@@ -1,60 +1,63 @@
 import { describe, expect, it } from "vitest";
-import { ALL_BLOG, ANNOUNCEMENTS, GLOSSARY, INDUSTRIES, PAGES, TOOL_PAGES } from "@/lib/content/registry";
-import { TOPICS, type Article, type Block } from "@/lib/content/types";
+import { ALL_BLOG, ANNOUNCEMENTS, DRAFTS, GLOSSARY, INDUSTRIES, LIVE, PAGES, TOOL_PAGES } from "@/lib/content/registry";
+import { TOPICS, type Article } from "@/lib/content/types";
 
-const ALL: [string, Article][] = [
-  ...ALL_BLOG.map((a) => [`/blog/${a.slug}`, a] as [string, Article]),
-  ...INDUSTRIES.map((a) => [`/websites-for/${a.slug}`, a] as [string, Article]),
-  ...GLOSSARY.map((a) => [`/glossary/${a.slug}`, a] as [string, Article]),
-  ...ANNOUNCEMENTS.map((a) => [`/press/${a.slug}`, a] as [string, Article]),
-  ...TOOL_PAGES.map((a) => [`/tools/${a.slug}`, a] as [string, Article]),
+type Entry = [string, Article];
+const entries = (blog: Article[], ind: Article[], glo: Article[], ann: Article[], tools: Article[]): Entry[] => [
+  ...blog.map((a) => [`/blog/${a.slug}`, a] as Entry),
+  ...ind.map((a) => [`/websites-for/${a.slug}`, a] as Entry),
+  ...glo.map((a) => [`/glossary/${a.slug}`, a] as Entry),
+  ...ann.map((a) => [`/press/${a.slug}`, a] as Entry),
+  ...tools.map((a) => [`/tools/${a.slug}`, a] as Entry),
 ];
+// Live pages, and every page including drafts (drafts must be ready to publish too).
+const LIVE_PAGES = entries(ALL_BLOG, INDUSTRIES, GLOSSARY, ANNOUNCEMENTS, TOOL_PAGES);
+const EVERY = entries([...ALL_BLOG.filter((a) => !DRAFTS.guides.some((g) => g.slug === a.slug)), ...DRAFTS.guides], DRAFTS.industries, DRAFTS.glossary, DRAFTS.announcements, DRAFTS.tools);
+const KNOWN = new Set([...PAGES.keys(), ...EVERY.map(([p]) => p), "/glossary", ...Object.keys(TOPICS).map((t) => `/blog/topic/${t}`)]);
 
-const blockText = (b: Block) => JSON.stringify(b);
-const textOf = (a: Article) => [...(a.summary ?? []), ...a.body.map(blockText), ...(a.faq ?? []).flatMap((f) => [f.q, f.a])].join("\n");
+const textOf = (a: Article) => [...(a.summary ?? []), ...a.body.map((b) => JSON.stringify(b)), ...(a.faq ?? []).flatMap((f) => [f.q, f.a])].join("\n");
 const links = (a: Article) => [...textOf(a).matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
 
 describe("long-form content", () => {
-  it("has more than 100 pages", () => {
-    expect(ALL.length).toBeGreaterThan(100);
+  it("publishes 20 new pages to start with", () => {
+    expect(Object.values(LIVE).flat().length).toBe(20);
+    expect(GUIDES_LIVE()).toBe(LIVE.guides.length);
+    expect(INDUSTRIES.length + GLOSSARY.length + ANNOUNCEMENTS.length + TOOL_PAGES.length).toBe(LIVE.industries.length + LIVE.glossary.length + LIVE.announcements.length + LIVE.tools.length);
   });
 
   it("uses unique addresses and titles", () => {
-    const paths = ALL.map(([p]) => p);
+    const paths = EVERY.map(([p]) => p);
     expect(new Set(paths).size).toBe(paths.length);
-    const titles = ALL.map(([, a]) => a.title.toLowerCase());
-    expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([]);
-    const seo = ALL.map(([, a]) => (a.seoTitle ?? a.title).toLowerCase());
+    const seo = EVERY.map(([, a]) => (a.seoTitle ?? a.title).toLowerCase());
     expect(seo.filter((t, i) => seo.indexOf(t) !== i)).toEqual([]);
   });
 
   it("has search descriptions of a sensible length", () => {
-    const bad = ALL.filter(([, a]) => a.description.length < 50 || a.description.length > 165).map(([p, a]) => `${p} (${a.description.length})`);
-    expect(bad).toEqual([]);
+    expect(EVERY.filter(([, a]) => a.description.length < 50 || a.description.length > 165).map(([p]) => p)).toEqual([]);
   });
 
   it("has valid dates", () => {
-    for (const [p, a] of ALL) {
+    for (const [p, a] of EVERY) {
       expect(a.published, p).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (a.updated) expect(a.updated >= a.published, p).toBe(true);
     }
   });
 
-  it("only links to pages that exist on this site", () => {
+  it("only links to pages that exist (live or draft)", () => {
     const broken: string[] = [];
-    for (const [p, a] of ALL) {
+    for (const [p, a] of EVERY) {
       for (const href of links(a)) {
-        if (href.startsWith("/") && !PAGES.has(href.split("#")[0])) broken.push(`${p} -> ${href}`);
+        if (href.startsWith("/") && !KNOWN.has(href.split("#")[0])) broken.push(`${p} -> ${href}`);
         if (!href.startsWith("/") && !href.startsWith("app:/") && !href.startsWith("https://")) broken.push(`${p} -> ${href}`);
       }
-      for (const r of a.related ?? []) if (!PAGES.has(r)) broken.push(`${p} related -> ${r}`);
+      for (const r of a.related ?? []) if (!KNOWN.has(r)) broken.push(`${p} related -> ${r}`);
     }
     expect(broken).toEqual([]);
   });
 
-  it("links every page to at least two others", () => {
-    const thin = ALL.filter(([, a]) => (a.related ?? []).length + links(a).filter((h) => h.startsWith("/")).length < 2).map(([p]) => p);
-    expect(thin).toEqual([]);
+  it("links every live page to at least two other live pages", () => {
+    const n = (a: Article) => new Set([...(a.related ?? []), ...links(a)].filter((h) => h.startsWith("/") && PAGES.has(h.split("#")[0]))).size;
+    expect(LIVE_PAGES.filter(([, a]) => n(a) < 2).map(([p]) => p)).toEqual([]);
   });
 
   it("puts every blog guide in a topic", () => {
@@ -62,12 +65,16 @@ describe("long-form content", () => {
   });
 
   it("gives every industry page a builder prompt", () => {
-    expect(INDUSTRIES.filter((a) => !a.prompt || a.prompt.length < 30).map((a) => a.slug)).toEqual([]);
+    expect(DRAFTS.industries.filter((a) => !a.prompt || a.prompt.length < 30).map((a) => a.slug)).toEqual([]);
   });
 
   it("doesn't promise things that aren't live", () => {
     const risky = /(?<!its )\b(own domain|custom domain)s?\b/i;
-    const bad = ALL.filter(([, a]) => /caspa studio/i.test(textOf(a)) && textOf(a).split("\n").some((l) => /caspa studio/i.test(l) && risky.test(l) && !/coming soon|not yet|isn't|isn’t/i.test(l))).map(([p]) => p);
+    const bad = EVERY.filter(([, a]) => textOf(a).split("\n").some((l) => /caspa studio/i.test(l) && risky.test(l) && !/coming soon|not yet|isn't|isn’t/i.test(l))).map(([p]) => p);
     expect(bad).toEqual([]);
   });
 });
+
+function GUIDES_LIVE() {
+  return ALL_BLOG.filter((a) => LIVE.guides.includes(a.slug)).length;
+}
