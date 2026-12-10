@@ -161,6 +161,8 @@ export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823
 export const GHOST_VIOLET = "#2a1a86";
 export const GHOST_RIM = "#4b37d2";
 export const GHOST_FACE = "#ffffff";
+/** The Caspa Studio logo: a white ghost with a bright purple outline and purple eyes. */
+export const LOGO_PURPLE = "#7428ea";
 /** Eyes and a small, easy smile, in the artwork's source units (shared by every drawing of the ghost). */
 export const GHOST_EYES = [{ cx: 892, cy: 372, rx: 46, ry: 60, r: 0 }, { cx: 1062, cy: 352, rx: 43, ry: 57, r: 0 }];
 export const GHOST_SMILE = "M940 484Q1000 506 1050 470";
@@ -187,15 +189,12 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
 }
 
 /** The brand tile: a solid rounded square with Caspa's ghost cut out of it. */
-export function BrandTile({ className, light }: { className?: string; light?: boolean }) {
+export function BrandTile({ className }: { className?: string; light?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-[1.15em] shrink-0", light ? "text-white" : "text-black dark:text-white", className)} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="currentColor" />
-      <g transform="translate(5.2 5.6) scale(0.7)" className={light ? "fill-black" : "fill-white dark:fill-black"}>
-        <path transform={GHOST_FIT} d={GHOST_PATH} />
-      </g>
-      <g transform="translate(5.2 5.6) scale(0.7)" className={light ? "fill-white" : "fill-black dark:fill-white"}>
-        <g transform={GHOST_FIT}>{GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}</g>
+    <svg viewBox="0 0 32 32" className={cn("size-[1.5em] shrink-0 overflow-visible", className)} aria-hidden>
+      <g transform={GHOST_FIT}>
+        <path d={GHOST_PATH} fill="#ffffff" stroke={LOGO_PURPLE} strokeWidth="58" strokeLinejoin="round" strokeLinecap="round" />
+        <g fill={LOGO_PURPLE}>{GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}</g>
       </g>
     </svg>
   );

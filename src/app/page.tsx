@@ -18,7 +18,7 @@ import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
 import { APPS } from "@/lib/apps/catalog";
 import { AppIcon } from "@/components/app/AppIcon";
-import { GHOST_EYES, GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_SMILE, GHOST_VIOLET, Logo } from "@/components/ui";
+import { GHOST_EYES, GHOST_PATH, LOGO_PURPLE, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { PhoneVideo } from "@/components/marketing/PhoneVideo";
@@ -91,19 +91,12 @@ function HeroGhost({ className }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
       <div className="hero-ghost relative">
-        <div className="absolute inset-[18%] rounded-full bg-[#4a3ad0] opacity-40 blur-[80px]" />
+        <div className="absolute inset-[18%] rounded-full bg-[#7428ea] opacity-20 blur-[80px]" />
         <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
-          <defs>
-            <linearGradient id="hero-ghost-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={GHOST_VIOLET} />
-              <stop offset="1" stopColor="#170c4d" />
-            </linearGradient>
-          </defs>
-          <path d={GHOST_PATH} fill="url(#hero-ghost-fill)" stroke={GHOST_RIM} strokeOpacity=".9" strokeWidth="18" strokeLinejoin="round" strokeLinecap="round" />
-          <g className="hero-ghost-eyes" fill={GHOST_FACE} fillOpacity=".92">
+          <path d={GHOST_PATH} fill="#ffffff" stroke={LOGO_PURPLE} strokeWidth="44" strokeLinejoin="round" strokeLinecap="round" />
+          <g className="hero-ghost-eyes" fill={LOGO_PURPLE}>
             {GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}
           </g>
-          <path d={GHOST_SMILE} fill="none" stroke={GHOST_FACE} strokeOpacity=".92" strokeWidth="24" strokeLinecap="round" />
         </svg>
       </div>
     </div>
@@ -172,7 +165,7 @@ export default async function Home() {
       <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_70%)]">
         <div className="relative isolate overflow-hidden px-5 pt-16 text-center text-[#151420] sm:px-8 sm:pt-24">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.12),transparent_70%)]" />
-          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.10] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.14] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
+          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.18] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.22] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
           <h1 className="mx-auto mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
