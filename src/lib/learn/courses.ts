@@ -239,7 +239,7 @@ export const COURSES: Course[] = [
       {
         id: "go-live", title: "Publish your website",
         steps: [
-          say("Ready? Press **Publish**. Your website goes live straight away on a free, secure Caspa Studio address."),
+          say("Ready? Press **Publish**. Your website goes live straight away on a free, secure address like yourbusiness.caspa.website."),
           vid("publish", "Pressing Publish, then visiting the live website"),
           say("After that the button says **Update site**. Your changes stay in your draft until you press it, so you can work in peace."),
           tip("Your free address works with HTTPS, so it's secure from day one."),

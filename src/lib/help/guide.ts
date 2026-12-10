@@ -51,7 +51,7 @@ export const ARTICLES: Article[] = [
   {
     id: "publish", title: "Put your website online",
     words: "publish live online launch go live put online share address url link visitors offline unpublish",
-    answer: "Press **Publish** in the editor, or open **Server**, choose the website and put it online. It goes live straight away on a free, secure Caspa Studio address you can share anywhere. You can take it offline later and your work is kept.",
+    answer: "Press **Publish** in the editor, or open **Server**, choose the website and put it online. It goes live straight away on a free, secure address like yourbusiness.caspa.website that you can share anywhere. You can take it offline later and your work is kept.",
     links: [{ label: "Server", href: "/app/hosting" }],
   },
   {

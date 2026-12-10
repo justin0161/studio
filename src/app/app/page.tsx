@@ -200,7 +200,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const firstDraft = sites.find((s) => s.status === "draft") ?? sites[0];
   const steps = [
     { done: true, title: "Create your website", text: "", href: "/app/create", cta: "Create" },
-    { done: liveCount > 0, title: "Publish it", text: "Open the editor and press Publish. You get a free address with HTTPS straight away.", href: `/editor/${firstDraft.id}`, cta: "Open editor" },
+    { done: liveCount > 0, title: "Publish it", text: "Open the editor and press Publish. You get a free yourname.caspa.website address with HTTPS straight away.", href: `/editor/${firstDraft.id}`, cta: "Open editor" },
     { done: domainCount > 0, title: "Connect your own domain", text: "Use an address like yourbusiness.co.uk. We walk you through the DNS settings.", href: `/app/hosting/${(firstLive ?? firstDraft).id}`, cta: "Add domain" },
     { done: totalLeads > 0, title: "Get your first enquiry", text: "Share your link on social media and Google so customers can reach you.", href: "/app/leads", cta: "View enquiries" },
   ];

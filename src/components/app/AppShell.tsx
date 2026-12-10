@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -128,18 +128,17 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const GROUPS: Group[] = [
-  { title: "Build", items: [
+  { title: "Main", items: [
     { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
-    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
-    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-  ] },
-  { title: "Grow", items: [
+    { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
-    { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
+    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
   ] },
-  { title: "Apps", items: [
-    { href: "/app/apps", label: "All apps", icon: Blocks, match: ["/app/apps"] },
+  { title: "More", items: [
+    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
+    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+    { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
   ] },
 ];
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
@@ -236,12 +235,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
-  const settingsActive = isActive(path, SETTINGS.match);
-  const [settingsOpen, setSettingsOpen] = useState(settingsActive);
-  const [sitesOpen, setSitesOpen] = useState(true);
   const installed = sidebarApps(props.apps, props.sites.map((x) => x.id));
-  const [appsOpen, setAppsOpen] = useState(true);
-  const shortcut = useShortcutLabel();
+  const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
     const active = isActive(path, n.match);
@@ -272,14 +267,13 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   };
 
   const heading = (title: string, extra?: ReactNode) => (
-    <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-5">
-      <p className="shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-ink-3">{title}</p>
-      <span aria-hidden className="h-px flex-1 bg-line/70" />
+    <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-6">
+      <p className="shrink-0 text-[11px] font-medium text-ink-3">{title}</p>
       {extra}
     </div>
   );
 
-  const shown = sites.slice(0, 5);
+
   const used = sites.length;
   const creating = path === "/app/create";
   const full = websiteLimitReached(used, workspace.maxWebsites);
@@ -299,92 +293,35 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         )}
       </div>
 
-      <div className="space-y-3 px-3">
+      <div className="space-y-2 px-3">
         <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
             className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink shadow-[0_1px_2px_rgba(17,17,24,.3)] transition hover:bg-ink-hover",
               creating && "ring-2 ring-ink/25 ring-offset-2 ring-offset-panel")}>
             <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-on-ink/20 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
             <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
         </Link>
-        <button onClick={props.onSearch} aria-label="Search or jump to"
-          className="group flex h-8 w-full items-center gap-2 rounded-[10px] bg-soft px-2.5 text-[12.5px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:text-ink-2">
-          <Search className="size-[15px] shrink-0" />
-          <span className="flex-1 truncate text-start">Search</span>
-          <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[10.5px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
-        </button>
+        <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
+            className={cn("group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft",
+              path === "/app/workflows/new" && "ring-2 ring-accent/25 ring-offset-2 ring-offset-panel")}>
+            <Workflow className="size-4 text-accent" strokeWidth={2.25} />New workflow
+        </Link>
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
-        {groups.map((g) => (
-          <div key={g.title}>
-            {heading(g.title)}
+        {groups.map((g, gi) => (
+          <div key={g.title} className={gi === 0 ? "pt-4" : undefined}>
+            {gi > 0 && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
                 {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
               </li>
-            ) : <li key={n.href}>{row(n)}</li>)}</ul>
+            ) : <li key={n.href}>{row(n)}</li>)}
+            {gi > 0 && <li>{row(LEARN)}</li>}
+            {gi > 0 && props.user.isAdmin && <li>{row(ADMIN)}</li>}</ul>
           </div>
         ))}
 
-        {heading("Your websites",
-          <span className="flex items-center gap-0.5">
-            <Link href="/app/create" onClick={onNavigate} className="rounded-md p-0.5 text-ink-3 transition hover:bg-soft hover:text-ink" aria-label="Create a website"><Plus className="size-3.5" /></Link>
-            {shown.length > 0 && (
-              <button onClick={() => setSitesOpen((o) => !o)} aria-expanded={sitesOpen} aria-label={sitesOpen ? "Hide your websites" : "Show your websites"} className="rounded-md p-0.5 text-ink-3 transition hover:bg-soft hover:text-ink">
-                <ChevronDown className={cn("size-3.5 transition-transform duration-200", sitesOpen && "rotate-180")} />
-              </button>
-            )}
-          </span>)}
-        {shown.length === 0 ? (
-          <Link href="/app/create" onClick={onNavigate} className="flex items-center gap-2.5 rounded-[10px] border border-dashed border-line-2 px-3 py-2.5 text-[12.5px] text-ink-3 transition hover:border-accent/40 hover:text-accent">
-            <Plus className="size-4 shrink-0" />Create your first website
-          </Link>
-        ) : sitesOpen && (
-          <ul className="space-y-0.5 animate-fade-in">
-            {shown.map((s) => (
-              <li key={s.id}>
-                <Link href={`/editor/${s.id}`} onClick={onNavigate} title={`Edit ${s.name}`}
-                  className="group flex h-8 items-center gap-2.5 rounded-[10px] px-3 text-[13px] text-ink-2 transition-all hover:translate-x-0.5 hover:bg-soft hover:text-ink">
-                  <span className="relative flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-soft text-[10px] font-semibold text-ink-2 ring-1 ring-inset ring-line">
-                    {s.name.charAt(0).toUpperCase()}
-                    {s.status === "published" && <span className="absolute -bottom-0.5 -end-0.5 size-[7px] rounded-full bg-[#34d399] ring-2 ring-panel" />}
-                  </span>
-                  <span className="flex-1 truncate">{s.name}</span>
-                  <span className="text-[11px] text-ink-3 opacity-0 transition group-hover:opacity-100">{s.status === "published" ? "Live" : "Draft"}</span>
-                </Link>
-              </li>
-            ))}
-            {sites.length > shown.length && (
-              <li><Link href="/app" onClick={onNavigate} className="flex h-8 items-center gap-1 px-3 text-[12.5px] text-ink-3 hover:text-ink">View all {sites.length}<ChevronRight className="size-3.5" /></Link></li>
-            )}
-          </ul>
-        )}
-
-        {heading("Account")}
-        <ul className="space-y-0.5">
-          <li>
-            {row(SETTINGS, { open: settingsOpen, toggle: () => setSettingsOpen((o) => !o) })}
-            {settingsOpen && (
-              <ul className="relative ms-[21px] mt-0.5 space-y-0.5 border-s border-line ps-3 animate-fade-in">
-                {SETTINGS.children!.map((c) => {
-                  const on = path === c.href || path.startsWith(c.href + "/");
-                  return (
-                    <li key={c.href}>
-                      <Link href={c.href} onClick={onNavigate} aria-current={on ? "page" : undefined}
-                        className={cn("relative flex h-8 items-center rounded-lg px-2.5 text-[13px] transition-colors",
-                          on ? "font-semibold text-accent-ink before:absolute before:-start-[13px] before:top-2 before:h-4 before:w-px before:bg-accent" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-                        {c.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </li>
-          <li>{row(LEARN)}</li>
-          {props.user.isAdmin && <li>{row(ADMIN)}</li>}
-        </ul>
       </nav>
       </div>
 

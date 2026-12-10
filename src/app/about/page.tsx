@@ -56,7 +56,7 @@ const APP_ICONS: Record<string, typeof Search> = { seo: Search, bookings: Calend
 const EXTRA_TOOLS = [
   { icon: Inbox, name: "Enquiries", tagline: "Every message from your website's forms lands in one inbox, ready to reply to." },
   { icon: BarChart3, name: "Analytics", tagline: "See how many people visit, which pages they read and where they came from." },
-  { icon: Globe, name: "Hosting", tagline: "Publish in one click to a free Caspa Studio address, with your site kept online for you." },
+  { icon: Globe, name: "Hosting", tagline: "Publish in one click to a free yourbusiness.caspa.website address, with your site kept online for you." },
 ];
 
 const AUDIENCES = [
@@ -93,7 +93,7 @@ export default async function AboutPage() {
     { icon: MessageCircle, title: "Start your way", text: "Describe your business in a sentence, share a link to a website you already have, or upload a picture of a design you like. Caspa Studio builds a first version of your website from it." },
     { icon: Palette, title: "Or pick a theme", text: `Browse ${themes} themes for every kind of business, with the best in each category marked as top picks.` },
     { icon: PenLine, title: "Make it yours", text: "Change words, photos, colours and sections in a visual editor, or simply ask the AI to make the changes for you." },
-    { icon: Rocket, title: "Publish it", text: "Go live on a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans." },
+    { icon: Rocket, title: "Publish it", text: "Go live on a free yourbusiness.caspa.website address straight away. Connecting your own domain is coming soon on paid plans." },
     { icon: TrendingUp, title: "Grow it", text: "Add apps for search, bookings, reviews and sign-ups, and watch your visitors and enquiries come in." },
   ];
 

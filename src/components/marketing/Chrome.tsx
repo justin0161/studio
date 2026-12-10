@@ -76,7 +76,7 @@ export function StartCta({ title, text, label = "Build my website", href }: { ti
         <h2 className="mx-auto max-w-2xl text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-[2.4rem]">{title}</h2>
         <p className="mx-auto mt-4 max-w-lg text-[16px] text-white/60">{text}</p>
         <a href={href ?? appHref("/app/create")} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">{label}<ArrowRight className="size-4" /></a>
-        <p className="mt-4 text-[13px] text-white/45">Free plan, no card needed. Already have an account? <a href={appHref("/login")} className="underline underline-offset-2 hover:text-white/80">Log in</a></p>
+        <p className="mt-4 text-[13px] text-white/45">Free plan and free .caspa.website address, no card needed. Already have an account? <a href={appHref("/login")} className="underline underline-offset-2 hover:text-white/80">Log in</a></p>
       </div>
     </section>
   );

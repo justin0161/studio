@@ -595,7 +595,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
             ["Created", formatDateTime(data.site.createdAt)],
             ["Last published", data.site.publishedAt ? formatDateTime(data.site.publishedAt) : "Never"],
             ["Last edited", formatDateTime(data.site.updatedAt)],
-            ["Security", "HTTPS on the Caspa Studio address"],
+            ["Security", "HTTPS on your caspa.website address"],
             ["Website ID", data.site.id],
           ].map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-line pb-2"><dt className="text-ink-3">{k}</dt><dd className="truncate text-end font-medium">{v}</dd></div>)}
         </dl>

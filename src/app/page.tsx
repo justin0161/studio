@@ -34,7 +34,7 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["What is Caspa Studio?", "Caspa Studio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to sell products, take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
     ["Is Caspa Studio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add a shop, bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
     ["How does the AI build my website?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
-    ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure Caspa Studio address. Paid plans are coming soon."],
+    ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure web address like yourbusiness.caspa.website. Paid plans are coming soon."],
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
     ["Can I start from a theme instead?", "Yes. The Themes Library has thousands of ready-made websites for hundreds of kinds of business. Preview one, then make it yours."],
     ["Can I bring my existing website?", "Yes. Paste its address and Caspa Studio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
@@ -44,8 +44,8 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["Can I edit my website after it's made?", "Yes, as much as you like. Click on any text or photo to change it, add or remove sections and pages, or ask the AI to make changes for you. Your work is saved as you go, and earlier versions are kept so you can go back."],
     ["Will my website work on phones?", "Yes. Every website is designed to look right on phones, tablets and computers."],
     ["Will my website show up on Google?", "Each published website has page titles, descriptions and a sitemap that search engines can read, and the SEO Booster app helps you improve them. No one can guarantee a ranking, but the basics are done for you."],
-    ["Can I use my own domain name?", "Every website gets a free Caspa Studio address straight away. Connecting your own domain is coming soon on paid plans."],
-    ["Is my website secure?", "Yes. Every website on a Caspa Studio address is served over HTTPS, and your data is kept private to your account."],
+    ["Can I use my own domain name?", "Every website gets a free address like yourbusiness.caspa.website straight away, and you choose the name. Connecting your own domain is coming soon on paid plans."],
+    ["Is my website secure?", "Yes. Every website on caspa.website is served over HTTPS, and your data is kept private to your account."],
     ["Who owns the content?", "You do. Your words, images and enquiries belong to you, and you can download a copy of your website and export your enquiries at any time."],
   ] },
   { title: "Selling, bookings and enquiries", items: [
@@ -171,12 +171,12 @@ export default async function Home() {
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" /></div>
-          <p className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Hosting included</span><span className="whitespace-nowrap">Made in the UK</span></p>
+          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Free yourbusiness.caspa.website address</span><span className="whitespace-nowrap">Hosting included</span></p>
 
           {/* What you get, in three plain steps that match "Build it. Run it. Grow it." */}
           <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
-              { icon: Sparkles, step: "Build it", text: "Describe your business in a sentence and get a complete website, with words and photos, in minutes." },
+              { icon: Sparkles, step: "Build it", text: "Describe your business in a sentence and get a complete website in minutes, live at yourbusiness.caspa.website for free." },
               { icon: Inbox, step: "Run it", text: "Orders, bookings, enquiries and customers all land in one simple dashboard." },
               { icon: Star, step: "Grow it", text: "Collect reviews, grow an email list and let workflows handle the follow-ups for you." },
             ].map(({ icon: Icon, step, text }) => (
@@ -381,7 +381,7 @@ export default async function Home() {
               <p className="mt-3 text-ink-2">Click to edit text and images, drag sections into place, and preview on desktop, tablet and phone.</p>
             </div>
             {[
-              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting with a free address. Custom domains are coming soon.", bg: "bg-[#f0f0f4]" },
+              { icon: Rocket, title: "One-click publishing", text: "Fast, secure hosting at a free yourbusiness.caspa.website address. Custom domains are coming soon.", bg: "bg-[#f0f0f4]" },
               { icon: Inbox, title: "Enquiries inbox", text: "Contact forms send leads straight to your dashboard, ready to export.", bg: "bg-[#f0f0f4]" },
               { icon: BarChart3, title: "Privacy-first analytics", text: "Visitors, top pages and traffic sources, with no cookie banner needed.", bg: "bg-[#f0f0f4]" },
             ].map((f) => (
@@ -392,7 +392,7 @@ export default async function Home() {
               </div>
             ))}
             {[
-              { icon: Globe, title: "Hosting included", text: "Publish in one click to a free Caspa Studio address." },
+              { icon: Globe, title: "Hosting included", text: "Publish in one click to a free yourbusiness.caspa.website address." },
               { icon: History, title: "Version history", text: "Every save is kept. Roll back in one click." },
               { icon: LayoutTemplate, title: "Themes Library", text: "Thousands of ready-made websites for hundreds of kinds of business." },
               { icon: ShieldCheck, title: "Secure by default", text: "Encrypted, isolated data and hardened hosting." },

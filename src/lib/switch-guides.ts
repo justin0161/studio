@@ -26,9 +26,9 @@ export type SwitchGuide = {
 export const CHECKED = "9 December 2026";
 
 const SHARED_FAQ = [
-  { q: "Is Caspa Studio free?", a: "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure Caspa Studio address. Paid plans, with your own domain and more websites, are coming soon." },
+  { q: "Is Caspa Studio free?", a: "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure caspa.website address. Paid plans, with your own domain and more websites, are coming soon." },
   { q: "Do I need to know how to code?", a: "No. You describe your business in a sentence and Caspa Studio builds the site. You change things by clicking on them or asking in plain English." },
-  { q: "Can I use my own domain?", a: "Connecting your own domain is coming soon on paid plans. Until then your website goes live on a free, secure Caspa Studio address, so keep your domain registered and ready to point at Caspa Studio." },
+  { q: "Can I use my own domain?", a: "Connecting your own domain is coming soon on paid plans. Until then your website goes live on a free, secure caspa.website address, so keep your domain registered and ready to point at Caspa Studio." },
   { q: "Can I sell things and take bookings?", a: "Yes. Caspa Studio has a shop with basket and checkout, bookings, events, reviews, enquiry forms and email sign-ups built in, all managed from one dashboard." },
 ];
 
@@ -55,12 +55,12 @@ export const SWITCH_GUIDES: SwitchGuide[] = [
       { title: "Save your content from Universe", text: "Use Universe's export tools to download your photos and videos, your mailing list and your order history. Keep them somewhere safe, even after you've moved." },
       { title: "Rebuild your site from its Universe address", text: "Create a free Caspa Studio account and choose Redesign my site. Paste your Universe web address while it's still online. Caspa Studio reads your business details and words, and builds a fresh website from them.", cta: { label: "Redesign my Universe site", path: "/app/create?mode=url" } },
       { title: "Check it and make it yours", text: "Click on anything to change it, or ask in plain English. Add your own photos in your website's Files, and add the apps you used on Universe, such as a shop, bookings or an email sign-up form." },
-      { title: "Go live and keep your domain safe", text: "Publish in one click to a free, secure Caspa Studio address. If you have your own domain, use Universe's domain transfer to move it to a registrar before 31 December so you keep it. Connecting your own domain to Caspa Studio is coming soon." },
+      { title: "Go live and keep your domain safe", text: "Publish in one click to a free, secure yourbusiness.caspa.website address. If you have your own domain, use Universe's domain transfer to move it to a registrar before 31 December so you keep it. Connecting your own domain to Caspa Studio is coming soon." },
     ],
     faq: [
       { q: "When does Universe shut down?", a: "Universe's shutdown notice says sites stay online until 31 December 2026. After that, you should assume your site will no longer be available, so move before then." },
       { q: "Can Caspa Studio copy my Universe site?", a: "Caspa Studio can read your live Universe site and rebuild it as a new website with your business details and words. It's a fresh design rather than a pixel-perfect copy, and you can change anything afterwards. This only works while your Universe site is still online." },
-      { q: "What happens to my Universe domain?", a: "Universe offers a domain transfer in its export tools. Move your domain to a registrar before 31 December so you don't lose it. Connecting your own domain to Caspa Studio is coming soon; until then your new site is live on a free Caspa Studio address." },
+      { q: "What happens to my Universe domain?", a: "Universe offers a domain transfer in its export tools. Move your domain to a registrar before 31 December so you don't lose it. Connecting your own domain to Caspa Studio is coming soon; until then your new site is live on a free caspa.website address." },
       { q: "What about my mailing list and orders?", a: "Export them from Universe before it closes and keep the files. Caspa Studio's email sign-up form and shop collect new sign-ups and orders in your dashboard from the day you go live." },
       ...SHARED_FAQ,
     ],
@@ -87,13 +87,13 @@ export const SWITCH_GUIDES: SwitchGuide[] = [
       { title: "Gather what you have", text: "Find your Solo export if you saved one, any photos of your business, and your logo. If your site is gone and you have nothing saved, that's fine: one sentence about your business is enough to start." },
       { title: "Describe your business", text: "Create a free Caspa Studio account and tell it what you do, for example \"a dog groomer in Leeds with online booking\". It writes the words, picks photos and builds every page.", cta: { label: "Build my new website", path: "/app/create" } },
       { title: "Bring back your words and photos", text: "Paste in text from your Solo export, upload your own photos to your website's Files, and add the apps you need, such as an enquiry form, bookings or a shop. If you kept a screenshot of your Solo site, you can also start From a screenshot to match its colours and feel." },
-      { title: "Go live, and keep your domain ready", text: "Publish in one click to a free, secure Caspa Studio address and share it with your customers. Keep the domain you moved to Name.com: connecting your own domain to Caspa Studio is coming soon." },
+      { title: "Go live, and keep your domain ready", text: "Publish in one click to a free, secure yourbusiness.caspa.website address and share it with your customers. Keep the domain you moved to Name.com: connecting your own domain to Caspa Studio is coming soon." },
     ],
     faq: [
       { q: "When did Mozilla Solo shut down?", a: "Mozilla deleted Solo websites and data on 30 November 2026, after announcing the closure on 1 October 2026." },
       { q: "Can I get my Solo website back?", a: "Not from Solo, because the sites and data were deleted. If you saved an export, you can reuse its words and photos. If not, Caspa Studio can build a complete new website from a one-sentence description of your business." },
       { q: "Is Caspa Studio an AI website builder like Solo?", a: "Yes. You describe your business and Caspa Studio builds the whole site: pages, words and photos. You can then edit anything by clicking on it or asking in plain English." },
-      { q: "I moved my domain to Name.com. Can I use it?", a: "Keep it. Connecting your own domain to Caspa Studio is coming soon, and when it arrives Caspa Studio will show you the settings to enter at Name.com. Until then your website is live on a free Caspa Studio address." },
+      { q: "I moved my domain to Name.com. Can I use it?", a: "Keep it. Connecting your own domain to Caspa Studio is coming soon, and when it arrives Caspa Studio will show you the settings to enter at Name.com. Until then your website is live on a free caspa.website address." },
       ...SHARED_FAQ,
     ],
   },
