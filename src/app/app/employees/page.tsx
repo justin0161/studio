@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, MessageSquareText, Send, Star } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { EMPLOYEES, type Employee, type EmployeeId } from "@/lib/employees/roster";
+import { CASPA_HELPER, EMPLOYEES, type Employee, type EmployeeId } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/employees/briefing";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { DutyRunner } from "./DutyRunner";
+import { CaspaTrigger } from "./CaspaTrigger";
 
 export const metadata: Metadata = { title: "AI employees" };
 
@@ -119,14 +120,26 @@ export default async function EmployeesPage() {
             )}
             <DutyRunner pending={pending} />
           </div>
-          <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-2">
-            {EMPLOYEES.map((e, i) => (
-              <Link key={e.id} href={`/app/employees/${e.id}`} aria-label={`${e.name}, ${e.role}`}
-                className="group flex min-w-0 flex-1 flex-col items-center sm:flex-none" style={{ transform: `translateY(${[6, -8, 2, -12, 4][i]}px)` }}>
-                <EmployeeAvatar id={e.id} className="w-full max-w-[96px] transition duration-300 group-hover:-translate-y-1.5 sm:w-24" />
-                <span className="mt-1 text-[12.5px] font-semibold text-white/85">{e.name}</span>
-              </Link>
-            ))}
+          <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
+            {[...EMPLOYEES.slice(0, 2), null, ...EMPLOYEES.slice(2)].map((e, i) => {
+              const lift = { transform: `translateY(${[6, -8, -14, 2, -10, 4][i]}px)` };
+              // Caspa stands in the middle of the team, a little taller than the rest
+              if (!e) return (
+                <CaspaTrigger key="caspa" label={`${CASPA_HELPER.name}, ${CASPA_HELPER.role}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">
+                  <span style={lift} className="flex w-full flex-col items-center">
+                    <EmployeeAvatar id="caspa" className="w-full max-w-[112px] transition duration-300 group-hover:-translate-y-1.5 sm:w-28" />
+                    <span className="mt-1 text-[12.5px] font-semibold text-white">{CASPA_HELPER.name}</span>
+                  </span>
+                </CaspaTrigger>
+              );
+              return (
+                <Link key={e.id} href={`/app/employees/${e.id}`} aria-label={`${e.name}, ${e.role}`}
+                  className="group flex min-w-0 flex-1 flex-col items-center sm:flex-none" style={lift}>
+                  <EmployeeAvatar id={e.id} className="w-full max-w-[96px] transition duration-300 group-hover:-translate-y-1.5 sm:w-24" />
+                  <span className="mt-1 text-[12.5px] font-semibold text-white/85">{e.name}</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -172,6 +185,28 @@ export default async function EmployeesPage() {
       <section className="mb-10" aria-labelledby="team-h">
         <h2 id="team-h" className="mb-3 text-[19px] font-semibold tracking-tight">Meet the team</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {/* Caspa, the help desk */}
+          <div className="group relative flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-pop">
+            <CaspaTrigger className="relative flex items-end gap-4 px-5 pb-4 pt-5 text-start" label={`${CASPA_HELPER.name}, ${CASPA_HELPER.role}`}>
+              <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(160deg, ${CASPA_HELPER.colors.soft}, transparent 85%)` }} />
+              <EmployeeAvatar id="caspa" className="relative size-[92px] shrink-0 transition duration-300 group-hover:-translate-y-1" />
+              <span className="relative min-w-0 pb-2">
+                <span className="block text-[19px] font-semibold tracking-tight">{CASPA_HELPER.name}</span>
+                <span className="block text-[13px] font-semibold" style={{ color: CASPA_HELPER.colors.rim }}>{CASPA_HELPER.role}</span>
+                <span className="mt-1 block text-[13px] italic text-ink-3">&ldquo;{CASPA_HELPER.catchphrase}&rdquo;</span>
+              </span>
+            </CaspaTrigger>
+            <p className="px-5 text-[14.5px] leading-snug text-ink-2">{CASPA_HELPER.tagline}</p>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-5 pb-5 pt-5">
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-3">
+                <span className="size-1.5 rounded-full" style={{ background: CASPA_HELPER.colors.rim }} />Always here to help
+              </span>
+              <CaspaTrigger className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:gap-2"
+                style={{ background: `linear-gradient(180deg, ${CASPA_HELPER.colors.from}, ${CASPA_HELPER.colors.to})` }}>
+                Ask Caspa<ArrowRight className="size-3.5" />
+              </CaspaTrigger>
+            </div>
+          </div>
           {EMPLOYEES.map((e) => (
             <div key={e.id} className="group relative flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-pop">
               <Link href={`/app/employees/${e.id}`} className="relative flex items-end gap-4 px-5 pb-4 pt-5" style={{ background: `linear-gradient(160deg, ${e.colors.soft}, transparent 85%)` }}>

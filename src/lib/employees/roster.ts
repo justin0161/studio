@@ -1,4 +1,4 @@
-// The AI employees: five ghosts, each with one job they do really well.
+// The AI employees: five ghosts, each with one job they do really well, plus Caspa on the help desk.
 // Shared by the server (prompts) and the browser (cards and workspaces), so nothing secret lives here.
 
 export type EmployeeId = "ivy" | "rex" | "juno" | "ollie" | "mae";
@@ -99,6 +99,18 @@ export const EMPLOYEES: Employee[] = [
     voice: "Bold, friendly and concise. A subject line that makes people curious, one idea per email, short paragraphs and one clear call to action.",
   },
 ];
+
+/**
+ * Caspa, the Caspa Studio ghost, is the team's help desk. Caspa doesn't take jobs like the others:
+ * ask anything about Caspa Studio and Caspa answers in the Ask Caspa chat.
+ */
+export const CASPA_HELPER = {
+  name: "Caspa",
+  role: "Help desk",
+  tagline: "Knows Caspa Studio inside out. Ask how to do anything, any time.",
+  catchphrase: "Stuck? I've got you.",
+  colors: { rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
+};
 
 export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find((e) => e.id === id);
 
