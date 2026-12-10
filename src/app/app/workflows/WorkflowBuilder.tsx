@@ -8,6 +8,7 @@ import { Button, Card, Input, Label, Select } from "@/components/ui";
 import { STEP_ICON, TRIGGER_ICON } from "@/components/app/workflow-icons";
 import { STAGES } from "@/lib/apps/contacts";
 import { WEBHOOK_SERVICES } from "@/lib/apps/automations";
+import { OFFERED_TRIGGERS } from "@/lib/apps/automations";
 import { ACTIONS_FOR, STEP_LABEL, TRIGGERS, TRIGGER_APP, appsNeeded, describeWorkflow, workflowProblems, type Action, type ActionType, type Rule, type Trigger } from "@/lib/workflows";
 import { saveWorkflow } from "@/app/actions/workflows";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ type PlanInfo = Record<string, { name: string; included: boolean; from: string }
 const RATINGS: { label: string; min?: number; max?: number }[] = [
   { label: "Any rating" }, { label: "4 or 5 stars", min: 4 }, { label: "5 stars only", min: 5 }, { label: "2 stars or fewer", max: 2 }, { label: "1 star only", max: 1 },
 ];
-const TRIGGER_ORDER: Trigger[] = ["enquiry", "booking", "review", "signup", "order", "rsvp", "waitlist", "listing"];
+const TRIGGER_ORDER: Trigger[] = OFFERED_TRIGGERS;
 
 function Num({ n }: { n: number }) {
   return <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-on-ink">{n}</span>;

@@ -23,7 +23,7 @@ export const LIVE: Record<"guides" | "industries" | "glossary" | "announcements"
     "local-seo-for-small-businesses",
     "how-to-get-found-in-ai-search",
     "how-to-get-more-reviews",
-    "how-to-start-selling-online",
+    "how-to-get-more-enquiries-from-your-website",
     "online-booking-for-small-businesses",
   ],
   industries: ["plumbers", "electricians", "cleaners", "hairdressers", "cafes-and-coffee-shops"],
@@ -44,7 +44,7 @@ export const DRAFTS = { guides: ALL_GUIDES, industries: ALL_INDUSTRIES, glossary
 export type PageInfo = { title: string; description: string; kind: string; updated?: string };
 
 const STATIC: Record<string, PageInfo> = {
-  "/": { title: "Caspa Studio: your business, built smarter", description: "Create your website with AI, then manage everything your business needs: online sales, bookings, customers, reviews and automation.", kind: "Home" },
+  "/": { title: "Caspa Studio: your business, built smarter", description: "Create your website with AI, then manage everything your business needs: bookings, enquiries, customers, reviews and automation.", kind: "Home" },
   "/blog": { title: "Guides for small business websites", description: "Plain-English guides to building, growing and getting found.", kind: "Blog" },
   "/websites-for": { title: "Websites for every kind of business", description: "What a website needs for your type of business, and how to build it.", kind: "Industries" },
   "/compare": { title: "Compare Caspa Studio", description: "Caspa Studio side by side with other website builders.", kind: "Compare" },

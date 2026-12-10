@@ -7,7 +7,7 @@ import { AppIcon } from "@/components/app/AppIcon";
 import { appById } from "@/lib/apps/catalog";
 import { STAGES, type Stage } from "@/lib/apps/contacts";
 import {
-  ACTIONS, ACTIONS_FOR, describeCondition, RECIPES, TRIGGERS, WEBHOOK_SERVICES, webhookAllowed, webhookService,
+  ACTIONS, ACTIONS_FOR, OFFERED_TRIGGERS, describeCondition, RECIPES, TRIGGERS, WEBHOOK_SERVICES, webhookAllowed, webhookService,
   type Action, type ActionType, type AutomationSettings, type Rule, type Trigger,
 } from "@/lib/apps/automations";
 import { testWebhook } from "@/app/actions/app-data";
@@ -187,7 +187,7 @@ function Editor({ rule, services, onClose, onSave }: { rule: Rule; services: str
               const t = e.target.value as Trigger;
               setR({ ...r, trigger: t, condition: {}, actions: r.actions.filter((a) => ACTIONS_FOR[t].includes(a.type)).length ? r.actions.filter((a) => ACTIONS_FOR[t].includes(a.type)) : [{ type: ACTIONS_FOR[t][0], value: "" }] });
             }}>
-              {(Object.keys(TRIGGERS) as Trigger[]).map((t) => <option key={t} value={t}>{TRIGGERS[t].label}</option>)}
+              {OFFERED_TRIGGERS.map((t) => <option key={t} value={t}>{TRIGGERS[t].label}</option>)}
             </Select>
             {r.trigger === "review" && (
               <div className="mt-3 grid grid-cols-2 gap-2">

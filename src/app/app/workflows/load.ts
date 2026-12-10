@@ -5,7 +5,7 @@ import { normalizeBookings } from "@/lib/apps/bookings";
 import { normalizeAutomations, type Rule } from "@/lib/apps/automations";
 import type { BuilderSite } from "./WorkflowBuilder";
 
-const APPS = ["automations", "contacts", "bookings", "reviews", "signups", "store", "events", "directory", "saas"];
+const APPS = ["automations", "contacts", "bookings", "reviews", "signups", "events", "directory", "saas"];
 
 /** Everything the workflow builder needs: the websites, what's installed on each, and what the plan includes. */
 export async function loadBuilder() {

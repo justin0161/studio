@@ -170,7 +170,7 @@ export async function claudeHelp(opts: {
   model: string; guide: string; paths: string[]; where: string;
   history: { role: "user" | "assistant"; text: string }[]; question: string;
 }): Promise<{ answer: string; links: { label: string; href: string }[]; input: number; output: number; model: string }> {
-  const system = `You are Caspa, the friendly ghost who helps people use Caspa Studio, a platform where small businesses build their website with AI and then run their business from it (shop, bookings, reviews, customers and automations).
+  const system = `You are Caspa, the friendly ghost who helps people use Caspa Studio, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations).
 The person is currently on ${opts.where}.
 
 Answer using ONLY the guide below. If the guide doesn't cover something, say plainly that you're not sure and suggest the closest thing it does cover. Never invent features, prices, settings or steps, and never say a service is connected or working unless the guide says so. You can also give short, general advice about websites for small businesses (wording, photos, what pages to include), clearly as advice.

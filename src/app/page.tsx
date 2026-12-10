@@ -19,7 +19,6 @@ import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } f
 import { APPS } from "@/lib/apps/catalog";
 import { GHOST_EYES, GHOST_PATH, LOGO_PURPLE, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
-import { PhoneVideo } from "@/components/marketing/PhoneVideo";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@/components/marketing/HomeSections";
@@ -30,8 +29,8 @@ import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@
 // given to search engines as FAQ structured data, so keep every answer true to the product today.
 const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   { title: "Getting started", items: [
-    ["What is Caspa Studio?", "Caspa Studio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to sell products, take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
-    ["Is Caspa Studio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add a shop, bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
+    ["What is Caspa Studio?", "Caspa Studio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
+    ["Is Caspa Studio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
     ["How does the AI build my website?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
     ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure web address like yourbusiness.caspa.website. Paid plans are coming soon."],
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
@@ -47,11 +46,10 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["Is my website secure?", "Yes. Every website on caspa.website is served over HTTPS, and your data is kept private to your account."],
     ["Who owns the content?", "You do. Your words, images and enquiries belong to you, and you can download a copy of your website and export your enquiries at any time."],
   ] },
-  { title: "Selling, bookings and enquiries", items: [
-    ["Can I sell online?", "Yes. Install the Online Store app to add a shop, basket and checkout to your website. Card payments aren't taken on the website yet: customers choose a payment link you send, bank transfer or paying on collection, and you mark orders paid when the money arrives."],
+  { title: "Bookings and enquiries", items: [
     ["Can customers book appointments?", "Yes. The Bookings app lets customers request a time on your website, and the bookings arrive in your dashboard."],
     ["Where do messages from my contact form go?", "Straight into the Enquiries inbox in your Caspa Studio dashboard, where you can reply, mark them as read or export them to a spreadsheet."],
-    ["What other apps are there?", "Apps add features to your website in one click, including a shop, bookings, events, reviews, email sign-ups and a QR code creator. Some apps need a paid plan when they launch."],
+    ["What other apps are there?", "Apps add features to your website in one click, including bookings, events, reviews, email sign-ups and a QR code creator. Every app is free to use on every plan for now."],
   ] },
   { title: "Plans and agencies", items: [
     ["Is the website limit per month?", "No. It's how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
@@ -66,8 +64,8 @@ const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-co
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
 const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
 // Apps that turn a website into a kind of site, shipped most recently.
-const NEW_APPS = new Set(["store", "directory", "properties", "saas", "events", "jobs"]);
-const APP_ORDER = ["store", "bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
+const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs"]);
+const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
 
 function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
   return (
@@ -158,7 +156,7 @@ export default async function Home() {
 
           <h1 className="mx-auto mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From online sales and bookings to customers, reviews and automation. All in one place.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From bookings and enquiries to customers, reviews and automation. All in one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" /></div>
           <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><span className="whitespace-nowrap">Free yourbusiness.caspa.website address</span><span className="whitespace-nowrap">Hosting included</span></p>
 
@@ -166,7 +164,7 @@ export default async function Home() {
           <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
               { icon: Sparkles, step: "Build it", text: "Describe your business in a sentence and get a complete website in minutes, live at yourbusiness.caspa.website for free." },
-              { icon: Inbox, step: "Run it", text: "Orders, bookings, enquiries and customers all land in one simple dashboard." },
+              { icon: Inbox, step: "Run it", text: "Bookings, enquiries, reviews and customers all land in one simple dashboard." },
               { icon: Star, step: "Grow it", text: "Collect reviews, grow an email list and let workflows handle the follow-ups for you." },
             ].map(({ icon: Icon, step, text }) => (
               <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
@@ -176,19 +174,16 @@ export default async function Home() {
             ))}
           </ol>
 
-          {/* A website made by Caspa Studio (rendered live) and a real recording of its shop taking an order */}
+          {/* A website made by Caspa Studio, rendered live by the real generator */}
           <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
             <div className="relative mx-auto w-[88%] sm:w-[84%]">
               <BrowserFrame url={`${slug(hero.brand.name)}.${SITES_LABEL}`}>
                 <Thumbnail aspect={0.5}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
               </BrowserFrame>
             </div>
-            <div className="absolute bottom-0 end-0 w-[34%] max-w-[210px] translate-y-[8%] sm:end-[2%] sm:w-[24%]">
-              <PhoneVideo />
-            </div>
           </div>
         </div>
-        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-[#77748a]">Real recording: a customer orders from a Caspa Studio shop, and the order lands in the owner&apos;s dashboard.</p>
+        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-[#77748a]">A website made by Caspa Studio from one sentence, live on a free .caspa.website address.</p>
       </section>
 
       <BuildSection doc={build} prompt={BUILD_SITE} address={`${slug(build.brand.name)}.${SITES_LABEL}`} />
@@ -205,11 +200,11 @@ export default async function Home() {
           <div className="mt-16 grid gap-5 lg:grid-cols-2">
             <div className="flex flex-col rounded-[30px] bg-[#fbf3ea] p-8 sm:p-11">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-[#9a4a12]"><Store className="size-4" />Small businesses</span>
-              <h3 className="mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Get online and start selling, without the faff.</h3>
+              <h3 className="mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Get online and win more customers, without the faff.</h3>
               <ul className="mt-8 flex-1 space-y-4 text-[16px] text-[#3c3848]">
                 {[
                   "A complete website from one sentence, with your own words and photos",
-                  "Sell online with a shop, basket and checkout, and orders in one list",
+                  "Collect star reviews and grow an email list straight from your website",
                   "Take bookings, event RSVPs and enquiries, all in your dashboard",
                   "Change anything by clicking on it or by asking in plain English",
                 ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}

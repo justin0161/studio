@@ -1,102 +1,52 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Blocks, Check, ShieldCheck, Zap } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { ArrowRight, Blocks, ShieldCheck, Zap } from "lucide-react";
 import { AppIcon } from "@/components/app/AppIcon";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { APPS, appPrice, CATEGORY_LABEL } from "@/lib/apps/catalog";
+import { APPS, CATEGORY_LABEL, type AppDef } from "@/lib/apps/catalog";
+import { AppRow, GetPill } from "@/components/app/AppStoreBits";
 
 export const metadata: Metadata = { title: "Apps" };
 
 export default async function AppStorePage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ data: installs }, { count: siteCount }] = await Promise.all([
-    supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id),
-    supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived"),
-  ]);
+  const { data: installs } = await supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id);
   const installedOn = (appId: string) => (installs ?? []).filter((i) => i.app_id === appId).length;
-  const featured = APPS[0];
+  const app = (id: string) => APPS.find((a) => a.id === id)!;
+  const grow = APPS.filter((a) => a.category !== "build");
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Blocks />} title="Apps" description="Add powerful features to any of your websites. Install once, switch on or off whenever you like." />
+      <header className="mb-7">
+        <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">Free on every plan</p>
+        <h1 className="mt-1 text-[2.4rem] font-bold leading-none tracking-[-0.035em]">Apps</h1>
+        <p className="mt-3 max-w-2xl text-[15px] text-ink-2">Add powerful features to any of your websites. Install in a tap, switch on or off whenever you like.</p>
+      </header>
 
-      {/* Featured app */}
-      <Link href={`/app/apps/${featured.id}`} className="group relative mb-10 block overflow-hidden rounded-[22px] bg-frame p-7 text-white shadow-lift sm:p-10">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_90%_at_85%_10%,rgba(34,197,94,.28),transparent_60%),radial-gradient(50%_80%_at_100%_100%,rgba(14,165,233,.3),transparent_60%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.07] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(70%_70%_at_80%_30%,#000,transparent)]" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#86efac]">Featured app</p>
-            <div className="mt-4 flex items-center gap-4">
-              <AppIcon app={featured} size={60} />
-              <div>
-                <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{featured.name}</h2>
-                <p className="text-[13.5px] text-white/55">{featured.developer} · {appPrice(featured.id)}</p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-white/75">{featured.tagline}</p>
-            <span className="mt-6 inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-sm font-semibold text-zinc-950 transition group-hover:gap-3">
-              {installedOn(featured.id) ? "Manage" : "Get the app"}<ArrowRight className="size-4" />
-            </span>
-          </div>
-          {/* A miniature Google result, the thing this app improves */}
-          <div aria-hidden className="theme-light hidden rounded-2xl bg-white p-5 text-start text-zinc-950 shadow-pop lg:block">
-            <div className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[13px] text-ink-3"><span className="size-3 rounded-full border-2 border-ink-3/60" />plumber in leeds</div>
-            <div className="mt-4 space-y-4">
-              {[{ t: "Your Business | Plumber in Leeds", d: "Fast, friendly plumbing across Leeds. Boilers, leaks and bathrooms. Call 0113 000 0000 for a free quote.", you: true },
-                { t: "Another result", d: "", you: false }].map((r) => (
-                <div key={r.t} className={r.you ? "" : "opacity-40"}>
-                  <div className="flex items-center gap-2"><span className="size-5 rounded-full bg-soft ring-1 ring-line" /><span className="h-2 w-24 rounded bg-soft" /></div>
-                  {r.you ? <p className="mt-1.5 text-[16px] font-medium text-[#2f2877]">{r.t}</p> : <span className="mt-2 block h-3 w-3/4 rounded bg-soft" />}
-                  {r.you ? <p className="mt-0.5 text-[12.5px] leading-snug text-ink-2">{r.d}</p> : <span className="mt-1.5 block h-2 w-full rounded bg-soft" />}
-                  {r.you && <div className="mt-2 flex gap-1.5">{["★ 4.9", "Open today", "Leeds"].map((c) => <span key={c} className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-medium text-ink-2">{c}</span>)}</div>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Link>
+      {/* "Today"-style editorial cards */}
+      <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
+        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href="/app/apps/bookings" open={installedOn("bookings") > 0} />
+      </div>
 
       <WebsiteTypes installedOn={installedOn} />
 
+      <section className="mb-12">
+        <div className="mb-2 flex items-end justify-between border-b border-line pb-3">
+          <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">Grow your website</h2>
+          <p className="text-[13px] text-ink-3">{`${grow.length} apps`}</p>
+        </div>
+        <div className="grid gap-x-10 md:grid-cols-2">
+          {grow.map((a) => <AppRow key={a.id} app={a} href={`/app/apps/${a.id}`} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? `${CATEGORY_LABEL[a.category]} · on ${installedOn(a.id)} website${installedOn(a.id) === 1 ? "" : "s"}` : a.tagline} />)}
+        </div>
+      </section>
+
       <BetterTogether />
 
-      <div className="mb-4 flex items-end justify-between">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Grow your website</h2>
-        <p className="text-[13px] text-ink-3">{APPS.filter((a) => a.category !== "build").length} apps</p>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {APPS.filter((a) => a.category !== "build").map((app) => {
-          const n = installedOn(app.id);
-          return (
-            <Link key={app.id} href={`/app/apps/${app.id}`} className="group flex flex-col rounded-[18px] bg-panel p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-              <div className="flex items-start gap-4">
-                <AppIcon app={app} size={52} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-[15.5px] font-semibold">{app.name}</p>
-                    {n > 0 ? <span className="inline-flex items-center gap-1 rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good"><Check className="size-3" />Installed</span>
-                      : <span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-2">{appPrice(app.id)}</span>}
-                  </div>
-                  <p className="text-[12.5px] text-ink-3">{CATEGORY_LABEL[app.category]}</p>
-                </div>
-              </div>
-              <p className="mt-4 flex-1 text-[13.5px] leading-relaxed text-ink-2">{app.tagline}</p>
-              <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[13px]">
-                <span className="text-ink-3">{n > 0 ? `On ${n} of ${siteCount ?? 0} website${siteCount === 1 ? "" : "s"}` : `By ${app.developer}`}</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-accent">{n > 0 ? "Manage" : "View"}<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>
-              </div>
-            </Link>
-          );
-        })}
-
-      </div>
-
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {[{ icon: Zap, t: "One click to install", d: "Apps set themselves up from your website's content." },
+        {[{ icon: Zap, t: "One tap to install", d: "Apps set themselves up from your website's content." },
           { icon: ShieldCheck, t: "You stay in control", d: "See what an app changes before you add it. Switch it off any time." },
           { icon: Blocks, t: "Per website", d: "Install an app on just the websites that need it." }].map((x) => (
           <div key={x.t} className="flex gap-3">
@@ -109,34 +59,60 @@ export default async function AppStorePage() {
   );
 }
 
-/** Apps that turn a website into a shop, directory, property site, SaaS site, events or careers site. */
+/** A big editorial card, like an app store's daily story: the app's colours as art, a headline, and the app underneath. */
+function StoryCard({ app, eyebrow, title, text, href, open, big }: { app: AppDef; eyebrow: string; title: string; text: string; href: string; open: boolean; big?: boolean }) {
+  const [a, b] = app.colors;
+  return (
+    <Link href={href} className={`group relative isolate flex flex-col justify-between overflow-hidden rounded-[28px] p-7 text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,.55)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_40px_80px_-30px_rgba(15,23,42,.6)] ${big ? "min-h-[380px] sm:p-9" : "min-h-[380px]"}`} style={{ background: `linear-gradient(150deg, ${a} 0%, ${b} 70%)` }}>
+      {/* Art: the app's icon, oversized and soft, floating in its own colours */}
+      <div aria-hidden className="pointer-events-none absolute -end-12 -top-10 -z-10 opacity-50 transition duration-700 group-hover:scale-105 group-hover:-rotate-3">
+        <AppIcon app={app} size={big ? 240 : 190} className="rotate-12" />
+      </div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(80%_60%_at_0%_100%,rgba(0,0,0,.35),transparent_70%)]" />
+      <div>
+        <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-white/75">{eyebrow}</p>
+        <h2 className={`mt-2 max-w-[68%] font-bold leading-[1.05] tracking-[-0.03em] ${big ? "text-[2.2rem] sm:text-[2.6rem]" : "text-[1.9rem]"}`}>{title}</h2>
+      </div>
+      <div className="mt-8 flex items-center gap-3.5 rounded-2xl bg-black/15 p-3 backdrop-blur-md">
+        <AppIcon app={app} size={48} />
+        <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{app.name}</span><span className="block line-clamp-2 text-[12.5px] leading-snug text-white/75">{text}</span></span>
+        <GetPill open={open} light />
+      </div>
+    </Link>
+  );
+}
+
+/** Apps that turn a website into a directory, property site, SaaS site, events or careers site. */
 function WebsiteTypes({ installedOn }: { installedOn: (id: string) => number }) {
   const types = APPS.filter((a) => a.category === "build");
   return (
-    <section className="mb-10">
-      <div className="mb-4">
-        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Website types</h2>
-        <p className="mt-0.5 text-[13.5px] text-ink-3">Turn any website into an online store, a directory and more. Add one to a website you have, or start a new website with it built in.</p>
+    <section className="mb-12">
+      <div className="mb-4 border-b border-line pb-3">
+        <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">Website types</h2>
+        <p className="mt-0.5 text-[13.5px] text-ink-3">Turn any website into a directory, a property site and more. Add one to a website you have, or start a new website with it built in.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 [scrollbar-width:thin]">
         {types.map((app) => {
           const n = installedOn(app.id);
+          const [c0, c1] = app.colors;
           return (
-            <div key={app.id} className="group relative flex flex-col overflow-hidden rounded-[18px] bg-panel p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-              <div className="flex items-center gap-3.5">
-                <AppIcon app={app} size={46} />
-                <div className="min-w-0 flex-1">
-                  <Link href={`/app/apps/${app.id}`} className="block truncate text-[15.5px] font-semibold after:absolute after:inset-0">{app.name}</Link>
-                  <p className="text-[12.5px] text-ink-3">{n > 0 ? `On ${n} website${n === 1 ? "" : "s"}` : appPrice(app.id)}</p>
-                </div>
-                {n > 0 && <Check className="size-4 text-good" aria-label="Installed" />}
+            <div key={app.id} className="group relative flex w-[270px] shrink-0 snap-start flex-col overflow-hidden rounded-[24px] bg-panel shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <div className="relative flex h-36 items-center justify-center overflow-hidden" style={{ background: `linear-gradient(150deg, ${c0}33, ${c1}55)` }}>
+                <div aria-hidden className="absolute -bottom-10 -end-6 opacity-40 blur-[2px]"><AppIcon app={app} size={120} className="rotate-12" /></div>
+                <AppIcon app={app} size={76} className="relative transition duration-300 group-hover:scale-105" />
               </div>
-              <p className="mt-3 flex-1 text-[13.5px] leading-relaxed text-ink-2">{app.tagline}</p>
-              {app.starter && (
-                <Link href={`/app/create?app=${app.id}`} className="relative z-10 mt-4 inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-[9px] bg-ink px-3 text-[13px] font-semibold text-on-ink transition hover:opacity-90">
-                  {app.starter.label}<ArrowRight className="size-3.5" />
-                </Link>
-              )}
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <Link href={`/app/apps/${app.id}`} className="truncate text-[16px] font-semibold tracking-[-0.01em] after:absolute after:inset-0">{app.name}</Link>
+                  <GetPill open={n > 0} />
+                </div>
+                <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-3">{app.tagline}</p>
+                {app.starter && (
+                  <Link href={`/app/create?app=${app.id}`} className="relative z-10 mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline">
+                    {app.starter.label}<ArrowRight className="size-3.5" />
+                  </Link>
+                )}
+              </div>
             </div>
           );
         })}

@@ -297,7 +297,7 @@ export const GUIDES_START: Article[] = [
         "Updating content as your prices and services change.",
       ] },
       { h2: "What Caspa Studio costs" },
-      { p: "Caspa Studio has a free plan: one website, a free web address like yourbusiness.caspa.website with a secure padlock (HTTPS), three AI generations a month, contacts, email sign-ups and QR codes. Paid plans add more AI generations, removing Caspa Studio branding, and apps such as SEO, reviews, bookings and an online shop. Using your own domain is coming soon. See the current [pricing](/#pricing)." },
+      { p: "Caspa Studio has a free plan: one website, a free web address like yourbusiness.caspa.website with a secure padlock (HTTPS), three AI generations a month and, for now, every built-in app, from bookings and reviews to workflows. Paid plans add more AI generations and remove Caspa Studio branding. Using your own domain is coming soon. See the current [pricing](/#pricing)." },
       { cta: "Start on the free plan and see your website before you spend anything. No card needed." },
     ],
     faq: [
@@ -484,7 +484,7 @@ export const GUIDES_START: Article[] = [
         ["Can I export or keep backups?", "Protects your work."],
       ] } },
       { h2: "How Caspa Studio works" },
-      { p: "You describe your business in a sentence. Caspa Studio builds the pages, writes the words and picks photos. You click any text or photo to change it, or ask the AI. When you're happy, publish to a free address with HTTPS. Then add built-in apps like contacts, email sign-ups and QR codes, and, on paid plans, SEO, reviews, bookings and an online shop. See how it compares in our [comparisons](/compare)." },
+      { p: "You describe your business in a sentence. Caspa Studio builds the pages, writes the words and picks photos. You click any text or photo to change it, or ask the AI. When you're happy, publish to a free address with HTTPS. Then add built-in apps like bookings, reviews, contacts, email sign-ups and workflows, all free to use for now. See how it compares in our [comparisons](/compare)." },
       { cta: "See what an AI website builder makes for your business. It takes a minute and it's free." },
     ],
     faq: [
@@ -574,7 +574,7 @@ export const GUIDES_START: Article[] = [
       { table: { head: ["", "Website", "Social media profile"], rows: [
         ["Who controls it", "You", "The platform. Accounts can be restricted or reach can drop"],
         ["Shows up in Google for your services", "Yes, when set up well", "Profiles can appear, individual posts rarely rank for service searches"],
-        ["Bookings, shop, enquiry forms", "Yes, built for it", "Limited, and depends on the platform"],
+        ["Bookings, reviews, enquiry forms", "Yes, built for it", "Limited, and depends on the platform"],
         ["Looks established to new customers", "Yes", "Depends on the customer"],
         ["Reach new followers", "Slowly, through search", "Quickly, through sharing"],
       ] } },

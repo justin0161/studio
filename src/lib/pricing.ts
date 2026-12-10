@@ -6,9 +6,9 @@
 export type PlanFeature = { text: string; soon?: boolean };
 
 export const PLAN_FEATURES: Record<string, PlanFeature[]> = {
-  free: [{ text: "1 website at a time" }, { text: "Free yourname.caspa.website address" }, { text: "3 AI generations a month" }, { text: "Contacts, email sign-ups and QR codes" }, { text: "2,000 visits a month" }, { text: "Caspa Studio branding" }],
-  starter: [{ text: "1 website at a time" }, { text: "Your own domain", soon: true }, { text: "No Caspa Studio branding" }, { text: "20 AI generations a month" }, { text: "SEO, reviews and automations" }, { text: "25,000 visits a month" }, { text: "Email support" }],
-  business: [{ text: "3 websites at a time" }, { text: "Your own domains", soon: true }, { text: "Every app: shop, bookings, events and more" }, { text: "60 AI generations a month" }, { text: "100,000 visits a month" }, { text: "3 team members", soon: true }, { text: "Priority email support" }],
+  free: [{ text: "1 website at a time" }, { text: "Free yourname.caspa.website address" }, { text: "3 AI generations a month" }, { text: "Every app, including workflows" }, { text: "2,000 visits a month" }, { text: "Caspa Studio branding" }],
+  starter: [{ text: "1 website at a time" }, { text: "Your own domain", soon: true }, { text: "No Caspa Studio branding" }, { text: "20 AI generations a month" }, { text: "Every app, including workflows" }, { text: "25,000 visits a month" }, { text: "Email support" }],
+  business: [{ text: "3 websites at a time" }, { text: "Your own domains", soon: true }, { text: "Every app: bookings, events and more" }, { text: "60 AI generations a month" }, { text: "100,000 visits a month" }, { text: "3 team members", soon: true }, { text: "Priority email support" }],
   agency: [{ text: "25 client websites at a time" }, { text: "Extra websites $5 each", soon: true }, { text: "White-label branding", soon: true }, { text: "Client handover tools", soon: true }, { text: "300 AI generations a month, shared" }, { text: "500,000 visits a month, shared" }, { text: "10 team members", soon: true }],
   enterprise: [{ text: "Custom website and visit limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom contract and invoicing" }],
   // Retired, but still shown to workspaces that are on it.

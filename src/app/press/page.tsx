@@ -82,7 +82,7 @@ export default function PressPage() {
         <section className="mx-auto max-w-6xl px-5 pb-20 pt-4 sm:px-8">
           <div className="rounded-[28px] bg-[#f6f5f2] p-8 sm:p-12">
             <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em]">About Caspa Studio</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#4a4658]">Caspa Studio is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to sell products, take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#4a4658]">Caspa Studio is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
             <a href={marketingHref("/about")} className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline">More about us<ArrowRight className="size-4" /></a>
           </div>
         </section>

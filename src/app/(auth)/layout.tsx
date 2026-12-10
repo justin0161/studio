@@ -22,9 +22,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex h-full flex-col justify-center px-16">
           <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#c4bef5]">Website + business tools</p>
           <h2 className="mt-4 max-w-md text-[3.2rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance">Build it with AI. <span className="font-serif font-normal italic tracking-[-0.01em] text-[#c4bef5]">Run your business from it.</span></h2>
-          <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/65">Describe your business and get a complete website. Then sell products, take bookings, collect reviews, manage customers and automate your workflows, all from one place.</p>
+          <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/65">Describe your business and get a complete website. Then take bookings, collect reviews, manage customers and automate your workflows, all from one place.</p>
           <ul className="mt-9 space-y-3.5 text-[15px] text-white/80">
-            {["Free plan, no card required", "A shop, bookings, reviews and customers built in", "Everything in one dashboard"].map((t) => (
+            {["Free plan, no card required", "Bookings, reviews and customers built in", "Everything in one dashboard"].map((t) => (
               <li key={t} className="flex items-center gap-3"><span className="flex size-5 items-center justify-center rounded-full bg-[#8478ea] text-[11px] font-bold text-[#0d0c16]">✓</span>{t}</li>
             ))}
           </ul>

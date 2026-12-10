@@ -45,7 +45,7 @@ export const GUIDES_CUSTOMERS: Article[] = [
       { tip: "Ask your next five customers: \"What nearly stopped you getting in touch?\" Their answers are your to-do list." },
       { cta: "Caspa Studio puts your call to action, contact details and reviews where they work best, and every enquiry lands in one inbox with your Contacts list." },
     ],
-    related: ["/blog/how-to-write-a-call-to-action", "/blog/contact-forms-that-get-filled-in", "/blog/how-to-follow-up-enquiries", "/glossary/conversion-rate"],
+    related: ["/blog/how-to-write-a-call-to-action", "/blog/contact-forms-that-get-filled-in", "/blog/how-to-follow-up-enquiries", "/glossary/conversion-rate", "/blog/what-pages-should-a-small-business-website-have", "/blog/online-booking-for-small-businesses", "/blog/how-to-get-more-reviews"],
   },
   {
     slug: "how-to-get-more-reviews",
@@ -420,7 +420,7 @@ export const GUIDES_SELL: Article[] = [
         "Add [QR codes](/blog/using-qr-codes-for-your-business) in your shop.",
         "Add [structured data](/blog/structured-data-for-small-businesses) so search engines understand your products.",
       ] },
-      { cta: "Caspa Studio's Online Store app adds a shop with basket, checkout, stock and delivery options to your website. Card payments on websites aren't available yet, so orders come to you to arrange payment." },
+      { cta: "Caspa Studio builds your website from one sentence, with pages for your products, delivery and returns, and an enquiry form for orders." },
     ],
     faq: [
       { q: "Do I need to register as a business to sell online?", a: "If you're selling regularly to make a profit, you're likely trading and need to tell HMRC. GOV.UK explains [how to set up as a sole trader](https://www.gov.uk/set-up-sole-trader)." },
@@ -496,7 +496,7 @@ export const GUIDES_SELL: Article[] = [
       ] },
       { p: "Read the official guidance: [online and distance selling for businesses](https://www.gov.uk/online-and-distance-selling-for-businesses) on GOV.UK, and [Business Companion](https://www.businesscompanion.info/), the trading standards guidance site." },
       { tip: "Generous, simple returns can be a selling point. \"Free returns within 30 days\" is easy to say and builds confidence." },
-      { cta: "Caspa Studio's Online Store app lets you set collection, local delivery or postage with their own prices and a free delivery threshold." },
+      { cta: "Caspa Studio builds your website with clear pages for delivery and returns, so customers know what to expect before they get in touch." },
     ],
     faq: [
       { q: "Do I have to accept returns of unwanted items?", a: "For most online sales to consumers, yes, within the 14-day cancellation period. There are exceptions such as personalised goods." },
@@ -538,7 +538,7 @@ export const GUIDES_SELL: Article[] = [
       { tip: "Show prices and durations clearly. Surprises at the appointment lead to unhappy customers." },
       { cta: "Caspa Studio's Bookings app adds a \"Book now\" button to every page, only offers free times inside your opening hours and never double-books." },
     ],
-    related: ["/websites-for/hairdressers", "/blog/how-to-start-selling-online", "/blog/reducing-no-shows", "/blog/automating-small-business-admin", "/websites-for/personal-trainers"],
+    related: ["/blog/how-to-get-more-enquiries-from-your-website", "/blog/how-to-get-more-reviews", "/websites-for/hairdressers", "/blog/how-to-start-selling-online", "/blog/reducing-no-shows", "/blog/automating-small-business-admin", "/websites-for/personal-trainers"],
   },
   {
     slug: "reducing-no-shows",

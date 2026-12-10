@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Globe, Info, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Globe, Info, Sparkles } from "lucide-react";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -12,6 +12,7 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { appById, appIncluded, appPlanName, appPrice, CATEGORY_LABEL } from "@/lib/apps/catalog";
 import { auditSeo, normalizeSeo } from "@/lib/apps/seo";
 import { InstallButton } from "../InstallButton";
+import { GetPill } from "@/components/app/AppStoreBits";
 import { ScoreBadge } from "./ScoreRing";
 
 export async function generateMetadata({ params }: { params: Promise<{ appId: string }> }): Promise<Metadata> {
@@ -38,17 +39,21 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
 
       <div className="grid gap-8 xl:grid-cols-[1fr_400px]">
         <div className="min-w-0">
-          <div className="flex items-start gap-5">
-            <AppIcon app={app} size={76} />
-            <div className="min-w-0">
-              <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.03em]">{app.name}</h1>
-              <p className="mt-1 text-[14px] text-ink-3">{app.developer} · {CATEGORY_LABEL[app.category]}</p>
-              <div className="mt-3 flex flex-wrap gap-2 text-[12.5px] font-medium">
-                <span className="rounded-full bg-good-soft px-2.5 py-1 text-good">{appPrice(app.id)}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-ink-2"><ShieldCheck className="size-3.5" />Built by Caspa Studio</span>
-              </div>
+          <div className="flex items-start gap-5 sm:gap-7">
+            <AppIcon app={app} size={128} className="hidden sm:inline-flex" />
+            <AppIcon app={app} size={96} className="sm:hidden" />
+            <div className="min-w-0 pt-1">
+              <h1 className="text-[2rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[2.4rem]">{app.name}</h1>
+              <p className="mt-1.5 max-w-xl text-[15px] leading-snug text-ink-3">{app.tagline}</p>
+              <a href="#your-websites" className="group mt-4 inline-flex"><GetPill solid big /></a>
             </div>
           </div>
+          {/* Info strip, like an app store listing */}
+          <dl className="mt-7 grid max-w-3xl grid-cols-3 divide-x divide-line rounded-2xl border border-line py-3 text-center rtl:divide-x-reverse">
+            {[["Price", appPrice(app.id)], ["Category", CATEGORY_LABEL[app.category]], ["Developer", app.developer]].map(([k, v]) => (
+              <div key={k} className="px-2"><dt className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-3">{k}</dt><dd className="mt-1 truncate text-[14px] font-semibold">{v}</dd></div>
+            ))}
+          </dl>
           <p className="mt-6 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{app.description}</p>
           {app.starter && editor && !lockedPlan && (
             <Link href={`/app/create?app=${app.id}`} className="group mt-6 flex max-w-3xl items-center gap-4 rounded-2xl bg-accent-soft/60 p-4 ring-1 ring-inset ring-accent/15 transition hover:ring-accent/35">
@@ -58,11 +63,11 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
             </Link>
           )}
 
-          <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">What it does</h2>
+          <h2 className="mt-11 text-[1.35rem] font-bold tracking-[-0.025em]">What it does</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {app.features.map((f) => (
-              <div key={f.title} className="rounded-2xl bg-panel p-5 shadow-card">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-good-soft text-good"><Check className="size-4" strokeWidth={2.6} /></span>
+              <div key={f.title} className="rounded-[22px] bg-panel p-5 shadow-card">
+                <span className="flex size-8 items-center justify-center rounded-[10px] text-white" style={{ background: `linear-gradient(180deg, ${app.colors[0]}, ${app.colors[1]})` }}><Check className="size-4" strokeWidth={2.8} /></span>
                 <p className="mt-3 text-[14.5px] font-semibold">{f.title}</p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{f.text}</p>
               </div>
@@ -71,7 +76,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
 
           {app.connects && app.connects.length > 0 && (
             <>
-              <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">Works with your other apps</h2>
+              <h2 className="mt-11 text-[1.35rem] font-bold tracking-[-0.025em]">Works with your other apps</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {app.connects.map((c) => {
                   const other = appById(c.app);
@@ -88,14 +93,14 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
 
           {app.notes && app.notes.length > 0 && (
             <>
-              <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">Good to know</h2>
+              <h2 className="mt-11 text-[1.35rem] font-bold tracking-[-0.025em]">Good to know</h2>
               <ul className="mt-4 space-y-2.5">
                 {app.notes.map((n) => <li key={n} className="flex gap-3 text-[14px] leading-relaxed text-ink-2"><Info className="mt-0.5 size-4 shrink-0 text-ink-3" />{n}</li>)}
               </ul>
             </>
           )}
 
-          <h2 className="mt-10 text-[17px] font-semibold tracking-[-0.01em]">What it changes on your website</h2>
+          <h2 className="mt-11 text-[1.35rem] font-bold tracking-[-0.025em]">What it changes on your website</h2>
           <ul className="mt-4 space-y-2.5">
             {app.permissions.map((p) => (
               <li key={p} className="flex gap-3 text-[14px] text-ink-2"><span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />{p}</li>
@@ -104,7 +109,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
           </ul>
         </div>
 
-        <div className="xl:sticky xl:top-24 xl:self-start">
+        <div id="your-websites" className="scroll-mt-24 xl:sticky xl:top-24 xl:self-start">
           <Card className="overflow-hidden">
             <div className="border-b border-line px-5 py-4">
               <p className="text-[15px] font-semibold">Your websites</p>

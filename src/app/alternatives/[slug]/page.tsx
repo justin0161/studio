@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const GETS = [
   "A complete website from one sentence: pages, words and photos",
   "Edit anything by clicking on it, or ask in plain English",
-  "Shop, bookings, events, reviews and enquiry forms built in",
+  "Bookings, events, reviews and enquiry forms built in",
   "Free, secure address, with your own domain coming soon",
-  "Messages, orders and bookings in one dashboard",
+  "Messages, bookings and sign-ups in one dashboard",
   "Free step-by-step courses, and help whenever you need it",
 ];
 

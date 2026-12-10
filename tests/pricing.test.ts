@@ -37,22 +37,18 @@ describe("pricing", () => {
 
 describe("apps by plan", () => {
   it("matches the database's app levels", () => {
-    const sql = readFileSync("supabase/migrations/20261209000001_pricing_v3.sql", "utf8");
-    const level0 = sql.match(/when p_app in \(([^)]+)\) then 0/)![1];
-    const level1 = sql.match(/when p_app in \(([^)]+)\) then 1/)![1];
-    for (const app of APPS) {
-      const want = level0.includes(`'${app.id}'`) ? 0 : level1.includes(`'${app.id}'`) ? 1 : 2;
-      expect(appLevel(app.id), app.id).toBe(want);
-    }
+    // For now every app is free on every plan; the parked Online Store can't be installed.
+    const sql = readFileSync("supabase/migrations/20261211000001_all_apps_free.sql", "utf8");
+    expect(sql).toMatch(/when p_app = 'store' then 99 else 0/);
+    for (const app of APPS) expect(appLevel(app.id), app.id).toBe(0);
+    expect(appLevel("store")).toBe(99);
   });
 
-  it("includes apps from the right plan up", () => {
-    expect(appIncluded({ app_level: 0 }, "qr")).toBe(true);
-    expect(appIncluded({ app_level: 0 }, "seo")).toBe(false);
-    expect(appIncluded({ app_level: 1 }, "seo")).toBe(true);
-    expect(appIncluded({ app_level: 1 }, "store")).toBe(false);
-    expect(appIncluded({ app_level: 2 }, "store")).toBe(true);
-    expect(appPlanName("bookings")).toBe("Business");
+  it("includes every app on the free plan, and never the parked store", () => {
+    for (const app of APPS) expect(appIncluded({ app_level: 0 }, app.id), app.id).toBe(true);
+    expect(appIncluded({ app_level: 2 }, "store")).toBe(false);
+    expect(APPS.some((a) => a.id === "store")).toBe(false);
+    expect(appPlanName("bookings")).toBe("Free");
     expect(appPrice("contacts")).toBe("Free");
   });
 });

@@ -1,10 +1,11 @@
 import {
   ArrowRight, BarChart3, CalendarCheck, Check, CircleCheck, Globe, History, Inbox, Mail, MessageSquareText, MousePointerClick,
-  Search, ShoppingBag, Smartphone, Sparkles, Star, Tag, Users, Workflow, Zap,
+  Search, Smartphone, Ticket, Sparkles, Star, Tag, Users, Workflow, Zap,
 } from "lucide-react";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { AppIcon } from "@/components/app/AppIcon";
+import { AppRow } from "@/components/app/AppStoreBits";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { appHref } from "@/lib/domains";
 import type { SiteDoc } from "@/lib/site/schema";
@@ -139,7 +140,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
 /* ================================================================ 2. Run it */
 
 const INBOX: { icon: typeof Inbox; label: string; who: string; text: string; action: string; tone: string }[] = [
-  { icon: ShoppingBag, label: "Order", who: "Priya S.", text: "2 × Sourdough loaf, 1 × Cinnamon bun", action: "Mark paid", tone: "#0f766e" },
+  { icon: Ticket, label: "Event RSVP", who: "Priya S.", text: "2 places at Saturday's baking class", action: "View", tone: "#0f766e" },
   { icon: CalendarCheck, label: "Booking", who: "Tom H.", text: "Cake tasting, Saturday 10:30", action: "Confirm", tone: "#3a2fb4" },
   { icon: Inbox, label: "Enquiry", who: "Alex M.", text: "Do you make wedding cakes?", action: "Reply", tone: "#c2621f" },
   { icon: Star, label: "Review", who: "Jo P.", text: "★★★★★ The best sourdough in town", action: "Publish", tone: "#b45309" },
@@ -147,8 +148,8 @@ const INBOX: { icon: typeof Inbox; label: string; who: string; text: string; act
 ];
 
 const RUN_BENEFITS = [
-  { icon: Inbox, t: "One place to check", desc: "Orders, bookings, enquiries, reviews and sign-ups arrive in your dashboard, not five different inboxes." },
-  { icon: CircleCheck, t: "Act in a click", desc: "Confirm a booking, reply to an enquiry, publish a review or mark an order paid, right where it lands." },
+  { icon: Inbox, t: "One place to check", desc: "Bookings, enquiries, reviews, RSVPs and sign-ups arrive in your dashboard, not five different inboxes." },
+  { icon: CircleCheck, t: "Act in a click", desc: "Confirm a booking, reply to an enquiry or publish a review, right where it lands." },
   { icon: Users, t: "Know every customer", desc: "Contacts fills itself with everyone who gets in touch, so you always know who they are and what they asked." },
   { icon: BarChart3, t: "See what's working", desc: "Visitors, top pages and where people came from, with no cookie banner needed." },
 ];
@@ -161,7 +162,7 @@ export function RunSection({ apps, isNew }: { apps: App[]; isNew: Set<string> })
           <div>
             <Eyebrow n="2" label="Run it" tone="#0f766e" />
             <h2 className="mt-5 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.04em] text-balance sm:text-[3.4rem]">Your whole business, in one simple dashboard.</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#4a4658]">Your website doesn&apos;t just sit there. It takes orders, bookings and messages for you, and everything comes back to one place you can check from your phone.</p>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#4a4658]">Your website doesn&apos;t just sit there. It takes bookings, enquiries and sign-ups for you, and everything comes back to one place you can check from your phone.</p>
             <ul className="mt-9 grid gap-5 sm:grid-cols-2">
               {RUN_BENEFITS.map((b) => (
                 <li key={b.t}>
@@ -210,21 +211,36 @@ export function RunSection({ apps, isNew }: { apps: App[]; isNew: Set<string> })
         <div id="apps" className="mt-24 scroll-mt-24">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h3 className="text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.5rem]">Add the tools you need, in one click.</h3>
+              <h3 className="text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.5rem]">Add the tools you need, in one tap.</h3>
               <p className="mt-3 text-[16.5px] text-[#4a4658]">Each app adds a feature to your website and a page to your dashboard. No plugins to install, no extra logins, nothing to connect.</p>
             </div>
             <a href={appHref("/app/apps")} className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline">See all apps<ArrowRight className="size-4" /></a>
           </div>
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {apps.map((a) => (
-              <a key={a.id} href={appHref(`/app/apps/${a.id}`)} className="group flex gap-4 rounded-[20px] bg-white p-5 ring-1 ring-black/[.05] transition hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(19,16,41,.45)]">
-                <AppIcon app={a} size={46} />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-semibold tracking-[-0.01em]">{a.name}{isNew.has(a.id) && <span className="rounded-full bg-accent/10 px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide text-accent">New</span>}</span>
-                  <span className="mt-1 block text-[14px] leading-snug text-[#5d596b]">{a.tagline}</span>
-                </span>
-              </a>
-            ))}
+          <div className="mt-12 grid items-start gap-10 lg:grid-cols-[340px_1fr] lg:gap-14">
+            {/* A phone home screen with every app on it */}
+            <div aria-hidden className="mx-auto w-full max-w-[320px] rounded-[48px] bg-[#151420] p-3 shadow-[0_50px_100px_-40px_rgba(31,26,77,.6)]">
+              <div className="relative overflow-hidden rounded-[38px] bg-[linear-gradient(160deg,#c9c1ff_0%,#f1c6e7_45%,#ffd9b0_100%)] px-5 pb-8 pt-12">
+                <span className="absolute start-1/2 top-3 h-6 w-24 -translate-x-1/2 rounded-full bg-[#151420] rtl:translate-x-1/2" />
+                <div className="grid grid-cols-4 gap-x-3 gap-y-5">
+                  {apps.map((a) => (
+                    <span key={a.id} className="flex flex-col items-center gap-1.5">
+                      <AppIcon app={a} size={54} />
+                      <span className="w-full truncate text-center text-[10px] font-medium text-[#151420]/80">{a.name}</span>
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-8 flex justify-center gap-1.5"><span className="size-1.5 rounded-full bg-[#151420]/70" /><span className="size-1.5 rounded-full bg-[#151420]/25" /></div>
+              </div>
+            </div>
+            {/* App store list */}
+            <div className="rounded-[28px] bg-white p-4 shadow-[0_24px_60px_-34px_rgba(31,26,77,.4)] ring-1 ring-black/[.05] sm:p-6">
+              <div className="grid gap-x-8 sm:grid-cols-2">
+                {apps.map((a) => (
+                  <AppRow key={a.id} app={a} href={appHref(`/app/apps/${a.id}`)} external size={56}
+                    sub={isNew.has(a.id) ? `New · ${a.tagline}` : a.tagline} />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -258,7 +274,7 @@ export function GrowSection() {
             <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[#5a48e0]/40 blur-3xl" />
             <div className="relative flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#c8c4eb]"><Workflow className="size-4" />Workflows</span>
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold text-white/60">Starter plan</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold text-white/60">Free on every plan</span>
             </div>
             <h3 className="relative mt-5 max-w-lg text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.2rem]">The follow-ups happen on their own.</h3>
             <p className="relative mt-3 max-w-lg text-[15.5px] leading-relaxed text-white/65">Pick what starts it and what should happen next, in plain English. Workflows run every time, even when you&apos;re busy with customers.</p>
@@ -296,7 +312,7 @@ export function GrowSection() {
             <p className="mt-2 text-[15px] leading-relaxed text-[#4a4658]">A polite popup or bar invites visitors to join, with an optional reward like a discount code. Download your list any time.</p>
             <div aria-hidden className="mt-auto pt-6">
               <div className="rounded-2xl bg-white p-4 shadow-[0_16px_34px_-22px_rgba(80,50,160,.5)]">
-                <p className="text-[14.5px] font-semibold">Get 10% off your first order</p>
+                <p className="text-[14.5px] font-semibold">Get 10% off your first visit</p>
                 <div className="mt-3 flex gap-2"><span className="flex-1 rounded-lg bg-[#f4f2f8] px-3 py-2 text-[13px] text-[#8a8796]">you@email.com</span><span className="rounded-lg bg-[#7c3aed] px-3 py-2 text-[13px] font-semibold text-white">Join</span></div>
               </div>
             </div>

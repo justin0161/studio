@@ -67,7 +67,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ token
   const included = [
     { icon: LayoutGrid, text: `All ${doc.pages.length} pages, the design and every backup` },
     { icon: ImageIcon, text: "Every photo and file the website uses" },
-    { icon: Mail, text: "Its apps, enquiries, bookings, orders and visitor stats" },
+    { icon: Mail, text: "Its apps, enquiries, bookings and visitor stats" },
     { icon: Globe, text: h.site.status === "published" ? "It stays online at the same address the whole time" : "It isn't online yet. You can put it online whenever you're ready" },
   ];
 

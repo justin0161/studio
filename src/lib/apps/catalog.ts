@@ -36,14 +36,15 @@ export const CATEGORY_LABEL: Record<AppCategory, string> = {
 
 /**
  * Which plans can install each app: 0 every plan, 1 Starter and up, 2 Business and up.
+ * For now every app is on every plan, Free included. The parked Online Store can't be installed.
  * Must match private.app_min_level() in the database, which enforces it.
  */
-const APP_LEVEL: Record<string, number> = { qr: 0, contacts: 0, signups: 0, seo: 1, reviews: 1, automations: 1 };
-export const appLevel = (appId: string) => APP_LEVEL[appId] ?? 2;
+const APP_LEVEL: Record<string, number> = { store: 99 };
+export const appLevel = (appId: string) => APP_LEVEL[appId] ?? 0;
 /** The cheapest plan that includes an app. */
-export const appPlanName = (appId: string) => ["Free", "Starter", "Business"][appLevel(appId)];
+export const appPlanName = (appId: string) => ["Free", "Starter", "Business"][appLevel(appId)] ?? "Business";
 /** Short label for the app's price: which plan it comes with. */
-export const appPrice = (appId: string) => ["Free", "From Starter", "From Business"][appLevel(appId)];
+export const appPrice = (appId: string) => ["Free", "From Starter", "From Business"][appLevel(appId)] ?? "Not available";
 export const appIncluded = (plan: { app_level?: number | null }, appId: string) => (plan.app_level ?? 0) >= appLevel(appId);
 
 export const APPS: AppDef[] = [
@@ -225,34 +226,6 @@ export const APPS: AppDef[] = [
     permissions: ["Doesn't change your website", "Keeps the QR codes you save for this website"],
   },
   {
-    id: "store",
-    name: "Online Store",
-    tagline: "Sell online. A shop, a basket and a checkout on your website, with stock that looks after itself.",
-    description:
-      "Online Store adds a shop to your website. Add products with photos, prices, sale prices, options like sizes, and how many you have. Visitors browse by category, search, add to their basket and check out with their details and your delivery options. Every price is worked out again on our servers and stock is taken the moment someone orders, so you never sell something you don't have. Orders arrive in one list where you mark them paid, sent or cancelled (cancelling puts the stock back).",
-    category: "build",
-    colors: ["#f472b6", "#db2777"],
-    icon: "cart",
-    price: "Free",
-    developer: "Caspa Studio",
-    features: [
-      { title: "Products that sell", text: "Photo galleries, sale prices, options like size or colour, categories and featured products." },
-      { title: "Basket and checkout", text: "A smooth basket that remembers what's in it, and a checkout with your delivery options." },
-      { title: "Stock you can trust", text: "Stock goes down as people order and never below zero, even when two people buy at once." },
-      { title: "Delivery your way", text: "Collection, local delivery or postage, each with its own price, plus free delivery over an amount you choose." },
-      { title: "Orders in one place", text: "New, paid, sent or cancelled. Cancelling an order puts the stock back automatically." },
-      { title: "Customers remembered", text: "With Contacts, every buyer is added. With Automations, ping Slack or Zapier on every order." },
-    ],
-    permissions: ["Adds a Shop page and basket to your website", "Stores orders with the name, email, phone and address customers enter"],
-    notes: ["Card payments aren't taken on the website yet. Customers choose how they'll pay from the options you switch on: we'll send a payment link, bank transfer, or pay on collection."],
-    connects: [
-      { app: "contacts", text: "Everyone who orders is added to Contacts." },
-      { app: "automations", text: "Send every new order to Slack, Discord, Zapier or Google Sheets." },
-      { app: "qr", text: "Print a QR code that opens your shop." },
-    ],
-    starter: { label: "Create a new online store", prompt: "An online shop selling " },
-  },
-  {
     id: "directory",
     name: "Directory",
     tagline: "Build a searchable directory of businesses, places or people, and let them ask to be listed.",
@@ -385,6 +358,42 @@ export const APPS: AppDef[] = [
       { app: "contacts", text: "Applicants are added to Contacts." },
       { app: "automations", text: "Send new applications to Slack or your hiring tool." },
     ],
+  },
+];
+
+/**
+ * Apps that are built but parked: not offered, listed or mentioned anywhere, and switched off on
+ * live websites (see STORE_ENABLED). Kept here so they can come back later.
+ */
+export const STORE_ENABLED = false;
+export const PARKED_APPS: AppDef[] = [
+  {
+    id: "store",
+    name: "Online Store",
+    tagline: "Sell online. A shop, a basket and a checkout on your website, with stock that looks after itself.",
+    description:
+      "Online Store adds a shop to your website. Add products with photos, prices, sale prices, options like sizes, and how many you have. Visitors browse by category, search, add to their basket and check out with their details and your delivery options. Every price is worked out again on our servers and stock is taken the moment someone orders, so you never sell something you don't have. Orders arrive in one list where you mark them paid, sent or cancelled (cancelling puts the stock back).",
+    category: "build",
+    colors: ["#f472b6", "#db2777"],
+    icon: "cart",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "Products that sell", text: "Photo galleries, sale prices, options like size or colour, categories and featured products." },
+      { title: "Basket and checkout", text: "A smooth basket that remembers what's in it, and a checkout with your delivery options." },
+      { title: "Stock you can trust", text: "Stock goes down as people order and never below zero, even when two people buy at once." },
+      { title: "Delivery your way", text: "Collection, local delivery or postage, each with its own price, plus free delivery over an amount you choose." },
+      { title: "Orders in one place", text: "New, paid, sent or cancelled. Cancelling an order puts the stock back automatically." },
+      { title: "Customers remembered", text: "With Contacts, every buyer is added. With Automations, ping Slack or Zapier on every order." },
+    ],
+    permissions: ["Adds a Shop page and basket to your website", "Stores orders with the name, email, phone and address customers enter"],
+    notes: ["Card payments aren't taken on the website yet. Customers choose how they'll pay from the options you switch on: we'll send a payment link, bank transfer, or pay on collection."],
+    connects: [
+      { app: "contacts", text: "Everyone who orders is added to Contacts." },
+      { app: "automations", text: "Send every new order to Slack, Discord, Zapier or Google Sheets." },
+      { app: "qr", text: "Print a QR code that opens your shop." },
+    ],
+    starter: { label: "Create a new online store", prompt: "An online shop selling " },
   },
 ];
 

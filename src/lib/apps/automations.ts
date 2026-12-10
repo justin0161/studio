@@ -14,6 +14,8 @@ export const TRIGGERS = {
   waitlist: { label: "Someone joins the waitlist", app: "SaaS Kit", short: "New waitlist signup" },
 } as const;
 export type Trigger = keyof typeof TRIGGERS;
+/** Starting points people can pick. "order" belongs to the parked Online Store, so it isn't offered. */
+export const OFFERED_TRIGGERS: Trigger[] = ["enquiry", "booking", "review", "signup", "rsvp", "waitlist", "listing"];
 
 export const ACTIONS = {
   tag: { label: "Tag the contact", needs: "contacts" },

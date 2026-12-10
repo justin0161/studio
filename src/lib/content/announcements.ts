@@ -59,7 +59,7 @@ export const ANNOUNCEMENTS: Article[] = [
   {
     slug: "built-in-business-apps",
     title: "Caspa Studio adds built-in business apps: store, bookings, events, reviews and more",
-    description: "Caspa Studio now includes built-in apps that turn a website into a business tool: online store, bookings, reviews, email sign-ups, contacts, automations and more.",
+    description: "Caspa Studio now includes built-in apps that turn a website into a business tool: bookings, events, reviews, email sign-ups, contacts, automations and more.",
     published: "2026-12-06",
     summary: [
       "Websites built with Caspa Studio can now add apps for selling, booking, reviews, sign-ups, contacts and automations.",
@@ -75,13 +75,12 @@ export const ANNOUNCEMENTS: Article[] = [
         ["Email Signups", "A popup or bar that collects subscribers, with an optional reward."],
         ["Contacts", "One list of everyone who enquires, books, reviews or signs up."],
         ["Automations", "\"When this happens, do that\" rules connecting the apps."],
-        ["Online Store", "Products, basket, checkout, stock and delivery options. Card payments on websites aren't available yet."],
         ["Events", "Event pages with RSVPs and a guest list."],
         ["SEO Booster", "Titles, descriptions, structured data and a sitemap for every page."],
         ["QR Codes", "Codes for any page, with scan counts."],
         ["Careers, Directory, Property Listings, SaaS Kit", "Specialist pages for hiring, listings, estate agents and software launches."],
       ] } },
-      { p: "Contacts, Email Signups and QR Codes are free on every plan. Other apps come with paid plans. See [pricing](/#pricing)." },
+      { p: "For now, every app is free to use on every plan, including the free plan. See [pricing](/#pricing)." },
       { h2: "Learn more" },
       { p: "See guides to [online booking](/blog/online-booking-for-small-businesses), [getting more reviews](/blog/how-to-get-more-reviews) and [automating admin](/blog/automating-small-business-admin)." },
     ],
