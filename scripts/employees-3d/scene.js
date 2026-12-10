@@ -1,49 +1,52 @@
 // The AI team, modelled in 3D. Rendered to images by render.mjs; see README.md.
-// Every character shares one sculpt, taken from the Caspa logo ghost (a round head that
-// sweeps into a curling tail), the same eyes and the same lighting, so they read as one family.
+// Everyone is sculpted after Caspa, the mascot: a round head on a soft body with a wavy hem,
+// stubby arms, thick brows, the same eyes, the same lighting and a bold outline in their own
+// colour, so they read as one family.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 const BRAND = "#7428ea";
 
-/* Each character: body, tail, colours, face and pose. Sizes are in head radii. */
+/* Each character: build, colours, face and pose. Sizes are in head radii.
+   H = body height below the head, flare = how much the hem widens, lean/sweep = how the hem drifts,
+   lobes/amp = the wavy hem, line = their outline colour. */
 export const CAST = {
+  caspa: {
+    R: 1, H: 1.45, sx: 1, flare: 0.02, lean: -0.12, sweep: -0.14, lobes: 7, amp: 0.2, rotY: 0.18, tilt: 0.04,
+    body: "#f6f4fb", sheen: "#d9ccff", iris: "#8a4dff", deep: "#7c4ddb", line: BRAND,
+    eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
+    brows: [[-0.02, 0.06], [0.06, 0.12]], mouth: "smirk", arms: [[-0.25, -1, 0.9], [1, -0.2]],
+  },
   ivy: {
-    R: 1, L: 2.3, sx: 1, bend: -0.5, lift: 0.28, rotY: 0.2, tilt: 0.03,
-    body: "#34cf9e", sheen: "#c9ffe9", iris: "#0f9e78", deep: "#0b6e55",
-    eye: { e: 0.27, th: 0.37, y: 0.1, up: 0.95, low: 0.5 },
-    brows: [[0.06, 0.1], [-0.06, 0.1]], mouth: "open", arms: [[-0.9, 0.9], [0.55, -0.9]],
+    R: 1, H: 1.45, sx: 1, flare: 0.12, lean: 0.1, sweep: -0.1, lobes: 8, amp: 0.15, rotY: 0.2, tilt: 0.03,
+    body: "#c9f4e2", sheen: "#ffffff", iris: "#10a678", deep: "#0b7a58", line: "#0e9f6e",
+    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.78, low: 0.5 },
+    brows: [[0.06, 0.14], [-0.06, 0.14]], mouth: "open", arms: [[-0.9, 0.9], [0.55, -0.9]],
   },
   rex: {
-    R: 1.1, L: 2.0, sx: 1.1, bend: 0.45, lift: 0.18, rotY: -0.18, tilt: 0,
-    body: "#f5a623", sheen: "#ffe2a3", iris: "#7a4a12", deep: "#8a4a06",
-    eye: { e: 0.25, th: 0.36, y: 0.1, up: 1.15, low: 0.78 },
-    brows: [[0.2, 0.16], [-0.02, 0.05]], mouth: "smirk", arms: [[-0.75, -0.75], [0.75, -0.75]],
+    R: 1.06, H: 1.5, sx: 1.12, flare: 0.08, lean: -0.06, sweep: -0.08, lobes: 9, amp: 0.13, rotY: -0.18, tilt: 0,
+    body: "#ffe6ad", sheen: "#fff6dd", iris: "#a8620e", deep: "#8a4f06", line: "#d97706",
+    eye: { e: 0.24, th: 0.28, y: 0.12, up: 1.12, low: 0.82 },
+    brows: [[-0.04, 0.08], [0.12, 0.16]], mouth: "smile", arms: [[-0.75, -0.75], [0.75, -0.75]],
   },
   juno: {
-    R: 0.98, L: 2.1, sx: 1, bend: 0.7, lift: 0.32, rotY: 0.24, tilt: -0.12,
-    body: "#f565b6", sheen: "#ffd3ec", iris: "#b51a74", deep: "#9b175f",
-    eye: { e: 0.3, th: 0.38, y: 0.12, up: 0.7, low: 0.62 },
-    brows: [[0.14, 0.2], [-0.14, 0.2]], mouth: "grin", arms: [[-0.85, -0.4], [0.75, 0.95]],
+    R: 0.98, H: 1.5, sx: 1, flare: 0.16, lean: 0.16, sweep: -0.14, lobes: 7, amp: 0.18, rotY: 0.24, tilt: -0.1,
+    body: "#ffd2e9", sheen: "#fff0f8", iris: "#d42a87", deep: "#a8196a", line: "#db2777",
+    eye: { e: 0.29, th: 0.29, y: 0.13, up: 0.66, low: 0.6 },
+    brows: [[0.12, 0.2], [-0.12, 0.2]], mouth: "grin", arms: [[-0.85, -0.4], [0.75, 0.95]],
   },
   ollie: {
-    R: 0.9, L: 2.6, sx: 0.95, bend: -0.35, lift: 0.22, rotY: -0.12, tilt: 0,
-    body: "#4f86ff", sheen: "#cfe0ff", iris: "#1d3fc4", deep: "#1f2f8f",
-    eye: { e: 0.25, th: 0.38, y: 0.13, up: 0.85, low: 0.32 },
-    brows: [[0.05, 0.24], [-0.15, 0.17]], mouth: "o", arms: [[-0.85, -0.55], [0.75, 0.55]],
+    R: 0.92, H: 1.8, sx: 0.96, flare: 0.06, lean: -0.08, sweep: -0.1, lobes: 8, amp: 0.14, rotY: -0.14, tilt: 0,
+    body: "#d3e3ff", sheen: "#f2f7ff", iris: "#2b5ae0", deep: "#1e3a8a", line: "#2563eb",
+    eye: { e: 0.24, th: 0.29, y: 0.14, up: 0.86, low: 0.36 },
+    brows: [[0.04, 0.24], [-0.14, 0.17]], mouth: "o", arms: [[-0.85, -0.55], [0.75, 0.55]],
   },
   mae: {
-    R: 1, L: 2.2, sx: 1, bend: 0.65, lift: 0.4, rotY: 0.12, tilt: 0.08,
-    body: "#ff7a3d", sheen: "#ffd9c2", iris: "#bf3a14", deep: "#9a2c0a",
-    eye: { e: 0.27, th: 0.37, y: 0.1, up: 0.9, low: 0.45, wink: "left" },
-    brows: [[-0.08, 0.02], [0.18, 0.18]], mouth: "smile", arms: [[-0.85, -0.6], [0.8, 0.35]],
-  },
-  caspa: {
-    R: 1.05, L: 2.45, sx: 1, bend: -0.9, lift: 0.5, rotY: 0.14, tilt: 0.1,
-    body: "#fbfaff", sheen: "#c9b2ff", iris: BRAND, deep: "#6a3fd8",
-    eye: { e: 0.28, th: 0.36, y: 0.1, up: 0.88, low: 0.42 },
-    brows: null, mouth: "smile", arms: [[-0.85, 0.85], [0.8, -0.6]],
+    R: 1, H: 1.45, sx: 1, flare: 0.14, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.17, rotY: 0.12, tilt: 0.07,
+    body: "#ffdcc7", sheen: "#fff1e8", iris: "#d2451a", deep: "#9a3412", line: "#ea580c",
+    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.9, low: 0.48, wink: "left" },
+    brows: [[-0.06, 0.04], [0.14, 0.18]], mouth: "smile", arms: [[-0.85, -0.6], [0.8, 0.35]],
   },
 };
 
@@ -52,29 +55,55 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ------------------------------------------------------------ the body */
 
+// How far the hem drifts at a height (t = 0 at the head, 1 at the hem).
+const drift = (c, t) => ({ x: c.lean * t * t * c.H * c.R, z: c.sweep * t * t * c.R });
+
 function bodyGeometry(c) {
+  const R = c.R, H = c.H * R, rc = 0.16 * R;
+  const rAt = (t) => R * (1 + c.flare * Math.pow(t, 1.6) - 0.05 * Math.sin(Math.PI * Math.min(t * 1.4, 1)) ** 2 + 0.03 * Math.pow(t, 3));
   const pts = [];
-  const N = 140, a = 0.3;
-  for (let i = 0; i <= N; i++) {
-    const s = i / N;
-    let r, y;
-    if (s < a) { const ang = (s / a) * (Math.PI / 2); r = c.R * Math.sin(ang); y = c.R * Math.cos(ang); }
-    else { const t = (s - a) / (1 - a); r = c.R * (1 + 0.14 * Math.sin(Math.PI * Math.min(t * 1.3, 1)) ** 2) * (1 - Math.pow(t, 2.3)) + 0.015 * t * t; y = -t * c.L; }
-    pts.push(new THREE.Vector2(Math.max(r, 0.0001), y));
-  }
+  // the dome of the head
+  for (let i = 0; i <= 40; i++) { const a = (i / 40) * (Math.PI / 2); pts.push([R * Math.sin(a), R * Math.cos(a)]); }
+  // the body, widening gently towards the hem
+  for (let i = 1; i <= 60; i++) { const t = i / 60; pts.push([rAt(t), -t * (H - rc)]); }
+  // a soft rounded hem, then a hollow underneath
+  const rB = rAt(1);
+  for (let i = 1; i <= 14; i++) { const a = (i / 14) * (Math.PI / 2); pts.push([rB - rc + rc * Math.cos(a), -(H - rc) - rc * Math.sin(a)]); }
+  for (let i = 1; i <= 20; i++) { const t = i / 20; pts.push([(rB - rc) * (1 - t), -H + 0.3 * R * Math.sin((Math.PI / 2) * t)]); }
   // bottom to top, so the surface faces outwards
-  let g = new THREE.LatheGeometry(pts.reverse(), 128);
+  let g = new THREE.LatheGeometry(pts.reverse().map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)), 160);
   g.deleteAttribute("normal"); g.deleteAttribute("uv");
   g = mergeVertices(g, 1e-4);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const t = clamp(-y / c.L, 0, 1);
-    x *= c.sx;
-    x += c.bend * t * t * c.L * 0.62 + 0.05 * Math.sin(t * 7) * t;
-    y += c.lift * Math.pow(t, 2.6) * c.L * 0.45;
-    z += 0.12 * t * t;
+    const r = Math.hypot(x, z), phi = Math.atan2(x, z);
+    // the wavy hem: rounded lobes hanging down, strongest at the bottom
+    const w = clamp((-y - 0.45 * H) / (0.55 * H), 0, 1);
+    const fade = clamp(r / (0.55 * R), 0, 1);
+    const lobe = Math.pow(Math.abs(Math.cos((c.lobes * (phi + 0.2)) / 2)), 0.75);
+    const k = w * w * (3 - 2 * w) * fade;
+    y -= c.amp * R * lobe * k;
+    x *= 1 + 0.05 * lobe * k; z *= 1 + 0.05 * lobe * k;
+    const t = clamp(-y / H, 0, 1), d = drift(c, t);
+    x = x * c.sx + d.x; z += d.z;
     p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+// A tube that is thick in the middle and tapers to soft points, like a drawn stroke.
+function strokeGeometry(curve, radius, ends = 0.4) {
+  const N = 40, M = 12, g = new THREE.TubeGeometry(curve, N, radius, M);
+  const p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, c = curve.getPointAt(u), f = ends + (1 - ends) * Math.pow(Math.sin(Math.PI * u), 0.6);
+    for (let j = 0; j <= M; j++) {
+      const k = i * (M + 1) + j;
+      v.fromBufferAttribute(p, k).sub(c).multiplyScalar(f).add(c);
+      p.setXYZ(k, v.x, v.y, v.z);
+    }
   }
   g.computeVertexNormals();
   return g;
@@ -140,10 +169,10 @@ export function build(id, { blink = false } = {}) {
 
   const skin = new THREE.MeshPhysicalMaterial({
     color: c.body, roughness: 0.4, sheen: 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color(c.sheen),
-    clearcoat: 0.4, clearcoatRoughness: 0.3, emissive: new THREE.Color(c.body), emissiveIntensity: id === "caspa" ? 0.02 : 0.05,
+    clearcoat: 0.4, clearcoatRoughness: 0.3, emissive: new THREE.Color(c.body), emissiveIntensity: 0.03,
   });
-  const deepMat = new THREE.MeshPhysicalMaterial({ color: c.deep, roughness: 0.45, clearcoat: 0.3 });
-  const ink = new THREE.MeshPhysicalMaterial({ color: id === "caspa" ? "#3b0f8f" : "#2a0f1f", roughness: 0.5 });
+  const browMat = new THREE.MeshPhysicalMaterial({ color: c.deep, roughness: 0.42, clearcoat: 0.35, sheen: 0.4, sheenColor: new THREE.Color(c.iris) });
+  const ink = new THREE.MeshPhysicalMaterial({ color: "#3a2348", roughness: 0.5 });
 
   const body = shadowy(new THREE.Mesh(bodyGeometry(c), skin));
   group.add(body);
@@ -152,10 +181,9 @@ export function build(id, { blink = false } = {}) {
   // Find a point on the body's surface from an angle around it (0 = facing us) and a height.
   const rc = new THREE.Raycaster();
   const surf = (th, y) => {
-    const t = clamp(-y / c.L, 0, 1);
-    const ax = c.bend * t * t * c.L * 0.62, az = 0.12 * t * t;
+    const a = drift(c, clamp(-y / (c.H * c.R), 0, 1));
     const d = V(Math.sin(th), 0, Math.cos(th));
-    rc.set(V(ax, y, az).addScaledVector(d, 10), d.clone().negate());
+    rc.set(V(a.x, y, a.z).addScaledVector(d, 10), d.clone().negate());
     const h = rc.intersectObject(body, false)[0];
     return { p: h.point.clone(), n: (h.normal ?? h.face.normal).clone().normalize() };
   };
@@ -186,19 +214,19 @@ export function build(id, { blink = false } = {}) {
       // a wink is a happy arch; a blink is a relaxed closed eye
       const happy = !blink, h = happy ? 0.07 : -0.035;
       const curve = curveOn([[th - 0.17, y - (happy ? 0.03 : 0)], [th, y + h], [th + 0.17, y - (happy ? 0.03 : 0)]], 0.012);
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.032 * c.R, 10), ink));
+      group.add(new THREE.Mesh(strokeGeometry(curve, 0.034 * c.R, 0.35), ink));
       continue;
     }
     const s = surf(th, y);
     const g = new THREE.Group();
-    g.position.copy(s.p).addScaledVector(s.n, -0.38 * e);
+    g.position.copy(s.p).addScaledVector(s.n, -0.5 * e);
     orient(g, s.n);
     const ball = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e, 48, 32), eyeMat));
     g.add(ball); eyes.push(ball);
     const lidUp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.05, 48, 24, 0, Math.PI * 2, 0, E.up), lidMat));
     const lidLow = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.045, 48, 24, 0, Math.PI * 2, Math.PI - E.low, E.low), lidMat));
     // a little slant gives each of them their own look
-    lidUp.rotation.z = side * (id === "rex" ? -0.1 : id === "juno" ? 0.08 : 0.02);
+    lidUp.rotation.z = side * ({ caspa: -0.06, rex: -0.08, juno: 0.08 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
   }
@@ -206,10 +234,11 @@ export function build(id, { blink = false } = {}) {
   /* brows */
   if (c.brows) {
     c.brows.forEach(([slant, raise], i) => {
-      const side = i === 0 ? -1 : 1, th = side * E.th, y = (E.y + E.e * 1.35 + raise * 0.5) * c.R;
-      const w = 0.17;
-      const curve = curveOn([[th - w, y - slant * side * 0.35 * c.R - 0.02], [th, y + 0.025], [th + w, y + slant * side * 0.35 * c.R - 0.02]], 0.02);
-      group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.038 * c.R, 10), deepMat)));
+      // thick, arched and expressive, like the mascot's
+      const side = i === 0 ? -1 : 1, th = side * (E.th + 0.02), y = (E.y + E.e * 1.5 + raise * 0.5) * c.R;
+      const w = 0.2;
+      const curve = curveOn([[th - w, y - slant * side * 0.35 * c.R - 0.035], [th - w * 0.35, y + 0.03], [th + w * 0.4, y + 0.025], [th + w, y + slant * side * 0.35 * c.R - 0.045]], 0.035);
+      group.add(shadowy(new THREE.Mesh(strokeGeometry(curve, 0.062 * c.R, 0.45), browMat)));
     });
   }
 
@@ -232,29 +261,34 @@ export function build(id, { blink = false } = {}) {
     flat(s, 0, my, 0.006, dark);
   } else {
     const curve = c.mouth === "smirk"
-      ? curveOn([[-0.17, my + 0.035], [-0.05, my - 0.035], [0.1, my - 0.03], [0.2, my + 0.05]], 0.01)
-      : curveOn([[-0.16, my + 0.03], [0, my - 0.05], [0.16, my + 0.04]], 0.01);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.03 * c.R, 10), id === "caspa" ? new THREE.MeshPhysicalMaterial({ color: "#4a14b8", roughness: 0.5 }) : ink));
+      ? curveOn([[-0.2, my + 0.01], [-0.06, my - 0.04], [0.1, my - 0.035], [0.22, my + 0.045]], 0.01)
+      : curveOn([[-0.17, my + 0.03], [0, my - 0.055], [0.17, my + 0.035]], 0.01);
+    group.add(new THREE.Mesh(strokeGeometry(curve, 0.025 * c.R, 0.25), ink));
   }
 
   /* cheeks */
-  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture(id === "caspa" ? "rgba(190,150,255,.55)" : "rgba(255,110,140,.45)"), transparent: true, depthWrite: false });
-  for (const side of [-1, 1]) {
+  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture(id === "caspa" ? "rgba(200,160,255,.45)" : "rgba(255,110,140,.4)"), transparent: true, depthWrite: false });
+  for (const side of id === "caspa" ? [] : [-1, 1]) {
     const geo = new THREE.PlaneGeometry(0.34, 0.2, 8, 6);
     group.add(new THREE.Mesh(conform(geo, side * (E.th + 0.25), (E.y - 0.24) * c.R, 0.004), blushMat));
   }
 
   /* arms */
-  const hands = c.arms.map(([dx, dy], i) => {
+  const hands = c.arms.map(([dx, dy, dz = 0.3], i) => {
     const side = i === 0 ? -1 : 1;
-    const s = surf(side * 1.45, -0.45 * c.R);
-    const dir = V(dx, dy, 0.25).normalize();
+    const s = surf(side * 1.42, -0.55 * c.R);
+    const dir = V(dx, dy, dz).normalize();
     const r = 0.15 * c.R, len = 0.3 * c.R;
     const arm = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 20), skin));
-    arm.position.copy(s.p).addScaledVector(dir, len / 2 + r * 0.2).addScaledVector(s.n, -r * 0.4);
+    arm.position.copy(s.p).addScaledVector(dir, len / 2 + r * 0.1).addScaledVector(s.n, -r * 0.5);
     arm.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
     group.add(arm);
-    return s.p.clone().addScaledVector(dir, len + r * 1.3);
+    // a soft mitten of a hand
+    const hand = shadowy(new THREE.Mesh(new THREE.SphereGeometry(r * 1.18, 32, 20), skin));
+    hand.position.copy(s.p).addScaledVector(dir, len + r * 0.55).addScaledVector(s.n, -r * 0.5);
+    hand.scale.set(1, 1.05, 0.85); hand.quaternion.copy(arm.quaternion);
+    group.add(hand);
+    return s.p.clone().addScaledVector(dir, len + r * 1.4);
   });
 
   /* signature items */
@@ -274,7 +308,7 @@ export function build(id, { blink = false } = {}) {
     const tip = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 16), metal)); tip.position.set(0.34, -0.44, 1.13); group.add(tip);
   }
   if (id === "rex") {
-    const s = surf(0, -0.92 * c.R);
+    const s = surf(0, -0.95 * c.R);
     const satin = new THREE.MeshPhysicalMaterial({ color: "#22306b", roughness: 0.3, sheen: 1, sheenColor: new THREE.Color("#9fb4ff"), clearcoat: 0.6 });
     const tie = new THREE.Group(); tie.position.copy(s.p).addScaledVector(s.n, 0.06); orient(tie, s.n);
     for (const side of [-1, 1]) {
@@ -392,7 +426,7 @@ export function render(id, opts = {}) {
   // (always from the open-eyed pose, so the blink frame lines up exactly)
   const box = new THREE.Box3().setFromObject(opts.blink ? build(id).group : group), mid = box.getCenter(V(0, 0, 0)), dim = box.getSize(V(0, 0, 0));
   const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
-  const span = Math.max(dim.x, dim.y) * 1.1;
+  const span = Math.max(dim.x, dim.y) * 1.2;
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
@@ -400,5 +434,20 @@ export function render(id, opts = {}) {
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);
-  return renderer.domElement.toDataURL("image/png");
+  return outlined(renderer.domElement, CAST[id].line).toDataURL("image/png");
+}
+
+// The mascot's signature: a bold outline in their colour, with a faint glow around it.
+function outlined(src, color) {
+  const W = src.width, H = src.height, w = Math.round(W * 0.016);
+  const make = () => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; return cv; };
+  const sil = make(), sx = sil.getContext("2d");
+  sx.drawImage(src, 0, 0); sx.globalCompositeOperation = "source-in"; sx.fillStyle = color; sx.fillRect(0, 0, W, H);
+  const out = make(), o = out.getContext("2d");
+  o.globalAlpha = 0.35; o.filter = `blur(${w * 1.6}px)`; o.drawImage(sil, 0, 0);
+  o.filter = "none"; o.globalAlpha = 1;
+  for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; o.drawImage(sil, Math.cos(a) * w, Math.sin(a) * w); }
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; o.drawImage(sil, Math.cos(a) * w * 0.5, Math.sin(a) * w * 0.5); }
+  o.drawImage(src, 0, 0);
+  return out;
 }
