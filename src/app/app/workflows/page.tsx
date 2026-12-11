@@ -9,27 +9,29 @@ import { TRIGGERS, WORKFLOW_TEMPLATES, describeWorkflow } from "@/lib/workflows"
 import { TRIGGER_ICON } from "@/components/app/workflow-icons";
 import { formatDateTime } from "@/lib/utils";
 import { WorkflowRow } from "./WorkflowRow";
+import { getCurrentSite } from "@/lib/current-site";
 
 export const metadata: Metadata = { title: "Workflows" };
 
 export default async function WorkflowsPage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const [{ data: sites }, { data: rows }, { data: runs }] = await Promise.all([
-    supabase.from("sites").select("id,name").eq("workspace_id", ctx.workspace.id).order("name"),
-    supabase.from("site_apps").select("site_id,settings,enabled").eq("workspace_id", ctx.workspace.id).eq("app_id", "automations"),
-    supabase.from("automation_runs").select("id,site_id,rule_id,rule_name,subject,ok,detail,created_at").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(15),
+  // Only the website picked in the switcher.
+  const site = await getCurrentSite();
+  const sid = site?.id ?? "00000000-0000-0000-0000-000000000000";
+  const [{ data: rows }, { data: runs }] = await Promise.all([
+    supabase.from("site_apps").select("site_id,settings,enabled").eq("workspace_id", ctx.workspace.id).eq("site_id", sid).eq("app_id", "automations"),
+    supabase.from("automation_runs").select("id,site_id,rule_id,rule_name,subject,ok,detail,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", sid).order("created_at", { ascending: false }).limit(15),
   ]);
-  const siteName = new Map((sites ?? []).map((s) => [s.id, s.name]));
+  const siteName = new Map(site ? [[site.id, site.name]] : []);
   const workflows = (rows ?? []).filter((r) => siteName.has(r.site_id)).flatMap((r) =>
     normalizeAutomations(r.settings).rules.map((rule) => ({ siteId: r.site_id, site: siteName.get(r.site_id)!, appOn: r.enabled !== false, rule })),
   );
   const editable = canEdit(ctx.role);
-  const multi = (sites ?? []).length > 1;
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Workflow />} title="Workflows" description="Let your website do the busywork. Pick what starts a workflow, add the steps, and it runs every time, even while you sleep."
+      <PageHeader icon={<Workflow />} title="Workflows" description={`Let ${site?.name ?? "your website"} do the busywork. Pick what starts a workflow, add the steps, and it runs every time, even while you sleep.`}
         actions={editable ? <Link href="/app/workflows/new" className={buttonClass("primary")}><Plus className="size-4" />New workflow</Link> : undefined} />
 
       {workflows.length > 0 && (
@@ -38,7 +40,7 @@ export default async function WorkflowsPage() {
           <Card className="divide-y divide-line p-0">
             {workflows.map((w) => (
               <WorkflowRow key={`${w.siteId}-${w.rule.id}`} siteId={w.siteId} id={w.rule.id} name={w.rule.name} on={w.rule.enabled && w.appOn} appOff={!w.appOn}
-                trigger={w.rule.trigger} sentence={describeWorkflow(w.rule)} site={multi ? w.site : undefined} editable={editable} />
+                trigger={w.rule.trigger} sentence={describeWorkflow(w.rule)} editable={editable} />
             ))}
           </Card>
         </section>
@@ -73,7 +75,7 @@ export default async function WorkflowsPage() {
                 {r.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-good" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-bad" />}
                 <div className="min-w-0 flex-1">
                   <p><span className="font-medium">{r.rule_name}</span>{r.subject ? <span className="text-ink-3">{` · ${r.subject}`}</span> : null}</p>
-                  <p className="text-ink-3">{r.detail}{multi && siteName.get(r.site_id) ? ` · ${siteName.get(r.site_id)}` : ""}</p>
+                  <p className="text-ink-3">{r.detail}</p>
                 </div>
                 <time className="shrink-0 text-[12.5px] text-ink-3">{formatDateTime(r.created_at)}</time>
               </div>

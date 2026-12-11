@@ -12,5 +12,6 @@ export default async function EditWorkflow({ params }: { params: Promise<{ siteI
   if (!sites.some((s) => s.id === siteId)) notFound();
   const rule = rulesFor(siteId).find((r) => r.id === id);
   if (!rule) notFound();
-  return <WorkflowBuilder sites={sites} plan={plan} initial={rule} siteId={siteId} isNew={false} />;
+  // A workflow belongs to its website, so the builder only offers that one.
+  return <WorkflowBuilder sites={sites.filter((s) => s.id === siteId)} plan={plan} initial={rule} siteId={siteId} isNew={false} />;
 }

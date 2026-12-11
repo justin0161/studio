@@ -6,37 +6,33 @@ import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatDateTime } from "@/lib/utils";
 import { LeadActions } from "./LeadActions";
+import { getCurrentSite } from "@/lib/current-site";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ site?: string; filter?: string }> }) {
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   const sp = await searchParams;
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data: sites } = await supabase.from("sites").select("id,name").eq("workspace_id", ctx.workspace.id).order("name");
-  let q = supabase.from("leads").select("id,site_id,name,email,phone,message,page_path,read_at,created_at").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(500);
-  if (sp.site) q = q.eq("site_id", sp.site);
+  // Only the website picked in the switcher.
+  const site = await getCurrentSite();
+  let q = supabase.from("leads").select("id,site_id,name,email,phone,message,page_path,read_at,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000").order("created_at", { ascending: false }).limit(500);
   if (sp.filter === "unread") q = q.is("read_at", null);
   const { data: leads } = await q;
-  const siteName = new Map((sites ?? []).map((s) => [s.id, s.name]));
-  const qs = (o: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries({ site: sp.site, filter: sp.filter, ...o }).filter(([, v]) => v) as [string, string][]).toString();
+  const qs = (o: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries({ filter: sp.filter, ...o }).filter(([, v]) => v) as [string, string][]).toString();
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Inbox />} title="Enquiries" description="Messages people send through the contact forms on your websites."
+      <PageHeader icon={<Inbox />} title="Enquiries" description={site ? `Messages people send through the contact form on ${site.name}.` : "Messages people send through the contact form on your website."}
         actions={<a href={`/app/leads/export${qs({})}`} className={buttonClass("secondary")}><Download className="size-4" />Export CSV</a>} />
       <div className="mb-5 flex flex-wrap gap-2 text-[13px]">
         <div className="flex gap-1 rounded-full bg-soft p-1">
           <Link href={qs({ filter: undefined })} className={cn("rounded-full px-3.5 py-1.5", !sp.filter ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All</Link>
           <Link href={qs({ filter: "unread" })} className={cn("rounded-full px-3.5 py-1.5", sp.filter === "unread" ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>Unread</Link>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1">
-          <Link href={qs({ site: undefined })} className={cn("rounded-full px-3.5 py-1.5", !sp.site ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
-          {(sites ?? []).map((s) => <Link key={s.id} href={qs({ site: s.id })} className={cn("rounded-full px-3.5 py-1.5", sp.site === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
-        </div>
       </div>
       {(leads ?? []).length === 0 ? (
-        <Card><EmptyState icon={<Inbox className="size-5" />} title="No enquiries yet" description="Publish a website with a contact form. When visitors send a message, it lands here." /></Card>
+        <Card><EmptyState icon={<Inbox className="size-5" />} title="No enquiries yet" description={sp.filter === "unread" ? "You're all caught up." : "When visitors send a message through your website's contact form, it lands here."} /></Card>
       ) : (
         <div className="space-y-3">
           {(leads ?? []).map((l) => (
@@ -50,7 +46,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <p className="text-end text-xs text-ink-3">{siteName.get(l.site_id)} · {l.page_path}<br />{formatDateTime(l.created_at)}</p>
+                  <p className="text-end text-xs text-ink-3">{l.page_path}<br />{formatDateTime(l.created_at)}</p>
                   <LeadActions id={l.id} read={!!l.read_at} canDelete={canManage(ctx.role)} />
                 </div>
               </div>

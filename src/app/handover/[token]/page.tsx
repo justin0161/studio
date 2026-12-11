@@ -53,7 +53,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ token
   const [{ data: raw }, { data: auth }] = await Promise.all([supabase.rpc("get_site_handover", { p_token: token }), supabase.auth.getClaims()]);
   const h = raw as HandoverSummary | null;
   if (!h) return <Notice icon={<XCircle className="size-6" />} title="This link isn't valid" text="It may have been replaced by a newer link. Ask the person who built your website to send you the latest one." />;
-  if (h.status === "accepted") return <Notice icon={<CheckCircle2 className="size-6 text-good" />} title="This website has already been handed over" text="If it was handed over to you, you'll find it in your dashboard." action={<Link href="/app/hosting" className={buttonClass("primary")}>Go to my websites</Link>} />;
+  if (h.status === "accepted") return <Notice icon={<CheckCircle2 className="size-6 text-good" />} title="This website has already been handed over" text="If it was handed over to you, you'll find it in your dashboard." action={<Link href="/app/sites" className={buttonClass("primary")}>Go to my websites</Link>} />;
   if (h.status === "cancelled") return <Notice icon={<XCircle className="size-6" />} title="This handover was cancelled" text={`${h.fromName} cancelled it or sent a newer link. Ask them for the latest link.`} />;
   if (h.status === "expired") return <Notice icon={<Clock className="size-6" />} title="This link has expired" text={`Handover links work for 14 days. Ask ${h.fromName} to send you a new one from their dashboard.`} />;
 

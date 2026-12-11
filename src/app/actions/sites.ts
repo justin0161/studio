@@ -12,6 +12,7 @@ import { applyBrand, isWorkspaceLogo } from "@/lib/site/brand";
 import { SUPABASE_URL } from "@/lib/config";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { isAllowedSiteName, siteHref } from "@/lib/domains";
+import { rememberSite } from "@/lib/current-site";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -45,6 +46,8 @@ export async function insertSite(opts: { name: string; doc: SiteDoc; source: str
       .single();
     if (!error && data) {
       await supabase.from("site_versions").insert({ site_id: data.id, workspace_id: ctx.workspace.id, document: doc, kind: "generate", label: opts.label ?? "Created", created_by: ctx.userId });
+      // A new website becomes the one the dashboard shows.
+      await rememberSite(data.id);
       revalidatePath("/app", "layout");
       return { ok: true, siteId: data.id };
     }

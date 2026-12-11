@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
-  ArrowRight, BarChart3, Blocks, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
+  ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { switchSite } from "@/app/actions/current-site";
 
 export type PaletteSite = { id: string; name: string; slug: string; status: string };
 export type PaletteTemplate = { id: string; name: string; kind: string };
@@ -14,7 +15,8 @@ export type PaletteTemplate = { id: string; name: string; kind: string };
 type Entry = { id: string; group: string; label: string; hint?: string; href: string; icon: ComponentType<{ className?: string }>; words: string };
 
 const PAGES: Omit<Entry, "group" | "words">[] = [
-  { id: "p-sites", label: "My websites", href: "/app", icon: LayoutGrid },
+  { id: "p-home", label: "Home", hint: "This website's dashboard", href: "/app", icon: Home },
+  { id: "p-sites", label: "All websites", href: "/app/sites", icon: LayoutGrid },
   { id: "p-templates", label: "Themes Library", href: "/app/templates", icon: LayoutTemplate },
   { id: "p-hosting", label: "Server & domains", href: "/app/hosting", icon: Server },
   { id: "p-leads", label: "Enquiries", href: "/app/leads", icon: Inbox },
@@ -47,6 +49,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     const e: Entry[] = [];
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
+      e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
       e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/editor/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
       e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} on your server`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting server domain publish backup files` });
     }
@@ -58,13 +61,21 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return all.filter((e) => e.group !== "Themes" && !(e.group === "Your websites" && e.id.startsWith("s-h-"))).slice(0, 14);
+    if (!terms.length) return all.filter((e) => e.group !== "Themes" && e.group !== "Switch website" && !(e.group === "Your websites" && e.id.startsWith("s-h-"))).slice(0, 14);
     const hits = all.filter((e) => terms.every((t) => e.words.toLowerCase().includes(t)));
     const templatesHit = hits.filter((e) => e.group === "Themes").slice(0, 6);
     return [...hits.filter((e) => e.group !== "Themes").slice(0, 12), ...templatesHit];
   }, [q, all]);
 
-  const go = (e: Entry | undefined) => { if (!e) return; onClose(); router.push(e.href); };
+  const go = (e: Entry | undefined) => {
+    if (!e) return;
+    onClose();
+    if (e.href.startsWith("switch:")) {
+      switchSite(e.href.slice(7)).then((r) => { if (r.ok) { router.push("/app"); router.refresh(); } });
+      return;
+    }
+    router.push(e.href);
+  };
 
   useEffect(() => {
     list.current?.querySelector(`[data-idx="${sel}"]`)?.scrollIntoView({ block: "nearest" });

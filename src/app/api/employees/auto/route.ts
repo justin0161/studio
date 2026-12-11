@@ -4,6 +4,7 @@ import { canEdit, getContext } from "@/lib/data";
 import { sameOrigin } from "@/lib/http/origin";
 import { runEmployeeJob } from "@/lib/employees/run";
 import { hasAiTeam } from "@/lib/employees/roster";
+import { getCurrentSite } from "@/lib/current-site";
 
 export const maxDuration = 180;
 
@@ -19,23 +20,26 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   const ctx = await getContext();
   if (!canEdit(ctx.role) || !hasAiTeam(ctx.plan)) return NextResponse.json({ done: [] });
+  // Only the website the owner is looking at: each website has its own team settings.
+  const site = await getCurrentSite();
+  if (!site) return NextResponse.json({ done: [] });
   const supabase = await createClient();
   const since = new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString();
 
   const [{ data: duty }, { data: work }] = await Promise.all([
-    supabase.from("employee_duty").select("employee,on_duty").eq("workspace_id", ctx.workspace.id),
-    supabase.from("employee_work").select("source,source_id").eq("workspace_id", ctx.workspace.id).not("source", "is", null).gte("created_at", since),
+    supabase.from("employee_duty").select("employee,on_duty").eq("workspace_id", ctx.workspace.id).eq("site_id", site.id),
+    supabase.from("employee_work").select("source,source_id").eq("workspace_id", ctx.workspace.id).eq("site_id", site.id).not("source", "is", null).gte("created_at", since),
   ]);
   const off = new Set((duty ?? []).filter((d) => !d.on_duty).map((d) => d.employee));
   const handled = new Set((work ?? []).map((w) => `${w.source}:${w.source_id}`));
 
   const queue: { employee: "enquiry" | "review"; leadId?: string; reviewId?: string }[] = [];
   if (!off.has("enquiry")) {
-    const { data } = await supabase.from("leads").select("id").eq("workspace_id", ctx.workspace.id).is("read_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
+    const { data } = await supabase.from("leads").select("id").eq("workspace_id", ctx.workspace.id).eq("site_id", site.id).is("read_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
     for (const l of data ?? []) if (!handled.has(`lead:${l.id}`)) queue.push({ employee: "enquiry", leadId: l.id });
   }
   if (!off.has("review")) {
-    const { data } = await supabase.from("reviews").select("id").eq("workspace_id", ctx.workspace.id).is("reply", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
+    const { data } = await supabase.from("reviews").select("id").eq("workspace_id", ctx.workspace.id).eq("site_id", site.id).is("reply", null).gte("created_at", since).order("created_at", { ascending: false }).limit(20);
     for (const r of data ?? []) if (!handled.has(`review:${r.id}`)) queue.push({ employee: "review", reviewId: r.id });
   }
 

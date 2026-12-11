@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
 import { ArrowRight, Blocks, ShieldCheck, Zap } from "lucide-react";
 import { AppIcon } from "@/components/app/AppIcon";
@@ -12,26 +13,30 @@ export const metadata: Metadata = { title: "Apps" };
 export default async function AppStorePage() {
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data: installs } = await supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id);
+  // Apps are added to one website at a time: the one picked in the switcher.
+  const site = await getCurrentSite();
+  const { data: installs } = await supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id).eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000");
   const installedOn = (appId: string) => (installs ?? []).filter((i) => i.app_id === appId).length;
+  // An app already on this website opens straight to its dashboard.
+  const open = (appId: string) => (site && installedOn(appId) ? `/app/apps/${appId}/${site.id}` : `/app/apps/${appId}`);
   const app = (id: string) => APPS.find((a) => a.id === id)!;
   const grow = APPS.filter((a) => a.category !== "build");
 
   return (
     <div className="animate-fade-up">
       <header className="mb-7">
-        <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">Free on every plan</p>
+        {site && <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">{`For ${site.name}`}</p>}
         <h1 className="mt-1 text-[2.4rem] font-bold leading-none tracking-[-0.035em]">Apps</h1>
-        <p className="mt-3 max-w-2xl text-[15px] text-ink-2">Add powerful features to any of your websites. Install in a tap, switch on or off whenever you like.</p>
+        <p className="mt-3 max-w-2xl text-[15px] text-ink-2">Add powerful features to this website. Install in a tap, switch on or off whenever you like. Each app is set up for this website only.</p>
       </header>
 
       {/* "Today"-style editorial cards */}
       <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
-        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href="/app/apps/bookings" open={installedOn("bookings") > 0} />
+        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href={open("bookings")} open={installedOn("bookings") > 0} />
       </div>
 
-      <WebsiteTypes installedOn={installedOn} />
+      <WebsiteTypes installedOn={installedOn} open={open} />
 
       <section className="mb-12">
         <div className="mb-2 flex items-end justify-between border-b border-line pb-3">
@@ -39,7 +44,7 @@ export default async function AppStorePage() {
           <p className="text-[13px] text-ink-3">{`${grow.length} apps`}</p>
         </div>
         <div className="grid gap-x-10 md:grid-cols-2">
-          {grow.map((a) => <AppRow key={a.id} app={a} href={`/app/apps/${a.id}`} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? (installedOn(a.id) === 1 ? `${CATEGORY_LABEL[a.category]} · on 1 website` : `${CATEGORY_LABEL[a.category]} · on ${installedOn(a.id)} websites`) : a.tagline} />)}
+          {grow.map((a) => <AppRow key={a.id} app={a} href={open(a.id)} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? `${CATEGORY_LABEL[a.category]} · On this website` : a.tagline} />)}
         </div>
       </section>
 
@@ -48,7 +53,7 @@ export default async function AppStorePage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {[{ icon: Zap, t: "One tap to install", d: "Apps set themselves up from your website's content." },
           { icon: ShieldCheck, t: "You stay in control", d: "See what an app changes before you add it. Switch it off any time." },
-          { icon: Blocks, t: "Per website", d: "Install an app on just the websites that need it." }].map((x) => (
+          { icon: Blocks, t: "Per website", d: "Each website has its own apps, settings and data." }].map((x) => (
           <div key={x.t} className="flex gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-panel text-ink-2 shadow-card"><x.icon className="size-4" /></span>
             <div><p className="text-[14px] font-semibold">{x.t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{x.d}</p></div>
@@ -83,13 +88,13 @@ function StoryCard({ app, eyebrow, title, text, href, open, big }: { app: AppDef
 }
 
 /** Apps that turn a website into a directory, property site, SaaS site, events or careers site. */
-function WebsiteTypes({ installedOn }: { installedOn: (id: string) => number }) {
+function WebsiteTypes({ installedOn, open }: { installedOn: (id: string) => number; open: (id: string) => string }) {
   const types = APPS.filter((a) => a.category === "build");
   return (
     <section className="mb-12">
       <div className="mb-4 border-b border-line pb-3">
         <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">Website types</h2>
-        <p className="mt-0.5 text-[13.5px] text-ink-3">Turn any website into a directory, a property site and more. Add one to a website you have, or start a new website with it built in.</p>
+        <p className="mt-0.5 text-[13.5px] text-ink-3">Turn this website into a directory, a property site and more, or start a new website with one built in.</p>
       </div>
       <div className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 [scrollbar-width:thin]">
         {types.map((app) => {
@@ -103,7 +108,7 @@ function WebsiteTypes({ installedOn }: { installedOn: (id: string) => number }) 
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <Link href={`/app/apps/${app.id}`} className="truncate text-[16px] font-semibold tracking-[-0.01em] after:absolute after:inset-0">{app.name}</Link>
+                  <Link href={open(app.id)} className="truncate text-[16px] font-semibold tracking-[-0.01em] after:absolute after:inset-0">{app.name}</Link>
                   <GetPill open={n > 0} />
                 </div>
                 <p className="mt-2 flex-1 text-[13px] leading-relaxed text-ink-3">{app.tagline}</p>

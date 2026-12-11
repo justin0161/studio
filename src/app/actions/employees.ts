@@ -1,4 +1,5 @@
 "use server";
+import { getCurrentSite } from "@/lib/current-site";
 
 // Things the AI employees do for you once you've said yes: Dex's search titles go into the website's draft
 // (saved as a version you can restore), drafts are marked done or dismissed, and Pip and Millie go on or off duty.
@@ -55,8 +56,10 @@ export async function setOnDuty(employee: "enquiry" | "review", onDuty: boolean)
   if (employee !== "enquiry" && employee !== "review") return { ok: false, error: "Unknown team member." };
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
+  const site = await getCurrentSite();
+  if (!site) return { ok: false, error: "Create a website first." };
   const supabase = await createClient();
-  const { error } = await supabase.from("employee_duty").upsert({ workspace_id: ctx.workspace.id, employee, on_duty: !!onDuty, updated_at: new Date().toISOString() });
+  const { error } = await supabase.from("employee_duty").upsert({ workspace_id: ctx.workspace.id, site_id: site.id, employee, on_duty: !!onDuty, updated_at: new Date().toISOString() });
   if (error) return { ok: false, error: "Couldn't save that." };
   revalidatePath("/app/employees", "layout");
   return { ok: true };

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
 import { BarChart3, Eye, MousePointerClick, Send, Users } from "lucide-react";
 import { Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
@@ -26,25 +27,22 @@ function TopList({ title, rows, total, empty }: { title: string; rows: [string, 
   );
 }
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ site?: string; days?: string }> }) {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const sp = await searchParams;
   const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data: sites } = await supabase.from("sites").select("id,name").eq("workspace_id", ctx.workspace.id).order("name");
-  const siteId = (sites ?? []).some((s) => s.id === sp.site) ? sp.site! : null;
+  // Only the website picked in the switcher.
+  const site = await getCurrentSite();
   const since = daysAgo(days);
-  let q = supabase.from("page_views").select("site_id,path,referrer_host,device,visitor_hash,event,created_at").eq("workspace_id", ctx.workspace.id).gte("created_at", since.toISOString()).order("created_at", { ascending: false }).limit(50000);
-  if (siteId) q = q.eq("site_id", siteId);
-  const { data: rows } = await q;
+  const { data: rows } = await supabase.from("page_views").select("site_id,path,referrer_host,device,visitor_hash,event,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000").gte("created_at", since.toISOString()).order("created_at", { ascending: false }).limit(50000);
   const all = rows ?? [];
   const views = all.filter((r) => r.event === "pageview");
   const visitors = new Set(views.map((v) => v.visitor_hash)).size;
   const forms = all.filter((r) => r.event === "form_submit").length;
   const ctas = all.filter((r) => r.event === "cta_click").length;
   const count = (arr: string[]) => [...arr.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const siteName = new Map((sites ?? []).map((s) => [s.id, s.name]));
-  const pages = count(views.map((v) => (siteId ? "" : (siteName.get(v.site_id) ?? "") + " ") + v.path));
+  const pages = count(views.map((v) => v.path));
   const refs = count(views.map((v) => v.referrer_host || "Direct / none"));
   const devices = count(views.map((v) => v.device ?? "unknown"));
   const byDay = new Map<string, number>();
@@ -52,22 +50,18 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   views.forEach((v) => { const d = v.created_at.slice(0, 10); if (byDay.has(d)) byDay.set(d, byDay.get(d)! + 1); });
   const series = [...byDay];
   const maxDay = Math.max(1, ...series.map(([, n]) => n));
-  const link = (o: Record<string, string | number | null>) => "/app/analytics?" + new URLSearchParams(Object.entries({ site: siteId, days, ...o }).filter(([, v]) => v !== null && v !== "") as [string, string][]).toString();
+  const link = (o: { days: number }) => `/app/analytics?days=${o.days}`;
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<BarChart3 />} title="Analytics" description="How many people visit your websites. Cookie-free, so no banner needed." />
+      <PageHeader icon={<BarChart3 />} title="Analytics" description={`How many people visit ${site?.name ?? "your website"}. Cookie-free, so no banner needed.`} />
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1 rounded-full bg-soft p-1 text-[13px]">
-          <Link href={link({ site: null })} className={cn("rounded-full px-3.5 py-1.5", !siteId ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All websites</Link>
-          {(sites ?? []).map((s) => <Link key={s.id} href={link({ site: s.id })} className={cn("rounded-full px-3.5 py-1.5", siteId === s.id ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{s.name}</Link>)}
-        </div>
         <div className="ms-auto flex gap-1 rounded-full bg-soft p-1 text-[13px]">
           {[7, 30, 90].map((d) => <Link key={d} href={link({ days: d })} className={cn("rounded-full px-3.5 py-1.5", days === d ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{d} days</Link>)}
         </div>
       </div>
       {all.length === 0 ? (
-        <Card><EmptyState icon={<BarChart3 className="size-5" />} title="No visits recorded yet" description="Analytics start once a website is published and people visit it. Share your link to get your first visitors." /></Card>
+        <Card><EmptyState icon={<BarChart3 className="size-5" />} title="No visits recorded yet" description="Analytics start once this website is published and people visit it. Share your link to get your first visitors." /></Card>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -16,6 +16,7 @@ import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps"
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
+import { SiteSwitcher } from "./SiteSwitcher";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
@@ -28,6 +29,10 @@ type Props = {
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
+  /** The website the dashboard is showing (null when there are none yet). */
+  currentSiteId: string | null;
+  /** Can create websites (not view-only). */
+  canCreate: boolean;
   /** The hand-made themes and top picks, for search and breadcrumbs (the full library is thousands). */
   templates: PaletteTemplate[];
   /** How many themes there are in all. */
@@ -130,7 +135,7 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const GROUPS: Group[] = [
   { title: "Main", items: [
-    { href: "/app", label: "My websites", icon: LayoutGrid, match: ["/app", "/app/sites"] },
+    { href: "/app", label: "Home", icon: Home, match: ["/app"] },
     { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
     { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
@@ -138,6 +143,7 @@ const GROUPS: Group[] = [
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
   ] },
   { title: "More", items: [
+    { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites", "/app/create"] },
     { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
     { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
     { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
@@ -168,7 +174,7 @@ function Rail(props: SidebarProps) {
   const path = usePathname();
   const groups = useNav(props);
   // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
-  const installed = sidebarApps(props.apps, props.sites.map((x) => x.id)).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match);
     const I = n.icon;
@@ -187,6 +193,7 @@ function Rail(props: SidebarProps) {
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Caspa Studio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
@@ -237,7 +244,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
-  const installed = sidebarApps(props.apps, props.sites.map((x) => x.id));
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
@@ -277,7 +284,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
 
   const used = sites.length;
-  const creating = path === "/app/create";
   const full = websiteLimitReached(used, workspace.maxWebsites);
   const pct = Math.min(100, Math.round((used / Math.max(1, workspace.maxWebsites)) * 100));
 
@@ -296,17 +302,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="space-y-2 px-3">
-        <Link href="/app/create" onClick={onNavigate} aria-current={creating ? "page" : undefined}
-            className={cn("group relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink shadow-[0_1px_2px_rgba(17,17,24,.3)] transition hover:bg-ink-hover",
-              creating && "ring-2 ring-ink/25 ring-offset-2 ring-offset-panel")}>
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-on-ink/20 blur-sm transition-transform duration-700 group-hover:translate-x-[420%]" />
-            <Plus className="size-4 transition-transform duration-300 group-hover:rotate-90" strokeWidth={2.5} />New website
-        </Link>
-        <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
+        <SiteSwitcher variant="panel" sites={sites} currentId={props.currentSiteId} full={full} canCreate={props.canCreate} onNavigate={onNavigate} />
+        {props.currentSiteId && <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
             className={cn("group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft",
               path === "/app/workflows/new" && "ring-2 ring-accent/25 ring-offset-2 ring-offset-panel")}>
             <Workflow className="size-4 text-accent" strokeWidth={2.25} />New workflow
-        </Link>
+        </Link>}
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
@@ -353,8 +354,9 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const parts = path.split("/").filter(Boolean); // ["app", ...]
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
-  if (!top || top === "sites") crumbs.push({ label: "My websites" });
-  else if (top === "create") crumbs.push({ label: "My websites", href: "/app" }, { label: "New website" });
+  if (!top) crumbs.push({ label: "Home" });
+  else if (top === "sites") crumbs.push({ label: "All websites" });
+  else if (top === "create") crumbs.push({ label: "All websites", href: "/app/sites" }, { label: "New website" });
   else if (top === "templates") {
     crumbs.push({ label: "Themes Library", href: parts[2] ? "/app/templates" : undefined });
     const t = parts[2] && templates.find((x) => x.id === parts[2]);
@@ -362,15 +364,12 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (t) crumbs.push({ label: t.name });
     else if (parts[2]) crumbs.push({ label: decodeURIComponent(parts[2]).split("-").map((w) => (w === "and" ? "&" : w.charAt(0).toUpperCase() + w.slice(1))).join(" ") });
   } else if (top === "hosting" || top === "domains") {
-    crumbs.push({ label: "Server", href: parts[2] ? "/app/hosting" : undefined });
-    const s = parts[2] && sites.find((x) => x.id === parts[2]);
-    if (s) crumbs.push({ label: s.name });
+    // The website's name already starts the trail.
+    crumbs.push({ label: "Server & domains" });
   } else if (top === "apps") {
     crumbs.push({ label: "Apps", href: parts[2] ? "/app/apps" : undefined });
     const app = parts[2] && appById(parts[2]);
     if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
-    const s = parts[3] && sites.find((x) => x.id === parts[3]);
-    if (s) crumbs.push({ label: s.name });
   } else if (top === "employees") {
     crumbs.push({ label: "AI employees", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
@@ -390,15 +389,19 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   return crumbs;
 }
 
-function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace"> & { onSearch: () => void }) {
+function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
+  const path = usePathname();
+  // Website pages start the trail with the website they're about; account pages with the workspace.
+  const accountPage = /^\/app\/(sites|create|templates|learn|rewards|settings|billing|team)(\/|$)/.test(path);
+  const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
   const shortcut = useShortcutLabel();
   return (
     <header className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           <li className="hidden min-w-0 items-center gap-1 xl:flex">
-            <span className="truncate text-ink-3">{workspace.name}</span>
+            <span className={cn("truncate", site ? "font-medium text-ink-2" : "text-ink-3")}>{site ? site.name : workspace.name}</span>
             <span className="px-0.5 text-line-2">/</span>
           </li>
           {crumbs.map((c, i) => {
@@ -494,8 +497,10 @@ export function AppShell(props: Props) {
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        <Link href="/app" aria-label="Caspa Studio home"><Logo className="text-[15px]" /></Link>
-        <div className="ms-auto flex items-center gap-0.5">
+        {props.currentSiteId
+          ? <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
+          : <Link href="/app" aria-label="Caspa Studio home"><Logo className="text-[15px]" /></Link>}
+        <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />
           <button onClick={() => setPalette(true)} className="hidden rounded-lg p-2 text-ink-2 hover:bg-soft min-[400px]:block" aria-label="Search or jump to"><Search className="size-5" /></button>
@@ -518,7 +523,7 @@ export function AppShell(props: Props) {
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
-          <ContentHeader sites={props.sites} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
+          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
           <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
         </div>
       </div>

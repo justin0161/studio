@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/data";
+import { getCurrentSite } from "@/lib/current-site";
 
 function csv(v: unknown) {
   let s = String(v ?? "");
@@ -12,8 +13,9 @@ export async function GET(req: Request) {
   const supabase = await createClient();
   const url = new URL(req.url);
   let q = supabase.from("leads").select("created_at,name,email,phone,message,page_path,read_at,sites(name)").eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(10000);
-  const site = url.searchParams.get("site");
-  if (site) q = q.eq("site_id", site);
+  // The website the dashboard is showing.
+  const site = await getCurrentSite();
+  q = q.eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000");
   if (url.searchParams.get("filter") === "unread") q = q.is("read_at", null);
   const { data } = await q;
   const header = ["Date", "Website", "Name", "Email", "Phone", "Message", "Page", "Read"];

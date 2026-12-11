@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Globe, Info, Sparkles } from "lucide-react";
@@ -25,8 +26,10 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
   if (!app) notFound();
   const ctx = await getContext();
   const supabase = await createClient();
+  // Apps go on the website picked in the switcher.
+  const current = await getCurrentSite();
   const [{ data: sites }, { data: installs }, { data: domains }] = await Promise.all([
-    supabase.from("sites").select("id,name,slug,status,draft,published").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
+    supabase.from("sites").select("id,name,slug,status,draft,published").eq("workspace_id", ctx.workspace.id).eq("id", current?.id ?? "00000000-0000-0000-0000-000000000000"),
     supabase.from("site_apps").select("site_id,enabled,settings").eq("workspace_id", ctx.workspace.id).eq("app_id", app.id),
     supabase.from("domains").select("site_id").eq("workspace_id", ctx.workspace.id),
   ]);
@@ -112,8 +115,8 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
         <div id="your-websites" className="scroll-mt-24 xl:sticky xl:top-24 xl:self-start">
           <Card className="overflow-hidden">
             <div className="border-b border-line px-5 py-4">
-              <p className="text-[15px] font-semibold">Your websites</p>
-              <p className="mt-0.5 text-[13px] text-ink-3">{lockedPlan ? `${app.name} comes with the ${lockedPlan} plan and above.` : editor ? "Install on any website. Each one is set up separately." : "Ask an owner or editor to install apps."}</p>
+              <p className="text-[15px] font-semibold">This website</p>
+              <p className="mt-0.5 text-[13px] text-ink-3">{lockedPlan ? `${app.name} comes with the ${lockedPlan} plan and above.` : editor ? "The app is added to this website only. Switch website in the menu to add it to another." : "Ask an owner or editor to install apps."}</p>
             </div>
             {(sites ?? []).length === 0 ? (
               <EmptyState icon={<Globe />} title="No websites yet" description="Create a website, then add apps to it." action={<ButtonLink href="/app/create" size="sm">Create a website</ButtonLink>} />

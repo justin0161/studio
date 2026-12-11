@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, MessageSquareText, Send, Star } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
@@ -22,12 +23,14 @@ export default async function EmployeesPage() {
   const editor = canEdit(ctx.role);
   const unlocked = hasAiTeam(ctx.plan);
 
+  const site = await getCurrentSite();
+  const sid = site?.id ?? null;
   const [work, duty, leads, reviews, scores] = await Promise.all([
-    loadWork(supabase, ctx, undefined, 80),
-    loadDuty(supabase, ctx),
-    loadLeads(supabase, ctx, 30),
-    loadReviews(supabase, ctx, 30),
-    siteScores(supabase, ctx),
+    loadWork(supabase, ctx, sid, undefined, 80),
+    loadDuty(supabase, ctx, sid),
+    loadLeads(supabase, ctx, sid, 30),
+    loadReviews(supabase, ctx, sid, 30),
+    siteScores(supabase, ctx, sid),
   ]);
   const byId = Object.fromEntries(EMPLOYEES.map((e) => [e.id, e])) as Record<EmployeeId, Employee>;
   const drafted = new Map(work.filter((w) => w.source && w.source_id).map((w) => [`${w.source}:${w.source_id}`, w]));
@@ -79,7 +82,8 @@ export default async function EmployeesPage() {
     }
     if (m.id === "dex" && scores.length) {
       const fixes = scores.filter((s) => s.score < s.total).length;
-      return fixes ? (fixes === 1 ? "1 website to improve" : `${fixes} websites to improve`) : "All websites look good";
+      const left = scores[0].total - scores[0].score;
+      return fixes ? (left === 1 ? "1 thing to improve" : `${left} things to improve`) : "Your website looks good";
     }
     if (m.id === "bruno") return items.length ? (items.length === 1 ? "1 thing on your list" : `${items.length} things on your list`) : "Everything's in order";
     const n = work.filter((w) => m.jobs.includes(w.employee)).length;
@@ -186,7 +190,7 @@ export default async function EmployeesPage() {
         ) : (
           <div className="flex items-center gap-3 rounded-[20px] bg-panel px-5 py-4 text-[14px] text-ink-2 shadow-card ring-1 ring-line">
             <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
-            Nothing waiting. New enquiries and reviews from your websites will show up here with a reply already drafted.
+            Nothing waiting. New enquiries and reviews from this website will show up here with a reply already drafted.
           </div>
         )}
       </section>

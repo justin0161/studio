@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCurrentSite } from "@/lib/current-site";
 import { notFound, redirect } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -25,20 +26,22 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   const ctx = await getContext();
   const supabase = await createClient();
 
-  const [{ data: sites }, work, duty] = await Promise.all([
-    supabase.from("sites").select("id,name,status").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false }),
-    loadWork(supabase, ctx, e.id),
-    e.id === "enquiry" || e.id === "review" ? loadDuty(supabase, ctx) : Promise.resolve(null),
+  // The desk works on the website the dashboard is showing; switch website from the sidebar.
+  const site = await getCurrentSite();
+  const sid = site?.id ?? null;
+  const [work, duty] = await Promise.all([
+    loadWork(supabase, ctx, sid, e.id),
+    e.id === "enquiry" || e.id === "review" ? loadDuty(supabase, ctx, sid) : Promise.resolve(null),
   ]);
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
-  if (e.id === "enquiry") leads = await loadLeads(supabase, ctx);
-  if (e.id === "review") reviews = await loadReviews(supabase, ctx);
-  if (e.id === "seo") scores = await siteScores(supabase, ctx);
+  if (e.id === "enquiry") leads = await loadLeads(supabase, ctx, sid);
+  if (e.id === "review") reviews = await loadReviews(supabase, ctx, sid);
+  if (e.id === "seo") scores = await siteScores(supabase, ctx, sid);
 
   return (
     <EmployeeDesk
       employeeId={e.id}
-      sites={(sites ?? []).map((s) => ({ id: s.id, name: s.name, live: s.status === "published" }))}
+      sites={site ? [{ id: site.id, name: site.name, live: site.status === "published" }] : []}
       scores={scores}
       leads={leads}
       reviews={reviews}

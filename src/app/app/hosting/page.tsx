@@ -9,10 +9,15 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { daysAgo, timeAgo } from "@/lib/utils";
 import { siteAddress } from "@/lib/domains";
+import { redirect } from "next/navigation";
+import { getCurrentSite } from "@/lib/current-site";
 
 export const metadata: Metadata = { title: "Server" };
 
 export default async function HostingPage() {
+  // The server page is about the website picked in the switcher.
+  const current = await getCurrentSite();
+  if (current) redirect(`/app/hosting/${current.id}`);
   const ctx = await getContext();
   const supabase = await createClient();
   const [{ data: sites }, { data: domains }] = await Promise.all([

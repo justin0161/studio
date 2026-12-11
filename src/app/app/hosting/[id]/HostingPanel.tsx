@@ -131,7 +131,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
   return (
     <div className="mx-auto max-w-4xl animate-fade-up">
       {pickAddress && <PublishAddressDialog siteId={data.site.id} slug={data.site.slug} onClose={() => setPickAddress(false)} publish={publishNow} />}
-      <Link href="/app/hosting" className="mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />Your server</Link>
+      <Link href="/app/sites" className="mb-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />All websites</Link>
 
       {data.received && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl bg-good-soft p-4 text-[14px] text-good">
