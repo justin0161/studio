@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FEATURED_PLAN, PLAN_FEATURES, planFeatures, planPrice, usd, yearlyNote } from "@/lib/pricing";
+import { FEATURED_PLAN, PLAN_FEATURES, planFeatures, freeMonths, planPrice, usd, yearlyNote } from "@/lib/pricing";
 import { APPS, appIncluded, appLevel, appPlanName, appPrice } from "@/lib/apps/catalog";
 
 describe("pricing", () => {
@@ -11,9 +11,12 @@ describe("pricing", () => {
     expect(planPrice({ id: "enterprise", price_pennies: 0, custom_pricing: true })).toBe("Custom");
   });
 
-  it("shows the monthly cost of yearly billing", () => {
-    expect(yearlyNote({ id: "starter", price_pennies: 1900, price_yearly_pennies: 18000 })).toBe("or $15/mo billed yearly");
-    expect(yearlyNote({ id: "business", price_pennies: 3900, price_yearly_pennies: 38400 })).toBe("or $32/mo billed yearly");
+  it("shows the yearly price and the months saved", () => {
+    expect(yearlyNote({ id: "starter", price_pennies: 2900, price_yearly_pennies: 29000 })).toBe("or $290 a year (2 months free)");
+    expect(yearlyNote({ id: "business", price_pennies: 9900, price_yearly_pennies: 99000 })).toBe("or $990 a year (2 months free)");
+    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 11000 })).toBe("or $110 a year (1 month free)");
+    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 12000 })).toBe("or $120 a year");
+    expect(freeMonths({ id: "business", price_pennies: 9900, price_yearly_pennies: 99000 })).toBe(2);
     expect(yearlyNote({ id: "free", price_pennies: 0, price_yearly_pennies: null })).toBeNull();
     expect(yearlyNote({ id: "enterprise", price_pennies: 0, custom_pricing: true, price_yearly_pennies: 100 })).toBeNull();
   });

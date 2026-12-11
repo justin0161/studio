@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { sameOrigin } from "@/lib/http/origin";
 import { runEmployeeJob } from "@/lib/employees/run";
+import { hasAiTeam } from "@/lib/employees/roster";
 
 export const maxDuration = 180;
 
@@ -17,7 +18,7 @@ const RECENT_DAYS = 14;
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   const ctx = await getContext();
-  if (!canEdit(ctx.role)) return NextResponse.json({ done: [] });
+  if (!canEdit(ctx.role) || !hasAiTeam(ctx.plan)) return NextResponse.json({ done: [] });
   const supabase = await createClient();
   const since = new Date(Date.now() - RECENT_DAYS * 86_400_000).toISOString();
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, MessageSquareText, Send, Star } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { CASPA, EMPLOYEES, TEAM, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/employees/briefing";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { DutyRunner } from "./DutyRunner";
@@ -20,6 +20,7 @@ export default async function EmployeesPage() {
   const ctx = await getContext();
   const supabase = await createClient();
   const editor = canEdit(ctx.role);
+  const unlocked = hasAiTeam(ctx.plan);
 
   const [work, duty, leads, reviews, scores] = await Promise.all([
     loadWork(supabase, ctx, undefined, 80),
@@ -60,7 +61,7 @@ export default async function EmployeesPage() {
   }
   items.sort((a, b) => Number(b.ready) - Number(a.ready));
 
-  const pending = editor
+  const pending = editor && unlocked
     ? (duty.enquiry ? leads.filter((l) => !l.read_at && !drafted.has(`lead:${l.id}`) && isRecent(l.created_at)).length : 0)
       + (duty.review ? reviews.filter((r) => !r.reply && !drafted.has(`review:${r.id}`) && isRecent(r.created_at)).length : 0)
     : 0;
@@ -96,9 +97,22 @@ export default async function EmployeesPage() {
         <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold tracking-wide text-white/85 ring-1 ring-white/15">
-              <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Free on every plan
+              <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />{unlocked ? `Included in your ${ctx.plan.name} plan` : `Included in the ${AI_TEAM_PLAN} plan`}
             </p>
             <h1 className="mt-4 text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.6rem]">Your AI team</h1>
+            {!unlocked ? (
+              <>
+                <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">
+                  {`Your AI team comes with the ${AI_TEAM_PLAN} plan. Meet them below, then upgrade to put them to work. Caspa is here to help on every plan.`}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href="/app/billing#plans" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-[#14082f] transition hover:bg-white/90">
+                    {`Upgrade to ${AI_TEAM_PLAN}`}<ArrowRight className="size-4" />
+                  </Link>
+                  {!ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Caspa Points</Link>}
+                </div>
+              </>
+            ) : (<>
             <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">
               {readyCount
                 ? (readyCount === 1 ? "1 draft is ready for you to check." : `${readyCount} drafts are ready for you to check.`)
@@ -113,11 +127,12 @@ export default async function EmployeesPage() {
                 Create a website first, so they can learn your business<ArrowRight className="size-4" />
               </Link>
             )}
+            </>)}
             <DutyRunner pending={pending} />
           </div>
           <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
-            {[...TEAM.slice(0, 2), CASPA, ...TEAM.slice(2)].map((m, i) => {
-              const lift = { transform: `translateY(${[6, -8, -14, 2, -10, 4][i]}px)` };
+            {[...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)].map((m, i) => {
+              const lift = { transform: `translateY(${[8, -6, 2, -14, 4, -8, 6][i] ?? 0}px)` };
               // Caspa, the manager, stands in the middle of the team, a little taller than the rest
               if (m.id === "caspa") return (
                 <CaspaTrigger key="caspa" label={`${m.name}, ${m.title}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">
@@ -130,7 +145,7 @@ export default async function EmployeesPage() {
               return (
                 <Link key={m.id} href={deskOf(m)} aria-label={`${m.name}, ${m.title}`}
                   className="group flex min-w-0 flex-1 flex-col items-center sm:flex-none" style={lift}>
-                  <EmployeeAvatar id={m.id} className="w-full max-w-[96px] transition duration-300 group-hover:-translate-y-1.5 sm:w-24" />
+                  <EmployeeAvatar id={m.id} className="w-full max-w-[88px] transition duration-300 group-hover:-translate-y-1.5 sm:w-[84px]" />
                   <span className="mt-1 text-[12.5px] font-semibold text-white/85">{m.name}</span>
                 </Link>
               );

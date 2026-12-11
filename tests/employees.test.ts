@@ -3,7 +3,7 @@ import { generateDemoSite } from "@/lib/site/demo-generator";
 import { CASPA, DESK_ALIASES, EMPLOYEES, SEO_DESC, SEO_TITLE, TEAM, memberById } from "@/lib/employees/roster";
 import { isMarketingPath } from "@/lib/domains";
 import {
-  checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc, seoChecks,
+  checkCompetitors, draftCompetitors, readSignals, checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc, seoChecks,
 } from "@/lib/employees/work";
 import { enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "@/lib/employees/prompts";
 
@@ -11,11 +11,11 @@ const doc = generateDemoSite({ prompt: "A friendly dog grooming salon in Leeds c
 const f = factsFromDoc(doc, "https://waggle.caspa.website");
 
 describe("AI employees", () => {
-  it("has Caspa and five unique teammates, and every job has someone to do it", () => {
-    expect(TEAM).toHaveLength(5);
+  it("has Caspa and six unique teammates, and every job has someone to do it", () => {
+    expect(TEAM).toHaveLength(6);
     const all = [CASPA, ...TEAM];
-    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(6);
-    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(6);
+    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(7);
+    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(7);
     for (const m of all) expect(m.catchphrase.length).toBeLessThan(50);
     for (const e of EMPLOYEES) expect(memberById(e.member)?.jobs).toContain(e.id);
     expect(TEAM.flatMap((m) => m.jobs).sort()).toEqual(EMPLOYEES.map((e) => e.id).sort());
@@ -104,5 +104,22 @@ describe("AI employees", () => {
 describe("privacy policy", () => {
   it("is served on the marketing site", () => {
     expect(isMarketingPath("/privacy")).toBe(true);
+  });
+
+  it("compares competitors using only what their pages show", () => {
+    const page = (url: string, text: string) => ({ url, name: url, title: "", description: `About ${url}`, headings: [], text, signals: readSignals(text) });
+    const pages = [page("https://a.example", "Full groom from £45. Book online today. Read our reviews."), page("https://b.example", "Dog grooming in Leeds. Call us.")];
+    expect(pages[0].signals).toMatchObject({ prices: ["£45"], booking: true, reviews: true });
+    expect(pages[1].signals).toMatchObject({ prices: [], booking: false, reviews: false });
+    const r = draftCompetitors(f, pages);
+    expect(r.competitors.map((c) => c.url)).toEqual(["https://a.example", "https://b.example"]);
+    expect(r.competitors[0].strengths.join(" ")).toContain("£45");
+    expect(r.competitors[1].gaps).toContain("No prices on the home page");
+    expect(r.standOut.length).toBeGreaterThan(0);
+    expect(r.ideas.length).toBeGreaterThan(0);
+    // AI answers can only describe competitors that were really read
+    const checked = checkCompetitors({ competitors: [{ url: "https://evil.example", name: "X", summary: "made up" }, { url: "https://b.example", summary: "A groomer" }], standOut: ["Show prices"], ideas: [] }, pages)!;
+    expect(checked.competitors.map((c) => [c.url, c.summary])).toEqual([["https://b.example", "A groomer"]]);
+    expect(checkCompetitors({ competitors: [], standOut: [], ideas: [] }, pages)).toBeNull();
   });
 });

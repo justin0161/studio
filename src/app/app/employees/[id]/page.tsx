@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { DESK_ALIASES, employeeById } from "@/lib/employees/roster";
+import { DESK_ALIASES, employeeById, hasAiTeam } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
 
@@ -45,6 +45,8 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       work={work}
       duty={duty ? duty[e.id as "enquiry" | "review"] : null}
       canEdit={canEdit(ctx.role)}
+      locked={!hasAiTeam(ctx.plan)}
+      guest={ctx.isGuest}
       initialLead={sp.lead}
       initialReview={sp.review}
     />

@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarHeart, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
+import { CompetitorsOut, Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
-  EMPLOYEES, TEAM, TONES, employeeById,
+  AI_TEAM_PLAN, EMPLOYEES, TEAM, TONES, employeeById,
   type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
@@ -17,7 +17,7 @@ import { cn, formatDateTime } from "@/lib/utils";
 type Site = { id: string; name: string; live: boolean };
 type Props = {
   employeeId: EmployeeId; sites: Site[]; scores: SiteScore[]; leads: DeskLead[]; reviews: DeskReview[]; work: WorkRow[];
-  duty: boolean | null; canEdit: boolean; initialLead?: string; initialReview?: string;
+  duty: boolean | null; canEdit: boolean; initialLead?: string; initialReview?: string; locked?: boolean; guest?: boolean;
 };
 type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
@@ -27,6 +27,7 @@ const DONE: Record<EmployeeId, string> = {
   social: "Your posts are ready! Copy them into each app and add the photo.",
   seo: "All checked. Here's how your pages could look in Google.",
   email: "Done. Pick a subject line, then copy the email into your email tool.",
+  competitors: "I've had a good look. Here's how you compare, and where you can stand out.",
 };
 const DUTY_TEXT: Partial<Record<EmployeeId, string>> = {
   enquiry: "When you open Caspa, I draft replies to new enquiries. Nothing is sent without you.",
@@ -68,6 +69,8 @@ export function EmployeeDesk(props: Props) {
   // Ziggy
   const [goal, setGoal] = useState<EmailGoal | null>(null);
   const [details, setDetails] = useState("");
+  // Scout
+  const [rivals, setRivals] = useState(["", "", ""]);
 
   useEffect(() => {
     if (!busy) return;
@@ -127,7 +130,7 @@ export function EmployeeDesk(props: Props) {
               <span>{say}</span>
             </div>
           </div>
-          {duty !== null && (
+          {duty !== null && !props.locked && (
             <div className="rounded-2xl bg-panel/80 p-4 ring-1 ring-line backdrop-blur sm:w-64">
               <label className="flex cursor-pointer items-center justify-between gap-3">
                 <span className="text-[14px] font-semibold">{duty ? "On duty" : "Off duty"}</span>
@@ -170,7 +173,18 @@ export function EmployeeDesk(props: Props) {
       </div>
 
       <div className="mt-4">
-        {noSites ? (
+        {props.locked && tab === "work" ? (
+          <Panel className="relative overflow-hidden p-8 text-center">
+            <div aria-hidden className="pointer-events-none absolute -top-24 start-1/2 size-72 -translate-x-1/2 rounded-full blur-3xl" style={{ background: `${e.colors.from}33` }} />
+            <p className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold" style={{ background: e.colors.soft, color: e.colors.face }}><Crown className="size-3.5" />{`${AI_TEAM_PLAN} plan`}</p>
+            <p className="relative mt-3 text-[18px] font-semibold">{`${e.name} works on the ${AI_TEAM_PLAN} plan.`}</p>
+            <p className="relative mx-auto mt-1 max-w-md text-[14px] text-ink-3">{`Upgrade to ${AI_TEAM_PLAN} and your whole AI team gets to work, learning your business from your website. Nothing is sent or posted without you.`}</p>
+            <div className="relative mt-5 flex flex-wrap justify-center gap-2">
+              <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>{`See the ${AI_TEAM_PLAN} plan`}</Link>
+              {!props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-black/[.06]">Upgrade with Caspa Points</Link>}
+            </div>
+          </Panel>
+        ) : noSites ? (
           <Panel className="p-8 text-center">
             <p className="text-[16px] font-semibold">I learn your business from your website.</p>
             <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll get to work.</p>
@@ -246,6 +260,25 @@ export function EmployeeDesk(props: Props) {
                   </Panel>
                 )}
               </>
+            )}
+
+            {e.id === "competitors" && (
+              <Panel className="p-5">
+                <Field label="Your competitors' websites" hint="Up to 3. I only read their public home page, and nothing is sent to them.">
+                  <div className="space-y-2">
+                    {rivals.map((r, i) => (
+                      <input key={i} value={r} onChange={(x) => setRivals((v) => v.map((y, j) => (j === i ? x.target.value : y)))} maxLength={300} inputMode="url" autoComplete="off"
+                        placeholder={["e.g. www.competitor-one.co.uk", "Another competitor (optional)", "And one more (optional)"][i]} className={inputCls} aria-label={`Competitor website ${i + 1}`} />
+                    ))}
+                  </div>
+                </Field>
+                <div className="mt-3">
+                  <Field label="Anything I should know?" hint="Optional. For example, what you think makes you different.">
+                    <textarea value={details} onChange={(x) => setDetails(x.target.value)} maxLength={1500} rows={2} className={inputCls} placeholder="e.g. we're the only one open on Sundays" />
+                  </Field>
+                </div>
+                <Go e={e} busy={busy} disabled={!rivals.some((r) => r.trim()) || !props.canEdit} onClick={() => run({ urls: rivals.filter((r) => r.trim()), details })}>Check my competitors</Go>
+              </Panel>
             )}
 
             {out && <ResultBlock e={e} out={out} canEdit={props.canEdit} />}
@@ -374,6 +407,7 @@ function ResultBlock({ e, out, canEdit, to, reviewId }: { e: Employee; out: Out;
       {out.r.employee === "social" && <SocialOut key={`${out.workId}${out.run}`} data={out.r.data} />}
       {out.r.employee === "seo" && <SeoOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
       {out.r.employee === "email" && <EmailOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
+      {out.r.employee === "competitors" && <CompetitorsOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
     </div>
   );
 }

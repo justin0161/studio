@@ -15,7 +15,8 @@ import { generateDemoSite } from "@/lib/site/demo-generator";
 import { TEMPLATES, buildTemplate, industryOf } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
-import { ENTERPRISE_HREF, FEATURED_PLAN, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
+import { ENTERPRISE_HREF, FEATURED_PLAN, freeMonths, planFeatures } from "@/lib/pricing";
+import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { APPS } from "@/lib/apps/catalog";
 import { GHOST_EYES, GHOST_PATH, LOGO_PURPLE, Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
@@ -32,6 +33,7 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   { title: "Getting started", items: [
     ["What is Caspa Studio?", "Caspa Studio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
     ["Is Caspa Studio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
+    ["What are AI employees, and which plan includes them?", "Your AI team is six teammates who learn your business from your website: Pip replies to enquiries, Millie replies to reviews, Dex checks your website for Google, Ziggy plans posts and writes emails, Scout looks at your competitors, and Bruno runs your workflows. They come with the Business plan and up. They write drafts and you decide what gets sent. Caspa, who answers your questions about Caspa Studio, helps on every plan."],
     ["How does the AI build my website?", "Tell Caspa Studio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
     ["Is Caspa Studio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure web address like yourbusiness.caspa.website. Paid plans are coming soon."],
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
@@ -337,27 +339,24 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ pricing */}
-      <section id="pricing" className="bg-[#f0f0f4] py-24 sm:py-32">
+      <section id="pricing" className="group/bill bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Pricing</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
+            <div className="mt-8 flex justify-center"><BillingPeriodSwitch id="home" bestSaving={Math.max(0, ...(plans ?? []).map(freeMonths))} /></div>
           </div>
           <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {(plans ?? []).map((p) => {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
-              const yearly = yearlyNote(p);
               return (
                 <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(90,72,224,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#151420]">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
-                  <p className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]">
-                    {planPrice(p)}
-                    {!custom && <span className={`ms-1 text-sm font-normal tracking-normal ${hot ? "text-white/50" : "text-ink-3"}`}>/month</span>}
-                  </p>
+                  <PlanPrice plan={p} className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]"
+                    unitClass={hot ? "text-white/50" : "text-ink-3"} noteClass={hot ? "text-white/55" : "text-ink-3"} />
                   {custom && <p className="mt-2 text-[13px] text-ink-3">Priced for your needs</p>}
-                  {yearly && <p className={`mt-2 text-[13px] ${hot ? "text-white/55" : "text-ink-3"}`}>{yearly}</p>}
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">

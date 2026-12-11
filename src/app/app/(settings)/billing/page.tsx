@@ -7,7 +7,8 @@ import { getUsage } from "@/lib/ai/service";
 import { aiLive } from "@/lib/config";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { ENTERPRISE_HREF, planFeatures, planPrice, yearlyNote } from "@/lib/pricing";
+import { ENTERPRISE_HREF, freeMonths, planFeatures, planPrice } from "@/lib/pricing";
+import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 import { fmtPoints, type Rewards } from "@/lib/points";
 
@@ -103,16 +104,21 @@ export default async function BillingPage() {
         </Card>
       </div>
 
-      <h2 id="plans" className="mb-1 mt-10 scroll-mt-24 text-lg font-semibold">Plans</h2>
-      <p className="mb-4 text-[13.5px] text-ink-3">{stripeReady ? "Pick the plan that fits." : "Paying by card is coming soon. Until then, Caspa Points is the way to upgrade."}</p>
+      <div className="group/bill">
+      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="plans" className="mb-1 scroll-mt-24 text-lg font-semibold">Plans</h2>
+          <p className="text-[13.5px] text-ink-3">{stripeReady ? "Pick the plan that fits." : "Paying by card is coming soon. Until then, Caspa Points is the way to upgrade."}</p>
+        </div>
+        <BillingPeriodSwitch id="billing" bestSaving={Math.max(0, ...((plans ?? []) as Plan[]).map(freeMonths))} />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {((plans ?? []) as Plan[]).map((p) => {
           const current = p.id === ctx.plan.id;
           return (
             <Card key={p.id} className={cn("flex flex-col p-5", current && "ring-[1.5px] ring-accent")}>
               <div className="flex items-center justify-between"><p className="font-semibold">{p.name}</p>{current && <Badge tone="accent">Current</Badge>}</div>
-              <p className="mt-3 text-2xl font-semibold">{planPrice(p)}{!p.custom_pricing && <span className="text-sm font-normal text-ink-3">/mo</span>}</p>
-              {yearlyNote(p) && <p className="mt-1 text-[12px] text-ink-3">{yearlyNote(p)}</p>}
+              <PlanPrice plan={p} className="mt-3 text-2xl font-semibold" unitClass="text-ink-3" noteClass="text-ink-3" />
               <ul className="mt-4 flex-1 space-y-2 text-[13px] text-ink-2">
                 {planFeatures(p).map((f) => (
                   <li key={f.text} className="flex gap-2"><Check className="size-4 shrink-0 text-accent" /><span>{f.text}{f.soon && <span className="ms-1.5 rounded-full bg-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-3">Soon</span>}</span></li>
@@ -130,6 +136,7 @@ export default async function BillingPage() {
             </Card>
           );
         })}
+      </div>
       </div>
     </div>
   );

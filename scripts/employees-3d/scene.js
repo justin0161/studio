@@ -48,6 +48,12 @@ export const CAST = {
     eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.9, low: 0.48, wink: "left" },
     brows: [[-0.06, 0.04], [0.14, 0.18]], mouth: "smile", arms: [[-0.85, -0.6], [0.8, 0.35]],
   },
+  scout: {
+    R: 0.98, H: 1.5, sx: 0.98, flare: 0.08, lean: -0.08, sweep: -0.1, lobes: 8, amp: 0.16, rotY: -0.2, tilt: -0.03,
+    body: "#e2e6ee", sheen: "#f5f7fb", iris: "#3e5c86", deep: "#334155", line: "#475569",
+    eye: { e: 0.25, th: 0.28, y: 0.12, up: 1.02, low: 0.55 },
+    brows: [[-0.16, 0.06], [0.18, 0.05]], mouth: "smile", arms: [[-0.8, -0.6], [0.55, 0.35, 0.95]],
+  },
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -228,7 +234,7 @@ export function build(id, { blink = false } = {}) {
     const lidUp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.05, 48, 24, 0, Math.PI * 2, 0, E.up), lidMat));
     const lidLow = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.045, 48, 24, 0, Math.PI * 2, Math.PI - E.low, E.low), lidMat));
     // a little slant gives each of them their own look
-    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08 }[id] ?? 0.02);
+    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
   }
@@ -400,6 +406,28 @@ export function build(id, { blink = false } = {}) {
     group.add(env);
   }
 
+  if (id === "scout") {
+    // a detective's hat, tipped at an angle
+    const felt = new THREE.MeshPhysicalMaterial({ color: "#3b4252", roughness: 0.8, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#8b95ab") });
+    const hat = new THREE.Group(); hat.position.set(-0.08, c.R * 0.84, -0.02); hat.rotation.set(-0.1, 0, 0.22);
+    const brim = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.98, c.R * 1.02, 0.05, 64), felt)); hat.add(brim);
+    const crown = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.5, c.R * 0.6, 0.42, 48), felt)); crown.position.y = 0.23; hat.add(crown);
+    const dent = new THREE.Mesh(new THREE.SphereGeometry(c.R * 0.5, 32, 12, 0, Math.PI * 2, 0, 0.5), felt); dent.scale.y = 0.35; dent.position.y = 0.44; hat.add(dent);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.605, c.R * 0.605, 0.09, 48, 1, true), new THREE.MeshPhysicalMaterial({ color: "#c7a24a", roughness: 0.35, metalness: 0.5 }));
+    band.position.y = 0.08; hat.add(band);
+    group.add(hat);
+    // binoculars, ready to look
+    const bino = new THREE.Group(); bino.position.copy(hands[1]).add(V(-0.02, 0.1, 0.12)); bino.rotation.set(0.15, -0.5, 0.1); bino.scale.setScalar(1.3);
+    const lensMat = new THREE.MeshPhysicalMaterial({ color: "#5a8bd6", roughness: 0.05, metalness: 0.3, clearcoat: 1 });
+    for (const side of [-1, 1]) {
+      const barrel = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.34, 32), metal)); barrel.rotation.x = Math.PI / 2; barrel.position.x = side * 0.13; bino.add(barrel);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.095, 32), lensMat); lens.position.set(side * 0.13, 0, 0.172); bino.add(lens);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 10, 32), new THREE.MeshPhysicalMaterial({ color: "#c7a24a", roughness: 0.3, metalness: 0.7 })); ring.position.set(side * 0.13, 0, 0.17); bino.add(ring);
+    }
+    const bridge = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.16), metal)); bino.add(bridge);
+    group.add(bino);
+  }
+
   group.rotation.y = c.rotY;
   group.rotation.z = c.tilt;
   group.updateMatrixWorld(true);
@@ -443,7 +471,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

@@ -5,7 +5,7 @@ export type AvatarMood = "idle" | "working" | "happy";
 export type AvatarId = MemberId;
 
 /** Each character blinks at their own moment, so the team never blinks in unison. */
-const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", pip: "1.3s", bruno: "3.1s", millie: "4s", dex: "2.2s", ziggy: "0.6s" };
+const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", pip: "1.3s", bruno: "3.1s", millie: "4s", dex: "2.2s", ziggy: "0.6s", scout: "2.7s" };
 
 /**
  * The AI team, rendered in 3D (see scripts/employees-3d). They float, blink now and then,

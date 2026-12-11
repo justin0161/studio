@@ -3,8 +3,8 @@
 // The pieces every AI employee's desk shares: inputs, and the viewers for what each employee writes.
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, CheckCheck, ClipboardCopy, Mail, Send, Sparkles, Star, X } from "lucide-react";
-import { PLATFORMS, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
+import { Check, CheckCheck, ClipboardCopy, ExternalLink, Lightbulb, Mail, Minus, Send, Sparkles, Star, Trophy, X } from "lucide-react";
+import { PLATFORMS, type CompetitorsResult, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
 import { replyToReview } from "@/app/actions/app-data";
 import { applySeoChanges, setWorkStatus } from "@/app/actions/employees";
 import { cn } from "@/lib/utils";
@@ -233,3 +233,35 @@ export function EmailOut({ e, data }: { e: Employee; data: EmailResult }) {
   );
 }
 
+
+export function CompetitorsOut({ e, data }: { e: Employee; data: CompetitorsResult }) {
+  const text = [
+    ...data.competitors.map((c) => `${c.name} (${c.url})\n${c.summary}\nStrengths: ${c.strengths.join("; ")}\nGaps: ${c.gaps.join("; ")}`),
+    `Where you can stand out:\n${data.standOut.map((x) => `- ${x}`).join("\n")}`,
+    `Ideas for this week:\n${data.ideas.map((x) => `- ${x}`).join("\n")}`,
+  ].join("\n\n");
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-3">
+        {data.competitors.map((c) => (
+          <OutCard key={c.url} className="flex flex-col">
+            <p className="truncate text-[15.5px] font-semibold">{c.name}</p>
+            <a href={c.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-full items-center gap-1 truncate text-[12.5px] text-ink-3 hover:text-ink">
+              <span className="truncate">{c.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</span><ExternalLink className="size-3 shrink-0" />
+            </a>
+            {c.summary && <p className="mt-2 text-[13.5px] leading-snug text-ink-2">{c.summary}</p>}
+            {c.strengths.length > 0 && <ul className="mt-3 space-y-1">{c.strengths.map((x) => <li key={x} className="flex gap-1.5 text-[13px] text-ink-2"><Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />{x}</li>)}</ul>}
+            {c.gaps.length > 0 && <ul className="mt-2 space-y-1">{c.gaps.map((x) => <li key={x} className="flex gap-1.5 text-[13px] text-ink-3"><Minus className="mt-0.5 size-3.5 shrink-0 text-red-400" />{x}</li>)}</ul>}
+          </OutCard>
+        ))}
+      </div>
+      <OutCard>
+        <p className="flex items-center gap-1.5 text-[13.5px] font-semibold" style={{ color: e.colors.face }}><Trophy className="size-4" />Where you can stand out</p>
+        <ul className="mt-2 space-y-1.5">{data.standOut.map((x) => <li key={x} className="text-[14px] leading-snug text-ink-2">{x}</li>)}</ul>
+        <p className="mt-4 flex items-center gap-1.5 text-[13.5px] font-semibold" style={{ color: e.colors.face }}><Lightbulb className="size-4" />Ideas for this week</p>
+        <ul className="mt-2 space-y-1.5">{data.ideas.map((x) => <li key={x} className="flex gap-2 text-[14px] leading-snug text-ink-2"><span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: e.colors.rim }} />{x}</li>)}</ul>
+        <div className="mt-4"><Copy text={text} label="Copy the report" e={e} /></div>
+      </OutCard>
+    </div>
+  );
+}

@@ -2,20 +2,21 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
+import { readCompetitors, type CompetitorPage } from "./competitors";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeTask } from "@/lib/ai/claude";
 import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
-import { EMAIL_GOALS, employeeById, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
-import { checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
-import { enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
+import { AI_TEAM_PLAN, EMAIL_GOALS, employeeById, hasAiTeam, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
+import { checkCompetitors, draftCompetitors, checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
+import { competitorsPrompt, enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export type JobInput = {
   employee: string; siteId?: string; tone?: string; name?: string; message?: string; rating?: number;
-  topic?: string; platforms?: string[]; count?: number; goal?: string; details?: string; leadId?: string; reviewId?: string;
+  topic?: string; platforms?: string[]; count?: number; goal?: string; details?: string; leadId?: string; reviewId?: string; urls?: string[];
 };
 export type JobOutcome =
   | { ok: true; result: EmployeeResult; live: boolean; fallback: boolean; workId: string | null }
@@ -30,6 +31,7 @@ const fail = (status: number, error: string): JobOutcome => ({ ok: false, status
 export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, b: JobInput, origin: string): Promise<JobOutcome> {
   const emp = employeeById(String(b.employee ?? ""));
   if (!emp) return fail(400, "Unknown team member.");
+  if (!hasAiTeam(ctx.plan)) return fail(402, `Your AI team comes with the ${AI_TEAM_PLAN} plan. Upgrade to put them to work.`);
   const id: EmployeeId = emp.id;
   const tone: Tone = b.tone === "professional" || b.tone === "brief" ? b.tone : "friendly";
 
@@ -59,6 +61,16 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const url = href.startsWith("/") ? origin + href : href;
   const f = factsFromDoc(normalizeDoc(site.draft), url);
 
+  // Scout reads the competitors' websites first (public addresses only, see competitors.ts).
+  let pages: CompetitorPage[] = [];
+  if (id === "competitors") {
+    const urls = (Array.isArray(b.urls) ? b.urls : []).filter((u): u is string => typeof u === "string").map((u) => u.trim().slice(0, 300)).filter(Boolean);
+    if (!urls.length) return fail(400, "Add at least one competitor's website first.");
+    const read = await readCompetitors(urls);
+    if (!read.pages.length) return fail(422, "I couldn't open those websites. Check the addresses and try again.");
+    pages = read.pages;
+  }
+
   const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter((p): p is Platform => p === "instagram" || p === "facebook" || p === "linkedin");
   const goal: EmailGoal = b.goal === "offer" || b.goal === "event" || b.goal === "announcement" ? b.goal : "newsletter";
   const count = Math.min(3, Math.max(1, Math.round(Number(b.count) || 2)));
@@ -73,6 +85,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
     social: () => ({ prompt: socialPrompt(f, topic, ps, count), check: (r) => wrap("social", checkSocial(r)), draft: () => ({ employee: "social", data: draftSocial(f, topic, ps, count) }), title: (r) => (topic ? `${r.employee === "social" ? r.data.posts.length : 0} posts: ${topic}` : `${r.employee === "social" ? r.data.posts.length : 0} posts for ${site.name}`) }),
     seo: () => ({ prompt: seoPrompt(f), check: (r) => wrap("seo", checkSeo(r, f)), draft: () => ({ employee: "seo", data: draftSeo(f) }), title: () => `Search check for ${site.name}` }),
     email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => wrap("email", checkEmail(r)), draft: () => ({ employee: "email", data: draftEmail(f, goal, details, tone) }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
+    competitors: () => ({ prompt: competitorsPrompt(f, pages, details), check: (r) => wrap("competitors", checkCompetitors(r, pages)), draft: () => ({ employee: "competitors", data: draftCompetitors(f, pages) }), title: () => `Competitor check: ${pages.map((p) => p.name).join(", ")}` }),
   };
   const job = jobs[id]();
 

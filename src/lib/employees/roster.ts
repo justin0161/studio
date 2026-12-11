@@ -3,8 +3,8 @@
 // (cards and desks), so nothing secret lives here.
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
-export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy";
+export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -37,7 +37,7 @@ export const CASPA: Member = {
   today: "Answers any question about Caspa Studio, any time, in the Ask Caspa chat.",
 };
 
-/** The five teammates, in the order they stand on the team page. */
+/** The six teammates, in the order they stand on the team page. */
 export const TEAM: Member[] = [
   {
     id: "pip", name: "Pip", title: "Customer Experience", nickname: "The friendly one",
@@ -84,7 +84,20 @@ export const TEAM: Member[] = [
     jobs: ["social", "email"],
     today: "Plans a week of social posts and writes emails people actually open.",
   },
+  {
+    id: "scout", name: "Scout", title: "Competitor Research", nickname: "The sharp-eyed one",
+    traits: "Observant, competitive, sharp, fair-minded and quietly determined.",
+    about: "Scout keeps an eye on the competition. Looks at what other businesses are offering, how they talk about themselves and how they price things, then shows you where you can stand out.",
+    catchphrase: "I'll keep an eye on them!",
+    colors: { body: "#e7e9f0", rim: "#475569", face: "#1e293b", from: "#94a3b8", to: "#475569", soft: "#f1f5f9" },
+    jobs: ["competitors"],
+    today: "Reads your competitors' websites and shows you where you can stand out.",
+  },
 ];
+
+/** The AI team comes with the Business plan and up (plans.app_level 2, the same level that unlocks every app). */
+export const AI_TEAM_PLAN = "Business";
+export const hasAiTeam = (plan: { app_level?: number | null }) => (plan.app_level ?? 0) >= 2;
 
 export const memberById = (id: string): Member | undefined => (id === "caspa" ? CASPA : TEAM.find((m) => m.id === id));
 
@@ -159,6 +172,14 @@ export const EMPLOYEES: Employee[] = [
     working: ["Brainstorming subject lines…", "Writing the email…", "Adding the finishing touches…"],
     voice: "Bold, friendly and concise. A subject line that makes people curious, one idea per email, short paragraphs and one clear call to action.",
   }),
+  seat({
+    id: "competitors", member: "scout", label: "Check my competitors",
+    tagline: "Reads your competitors' websites and shows you where you can stand out.",
+    does: ["Reads up to 3 competitor websites", "Compares them with your business", "Shows you where you can stand out"],
+    hello: "Scout here. Give me up to 3 competitor websites and I'll show you how you compare.",
+    working: ["Reading their websites…", "Comparing them with yours…", "Spotting where you can stand out…"],
+    voice: "Sharp, fair and practical. Compare businesses honestly, never insult a competitor, and turn every finding into something the owner can do this week.",
+  }),
 ];
 
 export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find((e) => e.id === id);
@@ -203,13 +224,19 @@ export type SeoResult = {
   tips: string[];
 };
 export type EmailResult = { subjects: string[]; preview: string; body: string };
+export type CompetitorsResult = {
+  competitors: { name: string; url: string; summary: string; strengths: string[]; gaps: string[] }[];
+  standOut: string[];
+  ideas: string[];
+};
 
 export type EmployeeResult =
   | { employee: "enquiry"; data: EnquiryResult }
   | { employee: "review"; data: ReviewResult }
   | { employee: "social"; data: SocialResult }
   | { employee: "seo"; data: SeoResult }
-  | { employee: "email"; data: EmailResult };
+  | { employee: "email"; data: EmailResult }
+  | { employee: "competitors"; data: CompetitorsResult };
 
 /** Short, plain text: no markdown, no em dashes, capped length. */
 export function cleanText(v: unknown, max: number): string {

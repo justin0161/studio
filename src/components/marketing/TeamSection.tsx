@@ -1,25 +1,25 @@
 // The AI team on the marketing site: a line-up in the hero, and a full introduction further down.
 import { ArrowRight, Check } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { CASPA, TEAM, type Member } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, CASPA, TEAM, type Member } from "@/lib/employees/roster";
 import { appHref } from "@/lib/domains";
 
-const LINE_UP: Member[] = [TEAM[0], TEAM[1], CASPA, TEAM[2], TEAM[3], TEAM[4]];
-const LIFT = [10, -4, -14, -4, 6, 12];
+const LINE_UP: Member[] = [...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)];
+const LIFT = [12, -2, 4, -14, 4, -2, 12];
 
 /** The team standing together under the hero's call to action. Links down to the full introduction. */
 export function HeroTeam() {
   return (
-    <a href="#team" className="group mx-auto mt-10 block max-w-3xl" aria-label="Meet your AI team">
+    <a href="#team" className="group mx-auto mt-10 block max-w-4xl" aria-label="Meet your AI team">
       <div className="relative">
         {/* a soft stage for them to float above */}
         <div aria-hidden className="absolute inset-x-[6%] bottom-1 h-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(116,40,234,.16),transparent)]" />
-        <ul className="relative flex items-end justify-center gap-1 sm:gap-4">
+        <ul className="relative flex items-end justify-center gap-0.5 sm:gap-3">
           {LINE_UP.map((m, i) => {
             const caspa = m.id === "caspa";
             return (
               <li key={m.id} className="flex min-w-0 flex-1 flex-col items-center sm:flex-none" style={{ transform: `translateY(${LIFT[i]}px)` }}>
-                <EmployeeAvatar id={m.id} className={`w-full transition duration-300 group-hover:-translate-y-1 ${caspa ? "max-w-[92px] sm:w-[124px] sm:max-w-none" : "max-w-[72px] sm:w-[96px] sm:max-w-none"}`} />
+                <EmployeeAvatar id={m.id} className={`w-full transition duration-300 group-hover:-translate-y-1 ${caspa ? "max-w-[80px] sm:w-[124px] sm:max-w-none" : "max-w-[64px] sm:w-[92px] sm:max-w-none"}`} />
                 <span className="mt-1 text-[12.5px] font-semibold text-[#151420] sm:text-[13.5px]">{m.name}</span>
                 <span className="hidden text-[11.5px] font-medium sm:block" style={{ color: m.colors.rim }}>{m.title}</span>
               </li>
@@ -28,7 +28,7 @@ export function HeroTeam() {
         </ul>
       </div>
       <p className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#3a2fb4]">
-        Meet your AI team, free on every plan<ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+        {`Meet your AI team, included with ${AI_TEAM_PLAN}`}<ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
       </p>
     </a>
   );
@@ -43,11 +43,11 @@ export function TeamSection() {
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold tracking-wide text-white/85 ring-1 ring-white/15">
-            <span className="size-1.5 rounded-full bg-emerald-400" />Free on every plan
+            <span className="size-1.5 rounded-full bg-emerald-400" />{`Included in the ${AI_TEAM_PLAN} plan`}
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Six teammates who learn your business from your website and get on with the jobs that eat your day. They draft, you decide. Nothing is sent or posted until you say so.
+            Caspa and six teammates who learn your business from your website and get on with the jobs that eat your day. They draft, you decide. Nothing is sent or posted until you say so.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export function TeamSection() {
         </div>
 
         {/* The five teammates */}
-        <ul className="mx-auto mt-6 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:max-w-7xl xl:grid-cols-5">
+        <ul className="mx-auto mt-6 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TEAM.map((m) => (
             <li key={m.id} className="group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
               <div aria-hidden className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
@@ -86,7 +86,11 @@ export function TeamSection() {
           <a href={appHref("/app/create")} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">
             Create my free website<ArrowRight className="size-4" />
           </a>
-          <p className="text-[13px] text-white/55">Your team starts work as soon as your website is ready. AI can make mistakes, so you always check before anything goes out.</p>
+          <p className="max-w-2xl text-center text-[13px] leading-relaxed text-white/55">
+            {`Your AI team comes with the ${AI_TEAM_PLAN} plan, and Caspa helps on every plan.`}{" "}
+            <a href="#pricing" className="font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">See pricing</a>
+            {" "}AI can make mistakes, so you always check before anything goes out.
+          </p>
         </div>
       </div>
     </section>

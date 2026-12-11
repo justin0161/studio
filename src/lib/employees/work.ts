@@ -1,9 +1,10 @@
 // What the AI employees know about a business, how their answers are checked, and the
 // template drafts they write when live AI isn't switched on. Pure functions, so they're easy to test.
 import type { SiteDoc } from "@/lib/site/schema";
+import type { CompetitorPage, CompetitorSignals } from "./competitors";
 import {
   cleanText, SEO_DESC, SEO_TITLE,
-  type EmailGoal, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult, type Tone,
+  type CompetitorsResult, type EmailGoal, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult, type Tone,
 } from "./roster";
 
 export type PageFacts = { id: string; title: string; slug: string; seoTitle: string; seoDescription: string; summary: string };
@@ -261,4 +262,67 @@ export function draftEmail(f: BusinessFacts, goal: EmailGoal, details: string, t
     },
   };
   return T[goal];
+}
+
+/* -------------------------------------------------------------- Scout: competitors */
+
+/** What a page says about itself, worked out from its text alone. */
+export function readSignals(text: string, html = ""): CompetitorSignals {
+  const prices = [...new Set((text.match(/(?:£|\$|€)\s?\d{1,4}(?:[.,]\d{2})?/g) ?? []).map((p) => p.replace(/\s/g, "")))].slice(0, 6);
+  return {
+    prices,
+    booking: /\b(book (now|online|a|an|your)|booking|appointments?|reserve|reservation)\b/i.test(text),
+    reviews: /\b(reviews?|testimonials?|rated|trustpilot|what our (clients|customers) say)\b|★/i.test(text),
+    offers: /\b(\d{1,2}% off|discount|special offer|introductory offer|free (consultation|quote|trial))\b/i.test(text),
+    hours: /\b(opening (hours|times)|mon(day)?\s*[-–to]+\s*(fri|sat|sun))/i.test(text),
+    phone: /href=["']tel:/i.test(html) || /(\+44\s?\d{3,4}|\(?0\d{3,4}\)?)[\s-]?\d{3}[\s-]?\d{3,4}/.test(text),
+    email: /href=["']mailto:/i.test(html) || /[\w.+-]+@[\w-]+\.[\w.-]+/.test(text),
+  };
+}
+
+/** The same signals for the owner's own website. */
+export function ownSignals(f: BusinessFacts): CompetitorSignals {
+  const sig = readSignals([f.description, f.services.join(" "), ...f.pages.map((p) => `${p.title} ${p.summary}`)].join(" "));
+  return { ...sig, hours: sig.hours || !!f.hours, phone: sig.phone || !!f.phone, email: sig.email || !!f.email };
+}
+
+/** Keeps only competitors that were really read, in the order they were given. */
+export function checkCompetitors(raw: unknown, pages: CompetitorPage[]): CompetitorsResult | null {
+  const o = (raw ?? {}) as Record<string, unknown>;
+  const list = (v: unknown, n: number, max = 200) => (Array.isArray(v) ? v : []).map((x) => cleanText(x, max)).filter(Boolean).slice(0, n);
+  const given = Array.isArray(o.competitors) ? (o.competitors as Record<string, unknown>[]) : [];
+  const competitors = pages.map((p, i) => {
+    // matched by address; by position only when the answer left the address out
+    const c = given.find((g) => s(g?.url).replace(/\/$/, "") === p.url.replace(/\/$/, "")) ?? (given[i] && !s(given[i].url) ? given[i] : {});
+    return { name: cleanText(c.name, 60) || p.name, url: p.url, summary: cleanText(c.summary, 300), strengths: list(c.strengths, 4), gaps: list(c.gaps, 4) };
+  }).filter((c) => c.summary || c.strengths.length || c.gaps.length);
+  const standOut = list(o.standOut, 4, 260), ideas = list(o.ideas, 5, 260);
+  return competitors.length && (standOut.length || ideas.length) ? { competitors, standOut, ideas } : null;
+}
+
+/** A plain comparison built from what each page shows, for when live AI isn't switched on. */
+export function draftCompetitors(f: BusinessFacts, pages: CompetitorPage[]): CompetitorsResult {
+  const mine = ownSignals(f);
+  const competitors = pages.map((p) => {
+    const g = p.signals, strengths: string[] = [], gaps: string[] = [];
+    if (g.prices.length) strengths.push(`Shows prices up front (${g.prices.slice(0, 3).join(", ")})`); else gaps.push("No prices on the home page");
+    if (g.booking) strengths.push("Makes it easy to book"); else gaps.push("No obvious way to book online");
+    if (g.reviews) strengths.push("Shows reviews or testimonials"); else gaps.push("No reviews on the home page");
+    if (g.offers) strengths.push("Promotes an offer to win new customers");
+    if (g.hours) strengths.push("Lists opening hours");
+    if (!g.phone && !g.email) gaps.push("Hard to find a phone number or email");
+    return { name: p.name, url: p.url, summary: p.description || p.title || `${p.name}'s website`, strengths: strengths.slice(0, 4), gaps: gaps.slice(0, 3) };
+  });
+  const n = pages.length, count = (k: keyof Omit<CompetitorSignals, "prices">) => pages.filter((p) => p.signals[k]).length;
+  const withPrices = pages.filter((p) => p.signals.prices.length).length;
+  const standOut: string[] = [], ideas: string[] = [];
+  if (withPrices && !mine.prices.length) standOut.push(`${withPrices} of ${n} show prices and you don't yet. Adding yours could win people who are comparing.`);
+  if (!withPrices && n) standOut.push("None of them show prices on their home page. Showing yours would make you the easy choice for people comparing.");
+  if (count("reviews") < n) standOut.push(mine.reviews ? "You show reviews and not all of them do. Keep them near the top of your page." : `${n - count("reviews")} of ${n} don't show reviews either. Adding a few happy customers would set you apart.`);
+  if (count("booking") < n && !mine.booking) standOut.push("Not all of them make booking easy. A clear \"Book now\" button would put you ahead.");
+  if (count("offers")) ideas.push(`${count("offers")} of ${n} use an offer to win new customers. Consider a simple welcome offer of your own.`);
+  if (f.services[0]) ideas.push(`Lead with what you're best at: put "${f.services[0]}" in your home page heading.`);
+  ideas.push("Ask your three happiest customers for a review this week.");
+  if (!mine.hours) ideas.push("Add your opening hours, so people know when they can reach you.");
+  return { competitors, standOut: standOut.length ? standOut.slice(0, 4) : ["Your website covers the same basics as theirs. Make your home page say clearly why people should choose you."], ideas: ideas.slice(0, 4) };
 }
