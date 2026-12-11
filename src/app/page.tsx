@@ -22,6 +22,7 @@ import { LanguageButton } from "@/i18n/LanguagePicker";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@/components/marketing/HomeSections";
+import { HeroTeam, TeamSection } from "@/components/marketing/TeamSection";
 
 // Every website preview on this page is rendered live by Caspa Studio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -67,9 +68,9 @@ const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdou
 const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs"]);
 const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
 
-function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
+function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
-    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(90,72,224,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#5a48e0,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
+    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(90,72,224,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#5a48e0,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
       <input
@@ -77,8 +78,8 @@ function PromptBox({ id, dark }: { id: string; dark?: boolean }) {
         placeholder="Describe your business, e.g. a bakery in Brighton…"
         className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#151420] outline-none placeholder:text-[#8a8796]"
       />
-      <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">
-        <span className="hidden sm:inline">Build my website</span><ArrowRight className="size-4" />
+      <button aria-label={cta ?? "Build my website"} className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938] ${cta ? "w-full sm:w-auto" : ""}`}>
+        <span className={cta ? "" : "hidden sm:inline"}>{cta ?? "Build my website"}</span><ArrowRight className="size-4" />
       </button>
     </form>
   );
@@ -156,9 +157,11 @@ export default async function Home() {
 
           <h1 className="mx-auto mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website with AI, then manage everything your business needs to succeed. From bookings and enquiries to customers, reviews and automation. All in one place.</p>
-          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" /></div>
-          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free plan, no card needed</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a><span className="whitespace-nowrap">Hosting included</span></p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website for free in under 60 seconds with AI. Then manage your customers, automate everyday tasks and grow your business with your own team of AI employees. Everything you need, all in one place.</p>
+          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" cta="Create my free website" /></div>
+          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free to start · No coding · Ready in under 60 seconds</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a></p>
+
+          <HeroTeam />
 
           {/* What you get, in three plain steps that match "Build it. Run it. Grow it." */}
           <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
@@ -189,6 +192,7 @@ export default async function Home() {
       <BuildSection doc={build} prompt={BUILD_SITE} address={`${slug(build.brand.name)}.${SITES_LABEL}`} />
       <RunSection apps={apps} isNew={NEW_APPS} />
       <GrowSection />
+      <TeamSection />
 
       {/* ------------------------------------------------------------ who it's for */}
       <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">

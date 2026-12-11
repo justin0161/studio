@@ -23,6 +23,8 @@ export type Member = {
   colors: Colors;
   /** The jobs they can do for you today (Caspa answers questions in the chat instead). */
   jobs: EmployeeId[];
+  /** What they really do for you today, in one sentence (for the website). */
+  today: string;
 };
 
 export const CASPA: Member = {
@@ -32,6 +34,7 @@ export const CASPA: Member = {
   catchphrase: "Leave it with me!",
   colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
   jobs: [],
+  today: "Answers any question about Caspa Studio, any time, in the Ask Caspa chat.",
 };
 
 /** The five teammates, in the order they stand on the team page. */
@@ -43,6 +46,7 @@ export const TEAM: Member[] = [
     catchphrase: "I'll look after them!",
     colors: { body: "#e3faf0", rim: "#0e9f6e", face: "#0b6b4b", from: "#34d399", to: "#059669", soft: "#ecfdf5" },
     jobs: ["enquiry"],
+    today: "Writes a friendly reply to every enquiry from your website, ready for you to send.",
   },
   {
     id: "bruno", name: "Bruno", title: "Business Operations", nickname: "The dependable one",
@@ -51,6 +55,7 @@ export const TEAM: Member[] = [
     catchphrase: "Consider it organised!",
     colors: { body: "#fff4dc", rim: "#d97706", face: "#92400e", from: "#fbbf24", to: "#d97706", soft: "#fffbeb" },
     jobs: [],
+    today: "Runs your workflows, so follow-ups and reminders happen on their own.",
   },
   {
     id: "millie", name: "Millie", title: "Customer Relationships", nickname: "The caring one",
@@ -59,6 +64,7 @@ export const TEAM: Member[] = [
     catchphrase: "It's the little things!",
     colors: { body: "#ffe9dd", rim: "#ea580c", face: "#9a3412", from: "#fb923c", to: "#ea580c", soft: "#fff7ed" },
     jobs: ["review"],
+    today: "Writes a caring public reply to every review your customers leave.",
   },
   {
     id: "dex", name: "Dex", title: "Business Intelligence", nickname: "The clever one",
@@ -67,6 +73,7 @@ export const TEAM: Member[] = [
     catchphrase: "I've spotted something!",
     colors: { body: "#e1edff", rim: "#2563eb", face: "#1e3a8a", from: "#60a5fa", to: "#2563eb", soft: "#eff6ff" },
     jobs: ["seo"],
+    today: "Checks every page of your website and rewrites what Google reads.",
   },
   {
     id: "ziggy", name: "Ziggy", title: "Marketing & Growth", nickname: "The creative one",
@@ -75,6 +82,7 @@ export const TEAM: Member[] = [
     catchphrase: "Let's make some noise!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
     jobs: ["social", "email"],
+    today: "Plans a week of social posts and writes emails people actually open.",
   },
 ];
 
