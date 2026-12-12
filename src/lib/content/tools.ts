@@ -1,9 +1,12 @@
 import type { Article } from "./types";
+import { BUSINESS_TOOL_PAGES, type BusinessTool } from "./business-tools";
 
 const D = "2026-12-09";
 
 /** Free tools: each page has the working tool at the top and a short guide underneath. */
-export const TOOL_PAGES: (Article & { tool: "serp" | "contrast" | "schema" | "plain" | "utm"; name: string; blurb: string })[] = [
+export type ToolKind = "serp" | "contrast" | "schema" | "plain" | "utm" | BusinessTool;
+export const TOOL_PAGES: (Article & { tool: ToolKind; name: string; blurb: string; ctaTitle?: string; ctaText?: string })[] = [
+  ...BUSINESS_TOOL_PAGES,
   {
     slug: "google-search-preview", tool: "serp", name: "Google search preview",
     blurb: "See how your page title and description might look in Google, and whether they'll be cut off.",

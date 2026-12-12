@@ -29,7 +29,11 @@ export const LIVE: Record<"guides" | "industries" | "glossary" | "announcements"
   industries: ["plumbers", "electricians", "cleaners", "hairdressers", "cafes-and-coffee-shops"],
   glossary: [],
   announcements: ["built-in-business-apps", "free-web-addresses-on-caspa-website"],
-  tools: ["google-search-preview", "colour-contrast-checker", "local-business-schema-generator"],
+  tools: [
+    "google-search-preview", "colour-contrast-checker", "local-business-schema-generator",
+    "business-name-generator", "logo-maker", "business-ideas-generator", "domain-name-checker", "ai-business-name-generator",
+    "business-plan-generator", "slogan-generator", "business-card-maker", "website-name-generator", "business-description-generator",
+  ],
 };
 
 const live = <T extends { slug: string }>(list: T[], slugs: string[]) => list.filter((a) => slugs.includes(a.slug));
@@ -50,7 +54,7 @@ const STATIC: Record<string, PageInfo> = {
   "/compare": { title: "Compare Caspa Studio", description: "Caspa Studio side by side with other website builders.", kind: "Compare" },
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
   "/privacy": { title: "Privacy policy", description: "How Caspa Studio collects, uses and protects personal information.", kind: "Legal" },
-  "/tools": { title: "Free tools for small businesses", description: "Useful, free and no sign-up needed.", kind: "Free tools" },
+  "/tools": { title: "Free tools for small businesses", description: "Free tools to start and grow a small business: business name generator, logo maker, domain checker, business plan generator and more.", kind: "Free tools" },
   "/tools/qr-code-generator": { title: "Free QR code generator", description: "QR codes for your website, Wi-Fi, email, phone or texts.", kind: "Free tool" },
   "/free-website-address": { title: "Free website address: yourname.caspa.website", description: "A free, secure web address with hosting included, on every plan.", kind: "Free tool" },
   "/learn": { title: "Free website courses", description: "Learn to build and grow your website, step by step.", kind: "Courses" },
@@ -79,7 +83,7 @@ function build(): Map<string, PageInfo> {
   for (const a of INDUSTRIES) m.set(`/websites-for/${a.slug}`, { title: a.title, description: a.description, kind: "For your business", updated: a.updated ?? a.published });
   for (const a of GLOSSARY) m.set(`/glossary/${a.slug}`, { title: a.title, description: a.description, kind: "Glossary", updated: a.updated ?? a.published });
   for (const a of ANNOUNCEMENTS) m.set(`/press/${a.slug}`, { title: a.title, description: a.description, kind: "News", updated: a.updated ?? a.published });
-  for (const t of TOOL_PAGES) m.set(`/tools/${t.slug}`, { title: t.title, description: t.description, kind: "Free tool" });
+  for (const t of TOOL_PAGES) m.set(`/tools/${t.slug}`, { title: t.title, description: t.description, kind: "Free tool", updated: t.updated ?? t.published });
   for (const c of COMPARISONS) m.set(`/compare/${c.slug}`, { title: c.title, description: c.description, kind: "Compare", updated: c.checked });
   for (const g of SWITCH_GUIDES) m.set(`/alternatives/${g.slug}`, { title: g.title, description: g.description, kind: "Alternatives", updated: g.published });
   if (GLOSSARY.length) m.set("/glossary", { title: "Website glossary", description: "Website and marketing words explained in plain English.", kind: "Glossary" });

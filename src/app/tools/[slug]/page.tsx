@@ -38,8 +38,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         path={`/tools/${t.slug}`}
         crumbs={[{ label: "Free tools", href: "/tools" }]}
         schemaType="Article"
-        ctaTitle="Want a website that gets this right for you?"
-        ctaText="Caspa Studio builds your website from a sentence, with titles, descriptions and search basics already done. Free to start."
+        ctaTitle={t.ctaTitle ?? "Want a website that gets this right for you?"}
+        ctaText={t.ctaText ?? "Caspa Studio builds your website from a sentence, with titles, descriptions and search basics already done. Free to start."}
       />
     </ContentShell>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import type { ToolKind } from "@/lib/content/tools";
 import { Check, Copy } from "lucide-react";
 
 const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#151420] focus:ring-4 focus:ring-black/[.06]";
@@ -214,7 +216,26 @@ function Utm() {
   );
 }
 
-export function FreeTool({ tool }: { tool: "serp" | "contrast" | "schema" | "plain" | "utm" }) {
+const NameGenerator = dynamic(() => import("./business/NameGenerator").then((m) => m.NameGenerator));
+const LogoMaker = dynamic(() => import("./business/LogoMaker").then((m) => m.LogoMaker));
+const IdeasGenerator = dynamic(() => import("./business/IdeasGenerator").then((m) => m.IdeasGenerator));
+const DomainChecker = dynamic(() => import("./business/DomainChecker").then((m) => m.DomainChecker));
+const PlanGenerator = dynamic(() => import("./business/PlanGenerator").then((m) => m.PlanGenerator));
+const SloganGenerator = dynamic(() => import("./business/SloganGenerator").then((m) => m.SloganGenerator));
+const CardMaker = dynamic(() => import("./business/CardMaker").then((m) => m.CardMaker));
+const DescriptionGenerator = dynamic(() => import("./business/DescriptionGenerator").then((m) => m.DescriptionGenerator));
+
+export function FreeTool({ tool }: { tool: ToolKind }) {
+  if (tool === "names") return <NameGenerator variant="business" />;
+  if (tool === "website-names") return <NameGenerator variant="website" />;
+  if (tool === "ai-names") return <NameGenerator variant="ai" />;
+  if (tool === "logo") return <LogoMaker />;
+  if (tool === "ideas") return <IdeasGenerator />;
+  if (tool === "domain") return <DomainChecker />;
+  if (tool === "plan") return <PlanGenerator />;
+  if (tool === "slogan") return <SloganGenerator />;
+  if (tool === "card") return <CardMaker />;
+  if (tool === "describe") return <DescriptionGenerator />;
   if (tool === "serp") return <SerpPreview />;
   if (tool === "contrast") return <Contrast />;
   if (tool === "schema") return <Schema />;
