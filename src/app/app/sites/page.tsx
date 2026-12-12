@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Eye, FileText, Globe, Inbox, LayoutTemplate, Pencil, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, LayoutTemplate, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
 import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
 import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +13,7 @@ import { FirstRun, PromptBar, START } from "@/components/app/FirstRun";
 import { OpenDashboard } from "@/components/app/OpenDashboard";
 import { getCurrentSite } from "@/lib/current-site";
 import { siteAddress, siteHref } from "@/lib/domains";
+import { siteHost } from "@/lib/connect";
 
 export const metadata: Metadata = { title: "All websites" };
 
@@ -24,7 +25,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const since = daysAgo(30).toISOString();
   const [sitesQ, viewsQ, domainsQ, current] = await Promise.all([
-    supabase.from("sites").select("id,name,slug,status,updated_at,draft").eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }),
+    supabase.from("sites").select("id,name,slug,status,updated_at,draft,source_type,source_url,connected_at").eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }),
     supabase.from("page_views").select("site_id,visitor_hash,created_at").eq("workspace_id", ctx.workspace.id).eq("event", "pageview").gte("created_at", since).limit(50000),
     supabase.from("domains").select("site_id,hostname,status").eq("workspace_id", ctx.workspace.id),
     getCurrentSite(),
@@ -91,16 +92,19 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
           const doc = normalizeDoc(s.draft);
           const live = s.status === "published";
           const archived = s.status === "archived";
+          // A connected website was built elsewhere: it has no pages here to edit or preview.
+          const ext = s.source_type === "connected" ? (s.source_url as string) : null;
+          const edit = ext ? `/app/connect/${s.id}` : `/editor/${s.id}`;
           const domain = domains.find((d) => d.site_id === s.id && d.status === "active") ?? domains.find((d) => d.site_id === s.id);
-          const address = domain?.hostname ?? siteAddress(s.slug);
+          const address = ext ? siteHost(ext) : domain?.hostname ?? siteAddress(s.slug);
           const stats = [
             { icon: Users, value: nf(viewsBySite.get(s.id) ?? 0), label: "Visits · 30 days" },
-            { icon: FileText, value: nf(doc.pages.length), label: doc.pages.length === 1 ? "Page" : "Pages" },
+            ext ? { icon: Link2, value: live ? "On" : "Off", label: "Connected" } : { icon: FileText, value: nf(doc.pages.length), label: doc.pages.length === 1 ? "Page" : "Pages" },
             { icon: Inbox, value: nf(leadsBySite.get(s.id) ?? 0), label: "Enquiries" },
           ];
           return (
             <article key={s.id} className={cn("group/card flex flex-col overflow-hidden rounded-[20px] bg-panel shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift", archived && "opacity-75")}>
-              <Link href={archived ? "#" : `/editor/${s.id}`} aria-label={`Edit ${s.name}`} aria-disabled={archived} tabIndex={archived ? -1 : undefined}
+              <Link href={archived ? "#" : edit} aria-label={ext ? `Set up ${s.name}` : `Edit ${s.name}`} aria-disabled={archived} tabIndex={archived ? -1 : undefined}
                 className={cn("relative m-2 mb-0 block overflow-hidden rounded-[14px] bg-soft ring-1 ring-ink/[.06]", archived && "pointer-events-none grayscale")}>
                 <div className="flex items-center gap-1.5 border-b border-ink/[.06] bg-panel px-3 py-2">
                   <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
@@ -110,13 +114,19 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                   <span className={cn("ms-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     live ? "bg-good-soft text-good" : archived ? "bg-soft text-ink-3" : "bg-warn-soft text-warn")}>
                     <span className="relative flex size-1.5">{live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-good opacity-60" />}<span className={cn("relative inline-flex size-1.5 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-[#f59e0b]")} /></span>
-                    {live ? "Live" : archived ? "Archived" : "Draft"}
+                    {archived ? "Archived" : ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
                   </span>
                 </div>
-                <Thumbnail aspect={0.56} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                {ext
+                  ? <div className="flex aspect-[1/0.56] flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#f6f5ff,#fff)] px-4 text-center dark:bg-none">
+                      <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
+                      <span className="max-w-full truncate text-[14px] font-semibold">{siteHost(ext)}</span>
+                      <span className="text-[12px] text-ink-3">Your own website, connected to Caspa Studio</span>
+                    </div>
+                  : <Thumbnail aspect={0.56} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>}
                 {!archived && (
                   <span className="absolute inset-x-0 bottom-0 top-9 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover/card:bg-black/25 group-hover/card:opacity-100">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg">{ext ? <><Code2 className="size-3.5" />Install code</> : <><Pencil className="size-3.5" />Open editor</>}</span>
                   </span>
                 )}
               </Link>
@@ -126,7 +136,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                     <p className="flex items-center gap-2 truncate text-[16px] font-semibold tracking-[-0.015em]"><span className="truncate">{s.name}</span>{current?.id === s.id && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-px text-[11px] font-semibold text-accent-ink">Open now</span>}</p>
                     <p className="mt-0.5 truncate text-[12.5px] text-ink-3">Edited {timeAgo(s.updated_at)}</p>
                   </div>
-                  <SiteActions site={s as SiteRow} canManage={manage} compact />
+                  <SiteActions site={{ ...s, external: ext } as SiteRow} canManage={manage} compact />
                 </div>
                 <div className="mt-3.5 grid grid-cols-3 gap-1.5">
                   {stats.map((x) => (
@@ -139,8 +149,10 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                 {!archived && (
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
                     <OpenDashboard siteId={s.id} name={s.name} className="col-span-2" />
-                    <Link href={`/editor/${s.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Pencil className="size-3.5" />Edit website</Link>
-                    {live
+                    <Link href={edit} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft">{ext ? <><Code2 className="size-3.5" />Install code</> : <><Pencil className="size-3.5" />Edit website</>}</Link>
+                    {ext
+                      ? <a href={ext} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />Visit website</a>
+                      : live
                       ? <a href={domain?.status === "active" ? `https://${domain.hostname}` : siteHref(s.slug)} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-3.5" />View live</a>
                       : <a href={`/preview/${s.id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[13px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-3.5" />Preview</a>}
                   </div>

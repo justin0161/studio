@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Archive, BarChart3, Handshake, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
+import { Archive, BarChart3, Code2, Handshake, Copy, ExternalLink, Eye, Globe, MoreHorizontal, Pencil, Rocket, Trash2, Type, Undo2, CloudOff } from "lucide-react";
 import { archiveSite, deleteSite, duplicateSite, publishSite, renameSite, unpublishSite } from "@/app/actions/sites";
 import { cn } from "@/lib/utils";
 import { PublishAddressDialog } from "@/components/app/SiteAddress";
 import { siteHref } from "@/lib/domains";
 
-export type SiteRow = { id: string; name: string; slug: string; status: "draft" | "published" | "archived" };
+export type SiteRow = { id: string; name: string; slug: string; status: "draft" | "published" | "archived"; /** A connected website (built elsewhere): its own address. */ external?: string | null };
 
 export function SiteActions({ site, canManage, compact }: { site: SiteRow; canManage: boolean; compact?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
       {pickAddress && <PublishAddressDialog siteId={site.id} slug={site.slug} onClose={() => setPickAddress(false)}
         publish={async () => { const r = await publishSite(site.id); if (r.ok) { setPickAddress(false); setMsg(null); router.refresh(); window.open(r.url, "_blank", "noopener"); } return r; }} />}
       <div className="flex items-center gap-1.5">
-        {!compact && site.status !== "archived" && (
+        {!compact && site.status !== "archived" && !site.external && (
           <Link href={`/editor/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-hover"><Pencil className="size-3.5" /> Edit</Link>
         )}
         <button onClick={() => setOpen((o) => !o)} disabled={pending} className={cn("inline-flex size-8 items-center justify-center rounded-lg border border-line-2 bg-panel text-ink-2 hover:bg-soft", pending && "animate-pulse")} aria-label="Website actions">
@@ -50,6 +50,12 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
       </div>
       {open && (
         <div className="absolute end-0 z-40 mt-1.5 w-52 rounded-xl bg-panel p-1.5 shadow-pop animate-fade-up">
+          {site.external ? <>
+            {site.status !== "archived" && <Link className={item} href={`/app/connect/${site.id}`}><Code2 className="size-4" />Install code</Link>}
+            <a className={item} href={site.external} target="_blank" rel="noopener"><ExternalLink className="size-4" />Visit website</a>
+            <button className={item} onClick={() => { const n = prompt("Rename website", site.name); if (n && n !== site.name) run(() => renameSite(site.id, n)); }}><Type className="size-4" />Rename</button>
+            <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
+          </> : <>
           {site.status !== "archived" && <Link className={item} href={`/editor/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
           {site.status === "published" && <a className={item} href={siteHref(site.slug)} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
@@ -64,6 +70,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
           <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Server &amp; domain</Link>
           <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
           {canManage && site.status !== "archived" && <Link className={item} href={`/app/hosting/${site.id}?tab=handover`}><Handshake className="size-4" />Hand over to a client</Link>}
+          </>}
           <div className="my-1 border-t border-line" />
           {site.status !== "archived"
             ? <button className={item} onClick={() => { if (confirm("Archive this website? It will be unpublished and won't count towards your plan limit.")) run(() => archiveSite(site.id, true)); }}><Archive className="size-4" />Archive</button>

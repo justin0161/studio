@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteRenderer, SiteShell } from "@/components/site/SiteRenderer";
 import { AppView, appMeta, type SP } from "@/components/site/apps/pages/views";
@@ -9,6 +9,8 @@ import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
 import { loadAppItems, loadPublicSite, requestOrigin, requestTime, siteBaseUrl, sitePathBase } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
+import { ConnectedHub } from "@/components/site/ConnectedHub";
+import { siteHost } from "@/lib/connect";
 
 type Params = { slug: string; path?: string[] };
 type Site = NonNullable<Awaited<ReturnType<typeof loadPublicSite>>>;
@@ -42,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const found = resolve(site, path);
   if (!found) return { title: "Not found" };
   if (found.route) return appMetadata(site, found.route, path ?? []);
+  if (site.externalUrl) return { title: { absolute: site.name || site.doc.brand.name }, alternates: { canonical: site.externalUrl } };
   const page = found.page;
   const { title, description, noindex } = resolvePageMeta(site.doc, page, site.seo);
   const base: Metadata = { title: { absolute: title }, description, openGraph: { title, description, siteName: site.doc.brand.name } };
@@ -70,6 +73,8 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
   const site = await loadPublicSite(slug);
   if (!site) notFound();
   const found = resolve(site, path);
+  // A connected website keeps its own pages: anything that isn't an app page goes there.
+  if (site.externalUrl && (!found || (found.page && found.page.slug !== ""))) redirect(site.externalUrl);
   if (!found) notFound();
   const base = await sitePathBase(site.slug);
   const extraLinks = appLinks(site.apps, site.doc.pages.map((p) => p.slug));
@@ -95,6 +100,16 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
     );
   }
 
+  // Its Caspa address is a small page pointing there, carrying the apps (bookings, reviews,
+  // sign-ups) the owner switched on. Visits are only counted on the website itself.
+  if (site.externalUrl) {
+    return (
+      <>
+        <ConnectedHub doc={site.doc} name={site.name || site.doc.brand.name} url={site.externalUrl} host={siteHost(site.externalUrl)} showBranding={site.showBranding} />
+        {apps("/")}
+      </>
+    );
+  }
   const page = found.page;
   const jsonLd = site.seo ? buildJsonLd(site.doc, page, site.seo, await siteBaseUrl(site.slug), site.reviews?.summary) : null;
   return (

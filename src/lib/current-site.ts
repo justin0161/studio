@@ -14,14 +14,20 @@ import { SITE_COOKIE } from "@/lib/site-switch";
  * (row-level security checks every query as well). When it's missing, stale or points at an
  * archived website, the most recently edited website is used.
  */
-export type WorkspaceSite = { id: string; name: string; slug: string; status: string; updated_at: string };
+export type WorkspaceSite = {
+  id: string; name: string; slug: string; status: string; updated_at: string;
+  /** Set for a connected website (built elsewhere): the address of its own home page. */
+  external: string | null;
+  /** When the install code was first found on that connected website. */
+  connected_at: string | null;
+};
 
 /** Every website in the current workspace that isn't archived, most recently edited first. */
 export const getWorkspaceSites = cache(async (): Promise<WorkspaceSite[]> => {
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data } = await supabase.from("sites").select("id,name,slug,status,updated_at").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false });
-  return (data ?? []) as WorkspaceSite[];
+  const { data } = await supabase.from("sites").select("id,name,slug,status,updated_at,source_type,source_url,connected_at").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false });
+  return (data ?? []).map(({ source_type, source_url, ...s }) => ({ ...s, external: source_type === "connected" ? source_url : null })) as WorkspaceSite[];
 });
 
 /** The website the dashboard is showing, or null when the workspace has none yet. */

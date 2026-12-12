@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Blocks, Bot, Check, Eye, FileText, Inbox, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Blocks, Bot, Check, Code2, Eye, FileText, Inbox, Link2, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +17,7 @@ import { appById } from "@/lib/apps/catalog";
 import { normalizeAutomations } from "@/lib/apps/automations";
 import { hasAiTeam } from "@/lib/employees/roster";
 import { siteAddress, siteHref } from "@/lib/domains";
+import { siteHost } from "@/lib/connect";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -76,8 +77,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const doc = normalizeDoc(siteQ.data?.draft);
   const live = current.status === "published";
   const domain = (domainsQ.data ?? []).find((d) => d.status === "active");
-  const liveUrl = domain ? `https://${domain.hostname}` : siteHref(current.slug);
-  const address = domain?.hostname ?? siteAddress(current.slug);
+  // A connected website was built elsewhere: it lives at its own address and is edited there.
+  const ext = current.external;
+  const liveUrl = ext ?? (domain ? `https://${domain.hostname}` : siteHref(current.slug));
+  const address = ext ? siteHost(ext) : domain?.hostname ?? siteAddress(current.slug);
+  const setup = `/app/connect/${id}`;
 
   // This 30 days against the 30 before, with a daily series for the sparklines.
   const cut = daysAgo(30).toISOString();
@@ -102,8 +106,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const nf = (n: number) => n.toLocaleString("en-GB");
 
   const steps = [
-    { done: true, title: "Create your website", href: `/editor/${id}`, cta: "Edit" },
-    { done: live, title: "Publish it", href: `/editor/${id}`, cta: "Open the editor" },
+    ext ? { done: true, title: "Connect your website", href: setup, cta: "Open" } : { done: true, title: "Create your website", href: `/editor/${id}`, cta: "Edit" },
+    ext ? { done: live, title: "Add the install code", href: setup, cta: "Get the code" } : { done: live, title: "Publish it", href: `/editor/${id}`, cta: "Open the editor" },
     { done: installs.length > 0, title: "Add your first app", href: "/app/apps", cta: "Browse apps" },
     { done: totalLeads > 0, title: "Get your first enquiry", href: "/app/leads", cta: "View enquiries" },
   ];
@@ -123,7 +127,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                   <h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">{current.name}</h1>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
                     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-                      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{live ? "Live" : "Draft"}
+                      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
                     </span>
                     {live ? <a href={liveUrl} target="_blank" rel="noopener" className="truncate hover:text-ink hover:underline">{address}</a> : <span className="truncate">{address}</span>}
                     <span aria-hidden>·</span><span>{`Edited ${timeAgo(current.updated_at)}`}</span>
@@ -135,19 +139,32 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {ext ? <>
+                <Link href={setup} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
+                <a href={ext} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-4" />Visit website</a>
+              </> : <>
               <Link href={`/editor/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-4" />Edit website</Link>
               {live
                 ? <a href={liveUrl} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-4" />View live</a>
                 : <a href={`/preview/${id}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-4" />Preview</a>}
               <Link href={`/app/hosting/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink"><Server className="size-4" />Server</Link>
+              </>}
             </div>
           </div>
+          {ext ? (
+            <Link href={setup} aria-label={`Set up ${current.name}`} className="group m-2 hidden flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#f6f5ff,#fff)] p-6 text-center ring-1 ring-ink/[.06] md:flex dark:bg-none dark:bg-soft">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
+              <span className="max-w-full truncate text-[15px] font-semibold">{address}</span>
+              <span className="text-[12.5px] text-ink-3">{live ? "Connected to Caspa Studio" : "Add the install code to finish connecting"}</span>
+            </Link>
+          ) : (
           <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className="group relative m-2 hidden overflow-hidden rounded-2xl bg-soft ring-1 ring-ink/[.06] md:block">
             <Thumbnail aspect={0.78} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
             <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
             </span>
           </Link>
+          )}
         </div>
       </section>
 
@@ -188,7 +205,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <Metric id="visitors" label="Visitors" value={nf(visitors)} points={[...days.values()].map((d) => d.visitors.size)} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
         <Metric id="views" label="Page views" value={nf(views.length)} points={[...days.values()].map((d) => d.views)} delta={delta(views.length, prev.length)} href="/app/analytics" />
         <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
-        <Metric id="pages" label="Pages" value={nf(doc.pages.length)} href={`/editor/${id}`} foot={live ? "Published" : "Not published yet"} />
+        {ext
+          ? <Metric id="pages" label="Install code" value={live ? "On" : "Off"} href={setup} foot={live ? `Working on ${address}` : "Not found on your website yet"} />
+          : <Metric id="pages" label="Pages" value={nf(doc.pages.length)} href={`/editor/${id}`} foot={live ? "Published" : "Not published yet"} />}
       </div>
 
       {/* What needs you, and what's running */}
@@ -197,7 +216,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           {(latestQ.data ?? []).length === 0 ? (
             <div className="px-3 pb-6 pt-4 text-center">
               <p className="text-[14px] font-medium">No enquiries yet</p>
-              <p className="mx-auto mt-1 max-w-xs text-[13px] text-ink-3">{live ? "When visitors use the contact form, their messages land here." : "Publish your website so visitors can send you messages."}</p>
+              <p className="mx-auto mt-1 max-w-xs text-[13px] text-ink-3">{ext ? (live ? "When visitors use the Message us button on your website, their messages land here." : "Add the install code to your website so visitors can send you messages.") : live ? "When visitors use the contact form, their messages land here." : "Publish your website so visitors can send you messages."}</p>
             </div>
           ) : (
             <ul>

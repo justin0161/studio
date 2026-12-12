@@ -79,7 +79,7 @@ export async function createBlankSite(name: string): Promise<ActionResult<{ site
 
 async function loadSite(siteId: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("sites").select("id,workspace_id,name,slug,status,draft,published").eq("id", siteId).single();
+  const { data } = await supabase.from("sites").select("id,workspace_id,name,slug,status,draft,published,source_type").eq("id", siteId).single();
   return { supabase, site: data };
 }
 
@@ -101,6 +101,8 @@ export async function publishSite(siteId: string, raw?: unknown): Promise<Action
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
   const { supabase, site } = await loadSite(siteId);
   if (!site) return { ok: false, error: "Website not found." };
+  // A connected website goes live only once its install code is found (actions/connect.ts).
+  if (site.source_type === "connected") return { ok: false, error: "This website lives on its own address. Add the install code to connect it." };
   const doc = normalizeDoc(raw ?? site.draft);
   const { error } = await supabase.from("sites").update({ draft: doc, published: doc, status: "published", published_at: new Date().toISOString() }).eq("id", siteId);
   if (error) return { ok: false, error: friendly(error) };

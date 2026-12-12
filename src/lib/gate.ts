@@ -19,7 +19,9 @@ export async function gateToken(password: string): Promise<string> {
 
 /** Paths that must stay open so the lock screen itself can load. */
 export function gateOpenPath(path: string): boolean {
-  return path === "/gate" || path.startsWith("/gate/") || path === "/favicon.ico" || path === "/robots.txt";
+  // The install code on connected websites (built elsewhere) must keep working while the gate is on:
+  // it only counts visits and passes on enquiries, and shows nothing private.
+  return path === "/gate" || path.startsWith("/gate/") || path === "/favicon.ico" || path === "/robots.txt" || path === "/connect.js" || path.startsWith("/api/connect/");
 }
 
 /** Only same-site paths are allowed as the page to return to after unlocking. */

@@ -8,6 +8,7 @@ import { cn, daysAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { change, pageName, searchVisitors, summarise, type Source, type VisitRow } from "@/lib/analytics";
+import { siteHost } from "@/lib/connect";
 import { VisitorsChart } from "@/components/analytics/VisitorsChart";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -130,7 +131,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   ]);
   const all = (rows ?? []) as VisitRow[];
   const cut = start.toISOString();
-  const own = [siteAddress(site.slug), ...(domains ?? []).map((d) => d.hostname as string)].filter((h) => !h.startsWith("/"));
+  const own = [siteAddress(site.slug), siteHost(site.external), ...(domains ?? []).map((d) => d.hostname as string)].filter((h) => h && !h.startsWith("/"));
   const now = summarise(all.filter((r) => r.created_at >= cut), start, days, own);
   const before = summarise(all.filter((r) => r.created_at < cut), prevStart, days, own);
   const live = site.status === "published";
@@ -145,14 +146,16 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         {header}
         <div className="rounded-2xl bg-panel px-6 py-14 text-center shadow-card">
           <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Users className="size-5" /></span>
-          <p className="mt-4 text-[16px] font-semibold">{live ? `No visitors in the last ${days} days yet` : "Your website isn't live yet"}</p>
+          <p className="mt-4 text-[16px] font-semibold">{live ? `No visitors in the last ${days} days yet` : site.external ? `Add the install code to ${siteHost(site.external)}` : "Your website isn't live yet"}</p>
           <p className="mx-auto mt-1.5 max-w-md text-[14px] text-ink-3">
-            {live ? "Share your link on social media, in emails and on Google so people can find you. Visits show up here within a minute." : "Publish it and every visit will be counted here, without cookies, so you don't need a cookie banner."}
+            {live ? "Share your link on social media, in emails and on Google so people can find you. Visits show up here within a minute." : site.external ? "Once the code is on your website, every visit is counted here, without cookies, so you don't need a cookie banner." : "Publish it and every visit will be counted here, without cookies, so you don't need a cookie banner."}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {live
-              ? <a href={siteHref(site.slug)} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open my website<ArrowUpRight className="size-4" /></a>
-              : <Link href={`/editor/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open the editor to publish<ArrowRight className="size-4" /></Link>}
+              ? <a href={site.external ?? siteHref(site.slug)} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open my website<ArrowUpRight className="size-4" /></a>
+              : site.external
+                ? <Link href={`/app/connect/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Get the install code<ArrowRight className="size-4" /></Link>
+                : <Link href={`/editor/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open the editor to publish<ArrowRight className="size-4" /></Link>}
             {live && days < 90 && <Link href="/app/analytics?days=90" className="inline-flex h-10 items-center rounded-xl px-4 text-[13.5px] font-medium text-ink-2 hover:bg-soft">Look at the last 90 days</Link>}
           </div>
         </div>

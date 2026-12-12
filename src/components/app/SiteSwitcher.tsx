@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronsUpDown, Crown, LayoutGrid, Loader2, Plus, Search } from "lucide-react";
+import { Check, ChevronsUpDown, Crown, LayoutGrid, Link2, Loader2, Plus, Search } from "lucide-react";
 import { switchSite } from "@/app/actions/current-site";
 import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
 
-export type SwitcherSite = { id: string; name: string; slug: string; status: string };
+export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null };
 
 /** A steady colour for each website, so they're easy to tell apart at a glance. */
 const TINTS = [
@@ -33,10 +33,10 @@ export function SiteMark({ site, size = 32 }: { site: { id: string; name: string
   );
 }
 
-function Status({ live }: { live: boolean }) {
+function Status({ live, connected }: { live: boolean; connected?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-1 text-[11px] font-medium", live ? "text-good" : "text-ink-3")}>
-      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{live ? "Live" : "Draft"}
+      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{connected ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
     </span>
   );
 }
@@ -158,7 +158,7 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
           <>
             <span className="min-w-0 flex-1">
               <span className={cn("block truncate font-semibold leading-tight text-ink", variant === "bar" ? "text-[14px]" : "text-[13.5px]")}>{current.name}</span>
-              {variant === "panel" && <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3"><Status live={live} /><span className="truncate">{siteAddress(current.slug)}</span></span>}
+              {variant === "panel" && <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3"><Status live={live} connected={Boolean(current.host)} /><span className="truncate">{current.host ?? siteAddress(current.slug)}</span></span>}
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-ink-3 transition group-hover:text-ink-2" />
           </>
@@ -199,7 +199,7 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
                   <SiteMark site={s} size={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium text-ink">{s.name}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3"><Status live={s.status === "published"} /><span className="truncate">{siteAddress(s.slug)}</span></span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3"><Status live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
                   </span>
                   {on && <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} />}
                 </li>
@@ -212,6 +212,7 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
             {canCreate && (full
               ? <Link href="/app/billing" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><Crown className="size-4 text-accent" />Upgrade for more websites</Link>
               : <Link href="/app/create" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink transition hover:bg-soft"><Plus className="size-4 text-accent" strokeWidth={2.5} />Create a new website</Link>)}
+            {canCreate && !full && <Link href="/app/connect" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><Link2 className="size-4 text-ink-3" />Connect a website you already have</Link>}
             <Link href="/app/sites" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><LayoutGrid className="size-4 text-ink-3" />See all websites</Link>
           </div>
         </div>

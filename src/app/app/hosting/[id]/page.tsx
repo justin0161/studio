@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { canEdit, canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -20,8 +20,10 @@ export default async function SiteHostingPage({ params, searchParams }: { params
   const [{ id }, { tab, received }] = await Promise.all([params, searchParams]);
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data: site } = await supabase.from("sites").select("id,workspace_id,name,slug,status,draft,published,published_at,updated_at,created_at").eq("id", id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  const { data: site } = await supabase.from("sites").select("id,workspace_id,name,slug,status,draft,published,published_at,updated_at,created_at,source_type").eq("id", id).eq("workspace_id", ctx.workspace.id).maybeSingle();
   if (!site || site.status === "archived") notFound();
+  // A connected website is hosted wherever it was built.
+  if (site.source_type === "connected") redirect(`/app/connect/${id}`);
 
   const since = daysAgo(30).toISOString();
   const before = daysAgo(60).toISOString();

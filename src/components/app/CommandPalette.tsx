@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import {
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles,
+  Link2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { switchSite } from "@/app/actions/current-site";
@@ -27,6 +28,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
 ];
 const ACTIONS: Omit<Entry, "group" | "words">[] = [
   { id: "a-new", label: "Create a new website", hint: "Describe your business", href: "/app/create", icon: Sparkles },
+  { id: "a-connect", label: "Connect a website you already have", hint: "Keep it and add our tools", href: "/app/connect", icon: Link2 },
   { id: "a-url", label: "Redesign an existing website", hint: "Paste its address", href: "/app/create?mode=url", icon: Globe },
   { id: "a-shot", label: "Start from a screenshot", hint: "Upload a design you like", href: "/app/create?mode=image", icon: ImageIcon },
 ];

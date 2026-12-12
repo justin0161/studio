@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Globe, ImageIcon, LayoutTemplate, Sparkles } from "lucide-react";
+import { ArrowRight, Globe, ImageIcon, LayoutTemplate, Link2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Showcase } from "@/components/app/Showcase";
 
@@ -27,6 +27,7 @@ export function PromptBar({ hero }: { hero?: boolean }) {
 }
 
 export const START = [
+  { href: "/app/connect", icon: Link2, title: "Use my existing website", text: "Keep the website you have and add our tools to it." },
   { href: "/app/create?mode=url", icon: Globe, title: "Redesign my website", text: "Paste your current address and we rebuild it, modern and fast." },
   { href: "/app/create?mode=image", icon: ImageIcon, title: "Match a look I like", text: "Upload a screenshot and we match its colours and feel." },
   { href: "/app/templates", icon: LayoutTemplate, title: "Start from a template", text: "Pick a finished design made for your kind of business." },
@@ -34,7 +35,7 @@ export const START = [
 
 export function StartOptions() {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {START.map((o) => (
         <Link key={o.href} href={o.href} className="group flex items-start gap-3.5 rounded-2xl bg-panel p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-soft text-ink-2 transition group-hover:bg-accent-soft group-hover:text-accent"><o.icon className="size-[17px]" /></span>
@@ -64,6 +65,10 @@ export function FirstRun({ firstName }: { firstName: string }) {
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-[16px] leading-relaxed text-ink-3">Describe your business in a sentence. We design the pages, write the words and choose the photos.</p>
             <div className="mt-8 text-start"><PromptBar hero /></div>
+            <p className="mt-3 text-[14px] text-ink-2">
+              {"Already have a website? "}
+              <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-accent underline-offset-4 hover:underline">Use your existing website<ArrowRight className="size-3.5" /></Link>
+            </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {IDEAS.map((i) => (
                 <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full bg-panel px-3 py-1.5 text-[12.5px] text-ink-2 shadow-card transition hover:text-ink hover:shadow-lift">{i}</Link>

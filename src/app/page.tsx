@@ -161,6 +161,10 @@ export default async function Home() {
           <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website for free in under 60 seconds with AI. Then manage your customers, automate everyday tasks and grow your business with your own team of AI employees. Everything you need, all in one place.</p>
           <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" cta="Create my free website" /></div>
+          <p className="mt-3 text-[15px] text-[#4a4658]">
+            {"Already have a website? "}
+            <a href={appHref("/app/connect")} className="inline-flex items-center gap-1 font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4 hover:decoration-[#7428ea]">Use your existing website<ArrowRight className="size-3.5" /></a>
+          </p>
           <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free to start · No coding · Ready in under 60 seconds</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a></p>
 
           <HeroTeam />
