@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
@@ -23,7 +24,7 @@ import { LanguageButton } from "@/i18n/LanguagePicker";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@/components/marketing/HomeSections";
-import { HeroTeam, TeamSection } from "@/components/marketing/TeamSection";
+import { HeroJobs, HeroTeam, TeamSection } from "@/components/marketing/TeamSection";
 
 // Every website preview on this page is rendered live by Caspa Studio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -65,7 +66,6 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
 // Hand-picked from the Themes Library: the best-looking themes, across different kinds of business.
 const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-coffee", "cornerstone-build", "waggle-pet-care"];
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
-const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
 // Apps that turn a website into a kind of site, shipped most recently.
 const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs", "blog"]);
 const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "blog", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
@@ -104,7 +104,12 @@ function HeroGhost({ className }: { className?: string }) {
   );
 }
 
-const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+export const metadata: Metadata = {
+  title: { absolute: "Caspa Studio: your AI team for small business" },
+  description: "Meet Caspa and your AI team: they learn your business from your website, reply to enquiries and reviews, plan posts and check your Google listing. Start free.",
+};
+
+const NAV: [string, string][] = [["AI team", "#team"], ["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
 
 export default async function Home() {
   const supabase = await createClient();
@@ -114,7 +119,6 @@ export default async function Home() {
   const loginHref = appHref("/login");
 
   const showcase = SHOWCASE_IDS.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t) => t !== undefined).map((t) => ({ t, doc: buildTemplate(t), kind: industryOf(t).label }));
-  const hero = generateDemoSite({ prompt: HERO_SITE });
   const build = generateDemoSite({ prompt: BUILD_SITE });
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
@@ -151,30 +155,36 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ hero */}
-      <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_70%)]">
-        <div className="relative isolate overflow-hidden px-5 pt-16 text-center text-[#151420] sm:px-8 sm:pt-24">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.12),transparent_70%)]" />
-          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.18] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.22] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
+      {/* ------------------------------------------------------------ hero: Caspa and the AI team */}
+      <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_75%)]">
+        <div className="relative isolate overflow-hidden px-5 pb-16 pt-14 text-center text-[#151420] sm:px-8 sm:pb-24 sm:pt-20">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
+          <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.14] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.16] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <h1 className="mx-auto mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Your business. Built smarter.</h1>
-          <p className="mx-auto mt-5 text-[1.35rem] font-semibold tracking-tight text-[#3a2fb4] sm:text-[1.7rem]">Build it. Run it. Grow it.</p>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Create your website for free in under 60 seconds with AI. Then manage your customers, automate everyday tasks and grow your business with your own team of AI employees. Everything you need, all in one place.</p>
-          <div className="mt-10 flex justify-center"><PromptBox id="hero-prompt" cta="Create my free website" /></div>
-          <p className="mt-3 text-[15px] text-[#4a4658]">
-            {"Already have a website? "}
-            <a href={appHref("/app/connect")} className="inline-flex items-center gap-1 font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4 hover:decoration-[#7428ea]">Use your existing website<ArrowRight className="size-3.5" /></a>
-          </p>
-          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free to start · No coding · Ready in under 60 seconds</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a></p>
+          <a href="#team" className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#3a2fb4] ring-1 ring-[#7428ea]/15 shadow-[0_8px_24px_-16px_rgba(57,48,144,.5)] hover:ring-[#7428ea]/35">
+            <span className="size-1.5 rounded-full bg-emerald-500" />Your AI team · They draft, you decide
+          </a>
+          <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Meet Caspa, your AI team for small business.</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Caspa and six AI teammates learn your business from your website. They reply to enquiries and reviews, plan your posts, check how you look in Google, research your competitors and run your follow-ups. You check everything before it goes out.</p>
 
           <HeroTeam />
 
-          {/* What you get, in three plain steps that match "Build it. Run it. Grow it." */}
-          <ol className="mx-auto mt-12 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
+          <p className="mx-auto mt-10 max-w-xl text-[15px] font-medium text-[#2b2938]">Start with a free website. Your team learns your business from it.</p>
+          <div className="mt-4 flex justify-center"><PromptBox id="hero-prompt" cta="Create my free website" /></div>
+          <p className="mt-3 text-[15px] text-[#4a4658]">
+            {"Already have a website? "}
+            <a href={appHref("/app/connect")} className="inline-flex items-center gap-1 font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4 hover:decoration-[#7428ea]">Connect it to your AI team<ArrowRight className="size-3.5" /></a>
+          </p>
+          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free to start · No coding · Ready in under 60 seconds</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a></p>
+
+          <HeroJobs />
+
+          {/* How the team works, in three honest steps */}
+          <ol className="mx-auto mt-10 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
-              { icon: Sparkles, step: "Build it", text: "Describe your business in a sentence and get a complete website in minutes, live at yourbusiness.caspa.website for free." },
-              { icon: Inbox, step: "Run it", text: "Bookings, enquiries, reviews and customers all land in one simple dashboard." },
-              { icon: Star, step: "Grow it", text: "Collect reviews, grow an email list and let workflows handle the follow-ups for you." },
+              { icon: Sparkles, step: "1. Build your website", text: "Describe your business in a sentence. Caspa Studio builds your website, free, and your team learns your business from it." },
+              { icon: Inbox, step: "2. Your team gets to work", text: "Enquiries, reviews and ideas land in one place, with replies, posts and fixes already drafted." },
+              { icon: Check, step: "3. You decide", text: "Read it, change it and send it. Nothing is sent or posted until you say so." },
             ].map(({ icon: Icon, step, text }) => (
               <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#efedff] text-[#3a2fb4]"><Icon className="size-5" /></span>
@@ -182,23 +192,13 @@ export default async function Home() {
               </li>
             ))}
           </ol>
-
-          {/* A website made by Caspa Studio, rendered live by the real generator */}
-          <div className="relative mx-auto mt-14 w-full max-w-[900px] text-start sm:mt-16">
-            <div className="relative mx-auto w-[88%] sm:w-[84%]">
-              <BrowserFrame url={`${slug(hero.brand.name)}.${SITES_LABEL}`}>
-                <Thumbnail aspect={0.5}><SiteRenderer doc={hero} page={hero.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-              </BrowserFrame>
-            </div>
-          </div>
         </div>
-        <p className="mx-auto max-w-xl px-5 pb-6 pt-8 text-center text-[12px] leading-snug text-[#77748a]">A website made by Caspa Studio from one sentence, live on a free .caspa.website address.</p>
       </section>
 
+      <TeamSection />
       <BuildSection doc={build} prompt={BUILD_SITE} address={`${slug(build.brand.name)}.${SITES_LABEL}`} />
       <RunSection apps={apps} isNew={NEW_APPS} />
       <GrowSection />
-      <TeamSection />
 
       {/* ------------------------------------------------------------ who it's for */}
       <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">
