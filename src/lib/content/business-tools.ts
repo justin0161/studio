@@ -78,7 +78,7 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
     blurb: "Design a clean, professional logo in minutes. Choose an icon, fonts and colours, then download a high-resolution PNG or SVG. No watermark.",
     title: "Free logo maker for small businesses",
     seoTitle: "Free logo maker: create a business logo online, no watermark | Caspa Studio",
-    description: "Free online logo maker: design a professional business logo with icons, fonts and colours, then download high-resolution PNG and SVG files. No sign-up or watermark.",
+    description: "Free logo maker: design a professional business logo with icons, fonts and colours, then download high-resolution PNG and SVG files. No sign-up or watermark.",
     published: D,
     summary: [
       "Type your business name, pick a layout, icon, fonts and colours, and see your logo update live.",
@@ -236,7 +236,7 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
     blurb: "Describe your business in your own words and AI suggests tailored names, each with a short reason it fits.",
     title: "AI business name generator",
     seoTitle: "AI business name generator: names tailored to your business | Caspa Studio",
-    description: "Free AI business name generator: describe your business and get tailored, brandable name ideas, each with a reason it fits. Check the domain and make a logo next.",
+    description: "Free AI business name generator: describe your business and get tailored, brandable name ideas, each with a reason why. Then check the domain and make a logo.",
     published: D,
     summary: [
       "Describe your business, who it's for and the feel you want, and AI suggests about 24 names.",
@@ -269,6 +269,9 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
         "**Make sure it still works** if you grow into new services or areas.",
       ] },
       { tip: "What you type is sent to our AI provider only to create your names. Don't include personal or confidential information." },
+      { h2: "How to brief the AI for better names" },
+      { p: "The AI only knows what you tell it, so a richer description gives better names. Instead of \"bakery\", try \"a small sourdough bakery in York selling loaves and pastries to locals and cafés, warm and a bit rustic\". Mention who your customers are, the feeling you want, and any words you love or hate." },
+      { list: ["Say what makes you different, such as \"vegan\", \"same-day\" or \"family-run\".", "Pick a feel: friendly, premium, playful or professional.", "Add your town only if you'll stay local; it can limit you later.", "Run it a few times with small changes and save the names you like each time."] },
     ],
     faq: [
       { q: "How does the AI business name generator work?", a: "Your description is sent to Claude, an AI model made by Anthropic, with instructions to suggest varied, original names and explain each one. When AI isn't available, the page uses our built-in generator and tells you." },
@@ -340,7 +343,7 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
     blurb: "Get catchy slogans and taglines for your business in six tones, from friendly to premium, using your own words.",
     title: "Free slogan and tagline generator",
     seoTitle: "Slogan generator: catchy business slogans and taglines | Caspa Studio",
-    description: "Free slogan generator: create catchy slogans and taglines for your business in friendly, bold, premium, playful, local or short styles. Copy and save favourites.",
+    description: "Free slogan generator: catchy slogans and taglines for your business in friendly, bold, premium, playful, local or short styles, plus AI ideas. Save favourites.",
     published: D,
     summary: [
       "Type your business name and what you do to get dozens of slogan ideas instantly.",
@@ -368,9 +371,12 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
       { h2: "Where to use your slogan" },
       { list: ["Your website's homepage headline", "Under your [logo](/tools/logo-maker)", "On the back of your [business cards](/tools/business-card-maker)", "Social media bios and email signatures", "Vans, signs and flyers"] },
       { tip: "Test two or three favourites with real customers. Ask which one makes them want to find out more." },
+      { h2: "Built-in ideas or AI ideas?" },
+      { p: "The built-in generator gives you dozens of slogans instantly from proven patterns and your own words, and it works without sending anything to us. Press **Write with AI** for slogans written fresh for your business. When the AI isn't available, you'll see a short notice and the built-in slogans are still there." },
+      { p: "Whichever you use, treat the results as a starting point. The best slogans are usually a small edit away from one of the ideas: swap a word for one your customers actually use, or add a detail only you can claim. Then read it aloud and check it is true for your business today." },
     ],
     faq: [
-      { q: "Is the slogan generator free?", a: "Yes, it's free and unlimited with no sign-up. It runs in your browser, so nothing you type is sent to us." },
+      { q: "Is the slogan generator free?", a: "Yes, it's free and unlimited with no sign-up. The built-in generator runs in your browser, so nothing you type is sent to us. If you press **Write with AI**, your answers are sent to our server to write the suggestions and aren't saved." },
       { q: "How long should a business slogan be?", a: "Short enough to remember after hearing it once. Most strong slogans are three to eight words." },
       { q: "Can I trademark my slogan?", a: "Slogans can sometimes be registered as trade marks if they're distinctive. Common phrases usually can't. Search the UK trade mark register before using a slogan widely." },
       { q: "Should my slogan include my business name?", a: "It's optional. Including the name can help people remember it, but a slogan that stands alone is more flexible on signs and social media." },
@@ -418,6 +424,8 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
       { tip: "Keep important text at least 3 mm from the edge of the card. The designs already allow for this." },
       { h2: "Add a QR code to your website" },
       { p: "A QR code on the back of a card takes people straight to your website. Make one with our free [QR code generator](/tools/qr-code-generator)." },
+      { h2: "Before you print" },
+      { list: ["Check every number and email address twice, then ask someone else to check.", "Keep text at least 3 mm from the edge so nothing gets trimmed off.", "Order a small batch first to see the colours on real card."] },
     ],
     faq: [
       { q: "Is the business card maker free?", a: "Yes. Design and download as many cards as you like for free, with no watermark and no sign-up." },
@@ -436,7 +444,7 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
     blurb: "Find a short, memorable name for your website, blog, portfolio or online shop, with web address ideas to check.",
     title: "Website name generator",
     seoTitle: "Website name generator: names for blogs, shops and sites | Caspa Studio",
-    description: "Free website name generator: get short, memorable names for your blog, portfolio, online shop or business website, with domain ideas to check. Instant, no sign-up.",
+    description: "Free website name generator: short, memorable names for your blog, portfolio, online shop or business website, with domain ideas to check. Instant, no sign-up.",
     published: D,
     summary: [
       "Say what your website is about and choose a type, such as blog, portfolio or online shop.",
@@ -463,6 +471,10 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
       { p: "Your website name is what people call your site, such as \"Wild Trails\". Your domain name is its address, such as wildtrails.co.uk. They should match as closely as possible so people can find you by guessing." },
       { p: "Read our guide to [choosing a web address](/blog/choosing-a-web-address), then check yours with the [domain name checker](/tools/domain-name-checker)." },
       { tip: "You don't need to buy a domain to start. Caspa Studio websites get a free yourname.caspa.website address straight away." },
+      { h2: "What makes a good website name?" },
+      { list: ["**Easy to say and spell:** you'll say it out loud on the phone and people will type it from memory.", "**Short:** under 15 characters is ideal, without hyphens or numbers.", "**Room to grow:** \"Leeds Cupcakes\" is clear today but may not fit if you start selling cakes nationwide.", "**Available:** check the web address and the social media handles before you fall in love with it."] },
+      { h2: "Blog, shop or business website?" },
+      { p: "A business website usually works best under your business name, so customers who hear about you can find you. A blog or hobby site can be more playful and creative. An online shop benefits from a short, brandable name that works on packaging and in social media handles too. Choose the website type in the generator to get names that suit." },
     ],
     faq: [
       { q: "How do I name my website?", a: "Start with what it's about and who it's for, then look for a short name that's easy to say, spell and type. Check the domain and social handles are free before you decide." },
@@ -515,9 +527,11 @@ export const BUSINESS_TOOL_PAGES: (Article & { tool: BusinessTool; name: string;
       ] },
       { p: "Clear, factual descriptions also help AI tools describe your business correctly. See [how to get found in AI search](/blog/how-to-get-found-in-ai-search) and [how to write an about page](/blog/how-to-write-an-about-page)." },
       { tip: "Google's rules for Business Profile descriptions don't allow links or promotional offers. Check their [guidelines](https://support.google.com/business/answer/3038177) before you paste." },
+      { h2: "Write with AI" },
+      { p: "Press **Write with AI** for a fresh version written from your answers. It is told to use only the facts you typed, never to invent awards, prices or reviews. If AI isn't available, the built-in descriptions are always there, and both can be downloaded as one text file." },
     ],
     faq: [
-      { q: "Is the business description generator free?", a: "Yes. It's free and unlimited, needs no sign-up and runs in your browser, so what you type isn't sent to us." },
+      { q: "Is the business description generator free?", a: "Yes. It's free and unlimited and needs no sign-up. The built-in generator runs in your browser, so what you type isn't sent to us. **Write with AI** sends your answers to our server to write the text, and they aren't saved." },
       { q: "Does the generator use AI?", a: "No. It builds descriptions from proven templates using only the facts you type, so it never invents details about your business. Edit the result so it sounds like you." },
       { q: "How long should a business description be?", a: "It depends where it goes: about 150 characters for a social bio, up to 160 for a search description, up to 750 for Google Business Profile, and 100 to 200 words for an About section." },
       { q: "What should a business description include?", a: "What you do, where, who it's for, your main services, what makes you different and how to get in touch." },

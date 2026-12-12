@@ -5,7 +5,10 @@ import { Download, Loader2, RotateCw, Wand2 } from "lucide-react";
 import { CARD_SIZES, CARD_TEMPLATES, DEFAULT_CARD, PX_300DPI, renderCard, renderSheet, type CardConfig, type CardSize } from "@/lib/tools/card";
 import { LOGO_FONTS, LOGO_PALETTES, loadFonts, svgToPng, type FontSet, type LogoConfig } from "@/lib/tools/logo";
 import { LOGO_ICONS } from "@/lib/tools/logo-icons";
-import { card, Chip, download, Field, field, ghostBtn, labelCls, NextSteps, primaryBtn, useLocalState } from "./ui";
+import { card, Chip, download, Field, field, ghostBtn, labelCls, NextSteps, primaryBtn, useLocalState, useQueryParam } from "./ui";
+import { industryById } from "@/lib/tools/industries";
+import { cap } from "@/lib/tools/rand";
+import { INDUSTRY_ICON, industryPhrase } from "@/lib/tools/launch";
 import { LOGO_STORAGE } from "./LogoMaker";
 
 const CARD_STORAGE = "caspa-tool-card";
@@ -23,6 +26,9 @@ export function CardMaker() {
   const [busy, setBusy] = useState("");
   const [flip, setFlip] = useState(false);
   const set = (p: Partial<CardConfig>) => setC((v) => ({ ...v, ...p }));
+  useQueryParam("for", (id) => {
+    if (industryById(id)) setC((v) => (v.business === DEFAULT_CARD.business ? { ...v, business: "Your Business", tagline: cap(industryPhrase(id)), icon: INDUSTRY_ICON[id] ?? "star", website: "yourbusiness.caspa.website" } : v));
+  });
 
   useEffect(() => { void loadFonts(LOGO_FONTS.map((f) => f.id)).then((f) => setFonts(() => f)); }, []);
 

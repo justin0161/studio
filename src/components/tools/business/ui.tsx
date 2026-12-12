@@ -131,3 +131,35 @@ export function useQueryParam(key: string, apply: (v: string) => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }
+
+/**
+ * Asks the server's AI writer for personalised results. When AI isn't available the server says so,
+ * and the tool keeps showing its built-in results with an honest notice.
+ */
+export function useAiWriter<T>(kind: "slogans" | "describe") {
+  const [items, setItems] = useState<T[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const run = async (body: Record<string, string>) => {
+    setBusy(true); setNotice("");
+    try {
+      const res = await fetch("/api/tools/write", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, ...body }) });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(json.items)) { setItems(json.items as T[]); return; }
+      setItems(null);
+      setNotice(typeof json.error === "string" ? json.error : "The AI couldn't answer just now. The built-in results are shown instead.");
+    } catch {
+      setItems(null);
+      setNotice("Couldn't reach the AI. Check your connection; the built-in results are shown instead.");
+    } finally { setBusy(false); }
+  };
+  return { items, busy, notice, run, clear: () => setItems(null) };
+}
+
+export function AiButton({ busy, onClick, label = "Write with AI" }: { busy: boolean; onClick: () => void; label?: string }) {
+  return (
+    <button type="button" onClick={onClick} disabled={busy} className={ghostBtn}>
+      <Sparkles className={`size-4 text-[#3a2fb4] ${busy ? "animate-pulse" : ""}`} />{busy ? "Writing…" : label}
+    </button>
+  );
+}

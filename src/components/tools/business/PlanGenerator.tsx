@@ -3,7 +3,9 @@
 import { useMemo, type ReactNode } from "react";
 import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { buildPlan, EMPTY_PLAN, money, PLAN_CHANNELS, planNumbers, planText, type Money, type PlanInput } from "@/lib/tools/plan";
-import { area, card, CopyButton, download, Field, field, ghostBtn, NextSteps, primaryBtn, useLocalState } from "./ui";
+import { area, card, CopyButton, download, Field, field, ghostBtn, NextSteps, primaryBtn, useLocalState, useQueryParam } from "./ui";
+import { industryById } from "@/lib/tools/industries";
+import { industryPhrase } from "@/lib/tools/launch";
 
 const STORAGE = "caspa-tool-plan";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -36,6 +38,7 @@ function Rows({ rows, onChange, currency, label }: { rows: Money[]; onChange: (r
 export function PlanGenerator() {
   const [p, setP] = useLocalState<PlanInput>(STORAGE, EMPTY_PLAN, (v) => (v && typeof v === "object" ? { ...EMPTY_PLAN, ...(v as Partial<PlanInput>) } : null));
   const set = (x: Partial<PlanInput>) => setP((v) => ({ ...v, ...x }));
+  useQueryParam("for", (id) => { if (industryById(id)) setP((v) => (v.offer.trim() ? v : { ...v, offer: `A ${industryPhrase(id)} business` })); });
 
   const plan = useMemo(() => buildPlan(p), [p]);
   const nums = useMemo(() => planNumbers(p), [p]);

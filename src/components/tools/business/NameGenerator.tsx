@@ -3,9 +3,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Bot, Globe2, Hammer, PenTool, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { generateNames, NAME_STYLES, type NameStyle } from "@/lib/tools/names";
-import { TOOL_INDUSTRIES } from "@/lib/tools/industries";
+import { TOOL_INDUSTRIES, industryById } from "@/lib/tools/industries";
 import { domainLabel } from "@/lib/tools/domains";
 import { card, Chip, CopyButton, createHref, Field, field, area, ghostBtn, HeartButton, NextSteps, primaryBtn, toolHref, useQueryParam, useSaved } from "./ui";
+import { industryPhrase } from "@/lib/tools/launch";
 
 type Variant = "business" | "website" | "ai";
 type Result = { name: string; tag: string; why?: string };
@@ -37,6 +38,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
   const [busy, setBusy] = useState(false);
   const saved = useSaved(web ? "caspa-tool-website-names" : "caspa-tool-business-names");
   useQueryParam("q", setAbout);
+  useQueryParam("for", (id) => { if (industryById(id)) { setIndustry(id); setAbout(industryPhrase(id)); } });
 
   const builtIn = (s = seed): Result[] => {
     const words = web && siteKind !== "business" ? `${about} ${siteKind}` : about;

@@ -20,7 +20,7 @@ const links = (a: Article) => [...textOf(a).matchAll(/\]\(([^)\s]+)\)/g)].map((m
 
 describe("long-form content", () => {
   it("publishes 20 new pages to start with", () => {
-    expect(Object.values(LIVE).flat().length).toBe(30);
+    expect(Object.values(LIVE).flat().length).toBe(32);
     expect(GUIDES_LIVE()).toBe(LIVE.guides.length);
     expect(INDUSTRIES.length + GLOSSARY.length + ANNOUNCEMENTS.length + TOOL_PAGES.length).toBe(LIVE.industries.length + LIVE.glossary.length + LIVE.announcements.length + LIVE.tools.length);
   });

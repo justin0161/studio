@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, Loader2, Shuffle } from "lucide-react";
 import { DEFAULT_LOGO, LOGO_FONTS, LOGO_PALETTES, loadFonts, renderLogo, renderMark, svgToPng, type FontSet, type IconShape, type LogoConfig, type LogoLayout } from "@/lib/tools/logo";
 import { LOGO_ICONS } from "@/lib/tools/logo-icons";
-import { keywords, rng, pick } from "@/lib/tools/rand";
-import { detectToolIndustry } from "@/lib/tools/industries";
+import { cap, keywords, rng, pick } from "@/lib/tools/rand";
+import { detectToolIndustry, industryById } from "@/lib/tools/industries";
+import { INDUSTRY_ICON, industryPhrase } from "@/lib/tools/launch";
 import { card, Chip, download, Field, field, ghostBtn, labelCls, NextSteps, primaryBtn, useLocalState, useQueryParam } from "./ui";
 
 export const LOGO_STORAGE = "caspa-tool-logo";
@@ -24,12 +25,6 @@ const SHAPES: { id: IconShape; label: string }[] = [
   { id: "none", label: "No shape" },
 ];
 
-const INDUSTRY_ICON: Record<string, string> = {
-  bakery: "croissant", cafe: "coffee", restaurant: "utensils", cleaning: "sparkles", plumbing: "droplet", electrical: "zap", building: "hammer",
-  garden: "sprout", hair: "scissors", beauty: "flower", fitness: "dumbbell", health: "heart-pulse", pets: "paw-print", photography: "camera",
-  creative: "palette", tech: "code-xml", consulting: "compass", finance: "chart-line", retail: "shopping-bag", property: "house", auto: "car",
-  events: "sparkles", education: "graduation-cap", travel: "plane",
-};
 
 function Svg({ svg, className }: { svg: string; className?: string }) {
   // The markup is built by renderLogo from escaped text and path data only.
@@ -47,6 +42,11 @@ export function LogoMaker() {
   useQueryParam("name", (v) => {
     const ind = detectToolIndustry(keywords(v, 8));
     set({ name: v, tagline: ind ? ind.label.split(" or ")[0] : "", icon: ind ? INDUSTRY_ICON[ind.id] ?? "star" : "star" });
+  });
+
+  useQueryParam("for", (id) => {
+    const ind = industryById(id);
+    if (ind) setC((v) => (v.name === DEFAULT_LOGO.name ? { ...v, name: "Your Business", tagline: cap(industryPhrase(id)), icon: INDUSTRY_ICON[id] ?? "star" } : v));
   });
 
   const logo = useMemo(() => (fonts ? renderLogo(c, fonts) : null), [c, fonts]);

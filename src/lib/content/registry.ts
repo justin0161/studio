@@ -30,7 +30,7 @@ export const LIVE: Record<"guides" | "industries" | "glossary" | "announcements"
   glossary: [],
   announcements: ["built-in-business-apps", "free-web-addresses-on-caspa-website"],
   tools: [
-    "google-search-preview", "colour-contrast-checker", "local-business-schema-generator",
+    "google-search-preview", "colour-contrast-checker", "local-business-schema-generator", "plain-english-checker", "utm-link-builder",
     "business-name-generator", "logo-maker", "business-ideas-generator", "domain-name-checker", "ai-business-name-generator",
     "business-plan-generator", "slogan-generator", "business-card-maker", "website-name-generator", "business-description-generator",
   ],
@@ -54,7 +54,7 @@ const STATIC: Record<string, PageInfo> = {
   "/compare": { title: "Compare Caspa Studio", description: "Caspa Studio side by side with other website builders.", kind: "Compare" },
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
   "/privacy": { title: "Privacy policy", description: "How Caspa Studio collects, uses and protects personal information.", kind: "Legal" },
-  "/tools": { title: "Free tools for small businesses", description: "Free tools to start and grow a small business: business name generator, logo maker, domain checker, business plan generator and more.", kind: "Free tools" },
+  "/tools": { title: "Free AI Business Launch Centre", description: "Every free tool you need to start a business, step by step: ideas, a plan, names, a logo, a web address, descriptions and search basics.", kind: "Free tools" },
   "/tools/qr-code-generator": { title: "Free QR code generator", description: "QR codes for your website, Wi-Fi, email, phone or texts.", kind: "Free tool" },
   "/free-website-address": { title: "Free website address: yourname.caspa.website", description: "A free, secure web address with hosting included, on every plan.", kind: "Free tool" },
   "/learn": { title: "Free website courses", description: "Learn to build and grow your website, step by step.", kind: "Courses" },

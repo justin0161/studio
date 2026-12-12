@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ToolKind } from "@/lib/content/tools";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
+import { SCHEMA_TYPE } from "@/lib/tools/launch";
+import { useQueryParam } from "./business/ui";
 
 const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#151420] focus:ring-4 focus:ring-black/[.06]";
 const label = "text-[13.5px] font-semibold text-[#2b2938]";
@@ -15,6 +17,19 @@ function CopyButton({ text, what = "Copy" }: { text: string; what?: string }) {
     <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1800); } catch { setDone(false); } }}
       className="inline-flex h-10 items-center gap-2 rounded-full bg-[#151420] px-4 text-[14px] font-semibold text-white hover:bg-[#2b2938]">
       {done ? <Check className="size-4" /> : <Copy className="size-4" />}{done ? "Copied" : what}
+    </button>
+  );
+}
+
+/** Saves the result as a file, so it can be kept or shared. */
+function DownloadButton({ name, text, type = "text/plain;charset=utf-8" }: { name: string; text: string; type?: string }) {
+  return (
+    <button type="button" onClick={() => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }} className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[.12] bg-white px-4 text-[14px] font-semibold text-[#151420] hover:border-black/30">
+      <Download className="size-4" />Download
     </button>
   );
 }
@@ -54,6 +69,7 @@ function SerpPreview() {
         <p className="mt-2 text-[20px] leading-snug text-[#1a0dab]">{cut(title || "Your page title", 60)}</p>
         <p className="mt-1 text-[14px] leading-[1.58] text-[#4d5156]">{cut(desc || "Your page description appears here.", 158)}</p>
       </div>
+      <div className="mt-4 flex flex-wrap gap-2"><CopyButton text={`${title}\n${desc}`} what="Copy title and description" /><DownloadButton name="search-result.txt" text={`Page: ${url}\nTitle (${title.length} characters): ${title}\nDescription (${desc.length} characters): ${desc}\n`} /></div>
       <p className="mt-3 text-[12.5px] text-[#77748a]">An approximation. Google chooses what to show and may rewrite titles and descriptions.</p>
     </div>
   );
@@ -107,6 +123,7 @@ function Contrast() {
           })}
         </ul>
       )}
+      {ratio && <div className="mt-4"><DownloadButton name="contrast-check.txt" text={`Text colour: ${fg}\nBackground colour: ${bg}\nContrast ratio: ${ratio.toFixed(2)}:1\n${rows.map(([n, need]) => `${n} (${need}:1): ${ratio >= need ? "Pass" : "Fail"}`).join("\n")}\n`} /></div>}
     </div>
   );
 }
@@ -118,6 +135,8 @@ const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 function Schema() {
   const [d, setD] = useState({ type: "LocalBusiness", name: "", url: "", phone: "", email: "", street: "", town: "", postcode: "", country: "GB", image: "", price: "", opens: "09:00", closes: "17:00", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as string[] });
   const set = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD({ ...d, [k]: e.target.value });
+  // Opened from the Launch Centre for a type of business: pick the closest schema type.
+  useQueryParam("for", (id) => { const t = SCHEMA_TYPE[id]; if (t) setD((x) => ({ ...x, type: t })); });
   const json = useMemo(() => {
     const o: Record<string, unknown> = { "@context": "https://schema.org", "@type": d.type, name: d.name || "Your business name" };
     if (d.url) o.url = d.url;
@@ -150,7 +169,7 @@ function Schema() {
       <fieldset className="mt-4"><legend className={label}>Open on</legend>
         <div className="mt-2 flex flex-wrap gap-2">{DAYS.map((day) => { const on = d.days.includes(day); return <button key={day} type="button" aria-pressed={on} onClick={() => setD({ ...d, days: on ? d.days.filter((x) => x !== day) : DAYS.filter((x) => x === day || d.days.includes(x)) })} className={`h-9 rounded-full px-3.5 text-[13.5px] font-medium ring-1 ${on ? "bg-[#151420] text-white ring-[#151420]" : "bg-white text-[#4a4658] ring-black/[.12]"}`}>{day.slice(0, 3)}</button>; })}</div>
       </fieldset>
-      <div className="mt-6 flex items-center justify-between gap-3"><p className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#77748a]">Your code</p><CopyButton text={code} what="Copy code" /></div>
+      <div className="mt-6 flex items-center justify-between gap-3"><p className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#77748a]">Your code</p><div className="flex flex-wrap gap-2"><CopyButton text={code} what="Copy code" /><DownloadButton name="local-business-schema.html" text={code} type="text/html;charset=utf-8" /></div></div>
       <pre className="mt-3 max-h-80 overflow-auto rounded-2xl bg-[#151420] p-5 text-[13px] leading-relaxed text-[#e4e2f0]"><code>{code}</code></pre>
     </div>
   );
@@ -183,6 +202,7 @@ function Plain() {
         {r.passive > 0 && <p className="text-[14.5px] text-[#4a4658]">{`Possible passive phrases: ${r.passive}. Active sentences (\"we clean\", not \"cleaning is carried out\") are usually clearer.`}</p>}
         {!r.long.length && !r.found.length && r.words > 0 && <p className="rounded-xl bg-[#ecfdf5] px-4 py-3 text-[14.5px] text-[#047857]">Looking clear. Read it aloud once more to be sure.</p>}
       </div>
+      <div className="mt-5"><DownloadButton name="plain-english-report.txt" text={[`Words: ${r.words}`, `Words per sentence: ${r.avg}`, `Reading time: ${r.minutes} min`, "", r.long.length ? "Sentences over 25 words:" : "No sentences over 25 words.", ...r.long.map((x) => `- ${x}`), "", r.found.length ? "Simpler words to try:" : "", ...r.found.map(([w, x]) => `- ${w} → ${x}`), "", "Your text:", text].join("\n")} /></div>
       <p className="mt-5 text-[12.5px] text-[#77748a]">Your text is checked in your browser. Nothing is sent or saved.</p>
     </div>
   );
@@ -211,7 +231,7 @@ function Utm() {
         {inp("content", "Content (optional)", "header-button")}
       </div>
       <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#77748a]">Your link</p>
-      {out ? <><p className="mt-2 break-all rounded-2xl bg-white p-4 font-mono text-[13.5px] text-[#2b2938]">{out}</p><div className="mt-3"><CopyButton text={out} what="Copy link" /></div></> : <p className="mt-2 text-[14px] text-[#b91c1c]">Enter a full page address starting with https://</p>}
+      {out ? <><p className="mt-2 break-all rounded-2xl bg-white p-4 font-mono text-[13.5px] text-[#2b2938]">{out}</p><div className="mt-3 flex flex-wrap gap-2"><CopyButton text={out} what="Copy link" /><DownloadButton name="campaign-link.txt" text={`${out}\n\nSource: ${d.source}\nMedium: ${d.medium}\nCampaign: ${d.campaign}${d.content ? `\nContent: ${d.content}` : ""}\n`} /></div></> : <p className="mt-2 text-[14px] text-[#b91c1c]">Enter a full page address starting with https://</p>}
     </div>
   );
 }

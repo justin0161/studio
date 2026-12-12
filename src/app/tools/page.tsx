@@ -1,66 +1,77 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpenCheck, Bot, ClipboardList, Code2, Contrast, CreditCard, FileText, Globe, Lightbulb, Link2, Megaphone, PenTool, QrCode, Search, Tag, type LucideIcon } from "lucide-react";
-import type { ToolKind } from "@/lib/content/tools";
-import { TOOL_PAGES } from "@/lib/content/registry";
-import { MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
+import { ArrowRight, ChevronDown, Rocket } from "lucide-react";
+import { JsonLd, MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
-import { DOMAINS, marketingHref } from "@/lib/domains";
+import { LaunchChecklist } from "@/components/tools/launch/LaunchClient";
+import { TOOL_INFOS } from "@/lib/content/tool-infos";
+import { LAUNCH_STAGES, LAUNCH_TOOLS } from "@/lib/tools/launch";
+import { DOMAINS, appHref, marketingHref } from "@/lib/domains";
 
-const TITLE = "Free tools for small businesses";
-const DESCRIPTION = "Free tools to start and grow a small business: business name generator, logo maker, domain checker, business plan generator, business cards and more. No sign-up.";
+const TITLE = "Free AI Business Launch Centre";
+const SEO_TITLE = "Free AI Business Launch Centre: tools to start a business";
+const DESCRIPTION = "Start your business step by step with free tools: ideas, a business plan, names, logo, slogan, domain, descriptions, search basics and QR codes. No sign-up.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | Caspa Studio` },
+  title: { absolute: `${SEO_TITLE} | Caspa Studio` },
   description: DESCRIPTION,
   metadataBase: DOMAINS?.marketing,
   alternates: { canonical: "/tools" },
   openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/tools", siteName: "Caspa Studio" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
   robots: { index: true, follow: true },
 };
 
-const ICONS: Record<ToolKind, LucideIcon> = {
-  serp: Search, contrast: Contrast, schema: Code2, plain: BookOpenCheck, utm: Link2,
-  names: Tag, "ai-names": Bot, "website-names": Globe, logo: PenTool, ideas: Lightbulb, domain: Search, plan: ClipboardList, slogan: Megaphone, card: CreditCard, describe: FileText,
-};
-const START: ToolKind[] = ["names", "ai-names", "logo", "domain", "ideas", "plan", "slogan", "card", "website-names", "describe"];
-
-const card = (t: (typeof TOOL_PAGES)[number]) => ({ href: `/tools/${t.slug}`, icon: ICONS[t.tool], name: t.name, text: t.blurb });
-const GROUPS = [
-  { title: "Start your business", text: "Find an idea, a name and a look, then plan it out.", tools: START.map((k) => TOOL_PAGES.find((t) => t.tool === k)).filter((t) => !!t).map(card) },
-  { title: "Get found and grow", text: "Tools for your website, search results and marketing.", tools: [
-    { href: "/tools/qr-code-generator", icon: QrCode, name: "QR code generator", text: "QR codes for your website, Wi-Fi, email, phone or texts. Download as PNG or SVG." },
-    ...TOOL_PAGES.filter((t) => !START.includes(t.tool)).map(card),
-  ] },
+const FAQ = [
+  { q: "Is the Business Launch Centre free?", a: "Yes. Every tool is free with no sign-up and no limits. You only need an account if you want Caspa Studio to build and host your website." },
+  { q: "Where does the AI come in?", a: "The AI business name generator, and the AI buttons in the slogan and description generators, write suggestions based on what you tell them. When AI isn't available, the built-in generators still give you results straight away." },
+  { q: "Do I have to follow the steps in order?", a: "No. The order is a sensible path from idea to launch, but every tool works on its own. Jump to whatever you need." },
+  { q: "Is my progress saved?", a: "Your ticks, favourites and type of business are saved in this browser only. Nothing is sent to us, so clearing your browser data clears them too." },
+  { q: "What happens after the last step?", a: "You'll have a name, a look, the words and the search basics for your business. The natural next step is a website: Caspa Studio can build one from a sentence, free to start." },
 ];
 
 export default function ToolsIndex() {
+  const first = LAUNCH_TOOLS[0];
   return (
     <div className="min-h-dvh bg-white text-[#151420]">
       <VisitBeacon />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: TITLE, itemListElement: LAUNCH_TOOLS.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: TOOL_INFOS.find((x) => x.slug === t.slug)?.name ?? t.name, url: marketingHref(`/tools/${t.slug}`) })) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       <MarketingHeader section={{ label: "Free tools", href: marketingHref("/tools") }} />
       <main>
-        <section className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-24">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">Free tools</p>
-          <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Free tools for small businesses</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Everything you need to start a business and get it online: names, logos, domains, plans and more. Free, no sign-up, use them as often as you like.</p>
+        <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
+          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#3a2fb4]"><Rocket className="size-4" />Free tools · No sign-up</p>
+          <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Free AI Business Launch Centre</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Everything you need to start a business, in order: find an idea, name it, build a brand, get online and get found. Every tool is free, works on your phone and links to the next step.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={marketingHref(`/tools/${first.slug}`)} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Start with step 1<ArrowRight className="size-4" /></a>
+            <a href={appHref("/app/create")} className="inline-flex h-12 items-center gap-2 rounded-full border border-black/[.12] px-6 text-[15px] font-semibold transition hover:border-black/30">Build a free website</a>
+          </div>
+          <ol className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {LAUNCH_STAGES.map((s) => (
+              <li key={s.id}><a href={`#stage-${s.id}`} className="block h-full rounded-2xl bg-[#f6f5f2] px-4 py-3 transition hover:bg-[#efede8]"><span className="text-[12px] font-semibold text-[#77748a]">{`Stage ${s.step}`}</span><span className="block text-[15px] font-semibold">{s.title}</span></a></li>
+            ))}
+          </ol>
         </section>
-        {GROUPS.map((g) => (
-        <section key={g.title} className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-          <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em]">{g.title}</h2>
-          <p className="mt-1 text-[15.5px] text-[#4a4658]">{g.text}</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {g.tools.map((t) => (
-            <a key={t.href} href={marketingHref(t.href)} className="group flex flex-col rounded-[24px] bg-[#f6f5f2] p-7 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-[#151420] text-white"><t.icon className="size-5" /></span>
-              <h3 className="mt-5 text-[1.3rem] font-semibold tracking-[-0.02em]">{t.name}</h3>
-              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#4a4658]">{t.text}</p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-semibold">Open the tool<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
-            </a>
-          ))}
+
+        <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+          <LaunchChecklist tools={TOOL_INFOS} />
+        </section>
+
+        <section className="border-t border-black/[.06]">
+          <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
+            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em]">Questions about the Launch Centre</h2>
+            <div className="mt-6 divide-y divide-black/[.07] border-y border-black/[.07]">
+              {FAQ.map((f) => (
+                <details key={f.q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#77748a] transition group-open:rotate-180" /></summary>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#4a4658]">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
-        ))}
-        <StartCta title="The best free tool: a whole website." text="Describe your business in a sentence and Caspa Studio builds it. Free to start, no card needed." />
+
+        <StartCta title="The last step: a website that brings it all together." text="Describe your business in a sentence and Caspa Studio builds it, with your name, words and contact details in place. Free to start, no card needed." />
       </main>
       <MarketingFooter />
     </div>
