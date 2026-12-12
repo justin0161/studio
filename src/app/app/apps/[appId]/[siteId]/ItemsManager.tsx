@@ -3,7 +3,7 @@
 // One editor for every kind of thing the site-builder apps manage: products, listings,
 // properties, roadmap ideas, changelog posts, events and jobs. The fields come from KINDS,
 // so the editor, the server-side cleaning and the public pages always agree.
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import {
   ArrowDown, ArrowLeft, ArrowUp, Check, Copy, ExternalLink, Eye, EyeOff, ImagePlus, Loader2, Pencil, Plus, Search, Star, Trash2, X,
 } from "lucide-react";
@@ -39,6 +39,7 @@ function subline(item: Item, ctx: ItemsCtx): string {
     case "event": return [s("starts") ? fmtDate(s("starts"), { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }, ctx.timezone) : "",
       item.capacity !== null ? `${item.taken} of ${item.capacity} places taken` : item.taken ? `${item.taken} going` : ""].filter(Boolean).join(" · ");
     case "job": return [s("location"), s("closes") ? `Closes ${fmtDate(`${s("closes")}T12:00:00Z`)}` : ""].filter(Boolean).join(" · ");
+    case "post": return [s("date") ? fmtDate(`${s("date")}T12:00:00Z`) : "", s("category")].filter(Boolean).join(" · ");
   }
 }
 
@@ -51,6 +52,7 @@ function toForm(item: Item | null, kind: Kind, tz?: string): Record<string, unkn
     else if (f.type === "money" || f.type === "int") out[f.key] = typeof v === "number" ? String(v) : "";
     else if (f.type === "images" || f.type === "list") out[f.key] = Array.isArray(v) ? v : [];
     else if (f.type === "toggle") out[f.key] = typeof v === "boolean" ? v : f.key === "rsvp";
+    else if (f.type === "rich") out[f.key] = v && typeof v === "object" ? v : null;
     else out[f.key] = typeof v === "string" ? v : "";
   }
   if (kind === "property" && !out.listing) out.listing = "sale";
@@ -61,8 +63,10 @@ function toForm(item: Item | null, kind: Kind, tz?: string): Record<string, unkn
   return out;
 }
 
-export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel }: {
+export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel, renderEditor }: {
   kind: Kind; ctx: ItemsCtx; items: Item[]; setItems: (fn: (x: Item[]) => Item[]) => void; onNotice: (n: Notice) => void; addLabel?: string;
+  /** A kind's own editor in place of the standard form (the Blog's writing screen). */
+  renderEditor?: (p: { item: Item | null; onClose: () => void; onSaved: (i: Item) => void }) => ReactNode;
 }) {
   const def = KINDS[kind];
   const [editing, setEditing] = useState<Item | "new" | null>(null);
@@ -73,7 +77,7 @@ export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel }:
   const mine = useMemo(() => items.filter((i) => i.kind === kind), [items, kind]);
   const pending = mine.filter((i) => i.status === "pending").length;
   const shown = mine.filter((i) => (filter === "all" || i.status === filter) && (!q || JSON.stringify(i.data).toLowerCase().includes(q.toLowerCase())));
-  const reorderable = filter === "all" && !q && kind !== "changelog" && kind !== "event";
+  const reorderable = filter === "all" && !q && kind !== "changelog" && kind !== "event" && kind !== "post";
 
   const run = (id: string, fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) => {
     setBusy(id);
@@ -109,6 +113,12 @@ export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel }:
     run(i.id, () => moveItem(ctx.siteId, ids));
   };
 
+  if (editing && renderEditor) {
+    return renderEditor({
+      item: editing === "new" ? null : editing, onClose: () => setEditing(null),
+      onSaved: (it) => setItems((x) => (x.some((y) => y.id === it.id) ? x.map((y) => (y.id === it.id ? it : y)) : [it, ...x])),
+    });
+  }
   if (editing) {
     return <ItemEditor kind={kind} ctx={ctx} item={editing === "new" ? null : editing} onClose={() => setEditing(null)}
       onSaved={(it, close) => { setItems((x) => (x.some((y) => y.id === it.id) ? x.map((y) => (y.id === it.id ? it : y)) : [it, ...x])); if (close) setEditing(null); else setEditing(it); }} />;
@@ -302,7 +312,7 @@ function FieldInput({ field: f, value, onChange, ctx, kind, taken }: { field: Fi
   }
 }
 
-function ImagesInput({ value, onChange, max, ctx }: { value: string[]; onChange: (v: string[]) => void; max: number; ctx: ItemsCtx }) {
+export function ImagesInput({ value, onChange, max, ctx }: { value: string[]; onChange: (v: string[]) => void; max: number; ctx: ItemsCtx }) {
   const [busy, setBusy] = useState(0);
   const [err, setErr] = useState("");
   const [url, setUrl] = useState("");

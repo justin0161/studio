@@ -3,15 +3,16 @@
 // ideas, changelog posts, events and jobs. Each kind is described once here, and the same
 // description drives the owner's editor, the server-side cleaning and the public pages.
 import { validTimezone, zonedTime, dateIn } from "./bookings";
+import { cleanRich } from "./rich";
 
-export type CollectionApp = "store" | "directory" | "properties" | "saas" | "events" | "jobs";
-export type Kind = "product" | "listing" | "property" | "roadmap" | "changelog" | "event" | "job";
+export type CollectionApp = "store" | "directory" | "properties" | "saas" | "events" | "jobs" | "blog";
+export type Kind = "product" | "listing" | "property" | "roadmap" | "changelog" | "event" | "job" | "post";
 export type ItemStatus = "draft" | "published" | "pending" | "hidden";
 
-export const COLLECTION_APPS: CollectionApp[] = ["store", "directory", "properties", "saas", "events", "jobs"];
+export const COLLECTION_APPS: CollectionApp[] = ["store", "directory", "properties", "saas", "events", "jobs", "blog"];
 export const isCollectionApp = (v: unknown): v is CollectionApp => typeof v === "string" && (COLLECTION_APPS as string[]).includes(v);
 
-export type FieldType = "text" | "textarea" | "money" | "int" | "select" | "images" | "list" | "url" | "email" | "phone" | "date" | "datetime" | "toggle";
+export type FieldType = "text" | "textarea" | "money" | "int" | "select" | "images" | "list" | "url" | "email" | "phone" | "date" | "datetime" | "toggle" | "rich";
 export type Field = {
   key: string;
   label: string;
@@ -160,10 +161,27 @@ export const KINDS: Record<Kind, KindDef> = {
       { key: "benefits", label: "What you'll get", type: "list", maxItems: 15, max: 160 },
     ],
   },
+  post: {
+    app: "blog", kind: "post", noun: "post", plural: "posts", path: "blog",
+    empty: "Write news, tips and stories for your customers. Each post gets its own page that Google can find.",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true, max: 140, placeholder: "Add a title" },
+      { key: "body", label: "Post", type: "rich", required: true },
+      { key: "images", label: "Cover photo", type: "images", maxItems: 1 },
+      { key: "imageAlt", label: "Describe the cover photo", type: "text", max: 200 },
+      { key: "summary", label: "Short summary", type: "text", max: 300 },
+      { key: "category", label: "Category", type: "text", max: 40 },
+      { key: "tags", label: "Tags", type: "list", maxItems: 10, max: 40 },
+      { key: "author", label: "Author", type: "text", max: 80 },
+      { key: "date", label: "Date", type: "date" },
+      { key: "seoTitle", label: "Title in Google", type: "text", max: 70 },
+      { key: "seoDescription", label: "Description in Google", type: "text", max: 170 },
+    ],
+  },
 };
 
 export const KINDS_FOR: Record<CollectionApp, Kind[]> = {
-  store: ["product"], directory: ["listing"], properties: ["property"], saas: ["roadmap", "changelog"], events: ["event"], jobs: ["job"],
+  store: ["product"], directory: ["listing"], properties: ["property"], saas: ["roadmap", "changelog"], events: ["event"], jobs: ["job"], blog: ["post"],
 };
 export const isKind = (v: unknown): v is Kind => typeof v === "string" && v in KINDS;
 
@@ -227,6 +245,7 @@ export function cleanItem(kind: Kind, raw: unknown, ctx: { timezone?: string; ca
       case "date": out = typeof v === "string" && DATE.test(v) ? v : ""; break;
       case "datetime": out = toUtc(v, ctx.timezone); break;
       case "toggle": out = typeof v === "boolean" ? v : f.key === "rsvp"; break;
+      case "rich": out = cleanRich(v) ?? ""; break;
     }
     if (f.column) { columns[f.column] = out as number | null; continue; }
     if (out === "" || out === null || (Array.isArray(out) && !out.length)) continue;
@@ -425,6 +444,16 @@ export const defaultEvents = (): EventSettings => ({ navLabel: "Events", timezon
 export function normalizeEvents(raw: unknown): EventSettings {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return { navLabel: str(o.navLabel, 24) || "Events", timezone: validTimezone(o.timezone), intro: str(o.intro, 400) };
+}
+
+export type BlogSettings = { navLabel: string; title: string; intro: string; author: string; showAuthor: boolean; nav: boolean };
+export const defaultBlog = (brand = ""): BlogSettings => ({ navLabel: "Blog", title: "Blog", intro: brand ? `News, tips and stories from ${brand}.` : "", author: "", showAuthor: true, nav: true });
+export function normalizeBlog(raw: unknown): BlogSettings {
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return {
+    navLabel: str(o.navLabel, 24) || "Blog", title: str(o.title, 80) || "Blog", intro: str(o.intro, 400), author: str(o.author, 80),
+    showAuthor: o.showAuthor !== false, nav: o.nav !== false,
+  };
 }
 
 export type JobSettings = { navLabel: string; intro: string; why: string[] };

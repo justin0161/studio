@@ -16,9 +16,9 @@ const under = (path: string, list: string[]) => list.some((p) => path === p || p
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(",")[0].trim();
-  // robots.txt and sitemap.xml only come through here so a customer website can answer with its own.
+  // robots.txt, sitemap.xml and rss.xml only come through here so a customer website can answer with its own.
   const siteName = siteNameFromHost(host);
-  if ((path === "/robots.txt" || path === "/sitemap.xml") && siteName === null) return NextResponse.next();
+  if ((path === "/robots.txt" || path === "/sitemap.xml" || path === "/rss.xml") && siteName === null) return NextResponse.next();
   if (path === "/robots.txt" && siteName !== null) return NextResponse.rewrite(new URL(`/s/${siteName || "-"}/robots.txt`, request.nextUrl.origin));
   const password = gatePassword();
   if (password && !gateOpenPath(path)) {
@@ -73,5 +73,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Every page and API, but not build files or files from /public (they're the same on both addresses).
-  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|woff2?|json|txt|xml|webmanifest)$).*)", "/robots.txt", "/sitemap.xml"],
+  matcher: ["/((?!_next/static|_next/image|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|woff2?|json|txt|xml|webmanifest)$).*)", "/robots.txt", "/sitemap.xml", "/rss.xml"],
 };

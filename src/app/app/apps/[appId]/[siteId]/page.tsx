@@ -23,10 +23,12 @@ import { normalizeReviews } from "@/lib/apps/reviews";
 import { normalizeSignups } from "@/lib/apps/signups";
 import { normalizeAutomations } from "@/lib/apps/automations";
 import { normalizeQr } from "@/lib/apps/qr";
-import { isCollectionApp, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
+import { isCollectionApp, normalizeBlog, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
 import { APP_PATHS } from "@/lib/apps/site-pages";
 import { DirectoryApp, EventsApp, JobsApp, PropertiesApp, SaasApp, StoreApp, type LeadRow, type OrderRow, type RsvpRow, type WaitRow } from "./SiteBuilderApps";
 import { siteUrl } from "@/lib/domains";
+import { aiLive } from "@/lib/config";
+import { BlogApp } from "./BlogApp";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };
@@ -123,6 +125,7 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
         .eq("site_id", siteId).order("created_at", { ascending: false }).limit(2000);
       return <StoreApp {...base} initial={normalizeStore(install.settings)} orders={(data ?? []) as OrderRow[]} />;
     }
+    if (appId === "blog") return <BlogApp {...base} initial={normalizeBlog(install.settings)} ai={aiLive()} />;
     if (appId === "directory") return <DirectoryApp {...base} initial={normalizeDirectory(install.settings)} />;
     if (appId === "properties") return <PropertiesApp {...base} initial={normalizeProperties(install.settings)} leads={await leads("properties")} />;
     if (appId === "saas") {

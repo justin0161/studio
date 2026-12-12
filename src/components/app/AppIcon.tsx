@@ -1,8 +1,8 @@
-import { Briefcase, CalendarCheck, House, Mail, MapPinned, QrCode, Rocket, Search, ShoppingBag, Star, Ticket, Users, Workflow } from "lucide-react";
+import { Briefcase, CalendarCheck, House, Mail, Newspaper, MapPinned, QrCode, Rocket, Search, ShoppingBag, Star, Ticket, Users, Workflow } from "lucide-react";
 import type { AppDef } from "@/lib/apps/catalog";
 import { cn } from "@/lib/utils";
 
-const ICONS = { search: Search, calendar: CalendarCheck, star: Star, mail: Mail, users: Users, workflow: Workflow, qr: QrCode, cart: ShoppingBag, directory: MapPinned, home: House, rocket: Rocket, ticket: Ticket, briefcase: Briefcase };
+const ICONS = { search: Search, calendar: CalendarCheck, star: Star, mail: Mail, users: Users, workflow: Workflow, qr: QrCode, cart: ShoppingBag, directory: MapPinned, home: House, rocket: Rocket, ticket: Ticket, briefcase: Briefcase, pen: Newspaper };
 
 /**
  * An app's icon in the style of a phone home screen: a squircle (corner radius about 22% of the

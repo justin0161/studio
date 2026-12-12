@@ -4,7 +4,7 @@ import { aiLive } from "@/lib/config";
 import { monthStart, type AppContext } from "@/lib/data";
 import { costUsd, DEFAULT_MODEL } from "./claude";
 
-export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help" | "translate" | "employee";
+export type AiKind = "generate_prompt" | "generate_url" | "generate_image" | "edit" | "help" | "translate" | "employee" | "blog";
 
 export class LimitError extends Error {}
 

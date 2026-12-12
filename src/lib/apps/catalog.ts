@@ -12,7 +12,7 @@ export type AppDef = {
   category: AppCategory;
   /** Gradient used for the app's icon tile. */
   colors: [string, string];
-  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase";
+  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase" | "pen";
   price: string;
   developer: string;
   features: { title: string; text: string }[];
@@ -331,6 +331,30 @@ export const APPS: AppDef[] = [
     connects: [
       { app: "contacts", text: "Everyone who RSVPs is added to Contacts." },
       { app: "automations", text: "Post new RSVPs to Slack or your team chat." },
+    ],
+  },
+  {
+    id: "blog",
+    name: "Blog",
+    tagline: "Write posts for your website as easily as writing an email. Each one gets its own page Google can find.",
+    description:
+      "Blog adds a blog to your website. Write in a simple editor that works like a word processor: type, add headings, lists, quotes, links and photos, and see exactly how it will look. Save drafts as you go and publish when you're ready. Every post gets its own page with a cover photo, reading time, a contents list and related posts, plus a title and description for Google, sharing cards for social media and an RSS feed. Visitors can browse by category and search your posts.",
+    category: "marketing",
+    colors: ["#fb923c", "#ea580c"],
+    icon: "pen",
+    price: "Free",
+    developer: "Caspa Studio",
+    features: [
+      { title: "As easy as email", text: "Type and format with simple buttons. No code, no layouts to fight with." },
+      { title: "Drafts are saved for you", text: "Your writing saves itself while you work. Publish when you're ready." },
+      { title: "Photos anywhere", text: "Add a cover photo and drop pictures into the post itself." },
+      { title: "Made for Google", text: "Each post has its own address, title, description and article details search engines understand." },
+      { title: "Easy to read", text: "Reading time, a contents list for longer posts and related posts at the end." },
+      { title: "Categories and search", text: "Visitors browse by topic and search everything you've written." },
+    ],
+    permissions: ["Adds a Blog page, and a page for each post, to your website", "Adds the Blog to your website's menu (you can turn this off)", "Adds an RSS feed at /rss.xml"],
+    connects: [
+      { app: "seo", text: "Posts appear in your sitemap with your other pages, so Google finds them." },
     ],
   },
   {

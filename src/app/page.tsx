@@ -67,8 +67,8 @@ const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-co
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
 const HERO_SITE = "A family bakery called Crumb & Co. in Bristol selling sourdough, pastries and celebration cakes";
 // Apps that turn a website into a kind of site, shipped most recently.
-const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs"]);
-const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
+const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs", "blog"]);
+const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "blog", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (

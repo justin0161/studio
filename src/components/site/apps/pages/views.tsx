@@ -12,6 +12,7 @@ import type { AppRoute, PublicApps } from "@/lib/apps/site-pages";
 import {
   AppHero, BTN_GHOST, BTN_PRIMARY, CARD, Chips, Crumbs, DISPLAY, Empty, Fact, FIELD, Photo, Pill, Prose, RADIUS, SearchBox, Ticks, WRAP, one, qs,
 } from "./kit";
+import { BlogList, PostPage, blogMeta } from "./blog";
 import { AddToCalendar, AddToCart, EnquiryForm, Gallery, IdeaForm, ListingForm, MortgageCalc, Pricing, RsvpForm, ShareButton, VoteButton, WaitlistForm } from "./client";
 
 export type SP = Record<string, string | string[] | undefined>;
@@ -744,11 +745,18 @@ export function AppView({ route, ctx }: { route: AppRoute; ctx: Ctx }) {
       return ChangelogPage(ctx);
     case "events": return route.view === "item" ? EventPage(ctx, route.slug) : EventsList(ctx);
     case "jobs": return route.view === "item" ? JobPage(ctx, route.slug) : JobsList(ctx);
+    case "blog": return route.view === "item" ? PostPage(ctx, route.slug) : BlogList(ctx);
   }
 }
 
 /** Title and description for an app page, for search results and link previews. */
-export function appMeta(route: AppRoute, apps: PublicApps, items: Item[], brand: string): { title: string; description: string; image?: string; found: boolean } {
+export type AppMeta = {
+  title: string; description: string; image?: string; found: boolean;
+  /** For a blog post: shared as an article. */
+  article?: { published: string; modified: string; author: string; tags: string[]; section: string };
+};
+export function appMeta(route: AppRoute, apps: PublicApps, items: Item[], brand: string): AppMeta {
+  if (route.app === "blog") return blogMeta(route, apps, items, brand);
   const pick = (s: string) => items.find((i) => i.slug === s && (route.app !== "saas" || i.kind === "changelog"));
   if ("slug" in route) {
     const i = pick(route.slug);

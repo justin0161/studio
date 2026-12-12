@@ -1,6 +1,6 @@
 // Which app page a web address on a published website shows (/shop, /properties/<slug>, ...),
 // and the links those pages add to the website's menu and footer.
-import type { DirectorySettings, EventSettings, JobSettings, PropertySettings, SaasSettings, StoreSettings } from "./collections";
+import type { BlogSettings, DirectorySettings, EventSettings, JobSettings, PropertySettings, SaasSettings, StoreSettings } from "./collections";
 
 export type PublicApps = {
   store: StoreSettings | null;
@@ -9,6 +9,7 @@ export type PublicApps = {
   saas: SaasSettings | null;
   events: EventSettings | null;
   jobs: JobSettings | null;
+  blog: BlogSettings | null;
 };
 
 export type AppRoute =
@@ -18,7 +19,8 @@ export type AppRoute =
   | { app: "saas"; view: "pricing" } | { app: "saas"; view: "waitlist" } | { app: "saas"; view: "roadmap" }
   | { app: "saas"; view: "changelog" } | { app: "saas"; view: "update"; slug: string }
   | { app: "events"; view: "list" } | { app: "events"; view: "item"; slug: string }
-  | { app: "jobs"; view: "list" } | { app: "jobs"; view: "item"; slug: string };
+  | { app: "jobs"; view: "list" } | { app: "jobs"; view: "item"; slug: string }
+  | { app: "blog"; view: "list" } | { app: "blog"; view: "item"; slug: string };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -42,6 +44,7 @@ export function matchAppRoute(apps: PublicApps, path: string[]): AppRoute | null
   }
   if (a === "events" && apps.events) return !b ? { app: "events", view: "list" } : item(b) ? { app: "events", view: "item", slug: b } : null;
   if (a === "careers" && apps.jobs) return !b ? { app: "jobs", view: "list" } : item(b) ? { app: "jobs", view: "item", slug: b } : null;
+  if (a === "blog" && apps.blog) return !b ? { app: "blog", view: "list" } : item(b) ? { app: "blog", view: "item", slug: b } : null;
   return null;
 }
 
@@ -56,6 +59,7 @@ export function appLinks(apps: PublicApps, taken: string[] = []): AppLink[] {
   if (apps.properties) add("properties", apps.properties.navLabel, true);
   if (apps.events) add("events", apps.events.navLabel, true);
   if (apps.jobs) add("careers", apps.jobs.navLabel, true);
+  if (apps.blog) add("blog", apps.blog.navLabel, apps.blog.nav);
   if (apps.saas) {
     const s = apps.saas;
     if (s.plans.length) add("pricing", s.navLabel, true);
@@ -68,5 +72,5 @@ export function appLinks(apps: PublicApps, taken: string[] = []): AppLink[] {
 
 /** The first part of a path that an installed app would use, so owners can be warned about clashes. */
 export const APP_PATHS: Record<string, string[]> = {
-  store: ["shop"], directory: ["directory"], properties: ["properties"], saas: ["pricing", "early-access", "roadmap", "changelog"], events: ["events"], jobs: ["careers"],
+  store: ["shop"], directory: ["directory"], properties: ["properties"], saas: ["pricing", "early-access", "roadmap", "changelog"], events: ["events"], jobs: ["careers"], blog: ["blog"],
 };

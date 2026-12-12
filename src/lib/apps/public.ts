@@ -8,7 +8,7 @@ import { normalizeSeo, type SeoSettings } from "./seo";
 import { normalizeBookings } from "./bookings";
 import { normalizeReviews, normalizeSummary } from "./reviews";
 import { normalizeSignups } from "./signups";
-import { normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore, type CollectionApp } from "./collections";
+import { normalizeBlog, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore, type CollectionApp } from "./collections";
 import type { PublicApps } from "./site-pages";
 import { STORE_ENABLED } from "./catalog";
 
@@ -41,6 +41,7 @@ export const loadPublicSite = cache(async (slug: string) => {
       saas: a.saas ? normalizeSaas(a.saas) : null,
       events: a.events ? normalizeEvents(a.events) : null,
       jobs: a.jobs ? normalizeJobs(a.jobs) : null,
+      blog: a.blog ? normalizeBlog(a.blog) : null,
     } satisfies PublicApps,
   };
 });

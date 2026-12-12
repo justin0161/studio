@@ -46,7 +46,7 @@ async function cleaningContext(supabase: Awaited<ReturnType<typeof createClient>
   return kind === "event" ? { timezone: normalizeEvents(data?.settings).timezone } : { categories: normalizeDirectory(data?.settings).categories };
 }
 
-export async function saveItem(siteId: string, input: { id?: string; kind: string; status: string; featured?: boolean; data: unknown }): Promise<ActionResult<{ item: Item }>> {
+export async function saveItem(siteId: string, input: { id?: string; kind: string; status: string; featured?: boolean; data: unknown; slug?: string }): Promise<ActionResult<{ item: Item }>> {
   if (!isKind(input.kind)) return { ok: false, error: "Unknown item." };
   const kind = input.kind;
   const status = STATUSES.includes(input.status as ItemStatus) ? (input.status as ItemStatus) : "draft";
@@ -58,6 +58,14 @@ export async function saveItem(siteId: string, input: { id?: string; kind: strin
   const gaps = missing(kind, data);
   if (gaps.length && status === "published") return { ok: false, error: `Add ${gaps.join(", ").toLowerCase()} before publishing this ${def.noun}.` };
   if (!data.title) return { ok: false, error: `Give the ${def.noun} a name.` };
+  // A blog post is dated the day it first goes live, unless the owner picked a date.
+  if (kind === "post" && status === "published" && !data.date) data.date = new Date().toISOString().slice(0, 10);
+  // Blog posts can have a web address the owner chooses.
+  const wanted = kind === "post" && typeof input.slug === "string" ? slugify(input.slug, 80) : "";
+  if (wanted) {
+    const { data: clash } = await supabase.from("app_items").select("id").eq("site_id", siteId).eq("kind", kind).eq("slug", wanted).neq("id", input.id ?? "00000000-0000-0000-0000-000000000000").limit(1);
+    if (clash?.length) return { ok: false, error: `Another ${def.noun} already uses the address /${def.path}/${wanted}. Choose a different one.` };
+  }
   const values = { data, status, featured: input.featured === true, ...(def.fields.some((f) => f.column === "stock") ? { stock: stock ?? null } : {}), ...(def.fields.some((f) => f.column === "capacity") ? { capacity: capacity ?? null } : {}) };
 
   let row;
@@ -68,7 +76,7 @@ export async function saveItem(siteId: string, input: { id?: string; kind: strin
     if (typeof capacity === "number" && capacity < (before.taken as number)) return { ok: false, error: `${before.taken} people are already going, so there must be at least ${before.taken} places.` };
     // The web address follows the name until the item has been live, then stays put so links keep working.
     const renamed = (before.data as Record<string, unknown>)?.title !== data.title && before.status !== "published";
-    const slug = renamed ? await freeSlug(supabase, siteId, kind, String(data.title), input.id) : before.slug;
+    const slug = wanted || (renamed ? await freeSlug(supabase, siteId, kind, String(data.title), input.id) : before.slug);
     const res = await supabase.from("app_items").update({ ...values, slug }).eq("id", input.id).eq("site_id", siteId).select(COLUMNS).single();
     if (res.error) return { ok: false, error: "Couldn't save. Please try again." };
     row = res.data;
@@ -76,7 +84,7 @@ export async function saveItem(siteId: string, input: { id?: string; kind: strin
     const { count } = await supabase.from("app_items").select("id", { count: "exact", head: true }).eq("site_id", siteId).eq("kind", kind);
     if ((count ?? 0) >= 2000) return { ok: false, error: `This website already has the most ${def.plural} (2,000).` };
     const res = await supabase.from("app_items").insert({
-      ...values, site_id: siteId, workspace_id: ctx.workspace.id, app_id: def.app, kind, slug: await freeSlug(supabase, siteId, kind, String(data.title)),
+      ...values, site_id: siteId, workspace_id: ctx.workspace.id, app_id: def.app, kind, slug: wanted || await freeSlug(supabase, siteId, kind, String(data.title)),
     }).select(COLUMNS).single();
     if (res.error) return { ok: false, error: res.error.code === "42501" ? "You don't have permission to do that." : "Couldn't save. Please try again." };
     row = res.data;

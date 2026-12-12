@@ -31,8 +31,14 @@ async function appMetadata(site: Site, route: AppRoute, path: string[]): Promise
   const image = m.image || site.seo?.social.image || undefined;
   return {
     title: { absolute: m.title }, description: m.description || undefined,
-    alternates: site.seo ? { canonical: url } : undefined,
-    openGraph: { type: "website", url, title: m.title, description: m.description || undefined, siteName: site.doc.brand.name, images: image ? [{ url: image, alt: m.title }] : undefined },
+    alternates: {
+      ...(site.seo || route.app === "blog" ? { canonical: url } : {}),
+      ...(route.app === "blog" ? { types: { "application/rss+xml": [{ url: `${await siteBaseUrl(site.slug)}/rss.xml`, title: `${site.apps.blog?.title ?? "Blog"} | ${site.doc.brand.name}` }] } } : {}),
+    },
+    openGraph: m.article
+      ? { type: "article", url, title: m.title, description: m.description || undefined, siteName: site.doc.brand.name, images: image ? [{ url: image, alt: m.title }] : undefined,
+        publishedTime: m.article.published, modifiedTime: m.article.modified, authors: m.article.author ? [m.article.author] : undefined, tags: m.article.tags, section: m.article.section || undefined }
+      : { type: "website", url, title: m.title, description: m.description || undefined, siteName: site.doc.brand.name, images: image ? [{ url: image, alt: m.title }] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title: m.title, description: m.description || undefined, images: image ? [image] : undefined },
   };
 }
