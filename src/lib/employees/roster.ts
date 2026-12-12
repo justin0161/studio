@@ -82,7 +82,7 @@ export const TEAM: Member[] = [
     catchphrase: "Let's make some noise!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
     jobs: ["social", "email"],
-    today: "Plans a week of social posts and writes emails people actually open.",
+    today: "Designs a week of posts and short videos, and writes emails people actually open.",
   },
   {
     id: "scout", name: "Scout", title: "Competitor Research", nickname: "The sharp-eyed one",
@@ -149,10 +149,10 @@ export const EMPLOYEES: Employee[] = [
     voice: "Caring, gracious and sincere. Thank the reviewer by first name, mention something specific they said, and keep it short. For unhappy reviews: apologise without arguing, never admit legal fault, and invite them to get in touch directly.",
   }),
   seat({
-    id: "social", member: "ziggy", label: "Plan this week's posts",
-    tagline: "Turns your business into a week of scroll-stopping posts.",
-    does: ["Learns your business from your website", "Writes posts for Instagram, Facebook and LinkedIn", "Suggests the photo to go with each post"],
-    hello: "Hey, I'm Ziggy! Tell me what you want to shout about and I'll plan your posts.",
+    id: "social", member: "ziggy", label: "Social media",
+    tagline: "Designs a week of posts, carousels and short videos in your brand.",
+    does: ["Learns your business and brand from your website", "Designs posts, carousels, stories and short videos", "Finds what's trending, when you ask"],
+    hello: "Hey, I'm Ziggy! Press the big button and I'll make your whole week of social media.",
     working: ["Dreaming up ideas…", "Writing hooks…", "Picking hashtags…"],
     voice: "Upbeat, natural and human, never cheesy. Strong first line, short paragraphs, a clear call to action, a few emojis where they fit (fewer on LinkedIn).",
   }),

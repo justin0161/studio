@@ -50,11 +50,11 @@ export async function checkAiAllowed(supabase: SupabaseClient, ctx: AppContext, 
 
 export async function recordUsage(
   supabase: SupabaseClient, ctx: AppContext,
-  r: { kind: AiKind; siteId?: string | null; demo: boolean; model: string; input?: number; output?: number; success?: boolean; error?: string },
+  r: { kind: AiKind; siteId?: string | null; demo: boolean; model: string; input?: number; output?: number; success?: boolean; error?: string; extraUsd?: number },
 ) {
   await supabase.from("ai_usage").insert({
     workspace_id: ctx.workspace.id, user_id: ctx.userId, site_id: r.siteId ?? null, kind: r.kind, model: r.demo ? "demo" : r.model, demo: r.demo,
-    input_tokens: r.input ?? 0, output_tokens: r.output ?? 0, cost_usd: r.demo ? 0 : costUsd(r.model, r.input ?? 0, r.output ?? 0),
+    input_tokens: r.input ?? 0, output_tokens: r.output ?? 0, cost_usd: r.demo ? 0 : costUsd(r.model, r.input ?? 0, r.output ?? 0) + (r.extraUsd ?? 0),
     success: r.success ?? true, error: r.error?.slice(0, 500) ?? null,
   });
 }

@@ -261,3 +261,38 @@ export async function claudeTask(opts: { model: string; system: string; prompt: 
   const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   return { json: extractJson(text), input: msg.usage.input_tokens, output: msg.usage.output_tokens, model: msg.model ?? opts.model };
 }
+
+export type WebSource = { url: string; title: string };
+
+/**
+ * A task that may search the web first (Claude's web search tool, capped by maxSearches).
+ * Only used when someone asks for it, because every search costs extra. Returns the JSON answer
+ * plus the pages Claude actually looked at, so the result can show its sources.
+ */
+export async function claudeResearch(opts: { model: string; system: string; prompt: string; maxSearches?: number; maxTokens?: number }): Promise<{ json: unknown; sources: WebSource[]; input: number; output: number; searches: number; model: string }> {
+  const messages: Anthropic.Messages.MessageParam[] = [{ role: "user", content: opts.prompt }];
+  const sources = new Map<string, WebSource>();
+  let input = 0, output = 0, searches = 0, model = opts.model, text = "";
+  // The server runs the searches; a long research turn can pause, so resume it a couple of times at most.
+  for (let round = 0; round < 3; round++) {
+    const msg = await client().messages.create({
+      model: opts.model,
+      max_tokens: opts.maxTokens ?? 8000,
+      system: opts.system,
+      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: opts.maxSearches ?? 5 }],
+      messages,
+    });
+    input += msg.usage.input_tokens; output += msg.usage.output_tokens; model = msg.model ?? model;
+    searches += msg.usage.server_tool_use?.web_search_requests ?? 0;
+    for (const b of msg.content) {
+      if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+        for (const r of b.content) if (r.type === "web_search_result" && /^https:\/\//.test(r.url)) sources.set(r.url, { url: r.url, title: String(r.title ?? "").slice(0, 200) });
+      }
+    }
+    text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    if (msg.stop_reason === "refusal") throw new Error("This request was declined.");
+    if (msg.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: msg.content });
+  }
+  return { json: extractJson(text), sources: [...sources.values()].slice(0, 12), input, output, searches, model };
+}

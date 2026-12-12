@@ -1,0 +1,145 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { canEdit, getContext } from "@/lib/data";
+import { sameOrigin } from "@/lib/http/origin";
+import { aiLive } from "@/lib/config";
+import { getCurrentSite } from "@/lib/current-site";
+import { siteHref } from "@/lib/domains";
+import { normalizeDoc } from "@/lib/site/schema";
+import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
+import { claudeResearch, claudeTask } from "@/lib/ai/claude";
+import { factsFromDoc } from "@/lib/employees/work";
+import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
+import {
+  brandKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, planPrompt, remixPrompt, templateIdeas, templatePlan, trendsPrompt,
+  type SocialPlatform, type SocialTrend, type TrendReport,
+} from "@/lib/employees/social";
+
+export const maxDuration = 300;
+
+/** Each web search Claude runs costs about a cent on top of the words it reads and writes. */
+const SEARCH_USD = 0.01;
+const MAX_SEARCHES = 5;
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const err = (status: number, error: string) => NextResponse.json({ error }, { status });
+
+/**
+ * Ziggy's social studio. Actions: "plan" (a week, or one post), "ideas", "trends" (searches the web,
+ * only when the owner presses the button), "remix" (rewrite one piece) and "save" (keep the owner's edits).
+ * Nothing is ever posted: the owner downloads, copies or shares it themselves.
+ */
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return err(403, "Bad origin");
+  const ctx = await getContext();
+  if (!canEdit(ctx.role)) return err(403, "You have view-only access.");
+  if (!hasAiTeam(ctx.plan)) return err(402, `Ziggy comes with the ${AI_TEAM_PLAN} plan. Upgrade to put him to work.`);
+  let b: Record<string, unknown>;
+  try { b = (await req.json()) ?? {}; } catch { return err(400, "Invalid request"); }
+
+  const site = await getCurrentSite();
+  if (!site) return err(400, "Create a website first, so Ziggy knows your business.");
+  const supabase = await createClient();
+  const { data: row } = await supabase.from("sites").select("id,name,slug,status,draft").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  if (!row) return err(404, "Website not found.");
+  const href = row.status === "published" ? siteHref(row.slug) : "";
+  const origin = new URL(req.url).origin;
+  const url = href.startsWith("/") ? origin + href : href;
+  const doc = normalizeDoc(row.draft);
+  const f = factsFromDoc(doc, url);
+  const kit = brandKit(doc, url);
+  const photos = kit.photos.length;
+  const action = str(b.action, 20);
+  const today = new Date();
+  const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter((p): p is SocialPlatform => ["instagram", "facebook", "linkedin", "tiktok"].includes(String(p)));
+  const ps: SocialPlatform[] = platforms.length ? platforms : ["instagram", "facebook", "tiktok"];
+  const topic = str(b.topic, 800);
+
+  // Saving the owner's edits costs nothing and needs no AI.
+  if (action === "save") {
+    const workId = str(b.workId, 40);
+    const plan = checkPlan(b.plan, photos);
+    if (!UUID.test(workId) || !plan) return err(400, "There was nothing to save.");
+    const { error } = await supabase.from("employee_work").update({ result: plan, title: plan.title.slice(0, 200), updated_at: new Date().toISOString() })
+      .eq("id", workId).eq("workspace_id", ctx.workspace.id).eq("employee", "social");
+    if (error) return err(500, "Couldn't save your changes. Try again.");
+    return NextResponse.json({ ok: true });
+  }
+
+  if (!["plan", "ideas", "trends", "remix"].includes(action)) return err(400, "Unknown action.");
+  try { await checkAiAllowed(supabase, ctx, { costOnly: true }); }
+  catch (e) { if (e instanceof LimitError) return err(429, e.message); throw e; }
+
+  const live = aiLive();
+  const { model } = live ? await getAiSettings(supabase) : { model: "demo" };
+  const usage = async (r: { model: string; input?: number; output?: number; success: boolean; error?: string; searches?: number }) =>
+    recordUsage(supabase, ctx, { kind: "employee", siteId: row.id, demo: !live, model: r.model, input: r.input, output: r.output, success: r.success, error: r.error, extraUsd: (r.searches ?? 0) * SEARCH_USD });
+
+  /* -------- trends: only on request, and only with live AI (no made-up trends) */
+  if (action === "trends") {
+    if (!live) return err(503, "Trend search needs live AI, which isn't switched on for Caspa Studio yet. Ziggy's ideas still work.");
+    const p = trendsPrompt(f, ps, today);
+    try {
+      const r = await claudeResearch({ model, ...p, maxSearches: MAX_SEARCHES });
+      const trends = checkTrends(r.json);
+      await usage({ model: r.model, input: r.input, output: r.output, success: trends.length > 0, searches: r.searches });
+      if (!trends.length) return err(502, "Ziggy couldn't find clear trends this time. Try again in a moment.");
+      const report: TrendReport = { v: 2, kind: "trends", trends, sources: r.sources, searchedAt: today.toISOString() };
+      const { data: saved } = await supabase.from("employee_work").insert({ workspace_id: ctx.workspace.id, site_id: row.id, employee: "social", title: `Trends for ${row.name}`.slice(0, 200), result: report, live: true, status: "ready" }).select("id").maybeSingle();
+      return NextResponse.json({ report, workId: saved?.id ?? null, searches: r.searches });
+    } catch (e) {
+      await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" });
+      return err(502, "The trend search didn't work this time. Try again in a moment.");
+    }
+  }
+
+  /* -------- ideas */
+  if (action === "ideas") {
+    if (live) {
+      try {
+        const r = await claudeTask({ model, ...ideasPrompt(f, topic, today), maxTokens: 3000 });
+        const ideas = checkIdeas(r.json);
+        await usage({ model: r.model, input: r.input, output: r.output, success: ideas.length > 0 });
+        if (ideas.length) return NextResponse.json({ ideas, live: true });
+      } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
+    } else await usage({ model: "demo", success: true });
+    return NextResponse.json({ ideas: templateIdeas(f), live: false, fallback: live });
+  }
+
+  /* -------- remix one piece */
+  if (action === "remix") {
+    const piece = checkPiece(b.piece, photos);
+    if (!piece) return err(400, "Choose a post to rewrite.");
+    if (!live) return err(503, "Rewriting needs live AI, which isn't switched on yet. You can still edit the words yourself.");
+    try {
+      const r = await claudeTask({ model, ...remixPrompt(f, piece, str(b.ask, 400), photos), maxTokens: 3000 });
+      const raw = (r.json as { pieces?: unknown[] } | null)?.pieces?.[0] ?? r.json;
+      const out = checkPiece(raw, photos, piece.day);
+      await usage({ model: r.model, input: r.input, output: r.output, success: !!out });
+      if (out) return NextResponse.json({ piece: { ...out, id: piece.id, day: piece.day } });
+    } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
+    return err(502, "Ziggy couldn't rewrite that one just now. Try again in a moment.");
+  }
+
+  /* -------- plan: a week, or one post */
+  const days = Number(b.days) === 1 ? 1 : 7;
+  const t = (b.trend ?? null) as Record<string, unknown> | null;
+  const trend: SocialTrend | null = t && typeof t.title === "string" ? { title: str(t.title, 90), what: str(t.what, 280), idea: str(t.idea, 280), format: "reel", platforms: ps } : null;
+  const opts = { days, topic, platforms: ps, trend, today };
+  let plan = null, isLive = false;
+  if (live) {
+    try {
+      const r = await claudeTask({ model, ...planPrompt(f, kit, opts), maxTokens: days === 1 ? 3000 : 12000 });
+      plan = checkPlan(r.json, photos);
+      isLive = !!plan;
+      await usage({ model: r.model, input: r.input, output: r.output, success: !!plan });
+    } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
+  } else await usage({ model: "demo", success: true });
+  const fallback = live && !plan;
+  plan ??= templatePlan(f, kit, opts);
+
+  const { data: saved } = await supabase.from("employee_work").insert({
+    workspace_id: ctx.workspace.id, site_id: row.id, employee: "social", title: plan.title.slice(0, 200), result: plan, live: isLive, status: "ready",
+  }).select("id").maybeSingle();
+  return NextResponse.json({ plan, live: isLive, fallback, workId: saved?.id ?? null });
+}

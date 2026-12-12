@@ -6,6 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { DESK_ALIASES, employeeById, hasAiTeam } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
+import { SocialStudio } from "@/components/employees/social/SocialStudio";
+import { brandKit, templatePlan } from "@/lib/employees/social";
+import { factsFromDoc } from "@/lib/employees/work";
+import { normalizeDoc } from "@/lib/site/schema";
+import { siteHref } from "@/lib/domains";
+import { aiLive } from "@/lib/config";
+import { headers } from "next/headers";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const e = employeeById((await params).id);
@@ -33,6 +40,24 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     loadWork(supabase, ctx, sid, e.id),
     e.id === "enquiry" || e.id === "review" ? loadDuty(supabase, ctx, sid) : Promise.resolve(null),
   ]);
+  // Ziggy has his own studio: he designs posts, carousels and videos in the business's brand.
+  if (e.id === "social") {
+    const locked = !hasAiTeam(ctx.plan);
+    let kit = null, preview = null;
+    if (site) {
+      const { data } = await supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+      if (data) {
+        const h = await headers();
+        const href = data.status === "published" ? siteHref(data.slug) : "";
+        const url = href.startsWith("/") ? `https://${h.get("host") ?? ""}${href}` : href;
+        const doc = normalizeDoc(data.draft);
+        kit = brandKit(doc, url);
+        if (locked) preview = templatePlan(factsFromDoc(doc, url), kit, { days: 7, topic: "", platforms: ["instagram", "facebook", "tiktok"], today: new Date() });
+      }
+    }
+    return <SocialStudio kit={kit} preview={preview} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
+  }
+
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
   if (e.id === "enquiry") leads = await loadLeads(supabase, ctx, sid);
   if (e.id === "review") reviews = await loadReviews(supabase, ctx, sid);
