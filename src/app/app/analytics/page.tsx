@@ -1,94 +1,239 @@
 import type { Metadata } from "next";
-import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
-import { BarChart3, Eye, MousePointerClick, Send, Users } from "lucide-react";
-import { Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Eye, Globe, Info, Mail, Monitor, Search, Share2, Smartphone, Tablet, Users } from "lucide-react";
 import { getContext } from "@/lib/data";
+import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
 import { cn, daysAgo } from "@/lib/utils";
+import { normalizeDoc } from "@/lib/site/schema";
+import { siteAddress, siteHref } from "@/lib/domains";
+import { change, pageName, searchVisitors, summarise, type Source, type VisitRow } from "@/lib/analytics";
+import { VisitorsChart } from "@/components/analytics/VisitorsChart";
 
 export const metadata: Metadata = { title: "Analytics" };
 
-function TopList({ title, rows, total, empty }: { title: string; rows: [string, number][]; total: number; empty: string }) {
+const PERIODS = [7, 30, 90] as const;
+const nf = (n: number) => n.toLocaleString("en-GB");
+const people = (n: number) => (n === 1 ? "1 person" : `${nf(n)} people`);
+
+/** "↑ 18%" in green, "↓ 5%" in red, or a quiet note when there's nothing to compare. */
+function Change({ pct, days }: { pct: number | null; days: number }) {
+  if (pct === null) return <span className="text-[12px] text-ink-3">{`Nothing to compare with the ${days} days before`}</span>;
+  if (pct === 0) return <span className="text-[12px] text-ink-3">{`Same as the ${days} days before`}</span>;
+  const up = pct > 0;
   return (
-    <Card>
-      <CardHeader title={title} />
-      {rows.length === 0 ? <p className="px-5 py-8 text-center text-sm text-ink-3">{empty}</p> : (
-        <ul className="space-y-1 p-3">
-          {rows.map(([k, v]) => (
-            <li key={k} className="relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-2 text-sm">
-              <span className="absolute inset-y-0 start-0 rounded-lg bg-accent-soft" style={{ width: `${Math.max(4, (v / total) * 100)}%` }} />
-              <span className="relative truncate">{k}</span><span className="relative tabular-nums text-ink-2">{v.toLocaleString("en-GB")}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink-3">
+      <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-px font-semibold", up ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}>
+        {up ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}{`${Math.abs(pct)}%`}
+      </span>
+      {`vs the ${days} days before`}
+    </span>
   );
 }
 
+function Tile({ icon: Icon, label, value, meaning, pct, days }: { icon: typeof Users; label: string; value: number; meaning: string; pct: number | null; days: number }) {
+  return (
+    <div className="flex flex-col rounded-2xl bg-panel p-4 shadow-card sm:p-5">
+      {/* On a phone the number sits beside its label, so three tiles don't fill the screen. */}
+      <div className="flex items-start justify-between gap-3 sm:block">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-[13px] font-medium text-ink-2"><Icon className="size-4 text-ink-3" />{label}</p>
+          <p className="mt-2.5 hidden text-[2.1rem] font-semibold leading-none tracking-[-0.04em] sm:block">{nf(value)}</p>
+          <p className="mt-1 text-[12.5px] text-ink-3 sm:mt-1.5">{meaning}</p>
+        </div>
+        <p className="shrink-0 text-[1.75rem] font-semibold leading-none tracking-[-0.04em] sm:hidden">{nf(value)}</p>
+      </div>
+      <div className="mt-auto pt-2.5 sm:pt-3"><Change pct={pct} days={days} /></div>
+    </div>
+  );
+}
+
+/** A short ranked list: name on the left, number on the right, a thin bar for the share. */
+function Ranked({ rows, total }: { rows: { key: string; label: React.ReactNode; sub?: string; n: number }[]; total: number }) {
+  return (
+    <ul className="space-y-3.5">
+      {rows.map((r) => {
+        const share = total ? Math.round((r.n / total) * 100) : 0;
+        return (
+          <li key={r.key}>
+            <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+              <span className="min-w-0 truncate font-medium">{r.label}{r.sub && <span className="ms-1.5 font-normal text-ink-3">{r.sub}</span>}</span>
+              <span className="shrink-0 tabular-nums text-ink-2">{nf(r.n)}<span className="ms-1.5 text-[12px] text-ink-3">{`${share}%`}</span></span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-soft" aria-hidden>
+              <div className="h-full rounded-full bg-accent/70" style={{ width: `${Math.max(2, share)}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl bg-panel p-5 shadow-card">
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
+      {hint && <p className="mt-0.5 text-[12.5px] text-ink-3">{hint}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+const KIND_ICON = { search: Search, social: Share2, direct: Globe, website: ArrowUpRight } as const;
+
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const sp = await searchParams;
-  const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
+  const days = (PERIODS as readonly number[]).includes(Number(sp.days)) ? Number(sp.days) : 30;
   const ctx = await getContext();
-  const supabase = await createClient();
-  // Only the website picked in the switcher.
   const site = await getCurrentSite();
-  const since = daysAgo(days);
-  const { data: rows } = await supabase.from("page_views").select("site_id,path,referrer_host,device,visitor_hash,event,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000").gte("created_at", since.toISOString()).order("created_at", { ascending: false }).limit(50000);
-  const all = rows ?? [];
-  const views = all.filter((r) => r.event === "pageview");
-  const visitors = new Set(views.map((v) => v.visitor_hash)).size;
-  const forms = all.filter((r) => r.event === "form_submit").length;
-  const ctas = all.filter((r) => r.event === "cta_click").length;
-  const count = (arr: string[]) => [...arr.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const pages = count(views.map((v) => v.path));
-  const refs = count(views.map((v) => v.referrer_host || "Direct / none"));
-  const devices = count(views.map((v) => v.device ?? "unknown"));
-  const byDay = new Map<string, number>();
-  for (let i = days - 1; i >= 0; i--) byDay.set(daysAgo(i).toISOString().slice(0, 10), 0);
-  views.forEach((v) => { const d = v.created_at.slice(0, 10); if (byDay.has(d)) byDay.set(d, byDay.get(d)! + 1); });
-  const series = [...byDay];
-  const maxDay = Math.max(1, ...series.map(([, n]) => n));
-  const link = (o: { days: number }) => `/app/analytics?days=${o.days}`;
+
+  const header = (
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="flex items-center gap-2.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]"><BarChart3 className="size-6 text-accent" />Analytics</h1>
+        <p className="mt-1 text-[14px] text-ink-3">{site ? `Who visits ${site.name}, and how they find it.` : "Who visits your website, and how they find it."}</p>
+      </div>
+      {site && (
+        <nav aria-label="Time period" className="flex w-fit gap-0.5 rounded-[10px] bg-soft p-[3px]">
+          {PERIODS.map((d) => (
+            <Link key={d} href={`/app/analytics?days=${d}`} aria-current={days === d ? "page" : undefined}
+              className={cn("flex h-8 items-center rounded-[8px] px-3 text-[13px] font-medium transition", days === d ? "bg-panel text-ink shadow-card" : "text-ink-3 hover:text-ink")}>
+              {`${d} days`}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+
+  if (!site) {
+    return (
+      <div className="animate-fade-up">
+        {header}
+        <div className="rounded-2xl bg-panel px-6 py-14 text-center shadow-card">
+          <p className="text-[16px] font-semibold">Create a website to see who visits it</p>
+          <Link href="/app/create" className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Create a website<ArrowRight className="size-4" /></Link>
+        </div>
+      </div>
+    );
+  }
+
+  const supabase = await createClient();
+  // This period and the one before it, so every number can say whether it went up or down.
+  const start = daysAgo(days - 1); start.setUTCHours(0, 0, 0, 0);
+  const prevStart = new Date(start.getTime() - days * 86_400_000);
+  const [{ data: rows }, { data: siteRow }, { data: domains }] = await Promise.all([
+    supabase.from("page_views").select("path,referrer_host,device,visitor_hash,event,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", site.id).gte("created_at", prevStart.toISOString()).order("created_at", { ascending: true }).limit(100000),
+    supabase.from("sites").select("draft").eq("id", site.id).single(),
+    supabase.from("domains").select("hostname").eq("site_id", site.id),
+  ]);
+  const all = (rows ?? []) as VisitRow[];
+  const cut = start.toISOString();
+  const own = [siteAddress(site.slug), ...(domains ?? []).map((d) => d.hostname as string)].filter((h) => !h.startsWith("/"));
+  const now = summarise(all.filter((r) => r.created_at >= cut), start, days, own);
+  const before = summarise(all.filter((r) => r.created_at < cut), prevStart, days, own);
+  const live = site.status === "published";
+
+  const doc = normalizeDoc(siteRow?.draft);
+  const titles = Object.fromEntries(doc.pages.map((p) => [p.slug, p.slug === "" ? "Home page" : p.title]));
+
+  // Nothing at all in this period.
+  if (now.views === 0 && now.messages === 0) {
+    return (
+      <div className="animate-fade-up">
+        {header}
+        <div className="rounded-2xl bg-panel px-6 py-14 text-center shadow-card">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Users className="size-5" /></span>
+          <p className="mt-4 text-[16px] font-semibold">{live ? `No visitors in the last ${days} days yet` : "Your website isn't live yet"}</p>
+          <p className="mx-auto mt-1.5 max-w-md text-[14px] text-ink-3">
+            {live ? "Share your link on social media, in emails and on Google so people can find you. Visits show up here within a minute." : "Publish it and every visit will be counted here, without cookies, so you don't need a cookie banner."}
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {live
+              ? <a href={siteHref(site.slug)} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open my website<ArrowUpRight className="size-4" /></a>
+              : <Link href={`/editor/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open the editor to publish<ArrowRight className="size-4" /></Link>}
+            {live && days < 90 && <Link href="/app/analytics?days=90" className="inline-flex h-10 items-center rounded-xl px-4 text-[13.5px] font-medium text-ink-2 hover:bg-soft">Look at the last 90 days</Link>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const topSource = now.sources[0];
+  const topPage = now.pages[0];
+  const visitorChange = change(now.visitors, before.visitors);
+  const fromSearch = searchVisitors(now);
+  const sourceTotal = now.sources.reduce((n, s) => n + s.visitors, 0);
+  const shownSources: Source[] = now.sources.slice(0, 5);
+  const otherSources = now.sources.slice(5).reduce((n, s) => n + s.visitors, 0);
+  const deviceTotal = now.devices.phone + now.devices.computer + now.devices.tablet;
+  const best = now.daily.reduce((a, b) => (b[1] > a[1] ? b : a), now.daily[0]);
+
+  // The whole picture in a sentence or two, from the real numbers.
+  const trend = visitorChange === null ? "" : visitorChange > 0 ? `, ${visitorChange}% more than the ${days} days before` : visitorChange < 0 ? `, ${Math.abs(visitorChange)}% fewer than the ${days} days before` : ", the same as the period before";
+  const how = topSource ? (topSource.kind === "direct" ? "Most typed in your address or used a bookmark" : `Most found you through ${topSource.name}`) : "";
+  const page = !topPage ? "" : topPage.path === "/" ? "your home page was viewed most" : `the most viewed page was ${pageName(topPage.path, titles)}`;
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<BarChart3 />} title="Analytics" description={`How many people visit ${site?.name ?? "your website"}. Cookie-free, so no banner needed.`} />
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="ms-auto flex gap-1 rounded-full bg-soft p-1 text-[13px]">
-          {[7, 30, 90].map((d) => <Link key={d} href={link({ days: d })} className={cn("rounded-full px-3.5 py-1.5", days === d ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>{d} days</Link>)}
-        </div>
+      {header}
+
+      {/* In plain words */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent-soft/70 to-panel p-5 shadow-card ring-1 ring-inset ring-accent/10 sm:p-6">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{`The last ${days} days`}</p>
+        <p className="mt-2 max-w-3xl text-[17px] leading-relaxed text-ink sm:text-[18px]">
+          {`${people(now.visitors)} visited ${site.name}${trend}.`}
+          {how && ` ${how}${page ? `, and ${page}` : ""}.`}
+          {now.messages > 0 && ` ${now.messages === 1 ? "1 person sent you a message" : `${nf(now.messages)} people sent you a message`} through your contact form.`}
+        </p>
+      </section>
+
+      {/* Three numbers that matter */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <Tile icon={Users} label="Visitors" value={now.visitors} meaning="People who came to your website" pct={visitorChange} days={days} />
+        <Tile icon={Eye} label="Pages viewed" value={now.views} meaning={now.visitors ? `About ${Math.max(1, Math.round((now.views / now.visitors) * 10) / 10)} pages per visitor` : "Every page someone opened"} pct={change(now.views, before.views)} days={days} />
+        <Tile icon={Mail} label="Messages" value={now.messages} meaning="Sent through your contact form" pct={change(now.messages, before.messages)} days={days} />
       </div>
-      {all.length === 0 ? (
-        <Card><EmptyState icon={<BarChart3 className="size-5" />} title="No visits recorded yet" description="Analytics start once this website is published and people visit it. Share your link to get your first visitors." /></Card>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="Page views" value={views.length.toLocaleString("en-GB")} icon={<Eye className="size-4" />} />
-            <Stat label="Unique visitors" value={visitors.toLocaleString("en-GB")} hint="Counted per day, no cookies" icon={<Users className="size-4" />} />
-            <Stat label="Button clicks" value={ctas.toLocaleString("en-GB")} icon={<MousePointerClick className="size-4" />} />
-            <Stat label="Form submissions" value={forms.toLocaleString("en-GB")} hint={views.length ? `${((forms / Math.max(1, visitors)) * 100).toFixed(1)}% of visitors` : undefined} icon={<Send className="size-4" />} />
-          </div>
-          <Card className="mt-6 p-5">
-            <p className="text-[15px] font-semibold">Page views per day</p>
-            <div className="mt-5 flex h-40 items-end gap-[3px]">
-              {series.map(([d, n]) => (
-                <div key={d} className="group relative flex-1">
-                  <div className="w-full rounded-t bg-accent/80 transition group-hover:bg-accent" style={{ height: `${Math.max(n ? 4 : 1, (n / maxDay) * 150)}px`, opacity: n ? 1 : 0.25 }} />
-                  <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2 py-1 text-[11px] text-on-ink group-hover:block">{d.slice(5)}: {n}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex justify-between text-[11px] text-ink-3"><span>{series[0][0]}</span><span>Today</span></div>
-          </Card>
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <TopList title="Popular pages" rows={pages} total={views.length} empty="No page views yet" />
-            <TopList title="Traffic sources" rows={refs} total={views.length} empty="No referrers yet" />
-            <TopList title="Devices" rows={devices} total={views.length} empty="No data yet" />
-          </div>
-        </>
-      )}
+
+      {/* Over time */}
+      <section className="mt-5 rounded-2xl bg-panel p-5 shadow-card sm:p-6">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Visitors per day</h2>
+          {best[1] > 0 && <p className="text-[12.5px] text-ink-3">{`Busiest day: ${new Date(`${best[0]}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} (${people(best[1])})`}</p>}
+        </div>
+        <VisitorsChart data={now.daily} />
+      </section>
+
+      {/* Where from, what they read, what they used */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <Section title="How people found you" hint={fromSearch ? `${people(fromSearch)} came from search engines like Google` : "No visitors from search engines yet"}>
+          <Ranked total={sourceTotal} rows={[
+            ...shownSources.map((s) => { const I = KIND_ICON[s.kind]; return { key: s.name, label: <span className="inline-flex items-center gap-2"><I className="size-3.5 shrink-0 text-ink-3" />{s.name}</span>, n: s.visitors }; }),
+            ...(otherSources ? [{ key: "other", label: "Other websites", n: otherSources }] : []),
+          ]} />
+        </Section>
+
+        <Section title="Most viewed pages">
+          <Ranked total={now.views} rows={now.pages.slice(0, 5).map((p) => ({ key: p.path, label: pageName(p.path, titles), sub: p.path === "/" ? undefined : p.path, n: p.views }))} />
+        </Section>
+
+        <Section title="What they used">
+          <Ranked total={deviceTotal} rows={[
+            { key: "phone", label: <span className="inline-flex items-center gap-2"><Smartphone className="size-3.5 text-ink-3" />Phone</span>, n: now.devices.phone },
+            { key: "computer", label: <span className="inline-flex items-center gap-2"><Monitor className="size-3.5 text-ink-3" />Computer</span>, n: now.devices.computer },
+            { key: "tablet", label: <span className="inline-flex items-center gap-2"><Tablet className="size-3.5 text-ink-3" />Tablet</span>, n: now.devices.tablet },
+          ].filter((r) => r.n > 0)} />
+          {deviceTotal > 0 && now.devices.phone / deviceTotal >= 0.5 && (
+            <p className="mt-4 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-2">Most visitors use a phone, so check how your website looks on one.</p>
+          )}
+        </Section>
+      </div>
+
+      <p className="mt-6 flex items-start justify-center gap-1.5 text-center text-[12px] leading-relaxed text-ink-3">
+        <Info className="mt-0.5 size-3.5 shrink-0" />
+        <span>Each visitor is counted once a day, without cookies, so you don&apos;t need a cookie banner. Search bots are left out.{now.clicks > 0 ? ` Visitors also clicked your buttons ${nf(now.clicks)} times.` : ""}</span>
+      </p>
     </div>
   );
 }
