@@ -1,5 +1,5 @@
 // The AI team, modelled in 3D. Rendered to images by render.mjs; see README.md.
-// Everyone is sculpted after Caspa, the mascot and manager: a round head on a soft body with a wavy hem,
+// Everyone is sculpted after Ghozio, the mascot and manager: a round head on a soft body with a wavy hem,
 // stubby arms, thick brows, the same eyes, the same lighting and a bold outline in their own
 // colour, so they read as one family.
 import * as THREE from "three";

@@ -37,7 +37,7 @@ type Props = {
   templates: PaletteTemplate[];
   /** How many themes there are in all. */
   templateTotal: number;
-  /** Hasn't seen the welcome intro yet, so Caspa flies in and plays it. */
+  /** Hasn't seen the welcome intro yet, so Ghozio flies in and plays it. */
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
@@ -146,7 +146,7 @@ const GROUPS: Group[] = [
     { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites", "/app/create"] },
     { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
     { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-    { href: "/app/rewards", label: "Caspa Points", icon: Ghost, match: ["/app/rewards"] },
+    { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] },
   ] },
 ];
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
@@ -192,7 +192,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Caspa Studio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
@@ -289,10 +289,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      {/* The menu scrolls; Ask Caspa, the plan and the account stay pinned at the foot. */}
+      {/* The menu scrolls; Ask Ghozio, the plan and the account stay pinned at the foot. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Caspa Studio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Ghozio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -375,7 +375,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
   } else if (top === "leads") crumbs.push({ label: "Enquiries" });
-  else if (top === "rewards") crumbs.push({ label: "Caspa Points" });
+  else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
   else if (top === "learn") {
     crumbs.push({ label: "Learn", href: parts[2] ? "/app/learn" : undefined });
     const c = parts[2] && findCourse(parts[2]);
@@ -499,7 +499,7 @@ export function AppShell(props: Props) {
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {props.currentSiteId
           ? <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
-          : <Link href="/app" aria-label="Caspa Studio home"><Logo className="text-[15px]" /></Link>}
+          : <Link href="/app" aria-label="Ghozio home"><Logo className="text-[15px]" /></Link>}
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />

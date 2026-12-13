@@ -52,7 +52,7 @@ function LockScreen({ wrong, setup }: { wrong: boolean; setup: { password: boole
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(50%_40%_at_50%_40%,rgba(56,225,255,.14),transparent_70%)]" />
       <div className="holo-panel relative w-full max-w-sm p-7 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#38e1ff]/10 text-[#38e1ff] ring-1 ring-[#38e1ff]/40"><Radar className="size-7" /></span>
-        <p className="holo-label mt-5">Caspa Studio</p>
+        <p className="holo-label mt-5">Ghozio</p>
         <h1 className="mt-1 text-[22px] font-semibold text-white">Admin page</h1>
         {ready ? (
           <form action={unlockAdminPage} className="mt-6 space-y-3 text-start">
@@ -104,7 +104,7 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
       <div className="relative mx-auto max-w-[1600px] px-4 pb-16 sm:px-6">
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#38e1ff]/15 py-4">
           {access.via === "account" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
-          <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Caspa Studio · Admin page</p>
+          <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Ghozio · Admin page</p>
           <nav aria-label="Time range" className="ms-auto flex gap-1 rounded-lg border border-[#38e1ff]/20 p-1">
             {RANGES.map((r) => (
               <Link key={r} href={`/admin/command?days=${r}`} aria-current={r === days ? "page" : undefined}

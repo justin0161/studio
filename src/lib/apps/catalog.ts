@@ -1,4 +1,4 @@
-// The app store catalogue. Apps are built into Caspa Studio and installed per
+// The app store catalogue. Apps are built into Ghozio and installed per
 // website; the site_apps table records installs and each app's settings.
 // Only apps that actually work are listed here.
 
@@ -58,7 +58,7 @@ export const APPS: AppDef[] = [
     colors: ["#34d399", "#059669"],
     icon: "search",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "One-click optimisation", text: "Titles, descriptions, business details and image descriptions written from your own content." },
       { title: "Google preview", text: "See exactly how each page will look in search results while you edit." },
@@ -84,7 +84,7 @@ export const APPS: AppDef[] = [
     colors: ["#60a5fa", "#2563eb"],
     icon: "calendar",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Your services", text: "List what people can book, how long each takes and the price." },
       { title: "Opening hours", text: "Set hours for each day, a minimum notice period and how far ahead people can book." },
@@ -109,7 +109,7 @@ export const APPS: AppDef[] = [
     colors: ["#fbbf24", "#d97706"],
     icon: "star",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Rating badge", text: "A small \"★ 4.9 · 23 reviews\" badge that opens your reviews on any page." },
       { title: "Write a review", text: "Customers leave a star rating and a few words, right on your website." },
@@ -135,7 +135,7 @@ export const APPS: AppDef[] = [
     colors: ["#a78bfa", "#7c3aed"],
     icon: "mail",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Popup or bar", text: "A centred popup after a few seconds, or a slim bar at the top of the page." },
       { title: "Rewards", text: "Reveal a discount code or freebie the moment someone signs up." },
@@ -160,7 +160,7 @@ export const APPS: AppDef[] = [
     colors: ["#2dd4bf", "#0f766e"],
     icon: "users",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Fills itself", text: "Enquiries, bookings, reviews and signups all land here automatically." },
       { title: "Brings in the past", text: "Everyone who's already been in touch is added when you install it." },
@@ -187,7 +187,7 @@ export const APPS: AppDef[] = [
     colors: ["#818cf8", "#4338ca"],
     icon: "workflow",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "When this, do that", text: "Simple rules anyone can set up, with no code." },
       { title: "Ready-made recipes", text: "Add proven workflows, like auto-publishing 5 star reviews, in one click." },
@@ -214,7 +214,7 @@ export const APPS: AppDef[] = [
     colors: ["#52525b", "#18181b"],
     icon: "qr",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Any page in one tap", text: "Choose a page on your website and the link is filled in for you." },
       { title: "Wi-Fi, calls and contacts", text: "Codes that join your Wi-Fi, call or text you, send an email, or save your contact card." },
@@ -235,7 +235,7 @@ export const APPS: AppDef[] = [
     colors: ["#38bdf8", "#0369a1"],
     icon: "directory",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Search and filter", text: "Instant search across names, descriptions and tags, plus category filters." },
       { title: "A page for every listing", text: "Photos, about, hours, and one-tap call, email, website and directions buttons." },
@@ -262,7 +262,7 @@ export const APPS: AppDef[] = [
     colors: ["#fb923c", "#c2410c"],
     icon: "home",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Sale and rent", text: "Prices per month or week for lets, Guide price and Offers over for sales." },
       { title: "Search that works", text: "Filter by price, bedrooms, type and area. Sort by newest or price." },
@@ -289,7 +289,7 @@ export const APPS: AppDef[] = [
     colors: ["#e879f9", "#a21caf"],
     icon: "rocket",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Pricing page", text: "Up to four plans, monthly and yearly prices, a highlighted plan and feature lists." },
       { title: "Waitlist with referrals", text: "Everyone gets a place and a share link. Friends who join move them up the list." },
@@ -317,7 +317,7 @@ export const APPS: AppDef[] = [
     colors: ["#f87171", "#b91c1c"],
     icon: "ticket",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Upcoming and past", text: "Events sort themselves by date, in your time zone." },
       { title: "RSVPs with limits", text: "Set the number of places, including guests. It never overbooks." },
@@ -343,7 +343,7 @@ export const APPS: AppDef[] = [
     colors: ["#fb923c", "#ea580c"],
     icon: "pen",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "As easy as email", text: "Type and format with simple buttons. No code, no layouts to fight with." },
       { title: "Drafts are saved for you", text: "Your writing saves itself while you work. Publish when you're ready." },
@@ -367,7 +367,7 @@ export const APPS: AppDef[] = [
     colors: ["#a8a29e", "#57534e"],
     icon: "briefcase",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Every detail candidates want", text: "Pay, location, workplace, contract and closing date up front." },
       { title: "A page per job", text: "Requirements and benefits as clear lists, and a shareable link." },
@@ -401,7 +401,7 @@ export const PARKED_APPS: AppDef[] = [
     colors: ["#f472b6", "#db2777"],
     icon: "cart",
     price: "Free",
-    developer: "Caspa Studio",
+    developer: "Ghozio",
     features: [
       { title: "Products that sell", text: "Photo galleries, sale prices, options like size or colour, categories and featured products." },
       { title: "Basket and checkout", text: "A smooth basket that remembers what's in it, and a checkout with your delivery options." },

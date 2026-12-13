@@ -693,7 +693,7 @@ export function AddToCalendar({ ev }: { ev: Ics }) {
     return `https://calendar.google.com/calendar/render?${u}`;
   }, [ev, ends]);
   function download() {
-    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Caspa Studio//Events//EN", "BEGIN:VEVENT",
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ghozio//Events//EN", "BEGIN:VEVENT",
       `UID:${icsDate(ev.starts)}-${Math.abs([...ev.url].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7))}@caspa`,
       `DTSTAMP:${icsDate(new Date().toISOString())}`, `DTSTART:${icsDate(ev.starts)}`, `DTEND:${icsDate(ends)}`,
       `SUMMARY:${icsText(ev.title)}`, ev.location && `LOCATION:${icsText(ev.location)}`, `DESCRIPTION:${icsText(`${ev.description}\n\n${ev.url}`.trim())}`, `URL:${ev.url}`,

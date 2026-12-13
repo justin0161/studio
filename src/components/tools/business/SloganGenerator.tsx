@@ -69,7 +69,7 @@ export function SloganGenerator() {
 
       <NextSteps
         title="A great slogan deserves a great homepage."
-        text="Caspa Studio builds your website from a sentence, with your slogan front and centre, plus bookings, enquiries and reviews. Already have a website? Connect it to manage it here."
+        text="Ghozio builds your website from a sentence, with your slogan front and centre, plus bookings, enquiries and reviews. Already have a website? Connect it to manage it here."
         prompt={`A website for ${name.trim() || "my business"}, ${about.trim() || "a small business"}${place.trim() ? ` in ${place.trim()}` : ""}.${saved.items[0] ? ` Slogan: "${saved.items[0]}"` : ""}`}
       />
     </div>

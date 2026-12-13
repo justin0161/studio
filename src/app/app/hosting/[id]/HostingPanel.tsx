@@ -500,7 +500,7 @@ function Files({ data }: { data: HostingData }) {
             )}
           </div>
         )}
-        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><HardDrive className="size-3.5" />Stock photos chosen by Caspa Studio aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
+        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><HardDrive className="size-3.5" />Stock photos chosen by Ghozio aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
       </Panel>
     </div>
   );

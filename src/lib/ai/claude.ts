@@ -53,7 +53,7 @@ type SiteDoc = {
   pages: { id: string; slug: string; title: string; seo: { title: string; description: string }; sections: Section[] }[]; // first page is home with slug ""
 }`;
 
-const SYSTEM = `You are the website design engine inside Caspa Studio, an AI website builder for small businesses.
+const SYSTEM = `You are the website design engine inside Ghozio, an AI website builder for small businesses.
 You produce websites as JSON documents that match this TypeScript type exactly:
 
 ${SCHEMA}
@@ -165,12 +165,12 @@ export async function claudeEdit(opts: {
   return { doc, summary, inputTokens: r.input, outputTokens: r.output, model: r.model };
 }
 
-/** Caspa, the in-app helper: short answers about using Caspa Studio, grounded in the help guide. */
+/** Ghozio, the in-app helper: short answers about using Ghozio, grounded in the help guide. */
 export async function claudeHelp(opts: {
   model: string; guide: string; paths: string[]; where: string;
   history: { role: "user" | "assistant"; text: string }[]; question: string;
 }): Promise<{ answer: string; links: { label: string; href: string }[]; input: number; output: number; model: string }> {
-  const system = `You are Caspa, the friendly ghost who helps people use Caspa Studio, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations).
+  const system = `You are Ghozio, the friendly ghost who helps people use Ghozio, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations).
 The person is currently on ${opts.where}.
 
 Answer using ONLY the guide below. If the guide doesn't cover something, say plainly that you're not sure and suggest the closest thing it does cover. Never invent features, prices, settings or steps, and never say a service is connected or working unless the guide says so. You can also give short, general advice about websites for small businesses (wording, photos, what pages to include), clearly as advice.
@@ -194,7 +194,7 @@ ${opts.guide}`;
     output_config: { effort: "low" },
     messages,
   });
-  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Caspa Studio.");
+  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Ghozio.");
   const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   let answer = text.trim();
   let links: { label: string; href: string }[] = [];
@@ -214,17 +214,17 @@ ${opts.guide}`;
 export const TRANSLATE_MODEL = process.env.AI_TRANSLATE_MODEL || "claude-sonnet-5-5";
 
 /**
- * Translates Caspa's own interface text (only strings from the app's catalog
+ * Translates Ghozio's own interface text (only strings from the app's catalog
  * are ever sent here) into another language. Returns index → translation.
  */
 export async function claudeTranslate(opts: { language: string; code: string; texts: string[] }): Promise<{ out: Record<number, string>; input: number; output: number; model: string }> {
-  const system = `You translate the interface of Caspa Studio, a friendly website builder for small businesses, from British English into ${opts.language} (language code ${opts.code}).
+  const system = `You translate the interface of Ghozio, a friendly website builder for small businesses, from British English into ${opts.language} (language code ${opts.code}).
 
 Rules:
 - Translate the meaning naturally, the way a native speaker would see it in a polished app. Keep it short; buttons and labels stay short.
 - Use the friendly, informal register common in modern apps for this language.
 - Keep every placeholder like {0} or {1} exactly as it is. Keep **bold** markers around the matching words.
-- Keep these names untranslated: Caspa, Caspa Studio, Caspa Points, Claude, Supabase, Vercel, Stripe, Google, WhatsApp, Slack, Zapier, DNS, SEO, URL, CSV, AI (you may use the local abbreviation for AI).
+- Keep these names untranslated: Ghozio, Ghozio, Ghozio Points, Claude, Supabase, Vercel, Stripe, Google, WhatsApp, Slack, Zapier, DNS, SEO, URL, CSV, AI (you may use the local abbreviation for AI).
 - Some items are fragments of a longer sentence; translate them so they still read well.
 - Never add explanations.
 

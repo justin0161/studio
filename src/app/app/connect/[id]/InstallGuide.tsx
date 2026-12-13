@@ -80,7 +80,7 @@ export function InstallGuide(p: Props) {
               </Link>
             ))}
           </div>
-          <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">{`Apps such as Bookings and Reviews open on your Caspa address, ${p.address}. Add a link to it from your website, for example a “Book now” button.`}</p>
+          <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">{`Apps such as Bookings and Reviews open on your Ghozio address, ${p.address}. Add a link to it from your website, for example a “Book now” button.`}</p>
           <a href={p.addressHref} target="_blank" rel="noopener" className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-2 hover:text-ink">{`Open ${p.address}`}<ArrowUpRight className="size-3.5" /></a>
         </section>
       )}

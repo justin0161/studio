@@ -17,9 +17,9 @@ const GROUPS: [string, string[]][] = [
 export function GET() {
   const used = new Set<string>();
   const lines = [
-    "# Caspa Studio",
+    "# Ghozio",
     "",
-    "> Caspa Studio helps small businesses build a website with AI, then run the business from it: bookings, events, enquiries, customers, reviews, email sign-ups and automation, all in one place. There is a free plan with no card needed. Paid plans and connecting your own domain are coming soon; free websites get an address on caspa.website.",
+    "> Ghozio helps small businesses build a website with AI, then run the business from it: bookings, events, enquiries, customers, reviews, email sign-ups and automation, all in one place. There is a free plan with no card needed. Paid plans and connecting your own domain are coming soon; free websites get an address on caspa.website.",
     "",
   ];
   for (const [heading, kinds] of GROUPS) {

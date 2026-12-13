@@ -7,7 +7,7 @@ import { appHref } from "@/lib/domains";
 const LINE_UP: Member[] = [...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)];
 const LIFT = [12, -2, 4, -14, 4, -2, 12];
 
-/** The team standing together in the hero, Caspa in the middle. Links down to the full introduction. */
+/** The team standing together in the hero, Ghozio in the middle. Links down to the full introduction. */
 export function HeroTeam() {
   return (
     <a href="#team" className="group mx-auto mt-12 block max-w-5xl sm:mt-24" aria-label="Meet your AI team">
@@ -52,7 +52,7 @@ export function HeroJobs() {
         ))}
       </ul>
       <p className="mt-4 text-center text-[13px] leading-relaxed text-[#77748a]">
-        {`The AI team comes with the ${AI_TEAM_PLAN} plan. Caspa answers your questions on every plan. AI can make mistakes, so you always check before anything goes out.`}{" "}
+        {`The AI team comes with the ${AI_TEAM_PLAN} plan. Ghozio answers your questions on every plan. AI can make mistakes, so you always check before anything goes out.`}{" "}
         <a href="#pricing" className="font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4">See pricing</a>
       </p>
     </div>
@@ -72,11 +72,11 @@ export function TeamSection() {
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Caspa and six teammates who learn your business from your website and get on with the jobs that eat your day. They draft, you decide. Nothing is sent or posted until you say so.
+            Ghozio and six teammates who learn your business from your website and get on with the jobs that eat your day. They draft, you decide. Nothing is sent or posted until you say so.
           </p>
         </div>
 
-        {/* Caspa, the manager */}
+        {/* Ghozio, the manager */}
         <div className="relative mx-auto mt-14 grid max-w-5xl items-center gap-6 overflow-hidden rounded-[32px] bg-white/[.06] p-6 ring-1 ring-white/10 backdrop-blur sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -start-20 -top-20 size-80 rounded-full bg-[#7428ea]/40 blur-3xl" />
           <EmployeeAvatar id="caspa" className="relative mx-auto size-48 sm:size-60" />
@@ -112,7 +112,7 @@ export function TeamSection() {
             Create my free website<ArrowRight className="size-4" />
           </a>
           <p className="max-w-2xl text-center text-[13px] leading-relaxed text-white/55">
-            {`Your AI team comes with the ${AI_TEAM_PLAN} plan, and Caspa helps on every plan.`}{" "}
+            {`Your AI team comes with the ${AI_TEAM_PLAN} plan, and Ghozio helps on every plan.`}{" "}
             <a href="#pricing" className="font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">See pricing</a>
             {" "}AI can make mistakes, so you always check before anything goes out.
           </p>

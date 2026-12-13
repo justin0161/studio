@@ -170,7 +170,7 @@ export function LogoMaker() {
 
       <NextSteps
         title={`Put your ${c.name.trim() || "new"} logo to work on a real website.`}
-        text="Caspa Studio builds a website around your business in about a minute, ready for your logo, with bookings, enquiries and reviews built in. Already have a website? Connect it instead."
+        text="Ghozio builds a website around your business in about a minute, ready for your logo, with bookings, enquiries and reviews built in. Already have a website? Connect it instead."
         prompt={`A website for ${c.name.trim() || "my business"}${c.tagline.trim() ? `, ${c.tagline.trim()}` : ""}.`}
       />
     </div>

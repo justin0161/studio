@@ -55,12 +55,12 @@ export type BrandKit = {
   name: string; tagline: string; url: string;
   primary: string; background: string; surface: string; text: string;
   headingFont: string; bodyFont: string; logoUrl: string;
-  /** Photos from the website (https, or Caspa's own images). */
+  /** Photos from the website (https, or Ghozio's own images). */
   photos: string[];
 };
 
 const HTTPS = /^https:\/\/[^\s"'<>]+$/i;
-/** Website photos: https addresses, or Caspa's own images (same site). */
+/** Website photos: https addresses, or Ghozio's own images (same site). */
 const PHOTO = /^(https:\/\/|\/(?!\/))[^\s"'<>]+$/i;
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -179,7 +179,7 @@ const SHAPE = `{"title": string /* a name for this plan, e.g. "Spring week for B
 
 export function socialSystem(extra = ""): string {
   const e = employeeById("social")!;
-  return `You are ${e.name}, the social media manager on the AI team inside Caspa Studio. You work for one small business and plan and write its social media.
+  return `You are ${e.name}, the social media manager on the AI team inside Ghozio. You work for one small business and plan and write its social media.
 Your personality: ${e.personality}
 How you write: ${e.voice}
 

@@ -122,7 +122,7 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
     },
     schemaType === "DefinedTerm"
       ? { "@context": "https://schema.org", "@type": "DefinedTerm", name: a.title.replace(/^What (is|are) (an? )?/i, "").replace(/\?$/, ""), description: a.description, url, inDefinedTermSet: marketingHref("/glossary") }
-      : { "@context": "https://schema.org", "@type": schemaType, headline: a.title, description: a.description, datePublished: a.published, dateModified: updated, author: { "@type": "Organization", name: "Caspa Studio", url: marketingHref("/about") }, publisher: { "@type": "Organization", name: "Caspa Studio", url: marketingHref("/") }, mainEntityOfPage: url, inLanguage: "en-GB" },
+      : { "@context": "https://schema.org", "@type": schemaType, headline: a.title, description: a.description, datePublished: a.published, dateModified: updated, author: { "@type": "Organization", name: "Ghozio", url: marketingHref("/about") }, publisher: { "@type": "Organization", name: "Ghozio", url: marketingHref("/") }, mainEntityOfPage: url, inLanguage: "en-GB" },
   ];
   if (a.faq?.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })) });
 
@@ -142,7 +142,7 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
         {secondary
           ? <h2 className="text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance">{secondary}</h2>
           : <h1 className="mt-3 text-[2.2rem] font-semibold leading-[1.07] tracking-[-0.04em] text-balance sm:text-[2.9rem]">{a.title}</h1>}
-        <p className="mt-4 text-[14px] text-[#77748a]">{`${a.updated ? "Updated" : "Published"} ${pressDate(updated)} · ${readMinutes(a)} minute read · By the Caspa Studio team`}</p>
+        <p className="mt-4 text-[14px] text-[#77748a]">{`${a.updated ? "Updated" : "Published"} ${pressDate(updated)} · ${readMinutes(a)} minute read · By the Ghozio team`}</p>
 
         {a.summary && (
           <section aria-label="In short" className="mt-8 rounded-2xl border border-[#3a2fb4]/15 bg-[#f6f5ff] p-5 sm:p-6">

@@ -7,16 +7,16 @@ import type { Article } from "./types";
 export const ANNOUNCEMENTS: Article[] = [
   {
     slug: "free-web-addresses-on-caspa-website",
-    title: "Every Caspa Studio website now gets its own free address on caspa.website",
-    description: "Caspa Studio websites now publish to their own free, secure address, such as yourbusiness.caspa.website, and owners choose the name with a live availability check.",
+    title: "Every Ghozio website now gets its own free address on caspa.website",
+    description: "Ghozio websites now publish to their own free, secure address, such as yourbusiness.caspa.website, and owners choose the name with a live availability check.",
     published: "2026-12-09",
     summary: [
-      "Websites built with Caspa Studio now publish to their own address, such as yourbusiness.caspa.website.",
+      "Websites built with Ghozio now publish to their own address, such as yourbusiness.caspa.website.",
       "Owners choose the name when they publish, with a live check that shows whether it's available and suggests alternatives.",
       "Every address is secured with HTTPS at no cost.",
     ],
     body: [
-      { p: "**United Kingdom, 9 December 2026.** Caspa Studio, the platform that builds small business websites with AI and adds the tools to run the business, today introduced free web addresses on its own domain, caspa.website." },
+      { p: "**United Kingdom, 9 December 2026.** Ghozio, the platform that builds small business websites with AI and adds the tools to run the business, today introduced free web addresses on its own domain, caspa.website." },
       { h2: "What's new" },
       { list: [
         "**A proper address for every website.** Instead of a long link, each website gets a short address of its own, like **brightclean.caspa.website**.",
@@ -27,22 +27,22 @@ export const ANNOUNCEMENTS: Article[] = [
       { h2: "Why it matters" },
       { p: "A clear, memorable address is easier to share on business cards, vans, social profiles and Google Business Profiles. It also gives small businesses a professional presence from day one, on the free plan. Using your own domain is coming soon on paid plans." },
       { h2: "Availability" },
-      { p: "Available now to all Caspa Studio users. Read more about [choosing a web address](/blog/choosing-a-web-address) and [what a subdomain is](/glossary/subdomain)." },
+      { p: "Available now to all Ghozio users. Read more about [choosing a web address](/blog/choosing-a-web-address) and [what a subdomain is](/glossary/subdomain)." },
     ],
     related: ["/blog/how-to-make-a-website-for-your-small-business", "/blog/choosing-a-web-address", "/glossary/subdomain", "/press/agency-website-handover", "/press/built-in-business-apps"],
   },
   {
     slug: "agency-website-handover",
-    title: "Caspa Studio launches secure website handover for agencies and freelancers",
-    description: "Agencies and freelancers can now build a website on Caspa Studio and hand it over securely to their client's own account, with pages, photos and history included.",
+    title: "Ghozio launches secure website handover for agencies and freelancers",
+    description: "Agencies and freelancers can now build a website on Ghozio and hand it over securely to their client's own account, with pages, photos and history included.",
     published: "2026-12-09",
     summary: [
-      "Agencies and freelancers can transfer a finished website to their client's own Caspa Studio account.",
+      "Agencies and freelancers can transfer a finished website to their client's own Ghozio account.",
       "The client receives a secure, single-use link that only works for their email address.",
       "Pages, photos, enquiries, apps and version history move across. The agency can choose to keep a copy.",
     ],
     body: [
-      { p: "**United Kingdom, 9 December 2026.** Caspa Studio today launched website handover, letting agencies and freelancers who build websites for clients transfer them cleanly to the client's own account." },
+      { p: "**United Kingdom, 9 December 2026.** Ghozio today launched website handover, letting agencies and freelancers who build websites for clients transfer them cleanly to the client's own account." },
       { h2: "How it works" },
       { steps: [
         "The agency opens the website's Hand over tab and enters the client's email address.",
@@ -58,16 +58,16 @@ export const ANNOUNCEMENTS: Article[] = [
   },
   {
     slug: "built-in-business-apps",
-    title: "Caspa Studio adds built-in business apps: store, bookings, events, reviews and more",
-    description: "Caspa Studio now includes built-in apps that turn a website into a business tool: bookings, events, reviews, email sign-ups, contacts, automations and more.",
+    title: "Ghozio adds built-in business apps: store, bookings, events, reviews and more",
+    description: "Ghozio now includes built-in apps that turn a website into a business tool: bookings, events, reviews, email sign-ups, contacts, automations and more.",
     published: "2026-12-06",
     summary: [
-      "Websites built with Caspa Studio can now add apps for selling, booking, reviews, sign-ups, contacts and automations.",
+      "Websites built with Ghozio can now add apps for selling, booking, reviews, sign-ups, contacts and automations.",
       "Apps for events, careers, directories, property listings and software launches followed.",
       "The apps share data: a booking adds the customer to Contacts, and automations connect them.",
     ],
     body: [
-      { p: "**United Kingdom, December 2026.** Caspa Studio has added a set of built-in apps so small businesses can run more of their business from the website they built with AI." },
+      { p: "**United Kingdom, December 2026.** Ghozio has added a set of built-in apps so small businesses can run more of their business from the website they built with AI." },
       { h2: "The apps" },
       { table: { head: ["App", "What it does"], rows: [
         ["Bookings", "Customers book services online; only free times inside opening hours are offered."],
@@ -88,20 +88,20 @@ export const ANNOUNCEMENTS: Article[] = [
   },
   {
     slug: "free-website-courses",
-    title: "Caspa Studio launches free, chat-style website courses for small businesses",
-    description: "Caspa Studio has launched free courses that teach small business owners to build, publish and grow a website, taught as short, friendly chats with real screens.",
+    title: "Ghozio launches free, chat-style website courses for small businesses",
+    description: "Ghozio has launched free courses that teach small business owners to build, publish and grow a website, taught as short, friendly chats with real screens.",
     published: "2026-12-04",
     summary: [
       "Free courses teach small business owners to build and grow a website, step by step.",
-      "Each lesson is a short chat with Caspa, the platform's guide, showing real screens.",
+      "Each lesson is a short chat with Ghozio, the platform's guide, showing real screens.",
       "Free on every plan.",
     ],
     body: [
-      { p: "**United Kingdom, December 2026.** Caspa Studio has launched Learn, a set of free courses that take small business owners from a blank page to a live website and beyond." },
+      { p: "**United Kingdom, December 2026.** Ghozio has launched Learn, a set of free courses that take small business owners from a blank page to a live website and beyond." },
       { h2: "What's included" },
       { list: [
         "Short lessons on building, publishing, getting found, taking bookings and winning reviews.",
-        "Taught as a friendly chat: Caspa explains, shows real screens and the learner taps a reply to carry on.",
+        "Taught as a friendly chat: Ghozio explains, shows real screens and the learner taps a reply to carry on.",
         "No code and no jargon.",
       ] },
       { p: "Start at [Learn](/learn). For written guides, see the [blog](/blog)." },
@@ -110,16 +110,16 @@ export const ANNOUNCEMENTS: Article[] = [
   },
   {
     slug: "caspa-studio-in-eight-languages",
-    title: "Caspa Studio is now available in eight languages",
-    description: "Caspa Studio's app can now be used in English, Spanish, French, German, Portuguese, Arabic, Chinese and Japanese, with right-to-left support for Arabic.",
+    title: "Ghozio is now available in eight languages",
+    description: "Ghozio's app can now be used in English, Spanish, French, German, Portuguese, Arabic, Chinese and Japanese, with right-to-left support for Arabic.",
     published: "2026-12-04",
     summary: [
-      "The Caspa Studio app can be used in English, Spanish, French, German, Brazilian Portuguese, Arabic, Chinese and Japanese.",
+      "The Ghozio app can be used in English, Spanish, French, German, Brazilian Portuguese, Arabic, Chinese and Japanese.",
       "Arabic is shown right to left.",
       "Dates, times and numbers follow each language's conventions.",
     ],
     body: [
-      { p: "**United Kingdom, December 2026.** Caspa Studio has added a language switcher that translates the app interface into eight languages." },
+      { p: "**United Kingdom, December 2026.** Ghozio has added a language switcher that translates the app interface into eight languages." },
       { list: [
         "English, Spanish, French, German, Brazilian Portuguese, Arabic, Chinese and Japanese.",
         "Right-to-left layout for Arabic.",

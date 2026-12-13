@@ -48,19 +48,19 @@ export const DRAFTS = { guides: ALL_GUIDES, industries: ALL_INDUSTRIES, glossary
 export type PageInfo = { title: string; description: string; kind: string; updated?: string };
 
 const STATIC: Record<string, PageInfo> = {
-  "/": { title: "Caspa Studio: your business, built smarter", description: "Create your website with AI, then manage everything your business needs: bookings, enquiries, customers, reviews and automation.", kind: "Home" },
+  "/": { title: "Ghozio: your business, built smarter", description: "Create your website with AI, then manage everything your business needs: bookings, enquiries, customers, reviews and automation.", kind: "Home" },
   "/blog": { title: "Guides for small business websites", description: "Plain-English guides to building, growing and getting found.", kind: "Blog" },
   "/websites-for": { title: "Websites for every kind of business", description: "What a website needs for your type of business, and how to build it.", kind: "Industries" },
-  "/compare": { title: "Compare Caspa Studio", description: "Caspa Studio side by side with other website builders.", kind: "Compare" },
+  "/compare": { title: "Compare Ghozio", description: "Ghozio side by side with other website builders.", kind: "Compare" },
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
-  "/privacy": { title: "Privacy policy", description: "How Caspa Studio collects, uses and protects personal information.", kind: "Legal" },
+  "/privacy": { title: "Privacy policy", description: "How Ghozio collects, uses and protects personal information.", kind: "Legal" },
   "/tools": { title: "Free AI Business Launch Centre", description: "Every free tool you need to start a business, step by step: ideas, a plan, names, a logo, a web address, descriptions and search basics.", kind: "Free tools" },
   "/tools/qr-code-generator": { title: "Free QR code generator", description: "QR codes for your website, Wi-Fi, email, phone or texts.", kind: "Free tool" },
   "/free-website-address": { title: "Free website address: yourname.caspa.website", description: "A free, secure web address with hosting included, on every plan.", kind: "Free tool" },
   "/learn": { title: "Free website courses", description: "Learn to build and grow your website, step by step.", kind: "Courses" },
-  "/about": { title: "About Caspa Studio", description: "Who we are and what we're building.", kind: "About" },
-  "/enterprise": { title: "Caspa Studio for larger teams", description: "Custom plans for bigger organisations.", kind: "Enterprise" },
-  "/press": { title: "Press and news", description: "News from Caspa Studio.", kind: "Press" },
+  "/about": { title: "About Ghozio", description: "Who we are and what we're building.", kind: "About" },
+  "/enterprise": { title: "Ghozio for larger teams", description: "Custom plans for bigger organisations.", kind: "Enterprise" },
+  "/press": { title: "Press and news", description: "News from Ghozio.", kind: "Press" },
 };
 
 /** Every blog article, newest first: the original posts plus the guides. */

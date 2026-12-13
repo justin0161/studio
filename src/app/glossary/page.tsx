@@ -6,7 +6,7 @@ import { GLOSSARY } from "@/lib/content/registry";
 import { glossaryTermName } from "@/lib/content/glossary";
 import { indexMetadata } from "@/lib/content/meta";
 
-const TITLE = "Website glossary: words explained in plain English | Caspa Studio";
+const TITLE = "Website glossary: words explained in plain English | Ghozio";
 const DESCRIPTION = "Website and online marketing words explained simply: domain names, DNS, SEO, structured data, Core Web Vitals, CRM and more, with examples for small businesses.";
 
 export const metadata = indexMetadata(TITLE, DESCRIPTION, "/glossary");
@@ -17,7 +17,7 @@ export default function GlossaryIndex() {
   return (
     <ContentShell section={{ label: "Glossary", href: "/glossary" }}>
       <JsonLd data={{
-        "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Caspa Studio website glossary", description: DESCRIPTION, url: pageHref("/glossary"),
+        "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Ghozio website glossary", description: DESCRIPTION, url: pageHref("/glossary"),
         hasDefinedTerm: terms.map((a) => ({ "@type": "DefinedTerm", name: glossaryTermName(a), description: a.description, url: pageHref(`/glossary/${a.slug}`) })),
       }} />
       <IndexHero eyebrow="Glossary" title="Website words, explained simply" text="Short, plain-English answers to the words you'll meet when you build and grow a website. Each one says what it means and whether you need to do anything about it." />
@@ -31,7 +31,7 @@ export default function GlossaryIndex() {
           ))}
         </dl>
       </section>
-      <StartCta title="Rather not learn the jargon?" text="Caspa Studio handles the technical side for you: hosting, security, search basics and more. Describe your business and get a website. Free to start." />
+      <StartCta title="Rather not learn the jargon?" text="Ghozio handles the technical side for you: hosting, security, search basics and more. Describe your business and get a website. Free to start." />
     </ContentShell>
   );
 }

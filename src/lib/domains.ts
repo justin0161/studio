@@ -1,5 +1,5 @@
 /**
- * Caspa Studio can run on two web addresses from one deployment:
+ * Ghozio can run on two web addresses from one deployment:
  *
  * - the marketing site (homepage, About, Enterprise), e.g. https://example.com
  * - the application (dashboard, editor, sign-in, published sites), e.g. https://app.example.com

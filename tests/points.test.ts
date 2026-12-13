@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FEEDBACK_KINDS, REFERRAL_RE, fmtPoints } from "@/lib/points";
 import { pageHelp, searchGuide } from "@/lib/help/guide";
 
-describe("Caspa Points", () => {
+describe("Ghozio Points", () => {
   it("accepts only well-formed referral codes", () => {
     expect(REFERRAL_RE.test("abcdefgh")).toBe(true);
     expect(REFERRAL_RE.test("ab")).toBe(false);
@@ -18,7 +18,7 @@ describe("Caspa Points", () => {
     expect(Object.keys(FEEDBACK_KINDS).sort()).toEqual(["idea", "love", "other", "problem"]);
   });
 
-  it("Caspa can explain points", () => {
+  it("Ghozio can explain points", () => {
     expect(searchGuide("how do caspa points work")[0]?.id).toBe("points");
     expect(pageHelp("/app/rewards")).toBeTruthy();
   });

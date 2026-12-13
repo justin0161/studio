@@ -70,7 +70,7 @@ export type WorkflowTemplate = {
   rule: Omit<Rule, "id" | "enabled">;
 };
 
-/** Ready-made workflows. Each one only uses steps Caspa Studio really carries out today. */
+/** Ready-made workflows. Each one only uses steps Ghozio really carries out today. */
 export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   { id: "enquiry-lead", title: "Never lose track of an enquiry",
     text: "Everyone who fills in your contact form is saved as a Lead in Contacts, ready for you to follow up.",

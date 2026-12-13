@@ -28,7 +28,7 @@ export default async function GlossaryTerm({ params }: { params: Promise<{ slug:
         crumbs={[{ label: "Glossary", href: "/glossary" }]}
         eyebrow="Glossary"
         schemaType="DefinedTerm"
-        ctaTitle="Let Caspa Studio handle the technical bits"
+        ctaTitle="Let Ghozio handle the technical bits"
         ctaText="Describe your business in a sentence and get a website that's already set up properly. Free to start, no card needed."
       />
     </ContentShell>

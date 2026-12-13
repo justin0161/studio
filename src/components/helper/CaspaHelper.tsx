@@ -17,7 +17,7 @@ const FIT = "scale(0.0333333) translate(-277 -22)";
 // Eye centres in the 32-unit box (traced from the brand artwork).
 const EYES = [{ x: 20.5, y: 11.7, rx: 1.55, ry: 2, r: 0 }, { x: 26.2, y: 11, rx: 1.45, ry: 1.9, r: 0 }];
 
-/** The Caspa ghost with expressions. Eyes follow `look` (-1..1 on each axis). Plain eyes and an easy smile: friendly, not cutesy. */
+/** The Ghozio ghost with expressions. Eyes follow `look` (-1..1 on each axis). Plain eyes and an easy smile: friendly, not cutesy. */
 export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { x: number; y: number }; className?: string }) {
   const lx = mood === "think" ? -0.5 : mood === "sleep" ? 0 : look.x * 0.75;
   const ly = mood === "think" ? -0.7 : mood === "sleep" ? 0 : look.y * 0.6;
@@ -51,7 +51,7 @@ const STORE = "caspa-helper";
 const SEEN = "caspa-helper-seen";
 type Prefs = { hidden?: boolean; quiet?: boolean };
 
-// Preferences live in this browser only, shared by every Caspa on the page.
+// Preferences live in this browser only, shared by every Ghozio on the page.
 let memoryPrefs = "{}";
 function prefsSnapshot(): string {
   try { return localStorage.getItem(STORE) || "{}"; } catch { return memoryPrefs; }
@@ -96,7 +96,7 @@ function guideAnswer(q: string): Omit<Msg, "id" | "from"> {
 
 /* ---------------------------------------------------------------- sidebar link */
 
-// The app shows Caspa as an "Ask Caspa" item in the sidebar instead of a floating button.
+// The app shows Ghozio as an "Ask Ghozio" item in the sidebar instead of a floating button.
 // The helper and the sidebar item talk through this tiny store, so only the item re-renders.
 type Shared = { open: boolean; mood: Mood; alert: boolean; fresh: boolean };
 let shared: Shared = { open: false, mood: "idle", alert: false, fresh: true };
@@ -110,15 +110,15 @@ const watch = (cb: () => void) => { watchers.add(cb); return () => { watchers.de
 const anchors = new Set<HTMLElement>();
 const ANCHOR_EVENT = "caspa-anchor";
 const TOGGLE_EVENT = "caspa-toggle";
-/** The visible "Ask Caspa" item, if there is one on screen (the sidebar is hidden on phones). */
+/** The visible "Ask Ghozio" item, if there is one on screen (the sidebar is hidden on phones). */
 function visibleAnchor(): HTMLElement | null {
   for (const a of anchors) if (a.isConnected && a.getClientRects().length > 0) return a;
   return null;
 }
-/** Opens Caspa, or closes it if it's already open. */
+/** Opens Ghozio, or closes it if it's already open. */
 export function toggleCaspa() { window.dispatchEvent(new Event(TOGGLE_EVENT)); }
 
-/** "Ask Caspa" in the sidebar: a little ghost that watches the pointer and shows when Caspa has a tip. */
+/** "Ask Ghozio" in the sidebar: a little ghost that watches the pointer and shows when Ghozio has a tip. */
 export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; onClick?: () => void }) {
   const s = useSyncExternalStore(watch, () => shared, () => shared);
   const ref = useRef<HTMLButtonElement>(null);
@@ -157,11 +157,11 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
 
   if (variant === "rail") {
     return (
-      <button ref={ref} onClick={go} aria-label="Ask Caspa" aria-expanded={s.open} aria-haspopup="dialog"
+      <button ref={ref} onClick={go} aria-label="Ask Ghozio" aria-expanded={s.open} aria-haspopup="dialog"
         onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         className={cn("group relative flex size-10 items-center justify-center rounded-xl transition", s.open ? "bg-accent-soft" : "hover:bg-soft")}>
         {ghost("size-7")}
-        <Tip>{s.alert ? "Ask Caspa · has a tip" : "Ask Caspa"}<span className="ms-1.5 hidden rounded bg-on-ink/15 px-1 [@media(pointer:fine)]:inline">?</span></Tip>
+        <Tip>{s.alert ? "Ask Ghozio · has a tip" : "Ask Ghozio"}<span className="ms-1.5 hidden rounded bg-on-ink/15 px-1 [@media(pointer:fine)]:inline">?</span></Tip>
       </button>
     );
   }
@@ -178,7 +178,7 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
       <span className="relative flex items-center gap-2.5">
         {ghost("size-9")}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[13.5px] font-semibold leading-tight text-ink">Ask Caspa
+          <span className="flex items-center gap-1.5 text-[13.5px] font-semibold leading-tight text-ink">Ask Ghozio
             <span className="relative flex size-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e]/60 motion-reduce:hidden" /><span className="relative size-1.5 rounded-full bg-[#22c55e]" /></span>
           </span>
           <span className={cn("mt-0.5 block truncate text-[11.5px] leading-tight", s.alert ? "font-medium text-[#7428ea]" : "text-ink-3")}>{status}</span>
@@ -205,7 +205,7 @@ function Tip({ children }: { children: ReactNode }) {
 /* ---------------------------------------------------------------- the helper */
 
 /**
- * Caspa, the little ghost who lives in the corner of the app. Click for help on the
+ * Ghozio, the little ghost who lives in the corner of the app. Click for help on the
  * current page, ask a question, or let it pop up a tip now and then (quiet mode turns
  * that off). Answers come from the built-in guide, or from Claude when it's set up.
  */
@@ -236,7 +236,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   const opener = useRef<HTMLElement | null>(null);
   const inApp = placement === "app";
   // In the app the sidebar item is always there, so "hidden" just means no pop-ups.
-  // In a lesson Caspa is already on screen as the teacher, so it keeps its tips to itself.
+  // In a lesson Ghozio is already on screen as the teacher, so it keeps its tips to itself.
   const quiet = !!prefs.quiet || (inApp && !!prefs.hidden) || path.startsWith("/app/learn/");
   const hidden = !inApp && !!prefs.hidden;
   const moodRef = useRef<Mood>("idle");
@@ -270,7 +270,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("keydown", wake); if (raf) cancelAnimationFrame(raf); if (idle.current) clearTimeout(idle.current); };
   }, []);
 
-  // Celebrate new Caspa Points (once per award, remembered in this browser).
+  // Celebrate new Ghozio Points (once per award, remembered in this browser).
   const latestId = points?.latest?.id;
   useEffect(() => {
     if (!ready || hidden || quiet || !latestId || !points?.latest || path === "/app/rewards") return;
@@ -282,8 +282,8 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       try { localStorage.setItem(POINTS_SEEN, latestId); } catch { /* ignore */ }
       setNudge(null);
       setCheer(last === null
-        ? `You've got ${points.balance.toLocaleString("en-GB")} Caspa Points! Spend them on extra websites and AI.`
-        : `+${n} Caspa Points! ${note ?? ""}`.trim());
+        ? `You've got ${points.balance.toLocaleString("en-GB")} Ghozio Points! Spend them on extra websites and AI.`
+        : `+${n} Ghozio Points! ${note ?? ""}`.trim());
       setMood("happy");
     }, 1200);
     return () => clearTimeout(t);
@@ -313,7 +313,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
   const greet = useCallback((): Msg => ({
     id: nextId.current++, from: "caspa",
-    text: `Hi${name ? ` ${name.split(" ")[0]}` : ""}! I'm Caspa. You're in ${help.where}. What can I help with?`,
+    text: `Hi${name ? ` ${name.split(" ")[0]}` : ""}! I'm Ghozio. You're in ${help.where}. What can I help with?`,
   }), [name, help.where]);
 
   const openPanel = useCallback(() => {
@@ -325,11 +325,11 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     // Keep a conversation going; otherwise greet afresh for the page they're on.
     setMsgs((m) => (m.length > 1 ? m : [greet()]));
     setTimeout(() => setMood((x) => (x === "happy" ? "idle" : x)), 1400);
-    // Only jump into the text box with a mouse; on phones it would pop the keyboard up over Caspa.
+    // Only jump into the text box with a mouse; on phones it would pop the keyboard up over Ghozio.
     if (window.matchMedia("(pointer: fine)").matches) setTimeout(() => input.current?.focus({ preventScroll: true }), 220);
   }, [greet]);
 
-  // "?" opens Caspa from anywhere (not while typing); Esc closes.
+  // "?" opens Ghozio from anywhere (not while typing); Esc closes.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) { setOpen(false); (ghost.current ?? opener.current)?.focus(); return; }
@@ -344,7 +344,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Tell the sidebar item how Caspa is doing, and open or close when it's clicked.
+  // Tell the sidebar item how Ghozio is doing, and open or close when it's clicked.
   useEffect(() => {
     setShared({ open, mood, alert: !!(nudge || cheer) && !open, fresh: msgs.length === 0 });
   }, [open, mood, nudge, cheer, msgs.length]);
@@ -358,7 +358,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     return () => window.removeEventListener(TOGGLE_EVENT, toggle);
   }, [inApp, open, openPanel]);
 
-  // Sit right beside the "Ask Caspa" item when it's on screen; on phones, along the bottom.
+  // Sit right beside the "Ask Ghozio" item when it's on screen; on phones, along the bottom.
   const [spot, setSpot] = useState<Spot | null>(null);
   const showing = open || !!nudge || !!cheer;
   useEffect(() => {
@@ -420,10 +420,10 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   };
 
   if (!ready) return null;
-  // In the app, nothing floats: Caspa only appears when asked from the sidebar, or with a tip.
+  // In the app, nothing floats: Ghozio only appears when asked from the sidebar, or with a tip.
   if (inApp && !showing) return null;
 
-  // In the editor Caspa sits bottom-left so it never covers the AI box or the publish controls.
+  // In the editor Ghozio sits bottom-left so it never covers the AI box or the publish controls.
   const pos = inApp
     ? (spot ? "items-start" : "inset-x-3 bottom-3 items-center sm:inset-x-auto sm:start-4 sm:items-start")
     : "bottom-24 start-3 items-start lg:bottom-5 lg:start-5";
@@ -437,7 +437,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
   if (hidden) {
     return (
-      <button onClick={() => { save({ ...prefs, hidden: false }); openPanel(); }} aria-label="Bring Caspa back"
+      <button onClick={() => { save({ ...prefs, hidden: false }); openPanel(); }} aria-label="Bring Ghozio back"
         className="caspa-helper group fixed bottom-24 end-0 z-[45] flex h-11 w-9 items-center justify-start overflow-hidden rounded-s-2xl bg-panel ps-1.5 shadow-lift ring-1 ring-line transition-[width] hover:w-12 print:hidden">
         <GhostCharacter mood="idle" look={{ x: -0.6, y: 0 }} className="size-8 -scale-x-100 transition group-hover:rotate-[-8deg]" />
       </button>
@@ -447,12 +447,12 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   return (
     <div className={cn("caspa-helper fixed z-[45] flex flex-col print:hidden", inApp && "caspa-docked", pos)} style={place}>
       {open && (
-        <section role="dialog" aria-label="Caspa, your helper"
+        <section role="dialog" aria-label="Ghozio, your helper"
           className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? "max-h-[min(580px,calc(100dvh-1.5rem))]" : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", "origin-bottom-left overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#7428ea,#9b4dff)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold leading-tight">Caspa</p>
+              <p className="text-[15px] font-semibold leading-tight">Ghozio</p>
               <p className="truncate text-[12px] text-white/75">{busy ? "Thinking…" : "Always here to help"}</p>
             </div>
             {inApp && (
@@ -462,7 +462,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
             <button onClick={() => save({ ...prefs, quiet: !prefs.quiet })} aria-label={prefs.quiet ? "Turn pop-up tips on" : "Turn pop-up tips off"} title={prefs.quiet ? "Pop-up tips are off" : "Pop-up tips are on"}
               className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white">{prefs.quiet ? <BellOff className="size-4" /> : <BellRing className="size-4" />}</button>
             {!inApp && (
-              <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Caspa" title="Hide Caspa (press ? to bring me back)"
+              <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Ghozio" title="Hide Ghozio (press ? to bring me back)"
                 className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><EyeOff className="size-4" /></button>
             )}
             <button onClick={() => { setOpen(false); setMood("idle"); opener.current?.focus({ preventScroll: true }); }} aria-label="Close" className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-4" /></button>
@@ -480,7 +480,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
                           {m.links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-full bg-panel px-3 py-1 text-[12.5px] font-semibold text-accent ring-1 ring-line transition hover:ring-accent">{l.label} →</Link>)}
                         </div>
                       )}
-                      {m.source === "guide" && i > 0 && <p className="mt-2 text-[11px] text-ink-3">From Caspa&apos;s guide</p>}
+                      {m.source === "guide" && i > 0 && <p className="mt-2 text-[11px] text-ink-3">From Ghozio&apos;s guide</p>}
                     </div>
                   ) : m.text}
                   {m.asks && (
@@ -504,7 +504,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               </div>
             )}
             {busy && (
-              <div className="flex"><div className="flex gap-1 rounded-2xl rounded-tl-md bg-soft px-3.5 py-3" aria-label="Caspa is thinking">
+              <div className="flex"><div className="flex gap-1 rounded-2xl rounded-tl-md bg-soft px-3.5 py-3" aria-label="Ghozio is thinking">
                 {[0, 1, 2].map((d) => <span key={d} className="size-1.5 rounded-full bg-ink-3 animate-[helper-dot_1s_ease-in-out_infinite]" style={{ animationDelay: `${d * 150}ms` }} />)}
               </div></div>
             )}
@@ -512,7 +512,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
           <form onSubmit={submit} className="border-t border-line p-3">
             <div className="flex items-center gap-2 rounded-full bg-soft py-1 ps-4 pe-1 ring-1 ring-transparent transition focus-within:bg-panel focus-within:ring-accent">
-              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} placeholder="Ask me anything about Caspa…" aria-label="Ask Caspa a question"
+              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} placeholder="Ask me anything about Ghozio…" aria-label="Ask Ghozio a question"
                 className="h-9 min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-ink-3" />
               <button disabled={!draft.trim() || busy} aria-label="Send" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition disabled:opacity-30"><ArrowUp className="size-4" /></button>
             </div>
@@ -553,7 +553,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
         </div>
       )}
 
-      {!inApp && <button ref={ghost} onClick={poke} aria-label={open ? "Close Caspa" : "Ask Caspa for help"} aria-expanded={open}
+      {!inApp && <button ref={ghost} onClick={poke} aria-label={open ? "Close Ghozio" : "Ask Ghozio for help"} aria-expanded={open}
         onPointerEnter={() => setMood((m) => (m === "idle" || m === "sleep" ? "happy" : m))}
         onPointerLeave={() => setMood((m) => (m === "happy" && !nudge && !cheer ? "idle" : m))}
         className="group relative size-16 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:size-[72px]">
@@ -577,7 +577,7 @@ function Pulse(): ReactNode {
 }
 
 let lifts = 0;
-/** While `active`, Caspa floats higher so it never covers a sticky Save bar. */
+/** While `active`, Ghozio floats higher so it never covers a sticky Save bar. */
 export function useLiftHelper(active: boolean) {
   useEffect(() => {
     if (!active) return;

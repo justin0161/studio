@@ -30,7 +30,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
         crumbs={[{ label: "For your business", href: "/websites-for" }]}
         eyebrow="For your business"
         ctaTitle="Build your website in minutes"
-        ctaText="We've filled in a starting description for you. Change it to suit your business and Caspa Studio builds the whole website. Free to start."
+        ctaText="We've filled in a starting description for you. Change it to suit your business and Ghozio builds the whole website. Free to start."
         ctaLabel="Start my website"
         ctaHref={href}
       />

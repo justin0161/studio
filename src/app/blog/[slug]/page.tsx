@@ -32,7 +32,7 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
         eyebrow={topic?.title}
         schemaType="BlogPosting"
         ctaTitle="Put this into practice in minutes"
-        ctaText="Describe your business in a sentence and Caspa Studio builds your website, then gives you the tools to run it. Free to start."
+        ctaText="Describe your business in a sentence and Ghozio builds your website, then gives you the tools to run it. Free to start."
       />
     </ContentShell>
   );

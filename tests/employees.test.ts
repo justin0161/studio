@@ -11,7 +11,7 @@ const doc = generateDemoSite({ prompt: "A friendly dog grooming salon in Leeds c
 const f = factsFromDoc(doc, "https://waggle.caspa.website");
 
 describe("AI employees", () => {
-  it("has Caspa and six unique teammates, and every job has someone to do it", () => {
+  it("has Ghozio and six unique teammates, and every job has someone to do it", () => {
     expect(TEAM).toHaveLength(6);
     const all = [CASPA, ...TEAM];
     for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(7);

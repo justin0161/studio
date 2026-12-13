@@ -18,7 +18,7 @@ const topicOf = (id: string) => ((HUB_TOPICS as string[]).includes(id) ? TOPICS[
 export async function generateMetadata({ params }: { params: Promise<{ topic: string }> }): Promise<Metadata> {
   const id = (await params).topic;
   const t = topicOf(id);
-  return t ? indexMetadata(`${t.title}: small business website guides | Caspa Studio`, t.description, `/blog/topic/${id}`) : {};
+  return t ? indexMetadata(`${t.title}: small business website guides | Ghozio`, t.description, `/blog/topic/${id}`) : {};
 }
 
 export default async function TopicPage({ params }: { params: Promise<{ topic: string }> }) {
@@ -44,7 +44,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
       <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
         <CardGrid items={posts.map((a) => ({ href: `/blog/${a.slug}`, title: a.title, text: a.description }))} />
       </section>
-      <StartCta title="Ready to build yours?" text="Describe your business in a sentence and Caspa Studio builds your website, then helps you run it. Free to start." />
+      <StartCta title="Ready to build yours?" text="Describe your business in a sentence and Ghozio builds your website, then helps you run it. Free to start." />
     </ContentShell>
   );
 }

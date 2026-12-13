@@ -249,7 +249,7 @@ export function WorkflowBuilder(props: { sites: BuilderSite[]; plan: PlanInfo; i
               <p className="mt-4 rounded-xl bg-warn-soft px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                 {`Needs the ${blocked[0].from} plan: ${blocked.map((a) => a.name).join(", ")}. `}
                 <Link href="/app/billing" className="font-semibold text-accent underline underline-offset-2">See plans</Link>{" or "}
-                <Link href="/app/rewards" className="font-semibold text-accent underline underline-offset-2">unlock it with Caspa Points</Link>.
+                <Link href="/app/rewards" className="font-semibold text-accent underline underline-offset-2">unlock it with Ghozio Points</Link>.
               </p>
             )}
             {error && <p role="alert" className="mt-4 rounded-xl bg-bad-soft px-3.5 py-3 text-[13px] text-bad">{error}</p>}

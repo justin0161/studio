@@ -11,7 +11,7 @@ function pageExists(href: string) {
   return existsSync(`${base}/${parts.join("/")}/page.tsx`) || existsSync(`${base}/(settings)/${parts.join("/")}/page.tsx`);
 }
 
-describe("Caspa's guide", () => {
+describe("Ghozio's guide", () => {
   it.each([
     ["how do I connect my own domain name?", "domain"],
     ["put my site live", "publish"],

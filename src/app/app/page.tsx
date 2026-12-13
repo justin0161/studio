@@ -155,7 +155,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             <Link href={setup} aria-label={`Set up ${current.name}`} className="group m-2 hidden flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#f6f5ff,#fff)] p-6 text-center ring-1 ring-ink/[.06] md:flex dark:bg-none dark:bg-soft">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
               <span className="max-w-full truncate text-[15px] font-semibold">{address}</span>
-              <span className="text-[12.5px] text-ink-3">{live ? "Connected to Caspa Studio" : "Add the install code to finish connecting"}</span>
+              <span className="text-[12.5px] text-ink-3">{live ? "Connected to Ghozio" : "Add the install code to finish connecting"}</span>
             </Link>
           ) : (
           <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className="group relative m-2 hidden overflow-hidden rounded-2xl bg-soft ring-1 ring-ink/[.06] md:block">

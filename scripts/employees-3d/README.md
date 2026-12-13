@@ -1,7 +1,7 @@
 # The AI team in 3D
 
-`scene.js` models Caspa and the five AI employees with three.js. Everyone is sculpted after
-Caspa, the mascot: a round head on a soft body with a wavy hem, stubby arms, thick brows, the
+`scene.js` models Ghozio and the five AI employees with three.js. Everyone is sculpted after
+Ghozio, the mascot: a round head on a soft body with a wavy hem, stubby arms, thick brows, the
 same eyes, the same lighting and a bold outline. Each character has their own colours, build,
 face, pose and signature item.
 

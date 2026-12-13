@@ -16,7 +16,7 @@ type Props = {
   preview: SocialPlan | null;
   work: WorkRow[];
   locked: boolean; guest: boolean; canEdit: boolean;
-  /** Whether live AI is switched on for Caspa Studio. */
+  /** Whether live AI is switched on for Ghozio. */
   live: boolean;
 };
 type Open = { plan: SocialPlan; workId: string | null; base: string; live: boolean; fallback?: boolean };
@@ -241,7 +241,7 @@ export function SocialStudio(props: Props) {
               </div>
               <div className="relative mt-4 flex flex-wrap gap-2 sm:mt-0">
                 <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>{`See the ${AI_TEAM_PLAN} plan`}</Link>
-                {!props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Caspa Points</Link>}
+                {!props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
               </div>
             </Box>
           )}
@@ -313,7 +313,7 @@ export function SocialStudio(props: Props) {
                     {busy === "trends" ? <Loader2 className="size-4 animate-spin" /> : <TrendingUp className="size-4" />}{trends ? "Search again" : "Find what's trending"}
                   </button>
                 </div>
-                {!props.live && <p className="mt-3 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-3">Trend search needs live AI, which isn&apos;t switched on for Caspa Studio yet.</p>}
+                {!props.live && <p className="mt-3 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-3">Trend search needs live AI, which isn&apos;t switched on for Ghozio yet.</p>}
                 {props.live && !trends && <p className="mt-3 text-[12.5px] text-ink-3">Each search uses a little of your monthly AI allowance, so I only search when you ask.</p>}
                 {trends && (
                   <>

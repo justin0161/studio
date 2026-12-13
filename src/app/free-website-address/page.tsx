@@ -11,7 +11,7 @@ import { SITES_LABEL, appHref } from "@/lib/domains";
 
 export const metadata: Metadata = {
   title: "Free website address: yourname.caspa.website",
-  description: "Every Caspa Studio website gets a free, secure web address like yourbusiness.caspa.website, with hosting included. Pick your name and go live in minutes.",
+  description: "Every Ghozio website gets a free, secure web address like yourbusiness.caspa.website, with hosting included. Pick your name and go live in minutes.",
   alternates: { canonical: "/free-website-address" },
 };
 
@@ -38,7 +38,7 @@ const COMPARE: { topic: string; free: string; own: string; good?: boolean }[] = 
 ];
 
 const STEPS = [
-  { icon: Sparkles, title: "Describe your business", text: "One sentence is enough. Caspa Studio builds the pages, words and photos." },
+  { icon: Sparkles, title: "Describe your business", text: "One sentence is enough. Ghozio builds the pages, words and photos." },
   { icon: Globe, title: "Choose your name", text: "Pick the address you want. We check it's free and suggest others if it's taken." },
   { icon: Rocket, title: "Publish and share", text: "Your website is live at yourname.caspa.website. Share it anywhere." },
 ];
@@ -53,13 +53,13 @@ const PERFECT_FOR = [
 ];
 
 const FAQ: [string, string][] = [
-  ["Is the caspa.website address really free?", "Yes. Every Caspa Studio website gets one on every plan, including the free plan, with hosting and a secure HTTPS connection included. No card is needed to start."],
+  ["Is the caspa.website address really free?", "Yes. Every Ghozio website gets one on every plan, including the free plan, with hosting and a secure HTTPS connection included. No card is needed to start."],
   ["What can my address be?", "Use 3 to 48 letters, numbers and hyphens, like rose-bakery.caspa.website. A few names are reserved, and each address can only belong to one website, so we check it's free when you publish and suggest others if it's taken."],
   ["Can I change my address later?", "Yes. Open your website in Server & domains and choose a new address. Remember to update anywhere you've shared the old one."],
   ["Is my website secure?", "Yes. Every website on caspa.website is served over HTTPS, so visitors see the padlock and their connection is encrypted."],
   ["Will my website show up on Google?", "Each published website has page titles, descriptions and a sitemap search engines can read, and the free SEO Booster app helps you improve them. No one can guarantee a ranking, but the basics are done for you."],
   ["Can I use my own domain instead?", "Connecting your own domain, like yourbusiness.co.uk, is coming soon on paid plans. Until then, your free caspa.website address works straight away."],
-  ["Is there Caspa Studio branding?", "Websites on the free plan show a small Caspa Studio credit. Paid plans, coming soon, remove it."],
+  ["Is there Ghozio branding?", "Websites on the free plan show a small Ghozio credit. Paid plans, coming soon, remove it."],
 ];
 
 export default function FreeWebsiteAddressPage() {

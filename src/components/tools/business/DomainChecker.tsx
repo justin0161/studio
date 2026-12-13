@@ -84,9 +84,9 @@ export function DomainChecker() {
       {caspa && (
         <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#3a2fb4]/20 bg-[#f4f2ff] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#3a2fb4]">Free with Caspa Studio</p>
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#3a2fb4]">Free with Ghozio</p>
             <p className="mt-1 font-mono text-[1.05rem] font-semibold">{`${caspa.name}.${SITES_DOMAIN}`}</p>
-            <p className="mt-0.5 text-[13.5px] text-[#4a4658]">{caspa.free === true ? "Free to claim right now, at no cost. Your website can be live on it today." : caspa.free === false ? "Already in use or reserved. Try a variation when you build your site." : "Every Caspa Studio website gets a free address like this."}</p>
+            <p className="mt-0.5 text-[13.5px] text-[#4a4658]">{caspa.free === true ? "Free to claim right now, at no cost. Your website can be live on it today." : caspa.free === false ? "Already in use or reserved. Try a variation when you build your site." : "Every Ghozio website gets a free address like this."}</p>
           </div>
           {caspa.free !== false && <a href={createHref(`A website for ${caspa.name}.`)} className={`${primaryBtn} shrink-0`}>Claim it free</a>}
         </div>
@@ -126,7 +126,7 @@ export function DomainChecker() {
 
       <NextSteps
         title={available.length ? `Found a name? Build the website for ${available[0].domain} now.` : "Start your website today, even before you buy a domain."}
-        text="Caspa Studio builds your website from a sentence and puts it live on a free .caspa.website address straight away. Already have a website? Connect it to get visitor stats, messages and bookings in one place."
+        text="Ghozio builds your website from a sentence and puts it live on a free .caspa.website address straight away. Already have a website? Connect it to get visitor stats, messages and bookings in one place."
         prompt={`A website for ${label || "my business"}.`}
       />
     </div>

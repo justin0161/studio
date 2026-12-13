@@ -107,13 +107,13 @@ export default async function EmployeesPage() {
             {!unlocked ? (
               <>
                 <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">
-                  {`Your AI team comes with the ${AI_TEAM_PLAN} plan. Meet them below, then upgrade to put them to work. Caspa is here to help on every plan.`}
+                  {`Your AI team comes with the ${AI_TEAM_PLAN} plan. Meet them below, then upgrade to put them to work. Ghozio is here to help on every plan.`}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href="/app/billing#plans" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-[#14082f] transition hover:bg-white/90">
                     {`Upgrade to ${AI_TEAM_PLAN}`}<ArrowRight className="size-4" />
                   </Link>
-                  {!ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Caspa Points</Link>}
+                  {!ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Ghozio Points</Link>}
                 </div>
               </>
             ) : (<>
@@ -137,7 +137,7 @@ export default async function EmployeesPage() {
           <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
             {[...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)].map((m, i) => {
               const lift = { transform: `translateY(${[8, -6, 2, -14, 4, -8, 6][i] ?? 0}px)` };
-              // Caspa, the manager, stands in the middle of the team, a little taller than the rest
+              // Ghozio, the manager, stands in the middle of the team, a little taller than the rest
               if (m.id === "caspa") return (
                 <CaspaTrigger key="caspa" label={`${m.name}, ${m.title}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">
                   <span style={lift} className="flex w-full flex-col items-center">
@@ -227,7 +227,7 @@ export default async function EmployeesPage() {
                   </span>
                   <span className="flex flex-wrap gap-2">
                     {caspa ? (
-                      <CaspaTrigger className={btn} style={grad}>Ask Caspa<ArrowRight className="size-3.5" /></CaspaTrigger>
+                      <CaspaTrigger className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></CaspaTrigger>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (
                       <Link key={j.id} href={`/app/employees/${j.id}`} className={btn} style={grad}>{j.label}<ArrowRight className="size-3.5" /></Link>
                     )) : (

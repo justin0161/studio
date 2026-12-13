@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { device, referrerHost, visitorHash } from "@/lib/http/visit";
 
-// Visits to websites built and published in Caspa Studio.
+// Visits to websites built and published in Ghozio.
 export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return new NextResponse(null, { status: 204 }); }

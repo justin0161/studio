@@ -1,5 +1,5 @@
 // Connected websites: a business keeps the website it already has (built anywhere) and adds one
-// line of code to it, so Caspa Studio can count its visits and collect its enquiries.
+// line of code to it, so Ghozio can count its visits and collect its enquiries.
 // Pure helpers shared by the server and the dashboard.
 
 /** The home page address of a website, from whatever the owner typed ("example.com", "https://www.example.com/about"). */

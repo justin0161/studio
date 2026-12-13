@@ -1,4 +1,4 @@
-// Caspa Points: the rules live in the database (private.points_rules) and arrive here through get_rewards().
+// Ghozio Points: the rules live in the database (private.points_rules) and arrive here through get_rewards().
 
 export type PointsRules = {
   first_site: number; publish: number; publish_max: number;

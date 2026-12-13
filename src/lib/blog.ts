@@ -88,7 +88,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "The short version",
         paragraphs: [
           "Say what you do and where. Make contacting you easy. Give each service a page. Show real proof and real photos. Check it on a phone, cover the Google basics, and keep it current.",
-          "If you'd rather not start from a blank page, Caspa Studio builds a website with all of this in place from one sentence about your business, and you can change anything afterwards.",
+          "If you'd rather not start from a blank page, Ghozio builds a website with all of this in place from one sentence about your business, and you can change anything afterwards.",
         ],
       },
     ],

@@ -19,13 +19,13 @@ export const INTRO_CUES: IntroCue[] = [
   { t: 0.22, end: 7.52, text: "Your dashboard: everything lives here" },
   { t: 7.52, end: 12.35, text: "Describe your business in a sentence" },
   { t: 12.35, end: 16.67, text: "Give it a name" },
-  { t: 16.67, end: 21.82, text: "Caspa designs every page for you" },
+  { t: 16.67, end: 21.82, text: "Ghozio designs every page for you" },
   { t: 21.82, end: 27.36, text: "Change anything, just by asking" },
   { t: 27.36, end: 39.57, text: "Check it, then publish in one click" },
   { t: 40.18, end: 45.44, text: "Live on the web, on phones and computers" },
   { t: 45.44, end: 53.56, text: "Add apps: search, bookings, reviews and more" },
   { t: 53.56, end: 58.46, text: "Learn as you go, at your own pace" },
-  { t: 58.46, end: 65.42, text: "Stuck? Ask Caspa any time" },
+  { t: 58.46, end: 65.42, text: "Stuck? Ask Ghozio any time" },
 ];
 export const INTRO_DURATION = 66.04;
 

@@ -29,7 +29,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
     <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <a href={marketingHref("/")} aria-label="Caspa Studio home" className="shrink-0"><Logo className="text-[18px]" /></a>
+          <a href={marketingHref("/")} aria-label="Ghozio home" className="shrink-0"><Logo className="text-[18px]" /></a>
           {section && <a href={section.href} className="hidden truncate border-s border-black/10 ps-3 text-[15px] font-semibold text-[#151420] sm:block">{section.label}</a>}
         </div>
         <nav className="hidden items-center text-[14.5px] text-[#4a4658] md:flex">
@@ -63,7 +63,7 @@ export function MarketingFooter() {
             <a href={marketingHref("/privacy")} className="text-[#4a4658] hover:text-[#151420]">Privacy policy</a>
           </div>
         </div>
-        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Caspa Studio. All rights reserved.</p>
+        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Ghozio. All rights reserved.</p>
       </div>
     </footer>
   );

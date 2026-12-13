@@ -170,7 +170,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
 
       <NextSteps
         title={web ? `Picked a name? Put ${first} online today.` : `Love a name? Give ${first} a website.`}
-        text={web ? "Caspa Studio builds the whole site from a sentence and gives you a free web address straight away. Or connect a website you already have." : "Caspa Studio writes and designs your website in about a minute, with bookings, enquiries and reviews built in. Already have a site? Connect it instead."}
+        text={web ? "Ghozio builds the whole site from a sentence and gives you a free web address straight away. Or connect a website you already have." : "Ghozio writes and designs your website in about a minute, with bookings, enquiries and reviews built in. Already have a site? Connect it instead."}
         prompt={prompt(first)}
       />
     </div>
