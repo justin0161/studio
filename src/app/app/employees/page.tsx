@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, MessageSquareText, Send, Star } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, MessageCircle, MessageSquareText, Send, Star, Users } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
@@ -9,6 +9,10 @@ import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/em
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { DutyRunner } from "./DutyRunner";
 import { CaspaTrigger } from "./CaspaTrigger";
+import { TeamChat } from "@/components/employees/chat/TeamChat";
+import { loadChats } from "@/lib/employees/chat-run";
+import { isChatMember } from "@/lib/employees/chat";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "AI employees" };
 
@@ -17,7 +21,20 @@ const isRecent = (iso: string) => Date.parse(iso) >= Date.now() - RECENT_MS;
 
 type Item = { key: string; e: Employee; title: string; detail: string; href: string; cta: string; ready: boolean };
 
-export default async function EmployeesPage() {
+/** Team or Chat: the same people, shown as a team or as a chat app. */
+function ViewSwitch({ chat }: { chat: boolean }) {
+  const tab = "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] transition";
+  return (
+    <nav aria-label="AI team view" className="mb-4 inline-flex gap-1 rounded-full bg-soft p-1">
+      <Link href="/app/employees" aria-current={!chat ? "page" : undefined} className={cn(tab, !chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><Users className="size-4" />Team</Link>
+      <Link href="/app/employees?view=chat" aria-current={chat ? "page" : undefined} className={cn(tab, chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><MessageCircle className="size-4" />Chat</Link>
+    </nav>
+  );
+}
+
+export default async function EmployeesPage({ searchParams }: { searchParams: Promise<{ view?: string; with?: string }> }) {
+  const sp = await searchParams;
+  const chatView = sp.view === "chat";
   const ctx = await getContext();
   const supabase = await createClient();
   const editor = canEdit(ctx.role);
@@ -92,8 +109,20 @@ export default async function EmployeesPage() {
   const deskOf = (m: Member) => (m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows");
   const jobsOf = (m: Member) => m.jobs.map((j) => byId[j]);
 
+  if (chatView) {
+    const chats = await loadChats(supabase, ctx, sid);
+    const statuses = Object.fromEntries([CASPA, ...TEAM].map((m) => [m.id, m.id === "caspa" ? "Always here to help" : status(m)]));
+    return (
+      <div className="animate-fade-up">
+        <ViewSwitch chat />
+        <TeamChat messages={chats} initial={isChatMember(sp.with) ? sp.with : null} statuses={statuses} unlocked={unlocked} canEdit={editor} guest={ctx.isGuest} siteId={sid} />
+      </div>
+    );
+  }
+
   return (
     <div className="animate-fade-up">
+      <ViewSwitch chat={false} />
       {/* Hero: the whole team, and what needs you today */}
       <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[radial-gradient(120%_120%_at_0%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] px-5 pb-6 pt-8 text-white sm:px-10 sm:pb-8">
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[#7428ea]/40 blur-3xl" />
@@ -226,6 +255,7 @@ export default async function EmployeesPage() {
                     <span className="size-1.5 rounded-full" style={{ background: m.colors.rim }} />{caspa ? "Always here to help" : status(m)}
                   </span>
                   <span className="flex flex-wrap gap-2">
+                    <Link href={`/app/employees?view=chat&with=${m.id}`} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
                     {caspa ? (
                       <CaspaTrigger className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></CaspaTrigger>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (

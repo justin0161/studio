@@ -1,0 +1,128 @@
+// Chatting with the AI team: who can do what, the quick replies shown under each chat, and
+// how a plain message is understood when live AI isn't available. Pure, shared by the
+// server and the browser.
+import { CASPA, TEAM, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
+
+export type ChatRole = "user" | "employee";
+export type ChatLink = { label: string; href: string };
+export type ChatCard =
+  | { type: "work"; employee: EmployeeId; workId: string | null; result: unknown; live: boolean; to?: string; reviewId?: string }
+  | { type: "plan"; workId: string | null; title: string; summary: string; count: number; formats: Record<string, number>; live: boolean }
+  | { type: "links"; links: ChatLink[] }
+  | { type: "upgrade" };
+export type ChatMessage = { id: string; member: MemberId; role: ChatRole; body: string; card: ChatCard | null; created_at: string };
+
+export const CHAT_MEMBERS: MemberId[] = ["caspa", ...TEAM.map((m) => m.id)];
+export const isChatMember = (v: unknown): v is MemberId => typeof v === "string" && (CHAT_MEMBERS as string[]).includes(v);
+export const memberOf = (id: MemberId) => (id === "caspa" ? CASPA : TEAM.find((m) => m.id === id)!);
+
+/* ------------------------------------------------------------------ what each teammate does */
+
+export type ChatAction =
+  | { kind: "enquiry"; message?: string; leadId?: string }
+  | { kind: "review"; message?: string; reviewId?: string }
+  | { kind: "social"; days: 1 | 7; topic: string }
+  | { kind: "email"; goal: EmailGoal; details: string }
+  | { kind: "seo" }
+  | { kind: "competitors"; urls: string[] }
+  | { kind: "workflows" }
+  | { kind: "status" };
+export type ActionKind = ChatAction["kind"];
+
+/** Whose job each thing is. Ghozio, the manager, can ask anyone. */
+export const OWNER: Record<ActionKind, MemberId> = {
+  enquiry: "pip", review: "millie", social: "ziggy", email: "ziggy", seo: "dex", competitors: "scout", workflows: "bruno", status: "bruno",
+};
+export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
+
+/** The quick replies under each chat: things that work with one tap. */
+export const CHIPS: Record<MemberId, string[]> = {
+  caspa: ["What needs me today?", "Reply to my latest enquiry", "Make my social media week", "Check my website in Google"],
+  pip: ["Reply to my latest enquiry", "What can you do?"],
+  bruno: ["What needs me today?", "Set up a workflow"],
+  millie: ["Reply to my latest review", "What can you do?"],
+  dex: ["Check my website in Google", "What can you do?"],
+  ziggy: ["Make my social media week", "Write one post about our best seller", "Write a newsletter email", "Write an email about a special offer"],
+  scout: ["Compare me with a competitor", "What can you do?"],
+};
+
+/** What each teammate says when you open their chat for the first time. */
+export const INTRO: Record<MemberId, string> = {
+  caspa: "Hi, I'm Ghozio, your manager. Tell me what you need and I'll get the right person on it. You can also chat to anyone on the team directly.",
+  pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
+  bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
+  millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
+  dex: "Hi, Dex here. I check how your website looks in Google and write better titles and descriptions. Ask me to check your website.",
+  ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, plus emails people actually open. What shall we shout about?",
+  scout: "Hi, I'm Scout. Send me a competitor's website or two and I'll show you how you compare and where you can stand out.",
+};
+
+/** What each teammate can do, said in their own words. */
+export const CAN_DO: Record<MemberId, string> = {
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, and Scout to look at your competitors. Just tell me what you need.",
+  pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
+  bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
+  millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
+  dex: "I check every page of your website for Google and write better titles and descriptions. Say \"check my website\".",
+  ziggy: "I can make a whole week of social media, one post about anything you like, or an email: a newsletter, an offer, an event or big news.",
+  scout: "Send me up to three competitors' website addresses and I'll compare them with yours.",
+};
+
+/* ------------------------------------------------------------------ understanding a message (no AI) */
+
+const URL_RE = /\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s,]*)?/gi;
+export function findUrls(text: string): string[] {
+  const noEmails = text.replace(/\S+@\S+/g, " ");
+  return [...new Set((noEmails.match(URL_RE) ?? []).filter((u) => /\.[a-z]{2,}/i.test(u)))].slice(0, 3);
+}
+
+/** Text after "reply to this:" (or any colon), when it's long enough to be a pasted message. */
+export function pasted(text: string): string | undefined {
+  const i = text.indexOf(":");
+  if (i < 0) return undefined;
+  const rest = text.slice(i + 1).trim().replace(/^["“']|["”']$/g, "");
+  return rest.length >= 20 ? rest.slice(0, 3000) : undefined;
+}
+
+export type Intent = ChatAction | { kind: "hello" } | { kind: "help" } | null;
+
+export function detectIntent(raw: string): Intent {
+  const text = raw.trim();
+  const t = text.toLowerCase();
+  if (!t) return null;
+  if (/^(hi|hey|hello|hiya|yo|morning|good (morning|afternoon|evening)|afternoon|evening)\b[!. ]*$/.test(t)) return { kind: "hello" };
+  if (/\b(what can you do|what do you do|help me|how do you work|what are you for)\b/.test(t)) return { kind: "help" };
+  if (/\b(competitor|competition|rival|other businesses)\b/.test(t)) return { kind: "competitors", urls: findUrls(text) };
+  if (/\breview/.test(t)) return { kind: "review", message: pasted(text) };
+  if (/\b(enquir|inquir|lead|customer message|reply to (this|them|the customer))/.test(t)) return { kind: "enquiry", message: pasted(text) };
+  if (/\b(seo|google|search|rank|ranking|titles?|meta)\b/.test(t)) return { kind: "seo" };
+  if (/\b(workflow|automat|follow-?ups?|reminders?)\b/.test(t)) return { kind: "workflows" };
+  if (/\b(needs? me|to ?do|on my list|waiting|catch me up|what'?s new|today)\b/.test(t) && !/\b(post|email)\b/.test(t)) return { kind: "status" };
+  if (/\b(email|newsletter|mailing)\b/.test(t)) {
+    const goal: EmailGoal = /\b(offer|discount|sale|deal|% ?off|promo)/.test(t) ? "offer" : /\b(event|open day|party|workshop|evening|launch night)\b/.test(t) ? "event" : /\b(news|announce|moved|moving|new (shop|menu|service|opening)|opening)\b/.test(t) ? "announcement" : "newsletter";
+    return { kind: "email", goal, details: text.slice(0, 1500) };
+  }
+  if (/\b(post|posts|social|instagram|insta|facebook|tiktok|linkedin|reel|reels|carousel|story|stories|content|caption|hashtag)/.test(t)) {
+    const one = /\b(one|a single|1|a)\s+(post|reel|carousel|story)\b/.test(t) && !/\bweek\b/.test(t);
+    return { kind: "social", days: one ? 1 : 7, topic: socialTopic(text) };
+  }
+  return null;
+}
+
+/** "Write one post about our new cakes" -> "our new cakes". */
+export function socialTopic(text: string): string {
+  const m = text.match(/\b(?:about|for|on|promoting|promote)\s+(.{3,})$/i);
+  const topic = (m ? m[1] : "").replace(/[.!?]+$/, "").trim();
+  return /^(my|our|the)?\s*(social media|socials|week|instagram|facebook|tiktok)( week)?$/i.test(topic) ? "" : topic.slice(0, 600);
+}
+
+/** A short "what's waiting" summary, said by Ghozio or Bruno. */
+export function statusText(s: { enquiries: number; reviews: number; drafts: number; seoLeft: number | null }): string {
+  const parts: string[] = [];
+  if (s.drafts) parts.push(s.drafts === 1 ? "1 draft is ready for you to check" : `${s.drafts} drafts are ready for you to check`);
+  if (s.enquiries) parts.push(s.enquiries === 1 ? "1 enquiry is waiting for a reply" : `${s.enquiries} enquiries are waiting for a reply`);
+  if (s.reviews) parts.push(s.reviews === 1 ? "1 review needs an answer" : `${s.reviews} reviews need an answer`);
+  if (s.seoLeft) parts.push(s.seoLeft === 1 ? "Dex found 1 thing to improve for Google" : `Dex found ${s.seoLeft} things to improve for Google`);
+  if (!parts.length) return "You're all caught up. Nothing is waiting for you. Want Ziggy to make this week's social media?";
+  return `Here's what's waiting: ${parts.join(", ")}.`;
+}

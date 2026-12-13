@@ -296,3 +296,45 @@ export async function claudeResearch(opts: { model: string; system: string; prom
   }
   return { json: extractJson(text), sources: [...sources.values()].slice(0, 12), input, output, searches, model };
 }
+
+export type ChatTool = { name: string; description: string; input_schema: { type: "object"; properties: Record<string, unknown>; required?: string[] } };
+
+/**
+ * A conversation turn with one of the AI team. They can use the tools they're given (their jobs);
+ * `run` does the job and returns a short note for them to read. At most a few rounds.
+ */
+export async function claudeChat(opts: {
+  model: string; system: string; history: { role: "user" | "assistant"; text: string }[]; tools: ChatTool[];
+  run: (name: string, input: Record<string, unknown>) => Promise<string>;
+}): Promise<{ text: string; input: number; output: number; model: string }> {
+  // The conversation must start with the owner and alternate; join anything back to back.
+  const messages: Anthropic.Messages.MessageParam[] = [];
+  for (const m of opts.history) {
+    const last = messages[messages.length - 1];
+    if (!last && m.role === "assistant") continue;
+    if (last && last.role === m.role) last.content = `${last.content as string}\n\n${m.text}`;
+    else messages.push({ role: m.role, content: m.text.slice(0, 4000) });
+  }
+  let input = 0, output = 0, model = opts.model, text = "";
+  for (let round = 0; round < 4; round++) {
+    const msg = await client().messages.create({
+      model: opts.model, max_tokens: 1500, system: opts.system, messages,
+      ...(opts.tools.length ? { tools: opts.tools } : {}),
+    });
+    input += msg.usage.input_tokens; output += msg.usage.output_tokens; model = msg.model ?? model;
+    if (msg.stop_reason === "refusal") throw new Error("This request was declined.");
+    text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+    if (msg.stop_reason !== "tool_use") break;
+    messages.push({ role: "assistant", content: msg.content });
+    const results: Anthropic.Messages.ToolResultBlockParam[] = [];
+    for (const b of msg.content) {
+      if (b.type !== "tool_use") continue;
+      let out: string;
+      try { out = await opts.run(b.name, (b.input ?? {}) as Record<string, unknown>); }
+      catch (e) { out = `That didn't work: ${e instanceof Error ? e.message : "unknown error"}`; }
+      results.push({ type: "tool_result", tool_use_id: b.id, content: out.slice(0, 4000) });
+    }
+    messages.push({ role: "user", content: results });
+  }
+  return { text: text.slice(0, 3000), input, output, model };
+}

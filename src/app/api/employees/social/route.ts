@@ -9,9 +9,10 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeResearch, claudeTask } from "@/lib/ai/claude";
 import { factsFromDoc } from "@/lib/employees/work";
+import { makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import {
-  brandKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, planPrompt, remixPrompt, templateIdeas, templatePlan, trendsPrompt,
+  brandKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
   type SocialPlatform, type SocialTrend, type TrendReport,
 } from "@/lib/employees/social";
 
@@ -125,21 +126,6 @@ export async function POST(req: Request) {
   const days = Number(b.days) === 1 ? 1 : 7;
   const t = (b.trend ?? null) as Record<string, unknown> | null;
   const trend: SocialTrend | null = t && typeof t.title === "string" ? { title: str(t.title, 90), what: str(t.what, 280), idea: str(t.idea, 280), format: "reel", platforms: ps } : null;
-  const opts = { days, topic, platforms: ps, trend, today };
-  let plan = null, isLive = false;
-  if (live) {
-    try {
-      const r = await claudeTask({ model, ...planPrompt(f, kit, opts), maxTokens: days === 1 ? 3000 : 12000 });
-      plan = checkPlan(r.json, photos);
-      isLive = !!plan;
-      await usage({ model: r.model, input: r.input, output: r.output, success: !!plan });
-    } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
-  } else await usage({ model: "demo", success: true });
-  const fallback = live && !plan;
-  plan ??= templatePlan(f, kit, opts);
-
-  const { data: saved } = await supabase.from("employee_work").insert({
-    workspace_id: ctx.workspace.id, site_id: row.id, employee: "social", title: plan.title.slice(0, 200), result: plan, live: isLive, status: "ready",
-  }).select("id").maybeSingle();
-  return NextResponse.json({ plan, live: isLive, fallback, workId: saved?.id ?? null });
+  const out = await makeSocialPlan(supabase, ctx, row, f, kit, { days, topic, platforms: ps, trend });
+  return NextResponse.json(out);
 }
