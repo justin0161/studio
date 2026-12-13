@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -138,6 +138,7 @@ const GROUPS: Group[] = [
     { href: "/app", label: "Home", icon: Home, match: ["/app"] },
     { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
     { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
+    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
@@ -374,7 +375,8 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     crumbs.push({ label: "AI employees", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
-  } else if (top === "leads") crumbs.push({ label: "Enquiries" });
+  } else if (top === "brain") crumbs.push({ label: "My business brain" });
+  else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
   else if (top === "learn") {
     crumbs.push({ label: "Learn", href: parts[2] ? "/app/learn" : undefined });
@@ -393,7 +395,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
-  const accountPage = /^\/app\/(sites|create|templates|learn|rewards|settings|billing|team)(\/|$)/.test(path);
+  const accountPage = /^\/app\/(sites|create|templates|learn|rewards|settings|billing|team|brain)(\/|$)/.test(path);
   const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
   const shortcut = useShortcutLabel();
   return (

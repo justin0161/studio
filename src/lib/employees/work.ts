@@ -11,6 +11,8 @@ export type PageFacts = { id: string; title: string; slug: string; seoTitle: str
 export type BusinessFacts = {
   name: string; tagline: string; description: string; services: string[];
   email: string; phone: string; address: string; hours: string; url: string; pages: PageFacts[];
+  /** Notes from the owner's business brain picked for this job (see lib/brain.ts). */
+  brain?: string;
 };
 
 const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -55,6 +57,7 @@ export function briefText(f: BusinessFacts): string {
     f.phone && `Phone: ${f.phone}`, f.email && `Email: ${f.email}`, f.address && `Address: ${f.address}`, f.hours && `Opening hours: ${f.hours}`,
     f.url && `Website: ${f.url}`,
     `Pages: ${f.pages.map((p) => p.title).join(", ")}`,
+    f.brain ? `\nThe owner's business brain (notes the owner wrote about their business):\n<business_brain>\n${f.brain}\n</business_brain>` : "",
   ].filter(Boolean).join("\n");
 }
 

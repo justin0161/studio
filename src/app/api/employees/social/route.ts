@@ -9,6 +9,7 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeResearch, claudeTask } from "@/lib/ai/claude";
 import { factsFromDoc } from "@/lib/employees/work";
+import { brainFor } from "@/lib/brain-load";
 import { makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import {
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
   }
 
   if (!["plan", "ideas", "trends", "remix"].includes(action)) return err(400, "Unknown action.");
+  f.brain = await brainFor(supabase, ctx.workspace.id, site.id, `${topic} ${str(b.ask, 600)} social media`);
   try { await checkAiAllowed(supabase, ctx, { costOnly: true }); }
   catch (e) { if (e instanceof LimitError) return err(429, e.message); throw e; }
 

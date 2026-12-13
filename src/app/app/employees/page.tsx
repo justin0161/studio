@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, MessageCircle, MessageSquareText, Send, Star, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, CheckCircle2, MessageCircle, MessageSquareText, Send, Star, Users } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
@@ -25,10 +25,13 @@ type Item = { key: string; e: Employee; title: string; detail: string; href: str
 function ViewSwitch({ chat }: { chat: boolean }) {
   const tab = "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] transition";
   return (
-    <nav aria-label="AI team view" className="mb-4 inline-flex gap-1 rounded-full bg-soft p-1">
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+    <nav aria-label="AI team view" className="inline-flex gap-1 rounded-full bg-soft p-1">
       <Link href="/app/employees" aria-current={!chat ? "page" : undefined} className={cn(tab, !chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><Users className="size-4" />Team</Link>
       <Link href="/app/employees?view=chat" aria-current={chat ? "page" : undefined} className={cn(tab, chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><MessageCircle className="size-4" />Chat</Link>
     </nav>
+    <Link href="/app/brain" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13.5px] font-medium text-ink-2 ring-1 ring-line transition hover:text-ink hover:ring-accent/40"><Brain className="size-4 text-violet-500" />My business brain</Link>
+    </div>
   );
 }
 

@@ -5,6 +5,7 @@ import { aiLive } from "@/lib/config";
 import { readCompetitors, type CompetitorPage } from "./competitors";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeTask } from "@/lib/ai/claude";
+import { brainFor } from "@/lib/brain-load";
 import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
 import { AI_TEAM_PLAN, EMAIL_GOALS, employeeById, hasAiTeam, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
@@ -76,6 +77,13 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const count = Math.min(3, Math.max(1, Math.round(Number(b.count) || 2)));
   const topic = str(b.topic, 600), details = str(b.details, 1500);
   const ps: Platform[] = platforms.length ? platforms : ["instagram", "facebook"];
+
+  // What the owner has taught the team in their business brain, picked for this job.
+  const ask: Record<EmployeeId, string> = {
+    enquiry: enquiryMsg.message, review: review.body, social: `${topic} social media posts`, email: `${goal} email ${details}`,
+    seo: `${f.name} services pages search`, competitors: `competitors ${details} prices services`,
+  };
+  f.brain = await brainFor(supabase, ctx.workspace.id, siteId, ask[id]);
 
   type Job = { prompt: { system: string; prompt: string }; check: (raw: unknown) => EmployeeResult | null; draft: () => EmployeeResult; title: (r: EmployeeResult) => string };
   const wrap = (employee: EmployeeId, data: unknown) => (data ? ({ employee, data } as EmployeeResult) : null);

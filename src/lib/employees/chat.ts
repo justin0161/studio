@@ -59,7 +59,7 @@ export const INTRO: Record<MemberId, string> = {
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, and Scout to look at your competitors. Just tell me what you need.",
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, and Scout to look at your competitors. Just tell me what you need. To teach the team something, start with \"Remember that\".",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
