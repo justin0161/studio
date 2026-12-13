@@ -79,7 +79,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
     }
     const text = await file.text();
     start(async () => {
-      const r = await importBrainFile({ name: file.name, text, kind: filter === "all" ? "other" : filter, siteId: null });
+      const r = await importBrainFile({ name: file.name, text, kind: filter === "all" ? "" : filter, siteId: null });
       if (!r.ok) { setError(r.error); return; }
       setNotes((n) => [...r.notes, ...n]);
       setNotice(r.notes.length > 1 ? `Added ${file.name} as ${r.notes.length} notes.` : `Added ${file.name}.`);

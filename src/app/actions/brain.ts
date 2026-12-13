@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { getWorkspaceSites } from "@/lib/current-site";
-import { BRAIN_BODY_MAX, BRAIN_MAX_ENTRIES, BRAIN_TITLE_MAX, isBrainKind, splitFile, titleFrom, type BrainEntry, type BrainKind } from "@/lib/brain";
+import { BRAIN_BODY_MAX, BRAIN_MAX_ENTRIES, BRAIN_TITLE_MAX, guessKind, isBrainKind, splitFile, titleFrom, type BrainEntry, type BrainKind } from "@/lib/brain";
 import { BRAIN_COLS } from "@/lib/brain-load";
 import type { ActionResult } from "./sites";
 
@@ -82,7 +82,8 @@ export async function importBrainFile(input: { name: string; text: string; kind:
   const left = await room(supabase, ctx.workspace.id);
   if (parts.length > left) return { ok: false, error: left < 1 ? `Your business brain holds up to ${BRAIN_MAX_ENTRIES} notes. Remove a few first.` : `That file needs ${parts.length} notes, but there's only room for ${left}.` };
   const name = str(input?.name, 90).replace(/\.(txt|md|markdown|csv|tsv|json|html?)$/i, "") || "Uploaded file";
-  const kind: BrainKind = isBrainKind(input?.kind) ? input.kind : "other";
+  // No topic picked: guess one from what the file says.
+  const kind: BrainKind = isBrainKind(input?.kind) ? input.kind : guessKind(text.slice(0, 4000));
   const rows = parts.map((body, i) => ({ workspace_id: ctx.workspace.id, site_id: site, kind, title: (parts.length > 1 ? `${name} (part ${i + 1})` : name).slice(0, BRAIN_TITLE_MAX), body }));
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
   if (error) return { ok: false, error: "Couldn't add that file. Try again." };
