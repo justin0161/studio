@@ -5,8 +5,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import {
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles,
-  Link2,
+  Link2, Bot, Brain, Clapperboard, Megaphone, Workflow,
 } from "lucide-react";
+import { MODE_INFO, type Mode } from "@/lib/modes";
 import { cn } from "@/lib/utils";
 import { switchSite } from "@/app/actions/current-site";
 
@@ -22,6 +23,10 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-hosting", label: "Server & domains", href: "/app/hosting", icon: Server },
   { id: "p-leads", label: "Enquiries", href: "/app/leads", icon: Inbox },
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
+  { id: "p-team", label: "AI employees", hint: "Chat with your team", href: "/app/employees", icon: Bot },
+  { id: "p-social", label: "Social media", hint: "Ziggy's studio", href: "/app/employees/social", icon: Clapperboard },
+  { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/brain", icon: Brain },
+  { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },
   { id: "p-billing", label: "Upgrade & plan", hint: "See how to upgrade", href: "/app/billing", icon: CreditCard },
@@ -34,7 +39,7 @@ const ACTIONS: Omit<Entry, "group" | "words">[] = [
 ];
 
 /** ⌘K: jump to any page, website or template from the keyboard. */
-export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { open: boolean; onClose: () => void; sites: PaletteSite[]; templates: PaletteTemplate[]; isAdmin: boolean }) {
+export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode, onMode }: { open: boolean; onClose: () => void; sites: PaletteSite[]; templates: PaletteTemplate[]; isAdmin: boolean; mode: Mode; onMode: (m: Mode) => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -49,6 +54,8 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
 
   const all = useMemo<Entry[]>(() => {
     const e: Entry[] = [];
+    const other: Mode = mode === "web" ? "marketing" : "web";
+    e.push({ id: "m-switch", group: "Actions", label: `Switch to ${MODE_INFO[other].label} mode`, hint: MODE_INFO[other].about, href: `mode:${other}`, icon: other === "web" ? Globe : Megaphone, words: `switch mode ${other} website marketing web menu sidebar` });
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
@@ -59,7 +66,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });
     for (const t of templates) e.push({ id: `t-${t.id}`, group: "Themes", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
     return e;
-  }, [sites, templates, isAdmin]);
+  }, [sites, templates, isAdmin, mode]);
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -72,6 +79,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
   const go = (e: Entry | undefined) => {
     if (!e) return;
     onClose();
+    if (e.href.startsWith("mode:")) { onMode(e.href.slice(5) as Mode); return; }
     if (e.href.startsWith("switch:")) {
       switchSite(e.href.slice(7)).then((r) => { if (r.ok) { router.push("/app"); router.refresh(); } });
       return;

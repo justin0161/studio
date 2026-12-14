@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { APPS, CATEGORY_LABEL, type AppDef } from "@/lib/apps/catalog";
 import { AppRow, GetPill } from "@/components/app/AppStoreBits";
 
+import { cookies } from "next/headers";
+import { MODE_COOKIE, readMode } from "@/lib/modes";
+
 export const metadata: Metadata = { title: "Apps" };
 
 export default async function AppStorePage() {
@@ -21,6 +24,9 @@ export default async function AppStorePage() {
   const open = (appId: string) => (site && installedOn(appId) ? `/app/apps/${appId}/${site.id}` : `/app/apps/${appId}`);
   const app = (id: string) => APPS.find((a) => a.id === id)!;
   const grow = APPS.filter((a) => a.category !== "build");
+  // Website mode leads with website types; Marketing mode with the apps that bring in customers.
+  const mode = readMode((await cookies()).get(MODE_COOKIE)?.value);
+  const growTitle = mode === "web" ? "Marketing apps" : "Grow your business";
 
   return (
     <div className="animate-fade-up">
@@ -30,23 +36,45 @@ export default async function AppStorePage() {
         <p className="mt-3 max-w-2xl text-[15px] text-ink-2">Add powerful features to this website. Install in a tap, switch on or off whenever you like. Each app is set up for this website only.</p>
       </header>
 
-      {/* "Today"-style editorial cards */}
-      <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
-        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href={open("bookings")} open={installedOn("bookings") > 0} />
-      </div>
-
+      {mode === "web" ? <>
       <WebsiteTypes installedOn={installedOn} open={open} />
 
       <section className="mb-12">
         <div className="mb-2 flex items-end justify-between border-b border-line pb-3">
-          <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">Grow your website</h2>
+          <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">{growTitle}</h2>
           <p className="text-[13px] text-ink-3">{`${grow.length} apps`}</p>
         </div>
         <div className="grid gap-x-10 md:grid-cols-2">
           {grow.map((a) => <AppRow key={a.id} app={a} href={open(a.id)} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? `${CATEGORY_LABEL[a.category]} · On this website` : a.tagline} />)}
         </div>
       </section>
+
+      {/* "Today"-style editorial cards */}
+      <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
+        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href={open("bookings")} open={installedOn("bookings") > 0} />
+      </div>
+
+      </> : <>
+      {/* "Today"-style editorial cards */}
+      <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
+        <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href={open("bookings")} open={installedOn("bookings") > 0} />
+      </div>
+
+      <section className="mb-12">
+        <div className="mb-2 flex items-end justify-between border-b border-line pb-3">
+          <h2 className="text-[1.45rem] font-bold tracking-[-0.025em]">{growTitle}</h2>
+          <p className="text-[13px] text-ink-3">{`${grow.length} apps`}</p>
+        </div>
+        <div className="grid gap-x-10 md:grid-cols-2">
+          {grow.map((a) => <AppRow key={a.id} app={a} href={open(a.id)} open={installedOn(a.id) > 0} sub={installedOn(a.id) > 0 ? `${CATEGORY_LABEL[a.category]} · On this website` : a.tagline} />)}
+        </div>
+      </section>
+
+      <WebsiteTypes installedOn={installedOn} open={open} />
+
+      </>}
 
       <BetterTogether />
 

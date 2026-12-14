@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Blocks, Bot, Check, Code2, Eye, FileText, Inbox, Link2, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
+import { cookies } from "next/headers";
+import { ArrowRight, ArrowUpRight, Blocks, Bot, Brain, Check, Clapperboard, Code2, Eye, FileText, Inbox, LayoutGrid, LayoutTemplate, Link2, MessageCircle, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
+import { MODE_COOKIE, appMode, readMode } from "@/lib/modes";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -63,7 +65,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ] = await Promise.all([
+  // Website mode is about the website itself; Marketing mode about winning customers. Same data, different focus.
+  const mode = readMode((await cookies()).get(MODE_COOKIE)?.value);
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -72,6 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("domains").select("hostname,status").eq("site_id", id),
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("status", "ready"),
+    supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
   ]);
 
   const doc = normalizeDoc(siteQ.data?.draft);
@@ -102,6 +107,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const workflows = automations ? normalizeAutomations(automations.settings).rules : [];
   const activeWorkflows = automations?.on ? workflows.filter((r) => r.enabled).length : 0;
   const drafts = draftsQ.count ?? 0;
+  const brainNotes = brainQ.count ?? 0;
+  const modeApps = installs.filter((a) => appMode(a.app!) === mode);
   const team = hasAiTeam(ctx.plan);
   const nf = (n: number) => n.toLocaleString("en-GB");
 
@@ -116,6 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   return (
     <div className="animate-fade-up">
+      {mode === "marketing" ? <MarketingHero name={current.name} siteMark={<SiteMark site={current} size={44} />} firstName={firstName} unread={unread} drafts={drafts} team={team} brainNotes={brainNotes} activeWorkflows={activeWorkflows} /> : <>
       {/* The website this dashboard is about */}
       <section className="overflow-hidden rounded-[22px] bg-panel shadow-card">
         <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
@@ -135,7 +143,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 </div>
               </div>
               <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-ink-3">
-                {firstName ? `Hi ${firstName}. ` : ""}{`Everything here is for ${current.name} only: its enquiries, apps, workflows and AI team. Switch website at the top of the menu.`}
+                {firstName ? `Hi ${firstName}. ` : ""}{`Everything for building and running ${current.name}: its pages, design, apps and server. Your AI team, enquiries and workflows are in Marketing mode.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -196,6 +204,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </div>
       )}
 
+      </>}
+
       {/* Last 30 days */}
       <div className="mt-9 flex items-end justify-between">
         <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Last 30 days</h2>
@@ -204,12 +214,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-s [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-s">
         <Metric id="visitors" label="Visitors" value={nf(visitors)} points={[...days.values()].map((d) => d.visitors.size)} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
         <Metric id="views" label="Page views" value={nf(views.length)} points={[...days.values()].map((d) => d.views)} delta={delta(views.length, prev.length)} href="/app/analytics" />
-        <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
+        {mode === "marketing" ? <>
+          <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
+          <Metric id="drafts" label="Drafts to check" value={team ? nf(drafts) : "—"} href="/app/employees" foot={team ? "Written by your AI team" : "AI team comes with Business"} />
+        </> : <>
+        <Metric id="apps" label="Apps" value={nf(installs.filter((a) => a.on).length)} href="/app/apps" foot={installs.length ? `${nf(installs.length)} added to this website` : "None added yet"} />
         {ext
           ? <Metric id="pages" label="Install code" value={live ? "On" : "Off"} href={setup} foot={live ? `Working on ${address}` : "Not found on your website yet"} />
           : <Metric id="pages" label="Pages" value={nf(doc.pages.length)} href={`/editor/${id}`} foot={live ? "Published" : "Not published yet"} />}
+        </>}
       </div>
 
+      {mode === "marketing" ? <>
       {/* What needs you, and what's running */}
       <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
@@ -238,13 +254,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           )}
         </Panel>
 
-        <div className="grid gap-5">
-          <Panel title="Apps on this website" icon={Blocks} href="/app/apps" cta={installs.length ? "Add more" : "Browse apps"}>
-            {installs.length === 0 ? (
-              <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Bookings, reviews, a newsletter and more. Each app is added to this website only.</p>
+        <div>
+          <Panel title="Marketing apps" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
+            {modeApps.length === 0 ? (
+              <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Bookings, reviews, a newsletter, QR codes and more. Each app is added to this website only.</p>
             ) : (
               <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                {installs.slice(0, 8).map((a) => (
+                {modeApps.slice(0, 8).map((a) => (
                   <li key={a.app!.id}>
                     <Link href={`/app/apps/${a.app!.id}/${id}`} className="flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-soft">
                       <AppIcon app={a.app!} size={28} />
@@ -257,24 +273,87 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             )}
           </Panel>
 
-          <div className="grid grid-cols-2 gap-5">
-            <Link href="/app/workflows" className="group rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="flex items-center justify-between text-[13px] text-ink-3"><span className="flex items-center gap-1.5"><Workflow className="size-4" />Workflows</span><ArrowUpRight className="size-3.5 opacity-0 transition group-hover:opacity-100" /></span>
-              <span className="mt-2 block text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{activeWorkflows}</span>
-              <span className="mt-1.5 block text-[12px] text-ink-3">{workflows.length ? `running, of ${workflows.length}` : "Set one up in a minute"}</span>
-            </Link>
-            <Link href="/app/employees" className="group rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="flex items-center justify-between text-[13px] text-ink-3"><span className="flex items-center gap-1.5"><Bot className="size-4" />AI team</span><ArrowUpRight className="size-3.5 opacity-0 transition group-hover:opacity-100" /></span>
-              <span className="mt-2 block text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums">{team ? drafts : "—"}</span>
-              <span className="mt-1.5 block text-[12px] text-ink-3">{team ? (drafts === 1 ? "draft to check" : "drafts to check") : "Comes with Business"}</span>
-            </Link>
-          </div>
         </div>
       </div>
+
+      </> : <>
+      {/* The website's tools */}
+      <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Panel title="Apps on this website" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
+          {modeApps.length === 0 ? (
+            <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Turn this website into a shop, a directory, an events listing and more. Marketing apps like reviews and a newsletter are in Marketing mode.</p>
+          ) : (
+            <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
+              {modeApps.slice(0, 8).map((a) => (
+                <li key={a.app!.id}>
+                  <Link href={`/app/apps/${a.app!.id}/${id}`} className="flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-soft">
+                    <AppIcon app={a.app!} size={28} />
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{a.app!.name}</span>
+                    <span className={cn("text-[11px] font-medium", a.on ? "text-good" : "text-ink-3")}>{a.on ? "On" : "Off"}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+          {[
+            { href: "/app/templates", icon: LayoutTemplate, title: "Themes Library", text: "Try a new look for your website" },
+            { href: ext ? setup : `/app/hosting/${id}`, icon: Server, title: "Server & domains", text: "Your address, files and backups" },
+            { href: "/app/sites", icon: LayoutGrid, title: "All websites", text: "Switch to or start another website" },
+          ].map((q) => (
+            <Link key={q.title} href={q.href} className="group flex items-center gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2"><q.icon className="size-[18px]" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-semibold">{q.title}</span>
+                <span className="block truncate text-[12.5px] text-ink-3">{q.text}</span>
+              </span>
+              <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      </>}
 
       <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-[12.5px] text-ink-3">
         <FileText className="size-3.5" />Working on another business? <Link href="/app/sites" className="font-medium text-ink-2 hover:text-ink hover:underline">See all websites</Link>
       </p>
     </div>
+  );
+}
+
+/** Marketing mode's welcome: the jobs that win customers, one tap each. */
+function MarketingHero({ name, siteMark, firstName, unread, drafts, team, brainNotes, activeWorkflows }: { name: string; siteMark: React.ReactNode; firstName: string; unread: number; drafts: number; team: boolean; brainNotes: number; activeWorkflows: number }) {
+  const tiles = [
+    { href: "/app/employees?view=chat", icon: MessageCircle, title: "Chat with your team", text: team ? (drafts === 1 ? "1 draft waiting for you" : drafts ? `${drafts} drafts waiting for you` : "Ask them anything, or give them a job") : "Ghozio is here to help", tint: "from-violet-500 to-fuchsia-500" },
+    { href: "/app/employees/social", icon: Clapperboard, title: "Social media", text: "Posts, carousels and videos for your week", tint: "from-pink-500 to-orange-400" },
+    { href: "/app/leads", icon: Inbox, title: "Enquiries", text: unread === 1 ? "1 new message" : unread ? `${unread} new messages` : "You're all caught up", tint: "from-emerald-500 to-teal-500" },
+    { href: "/app/brain", icon: Brain, title: "My business brain", text: brainNotes === 1 ? "1 note your team learns from" : brainNotes ? `${brainNotes} notes your team learns from` : "Teach your team your business", tint: "from-indigo-500 to-violet-500" },
+    { href: "/app/workflows", icon: Workflow, title: "Workflows", text: activeWorkflows ? `${activeWorkflows} running for you` : "Follow-ups and reminders on autopilot", tint: "from-sky-500 to-indigo-500" },
+    { href: "/app/employees", icon: Bot, title: "AI employees", text: team ? "See what each teammate is doing" : "Comes with the Business plan", tint: "from-amber-500 to-pink-500" },
+  ];
+  return (
+    <section className="overflow-hidden rounded-[22px] bg-panel p-5 shadow-card sm:p-7">
+      <div className="flex items-center gap-3">
+        {siteMark}
+        <div className="min-w-0">
+          <h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">{`Marketing for ${name}`}</h1>
+          <p className="mt-0.5 text-[13.5px] text-ink-3">{firstName ? `Hi ${firstName}. ` : ""}Win and keep customers. Building the website itself is in Website mode.</p>
+        </div>
+      </div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {tiles.map((t) => (
+          <Link key={t.title} href={t.href} className="group flex items-center gap-3.5 rounded-2xl p-3.5 ring-1 ring-inset ring-line transition hover:-translate-y-0.5 hover:bg-soft/60 hover:shadow-card">
+            <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-white shadow-sm", t.tint)}><t.icon className="size-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold">{t.title}</span>
+              <span className="block truncate text-[12.5px] text-ink-3">{t.text}</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5" />
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

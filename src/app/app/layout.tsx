@@ -6,6 +6,7 @@ import { getCurrentSite, getWorkspaceSites } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
 import { aiLive } from "@/lib/config";
 import { TEMPLATES, industryOf } from "@/lib/site/templates";
+import { MODE_COOKIE, readMode } from "@/lib/modes";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
@@ -27,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
+      mode={readMode(jar.get(MODE_COOKIE)?.value)}
       user={{ name: ctx.profile.full_name ?? "", photo: ctx.profile.avatar_url, email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, planId: ctx.plan.id, maxWebsites: ctx.plan.max_websites }}
       unreadLeads={count ?? 0}

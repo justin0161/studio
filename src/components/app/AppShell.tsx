@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -19,6 +19,7 @@ import { WelcomeIntro } from "./WelcomeIntro";
 import { SiteSwitcher } from "./SiteSwitcher";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
+import { MODE_COOKIE, MODE_INFO, MODES, appMode, modeOfPath, type Mode } from "@/lib/modes";
 
 type Props = {
   children: ReactNode;
@@ -41,13 +42,16 @@ type Props = {
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
+  /** Website or Marketing: which tools the menu shows (remembered in a cookie). */
+  mode: Mode;
 };
 
 type Icon = ComponentType<{ className?: string }>;
-type NavItem = { href: string; label: string; icon: Icon; match: string[]; badge?: number; hint?: string; children?: { href: string; label: string }[] };
+type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; children?: { href: string; label: string }[] };
 
-function isActive(path: string, match: string[]) {
-  return match.some((m) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/")));
+const under = (path: string, m: string) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/"));
+function isActive(path: string, match: string[], exclude: string[] = []) {
+  return match.some((m) => under(path, m)) && !exclude.some((m) => under(path, m));
 }
 
 /** Closes a popover when the user clicks outside it or presses Escape. */
@@ -133,23 +137,36 @@ function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) 
 }
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
-const GROUPS: Group[] = [
-  { title: "Main", items: [
-    { href: "/app", label: "Home", icon: Home, match: ["/app"] },
-    { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
-    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
-    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
-    { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
-    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
-  ] },
-  { title: "More", items: [
-    { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites", "/app/create"] },
-    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
-    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-    { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] },
-  ] },
-];
+const HOME = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
+const ANALYTICS = { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] };
+const APPS_ITEM = { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] };
+/** Each mode's menu. Home, Analytics and Apps are in both (Apps lists that mode's apps). */
+const NAV: Record<Mode, Group[]> = {
+  web: [
+    { title: "Website", items: [
+      HOME,
+      { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites", "/app/create", "/app/connect"] },
+      { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
+      APPS_ITEM,
+      { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+      ANALYTICS,
+    ] },
+    { title: "More", items: [{ href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] }] },
+  ],
+  marketing: [
+    { title: "Marketing", items: [
+      HOME,
+      { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
+      { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
+      { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
+      { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
+      { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+      APPS_ITEM,
+      ANALYTICS,
+    ] },
+    { title: "More", items: [{ href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] }] },
+  ],
+};
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/billing"],
@@ -157,10 +174,10 @@ const SETTINGS: NavItem = {
 };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
-type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
+type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void; onMode: (m: Mode) => void };
 
 function useNav(props: Props) {
-  return GROUPS.map((g) => ({
+  return NAV[props.mode].map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -170,14 +187,53 @@ function useNav(props: Props) {
   }));
 }
 
+const MODE_ICON: Record<Mode, Icon> = { web: Globe, marketing: Megaphone };
+
+/** Website or Marketing: a two-way switch at the top of the menu. */
+function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode: Mode; onMode: (m: Mode) => void }) {
+  if (variant === "rail") {
+    return (
+      <div role="radiogroup" aria-label="Mode" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
+        {MODES.map((m) => {
+          const I = MODE_ICON[m];
+          const on = m === mode;
+          return (
+            <button key={m} role="radio" aria-checked={on} aria-label={`${MODE_INFO[m].label} mode`} onClick={() => onMode(m)}
+              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-accent shadow-[0_1px_3px_rgba(17,17,24,.12)]" : "text-ink-3 hover:text-ink")}>
+              <I className="size-[17px]" />
+              <Tip show>{`${MODE_INFO[m].label} mode`}</Tip>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <div role="radiogroup" aria-label="Mode" className="relative grid grid-cols-2 rounded-xl bg-soft p-1">
+      <span aria-hidden className={cn("absolute inset-y-1 start-1 w-[calc(50%-4px)] rounded-[9px] bg-panel shadow-[0_1px_3px_rgba(17,17,24,.12),0_0_0_1px_rgba(17,17,24,.04)] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)]",
+        mode === "marketing" && "translate-x-full rtl:-translate-x-full")} />
+      {MODES.map((m) => {
+        const I = MODE_ICON[m];
+        const on = m === mode;
+        return (
+          <button key={m} role="radio" aria-checked={on} onClick={() => onMode(m)} title={MODE_INFO[m].about}
+            className={cn("relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-[9px] text-[13px] transition-colors", on ? "font-semibold text-ink" : "font-medium text-ink-3 hover:text-ink-2")}>
+            <I className={cn("size-[15px]", on && "text-accent")} />{MODE_INFO[m].label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
   const path = usePathname();
   const groups = useNav(props);
-  // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
+  // Only this mode's switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => appMode(a.app) === props.mode && (a.on || path.startsWith(`/app/apps/${a.app.id}`)));
   const icon = (n: NavItem) => {
-    const active = isActive(path, n.match);
+    const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
     return (
       <li key={n.href}>
@@ -195,6 +251,7 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
+      <ModeSwitch variant="rail" mode={props.mode} onMode={props.onMode} />
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
@@ -245,11 +302,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => appMode(a.app) === props.mode);
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
+  const current = sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
-    const active = isActive(path, n.match);
+    const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
     return (
       <div className="relative flex items-center">
@@ -304,16 +362,23 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" sites={sites} currentId={props.currentSiteId} full={full} canCreate={props.canCreate} onNavigate={onNavigate} />
-        {props.currentSiteId && <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
-            className={cn("group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft",
-              path === "/app/workflows/new" && "ring-2 ring-accent/25 ring-offset-2 ring-offset-panel")}>
-            <Workflow className="size-4 text-accent" strokeWidth={2.25} />New workflow
-        </Link>}
+        <ModeSwitch variant="panel" mode={props.mode} onMode={props.onMode} />
+        {/* The one thing you're most likely to do next in this mode. */}
+        {current && (props.mode === "web"
+          ? <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
+              className="group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft">
+              <Pencil className="size-4 text-accent" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
+            </Link>
+          : <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
+              className={cn("group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft",
+                path === "/app/workflows/new" && "ring-2 ring-accent/25 ring-offset-2 ring-offset-panel")}>
+              <Workflow className="size-4 text-accent" strokeWidth={2.25} />New workflow
+            </Link>)}
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
         {groups.map((g, gi) => (
-          <div key={g.title} className={gi === 0 ? "pt-4" : undefined}>
+          <div key={g.title} className={gi === 0 ? "pt-3" : undefined}>
             {gi > 0 && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
@@ -456,6 +521,19 @@ export function AppShell(props: Props) {
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const path = usePathname();
+  const router = useRouter();
+  // The page decides the mode when it belongs to one; otherwise the last mode chosen.
+  const [mode, setModeState] = useState<Mode>(() => modeOfPath(path) ?? props.mode);
+  const saveMode = (m: Mode) => { document.cookie = `${MODE_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`; };
+  const chooseMode = useCallback((m: Mode) => {
+    if (m === mode) return;
+    setModeState(m);
+    saveMode(m);
+    // A page from the other mode makes way for that mode's Home; Home itself redraws for the new mode.
+    const own = modeOfPath(path);
+    if (own && own !== m) router.push("/app");
+    else router.refresh();
+  }, [mode, path, router]);
 
   const toggleRail = useCallback(() => setRail((r) => !r), []);
   // Remember the choice so the next page load renders the same width straight away.
@@ -465,7 +543,13 @@ export function AppShell(props: Props) {
 
   // Close the phone menu whenever the page changes.
   const [lastPath, setLastPath] = useState(path);
-  if (lastPath !== path) { setLastPath(path); setDrawer(false); }
+  if (lastPath !== path) {
+    setLastPath(path); setDrawer(false);
+    const own = modeOfPath(path);
+    if (own && own !== mode) setModeState(own);
+  }
+  // Keep the cookie in step, so Home shows the same mode as the menu.
+  useEffect(() => { if (mode !== props.mode) saveMode(mode); }, [mode, props.mode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -492,8 +576,8 @@ export function AppShell(props: Props) {
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfafd] dark:bg-panel" : "overflow-hidden bg-panel")}>
         {rail
-          ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
-          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
+          ? <Rail {...props} mode={mode} onMode={chooseMode} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
+          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} mode={mode} onMode={chooseMode} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
       </aside>
 
       {/* Phone and tablet top bar */}
@@ -518,7 +602,7 @@ export function AppShell(props: Props) {
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
-            <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
+            <Panel {...props} mode={mode} onMode={chooseMode} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
@@ -530,7 +614,7 @@ export function AppShell(props: Props) {
         </div>
       </div>
 
-      <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
+      <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} mode={mode} onMode={chooseMode} />
       <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
       <WelcomeIntro firstVisit={props.firstVisit} />
     </div>
