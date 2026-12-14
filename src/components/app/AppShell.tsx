@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutGrid, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -145,7 +145,6 @@ const NAV: Record<Mode, Group[]> = {
   web: [
     { title: "Website", items: [
       HOME,
-      { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites", "/app/create", "/app/connect"] },
       { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
       APPS_ITEM,
       { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
@@ -199,7 +198,7 @@ function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode
           const on = m === mode;
           return (
             <button key={m} role="radio" aria-checked={on} aria-label={`${MODE_INFO[m].label} mode`} onClick={() => onMode(m)}
-              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-accent shadow-[0_1px_3px_rgba(17,17,24,.12)]" : "text-ink-3 hover:text-ink")}>
+              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-ink shadow-[0_1px_3px_rgba(17,17,24,.12)]" : "text-ink-3 hover:text-ink")}>
               <I className="size-[17px]" />
               <Tip show>{`${MODE_INFO[m].label} mode`}</Tip>
             </button>
@@ -218,7 +217,7 @@ function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode
         return (
           <button key={m} role="radio" aria-checked={on} onClick={() => onMode(m)} title={MODE_INFO[m].about}
             className={cn("relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-[9px] text-[13px] transition-colors", on ? "font-semibold text-ink" : "font-medium text-ink-3 hover:text-ink-2")}>
-            <I className={cn("size-[15px]", on && "text-accent")} />{MODE_INFO[m].label}
+            <I className="size-[15px]" />{MODE_INFO[m].label}
           </button>
         );
       })}
@@ -239,7 +238,7 @@ function Rail(props: SidebarProps) {
       <li key={n.href}>
         <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label}
           className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
-            active ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1px_rgba(90,72,224,.12)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+            active ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
           <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
           <Tip show>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
@@ -265,7 +264,7 @@ function Rail(props: SidebarProps) {
                 {installed.map((a) => (
                   <li key={a.app.id}>
                     <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
-                      className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-accent-soft")}>
+                      className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-soft")}>
                       <AppIcon app={a.app} size={22} className="transition duration-200 group-hover:scale-110" />
                       {a.on && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                       <Tip show>{a.app.name}{!a.on ? " · Off" : ""}</Tip>
@@ -311,15 +310,14 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
     return (
       <div className="relative flex items-center">
         <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-          className={cn("group relative flex h-9 flex-1 items-center gap-2.5 overflow-hidden rounded-[10px] ps-1.5 pe-3 text-[13.5px] transition-all duration-200",
-            active ? "bg-accent-soft font-semibold text-accent-ink" : "font-medium text-ink-2 hover:bg-soft hover:text-ink")}>
-          {active && <span aria-hidden className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-accent animate-nav-in" />}
-          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-[7px] transition-colors duration-200",
-            active ? "bg-accent text-white shadow-[0_2px_6px_-2px_rgba(90,72,224,.6)]" : "text-ink-3 group-hover:bg-panel group-hover:text-ink-2 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.08)]")}>
+          className={cn("group relative flex h-8 flex-1 items-center gap-2 overflow-hidden rounded-lg ps-1.5 pe-2.5 text-[13.5px] transition-all duration-200",
+            active ? "bg-soft font-semibold text-ink" : "font-medium text-ink-2 hover:bg-soft/70 hover:text-ink")}>
+          <span className={cn("flex size-6 shrink-0 items-center justify-center transition-colors duration-200",
+            active ? "text-ink" : "text-ink-3 group-hover:text-ink-2")}>
             <I className="size-[15px]" />
           </span>
           <span className="flex-1 truncate">{n.label}</span>
-          {!!n.badge && <span className="min-w-5 rounded-full bg-accent px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-white">{n.badge}</span>}
+          {!!n.badge && <span className="min-w-5 rounded-full bg-ink px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-on-ink">{n.badge}</span>}
           {!n.badge && n.hint && <span className="rounded-md bg-soft px-1.5 py-px text-[11px] tabular-nums text-ink-3">{n.hint}</span>}
           {expandable && <span className="w-5" />}
         </Link>
@@ -334,7 +332,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   };
 
   const heading = (title: string, extra?: ReactNode) => (
-    <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-6">
+    <div className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-5">
       <p className="shrink-0 text-[11px] font-medium text-ink-3">{title}</p>
       {extra}
     </div>
@@ -347,9 +345,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      {/* The menu scrolls; Ask Ghozio, the plan and the account stay pinned at the foot. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
-      <div className="flex h-16 shrink-0 items-center justify-between ps-4 pe-2.5">
+      {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
+      <div className="shrink-0 border-b border-line/70 pb-3">
+      <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Ghozio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
@@ -362,22 +360,27 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" sites={sites} currentId={props.currentSiteId} full={full} canCreate={props.canCreate} onNavigate={onNavigate} />
         <ModeSwitch variant="panel" mode={props.mode} onMode={props.onMode} />
+      </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
+      <div className="px-3 pt-3">
         {/* The one thing you're most likely to do next in this mode. */}
         {current && (props.mode === "web"
           ? <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
-              className="group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft">
-              <Pencil className="size-4 text-accent" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
+              className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
+              <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
             </Link>
           : <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
-              className={cn("group flex h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-panel text-[13px] font-semibold text-ink shadow-card transition hover:bg-soft",
-                path === "/app/workflows/new" && "ring-2 ring-accent/25 ring-offset-2 ring-offset-panel")}>
-              <Workflow className="size-4 text-accent" strokeWidth={2.25} />New workflow
+              className={cn("group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft",
+                path === "/app/workflows/new" && "bg-soft")}>
+              <Workflow className="size-4 text-ink-3" strokeWidth={2.25} />New workflow
             </Link>)}
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
         {groups.map((g, gi) => (
-          <div key={g.title} className={gi === 0 ? "pt-3" : undefined}>
+          <div key={g.title} className={gi === 0 ? "pt-2" : undefined}>
             {gi > 0 && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
@@ -393,16 +396,16 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </nav>
       </div>
 
-      <div className="shrink-0 space-y-1.5 border-t border-line/70 bg-gradient-to-b from-transparent to-soft/40 px-3 pb-3 pt-3">
+      <div className="shrink-0 space-y-1.5 border-t border-line/70 px-3 pb-3 pt-2.5">
         <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
-            <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold capitalize text-accent-ink"><Sparkles className="size-3" />{workspace.plan}</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
             <span className="flex-1 truncate text-ink-3">{WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
             <span className={cn("inline-flex items-center font-medium", full || workspace.planId === "free" ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>{full || workspace.planId === "free" ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
           {WEBSITE_LIMIT_ENABLED && (
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-[#8279d2] to-[#5a48e0]" style={{ width: `${Math.max(4, pct)}%` }} />
+              <div className="h-full rounded-full bg-ink-3" style={{ width: `${Math.max(4, pct)}%` }} />
             </div>
           )}
         </Link>
@@ -573,7 +576,7 @@ export function AppShell(props: Props) {
     <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-[#fbfafd] dark:bg-panel" : "overflow-hidden bg-panel")}>
+      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-panel")}>
         {rail
           ? <Rail {...props} mode={mode} onMode={chooseMode} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} mode={mode} onMode={chooseMode} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}

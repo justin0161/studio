@@ -72,7 +72,7 @@ export function TeamSection() {
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Ghozio and six teammates who learn your business from your website and get on with the jobs that eat your day. They draft, you decide. Nothing is sent or posted until you say so.
+            Ghozio and six teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
           </p>
         </div>
 

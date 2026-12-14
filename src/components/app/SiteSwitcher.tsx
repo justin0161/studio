@@ -143,11 +143,12 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
   const live = current.status === "published";
   return (
     <div ref={wrap} className={cn("relative", variant === "bar" && "min-w-0")} onKeyDown={onKey}>
+      {variant === "panel" && <p className="px-1 pb-1.5 text-[11px] font-medium text-ink-3">Working on</p>}
       <button type="button" onClick={toggle} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
         aria-label={`Website: ${current.name}. Switch website`}
         className={cn("group relative flex items-center text-start transition",
           variant === "rail" && "size-10 justify-center rounded-xl hover:bg-soft",
-          variant === "panel" && "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 shadow-card hover:bg-soft",
+          variant === "panel" && "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft",
           variant === "bar" && "h-10 min-w-0 max-w-full gap-2 rounded-xl px-1.5 hover:bg-soft",
           open && variant !== "rail" && "bg-soft")}>
         <span className="relative">

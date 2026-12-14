@@ -71,7 +71,7 @@ function AppRow({ a, active, onNavigate }: { a: SidebarApp; active: boolean; onN
       <Link href={a.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
         title={a.on ? (a.sites > 1 ? `${a.app.name} · active on ${a.sites} websites` : `${a.app.name} · active`) : `${a.app.name} · ${a.app.tagline}`}
         className={cn("group relative flex h-8 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px] transition-all",
-          active ? "bg-accent-soft font-semibold text-accent-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-accent"
+          active ? "bg-soft font-semibold text-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-ink"
             : "text-ink-2 hover:bg-soft hover:text-ink")}>
         <AppIcon app={a.app} size={20} className="transition group-hover:scale-105" />
         <span className="flex-1 truncate">{a.app.name}</span>

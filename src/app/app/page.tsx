@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowRight, ArrowUpRight, Blocks, Bot, Brain, Check, Clapperboard, Code2, Eye, FileText, Inbox, LayoutGrid, LayoutTemplate, Link2, MessageCircle, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Blocks, Bot, Brain, Check, Clapperboard, Code2, Eye, Inbox, LayoutTemplate, Link2, MessageCircle, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
 import { MODE_COOKIE, appMode, readMode } from "@/lib/modes";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
@@ -296,11 +296,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             </ul>
           )}
         </Panel>
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {[
             { href: "/app/templates", icon: LayoutTemplate, title: "Themes Library", text: "Try a new look for your website" },
             { href: ext ? setup : `/app/hosting/${id}`, icon: Server, title: "Server & domains", text: "Your address, files and backups" },
-            { href: "/app/sites", icon: LayoutGrid, title: "All websites", text: "Switch to or start another website" },
           ].map((q) => (
             <Link key={q.title} href={q.href} className="group flex items-center gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2"><q.icon className="size-[18px]" /></span>
@@ -316,9 +315,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
       </>}
 
-      <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-[12.5px] text-ink-3">
-        <FileText className="size-3.5" />Working on another business? <Link href="/app/sites" className="font-medium text-ink-2 hover:text-ink hover:underline">See all websites</Link>
-      </p>
     </div>
   );
 }
