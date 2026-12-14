@@ -12,7 +12,7 @@ type TranslatorApi = {
 const browserApi = () => (globalThis as unknown as { Translator?: TranslatorApi }).Translator;
 
 const noop = () => () => {};
-function useCurrentLang() {
+export function useCurrentLang() {
   return useSyncExternalStore(noop, () => document.documentElement.lang || "en", () => "en");
 }
 const short = (code: string) => (code === "en" ? "EN" : code.split("-")[0].toUpperCase());
@@ -58,7 +58,7 @@ export function LanguageButton({ ai = false, variant = "icon", dark = false, cla
 
 type Status = "built-in" | "ai" | "browser" | "download" | "unavailable";
 
-function LanguageDialog({ ai, current, onClose }: { ai: boolean; current: string; onClose: () => void }) {
+export function LanguageDialog({ ai, current, onClose }: { ai: boolean; current: string; onClose: () => void }) {
   const [q, setQ] = useState("");
   const [browser, setBrowser] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);

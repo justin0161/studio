@@ -2,21 +2,20 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, ChevronsUpDown, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
-import { ThemeChoice, ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
+import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
-import { UserAvatar } from "./UserAvatar";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
 import { SiteSwitcher } from "./SiteSwitcher";
+import { AccountMenu } from "./AccountMenu";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { MODE_COOKIE, MODE_INFO, MODES, appMode, modeOfPath, type Mode } from "@/lib/modes";
@@ -54,20 +53,6 @@ function isActive(path: string, match: string[], exclude: string[] = []) {
   return match.some((m) => under(path, m)) && !exclude.some((m) => under(path, m));
 }
 
-/** Closes a popover when the user clicks outside it or presses Escape. */
-function useDismiss(open: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    document.addEventListener("mousedown", down);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", esc); };
-  }, [open, close]);
-  return ref;
-}
-
 const noop = () => () => {};
 /** "⌘K" on Apple devices, "Ctrl K" everywhere else. */
 function useShortcutLabel() {
@@ -81,58 +66,6 @@ function Tip({ show, children }: { show: boolean; children: ReactNode }) {
     <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
       {children}
     </span>
-  );
-}
-
-const menuItem = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 transition-colors hover:bg-soft hover:text-ink";
-
-function UserMenu({ user, compact }: { user: Props["user"]; compact: boolean }) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const ref = useDismiss(open, close);
-  const label = user.isGuest ? "Guest" : user.name || user.email.split("@")[0] || "Your account";
-  const avatar = <UserAvatar name={user.isGuest ? "Guest" : user.name || user.email} photo={user.isGuest ? null : user.photo} size={36} online />;
-  return (
-    <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account menu"
-        className={cn("group relative flex items-center gap-2.5 rounded-xl text-start transition", compact ? "justify-center p-0.5 hover:scale-105" : "w-full p-1.5 hover:bg-soft")}>
-        {avatar}
-        {!compact && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold leading-tight text-ink">{label}</span>
-              <span className="block truncate text-[11.5px] leading-tight text-ink-3">{user.isGuest ? "Guest session" : user.email}</span>
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />
-          </>
-        )}
-        <Tip show={compact && !open}>{label}</Tip>
-      </button>
-      {open && (
-        <div className={cn("absolute bottom-0 z-50 w-60 rounded-xl bg-panel p-1.5 shadow-pop animate-palette", compact ? "start-full ms-3" : "inset-x-0 bottom-full mb-1.5 w-auto")}>
-          <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">
-            <UserAvatar name={user.isGuest ? "Guest" : user.name || user.email} photo={user.isGuest ? null : user.photo} size={40} />
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold">{label}</p>
-              <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
-              {!user.isGuest && <Link href="/app/settings#photo" onClick={close} className="text-[12px] font-medium text-accent hover:underline">{user.photo ? "Change photo" : "Add a photo"}</Link>}
-            </div>
-          </div>
-          <div className="mb-1 h-px bg-line" />
-          <div className="px-1 pb-1.5 pt-0.5">
-            <p className="px-1.5 pb-1.5 text-[11.5px] font-medium text-ink-3">Appearance</p>
-            <ThemeChoice />
-          </div>
-          <div className="mb-1 h-px bg-line" />
-          <Link href="/app/settings" onClick={close} className={menuItem}><Settings className="size-4 text-ink-3" />Account settings</Link>
-          {user.isAdmin && <Link href="/admin" onClick={close} className={menuItem}><Shield className="size-4 text-ink-3" />Platform admin</Link>}
-          {user.isGuest && <Link href="/signup" onClick={close} className={menuItem}><Sparkles className="size-4 text-accent" />Create a free account</Link>}
-          <form action="/auth/signout" method="post">
-            <button className={menuItem}><LogOut className="size-4 text-ink-3" />{user.isGuest ? "End guest session" : "Log out"}</button>
-          </form>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -290,7 +223,6 @@ function Rail(props: SidebarProps) {
           </li>
         )}
       </ul>
-      <UserMenu user={props.user} compact />
     </div>
   );
 }
@@ -409,7 +341,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             </div>
           )}
         </Link>
-        <UserMenu user={props.user} compact={false} />
       </div>
     </div>
   );
@@ -465,7 +396,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
   const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
   const shortcut = useShortcutLabel();
   return (
-    <header className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
+    <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           <li className="hidden min-w-0 items-center gap-1 xl:flex">
@@ -493,26 +424,21 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
         <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
       </button>
 
-      <div className="flex flex-1 items-center justify-end gap-1.5">
-        {demo && (
-          <span title="Websites are built from the built-in designs until a Claude API key is added in the server settings." className="hidden h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium text-ink-3 ring-1 ring-inset ring-line xl:inline-flex">
-            <span className="size-1.5 rounded-full bg-[#f59e0b]" />Demo mode
-          </span>
-        )}
+      <div className="flex flex-1 items-center justify-end gap-1">
         {user.isGuest && (
-          <Link href="/signup" className="inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-medium text-accent transition hover:bg-accent-soft">Save your work</Link>
+          <Link href="/signup" className="me-1 inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-line transition hover:bg-soft">Save your work</Link>
         )}
         {!user.isGuest && workspace.planId === "free" && (
-          <Link href="/app/billing" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
+          <Link href="/app/billing" className="me-1 inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
         <AskCaspaButton />
-        <ThemeToggle />
-        <LanguageButton ai={!demo} />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} title={unreadLeads ? `${unreadLeads} new enquir${unreadLeads === 1 ? "y" : "ies"}` : "No new enquiries"}
-          className="relative flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
+          className="relative flex size-9 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
           <Bell className="size-[17px]" />
-          {unreadLeads > 0 && <span className="absolute end-1 top-1 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
+          {unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
         </Link>
+        <span aria-hidden className="mx-1 h-5 w-px bg-line" />
+        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} />
       </div>
     </header>
   );
@@ -522,6 +448,7 @@ export function AppShell(props: Props) {
   const [rail, setRail] = useState(props.collapsed);
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
+  const shortcut = useShortcutLabel();
   const path = usePathname();
   const router = useRouter();
   // The page decides the mode when it belongs to one; otherwise the last mode chosen.
@@ -583,20 +510,17 @@ export function AppShell(props: Props) {
       </aside>
 
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {props.currentSiteId
           ? <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
           : <Link href="/app" aria-label="Ghozio home"><Logo className="text-[15px]" /></Link>}
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <AskCaspaButton onClick={() => setDrawer(false)} />
-          <ThemeToggle />
-          <LanguageButton ai={!props.demo} className="h-9" />
-          <button onClick={() => setPalette(true)} className="hidden rounded-lg p-2 text-ink-2 hover:bg-soft min-[400px]:block" aria-label="Search or jump to"><Search className="size-5" /></button>
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <Link href="/app/create" className="ms-1 flex size-9 items-center justify-center rounded-[10px] bg-ink text-on-ink" aria-label="New website"><Plus className="size-4" strokeWidth={2.5} /></Link>
+          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
       </header>
 
