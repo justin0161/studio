@@ -165,6 +165,7 @@ export default async function Home() {
             <span className="size-1.5 rounded-full bg-emerald-500" />Your AI team · They draft, you decide
           </a>
           <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Meet Ghozio, your AI team for small business.</h1>
+          <p className="mx-auto mt-4 max-w-3xl text-[1.3rem] font-semibold leading-snug tracking-[-0.02em] text-[#3a2fb4] text-balance sm:text-[1.6rem]">Ghozio and friends run your website whilst you sleep.</p>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Ghozio and six AI teammates learn your business from your website. They reply to enquiries and reviews, plan your posts, check how you look in Google, research your competitors and run your follow-ups. You check everything before it goes out.</p>
 
           <HeroTeam />
