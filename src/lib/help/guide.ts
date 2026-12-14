@@ -117,6 +117,18 @@ const ALL_ARTICLES: Article[] = [
   },
 
   {
+    id: "brain", title: "Teach Ghozio your business",
+    words: "brain business brain teach notes facts prices opening hours tone voice remember learn about my business knowledge",
+    answer: "Open **My business brain** and press **Add a note**. Write down things like your prices, opening hours, what makes you different and how you like to talk to customers. You can also upload a text file, or tell me in chat: start with \"Remember that…\". Your AI team reads these notes before they write anything for you.",
+    links: [{ label: "My business brain", href: "/app/brain" }],
+  },
+  {
+    id: "social", title: "Plan your social media posts",
+    words: "social media posts post instagram facebook tiktok linkedin carousel video reel plan week content calendar captions hashtags ziggy",
+    answer: "Open **Social media** and press **Make my week**. You get a week of posts, carousels and short videos for your business, with captions and hashtags, designed in your brand colours. Change anything you like, then download the images and videos to post them. This comes with the Business plan; on other plans you see a preview made from your website.",
+    links: [{ label: "Social media", href: "/app/employees/social" }],
+  },
+  {
     id: "plans", title: "Plans, upgrades and billing",
     words: "plan plans price pricing upgrade billing pay payment subscription cost free starter pro business agency limit invoice",
     answer: "**Plan & billing** shows your current plan, how much you've used and what each plan includes. Payments aren't connected yet, so upgrades can't be bought in the app at the moment.",

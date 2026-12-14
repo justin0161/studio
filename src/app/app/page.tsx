@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowRight, ArrowUpRight, Blocks, Bot, Brain, Check, Clapperboard, Code2, Eye, Inbox, LayoutTemplate, Link2, MessageCircle, Pencil, Server, TrendingDown, TrendingUp, Workflow } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Blocks, Check, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
 import { MODE_COOKIE, appMode, readMode } from "@/lib/modes";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
@@ -15,9 +15,10 @@ import { Sparkline } from "@/components/app/Sparkline";
 import { AppIcon } from "@/components/app/AppIcon";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { FirstRun } from "@/components/app/FirstRun";
+import { ManagerHome, type ManagerStep } from "@/components/app/ManagerHome";
 import { appById } from "@/lib/apps/catalog";
 import { normalizeAutomations } from "@/lib/apps/automations";
-import { hasAiTeam } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
@@ -65,9 +66,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
-  // Website mode is about the website itself; Marketing mode about winning customers. Same data, different focus.
+  // My website is about the website itself; My manager about winning customers. Same data, different focus.
   const mode = readMode((await cookies()).get(MODE_COOKIE)?.value);
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ] = await Promise.all([
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -77,6 +78,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("status", "ready"),
     supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
+    // A saved week of social posts (trend reports are kept in the same table).
+    supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("employee", "social").not("title", "like", "Trends for%"),
   ]);
 
   const doc = normalizeDoc(siteQ.data?.draft);
@@ -119,11 +122,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     { done: totalLeads > 0, title: "Get your first enquiry", href: "/app/leads", cta: "View enquiries" },
   ];
   const next = steps.findIndex((x) => !x.done);
+
+  // My manager: the jobs that win customers, in the order a beginner should do them.
+  const appOn = (appId: string) => installs.some((a) => a.app!.id === appId && a.on);
+  const appHref = (appId: string) => (installs.some((a) => a.app!.id === appId) ? `/app/apps/${appId}/${id}` : `/app/apps/${appId}`);
+  const plan: ManagerStep[] = [
+    ext
+      ? { id: "live", title: "Finish connecting your website", why: "Add the install code to your website so Ghozio can see your visitors and your messages arrive here.", minutes: 5, href: setup, cta: "Get the code", ask: "How do I connect my website?", done: live }
+      : { id: "live", title: "Put your website online", why: "People can only find you and send you messages once your website is live. Open the editor and press Publish.", minutes: 2, href: `/editor/${id}`, cta: "Open the editor", ask: "How do I put my website online?", done: live },
+    { id: "brain", title: "Tell Ghozio about your business", why: "Add a few notes: your prices, opening hours and how you like to talk to customers. Everything your team writes uses them.", minutes: 5, href: "/app/brain", cta: "Add a note", ask: "How do I teach Ghozio about my business?", done: brainNotes > 0 },
+    { id: "seo", title: "Get found on Google", why: "SEO Booster sets up every page for search in one click, so local customers can find you.", minutes: 2, href: appHref("seo"), cta: "Set up SEO Booster", ask: "How do I show up on Google?", done: appOn("seo") },
+    { id: "reviews", title: "Add a reviews button to your website", why: "Reviews are what make new customers trust you. Happy customers can leave one straight from your website.", minutes: 3, href: appHref("reviews"), cta: "Add Reviews", ask: "How do I collect customer reviews?", done: appOn("reviews") },
+    { id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN },
+    { id: "follow", title: "Never miss a follow-up", why: "Make a workflow that thanks people for their message and reminds you to reply.", minutes: 3, href: "/app/workflows/new", cta: "Create a workflow", ask: "How do I automate the follow-up?", done: activeWorkflows > 0 },
+  ];
   const setupDone = next === -1;
 
   return (
     <div className="animate-fade-up">
-      {mode === "marketing" ? <MarketingHero name={current.name} siteMark={<SiteMark site={current} size={44} />} firstName={firstName} unread={unread} drafts={drafts} team={team} brainNotes={brainNotes} activeWorkflows={activeWorkflows} /> : <>
+      {mode === "marketing" ? <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} /> : <>
       {/* The website this dashboard is about */}
       <section className="overflow-hidden rounded-[22px] bg-panel shadow-card">
         <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
@@ -143,7 +160,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                 </div>
               </div>
               <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-ink-3">
-                {firstName ? `Hi ${firstName}. ` : ""}{`Everything for building and running ${current.name}: its pages, design, apps and server. Your AI team, enquiries and workflows are in Marketing mode.`}
+                {firstName ? `Hi ${firstName}. ` : ""}{`Everything for building and running ${current.name}: its pages, design, apps and server. Your AI team, enquiries and workflows are in My manager.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -216,7 +233,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <Metric id="views" label="Page views" value={nf(views.length)} points={[...days.values()].map((d) => d.views)} delta={delta(views.length, prev.length)} href="/app/analytics" />
         {mode === "marketing" ? <>
           <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
-          <Metric id="drafts" label="Drafts to check" value={team ? nf(drafts) : "—"} href="/app/employees" foot={team ? "Written by your AI team" : "AI team comes with Business"} />
+          {team
+            ? <Metric id="drafts" label="Drafts to check" value={nf(drafts)} href="/app/employees" foot="Written by your AI team" />
+            : <Metric id="total" label="Enquiries in total" value={nf(totalLeads)} href="/app/leads" foot="Since your website started" />}
         </> : <>
         <Metric id="apps" label="Apps" value={nf(installs.filter((a) => a.on).length)} href="/app/apps" foot={installs.length ? `${nf(installs.length)} added to this website` : "None added yet"} />
         {ext
@@ -226,8 +245,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       </div>
 
       {mode === "marketing" ? <>
-      {/* What needs you, and what's running */}
-      <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      {/* Messages from customers */}
+      <div className="mt-9">
         <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
           {(latestQ.data ?? []).length === 0 ? (
             <div className="px-3 pb-6 pt-4 text-center">
@@ -253,27 +272,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             </ul>
           )}
         </Panel>
-
-        <div>
-          <Panel title="Marketing apps" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
-            {modeApps.length === 0 ? (
-              <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Bookings, reviews, a newsletter, QR codes and more. Each app is added to this website only.</p>
-            ) : (
-              <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                {modeApps.slice(0, 8).map((a) => (
-                  <li key={a.app!.id}>
-                    <Link href={`/app/apps/${a.app!.id}/${id}`} className="flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-soft">
-                      <AppIcon app={a.app!} size={28} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{a.app!.name}</span>
-                      <span className={cn("text-[11px] font-medium", a.on ? "text-good" : "text-ink-3")}>{a.on ? "On" : "Off"}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-
-        </div>
       </div>
 
       </> : <>
@@ -281,7 +279,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Panel title="Apps on this website" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
           {modeApps.length === 0 ? (
-            <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Turn this website into a shop, a directory, an events listing and more. Marketing apps like reviews and a newsletter are in Marketing mode.</p>
+            <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Turn this website into a shop, a directory, an events listing and more. Marketing apps like reviews and a newsletter are in My manager.</p>
           ) : (
             <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
               {modeApps.slice(0, 8).map((a) => (
@@ -316,40 +314,5 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       </>}
 
     </div>
-  );
-}
-
-/** Marketing mode's welcome: the jobs that win customers, one tap each. */
-function MarketingHero({ name, siteMark, firstName, unread, drafts, team, brainNotes, activeWorkflows }: { name: string; siteMark: React.ReactNode; firstName: string; unread: number; drafts: number; team: boolean; brainNotes: number; activeWorkflows: number }) {
-  const tiles = [
-    { href: "/app/employees?view=chat", icon: MessageCircle, title: "Chat with your team", text: team ? (drafts === 1 ? "1 draft waiting for you" : drafts ? `${drafts} drafts waiting for you` : "Ask them anything, or give them a job") : "Ghozio is here to help", tint: "from-violet-500 to-fuchsia-500" },
-    { href: "/app/employees/social", icon: Clapperboard, title: "Social media", text: "Posts, carousels and videos for your week", tint: "from-pink-500 to-orange-400" },
-    { href: "/app/leads", icon: Inbox, title: "Enquiries", text: unread === 1 ? "1 new message" : unread ? `${unread} new messages` : "You're all caught up", tint: "from-emerald-500 to-teal-500" },
-    { href: "/app/brain", icon: Brain, title: "My business brain", text: brainNotes === 1 ? "1 note your team learns from" : brainNotes ? `${brainNotes} notes your team learns from` : "Teach your team your business", tint: "from-indigo-500 to-violet-500" },
-    { href: "/app/workflows", icon: Workflow, title: "Workflows", text: activeWorkflows ? `${activeWorkflows} running for you` : "Follow-ups and reminders on autopilot", tint: "from-sky-500 to-indigo-500" },
-    { href: "/app/employees", icon: Bot, title: "AI employees", text: team ? "See what each teammate is doing" : "Comes with the Business plan", tint: "from-amber-500 to-pink-500" },
-  ];
-  return (
-    <section className="overflow-hidden rounded-[22px] bg-panel p-5 shadow-card sm:p-7">
-      <div className="flex items-center gap-3">
-        {siteMark}
-        <div className="min-w-0">
-          <h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">{`Marketing for ${name}`}</h1>
-          <p className="mt-0.5 text-[13.5px] text-ink-3">{firstName ? `Hi ${firstName}. ` : ""}Win and keep customers. Building the website itself is in Website mode.</p>
-        </div>
-      </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {tiles.map((t) => (
-          <Link key={t.title} href={t.href} className="group flex items-center gap-3.5 rounded-2xl p-3.5 ring-1 ring-inset ring-line transition hover:-translate-y-0.5 hover:bg-soft/60 hover:shadow-card">
-            <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-white shadow-sm", t.tint)}><t.icon className="size-5" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold">{t.title}</span>
-              <span className="block truncate text-[12.5px] text-ink-3">{t.text}</span>
-            </span>
-            <ArrowRight className="size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5" />
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

@@ -8,6 +8,7 @@ function pageExists(href: string) {
   const base = "src/app/app";
   if (!parts.length) return existsSync(`${base}/page.tsx`);
   if (parts[0] === "apps" && parts[1]) return existsSync(`${base}/apps/[appId]/page.tsx`);
+  if (parts[0] === "employees" && parts[1] && !parts[2]) return existsSync(`${base}/employees/[id]/page.tsx`);
   return existsSync(`${base}/${parts.join("/")}/page.tsx`) || existsSync(`${base}/(settings)/${parts.join("/")}/page.tsx`);
 }
 

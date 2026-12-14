@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import {
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles,
-  Link2, Bot, Brain, Clapperboard, Megaphone, Workflow,
+  Link2, Bot, Brain, Clapperboard, Ghost, Workflow,
 } from "lucide-react";
 import { MODE_INFO, type Mode } from "@/lib/modes";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode,
   const all = useMemo<Entry[]>(() => {
     const e: Entry[] = [];
     const other: Mode = mode === "web" ? "marketing" : "web";
-    e.push({ id: "m-switch", group: "Actions", label: `Switch to ${MODE_INFO[other].label} mode`, hint: MODE_INFO[other].about, href: `mode:${other}`, icon: other === "web" ? Globe : Megaphone, words: `switch mode ${other} website marketing web menu sidebar` });
+    e.push({ id: "m-switch", group: "Actions", label: `Switch to ${MODE_INFO[other].label}`, hint: MODE_INFO[other].about, href: `mode:${other}`, icon: other === "web" ? Globe : Ghost, words: `switch mode ${other} my website my manager marketing web menu sidebar` });
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });

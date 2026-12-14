@@ -11,8 +11,8 @@ export const isMode = (v: unknown): v is Mode => v === "web" || v === "marketing
 export const readMode = (v: unknown): Mode => (isMode(v) ? v : "web");
 
 export const MODE_INFO: Record<Mode, { label: string; about: string }> = {
-  web: { label: "Website", about: "Build and run your website: pages, design, apps, domains and hosting." },
-  marketing: { label: "Marketing", about: "Win and keep customers: your AI team, social media, enquiries and workflows." },
+  web: { label: "My website", about: "Build and run your website: pages, design, apps, domains and hosting." },
+  marketing: { label: "My manager", about: "Ghozio helps you win and keep customers: your AI team, social media, enquiries and workflows." },
 };
 
 /** Website types (shop, directory, events…) are part of building the website; the rest help you market it. */

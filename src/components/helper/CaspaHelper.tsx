@@ -118,6 +118,9 @@ function visibleAnchor(): HTMLElement | null {
 }
 /** Opens Ghozio, or closes it if it's already open. */
 export function toggleCaspa() { window.dispatchEvent(new Event(TOGGLE_EVENT)); }
+const ASK_EVENT = "caspa-ask";
+/** Opens Ghozio and asks him a question, as if the person had typed it. */
+export function askCaspa(question: string) { window.dispatchEvent(new CustomEvent<string>(ASK_EVENT, { detail: question })); }
 
 /** Ghozio's button: a small ghost in the top bar of the app that watches the pointer and shows when he has a tip. His chat opens just below it. */
 export function AskCaspaButton({ onClick, className }: { onClick?: () => void; className?: string }) {
@@ -389,6 +392,21 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     setMood("happy");
     setTimeout(() => setMood((x) => (x === "happy" ? "idle" : x)), 1600);
   };
+
+  // Another part of the app can hand Ghozio a question (askCaspa): he opens and answers it.
+  useEffect(() => {
+    if (!inApp) return;
+    const onAsk = (e: Event) => {
+      const q = (e as CustomEvent<string>).detail;
+      if (typeof q !== "string" || !q.trim()) return;
+      if (prefs.hidden) save({ ...prefs, hidden: false });
+      setCheer(null); setNudge(null);
+      openPanel();
+      void ask(q);
+    };
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  });
 
   const submit = (e: FormEvent) => { e.preventDefault(); void ask(draft); };
   const poke = () => {

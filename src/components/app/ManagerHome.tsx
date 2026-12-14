@@ -1,0 +1,129 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Check, Clock, Crown, Inbox, MessageCircle, PenLine } from "lucide-react";
+import { GhostCharacter, askCaspa } from "@/components/helper/CaspaHelper";
+import { cn } from "@/lib/utils";
+
+/** One job in the marketing plan. `locked` names the plan it needs, when this account can't do it yet. */
+export type ManagerStep = {
+  id: string;
+  title: string;
+  why: string;
+  minutes: number;
+  href: string;
+  cta: string;
+  /** What Ghozio is asked when someone wants him to explain this step. */
+  ask: string;
+  done: boolean;
+  locked?: string;
+};
+
+type Props = {
+  firstName: string;
+  siteName: string;
+  steps: ManagerStep[];
+  unread: number;
+  drafts: number;
+};
+
+/**
+ * My manager's Home: Ghozio says the one thing to do next, with a big button to do it and
+ * an offer to explain. Under him, the short plan he's working through with you.
+ */
+export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Props) {
+  const open = steps.filter((s) => !s.locked);
+  const next = open.find((s) => !s.done) ?? null;
+  const done = steps.filter((s) => s.done).length;
+  const hi = firstName ? `Hi ${firstName}!` : "Hi there!";
+
+  return (
+    <div className="space-y-5">
+      {/* Ghozio and the one next step */}
+      <section className="relative isolate overflow-hidden rounded-[24px] bg-panel shadow-card">
+        <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 -z-10 size-80 rounded-full bg-accent/[.07] blur-3xl" />
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
+          <div className="flex items-center gap-3 sm:block">
+            <GhostCharacter mood={next ? "happy" : "idle"} look={{ x: 0.5, y: 0.05 }} className="size-16 shrink-0 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] sm:size-28" />
+            <p className="text-[13px] font-medium text-ink-3 sm:hidden">Ghozio, your manager</p>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="hidden text-[13px] font-medium text-ink-3 sm:block">Ghozio, your manager</p>
+            {next ? (
+              <>
+                <p className="mt-1 text-[15px] text-ink-2">{`${hi} Here's what we'll do next for ${siteName}:`}</p>
+                <h1 className="mt-1.5 text-[1.7rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-[2.1rem]">{next.title}</h1>
+                <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-ink-3">{next.why}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <Link href={next.href} className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[14.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
+                    {next.cta}<ArrowRight className="size-4" />
+                  </Link>
+                  <button type="button" onClick={() => askCaspa(next.ask)} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:text-ink">
+                    <MessageCircle className="size-4" />Show me how
+                  </button>
+                  <span className="ms-1 inline-flex items-center gap-1.5 text-[12.5px] text-ink-3"><Clock className="size-3.5" />{`About ${next.minutes} min`}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-[15px] text-ink-2">{`${hi} Great work.`}</p>
+                <h1 className="mt-1.5 text-[1.7rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-[2.1rem]">{`${siteName} is all set up to win customers.`}</h1>
+                <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-ink-3">Keep it going: reply to new enquiries quickly and post something every week. Ask me anything, any time.</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href="/app/employees/social" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[14.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><PenLine className="size-4" />Plan this week&apos;s posts</Link>
+                  <button type="button" onClick={() => askCaspa("What should I do next to get more customers?")} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:text-ink">
+                    <MessageCircle className="size-4" />Ask Ghozio
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Things waiting for you right now */}
+        {(unread > 0 || drafts > 0) && (
+          <div className="flex flex-wrap gap-2 border-t border-line/80 bg-soft/40 px-5 py-3 sm:px-8">
+            <span className="me-1 self-center text-[12.5px] font-medium text-ink-3">Waiting for you</span>
+            {unread > 0 && <Link href="/app/leads" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-panel px-3 text-[12.5px] font-semibold text-ink shadow-card transition hover:bg-soft"><Inbox className="size-3.5" />{unread === 1 ? "1 new enquiry" : `${unread} new enquiries`}</Link>}
+            {drafts > 0 && <Link href="/app/employees" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-panel px-3 text-[12.5px] font-semibold text-ink shadow-card transition hover:bg-soft"><PenLine className="size-3.5" />{drafts === 1 ? "1 draft to check" : `${drafts} drafts to check`}</Link>}
+          </div>
+        )}
+      </section>
+
+      {/* The plan, one line per job */}
+      <section className="rounded-[24px] bg-panel p-2 shadow-card">
+        <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Your marketing plan</h2>
+          <span className="flex items-center gap-2 text-[12.5px] text-ink-3">{`${done} of ${steps.length} done`}
+            <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink/[.07]" aria-hidden><span className="block h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${(done / steps.length) * 100}%` }} /></span>
+          </span>
+        </div>
+        <ol>
+          {steps.map((s, i) => {
+            const isNext = s === next;
+            return (
+              <li key={s.id}>
+                <Link href={s.href} aria-current={isNext ? "step" : undefined}
+                  className={cn("group flex items-center gap-3.5 rounded-2xl px-3 py-3 transition sm:px-4", isNext ? "bg-soft" : "hover:bg-soft/60")}>
+                  <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
+                    s.done ? "bg-ink text-on-ink" : isNext ? "bg-panel text-ink ring-[1.5px] ring-ink" : "bg-soft text-ink-3")}>
+                    {s.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-[14px]", s.done ? "text-ink-3" : "font-medium text-ink")}>{s.title}</span>
+                    {isNext && <span className="mt-0.5 block text-[12.5px] text-ink-3">{`Next up · about ${s.minutes} min`}</span>}
+                  </span>
+                  {s.done
+                    ? <span className="text-[12px] font-medium text-ink-3">Done</span>
+                    : s.locked
+                      ? <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-3"><Crown className="size-3" />{s.locked}</span>
+                      : <span className={cn("inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold", isNext ? "text-ink" : "text-ink-3 sm:opacity-0 sm:transition sm:group-hover:opacity-100")}><span className="hidden sm:inline">{s.cta}</span><ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </div>
+  );
+}

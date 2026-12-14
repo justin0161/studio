@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Megaphone, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -122,7 +122,7 @@ function useNav(props: Props) {
   }));
 }
 
-const MODE_ICON: Record<Mode, Icon> = { web: Globe, marketing: Megaphone };
+const MODE_ICON: Record<Mode, Icon> = { web: Globe, marketing: Ghost };
 
 /** Website or Marketing: a two-way switch at the top of the menu. */
 function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode: Mode; onMode: (m: Mode) => void }) {
@@ -133,10 +133,10 @@ function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode
           const I = MODE_ICON[m];
           const on = m === mode;
           return (
-            <button key={m} role="radio" aria-checked={on} aria-label={`${MODE_INFO[m].label} mode`} onClick={() => onMode(m)}
+            <button key={m} role="radio" aria-checked={on} aria-label={MODE_INFO[m].label} onClick={() => onMode(m)}
               className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-ink shadow-[0_1px_3px_rgba(17,17,24,.12)]" : "text-ink-3 hover:text-ink")}>
               <I className="size-[17px]" />
-              <Tip show>{`${MODE_INFO[m].label} mode`}</Tip>
+              <Tip show>{MODE_INFO[m].label}</Tip>
             </button>
           );
         })}
