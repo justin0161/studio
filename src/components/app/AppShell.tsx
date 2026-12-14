@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, SlidersHorizontal, Sparkles, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ import { AccountMenu } from "./AccountMenu";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { LEARN_ON, POINTS_ON } from "@/lib/features";
+import { LEVEL_COOKIE, type Level } from "@/lib/modes";
+import { LevelSwitch } from "./LevelSwitch";
 import { MODE_COOKIE, MODE_INFO, MODES, appMode, modeOfPath, type Mode } from "@/lib/modes";
 
 type Props = {
@@ -44,10 +46,12 @@ type Props = {
   apps: SidebarInstall[];
   /** Website or Marketing: which tools the menu shows (remembered in a cookie). */
   mode: Mode;
+  /** Beginner hides the advanced tools from the menu; Advanced shows everything. */
+  level: Level;
 };
 
 type Icon = ComponentType<{ className?: string }>;
-type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; children?: { href: string; label: string }[] };
+type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; children?: { href: string; label: string }[]; /** Only shown in Advanced view. */ advanced?: boolean };
 
 const under = (path: string, m: string) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/"));
 function isActive(path: string, match: string[], exclude: string[] = []) {
@@ -73,7 +77,7 @@ function Tip({ show, children }: { show: boolean; children: ReactNode }) {
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const HOME = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
 const ANALYTICS = { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] };
-const APPS_ITEM = { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] };
+const APPS_ITEM = { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], advanced: true };
 /** Each mode's menu. Home, Analytics and Apps are in both (Apps lists that mode's apps). */
 const NAV: Record<Mode, Group[]> = {
   web: [
@@ -81,18 +85,18 @@ const NAV: Record<Mode, Group[]> = {
       HOME,
       { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
       APPS_ITEM,
-      { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+      { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"], advanced: true },
       ANALYTICS,
     ] },
   ],
   marketing: [
     { title: "Marketing", items: [
       HOME,
-      { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
+      { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"], advanced: true },
       { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
       { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
       { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-      { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+      { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"], advanced: true },
       APPS_ITEM,
       ANALYTICS,
     ] },
@@ -106,13 +110,15 @@ const SETTINGS: NavItem = {
 };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
-type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void; onMode: (m: Mode) => void };
+type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void; onMode: (m: Mode) => void; onLevel: (l: Level) => void };
 
 function useNav(props: Props) {
   // "More" holds what's switched on (see lib/features) and, for admins, the platform admin.
   const more = [...(POINTS_ON ? [POINTS] : []), ...(LEARN_ON ? [LEARN] : []), ...(props.user.isAdmin ? [ADMIN] : [])];
   const groups: Group[] = more.length ? [...NAV[props.mode], { title: "More", items: more }] : NAV[props.mode];
-  return groups.map((g) => ({
+  // Beginner view keeps the menu short: the advanced tools are still in search and on their pages.
+  const shown = props.level === "advanced" ? groups : groups.map((g) => ({ ...g, items: g.items.filter((n) => !n.advanced) }));
+  return shown.map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -213,6 +219,13 @@ function Rail(props: SidebarProps) {
         ))}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
+        <li>
+          <button onClick={() => props.onLevel(props.level === "beginner" ? "advanced" : "beginner")} aria-label={props.level === "beginner" ? "Beginner view. Switch to Advanced to see every tool" : "Advanced view. Switch to Beginner to see just the basics"}
+            className="group relative flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
+            <SlidersHorizontal className="size-[18px]" />
+            <Tip show>{props.level === "beginner" ? "Beginner view · Show every tool" : "Advanced view · Show just the basics"}</Tip>
+          </button>
+        </li>
         {icon(SETTINGS)}
         {props.onToggle && (
           <li>
@@ -304,11 +317,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
               className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
               <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
             </Link>
-          : <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
+          : props.level === "advanced" ? <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
               className={cn("group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft",
                 path === "/app/workflows/new" && "bg-soft")}>
               <Workflow className="size-4 text-ink-3" strokeWidth={2.25} />New workflow
-            </Link>)}
+            </Link>
+          : null)}
       </div>
 
       <nav aria-label="Main" className="flex-1 px-3 pb-4">
@@ -329,6 +343,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="shrink-0 space-y-1.5 border-t border-line/70 px-3 pb-3 pt-2.5">
+        <LevelSwitch level={props.level} onLevel={props.onLevel} />
         <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
@@ -388,7 +403,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   return crumbs;
 }
 
-function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
+function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch, level, onLevel }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId" | "level"> & { onSearch: () => void; onLevel: (l: Level) => void }) {
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
@@ -438,7 +453,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
           {unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
         </Link>
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} />
+        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} level={level} onLevel={onLevel} />
       </div>
     </header>
   );
@@ -463,6 +478,15 @@ export function AppShell(props: Props) {
     if (own && own !== m) router.push("/app");
     else router.refresh();
   }, [mode, path, router]);
+
+  // Beginner or Advanced: the menu changes straight away, and Home redraws to match.
+  const [level, setLevel] = useState<Level>(props.level);
+  const chooseLevel = useCallback((l: Level) => {
+    if (l === level) return;
+    setLevel(l);
+    document.cookie = `${LEVEL_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }, [level, router]);
 
   const toggleRail = useCallback(() => setRail((r) => !r), []);
   // Remember the choice so the next page load renders the same width straight away.
@@ -505,8 +529,8 @@ export function AppShell(props: Props) {
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-panel")}>
         {rail
-          ? <Rail {...props} mode={mode} onMode={chooseMode} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
-          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} mode={mode} onMode={chooseMode} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
+          ? <Rail {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
+          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
       </aside>
 
       {/* Phone and tablet top bar */}
@@ -520,7 +544,7 @@ export function AppShell(props: Props) {
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
+          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} level={level} onLevel={chooseLevel} />
         </div>
       </header>
 
@@ -529,14 +553,14 @@ export function AppShell(props: Props) {
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
-            <Panel {...props} mode={mode} onMode={chooseMode} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
+            <Panel {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
-          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
+          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} level={level} onLevel={chooseLevel} />
           <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
         </div>
       </div>

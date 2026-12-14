@@ -8,6 +8,8 @@ import { languageNames } from "@/i18n/languages";
 import { ThemeChoice } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "./UserAvatar";
+import { LevelSwitch } from "./LevelSwitch";
+import type { Level } from "@/lib/modes";
 
 type Props = {
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
@@ -17,6 +19,8 @@ type Props = {
   /** Opens search (shown in the menu on phones, where the top bar has no search box). */
   onSearch: () => void;
   shortcut: string;
+  level: Level;
+  onLevel: (l: Level) => void;
 };
 
 const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] text-ink-2 outline-none transition-colors hover:bg-soft hover:text-ink focus-visible:bg-soft focus-visible:text-ink";
@@ -25,7 +29,7 @@ const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start
  * The avatar at the top right. Everything that isn't needed all the time lives here:
  * account, plan, language, appearance, search on phones, and signing out.
  */
-export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props) {
+export function AccountMenu({ user, workspace, demo, onSearch, shortcut, level, onLevel }: Props) {
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState(false);
   const current = useCurrentLang();
@@ -85,6 +89,10 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
             <div className="px-2.5 pb-1.5 pt-1">
               <p className="pb-1.5 text-[12px] text-ink-3">Appearance</p>
               <ThemeChoice />
+            </div>
+            <div className="px-2.5 pb-1.5 pt-1">
+              <p className="pb-1.5 text-[12px] text-ink-3">How much to show</p>
+              <LevelSwitch level={level} onLevel={onLevel} />
             </div>
           </div>
 

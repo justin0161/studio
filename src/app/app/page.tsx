@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { ArrowRight, ArrowUpRight, Blocks, Check, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
-import { MODE_COOKIE, appMode, readMode } from "@/lib/modes";
+import { LEVEL_COOKIE, MODE_COOKIE, appMode, readLevel, readMode } from "@/lib/modes";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -67,7 +67,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const supabase = await createClient();
   const id = current.id;
   // My website is about the website itself; My manager about winning customers. Same data, different focus.
-  const mode = readMode((await cookies()).get(MODE_COOKIE)?.value);
+  const jar = await cookies();
+  const mode = readMode(jar.get(MODE_COOKIE)?.value);
+  const advanced = readLevel(jar.get(LEVEL_COOKIE)?.value) === "advanced";
   const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
@@ -172,7 +174,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               {live
                 ? <a href={liveUrl} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-4" />View live</a>
                 : <a href={`/preview/${id}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-4" />Preview</a>}
-              <Link href={`/app/hosting/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink"><Server className="size-4" />Server</Link>
+              {advanced && <Link href={`/app/hosting/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink"><Server className="size-4" />Server</Link>}
               </>}
             </div>
           </div>
@@ -275,7 +277,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       </div>
 
       </> : <>
-      {/* The website's tools */}
+      {/* The website's tools: Beginner keeps it to a new look; Advanced adds apps and the server. */}
+      {!advanced ? (
+        <Link href="/app/templates" className="group mt-9 flex items-center gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2"><LayoutTemplate className="size-[18px]" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13.5px] font-semibold">Themes Library</span>
+            <span className="block truncate text-[12.5px] text-ink-3">Try a new look for your website</span>
+          </span>
+          <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5" />
+        </Link>
+      ) : (
       <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Panel title="Apps on this website" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
           {modeApps.length === 0 ? (
@@ -310,6 +322,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
           ))}
         </div>
       </div>
+      )}
 
       </>}
 

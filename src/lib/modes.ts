@@ -32,3 +32,14 @@ export function modeOfPath(path: string): Mode | null {
   }
   return null;
 }
+
+/** Beginner shows the basics so nobody is overwhelmed; Advanced shows every tool. Remembered in a cookie. */
+export type Level = "beginner" | "advanced";
+export const LEVELS: Level[] = ["beginner", "advanced"];
+export const LEVEL_COOKIE = "level";
+/** The saved choice; Beginner until someone picks Advanced. */
+export const readLevel = (v: unknown): Level => (v === "advanced" ? "advanced" : "beginner");
+export const LEVEL_INFO: Record<Level, { label: string; about: string }> = {
+  beginner: { label: "Beginner", about: "Just the basics, so there's less to take in." },
+  advanced: { label: "Advanced", about: "Every tool and setting." },
+};
