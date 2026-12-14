@@ -11,6 +11,7 @@ import { ENTERPRISE_HREF, freeMonths, planFeatures, planPrice } from "@/lib/pric
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { WEBSITE_LIMIT_ENABLED } from "@/lib/limits";
 import { fmtPoints, type Rewards } from "@/lib/points";
+import { POINTS_ON } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Upgrade & plan" };
 
@@ -45,7 +46,8 @@ export default async function BillingPage() {
         <section className="mb-6 rounded-2xl bg-panel p-6 shadow-card sm:p-7">
           <h2 className="text-[1.25rem] font-semibold tracking-[-0.02em]">How to upgrade</h2>
           <p className="mt-1 text-[14px] text-ink-3">{`${upgradePlan} gives you more websites, every app and no Ghozio branding on your published sites.`}</p>
-          <ol className="mt-5 grid gap-3 md:grid-cols-2">
+          <ol className={cn("mt-5 grid gap-3", POINTS_ON && "md:grid-cols-2")}>
+            {POINTS_ON && (
             <li className="flex flex-col rounded-xl border border-line p-5">
               <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><Crown className="size-4" />Use Ghozio Points<span className="rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good">Available now</span></p>
               {ctx.isGuest ? (
@@ -69,6 +71,7 @@ export default async function BillingPage() {
                 </>
               )}
             </li>
+            )}
             <li className="flex flex-col rounded-xl border border-line p-5">
               <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><CreditCard className="size-4" />Pay monthly by card<span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold text-ink-3">Coming soon</span></p>
               <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">Monthly plans, including your own domain, are on the way. You can see them below. Nobody can be charged until they launch.</p>
@@ -85,7 +88,7 @@ export default async function BillingPage() {
             <Badge tone={sub?.status === "past_due" ? "bad" : "good"} dot>{sub ? sub.status.replace("_", " ") : "Active"}</Badge>
           </div>
           <p className="mt-1 text-ink-2">{ctx.workspace.points_plan_until ? "Paid for with Ghozio Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
-          {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free. <Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></p>}
+          {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free.{POINTS_ON && <>{" "}<Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></>}</p>}
           {sub?.current_period_end && <p className="mt-1 text-sm text-ink-3">{sub.cancel_at_period_end ? "Cancels" : "Renews"} on {new Date(sub.current_period_end).toLocaleDateString("en-GB")}</p>}
           {sub?.status === "past_due" && <Alert tone="bad" className="mt-4">Your last payment failed. Please update your payment method to avoid interruption.</Alert>}
         </Card>
@@ -108,7 +111,7 @@ export default async function BillingPage() {
       <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="plans" className="mb-1 scroll-mt-24 text-lg font-semibold">Plans</h2>
-          <p className="text-[13.5px] text-ink-3">{stripeReady ? "Pick the plan that fits." : "Paying by card is coming soon. Until then, Ghozio Points is the way to upgrade."}</p>
+          <p className="text-[13.5px] text-ink-3">{stripeReady ? "Pick the plan that fits." : POINTS_ON ? "Paying by card is coming soon. Until then, Ghozio Points is the way to upgrade." : "Paying by card is coming soon."}</p>
         </div>
         <BillingPeriodSwitch id="billing" bestSaving={Math.max(0, ...((plans ?? []) as Plan[]).map(freeMonths))} />
       </div>
@@ -124,7 +127,7 @@ export default async function BillingPage() {
                   <li key={f.text} className="flex gap-2"><Check className="size-4 shrink-0 text-accent" /><span>{f.text}{f.soon && <span className="ms-1.5 rounded-full bg-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-ink-3">Soon</span>}</span></li>
                 ))}
               </ul>
-              {!current && !stripeReady && p.id === rules?.plan_upgrade_plan && !ctx.isGuest ? (
+              {POINTS_ON && !current && !stripeReady && p.id === rules?.plan_upgrade_plan && !ctx.isGuest ? (
                 <Link href="/app/rewards" className="mt-5 inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade with points</Link>
               ) : p.custom_pricing && !current ? (
                 <Link href={ENTERPRISE_HREF} className="mt-5 inline-flex h-9 items-center justify-center rounded-[10px] bg-ink text-[13px] font-medium text-on-ink transition hover:bg-ink-hover">Contact us</Link>

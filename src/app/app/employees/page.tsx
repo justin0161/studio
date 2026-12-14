@@ -13,6 +13,7 @@ import { TeamChat } from "@/components/employees/chat/TeamChat";
 import { loadChats } from "@/lib/employees/chat-run";
 import { isChatMember } from "@/lib/employees/chat";
 import { cn } from "@/lib/utils";
+import { POINTS_ON } from "@/lib/features";
 
 export const metadata: Metadata = { title: "AI employees" };
 
@@ -145,7 +146,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                   <Link href="/app/billing#plans" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-[#14082f] transition hover:bg-white/90">
                     {`Upgrade to ${AI_TEAM_PLAN}`}<ArrowRight className="size-4" />
                   </Link>
-                  {!ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Ghozio Points</Link>}
+                  {POINTS_ON && !ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Ghozio Points</Link>}
                 </div>
               </>
             ) : (<>

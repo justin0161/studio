@@ -18,6 +18,7 @@ import { SiteSwitcher } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
+import { LEARN_ON, POINTS_ON } from "@/lib/features";
 import { MODE_COOKIE, MODE_INFO, MODES, appMode, modeOfPath, type Mode } from "@/lib/modes";
 
 type Props = {
@@ -83,7 +84,6 @@ const NAV: Record<Mode, Group[]> = {
       { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
       ANALYTICS,
     ] },
-    { title: "More", items: [{ href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] }] },
   ],
   marketing: [
     { title: "Marketing", items: [
@@ -96,9 +96,9 @@ const NAV: Record<Mode, Group[]> = {
       APPS_ITEM,
       ANALYTICS,
     ] },
-    { title: "More", items: [{ href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] }] },
   ],
 };
+const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const SETTINGS: NavItem = {
   href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/billing"],
@@ -109,7 +109,10 @@ const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void; onMode: (m: Mode) => void };
 
 function useNav(props: Props) {
-  return NAV[props.mode].map((g) => ({
+  // "More" holds what's switched on (see lib/features) and, for admins, the platform admin.
+  const more = [...(POINTS_ON ? [POINTS] : []), ...(LEARN_ON ? [LEARN] : []), ...(props.user.isAdmin ? [ADMIN] : [])];
+  const groups: Group[] = more.length ? [...NAV[props.mode], { title: "More", items: more }] : NAV[props.mode];
+  return groups.map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -210,9 +213,7 @@ function Rail(props: SidebarProps) {
         ))}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
-        {icon(LEARN)}
         {icon(SETTINGS)}
-        {props.user.isAdmin && icon(ADMIN)}
         {props.onToggle && (
           <li>
             <button onClick={props.onToggle} aria-label="Expand sidebar"
@@ -320,8 +321,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
                 {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
               </li>
             ) : <li key={n.href}>{row(n)}</li>)}
-            {gi > 0 && <li>{row(LEARN)}</li>}
-            {gi > 0 && props.user.isAdmin && <li>{row(ADMIN)}</li>}</ul>
+</ul>
           </div>
         ))}
 

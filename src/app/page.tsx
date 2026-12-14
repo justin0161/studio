@@ -25,6 +25,7 @@ import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@/components/marketing/HomeSections";
 import { HeroJobs, HeroTeam, TeamSection } from "@/components/marketing/TeamSection";
+import { LEARN_ON } from "@/lib/features";
 
 // Every website preview on this page is rendered live by Ghozio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -40,7 +41,7 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
     ["Can I start from a theme instead?", "Yes. The Themes Library has thousands of ready-made websites for hundreds of kinds of business. Preview one, then make it yours."],
     ["Can I bring my existing website?", "Yes. Paste its address and Ghozio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
-    ["Are there lessons to help me?", "Yes. Free, short courses take you from your first website to getting found on Google, with real screens and quick checks. They're included on every plan."],
+    ...(LEARN_ON ? [["Are there lessons to help me?", "Yes. Free, short courses take you from your first website to getting found on Google, with real screens and quick checks. They're included on every plan."]] as [string, string][] : []),
   ] },
   { title: "Your website", items: [
     ["Can I edit my website after it's made?", "Yes, as much as you like. Click on any text or photo to change it, add or remove sections and pages, or ask the AI to make changes for you. Your work is saved as you go, and earlier versions are kept so you can go back."],
@@ -310,7 +311,7 @@ export default async function Home() {
       </section>
 
       {/* ------------------------------------------------------------ learn */}
-      <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
+      {LEARN_ON && <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#151420] ring-1 ring-[#3a2fb4]/10 sm:p-12 lg:p-14">
             <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#7428ea]/10 blur-3xl" />
@@ -337,7 +338,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ------------------------------------------------------------ pricing */}
       <section id="pricing" className="group/bill bg-[#f0f0f4] py-24 sm:py-32">
@@ -437,7 +438,7 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a><Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link><a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Ghozio</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Ghozio</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>

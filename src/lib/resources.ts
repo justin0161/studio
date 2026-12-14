@@ -8,6 +8,5 @@ export const RESOURCES = [
   { label: "Compare", text: "Ghozio side by side with others", href: () => marketingHref("/compare") },
   { label: "Alternatives", text: "Moving from a builder that's closing", href: () => marketingHref("/alternatives") },
   { label: "Free tools", text: "Useful tools, no sign-up needed", href: () => marketingHref("/tools") },
-  { label: "Free courses", text: "Learn to build and grow your site", href: () => marketingHref("/learn") },
   { label: "Press", text: "News from Ghozio", href: () => pressHref() },
 ] as const;

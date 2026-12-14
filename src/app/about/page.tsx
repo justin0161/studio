@@ -13,6 +13,7 @@ import { TEMPLATES } from "@/lib/site/templates";
 import { COURSES, ALL_LESSON_KEYS } from "@/lib/learn/courses";
 import { APPS } from "@/lib/apps/catalog";
 import { appHref } from "@/lib/domains";
+import { LEARN_ON } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "About Ghozio",
@@ -47,7 +48,7 @@ const PRINCIPLES = [
   { icon: Sparkles, title: "Never boring", text: "Making something should feel good. Ghozio is quick, visual and a bit of fun, so you actually want to come back to it." },
   { icon: Compass, title: "Straight to the point", text: "No endless menus or settings you'll never touch. What you need is where you'd expect it, and nothing else gets in the way." },
   { icon: Layers, title: "Everything in one place", text: "Your website, enquiries, SEO, emails and more, under one account and one membership. No more jumping from site to site." },
-  { icon: BookOpen, title: "Learn as you go", text: "Built-in lessons explain things as you work, so you don't just finish a website, you get better at this." },
+  ...(LEARN_ON ? [{ icon: BookOpen, title: "Learn as you go", text: "Built-in lessons explain things as you work, so you don't just finish a website, you get better at this." }] : []),
   { icon: TrendingUp, title: "Look after it afterwards", text: "A website isn't finished on launch day. Ghozio helps you run it, with SEO, email sign-ups, reviews, bookings and enquiries, and ads next on the list." },
 ];
 
@@ -69,9 +70,9 @@ const AUDIENCES = [
 ];
 
 const FAQS = [
-  { q: "Do I need to know how to code?", a: "No. Ghozio was made so you don't have to. And if you're curious about how things work, the lessons explain it step by step." },
+  { q: "Do I need to know how to code?", a: LEARN_ON ? "No. Ghozio was made so you don't have to. And if you're curious about how things work, the lessons explain it step by step." : "No. Ghozio was made so you don't have to." },
   { q: "I'm not a designer. Will my website still look good?", a: "Yes. Every theme is designed to look good straight away, and the site check in the editor points out anything worth improving before you publish." },
-  { q: "Is it really all in one account?", a: "Yes. Your websites, hosting, enquiries, apps and lessons all live in the same dashboard, under one login." },
+  { q: "Is it really all in one account?", a: LEARN_ON ? "Yes. Your websites, hosting, enquiries, apps and lessons all live in the same dashboard, under one login." : "Yes. Your websites, hosting, enquiries and apps all live in the same dashboard, under one login." },
   { q: "How much does it cost?", a: "You can start on the free plan. Paid plans add more websites, custom domains and the option to remove Ghozio branding, and Enterprise is priced around what you need. You can compare them all on the pricing page." },
   { q: "Who's behind Ghozio?", a: "Me, Justin Heenan, from Manchester in the UK. Ghozio is the tool I wanted for years, and I'm building it for people like me." },
   { q: "What's coming next?", a: "Ads are next on the list, so you can promote your business from the same place. Connecting your own domain is also coming soon on paid plans." },
@@ -112,7 +113,7 @@ export default async function AboutPage() {
               {[["Examples", "/#examples"], ["Features", "/#features"], ["Pricing", "/#pricing"]].map(([l, h]) => (
                 <Link key={h} href={h} className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">{l}</Link>
               ))}
-              <Link href="/learn" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">Learn</Link>
+              {LEARN_ON && <Link href="/learn" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">Learn</Link>}
               <Link href="/about" aria-current="page" className="rounded-full bg-white/10 px-4 py-2 text-white">About</Link>
             </nav>
             <div className="flex items-center gap-2">
@@ -276,7 +277,7 @@ export default async function AboutPage() {
                 <span className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 px-4 ring-1 ring-white/15"><Logo light className="whitespace-nowrap text-[15px]" /></span>
                 <p className="text-[1.6rem] font-semibold tracking-[-0.03em]">One account. One place.</p>
               </div>
-              <p className="mt-6 max-w-md text-[15px] leading-relaxed text-white/65">Design, publish, hosting, enquiries, SEO, email sign-ups, reviews, bookings and lessons, all from the same dashboard.</p>
+              <p className="mt-6 max-w-md text-[15px] leading-relaxed text-white/65">{LEARN_ON ? "Design, publish, hosting, enquiries, SEO, email sign-ups, reviews, bookings and lessons, all from the same dashboard." : "Design, publish, hosting, enquiries, SEO, email sign-ups, reviews and bookings, all from the same dashboard."}</p>
             </div>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -319,11 +320,10 @@ export default async function AboutPage() {
         <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-14 text-white sm:px-12">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_0%_0%,rgba(114,104,205,.4),transparent_70%)]" />
           <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">Ghozio today</p>
-          <dl className="mt-8 grid grid-cols-2 gap-8 text-center md:grid-cols-4">
+          <dl className={`mt-8 grid grid-cols-2 gap-8 text-center ${LEARN_ON ? "md:grid-cols-4" : ""}`}>
             {[
               [themes, "themes to start from"],
-              [String(COURSES.length), "courses to learn from"],
-              [String(lessons), "lessons inside them"],
+              ...(LEARN_ON ? [[String(COURSES.length), "courses to learn from"], [String(lessons), "lessons inside them"]] : []),
               ["1", "account for all of it"],
             ].map(([n, l]) => (
               <div key={l}>
@@ -360,7 +360,7 @@ export default async function AboutPage() {
       </section>
 
       {/* ------------------------------------------------------------ learn */}
-      <section className="bg-soft/60 py-24 sm:py-32">
+      {LEARN_ON && <section className="bg-soft/60 py-24 sm:py-32">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2">
           <div>
             <p className={eyebrow}>Learn as you go</p>
@@ -386,7 +386,7 @@ export default async function AboutPage() {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       {/* ------------------------------------------------------------ run it */}
       <section className="py-24 sm:py-32">

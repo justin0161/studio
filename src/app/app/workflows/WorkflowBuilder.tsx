@@ -12,6 +12,7 @@ import { OFFERED_TRIGGERS } from "@/lib/apps/automations";
 import { ACTIONS_FOR, STEP_LABEL, TRIGGERS, TRIGGER_APP, appsNeeded, describeWorkflow, workflowProblems, type Action, type ActionType, type Rule, type Trigger } from "@/lib/workflows";
 import { saveWorkflow } from "@/app/actions/workflows";
 import { cn } from "@/lib/utils";
+import { POINTS_ON } from "@/lib/features";
 
 export type BuilderSite = { id: string; name: string; installed: string[]; services: string[] };
 type PlanInfo = Record<string, { name: string; included: boolean; from: string }>;
@@ -248,8 +249,8 @@ export function WorkflowBuilder(props: { sites: BuilderSite[]; plan: PlanInfo; i
             {blocked.length > 0 && (
               <p className="mt-4 rounded-xl bg-warn-soft px-3.5 py-3 text-[13px] leading-relaxed text-ink-2">
                 {`Needs the ${blocked[0].from} plan: ${blocked.map((a) => a.name).join(", ")}. `}
-                <Link href="/app/billing" className="font-semibold text-accent underline underline-offset-2">See plans</Link>{" or "}
-                <Link href="/app/rewards" className="font-semibold text-accent underline underline-offset-2">unlock it with Ghozio Points</Link>.
+                <Link href="/app/billing" className="font-semibold text-accent underline underline-offset-2">See plans</Link>
+                {POINTS_ON && <>{" or "}<Link href="/app/rewards" className="font-semibold text-accent underline underline-offset-2">unlock it with Ghozio Points</Link></>}.
               </p>
             )}
             {error && <p role="alert" className="mt-4 rounded-xl bg-bad-soft px-3.5 py-3 text-[13px] text-bad">{error}</p>}

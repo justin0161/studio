@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Alert, Button, Input, Label } from "@/components/ui";
 import { safeNext } from "@/lib/utils";
 import { REFERRAL_COOKIE, REFERRAL_RE } from "@/lib/points";
+import { POINTS_ON } from "@/lib/features";
 
 /** The friend invite code from the link (?ref=) or the cookie /r/<code> set. */
 function referralCode(fromUrl: string | null): string | undefined {
@@ -57,7 +58,7 @@ function SignupForm() {
     <div className="animate-fade-up">
       <h1 className="text-2xl font-semibold tracking-tight">Create your free account</h1>
       <p className="mt-1.5 text-sm text-ink-2">Build your first website in under a minute.</p>
-      {invited && <p className="mt-4 rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent-ink">A friend invited you. Publish your first website and you&apos;ll both get bonus Ghozio Points.</p>}
+      {POINTS_ON && invited && <p className="mt-4 rounded-xl bg-accent-soft px-3.5 py-2.5 text-[13px] text-accent-ink">A friend invited you. Publish your first website and you&apos;ll both get bonus Ghozio Points.</p>}
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <div><Label htmlFor="name">Your name</Label><Input id="name" name="name" required autoComplete="name" autoFocus maxLength={100} /></div>
         <div><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" required autoComplete="email" /></div>

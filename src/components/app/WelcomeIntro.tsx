@@ -8,6 +8,7 @@ import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { markIntroSeen } from "@/app/actions/intro";
 import { chapterAt, cueAt, INTRO_CHAPTERS, INTRO_DURATION, INTRO_EVENT, INTRO_VIDEO } from "@/lib/intro";
 import { cn } from "@/lib/utils";
+import { LEARN_ON } from "@/lib/features";
 
 type Phase = "idle" | "flight" | "open";
 
@@ -302,7 +303,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
         </div>
 
         <footer className="relative flex flex-col gap-3 border-t border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <p className="text-[12.5px] text-white/50">You can watch this again any time from <Link href="/app/learn" onClick={onClose} className="font-medium text-white/80 underline-offset-2 hover:underline">Learn</Link>.</p>
+          {LEARN_ON ? <p className="text-[12.5px] text-white/50">You can watch this again any time from <Link href="/app/learn" onClick={onClose} className="font-medium text-white/80 underline-offset-2 hover:underline">Learn</Link>.</p> : <span />}
           <div className="flex gap-2">
             <button onClick={onClose} className="h-10 rounded-full px-4 text-[13.5px] font-medium text-white/75 hover:bg-white/10 hover:text-white">{replay ? "Close" : "Skip for now"}</button>
             <Link href="/app/create" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#1f1a5e] hover:bg-[#f1f0fd]">Create my first website<ArrowRight className="size-4" /></Link>

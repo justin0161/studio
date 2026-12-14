@@ -1,11 +1,12 @@
 // Ghozio's help guide. Every answer describes something that exists in the app today,
 // and every link points at a real page. The same text grounds the AI helper when a
 // Claude API key is configured, so the two never disagree.
+import { LEARN_ON, POINTS_ON } from "@/lib/features";
 
 export type HelpLink = { label: string; href: string };
 export type Article = { id: string; title: string; words: string; answer: string; links: HelpLink[] };
 
-export const ARTICLES: Article[] = [
+const ALL_ARTICLES: Article[] = [
   {
     id: "create", title: "Make a new website",
     words: "create new website build make start ai generate describe prompt business wizard first site",
@@ -164,6 +165,9 @@ export const ARTICLES: Article[] = [
     links: [],
   },
 ];
+
+/** Articles for features that are switched off (see lib/features) stay out of help. */
+export const ARTICLES: Article[] = ALL_ARTICLES.filter((a) => (POINTS_ON || a.id !== "points") && (LEARN_ON || a.id !== "learn"));
 
 const STOP = new Set("a an and are be can do does for from get have how i in is it me my of on or the to what where why with you your yourself i'm im want need please help would like could should there this that new some any".split(" "));
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ALL_BLOG, ANNOUNCEMENTS, DRAFTS, GLOSSARY, INDUSTRIES, LIVE, PAGES, TOOL_PAGES } from "@/lib/content/registry";
 import { TOPICS, type Article } from "@/lib/content/types";
+import { LEARN_ON } from "@/lib/features";
+
+const OFF = new Set(LEARN_ON ? [] : ["/learn", "/press/free-website-courses"]);
 
 type Entry = [string, Article];
 const entries = (blog: Article[], ind: Article[], glo: Article[], ann: Article[], tools: Article[]): Entry[] => [
@@ -50,7 +53,8 @@ describe("long-form content", () => {
         if (href.startsWith("/") && !KNOWN.has(href.split("#")[0])) broken.push(`${p} -> ${href}`);
         if (!href.startsWith("/") && !href.startsWith("app:/") && !href.startsWith("https://")) broken.push(`${p} -> ${href}`);
       }
-      for (const r of a.related ?? []) if (!KNOWN.has(r)) broken.push(`${p} related -> ${r}`);
+      // Links to switched-off pages stay in the content; the page leaves them out until it's back.
+      for (const r of a.related ?? []) if (!KNOWN.has(r) && !OFF.has(r)) broken.push(`${p} related -> ${r}`);
     }
     expect(broken).toEqual([]);
   });

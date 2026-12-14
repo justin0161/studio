@@ -9,6 +9,7 @@ import { ARTICLES, pageHelp, searchGuide, type HelpLink } from "@/lib/help/guide
 import { GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_VIOLET } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/RichText";
+import { POINTS_ON } from "@/lib/features";
 
 /* ---------------------------------------------------------------- character */
 
@@ -239,7 +240,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   // Celebrate new Ghozio Points (once per award, remembered in this browser).
   const latestId = points?.latest?.id;
   useEffect(() => {
-    if (!ready || hidden || quiet || !latestId || !points?.latest || path === "/app/rewards") return;
+    if (!POINTS_ON || !ready || hidden || quiet || !latestId || !points?.latest || path === "/app/rewards") return;
     let last: string | null = null;
     try { last = localStorage.getItem(POINTS_SEEN); } catch { return; }
     if (last === latestId) return;

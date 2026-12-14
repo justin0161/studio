@@ -1,10 +1,11 @@
 import type { Article } from "./types";
+import { LEARN_ON } from "@/lib/features";
 
 /**
  * Press announcements. Only things that have genuinely shipped, dated to when they did.
  * No quotes from people who didn't say them, and no customer numbers.
  */
-export const ANNOUNCEMENTS: Article[] = [
+const ALL_ANNOUNCEMENTS: Article[] = [
   {
     slug: "free-web-addresses-on-caspa-website",
     title: "Every Ghozio website now gets its own free address on caspa.website",
@@ -130,3 +131,6 @@ export const ANNOUNCEMENTS: Article[] = [
     related: ["/press/free-website-courses", "/press/built-in-business-apps", "/about", "/blog/ai-website-builders-explained"],
   },
 ];
+
+/** News about features that are switched off for now (see lib/features) stays hidden. */
+export const ANNOUNCEMENTS: Article[] = ALL_ANNOUNCEMENTS.filter((a) => LEARN_ON || a.slug !== "free-website-courses");

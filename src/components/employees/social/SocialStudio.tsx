@@ -9,6 +9,7 @@ import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, type BrandKit, type
 import type { WorkRow } from "@/lib/employees/briefing";
 import { PieceCard } from "./PieceCard";
 import { cn, formatDateTime } from "@/lib/utils";
+import { POINTS_ON } from "@/lib/features";
 
 type Props = {
   kit: BrandKit | null;
@@ -241,7 +242,7 @@ export function SocialStudio(props: Props) {
               </div>
               <div className="relative mt-4 flex flex-wrap gap-2 sm:mt-0">
                 <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>{`See the ${AI_TEAM_PLAN} plan`}</Link>
-                {!props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
+                {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
               </div>
             </Box>
           )}

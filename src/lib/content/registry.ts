@@ -7,6 +7,7 @@ import { TOOL_PAGES as ALL_TOOL_PAGES } from "./tools";
 import { BLOG_POSTS } from "@/lib/blog";
 import { COMPARISONS } from "@/lib/compare";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
+import { LEARN_ON } from "@/lib/features";
 
 /**
  * The long-form pages that are live. Everything else in src/lib/content is a finished draft:
@@ -86,6 +87,7 @@ function build(): Map<string, PageInfo> {
   for (const t of TOOL_PAGES) m.set(`/tools/${t.slug}`, { title: t.title, description: t.description, kind: "Free tool", updated: t.updated ?? t.published });
   for (const c of COMPARISONS) m.set(`/compare/${c.slug}`, { title: c.title, description: c.description, kind: "Compare", updated: c.checked });
   for (const g of SWITCH_GUIDES) m.set(`/alternatives/${g.slug}`, { title: g.title, description: g.description, kind: "Alternatives", updated: g.published });
+  if (!LEARN_ON) m.delete("/learn");
   if (GLOSSARY.length) m.set("/glossary", { title: "Website glossary", description: "Website and marketing words explained in plain English.", kind: "Glossary" });
   return m;
 }

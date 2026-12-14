@@ -9,6 +9,7 @@ import { AI_TEAM_PLAN, employeeById, type CompetitorsResult, type EmailResult, t
 import { CHAT_MEMBERS, CHIPS, INTRO, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { cn } from "@/lib/utils";
+import { POINTS_ON } from "@/lib/features";
 
 type Props = {
   messages: ChatMessage[];
@@ -296,7 +297,7 @@ function Card({ card, onChat, props }: { card: ChatCard; onChat: (id: MemberId) 
   if (card.type === "upgrade") return (
     <div className="flex flex-wrap gap-2">
       <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-white"><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
-      {!props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Ghozio Points</Link>}
+      {POINTS_ON && !props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Ghozio Points</Link>}
     </div>
   );
   if (card.type === "links") return (

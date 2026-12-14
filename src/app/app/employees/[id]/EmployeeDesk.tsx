@@ -13,6 +13,7 @@ import {
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
 import { setOnDuty, setWorkStatus } from "@/app/actions/employees";
 import { cn, formatDateTime } from "@/lib/utils";
+import { POINTS_ON } from "@/lib/features";
 
 type Site = { id: string; name: string; live: boolean };
 type Props = {
@@ -181,7 +182,7 @@ export function EmployeeDesk(props: Props) {
             <p className="relative mx-auto mt-1 max-w-md text-[14px] text-ink-3">{`Upgrade to ${AI_TEAM_PLAN} and your whole AI team gets to work, learning your business from your website. Nothing is sent or posted without you.`}</p>
             <div className="relative mt-5 flex flex-wrap justify-center gap-2">
               <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>{`See the ${AI_TEAM_PLAN} plan`}</Link>
-              {!props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
+              {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
             </div>
           </Panel>
         ) : noSites ? (

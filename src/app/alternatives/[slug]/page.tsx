@@ -7,6 +7,7 @@ import { guestAccess } from "@/lib/config";
 import { JsonLd, MarketingFooter, MarketingHeader } from "@/components/marketing/Chrome";
 import { appHref, DOMAINS, marketingHref } from "@/lib/domains";
 import { CHECKED, SWITCH_GUIDES, switchGuide } from "@/lib/switch-guides";
+import { LEARN_ON } from "@/lib/features";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -34,7 +35,7 @@ const GETS = [
   "Bookings, events, reviews and enquiry forms built in",
   "Free, secure address, with your own domain coming soon",
   "Messages, bookings and sign-ups in one dashboard",
-  "Free step-by-step courses, and help whenever you need it",
+  LEARN_ON ? "Free step-by-step courses, and help whenever you need it" : "Help from Ghozio whenever you need it",
 ];
 
 export default async function AlternativePage({ params }: { params: Promise<{ slug: string }> }) {
