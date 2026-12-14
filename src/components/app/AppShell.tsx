@@ -278,7 +278,6 @@ function Rail(props: SidebarProps) {
         ))}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
-        <li><AskCaspaButton variant="rail" /></li>
         {icon(LEARN)}
         {icon(SETTINGS)}
         {props.user.isAdmin && icon(ADMIN)}
@@ -395,7 +394,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="shrink-0 space-y-1.5 border-t border-line/70 bg-gradient-to-b from-transparent to-soft/40 px-3 pb-3 pt-3">
-        <AskCaspaButton variant="row" onClick={onNavigate} />
         <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-1.5 py-px text-[11px] font-semibold capitalize text-accent-ink"><Sparkles className="size-3" />{workspace.plan}</span>
@@ -504,6 +502,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
         {!user.isGuest && workspace.planId === "free" && (
           <Link href="/app/billing" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
+        <AskCaspaButton />
         <ThemeToggle />
         <LanguageButton ai={!demo} />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} title={unreadLeads ? `${unreadLeads} new enquir${unreadLeads === 1 ? "y" : "ies"}` : "No new enquiries"}
@@ -587,6 +586,7 @@ export function AppShell(props: Props) {
           ? <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
           : <Link href="/app" aria-label="Ghozio home"><Logo className="text-[15px]" /></Link>}
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
+          <AskCaspaButton onClick={() => setDrawer(false)} />
           <ThemeToggle />
           <LanguageButton ai={!props.demo} className="h-9" />
           <button onClick={() => setPalette(true)} className="hidden rounded-lg p-2 text-ink-2 hover:bg-soft min-[400px]:block" aria-label="Search or jump to"><Search className="size-5" /></button>

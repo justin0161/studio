@@ -118,8 +118,8 @@ function visibleAnchor(): HTMLElement | null {
 /** Opens Ghozio, or closes it if it's already open. */
 export function toggleCaspa() { window.dispatchEvent(new Event(TOGGLE_EVENT)); }
 
-/** "Ask Ghozio" in the sidebar: a little ghost that watches the pointer and shows when Ghozio has a tip. */
-export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; onClick?: () => void }) {
+/** Ghozio's button: a small ghost in the top bar of the app that watches the pointer and shows when he has a tip. His chat opens just below it. */
+export function AskCaspaButton({ onClick, className }: { onClick?: () => void; className?: string }) {
   const s = useSyncExternalStore(watch, () => shared, () => shared);
   const ref = useRef<HTMLButtonElement>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
@@ -146,7 +146,6 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
     return () => { anchors.delete(el); window.dispatchEvent(new Event(ANCHOR_EVENT)); window.removeEventListener("pointermove", move); if (raf) cancelAnimationFrame(raf); };
   }, []);
   const mood: Mood = hover && (s.mood === "idle" || s.mood === "sleep") ? "happy" : s.mood;
-  const status = s.open ? "Chat is open" : s.alert ? "Has a tip for you" : "Help with anything";
   const go = () => { onClick?.(); toggleCaspa(); };
   const ghost = (size: string) => (
     <span className={cn("caspa-mini relative shrink-0", size)}>
@@ -155,52 +154,18 @@ export function AskCaspaButton({ variant, onClick }: { variant: "row" | "rail"; 
     </span>
   );
 
-  if (variant === "rail") {
-    return (
-      <button ref={ref} onClick={go} aria-label="Ask Ghozio" aria-expanded={s.open} aria-haspopup="dialog"
-        onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
-        className={cn("group relative flex size-10 items-center justify-center rounded-xl transition", s.open ? "bg-accent-soft" : "hover:bg-soft")}>
-        {ghost("size-7")}
-        <Tip>{s.alert ? "Ask Ghozio · has a tip" : "Ask Ghozio"}<span className="ms-1.5 hidden rounded bg-on-ink/15 px-1 [@media(pointer:fine)]:inline">?</span></Tip>
-      </button>
-    );
-  }
   return (
-    <button ref={ref} onClick={go} aria-expanded={s.open} aria-haspopup="dialog"
-      onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
-      className={cn("group relative block w-full overflow-hidden rounded-[16px] p-2.5 text-start ring-1 ring-inset transition-all duration-300",
-        s.open
-          ? "bg-[linear-gradient(145deg,#efe8ff,#f8f3ff)] ring-[#7428ea]/30 dark:bg-[linear-gradient(145deg,#2a2052,#1c1838)]"
-          : "bg-[linear-gradient(145deg,#f5f0ff_0%,#fbf8ff_60%,#fff5fb_100%)] ring-[#7428ea]/12 hover:-translate-y-px hover:shadow-[0_14px_30px_-18px_rgba(116,40,234,.55)] hover:ring-[#7428ea]/30 dark:bg-[linear-gradient(145deg,#221c45,#18162e)]")}>
-      {/* Soft purple glow and a light sweep on hover */}
-      <span aria-hidden className="pointer-events-none absolute -end-6 -top-8 size-20 rounded-full bg-[#7428ea]/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-[#7428ea]/30" />
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/50 blur-sm transition-transform duration-700 group-hover:translate-x-[420%] dark:bg-white/10" />
-      <span className="relative flex items-center gap-2.5">
-        {ghost("size-9")}
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[13.5px] font-semibold leading-tight text-ink">Ask Ghozio
-            <span className="relative flex size-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e]/60 motion-reduce:hidden" /><span className="relative size-1.5 rounded-full bg-[#22c55e]" /></span>
-          </span>
-          <span className={cn("mt-0.5 block truncate text-[11.5px] leading-tight", s.alert ? "font-medium text-[#7428ea]" : "text-ink-3")}>{status}</span>
-        </span>
-      </span>
-      {/* Looks like a message box, so it's obvious you can just ask */}
-      <span className="relative mt-2.5 flex h-8 items-center gap-2 rounded-[10px] bg-white/80 ps-2.5 pe-1 text-[12px] text-ink-3 shadow-[0_1px_2px_rgba(116,40,234,.08)] ring-1 ring-inset ring-[#7428ea]/10 dark:bg-white/5">
-        <span className="min-w-0 flex-1 truncate">Ask me anything…</span>
-        <kbd aria-hidden className="hidden rounded bg-soft px-1 font-sans text-[10.5px] text-ink-3 [@media(pointer:fine)]:inline">?</kbd>
-        <span aria-hidden className="flex size-6 items-center justify-center rounded-[7px] bg-[#7428ea] text-white transition group-hover:scale-105"><ArrowUp className="size-3.5" strokeWidth={2.5} /></span>
-      </span>
-    </button>
+      <button ref={ref} onClick={go} aria-label={s.alert ? "Ask Ghozio (has a tip for you)" : "Ask Ghozio"} aria-expanded={s.open} aria-haspopup="dialog"
+        onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
+        className={cn("group relative flex size-9 items-center justify-center rounded-full transition", s.open ? "bg-accent-soft ring-1 ring-inset ring-accent/25" : "hover:bg-soft", className)}>
+        {ghost("size-[26px]")}
+        {!s.open && <span role="tooltip" className="pointer-events-none absolute end-0 top-full z-50 mt-2 -translate-y-1 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:hidden">
+          {s.alert ? "Ask Ghozio · has a tip" : "Ask Ghozio"}<span className="ms-1.5 rounded bg-on-ink/15 px-1">?</span>
+        </span>}
+      </button>
   );
 }
 
-function Tip({ children }: { children: ReactNode }) {
-  return (
-    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-      {children}
-    </span>
-  );
-}
 
 /* ---------------------------------------------------------------- the helper */
 
@@ -209,7 +174,8 @@ function Tip({ children }: { children: ReactNode }) {
  * current page, ask a question, or let it pop up a tip now and then (quiet mode turns
  * that off). Answers come from the built-in guide, or from Claude when it's set up.
  */
-type Spot = { rtl: boolean; side: number; bottom: number; arrow: number };
+/** Beside a sidebar item ("side"), or dropping down below a button in the top bar ("below"). */
+type Spot = { below: false; rtl: boolean; side: number; bottom: number; arrow: number } | { below: true; rtl: boolean; top: number; end: number; arrow: number };
 type PointsInfo = { balance: number; latest: { id: string; points: number; note: string | null } | null };
 const POINTS_SEEN = "caspa-points-seen";
 
@@ -358,7 +324,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     return () => window.removeEventListener(TOGGLE_EVENT, toggle);
   }, [inApp, open, openPanel]);
 
-  // Sit right beside the "Ask Ghozio" item when it's on screen; on phones, along the bottom.
+  // Drop down below the ghost in the top bar (or sit beside a sidebar item); with neither on screen, along the bottom.
   const [spot, setSpot] = useState<Spot | null>(null);
   const showing = open || !!nudge || !!cheer;
   useEffect(() => {
@@ -371,11 +337,21 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
         if (!a) { setSpot(null); return; }
         const r = a.getBoundingClientRect(), H = window.innerHeight, W = window.innerWidth;
         const rtl = getComputedStyle(a).direction === "rtl";
+        if (!a.closest("aside")) {
+          // In the top bar: open underneath, lined up with the button's far edge, the arrow under the ghost.
+          // Keep the whole chat on screen (it's up to 370px wide), then aim the arrow at the ghost.
+          const width = Math.min(370, W - 24);
+          const end = Math.max(12, Math.min(Math.round(rtl ? r.left : W - r.right), W - width - 12));
+          const centre = r.left + r.width / 2;
+          const arrow = Math.round(rtl ? centre - end - 6 : W - end - centre - 6);
+          setSpot({ below: true, rtl, top: Math.round(r.bottom + 10), end, arrow: Math.max(10, arrow) });
+          return;
+        }
         const bottom = Math.max(12, Math.min(H - r.bottom - 4, H - 200));
         const arrow = Math.max(14, H - (r.top + r.height / 2) - bottom - 6);
         // Measure from the sidebar's edge so the bubble never overlaps it.
         const edge = a.closest("aside")?.getBoundingClientRect() ?? r;
-        setSpot({ rtl, side: Math.round(rtl ? W - edge.left + 12 : edge.right + 12), bottom: Math.round(bottom), arrow: Math.round(arrow) });
+        setSpot({ below: false, rtl, side: Math.round(rtl ? W - edge.left + 12 : edge.right + 12), bottom: Math.round(bottom), arrow: Math.round(arrow) });
       });
     };
     measure();
@@ -420,20 +396,26 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   };
 
   if (!ready) return null;
-  // In the app, nothing floats: Ghozio only appears when asked from the sidebar, or with a tip.
+  // In the app, nothing floats: Ghozio only appears when asked from the top bar, or with a tip.
   if (inApp && !showing) return null;
 
   // In the editor Ghozio sits bottom-left so it never covers the AI box or the publish controls.
+  const below = inApp && spot?.below;
   const pos = inApp
-    ? (spot ? "items-start" : "inset-x-3 bottom-3 items-center sm:inset-x-auto sm:start-4 sm:items-start")
+    ? (spot ? (spot.below ? "items-end" : "items-start") : "inset-x-3 bottom-3 items-center sm:inset-x-auto sm:start-4 sm:items-start")
     : "bottom-24 start-3 items-start lg:bottom-5 lg:start-5";
   const place: CSSProperties | undefined = inApp && spot
-    ? { bottom: spot.bottom, ...(spot.rtl ? { right: spot.side } : { left: spot.side }) }
+    ? spot.below
+      ? { top: spot.top, ...(spot.rtl ? { left: spot.end } : { right: spot.end }) }
+      : { bottom: spot.bottom, ...(spot.rtl ? { right: spot.side } : { left: spot.side }) }
     : undefined;
-  // A little pointer on the bubble's edge, aimed at the sidebar item.
+  // A little pointer on the bubble's edge, aimed at the button that opened it.
   const pointer = (bg: string) => inApp && spot
-    ? <span aria-hidden className={cn("absolute -start-1.5 size-3 rotate-45", bg)} style={{ bottom: `min(${spot.arrow}px, calc(100% - 22px))` }} />
+    ? spot.below
+      ? <span aria-hidden className={cn("absolute -top-1.5 size-3 rotate-45", bg)} style={spot.rtl ? { left: spot.arrow } : { right: spot.arrow }} />
+      : <span aria-hidden className={cn("absolute -start-1.5 size-3 rotate-45", bg)} style={{ bottom: `min(${spot.arrow}px, calc(100% - 22px))` }} />
     : !inApp ? <span aria-hidden className={cn("absolute -bottom-1.5 start-7 size-3 rotate-45 [clip-path:polygon(100%_0,100%_100%,0_100%)]", bg)} /> : null;
+  const grow = below ? "origin-top-right rtl:origin-top-left" : "origin-bottom-left";
 
   if (hidden) {
     return (
@@ -448,7 +430,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     <div className={cn("caspa-helper fixed z-[45] flex flex-col print:hidden", inApp && "caspa-docked", pos)} style={place}>
       {open && (
         <section role="dialog" aria-label="Ghozio, your helper"
-          className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? "max-h-[min(580px,calc(100dvh-1.5rem))]" : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", "origin-bottom-left overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
+          className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? (below ? "max-h-[min(580px,calc(100dvh-5.5rem))]" : "max-h-[min(580px,calc(100dvh-1.5rem))]") : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", grow, "overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#7428ea,#9b4dff)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
@@ -522,7 +504,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       )}
 
       {cheer && !open && (
-        <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
+        <div className={cn("w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", grow, !inApp && "mb-2 ms-2")} role="status">
           <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#7428ea,#9b4dff)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
             <span aria-hidden className="pointer-events-none absolute -end-3 -top-3 text-[44px] opacity-20">✦</span>
             <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute end-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
@@ -537,7 +519,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       )}
 
       {nudge && !open && !cheer && (
-        <div className={cn("w-[min(270px,calc(100vw-6rem))] origin-bottom-left animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", !inApp && "mb-2 ms-2")} role="status">
+        <div className={cn("w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", grow, !inApp && "mb-2 ms-2")} role="status">
           <div className="relative rounded-2xl bg-panel p-3.5 text-[13.5px] leading-relaxed text-ink-2 shadow-lift ring-1 ring-line">
             <button onClick={() => { setNudge(null); setMood("idle"); }} aria-label="Dismiss tip" className="absolute end-1.5 top-1.5 rounded-md p-1 text-ink-3 hover:bg-soft hover:text-ink"><X className="size-3.5" /></button>
             <div className="flex items-start gap-2.5 pe-5">
@@ -548,7 +530,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <button onClick={openPanel} className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-on-ink">Show me</button>
               <button onClick={() => { setNudge(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-ink-3 hover:bg-soft">Not now</button>
             </div>
-            {pointer(inApp ? "bg-panel ring-1 ring-line [clip-path:polygon(0_0,0_100%,100%_100%)] rtl:[clip-path:polygon(0_0,100%_0,100%_100%)]" : "bg-panel ring-1 ring-line")}
+            {pointer(below ? "bg-panel ring-1 ring-line [clip-path:polygon(0_0,100%_0,0_100%)]" : inApp ? "bg-panel ring-1 ring-line [clip-path:polygon(0_0,0_100%,100%_100%)] rtl:[clip-path:polygon(0_0,100%_0,100%_100%)]" : "bg-panel ring-1 ring-line")}
           </div>
         </div>
       )}
