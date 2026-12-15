@@ -4,8 +4,8 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, CASPA, TEAM, type Member } from "@/lib/employees/roster";
 import { appHref } from "@/lib/domains";
 
-const LINE_UP: Member[] = [...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)];
-const LIFT = [12, -2, 4, -14, 4, -2, 12];
+const LINE_UP: Member[] = [...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)];
+const LIFT = [12, -2, 4, -6, -14, -6, 4, -2, 12];
 
 /** The team standing together in the hero, Ghozio in the middle. Links down to the full introduction. */
 export function HeroTeam() {
@@ -72,7 +72,7 @@ export function TeamSection() {
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Ghozio and seven teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
+            Ghozio and eight teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
           </p>
         </div>
 

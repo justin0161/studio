@@ -3,8 +3,8 @@
 // (cards and desks), so nothing secret lives here.
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
-export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot";
+export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot" | "ace";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -102,6 +102,15 @@ export const TEAM: Member[] = [
     jobs: ["reception"],
     today: "Drafts the text back to a missed call or message, asks the right questions and sums up the lead, ready for you to approve.",
   },
+  {
+    id: "ace", name: "Ace", title: "Paid Ads", nickname: "The sharp-shooter",
+    traits: "Focused, confident, numbers-minded, playful and always aiming for the bullseye.",
+    about: "Ace turns your business into ads that find the right people. Writes Facebook, Instagram and Google ads from what your website says, picks who should see them and where, suggests the keywords to bid on and plans a sensible budget, so every pound has a job.",
+    catchphrase: "Right on target!",
+    colors: { body: "#dcf7fb", rim: "#0891b2", face: "#155e75", from: "#22d3ee", to: "#0891b2", soft: "#ecfeff" },
+    jobs: ["ads"],
+    today: "Writes Facebook, Instagram and Google ads with keywords, an audience and a budget plan, ready to copy into your ad accounts.",
+  },
 ];
 
 /** The AI team comes with the Business plan and up (plans.app_level 2, the same level that unlocks every app). */
@@ -190,6 +199,14 @@ export const EMPLOYEES: Employee[] = [
     voice: "Sharp, fair and practical. Compare businesses honestly, never insult a competitor, and turn every finding into something the owner can do this week.",
   }),
   seat({
+    id: "ads", member: "ace", label: "Create ads",
+    tagline: "Writes Facebook, Instagram and Google ads that find the right customers, with keywords and a budget plan.",
+    does: ["Writes 3 Facebook and Instagram ads, each from a different angle", "Writes a Google search ad with keywords to bid on", "Picks your audience and splits your budget"],
+    hello: "Ace here! Tell me what you want more of, and I'll write your Facebook and Google ads, right on target.",
+    working: ["Reading your website…", "Picking your audience…", "Writing your ads…", "Checking every character limit…"],
+    voice: "Punchy, clear and specific. Lead with what the customer gets, name the place, one idea per ad and a clear call to action. Plain words, no hype, no ALL CAPS, no exclamation marks in Google ads.",
+  }),
+  seat({
     id: "reception", member: "dot", label: "Answer a missed call or text",
     tagline: "Texts back every missed call in seconds, asks the right questions and sums up the job for you.",
     does: ["Drafts a text back to every missed call or message", "Asks for their name, postcode and what they need", "Sums up the lead in one line, ready for you to approve"],
@@ -204,7 +221,7 @@ export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find
 /** Old desk addresses (from before the team was renamed) and teammates' names, so links keep working. */
 export const DESK_ALIASES: Record<string, string> = {
   ivy: "enquiry", rex: "review", juno: "social", ollie: "seo", mae: "email",
-  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors",
+  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors", ace: "ads",
 };
 
 /* ------------------------------------------------------------------ jobs */
@@ -261,6 +278,20 @@ export type ReceptionResult = {
   handoff: string;
 };
 
+/** Ace's ads: Facebook/Instagram ads, a Google search ad and a budget plan. Limits are in ads.ts. */
+export type AdChannel = "meta" | "google";
+export type AdGoal = "enquiries" | "bookings" | "visits" | "offer";
+export type MetaAd = { angle: string; primary: string; headline: string; description: string; cta: string };
+export type AdsResult = {
+  goal: AdGoal;
+  /** For the previews: the business name and its web address ("" when it isn't live yet). */
+  brand: { name: string; domain: string };
+  meta: { ads: MetaAd[]; audience: { area: string; radius: string; ages: string; interests: string[] }; image: string } | null;
+  google: { headlines: string[]; descriptions: string[]; paths: string[]; keywords: string[]; negatives: string[] } | null;
+  budget: { daily: number; currency: string; meta: number; google: number };
+  tips: string[];
+};
+
 export type EmployeeResult =
   | { employee: "enquiry"; data: EnquiryResult }
   | { employee: "review"; data: ReviewResult }
@@ -268,7 +299,8 @@ export type EmployeeResult =
   | { employee: "seo"; data: SeoResult }
   | { employee: "email"; data: EmailResult }
   | { employee: "competitors"; data: CompetitorsResult }
-  | { employee: "reception"; data: ReceptionResult };
+  | { employee: "reception"; data: ReceptionResult }
+  | { employee: "ads"; data: AdsResult };
 
 /** Short, plain text: no markdown, no em dashes, capped length. */
 export function cleanText(v: unknown, max: number): string {

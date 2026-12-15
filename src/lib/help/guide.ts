@@ -135,6 +135,12 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Dot, your receptionist", href: "/app/employees/reception" }],
   },
   {
+    id: "ads", title: "Make Facebook, Instagram and Google ads",
+    words: "ads ad advert adverts advertising facebook ads instagram ads google ads ppc paid campaign boost budget keywords audience ace meta ads manager",
+    answer: "Open **AI employees** and choose **Ace**. Pick what you want more of, what to promote, where your customers are and a daily budget, then press **Write my ads**. Ace writes three Facebook and Instagram ads, a Google search ad with keywords to bid on, who to show them to and how to split your budget, all checked against each platform's character limits. Change any line, then copy the ads into Meta Ads Manager or Google Ads. Ace doesn't connect to your ad accounts yet, so nothing is published or spent without you. This comes with the Business plan.",
+    links: [{ label: "Ace, your ads teammate", href: "/app/employees/ads" }],
+  },
+  {
     id: "plans", title: "Plans, upgrades and billing",
     words: "plan plans price pricing upgrade billing pay payment subscription cost free starter pro business agency limit invoice",
     answer: "**Plan & billing** shows your current plan, how much you've used and what each plan includes. Payments aren't connected yet, so upgrades can't be bought in the app at the moment.",

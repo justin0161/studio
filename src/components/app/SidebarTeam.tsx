@@ -57,7 +57,7 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
         <p className="text-[11px] font-medium text-ink-3">Your AI team</p>
         <Link href="/app/employees" onClick={onNavigate} className="text-[11px] font-medium text-ink-3 transition hover:text-ink">See all</Link>
       </div>
-      <ul className="grid grid-cols-4 gap-0.5">
+      <ul className="grid grid-cols-3 gap-0.5">
         <li>
           <button onClick={() => { onNavigate?.(); toggleCaspa(); }} title={`${CASPA.name} · ${CASPA.title}`} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`}
             className={cn(tile, "w-full text-ink-2 hover:bg-soft/70 hover:text-ink")}>

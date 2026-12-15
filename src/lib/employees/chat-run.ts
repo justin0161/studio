@@ -160,6 +160,13 @@ async function doAction(supabase: SupabaseClient, ctx: AppContext, c: Ctx, by: M
       : `${asked}Here's the text I'd send to a missed call. Change it on my desk whenever you like.`;
     return { body, card: r.card, note: `Drafted a text back, shown to the owner.${d?.handoff ? ` Lead: ${d.handoff}` : ""}` };
   }
+  if (a.kind === "ads") {
+    const r = await job({ employee: "ads", channels: a.channels, promote: a.promote, goal: "enquiries", budget: 10, currency: "£" });
+    if ("error" in r) return { body: r.error ?? "", card: null, note: r.error ?? "" };
+    const where = a.channels.length > 1 ? "Facebook, Instagram and Google" : a.channels[0] === "google" ? "Google" : "Facebook and Instagram";
+    const body = `${asked}Your ${where} ads are ready${a.promote ? ` for ${a.promote}` : ""}, with a budget plan at £10 a day. Change the goal or budget on my desk any time.`;
+    return { body, card: r.card, note: `Wrote ${where} ads, shown to the owner.` };
+  }
   if (a.kind === "review") {
     const review = a.reviewId ? c.reviews.find((x) => x.id === a.reviewId) : a.message ? undefined : c.reviews[0];
     if (!review && !a.message) {
@@ -242,6 +249,7 @@ const TOOLS: { name: string; kind: ActionKind; tool: Omit<ChatTool, "name"> }[] 
   { name: "check_google", kind: "seo", tool: { description: "Dex checks every page of the website for Google and writes better titles and descriptions.", input_schema: { type: "object", properties: {} } } },
   { name: "research_competitors", kind: "competitors", tool: { description: "Scout compares up to three competitors' websites with the owner's. Needs their website addresses.", input_schema: { type: "object", properties: { urls: { type: "array", items: { type: "string" }, maxItems: 3 } }, required: ["urls"] } } },
   { name: "text_back", kind: "reception", tool: { description: "Dot drafts a text message back to a customer who called or texted. message is what the customer sent, or leave it out for the missed-call text-back.", input_schema: { type: "object", properties: { message: { type: "string" } } } } },
+  { name: "make_ads", kind: "ads", tool: { description: "Ace writes paid ads: Facebook and Instagram ads (meta) and/or a Google search ad (google) with keywords and a budget plan. promote is what to advertise, in the owner's words, or empty for the main services.", input_schema: { type: "object", properties: { channels: { type: "array", items: { type: "string", enum: ["meta", "google"] } }, promote: { type: "string" } } } } },
   { name: "show_workflows", kind: "workflows", tool: { description: "Show the owner where to set up workflows (automatic follow-ups and reminders).", input_schema: { type: "object", properties: {} } } },
   { name: "whats_waiting", kind: "status", tool: { description: "Show the owner what's waiting for them today.", input_schema: { type: "object", properties: {} } } },
 ];
@@ -254,6 +262,7 @@ function toAction(kind: ActionKind, i: Record<string, unknown>): ChatAction {
     case "social": return { kind, days: Number(i.days) === 1 ? 1 : 7, topic: s(i.topic, 600) };
     case "email": { const g = s(i.goal, 20); return { kind, goal: (["newsletter", "offer", "event", "announcement"].includes(g) ? g : "newsletter") as EmailGoal, details: s(i.details, 1500) }; }
     case "reception": return { kind, message: s(i.message, 1600) || undefined };
+    case "ads": { const ch = (Array.isArray(i.channels) ? i.channels : []).filter((c): c is "meta" | "google" => c === "meta" || c === "google"); return { kind, channels: ch.length ? [...new Set(ch)] : ["meta", "google"], promote: s(i.promote, 200) }; }
     case "competitors": return { kind, urls: (Array.isArray(i.urls) ? i.urls : []).map((u) => s(u, 300)).filter(Boolean).slice(0, 3) };
     default: return { kind } as ChatAction;
   }
@@ -263,7 +272,7 @@ async function aiTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, mem
   const m = memberOf(member);
   const tools = TOOLS.filter((t) => canDo(member, t.kind) && (unlocked || t.kind === "status" || t.kind === "workflows"));
   const learn = member === "caspa" || unlocked;
-  const team = "Pip (replies to enquiries), Millie (replies to reviews), Ziggy (social media and marketing emails), Dex (Google and search), Scout (competitor research), Dot (texts back missed calls and customer messages), Bruno (workflows and organisation)";
+  const team = "Pip (replies to enquiries), Millie (replies to reviews), Ziggy (social media and marketing emails), Dex (Google and search), Scout (competitor research), Dot (texts back missed calls and customer messages), Ace (Facebook, Instagram and Google ads), Bruno (workflows and organisation)";
   const system = `You are ${m.name}, ${m.title} on the AI team inside Ghozio. You're chatting with the owner of ${c.name || "a small business"} in a chat app.
 Who you are: ${m.traits} ${m.about}
 ${member === "caspa" ? `You're the manager. When the owner wants a job done, do it with your tools: you're asking your teammates (${team}), so say who you asked.` : `Your jobs are the tools you have. For anything else, say which teammate does it (${team}, or Ghozio for anything) and suggest the owner chats to them.`}

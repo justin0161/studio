@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { AdsOut } from "@/components/employees/ads/AdsOut";
+import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
 import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
   AI_TEAM_PLAN, EMPLOYEES, TEAM, TONES, employeeById,
-  type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
+  type AdChannel, type AdGoal, type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
 import { setOnDuty, setWorkStatus } from "@/app/actions/employees";
@@ -33,6 +35,7 @@ const DONE: Record<EmployeeId, string> = {
   email: "Done. Pick a subject line, then copy the email into your email tool.",
   competitors: "I've had a good look. Here's how you compare, and where you can stand out.",
   reception: "Here's my text back. Change anything you like, then approve it.",
+  ads: "Bullseye! Here are your ads. Tweak any line, then copy them into your ad accounts.",
 };
 const DUTY_TEXT: Partial<Record<EmployeeId, string>> = {
   enquiry: "When you open Ghozio, I draft replies to new enquiries. Nothing is sent without you.",
@@ -76,6 +79,13 @@ export function EmployeeDesk(props: Props) {
   const [details, setDetails] = useState("");
   // Scout
   const [rivals, setRivals] = useState(["", "", ""]);
+  // Ace
+  const [adGoal, setAdGoal] = useState<AdGoal>("enquiries");
+  const [promote, setPromote] = useState("");
+  const [area, setArea] = useState("");
+  const [budget, setBudget] = useState(BUDGET.start);
+  const [currency, setCurrency] = useState<string>("£");
+  const [channels, setChannels] = useState<AdChannel[]>(["meta", "google"]);
 
   useEffect(() => {
     if (!busy) return;
@@ -293,6 +303,59 @@ export function EmployeeDesk(props: Props) {
               </Panel>
             )}
 
+            {e.id === "ads" && (
+              <Panel className="space-y-4 p-5">
+                <Field label="What do you want more of?">
+                  <div className="grid gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Goal">
+                    {AD_GOALS.map((g) => (
+                      <button key={g.value} type="button" role="radio" aria-checked={adGoal === g.value} onClick={() => setAdGoal(g.value)}
+                        className={cn("rounded-2xl p-3 text-start ring-1 transition", adGoal === g.value ? "ring-transparent" : "ring-line hover:bg-soft")}
+                        style={adGoal === g.value ? { background: e.colors.soft, boxShadow: `inset 0 0 0 2px ${e.colors.rim}` } : undefined}>
+                        <span className="block text-[14px] font-semibold" style={adGoal === g.value ? { color: e.colors.face } : undefined}>{g.label}</span>
+                        <span className="block text-[12.5px] text-ink-3">{g.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="What should the ads promote?" hint="Optional. Leave it empty for your main services.">
+                    <input value={promote} onChange={(x) => setPromote(x.target.value)} maxLength={200} className={inputCls} placeholder={adGoal === "offer" ? "e.g. 20% off puppy trims in March" : "e.g. puppy trims"} />
+                  </Field>
+                  <Field label="Where are your customers?" hint="Optional. I'll use the town from your website.">
+                    <input value={area} onChange={(x) => setArea(x.target.value)} maxLength={60} className={inputCls} placeholder="e.g. Leeds" />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Where should the ads go?">
+                    <div className="flex flex-wrap gap-2">
+                      {([["meta", "Facebook and Instagram"], ["google", "Google search"]] as const).map(([c, label]) => {
+                        const on = channels.includes(c);
+                        return (
+                          <button key={c} type="button" role="checkbox" aria-checked={on}
+                            onClick={() => setChannels((xs) => (on ? (xs.length > 1 ? xs.filter((x) => x !== c) : xs) : [...xs, c]))}
+                            className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13.5px] ring-1 transition", on ? "font-semibold ring-transparent" : "text-ink-2 ring-line hover:bg-soft")}
+                            style={on ? { background: e.colors.soft, color: e.colors.face, boxShadow: `inset 0 0 0 1.5px ${e.colors.rim}` } : undefined}>
+                            <span className={cn("flex size-4 items-center justify-center rounded border", on ? "border-transparent text-white" : "border-line")} style={on ? { background: e.colors.rim } : undefined}>{on && <Check className="size-3" />}</span>
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </Field>
+                  <Field label="Daily budget" hint={(() => { const sp = splitBudget(budget, channels, adGoal); return sp.meta && sp.google ? `About ${currency}${monthly(budget)} a month: ${currency}${sp.meta} a day on Facebook and Instagram, ${currency}${sp.google} on Google.` : `About ${currency}${monthly(budget)} a month.`; })()}>
+                    <div className="flex gap-2">
+                      <select value={currency} onChange={(x) => setCurrency(x.target.value)} aria-label="Currency" className="rounded-xl border border-line bg-panel px-2.5 text-[15px]">
+                        {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <input type="number" inputMode="decimal" min={BUDGET.min} max={BUDGET.max} step={0.5} value={budget} aria-label="Daily budget"
+                        onChange={(x) => setBudget(Math.min(BUDGET.max, Math.max(0, Number(x.target.value) || 0)))} className={inputCls} />
+                    </div>
+                  </Field>
+                </div>
+                <Go e={e} busy={busy} disabled={!props.canEdit || budget < BUDGET.min} onClick={() => run({ goal: adGoal, promote, area, budget, currency, channels })}>Write my ads</Go>
+              </Panel>
+            )}
+
             {out && <ResultBlock e={e} out={out} canEdit={props.canEdit} />}
           </div>
         )}
@@ -420,6 +483,7 @@ function ResultBlock({ e, out, canEdit, to, reviewId }: { e: Employee; out: Out;
       {out.r.employee === "seo" && <SeoOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
       {out.r.employee === "email" && <EmailOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
       {out.r.employee === "competitors" && <CompetitorsOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
+      {out.r.employee === "ads" && <AdsOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
       {out.r.employee === "reception" && <ReceptionOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} workId={out.workId} canEdit={canEdit} />}
     </div>
   );

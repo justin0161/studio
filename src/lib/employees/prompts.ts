@@ -4,6 +4,7 @@ import { employeeById, type EmailGoal, type EmployeeId, type Platform, type Tone
 import { briefText, ownSignals, type BusinessFacts } from "./work";
 import type { CompetitorPage } from "./competitors";
 import { hoursText, type ReceptionInput, type ReceptionSettings } from "./reception";
+import { AD_GOALS, LIMITS, META_CTAS, type AdsInput } from "./ads";
 
 const TONE: Record<Tone, string> = {
   friendly: "friendly and warm",
@@ -85,5 +86,25 @@ export function receptionPrompt(f: BusinessFacts, m: ReceptionInput, st: Recepti
   return {
     system: systemFor("reception", `{"reply": string /* the text message back, 1 to 3 short sentences, under 320 characters */, "lead": {"name": string, "postcode": string /* UK postcode or its first half, uppercase, or "" */, "need": string /* what they need in a few words, like "Boiler service quote" */, "when": string /* when they'd like it, like "Thursday AM", or "" */}, "missing": ("name"|"postcode"|"need")[] /* what they haven't told us yet */, "faq": string /* "Opening hours", "Parking", "Address" or "Prices" if that was all they asked, else "" */, "urgent": boolean, "handoff": string /* when name, postcode and need are all known: one line for Bruno who books jobs in, else "" */}`),
     prompt: `${biz(f)}\nWork hours: ${hoursText(st)}\n\nThis came in ${when}${m.name ? ` from ${m.name}` : ""}:\n<customer>\n${m.message || "(a missed call, no message left)"}\n</customer>\n\nThe questions the owner wants answered: ${st.questions.join(" ")}\n\nWrite the text message back from ${f.name}. Answer anything they asked that the business information covers, ask only for what is still missing, and if it's urgent say we'll treat it as urgent. Never confirm a booking, time or price: the owner approves every reply and books the time.`,
+  };
+}
+
+export function adsPrompt(f: BusinessFacts, m: AdsInput) {
+  const goal = AD_GOALS.find((g) => g.value === m.goal)!;
+  const meta = m.channels.includes("meta")
+    ? `"meta": {"ads": [{"angle": string /* 1 to 3 words, like "The offer" */, "primary": string /* up to ${LIMITS.metaPrimary} characters */, "headline": string /* up to ${LIMITS.metaHeadline} */, "description": string /* up to ${LIMITS.metaDescription} */, "cta": ${META_CTAS.map((c) => `"${c}"`).join("|")}}] /* exactly 3, each a different angle */, "audience": {"area": string, "radius": string /* like "10 miles around Leeds" */, "ages": string /* like "25 to 55" */, "interests": string[] /* 3 to 5 Facebook interest targets */}, "image": string /* the photo to use, in one sentence */}`
+    : `"meta": null`;
+  const google = m.channels.includes("google")
+    ? `"google": {"headlines": string[] /* ${LIMITS.googleHeadlines.min + 5} to ${LIMITS.googleHeadlines.max}, each ${LIMITS.googleHeadline} characters or fewer, all different */, "descriptions": string[] /* ${LIMITS.googleDescriptions.max}, each ${LIMITS.googleDescription} characters or fewer */, "paths": string[] /* 2 display path words, each ${LIMITS.googlePath} characters or fewer, like "puppy-trims" */, "keywords": string[] /* 8 to 15, phrase match in "quotes" or exact match in [brackets] */, "negatives": string[] /* 5 to 10 negative keywords */}`
+    : `"google": null`;
+  return {
+    system: systemFor("ads", `{${meta}, ${google}, "tips": string[] /* 3 short, practical tips for these ads */}`),
+    prompt: `${biz(f)}
+
+Goal: ${goal.label} (${goal.desc}).
+What to promote: ${m.promote || "the business's main services"}
+Area: ${m.area || "where the business is, from its address"}
+
+Write paid ads for ${f.name}. Count characters carefully: anything over a limit is thrown away. Google ads must not use exclamation marks, ALL CAPS or the word "click". Only mention prices, discounts or offers the owner gave you or the business information states. Keywords should be things a local customer would really type, not the business name.`,
   };
 }

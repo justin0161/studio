@@ -131,7 +131,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
       <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[radial-gradient(120%_120%_at_0%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] px-5 pb-6 pt-8 text-white sm:px-10 sm:pb-8">
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[#7428ea]/40 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 start-10 size-72 rounded-full bg-[#db2777]/25 blur-3xl" />
-        <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="relative grid items-center gap-8">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold tracking-wide text-white/85 ring-1 ring-white/15">
               <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />{unlocked ? `Included in your ${ctx.plan.name} plan` : `Included in the ${AI_TEAM_PLAN} plan`}
@@ -169,7 +169,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
           </div>
           <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
             {[...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)].map((m, i) => {
-              const lift = { transform: `translateY(${[8, -6, 2, -4, -14, 4, -8, 6][i] ?? 0}px)` };
+              const lift = { transform: `translateY(${[8, -6, 2, -4, -14, -4, 2, -6, 8][i] ?? 0}px)` };
               // Ghozio, the manager, stands in the middle of the team, a little taller than the rest
               if (m.id === "caspa") return (
                 <CaspaTrigger key="caspa" label={`${m.name}, ${m.title}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">
