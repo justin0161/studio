@@ -33,7 +33,7 @@ export type ActionKind = ChatAction["kind"];
 
 /** Whose job each thing is. Ghozio, the manager, can ask anyone. */
 export const OWNER: Record<ActionKind, MemberId> = {
-  enquiry: "pip", review: "millie", social: "ziggy", email: "ziggy", seo: "dex", competitors: "scout", reception: "dot", ads: "ace", workflows: "bruno", status: "bruno",
+  enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "dex", competitors: "scout", reception: "dot", ads: "ace", workflows: "bruno", status: "bruno",
 };
 export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
 
@@ -44,10 +44,11 @@ export const CHIPS: Record<MemberId, string[]> = {
   bruno: ["What needs me today?", "Set up a workflow"],
   millie: ["Reply to my latest review", "What can you do?"],
   dex: ["Check my website in Google", "What can you do?"],
-  ziggy: ["Make my social media week", "Write one post about our best seller", "Write a newsletter email", "Write an email about a special offer"],
+  ziggy: ["Make my social media week", "Write one post about our best seller", "What can you do?"],
   scout: ["Compare me with a competitor", "What can you do?"],
   dot: ["Draft my missed-call text", "What can you do?"],
   ace: ["Make Facebook and Google ads", "Make a Google ad", "Make a Facebook ad"],
+  penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
 };
 
 /** What each teammate says when you open their chat for the first time. */
@@ -57,23 +58,25 @@ export const INTRO: Record<MemberId, string> = {
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
   dex: "Hi, Dex here. I check how your website looks in Google and write better titles and descriptions. Ask me to check your website.",
-  ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, plus emails people actually open. What shall we shout about?",
+  ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, in your brand. What shall we shout about?",
   scout: "Hi, I'm Scout. Send me a competitor's website or two and I'll show you how you compare and where you can stand out.",
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
   ace: "Ace here! I write Facebook, Instagram and Google ads from your website, with the keywords, the audience and a budget plan. Tell me what you want more of, and I'll aim for the bullseye.",
+  penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
 };
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, Scout to look at your competitors, Dot to text back missed calls, and Ace to write your Facebook and Google ads. Just tell me what you need. To teach the team something, start with \"Remember that\".",
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dex to check your website in Google, Scout to look at your competitors, Dot to text back missed calls, and Ace to write your Facebook and Google ads. Just tell me what you need. To teach the team something, start with \"Remember that\".",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
   dex: "I check every page of your website for Google and write better titles and descriptions. Say \"check my website\".",
-  ziggy: "I can make a whole week of social media, one post about anything you like, or an email: a newsletter, an offer, an event or big news.",
+  ziggy: "I can make a whole week of social media, or one post about anything you like. For emails, chat to Penny.",
   scout: "Send me up to three competitors' website addresses and I'll compare them with yours.",
   dot: "I draft text replies to missed calls and customer messages. Say \"draft my missed-call text\", or write \"text back:\" and paste what the customer sent. Phone lines aren't connected yet, so you send the replies yourself for now.",
   ace: "I write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
+  penny: "I write emails: a newsletter, an offer, an event invite or big news. I also write automatic series: a welcome series for new subscribers, an after-visit series that thanks customers and asks for a review, and a win-back series. Say \"write a newsletter about\" and your news. I don't send emails yet, so you paste them into your email tool.",
 };
 
 /* ------------------------------------------------------------------ understanding a message (no AI) */
@@ -105,6 +108,10 @@ export function detectIntent(raw: string): Intent {
     const google = /\bgoogle\b/.test(t), meta = /\b(facebook|instagram|meta|insta)\b/.test(t);
     return { kind: "ads", channels: google === meta ? ["meta", "google"] : google ? ["google"] : ["meta"], promote: adTopic(text) };
   }
+  if (/\b(welcome (series|emails?)|win[- ]?back|after[- ]visit|thank[- ]you emails?|emails? (series|sequence)|drip (campaign|emails?))\b/.test(t)) {
+    const goal: EmailGoal = /\bwin[- ]?back|lapsed|haven'?t (seen|been)/.test(t) ? "winback" : /\b(after[- ]visit|thank[- ]you)/.test(t) ? "thanks" : "welcome";
+    return { kind: "email", goal, details: text.slice(0, 1500) };
+  }
   if (/\b(missed call|missed-call|text ?back|text message|sms|whatsapp|voicemail|receptionist)\b/.test(t)) return { kind: "reception", message: pasted(text) };
   if (/\breview/.test(t)) return { kind: "review", message: pasted(text) };
   if (/\b(enquir|inquir|lead|customer message|reply to (this|them|the customer))/.test(t)) return { kind: "enquiry", message: pasted(text) };
@@ -112,7 +119,7 @@ export function detectIntent(raw: string): Intent {
   if (/\b(workflow|automat|follow-?ups?|reminders?)\b/.test(t)) return { kind: "workflows" };
   if (/\b(needs? me|to ?do|on my list|waiting|catch me up|what'?s new|today)\b/.test(t) && !/\b(post|email)\b/.test(t)) return { kind: "status" };
   if (/\b(email|newsletter|mailing)\b/.test(t)) {
-    const goal: EmailGoal = /\b(offer|discount|sale|deal|% ?off|promo)/.test(t) ? "offer" : /\b(event|open day|party|workshop|evening|launch night)\b/.test(t) ? "event" : /\b(news|announce|moved|moving|new (shop|menu|service|opening)|opening)\b/.test(t) ? "announcement" : "newsletter";
+    const goal: EmailGoal = /\b(win (them |customers |people )?back|old customers|lapsed)\b/.test(t) ? "winback" : /\b(offer|discount|sale|deal|% ?off|promo)/.test(t) ? "offer" : /\b(event|open day|party|workshop|evening|launch night)\b/.test(t) ? "event" : /\b(news|announce|moved|moving|new (shop|menu|service|opening)|opening)\b/.test(t) ? "announcement" : "newsletter";
     return { kind: "email", goal, details: text.slice(0, 1500) };
   }
   if (/\b(post|posts|social|instagram|insta|facebook|tiktok|linkedin|reel|reels|carousel|story|stories|content|caption|hashtag)/.test(t)) {

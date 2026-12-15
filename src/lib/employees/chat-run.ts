@@ -14,7 +14,7 @@ import { makeSocialPlan } from "./social-run";
 import { brandKit } from "./social";
 import { briefText, factsFromDoc } from "./work";
 import { loadLeads, loadReviews, loadWork, siteScores } from "./briefing";
-import { AI_TEAM_PLAN, EMAIL_GOALS, hasAiTeam, type EmailGoal, type MemberId } from "./roster";
+import { AI_TEAM_PLAN, EMAIL_GOALS, hasAiTeam, isEmailGoal, type EmailGoal, type MemberId } from "./roster";
 import {
   CAN_DO, OWNER, canDo, detectIntent, memberOf, statusText,
   type ActionKind, type ChatAction, type ChatCard, type ChatMessage,
@@ -193,7 +193,10 @@ async function doAction(supabase: SupabaseClient, ctx: AppContext, c: Ctx, by: M
     const r = await job({ employee: "email", goal: a.goal, details: a.details, tone: "friendly" });
     if ("error" in r) return { body: r.error ?? "", card: null, note: r.error ?? "" };
     const label = EMAIL_GOALS.find((g) => g.value === a.goal)?.label.toLowerCase() ?? "email";
-    return { body: `${asked}Here's your ${label} email, with a few subject lines to choose from. Copy it into your email tool when you're ready.`, card: r.card, note: `Wrote a ${label} email, shown to the owner.` };
+    const series = EMAIL_GOALS.find((g) => g.value === a.goal)?.series;
+    return series
+      ? { body: `${asked}Your ${label} is ready: ${series.length} emails, each with subject lines to choose from and a spam check. Set them up once in your email tool and they send themselves.`, card: r.card, note: `Wrote a ${label} of ${series.length} emails, shown to the owner.` }
+      : { body: `${asked}Here's your ${label} email, with a few subject lines to choose from and a spam check. Copy it into your email tool when you're ready.`, card: r.card, note: `Wrote a ${label} email, shown to the owner.` };
   }
   if (a.kind === "seo") {
     const r = await job({ employee: "seo" });
@@ -245,7 +248,7 @@ const TOOLS: { name: string; kind: ActionKind; tool: Omit<ChatTool, "name"> }[] 
   { name: "reply_to_enquiry", kind: "enquiry", tool: { description: "Write a draft reply to a customer enquiry. Use lead_id for one of the waiting enquiries (leave it out for the newest), or message for a customer's message the owner pasted.", input_schema: { type: "object", properties: { lead_id: { type: "string" }, message: { type: "string" } } } } },
   { name: "reply_to_review", kind: "review", tool: { description: "Write a draft reply to a review. Use review_id for one of the reviews waiting (leave it out for the newest), or review for one the owner pasted.", input_schema: { type: "object", properties: { review_id: { type: "string" }, review: { type: "string" } } } } },
   { name: "make_social_media", kind: "social", tool: { description: "Ziggy plans and designs social media: days 7 for a full week (posts, carousels, stories and short videos), or 1 for a single post. topic is what to focus on, or empty.", input_schema: { type: "object", properties: { days: { type: "integer", enum: [1, 7] }, topic: { type: "string" } }, required: ["days"] } } },
-  { name: "write_email", kind: "email", tool: { description: "Ziggy writes a marketing email for the owner's mailing list.", input_schema: { type: "object", properties: { goal: { type: "string", enum: ["newsletter", "offer", "event", "announcement"] }, details: { type: "string", description: "What the email is about, in the owner's words. Never invent offers or dates." } }, required: ["goal"] } } },
+  { name: "write_email", kind: "email", tool: { description: "Penny writes marketing email for the owner's mailing list: one email (newsletter, offer, event, announcement) or an automatic series of three (welcome for new subscribers, thanks after a visit with a review request, winback for customers who haven't been back).", input_schema: { type: "object", properties: { goal: { type: "string", enum: EMAIL_GOALS.map((g) => g.value) }, details: { type: "string", description: "What the email is about, in the owner's words. Never invent offers or dates." } }, required: ["goal"] } } },
   { name: "check_google", kind: "seo", tool: { description: "Dex checks every page of the website for Google and writes better titles and descriptions.", input_schema: { type: "object", properties: {} } } },
   { name: "research_competitors", kind: "competitors", tool: { description: "Scout compares up to three competitors' websites with the owner's. Needs their website addresses.", input_schema: { type: "object", properties: { urls: { type: "array", items: { type: "string" }, maxItems: 3 } }, required: ["urls"] } } },
   { name: "text_back", kind: "reception", tool: { description: "Dot drafts a text message back to a customer who called or texted. message is what the customer sent, or leave it out for the missed-call text-back.", input_schema: { type: "object", properties: { message: { type: "string" } } } } },
@@ -260,7 +263,7 @@ function toAction(kind: ActionKind, i: Record<string, unknown>): ChatAction {
     case "enquiry": return { kind, leadId: UUID.test(s(i.lead_id, 40)) ? s(i.lead_id, 40) : undefined, message: s(i.message, 3000) || undefined };
     case "review": return { kind, reviewId: UUID.test(s(i.review_id, 40)) ? s(i.review_id, 40) : undefined, message: s(i.review, 3000) || undefined };
     case "social": return { kind, days: Number(i.days) === 1 ? 1 : 7, topic: s(i.topic, 600) };
-    case "email": { const g = s(i.goal, 20); return { kind, goal: (["newsletter", "offer", "event", "announcement"].includes(g) ? g : "newsletter") as EmailGoal, details: s(i.details, 1500) }; }
+    case "email": { const g = s(i.goal, 20); return { kind, goal: (isEmailGoal(g) ? g : "newsletter") as EmailGoal, details: s(i.details, 1500) }; }
     case "reception": return { kind, message: s(i.message, 1600) || undefined };
     case "ads": { const ch = (Array.isArray(i.channels) ? i.channels : []).filter((c): c is "meta" | "google" => c === "meta" || c === "google"); return { kind, channels: ch.length ? [...new Set(ch)] : ["meta", "google"], promote: s(i.promote, 200) }; }
     case "competitors": return { kind, urls: (Array.isArray(i.urls) ? i.urls : []).map((u) => s(u, 300)).filter(Boolean).slice(0, 3) };
@@ -272,7 +275,7 @@ async function aiTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, mem
   const m = memberOf(member);
   const tools = TOOLS.filter((t) => canDo(member, t.kind) && (unlocked || t.kind === "status" || t.kind === "workflows"));
   const learn = member === "caspa" || unlocked;
-  const team = "Pip (replies to enquiries), Millie (replies to reviews), Ziggy (social media and marketing emails), Dex (Google and search), Scout (competitor research), Dot (texts back missed calls and customer messages), Ace (Facebook, Instagram and Google ads), Bruno (workflows and organisation)";
+  const team = "Pip (replies to enquiries), Millie (replies to reviews), Ziggy (social media), Penny (marketing emails and automatic email series), Dex (Google and search), Scout (competitor research), Dot (texts back missed calls and customer messages), Ace (Facebook, Instagram and Google ads), Bruno (workflows and organisation)";
   const system = `You are ${m.name}, ${m.title} on the AI team inside Ghozio. You're chatting with the owner of ${c.name || "a small business"} in a chat app.
 Who you are: ${m.traits} ${m.about}
 ${member === "caspa" ? `You're the manager. When the owner wants a job done, do it with your tools: you're asking your teammates (${team}), so say who you asked.` : `Your jobs are the tools you have. For anything else, say which teammate does it (${team}, or Ghozio for anything) and suggest the owner chats to them.`}

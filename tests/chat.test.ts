@@ -3,7 +3,7 @@ import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrl
 
 describe("team chat: who does what", () => {
   it("has a chat, intro, chips and abilities for everyone", () => {
-    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "dex", "ziggy", "scout", "dot", "ace"]);
+    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "dex", "ziggy", "scout", "dot", "ace", "penny"]);
     for (const m of CHAT_MEMBERS) {
       expect(INTRO[m].length).toBeGreaterThan(20);
       expect(CAN_DO[m].length).toBeGreaterThan(20);
@@ -15,7 +15,8 @@ describe("team chat: who does what", () => {
   it("lets Ghozio ask anyone, and teammates do their own jobs", () => {
     expect(canDo("caspa", "social")).toBe(true);
     expect(canDo("ziggy", "social")).toBe(true);
-    expect(canDo("ziggy", "email")).toBe(true);
+    expect(canDo("ziggy", "email")).toBe(false);
+    expect(canDo("penny", "email")).toBe(true);
     expect(canDo("millie", "social")).toBe(false);
     expect(OWNER.enquiry).toBe("pip");
   });

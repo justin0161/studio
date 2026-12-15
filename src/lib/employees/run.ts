@@ -10,8 +10,9 @@ import { claudeTask } from "@/lib/ai/claude";
 import { brainFor } from "@/lib/brain-load";
 import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
-import { AI_TEAM_PLAN, EMAIL_GOALS, employeeById, hasAiTeam, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
-import { checkCompetitors, draftCompetitors, checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
+import { checkEmailFor } from "./email";
+import { AI_TEAM_PLAN, EMAIL_GOALS, employeeById, hasAiTeam, isEmailGoal, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
+import { checkCompetitors, draftCompetitors, checkEnquiry, checkSocial, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
 import { adsPrompt, receptionPrompt, competitorsPrompt, enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,7 +89,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const adsIn = cleanAdsInput(b as unknown as Record<string, unknown>);
 
   const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter((p): p is Platform => p === "instagram" || p === "facebook" || p === "linkedin");
-  const goal: EmailGoal = b.goal === "offer" || b.goal === "event" || b.goal === "announcement" ? b.goal : "newsletter";
+  const goal: EmailGoal = isEmailGoal(b.goal) ? b.goal : "newsletter";
   const count = Math.min(3, Math.max(1, Math.round(Number(b.count) || 2)));
   const topic = str(b.topic, 600), details = str(b.details, 1500);
   const ps: Platform[] = platforms.length ? platforms : ["instagram", "facebook"];
@@ -109,7 +110,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
     review: () => ({ prompt: reviewPrompt(f, review, tone), check: (r) => wrap("review", checkReview(r)), draft: () => ({ employee: "review", data: draftReview(f, review, tone) }), title: () => `Reply to ${review.name || "a customer"} (${review.rating} stars)` }),
     social: () => ({ prompt: socialPrompt(f, topic, ps, count), check: (r) => wrap("social", checkSocial(r)), draft: () => ({ employee: "social", data: draftSocial(f, topic, ps, count) }), title: (r) => (topic ? `${r.employee === "social" ? r.data.posts.length : 0} posts: ${topic}` : `${r.employee === "social" ? r.data.posts.length : 0} posts for ${site.name}`) }),
     seo: () => ({ prompt: seoPrompt(f), check: (r) => wrap("seo", checkSeo(r, f)), draft: () => ({ employee: "seo", data: draftSeo(f) }), title: () => `Search check for ${site.name}` }),
-    email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => wrap("email", checkEmail(r)), draft: () => ({ employee: "email", data: draftEmail(f, goal, details, tone) }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
+    email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => { const d = checkEmailFor(r, goal); return wrap("email", d && { ...d, from: f.name }); }, draft: () => ({ employee: "email", data: { ...draftEmail(f, goal, details, tone), from: f.name } }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
     competitors: () => ({ prompt: competitorsPrompt(f, pages, details), check: (r) => wrap("competitors", checkCompetitors(r, pages)), draft: () => ({ employee: "competitors", data: draftCompetitors(f, pages) }), title: () => `Competitor check: ${pages.map((p) => p.name).join(", ")}` }),
     ads: () => ({ prompt: adsPrompt(f, adsIn), check: (r) => wrap("ads", checkAds(r, adsIn, f)), draft: () => ({ employee: "ads", data: draftAds(f, adsIn) }), title: () => `${adsIn.channels.map((c) => (c === "meta" ? "Facebook" : "Google")).join(" and ")} ads${adsIn.promote ? `: ${adsIn.promote}` : ` for ${site.name}`}` }),
     reception: () => ({ prompt: receptionPrompt(f, call, desk), check: (r) => wrap("reception", checkReception(r)), draft: () => ({ employee: "reception", data: draftReception(f, call, desk) }), title: (r) => (call.message ? `Text back to ${(r.employee === "reception" && r.data.lead.name) || call.name || "a customer"}` : "Missed call text-back") }),

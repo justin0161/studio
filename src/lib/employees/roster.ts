@@ -4,7 +4,7 @@
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
 export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot" | "ace";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot" | "ace" | "penny";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -81,8 +81,8 @@ export const TEAM: Member[] = [
     about: "Ziggy loves making things happen. Creates marketing campaigns, social content, promotions and ideas to attract new customers and grow the business.",
     catchphrase: "Let's make some noise!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
-    jobs: ["social", "email"],
-    today: "Designs a week of posts and short videos, and writes emails people actually open.",
+    jobs: ["social"],
+    today: "Designs a week of posts, carousels and short videos in your brand.",
   },
   {
     id: "scout", name: "Scout", title: "Competitor Research", nickname: "The sharp-eyed one",
@@ -110,6 +110,15 @@ export const TEAM: Member[] = [
     colors: { body: "#dcf7fb", rim: "#0891b2", face: "#155e75", from: "#22d3ee", to: "#0891b2", soft: "#ecfeff" },
     jobs: ["ads"],
     today: "Writes Facebook, Instagram and Google ads with keywords, an audience and a budget plan, ready to copy into your ad accounts.",
+  },
+  {
+    id: "penny", name: "Penny", title: "Email Marketing", nickname: "The pen pal",
+    traits: "Chatty, thoughtful, organised, a little bit nosy and never forgets a customer.",
+    about: "Penny keeps your customers coming back by email. Writes newsletters, offers and invites people actually open, and sets up automatic emails that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while.",
+    catchphrase: "You've got mail!",
+    colors: { body: "#effbd6", rim: "#65a30d", face: "#3f6212", from: "#a3e635", to: "#65a30d", soft: "#f7fee7" },
+    jobs: ["email"],
+    today: "Writes newsletters, offers and automatic email series with subject lines, preview text and a spam check, ready to paste into your email tool.",
   },
 ];
 
@@ -183,12 +192,12 @@ export const EMPLOYEES: Employee[] = [
     voice: "Clear and precise. Page titles of 30 to 60 characters with the business name at the end, descriptions of 120 to 155 characters that say what the page offers and where, written for people first.",
   }),
   seat({
-    id: "email", member: "ziggy", label: "Write an email",
-    tagline: "Writes newsletters and offers people actually open.",
-    does: ["Plans a newsletter, offer or announcement", "Writes subject lines worth opening", "Writes the whole email, ready to send"],
-    hello: "Ziggy here! What's the news? I'll turn it into an email people want to open.",
-    working: ["Brainstorming subject lines…", "Writing the email…", "Adding the finishing touches…"],
-    voice: "Bold, friendly and concise. A subject line that makes people curious, one idea per email, short paragraphs and one clear call to action.",
+    id: "email", member: "penny", label: "Email marketing",
+    tagline: "Writes newsletters, offers and automatic email series people actually open.",
+    does: ["Writes a newsletter, offer, invite or big news email", "Sets up welcome, thank-you and win-back series", "Gives you subject lines, preview text and a spam check"],
+    hello: "Hi, I'm Penny! Pick an email, or a series that sends itself, and I'll write it for you.",
+    working: ["Brainstorming subject lines…", "Writing your email…", "Checking it won't land in spam…"],
+    voice: "Warm, personal and concise, like a note from a friend who runs the business. A subject line under 50 characters that makes people curious without clickbait, a preview line that adds to it, one idea per email, short paragraphs and one clear call to action. No ALL CAPS, at most one exclamation mark.",
   }),
   seat({
     id: "competitors", member: "scout", label: "Check my competitors",
@@ -221,7 +230,7 @@ export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find
 /** Old desk addresses (from before the team was renamed) and teammates' names, so links keep working. */
 export const DESK_ALIASES: Record<string, string> = {
   ivy: "enquiry", rex: "review", juno: "social", ollie: "seo", mae: "email",
-  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors", ace: "ads",
+  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors", ace: "ads", penny: "email",
 };
 
 /* ------------------------------------------------------------------ jobs */
@@ -240,13 +249,18 @@ export const PLATFORMS: { value: Platform; label: string }[] = [
   { value: "linkedin", label: "LinkedIn" },
 ];
 
-export type EmailGoal = "newsletter" | "offer" | "event" | "announcement";
-export const EMAIL_GOALS: { value: EmailGoal; label: string }[] = [
+export type EmailGoal = "newsletter" | "offer" | "event" | "announcement" | "welcome" | "thanks" | "winback";
+/** One email to send now, or a series that an email tool sends on its own (days are after the trigger). */
+export const EMAIL_GOALS: { value: EmailGoal; label: string; series?: number[] }[] = [
   { value: "newsletter", label: "Newsletter" },
   { value: "offer", label: "Special offer" },
   { value: "event", label: "Event invite" },
   { value: "announcement", label: "Big news" },
+  { value: "welcome", label: "Welcome series", series: [0, 2, 6] },
+  { value: "thanks", label: "After-visit series", series: [1, 5, 30] },
+  { value: "winback", label: "Win-back series", series: [0, 5, 12] },
 ];
+export const isEmailGoal = (v: unknown): v is EmailGoal => EMAIL_GOALS.some((g) => g.value === v);
 
 /** What each employee hands back. */
 export type EnquiryResult = { subject: string; body: string };
@@ -257,7 +271,9 @@ export type SeoResult = {
   pages: { pageId: string; page: string; oldTitle: string; title: string; oldDescription: string; description: string }[];
   tips: string[];
 };
-export type EmailResult = { subjects: string[]; preview: string; body: string };
+/** One email. A series also lists every email in order (the first is the same as the top level). */
+export type EmailStep = { day: number; subjects: string[]; preview: string; body: string };
+export type EmailResult = { subjects: string[]; preview: string; body: string; goal?: EmailGoal; series?: EmailStep[]; /** The business name, for the inbox preview. */ from?: string };
 export type CompetitorsResult = {
   competitors: { name: string; url: string; summary: string; strengths: string[]; gaps: string[] }[];
   standOut: string[];

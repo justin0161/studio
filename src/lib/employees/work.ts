@@ -1,5 +1,6 @@
 // What the AI employees know about a business, how their answers are checked, and the
 // template drafts they write when live AI isn't switched on. Pure functions, so they're easy to test.
+import { draftSeries, isSeries } from "./email";
 import type { SiteDoc } from "@/lib/site/schema";
 import type { CompetitorPage, CompetitorSignals } from "./competitors";
 import {
@@ -237,12 +238,13 @@ export function draftSeo(f: BusinessFacts): SeoResult {
 }
 
 export function draftEmail(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone): EmailResult {
+  if (isSeries(goal)) return draftSeries(f, goal, details, tone);
   const d = details.trim();
   const cta = f.url ? `\n\n${goal === "event" ? "Save your place" : goal === "offer" ? "Claim the offer" : "Visit our website"}: ${f.url}` : "";
   const hello = tone === "professional" ? "Hello," : "Hi there,";
   const sign = `\n\n${tone === "professional" ? "Kind regards" : "Speak soon"},\n${f.name}`;
   const what = d || (goal === "newsletter" ? `what's been happening at ${f.name}` : f.services[0] || f.name);
-  const T: Record<EmailGoal, EmailResult> = {
+  const T: Partial<Record<EmailGoal, EmailResult>> = {
     newsletter: {
       subjects: [`What's new at ${f.name}`, `A quick hello from ${f.name}`, "This month, in a nutshell"],
       preview: `News, ideas and a little something from ${f.name}.`,
@@ -264,7 +266,7 @@ export function draftEmail(f: BusinessFacts, goal: EmailGoal, details: string, t
       body: `${hello}\n\nWe've got some exciting news to share: ${what}.\n\nThank you for being part of our story. We can't wait for you to see it.${cta}${sign}`,
     },
   };
-  return T[goal];
+  return { ...(T[goal] ?? T.newsletter!), goal };
 }
 
 /* -------------------------------------------------------------- Scout: competitors */

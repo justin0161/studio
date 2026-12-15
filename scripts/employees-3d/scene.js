@@ -66,6 +66,12 @@ export const CAST = {
     eye: { e: 0.25, th: 0.28, y: 0.1, up: 0.95, low: 0.5 },
     brows: [[-0.08, 0.14], [0.16, 0.12]], mouth: "smirk", arms: [[-0.85, -0.5], [0.7, 0.2, 0.9]],
   },
+  penny: {
+    R: 0.97, H: 1.45, sx: 1, flare: 0.13, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.18, tilt: 0.05,
+    body: "#d4f28f", sheen: "#f7fee7", iris: "#5b8f0b", deep: "#3f6212", line: "#65a30d",
+    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.84, low: 0.5 },
+    brows: [[0.06, 0.15], [-0.04, 0.15]], mouth: "smile", arms: [[-0.85, -0.55], [0.7, 0.3, 0.9]],
+  },
 };
 
 /* What each character does when you hover them: their job, acted out. Same sizes as CAST.
@@ -81,6 +87,7 @@ export const ACTS = {
   scout: { arms: [[-0.35, 0.75, 1], [0.35, 0.75, 1]], prop: { at: [0, 0.14, 1.2], rot: [0, 0, 0] } },
   ace: { mouth: "grin", dart: true, arms: [[-0.85, 0.2, 0.6], [0.4, 1, 0.5]], prop: { off: [-0.16, 0.12, 0.16], rot: [0.05, -0.15, 0.1] } },
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
+  penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -558,6 +565,34 @@ export function build(id, { blink = false, act = 0 } = {}) {
     group.add(tg);
   }
 
+
+  if (id === "penny") {
+    // a hair bun with a pencil through it, ready to write
+    const bun = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.27, 40, 28), new THREE.MeshPhysicalMaterial({ color: "#4d7c0f", roughness: 0.6, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color("#bef264") })));
+    bun.position.set(-0.5, c.R * 0.9, 0.02); group.add(bun);
+    const pencil = new THREE.Group(); pencil.position.copy(bun.position).add(V(0.02, 0.04, 0.24)); pencil.rotation.set(0.35, 0, 1.05); pencil.scale.setScalar(1.25);
+    const wood = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 6), new THREE.MeshPhysicalMaterial({ color: "#facc15", roughness: 0.4, clearcoat: 0.4 }))); pencil.add(wood);
+    const tip = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 6), new THREE.MeshPhysicalMaterial({ color: "#f5d0a9", roughness: 0.6 }))); tip.position.y = 0.36; pencil.add(tip);
+    const rub = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.07, 12), new THREE.MeshPhysicalMaterial({ color: "#f472b6", roughness: 0.6 }))); rub.position.y = -0.345; pencil.add(rub);
+    group.add(pencil);
+    // a paper plane: an email on its way
+    const paper = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color("#ecfccb"), side: THREE.DoubleSide });
+    const fold = new THREE.MeshPhysicalMaterial({ color: "#d9f99d", roughness: 0.6, side: THREE.DoubleSide });
+    const tri = (pts, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3)); g.computeVertexNormals(); return shadowy(new THREE.Mesh(g, mat)); };
+    const nose = [0.42, 0, 0], tc = [-0.3, 0, 0], tl = [-0.3, 0.07, 0.27], tr = [-0.3, 0.07, -0.27], keel = [-0.3, -0.12, 0];
+    const pl = new THREE.Group(); put(pl, hands[1], [0.12, 0.1, 0.18], [0.7, -0.6, 0.3]); pl.scale.setScalar(A?.trail ? 1.05 : 1.3);
+    pl.add(tri([nose, tc, tl], paper), tri([nose, tr, tc], paper), tri([nose, keel, tc], fold));
+    group.add(pl);
+    if (A?.trail) {
+      // ...and off it goes
+      const dash = new THREE.MeshPhysicalMaterial({ color: "#84cc16", roughness: 0.5 });
+      [[-0.38, -0.3, 0.2], [-0.5, -0.42, 0.14], [-0.26, -0.48, 0.1]].forEach(([x, y, l]) => {
+        const d = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.025, l, 6, 10), dash));
+        d.position.copy(pl.position).add(V(x, y, 0)); d.rotation.z = Math.PI / 2 + 0.6; group.add(d);
+      });
+    }
+  }
+
   group.rotation.y = c.rotY;
   group.rotation.z = c.tilt;
   group.updateMatrixWorld(true);
@@ -601,7 +636,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0), ace: V(-0.3, 0.3, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0), ace: V(-0.3, 0.3, 0), penny: V(0.5, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

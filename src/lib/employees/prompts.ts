@@ -1,5 +1,6 @@
 // The instructions each AI employee works from. Customer-written text is always wrapped and
 // marked as untrusted, and every answer is validated (work.ts) before anyone sees it.
+import { EMAIL_LIMITS, seriesDays } from "./email";
 import { employeeById, type EmailGoal, type EmployeeId, type Platform, type Tone } from "./roster";
 import { briefText, ownSignals, type BusinessFacts } from "./work";
 import type { CompetitorPage } from "./competitors";
@@ -63,12 +64,20 @@ const GOAL: Record<EmailGoal, string> = {
   offer: "a special offer email",
   event: "an invitation to an event",
   announcement: "an announcement of big news",
+  welcome: "a welcome series for people who have just joined the mailing list: email 1 says thank you and what to expect, email 2 shows what the business does best, email 3 gently invites them to get started",
+  thanks: "an after-visit series for customers: email 1 says thank you, email 2 politely asks for a review and leaves a [gap] for the review link, email 3 invites them back",
+  winback: "a win-back series for customers who haven't been back for a while: email 1 says we've missed you and what's new, email 2 gives a reason to come back (leave a [gap] for any offer, never invent one), email 3 kindly asks if they still want to hear from the business",
 };
 
+const ONE = `{"subjects": string[] /* 3 different subject lines, each under ${EMAIL_LIMITS.subject} characters */, "preview": string /* preview text under ${EMAIL_LIMITS.preview} characters that adds to the subject, not repeats it */, "body": string /* the full email, with a greeting, short paragraphs separated by blank lines, one call to action and a sign-off from the business */}`;
+
 export function emailPrompt(f: BusinessFacts, goal: EmailGoal, details: string, tone: Tone) {
+  const days = seriesDays(goal);
   return {
-    system: systemFor("email", `{"subjects": string[] /* 3 subject lines, each under 60 characters */, "preview": string /* preview text under 100 characters */, "body": string /* the full email, with a greeting, short paragraphs separated by blank lines, one call to action and a sign-off from the business */}`),
-    prompt: `${biz(f)}\n\nWrite ${GOAL[goal]} for the people on this business's mailing list. Tone: ${TONE[tone]}.\n${details ? `The owner's notes:\n<owner_notes>\n${details}\n</owner_notes>` : "The owner didn't add notes, so base it on the business information and leave [gaps] for any specifics."}${f.url ? `\nLink people to ${f.url}.` : ""}`,
+    system: systemFor("email", days.length ? `{"emails": [${ONE}] /* exactly ${days.length} emails, in order */}` : ONE),
+    prompt: `${biz(f)}
+
+Write ${GOAL[goal]} for the people on this business's mailing list.${days.length ? ` The emails go out on days ${days.join(", ")}, so each one should make sense on its own and not repeat the last.` : ""} Tone: ${TONE[tone]}. Under ${EMAIL_LIMITS.words} words per email. No ALL CAPS, no spammy words like "act now" or "you've won", and at most one exclamation mark per subject.\n${details ? `The owner's notes:\n<owner_notes>\n${details}\n</owner_notes>` : "The owner didn't add notes, so base it on the business information and leave [gaps] for any specifics."}${f.url ? `\nLink people to ${f.url}, on its own line as "Short button label: ${f.url}".` : ""}`,
   };
 }
 

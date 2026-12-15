@@ -12,10 +12,10 @@ const f = factsFromDoc(doc, "https://waggle.caspa.website");
 
 describe("AI employees", () => {
   it("has Ghozio and seven unique teammates, and every job has someone to do it", () => {
-    expect(TEAM).toHaveLength(8);
+    expect(TEAM).toHaveLength(9);
     const all = [CASPA, ...TEAM];
-    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(9);
-    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(9);
+    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(10);
+    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(10);
     for (const m of all) expect(m.catchphrase.length).toBeLessThan(50);
     for (const e of EMPLOYEES) expect(memberById(e.member)?.jobs).toContain(e.id);
     expect(TEAM.flatMap((m) => m.jobs).sort()).toEqual(EMPLOYEES.map((e) => e.id).sort());

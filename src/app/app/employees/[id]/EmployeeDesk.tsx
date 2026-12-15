@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
+import { EmailOut } from "@/components/employees/email/EmailOut";
 import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
-import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
+import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
   AI_TEAM_PLAN, EMPLOYEES, TEAM, TONES, employeeById,
   type AdChannel, type AdGoal, type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
@@ -32,7 +33,7 @@ const DONE: Record<EmployeeId, string> = {
   review: "Here's a reply you can be proud of. Edit it if you like, then post it.",
   social: "Your posts are ready! Copy them into each app and add the photo.",
   seo: "All checked. Here's how your pages could look in Google.",
-  email: "Done. Pick a subject line, then copy the email into your email tool.",
+  email: "Done! Pick a subject line, check the spam check, then copy it into your email tool.",
   competitors: "I've had a good look. Here's how you compare, and where you can stand out.",
   reception: "Here's my text back. Change anything you like, then approve it.",
   ads: "Bullseye! Here are your ads. Tweak any line, then copy them into your ad accounts.",
@@ -46,6 +47,11 @@ const GOALS: { value: EmailGoal; label: string; desc: string; icon: ReactNode; p
   { value: "offer", label: "Special offer", desc: "A deal for your list", icon: <Tag />, placeholder: "e.g. 20% off all treatments until Sunday" },
   { value: "event", label: "Event invite", desc: "Get people along", icon: <CalendarHeart />, placeholder: "e.g. late-night opening on Friday 12th from 6pm" },
   { value: "announcement", label: "Big news", desc: "Something new", icon: <Megaphone />, placeholder: "e.g. we've moved to a bigger studio on the high street" },
+];
+const SERIES: typeof GOALS = [
+  { value: "welcome", label: "Welcome series", desc: "3 emails for new subscribers", icon: <UserPlus />, placeholder: "e.g. new subscribers get 10% off their first visit" },
+  { value: "thanks", label: "After-visit series", desc: "Thank you, review, come back", icon: <HeartHandshake />, placeholder: "e.g. our Google reviews link is g.page/r/... and most people come back every 6 weeks" },
+  { value: "winback", label: "Win-back series", desc: "3 emails for old customers", icon: <RotateCcw />, placeholder: "e.g. we've added Sunday openings and a new loyalty card" },
 ];
 
 export function EmployeeDesk(props: Props) {
@@ -167,7 +173,7 @@ export function EmployeeDesk(props: Props) {
           <TabBtn on={tab === "work"} onClick={() => setTab("work")} e={e}><Wand2 className="size-4" />New job</TabBtn>
           <TabBtn on={tab === "history"} onClick={() => setTab("history")} e={e}><History className="size-4" />History{history.length ? ` (${history.length})` : ""}</TabBtn>
         </div>
-        {/* Someone with more than one job (Ziggy does posts and emails) can switch between them here */}
+        {/* Someone with more than one job  can switch between them here */}
         {jobs.length > 1 && (
           <div className="inline-flex gap-1 rounded-full bg-soft p-1">
             {jobs.map((j) => (
@@ -177,11 +183,11 @@ export function EmployeeDesk(props: Props) {
             ))}
           </div>
         )}
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
           {TEAM.map((m) => (
             <Link key={m.id} href={m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows"} aria-label={`${m.name}, ${m.title}`} aria-current={m.id === e.member ? "page" : undefined} title={m.name}
-              className={cn("flex size-10 items-center justify-center rounded-xl transition", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
-              <EmployeeAvatar id={m.id} still className="size-8" />
+              className={cn("flex size-9 items-center justify-center rounded-xl transition sm:size-10", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
+              <EmployeeAvatar id={m.id} still className="size-7 sm:size-8" />
             </Link>
           ))}
         </div>
@@ -269,16 +275,21 @@ export function EmployeeDesk(props: Props) {
 
             {e.id === "email" && (
               <>
+                <p className="text-[13px] font-semibold text-ink-2">One email to send now</p>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {GOALS.map((g) => <Tile key={g.value} e={e} icon={g.icon} title={g.label} desc={g.desc} on={goal === g.value} disabled={busy} onClick={() => setGoal(g.value)} />)}
                 </div>
+                <p className="pt-1 text-[13px] font-semibold text-ink-2">Emails that send themselves</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {SERIES.map((g) => <Tile key={g.value} e={e} icon={g.icon} title={g.label} desc={g.desc} on={goal === g.value} disabled={busy} onClick={() => setGoal(g.value)} />)}
+                </div>
                 {goal && (
                   <Panel className="animate-fade-up p-5">
-                    <Field label="What's the news?" hint="Optional, but the more you tell me, the better. Add dates, offers or anything people should know.">
-                      <textarea autoFocus value={details} onChange={(x) => setDetails(x.target.value)} maxLength={1500} rows={3} className={inputCls} placeholder={GOALS.find((g) => g.value === goal)!.placeholder} />
+                    <Field label={SERIES.some((g) => g.value === goal) ? "Anything I should know?" : "What's the news?"} hint="Optional, but the more you tell me, the better. Add dates, offers or anything people should know.">
+                      <textarea autoFocus value={details} onChange={(x) => setDetails(x.target.value)} maxLength={1500} rows={3} className={inputCls} placeholder={[...GOALS, ...SERIES].find((g) => g.value === goal)!.placeholder} />
                     </Field>
                     <div className="mt-3"><Segmented options={TONES} value={tone} onChange={setTone} e={e} /></div>
-                    <Go e={e} busy={busy} disabled={!props.canEdit} onClick={() => run({ goal, details })}>Write my email</Go>
+                    <Go e={e} busy={busy} disabled={!props.canEdit} onClick={() => run({ goal, details })}>{SERIES.some((g) => g.value === goal) ? "Write my 3 emails" : "Write my email"}</Go>
                   </Panel>
                 )}
               </>

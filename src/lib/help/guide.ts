@@ -141,6 +141,12 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Ace, your ads teammate", href: "/app/employees/ads" }],
   },
   {
+    id: "email-marketing", title: "Write marketing emails and automatic email series",
+    words: "email emails newsletter marketing email campaign offer invite welcome series win back winback after visit thank you review request subject line preview text spam penny mailchimp sequence drip automation",
+    answer: "Open **AI employees** and choose **Penny**. Pick one email to send now (a newsletter, offer, event invite or big news) or a series that sends itself: a **welcome series** for new subscribers, an **after-visit series** that thanks customers and asks for a review, or a **win-back series** for customers you haven't seen for a while. Penny writes subject lines to choose from, preview text and the email, shows how it looks in an inbox and runs a quick spam check. Copy it, or copy it as HTML, into the email tool you use. Penny doesn't send emails yet. This comes with the Business plan.",
+    links: [{ label: "Penny, your email teammate", href: "/app/employees/email" }],
+  },
+  {
     id: "plans", title: "Plans, upgrades and billing",
     words: "plan plans price pricing upgrade billing pay payment subscription cost free starter pro business agency limit invoice",
     answer: "**Plan & billing** shows your current plan, how much you've used and what each plan includes. Payments aren't connected yet, so upgrades can't be bought in the app at the moment.",

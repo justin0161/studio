@@ -49,15 +49,15 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
   }
 
   const tile = "group flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1.5 transition";
-  const face = "size-10 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105";
-  const name = "w-full truncate text-center text-[11px] font-medium leading-tight";
+  const face = "size-9 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105";
+  const name = "w-full truncate text-center text-[10.5px] font-medium leading-tight";
   return (
     <div className="pt-5">
       <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5">
         <p className="text-[11px] font-medium text-ink-3">Your AI team</p>
         <Link href="/app/employees" onClick={onNavigate} className="text-[11px] font-medium text-ink-3 transition hover:text-ink">See all</Link>
       </div>
-      <ul className="grid grid-cols-3 gap-0.5">
+      <ul className="grid grid-cols-5 gap-0.5">
         <li>
           <button onClick={() => { onNavigate?.(); toggleCaspa(); }} title={`${CASPA.name} · ${CASPA.title}`} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`}
             className={cn(tile, "w-full text-ink-2 hover:bg-soft/70 hover:text-ink")}>

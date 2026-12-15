@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Check, CheckCheck, ClipboardCopy, ExternalLink, Lightbulb, Mail, MessageSquare, Minus, Send, Sparkles, Star, Trophy, UserRound, X } from "lucide-react";
-import { PLATFORMS, type CompetitorsResult, type ReceptionResult, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
+import { PLATFORMS, type CompetitorsResult, type ReceptionResult, type Employee, type EnquiryResult, type SocialResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
 import { replyToReview } from "@/app/actions/app-data";
 import { applySeoChanges, setWorkStatus } from "@/app/actions/employees";
 import { cn } from "@/lib/utils";
@@ -205,36 +205,6 @@ export function SeoOut({ e, data, siteId, canEdit, workId }: { e: Employee; data
     </div>
   );
 }
-
-export function EmailOut({ e, data }: { e: Employee; data: EmailResult }) {
-  const [subject, setSubject] = useState(data.subjects[0] ?? "");
-  const [body, setBody] = useState(data.body);
-  return (
-    <OutCard>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Pick a subject line</p>
-      <div className="mt-2 space-y-1.5">
-        {data.subjects.map((s) => (
-          <button key={s} type="button" onClick={() => setSubject(s)} aria-pressed={subject === s}
-            className={cn("flex w-full items-center gap-2 rounded-xl px-3.5 py-2.5 text-start text-[14.5px] ring-1 transition", subject === s ? "font-semibold" : "ring-line hover:bg-soft")}
-            style={subject === s ? { background: e.colors.soft, boxShadow: `inset 0 0 0 2px ${e.colors.rim}`, color: e.colors.face } : undefined}>
-            {subject === s ? <Check className="size-4 shrink-0" /> : <span className="size-4 shrink-0" />}{s}
-          </button>
-        ))}
-      </div>
-      {data.preview && <p className="mt-3 text-[13px] text-ink-3"><span className="font-semibold">Preview text: </span>{data.preview}</p>}
-      <label className="mt-4 block text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Email</label>
-      <textarea value={body} onChange={(x) => setBody(x.target.value)} rows={Math.min(20, body.split("\n").length + 2)} className={cn(inputCls, "mt-1.5 leading-relaxed")} />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <a href={mailto(undefined, subject, body)} className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-white" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-          <Mail className="size-3.5" />Open in my email
-        </a>
-        <Copy text={`${subject}\n\n${body}`} label="Copy email" e={e} />
-        <Copy text={subject} label="Copy subject" e={e} />
-      </div>
-    </OutCard>
-  );
-}
-
 
 export function CompetitorsOut({ e, data }: { e: Employee; data: CompetitorsResult }) {
   const text = [
