@@ -26,6 +26,9 @@ import { COURSES } from "@/lib/learn/courses";
 import { BrowserFrame, BuildSection, FinalCta, GrowSection, RunSection } from "@/components/marketing/HomeSections";
 import { HeroJobs, HeroTeam, TeamSection } from "@/components/marketing/TeamSection";
 import { LEARN_ON } from "@/lib/features";
+import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
+import { InlineScript } from "@/i18n/InlineScript";
+import { pageThemeBootScript } from "@/lib/theme";
 
 // Every website preview on this page is rendered live by Ghozio's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -125,7 +128,10 @@ export default async function Home() {
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
   return (
-    <div className="min-h-dvh bg-white text-[#151420]">
+    <div className="mk-page min-h-dvh bg-white text-[#151420]">
+      {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
+      <InlineScript html={pageThemeBootScript()} />
+      <ThemeScope />
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
@@ -138,6 +144,7 @@ export default async function Home() {
           </nav>
           <div className="flex items-center gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
+            <ThemeToggle className="size-10 rounded-full text-[#4a4658] hover:bg-black/[.05] hover:text-[#151420]" />
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
             <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative lg:hidden">

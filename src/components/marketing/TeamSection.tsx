@@ -91,7 +91,7 @@ export function TeamSection() {
         {/* The teammates (the last row sits in the middle) */}
         <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-4">
           {TEAM.map((m) => (
-            <li key={m.id} className="group relative flex w-full flex-col overflow-hidden sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
+            <li key={m.id} className="theme-light group relative flex w-full flex-col overflow-hidden sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
               <div aria-hidden className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
               <EmployeeAvatar id={m.id} className="relative mx-auto size-36" />
               <div className="relative mt-2 text-center">
