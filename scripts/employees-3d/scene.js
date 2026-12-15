@@ -62,6 +62,20 @@ export const CAST = {
   },
 };
 
+/* What each character does when you hover them: their job, acted out. Same sizes as CAST.
+   arms/arms2 replace the pose (arms2 is a second frame, for a wave); prop moves the item in
+   their hand: off is from the hand, at is a fixed spot on the body; rot is its rotation. */
+export const ACTS = {
+  caspa: { mouth: "open", arms: [[-0.25, -1, 0.9], [0.45, 1, 0.3]], arms2: [[-0.25, -1, 0.9], [1, 0.62, 0.3]] },
+  pip: { bubble: true },
+  bruno: { arms: [[-0.35, 0.25, 1], [0.35, 0.75, 0.9]], prop: { off: [-0.06, 0.16, 0.16], rot: [-0.1, -0.15, 0.06] } },
+  millie: { mouth: "open", arms: [[-0.85, -0.6], [0.45, 1, 0.45]], prop: { off: [0.05, 0.16, 0.1], rot: [0.05, -0.3, -0.35] } },
+  dex: { arms: [[-0.85, -0.55], [0.25, 0.7, 1]], prop: { at: [0.27, 0.12, 1.12], rot: [0, -0.15, 0.45] } },
+  ziggy: { mouth: "open", arms: [[-0.85, -0.4], [0.35, 0.55, 1]], prop: { at: [0.32, -0.32, 1.02], rot: [0.2, -0.35, -1.25] } },
+  scout: { arms: [[-0.35, 0.75, 1], [0.35, 0.75, 1]], prop: { at: [0, 0.14, 1.2], rot: [0, 0, 0] } },
+  dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
+};
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -201,8 +215,15 @@ function roundRectShape(w, h, r) {
 
 /* ------------------------------------------------------------ build one character */
 
-export function build(id, { blink = false } = {}) {
-  const c = CAST[id];
+export function build(id, { blink = false, act = 0 } = {}) {
+  const A = act ? ACTS[id] : null;
+  const c = A ? { ...CAST[id], arms: (act === 2 && A.arms2) || A.arms || CAST[id].arms, mouth: A.mouth ?? CAST[id].mouth } : CAST[id];
+  // Put the item in their hand where it goes (or where the action moves it).
+  const put = (obj, hand, off, rot) => {
+    const o = A?.prop;
+    if (o?.at) obj.position.set(...o.at); else obj.position.copy(hand).add(V(...(o?.off ?? off)));
+    obj.rotation.set(...(o?.rot ?? rot));
+  };
   const group = new THREE.Group();
   const shadowy = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
 
@@ -345,6 +366,17 @@ export function build(id, { blink = false } = {}) {
     const mic = new THREE.CatmullRomCurve3([V(c.R * c.sx * 1.08, -0.08, 0.06), V(c.R * 1.06, -0.32, 0.55), V(0.72, -0.42, 0.98), V(0.36, -0.44, 1.12)]);
     group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(mic, 32, 0.028, 10), metal)));
     const tip = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 16), metal)); tip.position.set(0.34, -0.44, 1.13); group.add(tip);
+    if (A?.bubble) {
+      // chatting to a customer: a speech bubble pops up
+      const bub = new THREE.Group(); bub.position.set(0.78, 0.78, 0.55); bub.rotation.set(-0.1, -0.2, -0.08);
+      const white = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.35, clearcoat: 0.7 });
+      bub.add(shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.62, 0.42, 0.18), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 }), white)));
+      const tail = new THREE.Shape(); tail.moveTo(-0.2, -0.12); tail.lineTo(-0.3, -0.32); tail.lineTo(-0.04, -0.17); tail.closePath();
+      bub.add(shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(tail, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 }), white)));
+      const dotMat = new THREE.MeshPhysicalMaterial({ color: "#0e9f6e", roughness: 0.3, clearcoat: 0.6 });
+      for (const x of [-0.15, 0, 0.15]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14), dotMat); d.position.set(x, 0, 0.1); bub.add(d); }
+      group.add(bub);
+    }
   }
   if (id === "bruno") {
     const s = surf(0, -0.95 * c.R);
@@ -357,7 +389,7 @@ export function build(id, { blink = false } = {}) {
     const knot = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), satin)); knot.scale.set(0.06, 0.075, 0.06); knot.position.z = 0.03; tie.add(knot);
     group.add(tie);
     // a clipboard with today's list, all ticked off
-    const cb = new THREE.Group(); cb.position.copy(hands[1]).add(V(0.02, 0.12, 0.14)); cb.rotation.set(-0.25, -0.45, 0.12);
+    const cb = new THREE.Group(); put(cb, hands[1], [0.02, 0.12, 0.14], [-0.25, -0.45, 0.12]);
     const board = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.5, 0.66, 0.05), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }), new THREE.MeshPhysicalMaterial({ color: "#8a5a2b", roughness: 0.5, clearcoat: 0.4 })));
     cb.add(board);
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.52), new THREE.MeshBasicMaterial({ map: listTexture() })); sheet.position.set(0, -0.04, 0.045); cb.add(sheet);
@@ -378,7 +410,7 @@ export function build(id, { blink = false } = {}) {
     const mid = pts[0].clone().add(pts[1]).multiplyScalar(0.5).add(V(0, 0.05, 0.03));
     group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(pts[0].clone().add(V(0.15, 0.02, 0)), mid, pts[1].clone().add(V(-0.15, 0.02, 0))), 16, 0.02, 8), frame));
     // a megaphone, ready to make some noise
-    const mp = new THREE.Group(); mp.position.copy(hands[1]).add(V(0.02, 0.06, 0.1)); mp.rotation.set(0.25, -0.5, -0.75); mp.scale.setScalar(1.35);
+    const mp = new THREE.Group(); put(mp, hands[1], [0.02, 0.06, 0.1], [0.25, -0.5, -0.75]); mp.scale.setScalar(1.35);
     const shell = new THREE.MeshPhysicalMaterial({ color: "#ffd23f", roughness: 0.3, clearcoat: 0.8, side: THREE.DoubleSide });
     const inner = new THREE.MeshPhysicalMaterial({ color: "#7428ea", roughness: 0.5, side: THREE.BackSide });
     const cone = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.1, 0.55, 40, 1, true), shell)); cone.position.y = 0.28; mp.add(cone);
@@ -410,7 +442,7 @@ export function build(id, { blink = false } = {}) {
     group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl), 48, 0.055, 12), skin)));
     // a magnifying glass
     const gold = new THREE.MeshPhysicalMaterial({ color: "#e8b64c", roughness: 0.2, metalness: 0.9 });
-    const mg = new THREE.Group(); mg.position.copy(hands[1]).add(V(0.12, 0.2, 0.1)); mg.rotation.set(0.15, -0.4, -0.5);
+    const mg = new THREE.Group(); put(mg, hands[1], [0.12, 0.2, 0.1], [0.15, -0.4, -0.5]);
     const rim = shadowy(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 16, 48), gold)); mg.add(rim);
     const len = new THREE.Mesh(new THREE.CircleGeometry(0.23, 40), new THREE.MeshPhysicalMaterial({ color: "#dff3ff", roughness: 0, transparent: true, opacity: 0.3, clearcoat: 1 })); mg.add(len);
     const handle = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.3, 6, 12), new THREE.MeshPhysicalMaterial({ color: "#3a2a5c", roughness: 0.35, clearcoat: 0.6 })));
@@ -424,7 +456,7 @@ export function build(id, { blink = false } = {}) {
     const nub = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.08, 6, 12), felt)); nub.position.y = 0.33; beret.add(nub);
     group.add(beret);
     // an envelope, ready to send
-    const env = new THREE.Group(); env.position.copy(hands[1]).add(V(0.12, 0.08, 0.12)); env.rotation.set(0.1, -0.35, 0.25);
+    const env = new THREE.Group(); put(env, hands[1], [0.12, 0.08, 0.12], [0.1, -0.35, 0.25]);
     const paper = new THREE.MeshPhysicalMaterial({ color: "#fffaf3", roughness: 0.6, sheen: 0.5, sheenColor: new THREE.Color("#ffe7cf") });
     const card = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.62, 0.42, 0.04), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }), paper));
     env.add(card);
@@ -448,7 +480,7 @@ export function build(id, { blink = false } = {}) {
     band.position.y = 0.08; hat.add(band);
     group.add(hat);
     // binoculars, ready to look
-    const bino = new THREE.Group(); bino.position.copy(hands[1]).add(V(-0.02, 0.1, 0.12)); bino.rotation.set(0.15, -0.5, 0.1); bino.scale.setScalar(1.3);
+    const bino = new THREE.Group(); put(bino, hands[1], [-0.02, 0.1, 0.12], [0.15, -0.5, 0.1]); bino.scale.setScalar(1.3);
     const lensMat = new THREE.MeshPhysicalMaterial({ color: "#5a8bd6", roughness: 0.05, metalness: 0.3, clearcoat: 1 });
     for (const side of [-1, 1]) {
       const barrel = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.34, 32), metal)); barrel.rotation.x = Math.PI / 2; barrel.position.x = side * 0.13; bino.add(barrel);
@@ -472,7 +504,7 @@ export function build(id, { blink = false } = {}) {
     const knot = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), cloth)); knot.scale.set(0.09, 0.1, 0.09); knot.position.z = 0.03; bow.add(knot);
     group.add(bow);
     // a phone in her hand, with a text coming in and her reply on its way
-    const ph = new THREE.Group(); ph.position.copy(hands[1]).add(V(0.06, 0.16, 0.14)); ph.rotation.set(-0.15, -0.35, -0.12);
+    const ph = new THREE.Group(); put(ph, hands[1], [0.06, 0.16, 0.14], [-0.15, -0.35, -0.12]);
     const caseMat = new THREE.MeshPhysicalMaterial({ color: "#b91c1c", roughness: 0.3, clearcoat: 0.9 });
     const shell = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.34, 0.6, 0.07), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), caseMat));
     ph.add(shell);
@@ -521,8 +553,8 @@ export function render(id, opts = {}) {
   scene.add(group);
 
   // frame each character so they fill the picture
-  // (always from the open-eyed pose, so the blink frame lines up exactly)
-  const box = new THREE.Box3().setFromObject(opts.blink ? build(id).group : group), mid = box.getCenter(V(0, 0, 0)), dim = box.getSize(V(0, 0, 0));
+  // (always from the open-eyed resting pose, so the blink and action frames line up exactly)
+  const box = new THREE.Box3().setFromObject(opts.blink || opts.act ? build(id).group : group), mid = box.getCenter(V(0, 0, 0)), dim = box.getSize(V(0, 0, 0));
   const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
   const span = Math.max(dim.x, dim.y) * 1.2;
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);

@@ -10,7 +10,7 @@ const LIFT = [12, -2, 4, -14, 4, -2, 12];
 /** The team standing together in the hero, Ghozio in the middle. Links down to the full introduction. */
 export function HeroTeam() {
   return (
-    <a href="#team" className="group mx-auto mt-12 block max-w-5xl sm:mt-24" aria-label="Meet your AI team">
+    <a href="#team" className="group emp-many mx-auto mt-12 block max-w-5xl sm:mt-24" aria-label="Meet your AI team">
       <div className="relative">
         {/* a soft stage for them to float above */}
         <div aria-hidden className="absolute inset-x-[4%] bottom-1 h-14 rounded-[50%] bg-[radial-gradient(closest-side,rgba(116,40,234,.2),transparent)]" />
@@ -18,7 +18,7 @@ export function HeroTeam() {
           {LINE_UP.map((m, i) => {
             const caspa = m.id === "caspa";
             return (
-              <li key={m.id} className={`relative flex min-w-0 flex-col items-center sm:flex-none ${caspa ? "flex-[1.6]" : "flex-1"}`} style={{ transform: `translateY(${LIFT[i]}px)` }}>
+              <li key={m.id} className={`emp-host relative flex min-w-0 flex-col items-center sm:flex-none ${caspa ? "flex-[1.6]" : "flex-1"}`} style={{ transform: `translateY(${LIFT[i]}px)` }}>
                 {caspa && (
                   <span className="absolute -top-9 start-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-3.5 py-1.5 text-[14px] font-semibold text-[#3a2fb4] shadow-[0_10px_30px_-12px_rgba(57,48,144,.5)] ring-1 ring-[#7428ea]/15 sm:block rtl:translate-x-1/2">
                     {`\u201c${m.catchphrase}\u201d`}
@@ -42,7 +42,7 @@ export function HeroJobs() {
     <div className="mx-auto mt-14 max-w-5xl text-start">
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TEAM.map((m) => (
-          <li key={m.id} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
+          <li key={m.id} className="emp-host flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
             <EmployeeAvatar id={m.id} still className="size-12 shrink-0" />
             <span className="min-w-0">
               <span className="block text-[15px] font-semibold">{m.name} <span className="text-[12.5px] font-medium" style={{ color: m.colors.rim }}>{`· ${m.title}`}</span></span>

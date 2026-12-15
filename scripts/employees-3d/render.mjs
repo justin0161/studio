@@ -18,8 +18,9 @@ const ALLOWED = ["/node_modules/three/", "/scripts/employees-3d/"];
 const page = `<!doctype html><html><head><meta charset="utf-8">
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 </head><body style="margin:0;background:transparent"><script type="module">
-import { render } from "/scripts/employees-3d/scene.js";
-window.renderOne = (id, blink) => render(id, { blink });
+import { render, ACTS } from "/scripts/employees-3d/scene.js";
+window.renderOne = (id, blink, act) => render(id, { blink, act });
+window.frames = (id) => (ACTS[id]?.arms2 ? 2 : ACTS[id] ? 1 : 0);
 window.ready = true;
 </script></body></html>`;
 
@@ -46,10 +47,13 @@ await tab.waitForFunction(() => window.ready === true, null, { timeout: 60000 })
 const outDir = args.out ? resolve(args.out) : join(root, "public/employees");
 await mkdir(outDir, { recursive: true });
 for (const id of ids) {
-  for (const blink of [false, true]) {
-    const url = await tab.evaluate(([i, b]) => window.renderOne(i, b), [id, blink]);
+  // resting, blinking, then the hover action (one frame, or two for a wave)
+  const acts = await tab.evaluate((i) => window.frames(i), id);
+  const frames = [[false, 0, ""], [true, 0, "-blink"], ...Array.from({ length: acts }, (_, k) => [false, k + 1, k ? `-act${k + 1}` : "-act"])];
+  for (const [blink, act, suffix] of frames) {
+    const url = await tab.evaluate(([i, b, a]) => window.renderOne(i, b, a), [id, blink, act]);
     const png = Buffer.from(url.split(",")[1], "base64");
-    const name = `${id}${blink ? "-blink" : ""}`;
+    const name = `${id}${suffix}`;
     if (args.out) await writeFile(join(outDir, `${name}.png`), png);
     else await sharp(png).resize(480, 480).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(join(outDir, `${name}.webp`));
     console.log("rendered", name);
