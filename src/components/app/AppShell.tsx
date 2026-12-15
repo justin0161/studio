@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
+import { SidebarTeam } from "./SidebarTeam";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
@@ -217,6 +218,7 @@ function Rail(props: SidebarProps) {
             ) : icon(n))}
           </Fragment>
         ))}
+        <SidebarTeam variant="rail" path={path} />
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
         <li>
@@ -338,7 +340,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 </ul>
           </div>
         ))}
-
+        <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} />
       </nav>
       </div>
 
