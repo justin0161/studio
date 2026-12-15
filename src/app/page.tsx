@@ -169,8 +169,8 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
           <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.14] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.16] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
-          <h1 className="mx-auto max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Ghozio and friends run your website whilst you sleep.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Ghozio and seven AI teammates learn your business from your website. They reply to enquiries, texts and reviews, plan your posts, check how you look in Google, research your competitors and run your follow-ups. You check everything before it goes out.</p>
+          <h1 className="mx-auto max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Employ AI staff to automate your work. Even while you sleep.</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">{"You don't need hundreds of employees to run a modern business. Ghozio gives you a team of AI employees for the day-to-day work, so your business keeps moving. They're on hand around the clock, never burn out, and you check everything before it goes out."}</p>
 
           <HeroTeam />
 
