@@ -1,10 +1,10 @@
-// The AI team: Ghozio the manager and five teammates, each with their own personality,
+// The AI team: Ghozio the manager and his teammates, each with their own personality,
 // and the jobs they can do for you today. Shared by the server (prompts) and the browser
 // (cards and desks), so nothing secret lives here.
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
-export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout";
+export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -37,7 +37,7 @@ export const CASPA: Member = {
   today: "Answers any question about Ghozio, any time, in the Ask Ghozio chat.",
 };
 
-/** The six teammates, in the order they stand on the team page. */
+/** The teammates, in the order they stand on the team page. */
 export const TEAM: Member[] = [
   {
     id: "pip", name: "Pip", title: "Customer Experience", nickname: "The friendly one",
@@ -92,6 +92,15 @@ export const TEAM: Member[] = [
     colors: { body: "#e7e9f0", rim: "#475569", face: "#1e293b", from: "#94a3b8", to: "#475569", soft: "#f1f5f9" },
     jobs: ["competitors"],
     today: "Reads your competitors' websites and shows you where you can stand out.",
+  },
+  {
+    id: "dot", name: "Dot", title: "24/7 Receptionist", nickname: "The always-on one",
+    traits: "Quick, warm, unflappable, tidy-minded and never off duty.",
+    about: "Dot catches every missed call and text. Replies in seconds using what your website says, asks the right few questions, offers a time and hands the job to Bruno, so no customer slips away while you're busy.",
+    catchphrase: "Got it, I'll text them back!",
+    colors: { body: "#ffe1de", rim: "#dc2626", face: "#991b1b", from: "#f87171", to: "#dc2626", soft: "#fef2f2" },
+    jobs: ["reception"],
+    today: "Drafts the text back to a missed call or message, asks the right questions and sums up the lead, ready for you to approve.",
   },
 ];
 
@@ -180,6 +189,14 @@ export const EMPLOYEES: Employee[] = [
     working: ["Reading their websites…", "Comparing them with yours…", "Spotting where you can stand out…"],
     voice: "Sharp, fair and practical. Compare businesses honestly, never insult a competitor, and turn every finding into something the owner can do this week.",
   }),
+  seat({
+    id: "reception", member: "dot", label: "Answer a missed call or text",
+    tagline: "Texts back every missed call in seconds, asks the right questions and sums up the job for you.",
+    does: ["Drafts a text back to every missed call or message", "Asks for their name, postcode and what they need", "Sums up the lead in one line, ready for you to approve"],
+    hello: "Hi, I'm Dot! Paste a customer's text, or pretend you missed their call, and I'll draft the reply for you to approve.",
+    working: ["Reading their message…", "Checking your website…", "Drafting a quick text back…"],
+    voice: "Like a brilliant receptionist texting: warm, quick and clear. Short text messages of 1 to 3 sentences, no email greetings or sign-offs beyond the business name, at most one emoji. Answer what they asked using only facts from the business information, ask for any of name, postcode and what they need that is still missing, and never promise a time or price that isn't in the business information.",
+  }),
 ];
 
 export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find((e) => e.id === id);
@@ -187,7 +204,7 @@ export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find
 /** Old desk addresses (from before the team was renamed) and teammates' names, so links keep working. */
 export const DESK_ALIASES: Record<string, string> = {
   ivy: "enquiry", rex: "review", juno: "social", ollie: "seo", mae: "email",
-  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social",
+  pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors",
 };
 
 /* ------------------------------------------------------------------ jobs */
@@ -230,13 +247,28 @@ export type CompetitorsResult = {
   ideas: string[];
 };
 
+/** Dot's text back, the questions she still needs answered and a one-line lead summary. */
+export type ReceptionLead = { name: string; postcode: string; need: string; when: string };
+export type ReceptionResult = {
+  reply: string;
+  lead: ReceptionLead;
+  /** What Dot still needs to know, asked in the reply. */
+  missing: ("name" | "postcode" | "need")[];
+  /** A simple question she could answer on her own (opening hours, parking, prices), if that's all it is. */
+  faq: string;
+  urgent: boolean;
+  /** A short note for Bruno when the job is ready to book. */
+  handoff: string;
+};
+
 export type EmployeeResult =
   | { employee: "enquiry"; data: EnquiryResult }
   | { employee: "review"; data: ReviewResult }
   | { employee: "social"; data: SocialResult }
   | { employee: "seo"; data: SeoResult }
   | { employee: "email"; data: EmailResult }
-  | { employee: "competitors"; data: CompetitorsResult };
+  | { employee: "competitors"; data: CompetitorsResult }
+  | { employee: "reception"; data: ReceptionResult };
 
 /** Short, plain text: no markdown, no em dashes, capped length. */
 export function cleanText(v: unknown, max: number): string {

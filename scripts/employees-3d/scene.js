@@ -54,6 +54,12 @@ export const CAST = {
     eye: { e: 0.25, th: 0.28, y: 0.12, up: 1.02, low: 0.55 },
     brows: [[-0.16, 0.06], [0.18, 0.05]], mouth: "smile", arms: [[-0.8, -0.6], [0.55, 0.35, 0.95]],
   },
+  dot: {
+    R: 0.96, H: 1.4, sx: 1, flare: 0.13, lean: 0.1, sweep: -0.12, lobes: 9, amp: 0.15, rotY: 0.16, tilt: 0.05,
+    body: "#ffc0b8", sheen: "#ffe9e5", iris: "#d42020", deep: "#991b1b", line: "#dc2626",
+    eye: { e: 0.27, th: 0.28, y: 0.12, up: 0.82, low: 0.52 },
+    brows: [[0.08, 0.16], [-0.04, 0.16]], mouth: "open", arms: [[-0.9, 0.85], [0.6, -0.05, 0.95]],
+  },
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -161,6 +167,31 @@ function listTexture() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+// A phone screen with a new text and a reply on its way.
+function chatTexture() {
+  const cv = document.createElement("canvas"); cv.width = 200; cv.height = 360;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#fff7f7"; x.fillRect(0, 0, 200, 360);
+  x.fillStyle = "#e5e7eb"; x.beginPath(); x.roundRect(16, 40, 130, 62, 18); x.fill();
+  x.fillStyle = "#dc2626"; x.beginPath(); x.roundRect(54, 120, 130, 62, 18); x.fill();
+  x.fillStyle = "#e5e7eb"; x.beginPath(); x.roundRect(16, 200, 110, 46, 18); x.fill();
+  x.fillStyle = "#ffffff";
+  for (const [cx, cy] of [[94, 151], [119, 151], [144, 151]]) { x.beginPath(); x.arc(cx, cy, 8, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = "#9ca3af"; x.beginPath(); x.roundRect(30, 62, 90, 10, 5); x.fill(); x.beginPath(); x.roundRect(30, 80, 60, 10, 5); x.fill();
+  x.beginPath(); x.roundRect(30, 218, 70, 10, 5); x.fill();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// Red with white polka dots, for Dot's bow.
+function dotsTexture() {
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#e11d2e"; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = "#ffffff";
+  for (let r = 0; r < 6; r++) for (let k = 0; k < 6; k++) { x.beginPath(); x.arc(k * 44 + (r % 2) * 22 + 10, r * 44 + 12, 9, 0, Math.PI * 2); x.fill(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
 function roundRectShape(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
@@ -234,7 +265,7 @@ export function build(id, { blink = false } = {}) {
     const lidUp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.05, 48, 24, 0, Math.PI * 2, 0, E.up), lidMat));
     const lidLow = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.045, 48, 24, 0, Math.PI * 2, Math.PI - E.low, E.low), lidMat));
     // a little slant gives each of them their own look
-    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14 }[id] ?? 0.02);
+    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14, dot: 0.06 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
   }
@@ -428,6 +459,32 @@ export function build(id, { blink = false } = {}) {
     group.add(bino);
   }
 
+  if (id === "dot") {
+    // a big polka-dot bow, perched on her head
+    const cloth = new THREE.MeshPhysicalMaterial({ map: dotsTexture(), roughness: 0.45, sheen: 0.8, sheenColor: new THREE.Color("#ffb4b4"), clearcoat: 0.5 });
+    const bow = new THREE.Group(); bow.position.set(0.34, c.R * 0.95, 0.08); bow.rotation.set(-0.25, 0.1, -0.35); bow.scale.setScalar(1.3);
+    for (const side of [-1, 1]) {
+      const loop = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), cloth));
+      loop.scale.set(0.26, 0.17, 0.11); loop.position.x = side * 0.24; loop.rotation.z = side * 0.32; bow.add(loop);
+      const tail = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 6, 12), cloth));
+      tail.position.set(side * 0.09, -0.15, 0); tail.rotation.z = side * 0.5; bow.add(tail);
+    }
+    const knot = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), cloth)); knot.scale.set(0.09, 0.1, 0.09); knot.position.z = 0.03; bow.add(knot);
+    group.add(bow);
+    // a phone in her hand, with a text coming in and her reply on its way
+    const ph = new THREE.Group(); ph.position.copy(hands[1]).add(V(0.06, 0.16, 0.14)); ph.rotation.set(-0.15, -0.35, -0.12);
+    const caseMat = new THREE.MeshPhysicalMaterial({ color: "#b91c1c", roughness: 0.3, clearcoat: 0.9 });
+    const shell = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.34, 0.6, 0.07), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), caseMat));
+    ph.add(shell);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.29, 0.52), new THREE.MeshBasicMaterial({ map: chatTexture() })); screen.position.z = 0.058; ph.add(screen);
+    group.add(ph);
+    // a little ringing badge above the phone
+    const badge = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.3, clearcoat: 0.8 })));
+    badge.position.copy(ph.position).add(V(0.17, 0.33, 0.02)); group.add(badge);
+    const dotIn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 14), new THREE.MeshPhysicalMaterial({ color: "#ef4444", roughness: 0.3, emissive: new THREE.Color("#ef4444"), emissiveIntensity: 0.3 }));
+    dotIn.position.copy(badge.position).add(V(0, 0, 0.045)); group.add(dotIn);
+  }
+
   group.rotation.y = c.rotY;
   group.rotation.z = c.tilt;
   group.updateMatrixWorld(true);
@@ -471,7 +528,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

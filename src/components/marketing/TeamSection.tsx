@@ -72,7 +72,7 @@ export function TeamSection() {
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Ghozio and six teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
+            Ghozio and seven teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
           </p>
         </div>
 
@@ -88,10 +88,10 @@ export function TeamSection() {
           </div>
         </div>
 
-        {/* The five teammates */}
-        <ul className="mx-auto mt-6 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* The teammates (the last row sits in the middle) */}
+        <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-4">
           {TEAM.map((m) => (
-            <li key={m.id} className="group relative flex flex-col overflow-hidden rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
+            <li key={m.id} className="group relative flex w-full flex-col overflow-hidden sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
               <div aria-hidden className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
               <EmployeeAvatar id={m.id} className="relative mx-auto size-36" />
               <div className="relative mt-2 text-center">

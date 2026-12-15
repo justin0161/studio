@@ -3,6 +3,7 @@
 import { employeeById, type EmailGoal, type EmployeeId, type Platform, type Tone } from "./roster";
 import { briefText, ownSignals, type BusinessFacts } from "./work";
 import type { CompetitorPage } from "./competitors";
+import { hoursText, type ReceptionInput, type ReceptionSettings } from "./reception";
 
 const TONE: Record<Tone, string> = {
   friendly: "friendly and warm",
@@ -76,5 +77,13 @@ export function competitorsPrompt(f: BusinessFacts, pages: CompetitorPage[], not
   return {
     system: systemFor("competitors", `{"competitors": [{"url": string /* exactly as given */, "name": string, "summary": string /* one sentence on what they offer and who for */, "strengths": string[] /* up to 3 */, "gaps": string[] /* up to 3 things they don't do well or don't show */}], "standOut": string[] /* 2 to 4 ways this business can stand out from them, each one sentence */, "ideas": string[] /* 3 or 4 practical things the owner could do this week, each one sentence */}`),
     prompt: `${biz(f)}\n\nWhat this business's own website shows: prices ${mine.prices.length ? "yes" : "no"}, online booking ${mine.booking ? "yes" : "no"}, reviews ${mine.reviews ? "yes" : "no"}.\n\nTheir competitors' home pages:\n${theirs}${notes ? `\n\nThe owner's notes:\n<owner_notes>\n${notes}\n</owner_notes>` : ""}\n\nCompare them fairly with this business, using only what the pages show. Never make up facts about a competitor or say anything unkind about them.`,
+  };
+}
+
+export function receptionPrompt(f: BusinessFacts, m: ReceptionInput, st: ReceptionSettings) {
+  const when = m.afterHours ? "out of hours (the business is closed right now)" : "during work hours (the team is busy with a customer)";
+  return {
+    system: systemFor("reception", `{"reply": string /* the text message back, 1 to 3 short sentences, under 320 characters */, "lead": {"name": string, "postcode": string /* UK postcode or its first half, uppercase, or "" */, "need": string /* what they need in a few words, like "Boiler service quote" */, "when": string /* when they'd like it, like "Thursday AM", or "" */}, "missing": ("name"|"postcode"|"need")[] /* what they haven't told us yet */, "faq": string /* "Opening hours", "Parking", "Address" or "Prices" if that was all they asked, else "" */, "urgent": boolean, "handoff": string /* when name, postcode and need are all known: one line for Bruno who books jobs in, else "" */}`),
+    prompt: `${biz(f)}\nWork hours: ${hoursText(st)}\n\nThis came in ${when}${m.name ? ` from ${m.name}` : ""}:\n<customer>\n${m.message || "(a missed call, no message left)"}\n</customer>\n\nThe questions the owner wants answered: ${st.questions.join(" ")}\n\nWrite the text message back from ${f.name}. Answer anything they asked that the business information covers, ask only for what is still missing, and if it's urgent say we'll treat it as urgent. Never confirm a booking, time or price: the owner approves every reply and books the time.`,
   };
 }

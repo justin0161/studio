@@ -168,8 +168,8 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             <DutyRunner pending={pending} />
           </div>
           <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
-            {[...TEAM.slice(0, 3), CASPA, ...TEAM.slice(3)].map((m, i) => {
-              const lift = { transform: `translateY(${[8, -6, 2, -14, 4, -8, 6][i] ?? 0}px)` };
+            {[...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)].map((m, i) => {
+              const lift = { transform: `translateY(${[8, -6, 2, -4, -14, 4, -8, 6][i] ?? 0}px)` };
               // Ghozio, the manager, stands in the middle of the team, a little taller than the rest
               if (m.id === "caspa") return (
                 <CaspaTrigger key="caspa" label={`${m.name}, ${m.title}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">

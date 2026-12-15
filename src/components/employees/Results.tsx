@@ -3,11 +3,13 @@
 // The pieces every AI employee's desk shares: inputs, and the viewers for what each employee writes.
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, CheckCheck, ClipboardCopy, ExternalLink, Lightbulb, Mail, Minus, Send, Sparkles, Star, Trophy, X } from "lucide-react";
-import { PLATFORMS, type CompetitorsResult, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
+import { AlertTriangle, Check, CheckCheck, ClipboardCopy, ExternalLink, Lightbulb, Mail, MessageSquare, Minus, Send, Sparkles, Star, Trophy, UserRound, X } from "lucide-react";
+import { PLATFORMS, type CompetitorsResult, type ReceptionResult, type Employee, type EnquiryResult, type SocialResult, type EmailResult, type SeoResult, type Platform, type ReviewResult } from "@/lib/employees/roster";
 import { replyToReview } from "@/app/actions/app-data";
 import { applySeoChanges, setWorkStatus } from "@/app/actions/employees";
 import { cn } from "@/lib/utils";
+import { leadLine } from "@/lib/employees/reception";
+import { EmployeeAvatar } from "./EmployeeAvatar";
 
 export const inputCls = "w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-ink-3/70 focus:border-accent focus:ring-4 focus:ring-accent/10";
 export const PLATFORM_BG: Record<Platform, string> = {
@@ -261,6 +263,69 @@ export function CompetitorsOut({ e, data }: { e: Employee; data: CompetitorsResu
         <p className="mt-4 flex items-center gap-1.5 text-[13.5px] font-semibold" style={{ color: e.colors.face }}><Lightbulb className="size-4" />Ideas for this week</p>
         <ul className="mt-2 space-y-1.5">{data.ideas.map((x) => <li key={x} className="flex gap-2 text-[14px] leading-snug text-ink-2"><span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: e.colors.rim }} />{x}</li>)}</ul>
         <div className="mt-4"><Copy text={text} label="Copy the report" e={e} /></div>
+      </OutCard>
+    </div>
+  );
+}
+
+/** Dot's text back: an editable message bubble, the lead card and the one-tap approval. Nothing is sent from here. */
+export function ReceptionOut({ e, data, workId, canEdit = true }: { e: Employee; data: ReceptionResult; workId?: string | null; canEdit?: boolean }) {
+  const [reply, setReply] = useState(data.reply);
+  const [approved, setApproved] = useState(false);
+  const texts = Math.max(1, Math.ceil(reply.length / 160));
+  const l = data.lead;
+  const rows: [string, string][] = [["Name", l.name], ["Postcode", l.postcode], ["Needs", l.need], ["Wants", l.when]];
+  const approve = async () => {
+    try { await navigator.clipboard.writeText(reply); } catch { /* clipboard blocked */ }
+    if (workId && canEdit) await setWorkStatus(workId, "done");
+    setApproved(true);
+  };
+  return (
+    <div className="grid gap-3 md:grid-cols-[1.15fr_1fr]">
+      <OutCard>
+        <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3"><MessageSquare className="size-3.5" />Text back</p>
+        <div className="mt-3 rounded-[20px] bg-soft p-3">
+          <textarea value={reply} onChange={(x) => { setReply(x.target.value); setApproved(false); }} rows={Math.min(8, Math.ceil(reply.length / 48) + 1)} aria-label="Text back"
+            className="ml-auto block w-[92%] resize-none rounded-[18px] rounded-br-md px-3.5 py-2.5 text-[14.5px] leading-snug text-white outline-none focus:ring-4"
+            style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }} />
+          <p className="mt-1.5 text-right text-[11.5px] text-ink-3">{texts === 1 ? `${reply.length} characters, 1 text` : `${reply.length} characters, ${texts} texts`}</p>
+        </div>
+        {(data.urgent || data.faq) && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {data.urgent && <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[12px] font-semibold text-red-700 ring-1 ring-red-200"><AlertTriangle className="size-3" />Urgent</span>}
+            {data.faq && <span className="rounded-full bg-soft px-2.5 py-1 text-[12px] font-semibold text-ink-2">{`Simple question: ${data.faq}`}</span>}
+          </div>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={approve} disabled={!reply.trim()}
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-white disabled:opacity-60" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
+            {approved ? <CheckCheck className="size-3.5" /> : <Check className="size-3.5" />}{approved ? "Approved and copied" : "Approve and copy"}
+          </button>
+          <a href={`sms:?&body=${encodeURIComponent(reply)}`} className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-soft">
+            <Send className="size-3.5" />Open in my messages
+          </a>
+        </div>
+        <p className="mt-2.5 text-[12px] leading-snug text-ink-3">Nothing goes to the customer until you send it. Once a phone line is connected, approving will send it for you.</p>
+      </OutCard>
+      <OutCard>
+        <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3"><UserRound className="size-3.5" />Lead summary</p>
+        {leadLine(l) ? <p translate="no" className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: e.colors.face }}>{leadLine(l)}</p> : <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: e.colors.face }}>Not enough to go on yet</p>}
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13.5px]">
+          {rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-ink-3">{k}</dt>
+              <dd className={cn("min-w-0 truncate", v ? "font-medium" : "text-ink-3/80")} translate={v ? "no" : undefined}>{v || "Asking"}</dd>
+            </div>
+          ))}
+        </dl>
+        {data.handoff ? (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200/70">
+            <EmployeeAvatar id="bruno" className="size-9" still />
+            <p className="text-[13px] leading-snug text-amber-950"><span className="font-semibold">Ready for Bruno to book in.</span> Pick a time with them, then add it to your calendar.</p>
+          </div>
+        ) : data.missing.length > 0 ? (
+          <p className="mt-4 text-[13px] leading-snug text-ink-3">{data.missing.length === 1 ? "Dot has asked for the last detail. Once they reply, it's ready to book." : "Dot has asked for the details still missing. Once they reply, it's ready to book."}</p>
+        ) : null}
       </OutCard>
     </div>
   );

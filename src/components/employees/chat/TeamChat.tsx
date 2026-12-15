@@ -4,8 +4,8 @@ import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, t
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUp, Briefcase, CalendarRange, Crown, MessageCircle, Send, Square, Trash2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { CompetitorsOut, EmailOut, EnquiryOut, ReviewOut, SeoOut } from "@/components/employees/Results";
-import { AI_TEAM_PLAN, employeeById, type CompetitorsResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
+import { CompetitorsOut, ReceptionOut, EmailOut, EnquiryOut, ReviewOut, SeoOut } from "@/components/employees/Results";
+import { AI_TEAM_PLAN, employeeById, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
 import { CHAT_MEMBERS, CHIPS, INTRO, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { cn } from "@/lib/utils";
@@ -341,6 +341,7 @@ function Card({ card, onChat, props }: { card: ChatCard; onChat: (id: MemberId) 
     case "email": return <EmailOut e={e} data={data as EmailResult} />;
     case "seo": return props.siteId ? <SeoOut e={e} data={data as SeoResult} siteId={props.siteId} canEdit={props.canEdit} workId={card.workId} /> : null;
     case "competitors": return <CompetitorsOut e={e} data={data as CompetitorsResult} />;
+    case "reception": return <ReceptionOut e={e} data={data as ReceptionResult} workId={card.workId} canEdit={props.canEdit} />;
     default: return <Link href={`/app/employees/${card.employee}`} className="text-[13.5px] font-semibold underline">Open their desk</Link>;
   }
 }

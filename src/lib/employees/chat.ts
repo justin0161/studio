@@ -25,13 +25,14 @@ export type ChatAction =
   | { kind: "email"; goal: EmailGoal; details: string }
   | { kind: "seo" }
   | { kind: "competitors"; urls: string[] }
+  | { kind: "reception"; message?: string }
   | { kind: "workflows" }
   | { kind: "status" };
 export type ActionKind = ChatAction["kind"];
 
 /** Whose job each thing is. Ghozio, the manager, can ask anyone. */
 export const OWNER: Record<ActionKind, MemberId> = {
-  enquiry: "pip", review: "millie", social: "ziggy", email: "ziggy", seo: "dex", competitors: "scout", workflows: "bruno", status: "bruno",
+  enquiry: "pip", review: "millie", social: "ziggy", email: "ziggy", seo: "dex", competitors: "scout", reception: "dot", workflows: "bruno", status: "bruno",
 };
 export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
 
@@ -44,6 +45,7 @@ export const CHIPS: Record<MemberId, string[]> = {
   dex: ["Check my website in Google", "What can you do?"],
   ziggy: ["Make my social media week", "Write one post about our best seller", "Write a newsletter email", "Write an email about a special offer"],
   scout: ["Compare me with a competitor", "What can you do?"],
+  dot: ["Draft my missed-call text", "What can you do?"],
 };
 
 /** What each teammate says when you open their chat for the first time. */
@@ -55,17 +57,19 @@ export const INTRO: Record<MemberId, string> = {
   dex: "Hi, Dex here. I check how your website looks in Google and write better titles and descriptions. Ask me to check your website.",
   ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, plus emails people actually open. What shall we shout about?",
   scout: "Hi, I'm Scout. Send me a competitor's website or two and I'll show you how you compare and where you can stand out.",
+  dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
 };
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, and Scout to look at your competitors. Just tell me what you need. To teach the team something, start with \"Remember that\".",
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media and emails, Dex to check your website in Google, Scout to look at your competitors, and Dot to text back missed calls. Just tell me what you need. To teach the team something, start with \"Remember that\".",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
   dex: "I check every page of your website for Google and write better titles and descriptions. Say \"check my website\".",
   ziggy: "I can make a whole week of social media, one post about anything you like, or an email: a newsletter, an offer, an event or big news.",
   scout: "Send me up to three competitors' website addresses and I'll compare them with yours.",
+  dot: "I draft text replies to missed calls and customer messages. Say \"draft my missed-call text\", or write \"text back:\" and paste what the customer sent. Phone lines aren't connected yet, so you send the replies yourself for now.",
 };
 
 /* ------------------------------------------------------------------ understanding a message (no AI) */
@@ -93,6 +97,7 @@ export function detectIntent(raw: string): Intent {
   if (/^(hi|hey|hello|hiya|yo|morning|good (morning|afternoon|evening)|afternoon|evening)\b[!. ]*$/.test(t)) return { kind: "hello" };
   if (/\b(what can you do|what do you do|help me|how do you work|what are you for)\b/.test(t)) return { kind: "help" };
   if (/\b(competitor|competition|rival|other businesses)\b/.test(t)) return { kind: "competitors", urls: findUrls(text) };
+  if (/\b(missed call|missed-call|text ?back|text message|sms|whatsapp|voicemail|receptionist)\b/.test(t)) return { kind: "reception", message: pasted(text) };
   if (/\breview/.test(t)) return { kind: "review", message: pasted(text) };
   if (/\b(enquir|inquir|lead|customer message|reply to (this|them|the customer))/.test(t)) return { kind: "enquiry", message: pasted(text) };
   if (/\b(seo|google|search|rank|ranking|titles?|meta)\b/.test(t)) return { kind: "seo" };

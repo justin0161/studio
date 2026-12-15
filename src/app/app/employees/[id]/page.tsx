@@ -13,6 +13,7 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
 import { aiLive } from "@/lib/config";
 import { headers } from "next/headers";
+import { cleanSettings, type ReceptionSettings } from "@/lib/employees/reception";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const e = employeeById((await params).id);
@@ -62,6 +63,16 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   if (e.id === "enquiry") leads = await loadLeads(supabase, ctx, sid);
   if (e.id === "review") reviews = await loadReviews(supabase, ctx, sid);
   if (e.id === "seo") scores = await siteScores(supabase, ctx, sid);
+  // Dot: this website's hours and rules, and the business name for her texts.
+  let reception: ReceptionSettings | undefined, business = "";
+  if (e.id === "reception" && site) {
+    const [{ data: rs }, { data: sd }] = await Promise.all([
+      supabase.from("reception_settings").select("settings").eq("site_id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle(),
+      supabase.from("sites").select("draft").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle(),
+    ]);
+    reception = cleanSettings(rs?.settings);
+    business = sd ? factsFromDoc(normalizeDoc(sd.draft)).name : site.name;
+  }
 
   return (
     <EmployeeDesk
@@ -77,6 +88,8 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       guest={ctx.isGuest}
       initialLead={sp.lead}
       initialReview={sp.review}
+      reception={reception}
+      business={business}
     />
   );
 }

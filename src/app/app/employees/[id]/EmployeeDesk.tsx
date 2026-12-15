@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, Megaphone, Newspaper, Send, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { CompetitorsOut, Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
+import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, EmailOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
   AI_TEAM_PLAN, EMPLOYEES, TEAM, TONES, employeeById,
   type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
@@ -14,11 +14,14 @@ import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/b
 import { setOnDuty, setWorkStatus } from "@/app/actions/employees";
 import { cn, formatDateTime } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
+import { ReceptionPanel, ReceptionPreview } from "@/components/employees/reception/ReceptionPanel";
+import type { ReceptionSettings } from "@/lib/employees/reception";
 
 type Site = { id: string; name: string; live: boolean };
 type Props = {
   employeeId: EmployeeId; sites: Site[]; scores: SiteScore[]; leads: DeskLead[]; reviews: DeskReview[]; work: WorkRow[];
   duty: boolean | null; canEdit: boolean; initialLead?: string; initialReview?: string; locked?: boolean; guest?: boolean;
+  reception?: ReceptionSettings; business?: string;
 };
 type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
@@ -29,6 +32,7 @@ const DONE: Record<EmployeeId, string> = {
   seo: "All checked. Here's how your pages could look in Google.",
   email: "Done. Pick a subject line, then copy the email into your email tool.",
   competitors: "I've had a good look. Here's how you compare, and where you can stand out.",
+  reception: "Here's my text back. Change anything you like, then approve it.",
 };
 const DUTY_TEXT: Partial<Record<EmployeeId, string>> = {
   enquiry: "When you open Ghozio, I draft replies to new enquiries. Nothing is sent without you.",
@@ -174,7 +178,7 @@ export function EmployeeDesk(props: Props) {
       </div>
 
       <div className="mt-4">
-        {props.locked && tab === "work" ? (
+        {props.locked && tab === "work" ? (<>
           <Panel className="relative overflow-hidden p-8 text-center">
             <div aria-hidden className="pointer-events-none absolute -top-24 start-1/2 size-72 -translate-x-1/2 rounded-full blur-3xl" style={{ background: `${e.colors.from}33` }} />
             <p className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold" style={{ background: e.colors.soft, color: e.colors.face }}><Crown className="size-3.5" />{`${AI_TEAM_PLAN} plan`}</p>
@@ -185,7 +189,8 @@ export function EmployeeDesk(props: Props) {
               {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
             </div>
           </Panel>
-        ) : noSites ? (
+          {e.id === "reception" && <div className="mt-4"><ReceptionPreview e={e} /></div>}
+        </>) : noSites ? (
           <Panel className="p-8 text-center">
             <p className="text-[16px] font-semibold">I learn your business from your website.</p>
             <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll get to work.</p>
@@ -193,6 +198,12 @@ export function EmployeeDesk(props: Props) {
           </Panel>
         ) : tab === "history" ? (
           <HistoryList e={e} rows={history} canEdit={props.canEdit} sites={props.sites} onDismiss={(id) => setWork((w) => w.filter((x) => x.id !== id))} />
+        ) : e.id === "reception" && props.reception ? (
+          <div className="space-y-4">
+            <ReceptionPanel e={e} siteId={siteId} business={props.business ?? ""} initial={props.reception} busy={busy} canEdit={props.canEdit}
+              run={(b) => run(b)} go={(g) => <Go e={e} busy={g.busy} disabled={g.disabled} onClick={g.onClick}>{g.children}</Go>} />
+            {out && <ResultBlock e={e} out={out} canEdit={props.canEdit} />}
+          </div>
         ) : (e.id === "enquiry" || e.id === "review") ? (
           <Inbox {...{ e, props, pick, setPick, drafts, busy, run, out, tone, setTone, siteId, setSiteId, name, setName, message, setMessage, rating, setRating, grad }} />
         ) : (
@@ -409,6 +420,7 @@ function ResultBlock({ e, out, canEdit, to, reviewId }: { e: Employee; out: Out;
       {out.r.employee === "seo" && <SeoOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} siteId={out.siteId} canEdit={canEdit} workId={out.workId} />}
       {out.r.employee === "email" && <EmailOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
       {out.r.employee === "competitors" && <CompetitorsOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} />}
+      {out.r.employee === "reception" && <ReceptionOut key={`${out.workId}${out.run}`} e={e} data={out.r.data} workId={out.workId} canEdit={canEdit} />}
     </div>
   );
 }

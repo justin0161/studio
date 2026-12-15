@@ -129,6 +129,12 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Social media", href: "/app/employees/social" }],
   },
   {
+    id: "reception", title: "Reply to missed calls and texts",
+    words: "missed call calls phone text texts sms whatsapp receptionist text back reply voicemail dot after hours opening hours booking lead",
+    answer: "Open **AI employees** and choose **Dot**, your receptionist. Paste what a customer texted, or pick **I miss a call**, and Dot drafts a short text back that asks for their name, postcode and what they need. Approve it to copy it, then send it from your phone. Set your work hours and messages under **Your hours and rules**. Dot can't answer your phone line yet: that's coming soon. This comes with the Business plan.",
+    links: [{ label: "Dot, your receptionist", href: "/app/employees/reception" }],
+  },
+  {
     id: "plans", title: "Plans, upgrades and billing",
     words: "plan plans price pricing upgrade billing pay payment subscription cost free starter pro business agency limit invoice",
     answer: "**Plan & billing** shows your current plan, how much you've used and what each plan includes. Payments aren't connected yet, so upgrades can't be bought in the app at the moment.",

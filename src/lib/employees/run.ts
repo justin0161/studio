@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
+import { cleanSettings, checkReception, draftReception, type ReceptionInput } from "./reception";
 import { readCompetitors, type CompetitorPage } from "./competitors";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeTask } from "@/lib/ai/claude";
@@ -10,14 +11,14 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
 import { AI_TEAM_PLAN, EMAIL_GOALS, employeeById, hasAiTeam, type EmailGoal, type EmployeeId, type EmployeeResult, type Platform, type Tone } from "./roster";
 import { checkCompetitors, draftCompetitors, checkEnquiry, checkSocial, checkEmail, checkSeo, checkReview, draftEnquiry, draftSocial, draftEmail, draftSeo, draftReview, factsFromDoc } from "./work";
-import { competitorsPrompt, enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
+import { receptionPrompt, competitorsPrompt, enquiryPrompt, socialPrompt, emailPrompt, seoPrompt, reviewPrompt } from "./prompts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export type JobInput = {
   employee: string; siteId?: string; tone?: string; name?: string; message?: string; rating?: number;
-  topic?: string; platforms?: string[]; count?: number; goal?: string; details?: string; leadId?: string; reviewId?: string; urls?: string[];
+  topic?: string; platforms?: string[]; count?: number; goal?: string; details?: string; leadId?: string; reviewId?: string; urls?: string[]; afterHours?: boolean;
 };
 export type JobOutcome =
   | { ok: true; result: EmployeeResult; live: boolean; fallback: boolean; workId: string | null }
@@ -72,6 +73,15 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
     pages = read.pages;
   }
 
+  // Dot works from the owner's hours and questions for this website.
+  let call: ReceptionInput = { name: "", message: "", afterHours: false };
+  let desk = cleanSettings(null);
+  if (id === "reception") {
+    call = { name: str(b.name, 120), message: str(b.message, 1600), afterHours: b.afterHours === true };
+    const { data } = await supabase.from("reception_settings").select("settings").eq("site_id", siteId).eq("workspace_id", ctx.workspace.id).maybeSingle();
+    desk = cleanSettings(data?.settings);
+  }
+
   const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter((p): p is Platform => p === "instagram" || p === "facebook" || p === "linkedin");
   const goal: EmailGoal = b.goal === "offer" || b.goal === "event" || b.goal === "announcement" ? b.goal : "newsletter";
   const count = Math.min(3, Math.max(1, Math.round(Number(b.count) || 2)));
@@ -82,6 +92,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const ask: Record<EmployeeId, string> = {
     enquiry: enquiryMsg.message, review: review.body, social: `${topic} social media posts`, email: `${goal} email ${details}`,
     seo: `${f.name} services pages search`, competitors: `competitors ${details} prices services`,
+    reception: call.message || "opening hours parking prices services area",
   };
   f.brain = await brainFor(supabase, ctx.workspace.id, siteId, ask[id]);
 
@@ -94,6 +105,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
     seo: () => ({ prompt: seoPrompt(f), check: (r) => wrap("seo", checkSeo(r, f)), draft: () => ({ employee: "seo", data: draftSeo(f) }), title: () => `Search check for ${site.name}` }),
     email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => wrap("email", checkEmail(r)), draft: () => ({ employee: "email", data: draftEmail(f, goal, details, tone) }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
     competitors: () => ({ prompt: competitorsPrompt(f, pages, details), check: (r) => wrap("competitors", checkCompetitors(r, pages)), draft: () => ({ employee: "competitors", data: draftCompetitors(f, pages) }), title: () => `Competitor check: ${pages.map((p) => p.name).join(", ")}` }),
+    reception: () => ({ prompt: receptionPrompt(f, call, desk), check: (r) => wrap("reception", checkReception(r)), draft: () => ({ employee: "reception", data: draftReception(f, call, desk) }), title: (r) => (call.message ? `Text back to ${(r.employee === "reception" && r.data.lead.name) || call.name || "a customer"}` : "Missed call text-back") }),
   };
   const job = jobs[id]();
 
