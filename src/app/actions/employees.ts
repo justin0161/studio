@@ -7,7 +7,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { normalizeDoc } from "@/lib/site/schema";
-import { cleanText } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, cleanText, hasAiTeam, memberById } from "@/lib/employees/roster";
+import { isHireable } from "@/lib/employees/hires";
 import { saveDraft, type ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,5 +63,18 @@ export async function setOnDuty(employee: "enquiry" | "review", onDuty: boolean)
   const { error } = await supabase.from("employee_duty").upsert({ workspace_id: ctx.workspace.id, site_id: site.id, employee, on_duty: !!onDuty, updated_at: new Date().toISOString() });
   if (error) return { ok: false, error: "Couldn't save that." };
   revalidatePath("/app/employees", "layout");
+  return { ok: true };
+}
+
+/** Hire or fire a teammate for the whole workspace. Ghozio stays whatever happens. */
+export async function setHired(member: string, hired: boolean): Promise<ActionResult> {
+  if (!isHireable(member)) return { ok: false, error: "Unknown team member." };
+  const ctx = await getContext();
+  if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
+  if (!hasAiTeam(ctx.plan)) return { ok: false, error: `The AI team comes with the ${AI_TEAM_PLAN} plan.` };
+  const supabase = await createClient();
+  const { error } = await supabase.from("team_hires").upsert({ workspace_id: ctx.workspace.id, member, hired: !!hired, updated_at: new Date().toISOString() });
+  if (error) return { ok: false, error: `Couldn't update ${memberById(member)?.name ?? "the team"}. Please try again.` };
+  revalidatePath("/app", "layout");
   return { ok: true };
 }

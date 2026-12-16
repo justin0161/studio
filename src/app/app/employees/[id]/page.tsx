@@ -3,7 +3,9 @@ import { getCurrentSite } from "@/lib/current-site";
 import { notFound, redirect } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { DESK_ALIASES, employeeById, hasAiTeam } from "@/lib/employees/roster";
+import { DESK_ALIASES, employeeById, hasAiTeam, memberById } from "@/lib/employees/roster";
+import { loadFired } from "@/lib/employees/hires";
+import { FiredDesk } from "@/components/app/team/FiredDesk";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
 import { SocialStudio } from "@/components/employees/social/SocialStudio";
@@ -33,6 +35,10 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   if (!e) notFound();
   const ctx = await getContext();
   const supabase = await createClient();
+  // A fired teammate's desk is closed until they're hired back.
+  if (hasAiTeam(ctx.plan) && (await loadFired(supabase, ctx.workspace.id)).includes(e.member)) {
+    return <FiredDesk member={memberById(e.member)!} canEdit={canEdit(ctx.role)} />;
+  }
 
   // The desk works on the website the dashboard is showing; switch website from the sidebar.
   const site = await getCurrentSite();

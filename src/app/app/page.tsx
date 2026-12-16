@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Blocks, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
-import { getContext } from "@/lib/data";
+import { canEdit, getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
 import { cn, daysAgo, timeAgo } from "@/lib/utils";
@@ -16,7 +16,9 @@ import { FirstRun } from "@/components/app/FirstRun";
 import { ManagerHome, type ManagerStep } from "@/components/app/ManagerHome";
 import { appById } from "@/lib/apps/catalog";
 import { normalizeAutomations } from "@/lib/apps/automations";
-import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, employeeById, hasAiTeam, type MemberId } from "@/lib/employees/roster";
+import { loadFired } from "@/lib/employees/hires";
+import { TeamWidgets } from "@/components/app/team/TeamWidgets";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
@@ -64,7 +66,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ, readQ] = await Promise.all([
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ, readQ, readyQ, fired] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -78,6 +80,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("employee", "social").not("title", "like", "Trends for%"),
     // When Ghozio last read this website (for the badge on its picture).
     supabase.from("business_brain").select("updated_at").eq("workspace_id", ctx.workspace.id).eq("site_id", id).eq("kind", "website").order("updated_at", { ascending: false }).limit(1),
+    // Drafts waiting, per job, for the team widgets.
+    supabase.from("employee_work").select("employee").eq("site_id", id).eq("status", "ready").limit(1000),
+    loadFired(supabase, ctx.workspace.id),
   ]);
   const lastRead = readQ.data?.[0]?.updated_at as string | undefined;
   const scanLabel = lastRead ? `Read by Ghozio · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Ghozio's view";
@@ -114,6 +119,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const appsOn = installs.filter((a) => a.on).length;
   const team = hasAiTeam(ctx.plan);
   const nf = (n: number) => n.toLocaleString("en-GB");
+  const readyBy: Partial<Record<MemberId, number>> = {};
+  for (const r of readyQ.data ?? []) {
+    const who = employeeById(r.employee as string)?.member;
+    if (who) readyBy[who] = (readyBy[who] ?? 0) + 1;
+  }
 
   // Ghozio's plan: the jobs that get the website live and win customers, in the order a beginner should do them.
   const appOn = (appId: string) => installs.some((a) => a.app!.id === appId && a.on);
@@ -152,7 +162,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   return (
     <div className="animate-fade-up">
       {/* Ghozio and the one thing to do next */}
-      <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} preview={scanning} />
+      <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} preview={scanning}
+        // The team, each acting out their job, with a switch to hire or fire them.
+        team={<TeamWidgets fired={fired} unlocked={team} canEdit={canEdit(ctx.role)} ready={readyBy} siteName={current.name} host={address} />} />
 
       {/* Last 30 days */}
       <div className="mt-9 flex items-end justify-between">

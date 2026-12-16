@@ -18,7 +18,9 @@ const isHere = (path: string, m: Member) => {
  * The whole team as little ghosts in the sidebar. Click one to go to their desk;
  * Ghozio opens his chat instead, because he's the one you talk to.
  */
-export function SidebarTeam({ path, variant, onNavigate }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void }) {
+export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; fired?: string[] }) {
+  // Fired teammates leave the sidebar until they're hired back.
+  const team = TEAM.filter((m) => !fired.includes(m.id));
   if (variant === "rail") {
     const cls = (on: boolean) => cn("group relative flex size-7 items-center justify-center rounded-lg transition", on ? "bg-soft ring-1 ring-line" : "hover:bg-soft");
     const face = "size-6 transition-transform duration-200 group-hover:scale-110";
@@ -30,7 +32,7 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
           <button onClick={toggleCaspa} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} className={cls(false)}>
             <EmployeeAvatar id="caspa" still className={face} />
           </button>
-          {TEAM.map((m) => {
+          {team.map((m) => {
             const on = isHere(path, m);
             return (
               <Link key={m.id} href={deskOf(m)} aria-label={`${m.name}, ${m.title}`} data-tip={`${m.name} · ${m.title}`} data-tip-hint={m.short} aria-current={on ? "page" : undefined} className={cls(on)}>
@@ -60,7 +62,7 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
             <span className={name}>{CASPA.name}</span>
           </button>
         </li>
-        {TEAM.map((m) => {
+        {team.map((m) => {
           const on = isHere(path, m);
           return (
             <li key={m.id}>

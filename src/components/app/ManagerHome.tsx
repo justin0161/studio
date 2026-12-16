@@ -32,13 +32,15 @@ type Props = {
   drafts: number;
   /** Their website, being scanned, shown beside Ghozio on wide screens. */
   preview?: ReactNode;
+  /** Shown between Ghozio and the plan: the team widgets. */
+  team?: ReactNode;
 };
 
 /**
  * Home: Ghozio says the one thing to do next, with a big button to do it and
  * an offer to explain. Under him, the short plan he's working through with you.
  */
-export function ManagerHome({ firstName, siteName, steps, unread, drafts, preview }: Props) {
+export function ManagerHome({ firstName, siteName, steps, unread, drafts, preview, team }: Props) {
   const open = steps.filter((s) => !s.locked);
   const next = open.find((s) => !s.done) ?? null;
   const done = steps.filter((s) => s.done).length;
@@ -104,6 +106,8 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
           </div>
         )}
       </section>
+
+      {team}
 
       {/* The plan, one line per job */}
       <section className="rounded-[24px] bg-panel p-2 shadow-card">

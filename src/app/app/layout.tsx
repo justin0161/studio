@@ -6,6 +6,8 @@ import { getCurrentSite, getWorkspaceCards, getWorkspaceSites } from "@/lib/curr
 import { createClient } from "@/lib/supabase/server";
 import { aiLive } from "@/lib/config";
 import { TEMPLATES, industryOf } from "@/lib/site/templates";
+import { loadFired } from "@/lib/employees/hires";
+import { hasAiTeam } from "@/lib/employees/roster";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
@@ -13,12 +15,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The whole dashboard is about one website at a time, chosen with the switcher in the sidebar.
   const [sites, current, cards] = await Promise.all([getWorkspaceSites(), getCurrentSite(), getWorkspaceCards()]);
   const currentId = current?.id ?? "00000000-0000-0000-0000-000000000000";
-  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }] = await Promise.all([
+  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }, fired] = await Promise.all([
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).is("read_at", null),
     cookies(),
     supabase.from("point_events").select("id,points,note").eq("user_id", ctx.userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).order("installed_at"),
     supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
+    loadFired(supabase, ctx.workspace.id),
   ]);
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
   const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
@@ -34,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, planId: ctx.plan.id, maxWebsites: ctx.plan.max_websites }}
       unreadLeads={count ?? 0}
       brainCount={brainCount ?? 0}
+      firedTeam={hasAiTeam(ctx.plan) ? fired : []}
       demo={!aiLive()}
       points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}
       sites={siteList}

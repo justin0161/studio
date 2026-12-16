@@ -31,6 +31,8 @@ type Props = {
   unreadLeads: number;
   /** How many things the business brain holds for this workspace. */
   brainCount: number;
+  /** Teammates fired from the AI team (they leave the sidebar). */
+  firedTeam: string[];
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
@@ -166,7 +168,7 @@ function Rail(props: SidebarProps) {
             ) : icon(n))}
           </Fragment>
         ))}
-        <SidebarTeam variant="rail" path={path} />
+        <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
         {/* Settings: hover or tab to it and everything inside opens beside the rail. */}
@@ -297,7 +299,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             </ul>
           </div>
         ))}
-        <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} />
+        <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />
       </nav>
       </div>
 
