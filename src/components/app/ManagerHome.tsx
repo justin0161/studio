@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Check, Clock, Crown, Inbox, MessageCircle, PenLine } from "lucide-react";
-import { GhostCharacter, askCaspa } from "@/components/helper/CaspaHelper";
+import { askCaspa } from "@/components/helper/CaspaHelper";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { cn } from "@/lib/utils";
 
 /** One job in the marketing plan. `locked` names the plan it needs, when this account can't do it yet. */
@@ -44,7 +45,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Prop
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 -z-10 size-80 rounded-full bg-accent/[.07] blur-3xl" />
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
           <div className="flex items-center gap-3 sm:block">
-            <GhostCharacter mood={next ? "happy" : "idle"} look={{ x: 0.5, y: 0.05 }} className="size-16 shrink-0 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] sm:size-28" />
+            <EmployeeAvatar id="caspa" mood={next ? "happy" : "idle"} className="size-20 sm:size-32" />
             <p className="text-[13px] font-medium text-ink-3 sm:hidden">Ghozio, your manager</p>
           </div>
           <div className="min-w-0 flex-1">
