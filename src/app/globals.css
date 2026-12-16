@@ -794,8 +794,17 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 @keyframes tw-fly { 0% { transform: translate(-30px, -10px) rotate(-12deg); opacity: 0; } 8% { opacity: 1; } 22% { transform: translate(40px, 30px) rotate(6deg) scale(.8); opacity: 0; } 30% { transform: translate(-30px, -10px); opacity: 0; } 34% { opacity: 1; } 46% { transform: translate(40px, 44px) rotate(6deg) scale(.8); opacity: 0; } 54% { transform: translate(-30px, -10px); opacity: 0; } 58% { opacity: 1; } 70%, 100% { transform: translate(40px, 58px) rotate(6deg) scale(.8); opacity: 0; } }
 /* Fired: the scene stops and greys out. */
 .tw-off .tw-stage, .tw-off .tw-stage * { animation-play-state: paused !important; }
+/* Scenes are drawn at 320x150 and scaled up to fill the bigger cards. */
+/* The top 44px is kept clear for the status pill. */
+.tw-zoom { --tw-z: 1.25; top: calc(50% + 20px); width: calc(100% / var(--tw-z)); height: calc((100% - 40px) / var(--tw-z)); transform: translate(-50%, -50%) scale(var(--tw-z)); }
+[dir="rtl"] .tw-zoom { transform: translate(50%, -50%) scale(var(--tw-z)); }
+@media (min-width: 640px) { .tw-zoom { --tw-z: 1.4; } }
+/* A light running along the foot of a working teammate's scene. */
+.tw-work { background: linear-gradient(90deg, transparent, var(--c1), var(--c2), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: tw-work 2.4s linear infinite; }
+@keyframes tw-work { from { background-position: -100% 0; } to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .tw-stage *, .tw-stage *::after { animation: none !important; }
+  .tw-work { background-position: 50% 0; }
   .tw-stage .tw-mid, .tw-stage .tw-fly, .tw-stage .tw-rise, .tw-stage .tw-hit { display: none; }
   .tw-stage .tw-fill { width: 100%; }
   .tw-stage .tw-ring { stroke-dashoffset: 8; }
