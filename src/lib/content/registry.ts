@@ -8,6 +8,7 @@ import { BLOG_POSTS } from "@/lib/blog";
 import { COMPARISONS } from "@/lib/compare";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { LEARN_ON } from "@/lib/features";
+import { TEAM_HUB, TEAM_PAGES } from "./ai-team";
 
 /**
  * The long-form pages that are live. Everything else in src/lib/content is a finished draft:
@@ -51,6 +52,7 @@ export type PageInfo = { title: string; description: string; kind: string; updat
 const STATIC: Record<string, PageInfo> = {
   "/": { title: "Ghozio: your business, built smarter", description: "Create your website with AI, then manage everything your business needs: bookings, enquiries, customers, reviews and automation.", kind: "Home" },
   "/blog": { title: "Guides for small business websites", description: "Plain-English guides to building, growing and getting found.", kind: "Blog" },
+  "/ai-team": { title: TEAM_HUB.title, description: TEAM_HUB.description, kind: "AI team" },
   "/websites-for": { title: "Websites for every kind of business", description: "What a website needs for your type of business, and how to build it.", kind: "Industries" },
   "/compare": { title: "Compare Ghozio", description: "Ghozio side by side with other website builders.", kind: "Compare" },
   "/alternatives": { title: "Alternatives to closing website builders", description: "Moving from a builder that's shutting down.", kind: "Alternatives" },
@@ -81,6 +83,7 @@ function build(): Map<string, PageInfo> {
   const m = new Map<string, PageInfo>(Object.entries(STATIC));
   for (const id of HUB_TOPICS) m.set(`/blog/topic/${id}`, { title: TOPICS[id].title, description: TOPICS[id].description, kind: "Guides" });
   for (const a of ALL_BLOG) m.set(`/blog/${a.slug}`, { title: a.title, description: a.description, kind: "Guide", updated: a.updated ?? a.published });
+  for (const t of TEAM_PAGES) m.set(`/ai-team/${t.slug}`, { title: t.seoTitle, description: t.description, kind: "AI employee", updated: t.updated });
   for (const a of INDUSTRIES) m.set(`/websites-for/${a.slug}`, { title: a.title, description: a.description, kind: "For your business", updated: a.updated ?? a.published });
   for (const a of GLOSSARY) m.set(`/glossary/${a.slug}`, { title: a.title, description: a.description, kind: "Glossary", updated: a.updated ?? a.published });
   for (const a of ANNOUNCEMENTS) m.set(`/press/${a.slug}`, { title: a.title, description: a.description, kind: "News", updated: a.updated ?? a.published });

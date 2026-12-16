@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { DOMAINS, parseBaseUrl, pressHref } from "@/lib/domains";
 import { PAGES } from "@/lib/content/registry";
 
-const PRIORITY: Record<string, number> = { Home: 1, Guide: 0.7, "For your business": 0.8, Glossary: 0.6, News: 0.5, "Free tool": 0.8, Compare: 0.8, Alternatives: 0.8 };
+const PRIORITY: Record<string, number> = { Home: 1, Guide: 0.7, "For your business": 0.8, Glossary: 0.6, News: 0.5, "Free tool": 0.8, Compare: 0.8, Alternatives: 0.8, "AI team": 0.9, "AI employee": 0.9 };
 
 // The marketing pages, for search engines. Addresses come from the deployment's public URL
 // settings; with none set there's no address to list, so the sitemap is empty.

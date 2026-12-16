@@ -1,5 +1,7 @@
 // The AI team on the marketing site: a line-up in the hero, and a full introduction further down.
 import { ArrowRight, Check } from "lucide-react";
+import { teamPath } from "@/lib/content/ai-team";
+import { marketingHref } from "@/lib/domains";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, CASPA, TEAM, type Member } from "@/lib/employees/roster";
 import { appHref } from "@/lib/domains";
@@ -42,7 +44,8 @@ export function HeroJobs() {
     <div className="mx-auto mt-14 max-w-5xl text-start">
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TEAM.map((m) => (
-          <li key={m.id} className="emp-host flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
+          <li key={m.id} className="emp-host relative flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)] transition hover:ring-black/[.12]">
+            <a href={marketingHref(teamPath(m.id))} aria-label={`Meet ${m.name}`} className="absolute inset-0 z-10 rounded-2xl" />
             <EmployeeAvatar id={m.id} still className="size-12 shrink-0" />
             <span className="min-w-0">
               <span className="block text-[15px] font-semibold">{m.name} <span className="text-[12.5px] font-medium" style={{ color: m.colors.rim }}>{`· ${m.title}`}</span></span>
@@ -85,6 +88,7 @@ export function TeamSection() {
             <h3 className="mt-2 text-[2.4rem] font-semibold leading-none tracking-[-0.04em] sm:text-[3rem]">{CASPA.name}</h3>
             <p className="mt-3 text-[1.25rem] italic text-white/85">&ldquo;{CASPA.catchphrase}&rdquo;</p>
             <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/70">{CASPA.traits} {CASPA.today}</p>
+            <a href={marketingHref(teamPath(CASPA.id))} className="mt-5 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">{`Meet ${CASPA.name}`}<ArrowRight className="size-4" /></a>
           </div>
         </div>
 
@@ -103,6 +107,8 @@ export function TeamSection() {
               <p className="relative mt-4 flex gap-2 border-t border-black/[.06] pt-4 text-[13.5px] leading-snug text-[#4a4658]">
                 <Check className="mt-0.5 size-4 shrink-0" style={{ color: m.colors.rim }} />{m.today}
               </p>
+              <span className="relative mt-4 inline-flex items-center gap-1.5 self-center text-[14px] font-semibold text-[#151420]">{`Meet ${m.name}`}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" /></span>
+              <a href={marketingHref(teamPath(m.id))} aria-label={`Meet ${m.name}`} className="absolute inset-0 z-10 rounded-[26px]" />
             </li>
           ))}
         </ul>

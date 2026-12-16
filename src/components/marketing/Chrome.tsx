@@ -1,13 +1,71 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu } from "lucide-react";
 import { Logo } from "@/components/ui";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { TEAM_ORDER, teamPageFor, teamPath } from "@/lib/content/ai-team";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
 
+/** The AI team dropdown: every teammate, with a link to their own page. Works without JavaScript (a native <details>). */
+export function TeamMenu({ className = "", align = "center" }: { className?: string; align?: "center" | "start" }) {
+  const [boss, ...team] = TEAM_ORDER;
+  return (
+    <details name="mk-nav" className={`group relative ${className}`}>
+      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420] [&::-webkit-details-marker]:hidden">
+        AI team<ChevronDown className="size-3.5 transition group-open:rotate-180" />
+      </summary>
+      <div className={`absolute top-11 z-40 w-[min(700px,calc(100vw-2rem))] rounded-3xl ${align === "start" ? "start-0" : "left-1/2 -translate-x-1/2"} bg-white p-2.5 text-start shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]`}>
+        <a href={marketingHref(teamPath(boss.id))} className="emp-host flex items-center gap-3.5 rounded-2xl bg-[linear-gradient(120deg,#f3edff,#faf8ff)] p-3 transition hover:bg-[#efe7ff]">
+          <EmployeeAvatar id={boss.id} still className="size-14" />
+          <span className="min-w-0">
+            <span className="block text-[15.5px] font-semibold text-[#151420]">{boss.name} <span className="text-[12.5px] font-semibold text-[#7428ea]">{`· ${teamPageFor(boss.id).role}`}</span></span>
+            <span className="block text-[13px] text-[#4a4658]">Plans your next steps and hands jobs to the team. Free on every plan.</span>
+          </span>
+        </a>
+        <ul className="mt-1.5 grid grid-cols-1 gap-0.5 sm:grid-cols-3">
+          {team.map((m) => (
+            <li key={m.id}>
+              <a href={marketingHref(teamPath(m.id))} className="emp-host flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-[#f4f2ee]">
+                <EmployeeAvatar id={m.id} still className="size-10" />
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-semibold leading-tight text-[#151420]">{m.name}</span>
+                  <span className="block text-[12.5px] leading-tight text-[#77748a]">{m.short}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={marketingHref("/ai-team")} className="mt-1.5 flex items-center justify-between rounded-2xl border-t border-black/[.06] px-3 pb-1.5 pt-3 text-[14px] font-semibold text-[#3a2fb4] hover:text-[#151420]">
+          Meet the whole AI team<ArrowRight className="size-4" />
+        </a>
+      </div>
+    </details>
+  );
+}
+
+/** The AI team as a compact list, for phone menus. */
+export function TeamMenuList() {
+  return (
+    <>
+      <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">AI team</p>
+      <ul className="grid grid-cols-2 gap-0.5 px-1">
+        {TEAM_ORDER.map((m) => (
+          <li key={m.id}>
+            <a href={marketingHref(teamPath(m.id))} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[14.5px] font-medium hover:bg-[#f4f2ee]">
+              <EmployeeAvatar id={m.id} still className="size-8" />{m.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={marketingHref("/ai-team")} className="mx-1 mt-0.5 flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[14.5px] font-semibold text-[#3a2fb4] hover:bg-[#f4f2ee]">Meet the whole team<ArrowRight className="size-3.5" /></a>
+    </>
+  );
+}
+
 /** The Resources dropdown. Works without JavaScript (a native <details>). */
 export function ResourcesMenu({ className = "" }: { className?: string }) {
   return (
-    <details className={`group relative ${className}`}>
+    <details name="mk-nav" className={`group relative ${className}`}>
       <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420] [&::-webkit-details-marker]:hidden">
         Resources<ChevronDown className="size-3.5 transition group-open:rotate-180" />
       </summary>
@@ -33,6 +91,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
           {section && <a href={section.href} className="hidden truncate border-s border-black/10 ps-3 text-[15px] font-semibold text-[#151420] sm:block">{section.label}</a>}
         </div>
         <nav className="hidden items-center text-[14.5px] text-[#4a4658] md:flex">
+          <TeamMenu />
           <ResourcesMenu />
           <a href={marketingHref("/#pricing")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">Pricing</a>
         </nav>
@@ -40,6 +99,17 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
           <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
           <a href={appHref("/login")} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
           <a href={appHref("/app/create")} className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#151420] px-4 text-sm font-semibold text-white transition hover:bg-[#2b2938] sm:px-5">Start free<ArrowRight className="size-3.5" /></a>
+          <details className="group relative md:hidden">
+            <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+            <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
+              <TeamMenuList />
+              <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">Resources</p>
+              {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block rounded-xl px-4 py-2.5 text-[15px] font-medium hover:bg-[#f4f2ee]">{r.label}</a>)}
+              <div className="my-1 border-t border-black/[.06]" />
+              <a href={marketingHref("/#pricing")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Pricing</a>
+              <a href={appHref("/login")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
+            </div>
+          </details>
         </div>
       </div>
     </header>
@@ -56,6 +126,7 @@ export function MarketingFooter() {
             <p className="mt-3 max-w-xs text-sm text-[#77748a]">Build your website with AI, then run your business from it. Made in the UK.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-2.5 text-sm sm:grid-cols-3">
+            <a href={marketingHref("/ai-team")} className="text-[#4a4658] hover:text-[#151420]">AI team</a>
             {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}
             <a href={marketingHref("/")} className="text-[#4a4658] hover:text-[#151420]">Home</a>
             <a href={marketingHref("/#pricing")} className="text-[#4a4658] hover:text-[#151420]">Pricing</a>

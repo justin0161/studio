@@ -9,7 +9,7 @@ import {
 import { guestAccess } from "@/lib/config";
 import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
-import { ResourcesMenu } from "@/components/marketing/Chrome";
+import { ResourcesMenu, TeamMenu, TeamMenuList } from "@/components/marketing/Chrome";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { generateDemoSite } from "@/lib/site/demo-generator";
@@ -113,7 +113,7 @@ export const metadata: Metadata = {
   description: "Meet Ghozio and your AI team: they learn your business from your website, reply to enquiries and reviews, plan posts and check your Google listing. Start free.",
 };
 
-const NAV: [string, string][] = [["AI team", "#team"], ["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
 
 export default async function Home() {
   const supabase = await createClient();
@@ -138,6 +138,7 @@ export default async function Home() {
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Ghozio home"><Logo className="text-[19px]" /></Link>
           <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
+            <TeamMenu align="start" />
             {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
             <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">About</Link>
             <ResourcesMenu />
@@ -149,7 +150,9 @@ export default async function Home() {
             <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative lg:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
-              <div className="absolute end-0 top-12 max-h-[80vh] w-64 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
+              <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
+                <TeamMenuList />
+                <div className="my-1 border-t border-black/[.06]" />
                 {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
                 <Link href={marketingHref("/about")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">About</Link>
                 <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">Resources</p>

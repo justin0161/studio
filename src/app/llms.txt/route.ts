@@ -5,7 +5,8 @@ import { PAGES } from "@/lib/content/registry";
 export const dynamic = "force-static";
 
 const GROUPS: [string, string[]][] = [
-  ["Main pages", ["Home", "About", "Enterprise", "Courses", "Press", "Blog", "Industries", "Glossary", "Compare", "Alternatives", "Free tools"]],
+  ["Main pages", ["Home", "AI team", "About", "Enterprise", "Courses", "Press", "Blog", "Industries", "Glossary", "Compare", "Alternatives", "Free tools"]],
+  ["Your AI team: one page for each AI employee", ["AI employee"]],
   ["Guides", ["Guides", "Guide"]],
   ["Websites for your kind of business", ["For your business"]],
   ["Free tools", ["Free tool"]],
@@ -19,7 +20,7 @@ export function GET() {
   const lines = [
     "# Ghozio",
     "",
-    "> Ghozio helps small businesses build a website with AI, then run the business from it: bookings, events, enquiries, customers, reviews, email sign-ups and automation, all in one place. There is a free plan with no card needed. Paid plans and connecting your own domain are coming soon; free websites get an address on caspa.website.",
+    "> Ghozio helps small businesses build a website with AI, then run the business from it with an AI team: Ghozio the AI manager, plus AI employees for enquiries, reviews, social media, SEO, competitor research, missed calls, ads, email marketing and workflows. It also handles bookings, events, enquiries, customers, reviews, email sign-ups and automation, all in one place. There is a free plan with no card needed. Paid plans and connecting your own domain are coming soon; free websites get an address on caspa.website.",
     "",
   ];
   for (const [heading, kinds] of GROUPS) {
