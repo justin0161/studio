@@ -17,6 +17,8 @@ import { normalizeAutomations } from "@/lib/apps/automations";
 import { AI_TEAM_PLAN, employeeById, hasAiTeam, type MemberId } from "@/lib/employees/roster";
 import { loadFired } from "@/lib/employees/hires";
 import { TeamWidgets } from "@/components/app/team/TeamWidgets";
+import { BrainWidget } from "@/components/brain/BrainWidget";
+import { loadBrain } from "@/lib/brain-load";
 import { siteAddress } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
@@ -34,6 +36,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
+  // The business brain for this website (its own notes plus the ones for every website), for the widget.
+  const brainP = loadBrain(supabase, ctx.workspace.id, id);
   const [siteQ, unreadQ, domainsQ, appsQ, draftsQ, brainQ, socialQ, readQ, readyQ, fired] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -49,6 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("employee_work").select("employee").eq("site_id", id).eq("status", "ready").limit(1000),
     loadFired(supabase, ctx.workspace.id),
   ]);
+  const brain = await brainP;
   const lastRead = readQ.data?.[0]?.updated_at as string | undefined;
   const scanLabel = lastRead ? `Read by Ghozio · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Ghozio's view";
 
@@ -113,7 +118,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       {/* Ghozio and the one thing to do next */}
       <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} preview={scanning}
         // The team, each acting out their job, with a switch to hire or fire them.
-        team={<TeamWidgets fired={fired} unlocked={team} canEdit={canEdit(ctx.role)} ready={readyBy} siteName={current.name} host={address} />} />
+        team={<>
+          <BrainWidget entries={brain} />
+          <TeamWidgets fired={fired} unlocked={team} canEdit={canEdit(ctx.role)} ready={readyBy} siteName={current.name} host={address} />
+        </>} />
     </div>
   );
 }
