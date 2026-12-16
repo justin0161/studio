@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { Bell, Blocks, Bot, Brain, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { SPACE_COOKIE, SPACE_HOME, spaceOf, type Space } from "@/lib/spaces";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,8 @@ type Props = {
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
+  /** The side last used (from the cookie), for pages that belong to both. */
+  space: Space;
 };
 
 type Icon = ComponentType<{ className?: string }>;
@@ -68,38 +71,52 @@ function useShortcutLabel() {
   return useSyncExternalStore(noop, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"), () => "⌘K");
 }
 
-/** Hover label for icons in the narrow rail. */
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
-const HOME = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
-/** One menu for everything: the everyday pages first, then the website, then Settings at the foot. */
-const NAV: Group[] = [
-  { title: "", items: [
-    HOME,
+/** Two sides, two short menus. Website: build it and run it. Marketing: Ghozio and the AI team win customers. */
+const NAV: Record<Space, Group[]> = {
+  website: [{ title: "", items: [
+    { href: "/app/website", label: "Overview", icon: LayoutDashboard, match: ["/app/website"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
-    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
-    { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] },
-  ] },
-  { title: "Website", items: [
+    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
     { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
-  ] },
-];
+    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+  ] }],
+  marketing: [{ title: "", items: [
+    { href: "/app", label: "Overview", icon: LayoutDashboard, match: ["/app"] },
+    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
+    { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
+    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
+    { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+  ] }],
+};
+const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
   { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
-  { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-  { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
 ];
+const SPACES: { id: Space; label: string; icon: Icon; about: string }[] = [
+  { id: "website", label: "Website", icon: Globe, about: "Build and run your website" },
+  { id: "marketing", label: "Marketing", icon: Megaphone, about: "Ghozio and your AI team win you customers" },
+];
+/** The side this page belongs to, or the one you were last on for pages that are on both. */
+function useSpace(fallback: Space): Space {
+  const path = usePathname();
+  const own = spaceOf(path);
+  useEffect(() => {
+    if (own) document.cookie = `${SPACE_COOKIE}=${own}; path=/; max-age=31536000; samesite=lax`;
+  }, [own]);
+  return own ?? fallback;
+}
 const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
-function useNav(props: Props) {
-  return NAV.map((g) => ({
+function useNav(props: Props, space: Space) {
+  return NAV[space].map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -119,10 +136,34 @@ function useSettings(props: Props): NavItem[] {
   ];
 }
 
+/** Website | Marketing: the one choice that decides what the menu shows. */
+function SpaceToggle({ space, onNavigate }: { space: Space; onNavigate?: () => void }) {
+  const about = SPACES.find((x) => x.id === space)!.about;
+  return (
+    <div>
+      <div role="group" aria-label="Side of the app" className="grid grid-cols-2 gap-0.5 rounded-xl bg-soft p-0.5">
+        {SPACES.map((x) => {
+          const on = x.id === space;
+          const I = x.icon;
+          return (
+            <Link key={x.id} href={SPACE_HOME[x.id]} onClick={onNavigate} aria-current={on ? "true" : undefined}
+              className={cn("flex h-8 items-center justify-center gap-1.5 rounded-[10px] text-[13px] font-semibold transition",
+                on ? "bg-panel text-ink shadow-sm ring-1 ring-line" : "text-ink-3 hover:text-ink")}>
+              <I className={cn("size-[15px]", on && (x.id === "website" ? "text-[#0ea5e9]" : "text-accent"))} />{x.label}
+            </Link>
+          );
+        })}
+      </div>
+      <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-ink-3">{about}</p>
+    </div>
+  );
+}
+
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
   const path = usePathname();
-  const groups = useNav(props);
+  const space = useSpace(props.space);
+  const groups = useNav(props, space);
   const settings = useSettings(props);
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
   // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
@@ -145,6 +186,18 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
+      <div role="group" aria-label="Side of the app" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
+        {SPACES.map((x) => {
+          const on = x.id === space;
+          const I = x.icon;
+          return (
+            <Link key={x.id} href={SPACE_HOME[x.id]} aria-label={x.label} aria-current={on ? "true" : undefined} data-tip={x.label} data-tip-hint={x.about}
+              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-ink shadow-sm ring-1 ring-line" : "text-ink-3 hover:text-ink")}>
+              <I className={cn("size-[17px]", on && (x.id === "website" ? "text-[#0ea5e9]" : "text-accent"))} />
+            </Link>
+          );
+        })}
+      </div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
       </button>
@@ -168,9 +221,10 @@ function Rail(props: SidebarProps) {
             ) : icon(n))}
           </Fragment>
         ))}
-        <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />
+        {space === "marketing" && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
+        {icon(NOTES)}
         {/* Settings: hover or tab to it and everything inside opens beside the rail. */}
         <li className="group/set relative">
           <Link href="/app/settings" aria-label="Settings" aria-current={settingsOn ? "page" : undefined} aria-haspopup="menu"
@@ -210,7 +264,8 @@ function Rail(props: SidebarProps) {
 function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
-  const groups = useNav(props);
+  const space = useSpace(props.space);
+  const groups = useNav(props, space);
   const settings = useSettings(props);
   const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
@@ -270,7 +325,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
-        {current && (
+        <SpaceToggle space={space} onNavigate={onNavigate} />
+        {current && space === "website" && (
           <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
             className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
             <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
@@ -299,11 +355,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             </ul>
           </div>
         ))}
-        <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />
+        {space === "marketing" && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
       </nav>
       </div>
 
       <div className="shrink-0 border-t border-line/70 px-3 pb-3 pt-2">
+        <div className="mb-0.5">{row(NOTES)}</div>
         {/* Settings opens in place, so the menu above stays short. */}
         <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} aria-controls="sidebar-settings"
           className={cn("group flex h-8 w-full items-center gap-2 rounded-lg ps-1.5 pe-2 text-[13.5px] transition", inSettings && !settingsOpen ? "bg-soft font-semibold text-ink" : "font-medium text-ink-2 hover:bg-soft/70 hover:text-ink")}>
@@ -350,7 +407,11 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const parts = path.split("/").filter(Boolean); // ["app", ...]
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
-  if (!top) crumbs.push({ label: "Home" });
+  // Every page on one side starts with that side, so you always know which half of the app you're in.
+  const side = spaceOf(path);
+  if (side) crumbs.push({ label: side === "website" ? "Website" : "Marketing", href: path === SPACE_HOME[side] ? undefined : SPACE_HOME[side] });
+  if (!top || top === "website") crumbs.push({ label: "Overview" });
+  else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });
   else if (top === "create") crumbs.push({ label: "All websites", href: "/app/sites" }, { label: "New website" });
   else if (top === "templates") {
@@ -366,7 +427,8 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     crumbs.push({ label: "Apps", href: parts[2] ? "/app/apps" : undefined });
     const app = parts[2] && appById(parts[2]);
     if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
-  } else if (top === "employees") {
+  } else if (top === "employees" && parts[2] === "social") crumbs.push({ label: "Social media" });
+  else if (top === "employees") {
     crumbs.push({ label: "AI employees", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });

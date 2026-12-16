@@ -16,7 +16,8 @@ export type PaletteTemplate = { id: string; name: string; kind: string };
 type Entry = { id: string; group: string; label: string; hint?: string; href: string; icon: ComponentType<{ className?: string }>; words: string };
 
 const PAGES: Omit<Entry, "group" | "words">[] = [
-  { id: "p-home", label: "Home", hint: "This website's dashboard", href: "/app", icon: Home },
+  { id: "p-home", label: "Marketing overview", hint: "Ghozio and your AI team", href: "/app", icon: Home },
+  { id: "p-website", label: "Website overview", hint: "Your website at a glance", href: "/app/website", icon: Globe },
   { id: "p-sites", label: "All websites", href: "/app/sites", icon: LayoutGrid },
   { id: "p-templates", label: "Themes Library", href: "/app/templates", icon: LayoutTemplate },
   { id: "p-hosting", label: "Server & domains", href: "/app/hosting", icon: Server },
