@@ -18,6 +18,7 @@ import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
 import { SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
+import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { LEARN_ON, POINTS_ON } from "@/lib/features";
@@ -28,6 +29,8 @@ type Props = {
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string; planId: string; maxWebsites: number };
   unreadLeads: number;
+  /** How many things the business brain holds for this workspace. */
+  brainCount: number;
   demo: boolean;
   points: { balance: number; latest: { id: string; points: number; note: string | null } | null };
   sites: PaletteSite[];
@@ -74,6 +77,7 @@ const NAV: Group[] = [
     { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
     { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
     { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] },
   ] },
   { title: "Website", items: [
@@ -86,7 +90,6 @@ const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
   { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
   { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
-  { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
   { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
 ];
 const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
@@ -106,7 +109,7 @@ function useNav(props: Props) {
   }));
 }
 
-/** Settings and what's inside it: account, plan, server, business brain, workflows (and what's switched on). */
+/** Settings and what's inside it: account, plan, server, workflows (and what's switched on). */
 function useSettings(props: Props): NavItem[] {
   return [
     ...SETTINGS_ITEMS,
@@ -384,7 +387,25 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   return crumbs;
 }
 
-function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
+/** The business brain, always one click away: a little brain that thinks, with how much it knows. */
+function BrainButton({ count, compact }: { count: number; compact?: boolean }) {
+  const path = usePathname();
+  const on = isActive(path, ["/app/brain"]);
+  const hint = count === 0 ? "Teach it about your business" : count === 1 ? "Knows 1 thing about your business" : `Knows ${count.toLocaleString("en-GB")} things about your business`;
+  return (
+    <Link href="/app/brain" aria-label={`My business brain. ${hint}`} aria-current={on ? "page" : undefined}
+      data-tip={compact ? undefined : "My business brain"} data-tip-hint={compact ? undefined : hint} data-tip-side="bottom"
+      className={cn("brain-btn relative flex items-center gap-1.5 rounded-lg transition", compact ? "p-1.5" : "h-9 pe-2.5 ps-1.5", on ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+      <BrainArt className={compact ? "size-7" : "size-7"} />
+      {!compact && <span className="text-[12.5px] font-semibold">Brain</span>}
+      {count > 0 && (
+        <span className={cn("rounded-full bg-accent px-1.5 text-[10.5px] font-semibold leading-[16px] text-white tabular-nums", compact && "absolute -end-0.5 -top-0.5 ring-2 ring-canvas")}>{count > 99 ? "99+" : count}</span>
+      )}
+    </Link>
+  );
+}
+
+function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "brainCount" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
@@ -422,11 +443,12 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
 
       <div className="flex flex-1 items-center justify-end gap-1">
         {user.isGuest && (
-          <Link href="/signup" className="me-1 inline-flex h-8 items-center rounded-lg px-3 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-line transition hover:bg-soft">Save your work</Link>
+          <Link href="/signup" className="me-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-line transition hover:bg-soft">Save your work</Link>
         )}
         {!user.isGuest && workspace.planId === "free" && (
-          <Link href="/app/billing" className="me-1 inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
+          <Link href="/app/billing" className="me-1 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
+        <BrainButton count={brainCount} />
         <AskCaspaButton />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} data-tip="Enquiries" data-tip-hint={unreadLeads ? (unreadLeads === 1 ? "1 new message" : `${unreadLeads} new messages`) : "No new messages"} data-tip-side="bottom"
           className="relative flex size-9 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -492,6 +514,7 @@ export function AppShell(props: Props) {
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
+          <BrainButton count={props.brainCount} compact />
           <AskCaspaButton onClick={() => setDrawer(false)} />
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
@@ -512,7 +535,7 @@ export function AppShell(props: Props) {
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
-          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
+          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
           <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
         </div>
       </div>

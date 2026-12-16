@@ -731,3 +731,17 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
   .sticky-note, .sticky-note:hover, .sticky-note:focus-within { transform: none; }
   .animate-note-stick, .animate-note-peel { animation: none; }
 }
+
+/* The business brain drawing: a soft glow that breathes and sparks of thought that twinkle. */
+.brain-art .brain-node { opacity: .9; }
+.brain-live .brain-glow { animation: brain-breathe 3.2s ease-in-out infinite; transform-origin: 60px 50px; }
+.brain-live .brain-node { animation: brain-spark 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.brain-live .brain-body { animation: brain-bob 4.5s ease-in-out infinite; }
+@keyframes brain-breathe { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes brain-spark { 0%, 100% { opacity: .25; transform: scale(.6); } 45% { opacity: 1; transform: scale(1.25); } }
+@keyframes brain-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.brain-btn:hover .brain-body { animation-duration: 1.6s; }
+.brain-btn:hover .brain-node { animation-duration: 1s; }
+@media (prefers-reduced-motion: reduce) {
+  .brain-live .brain-glow, .brain-live .brain-node, .brain-live .brain-body { animation: none; }
+}
