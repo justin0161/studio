@@ -16,6 +16,8 @@ import { AppIcon } from "@/components/app/AppIcon";
 import { appById } from "@/lib/apps/catalog";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
+import { WebsitesGallery, type GalleryWebsite } from "@/components/app/WebsitesGallery";
+import { canEdit } from "@/lib/data";
 
 export const metadata: Metadata = { title: "My website" };
 
@@ -69,6 +71,12 @@ export default async function WebsiteHome() {
     // When Ghozio last read this website (for the badge on its picture).
     supabase.from("business_brain").select("updated_at").eq("workspace_id", ctx.workspace.id).eq("site_id", id).eq("kind", "website").order("updated_at", { ascending: false }).limit(1),
   ]);
+  // Every website in every workspace you belong to, newest first, for the gallery.
+  const wsIds = ctx.workspaces.map((w) => w.id);
+  const [{ data: allSites }, { data: allDomains }] = await Promise.all([
+    supabase.from("sites").select("id,workspace_id,name,slug,status,source_type,source_url,draft,photo:draft->pages->0->sections->0->props->>image").in("workspace_id", wsIds).neq("status", "archived").order("updated_at", { ascending: false }).limit(12),
+    supabase.from("domains").select("site_id,hostname").in("workspace_id", wsIds).eq("status", "active"),
+  ]);
   const lastRead = readQ.data?.[0]?.updated_at as string | undefined;
   const scanLabel = lastRead ? `Read by Ghozio · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Ghozio's view";
 
@@ -119,6 +127,29 @@ export default async function WebsiteHome() {
       </Link>
     );
 
+  const gallery: GalleryWebsite[] = (allSites ?? []).map((s) => {
+    const connected = s.source_type === "connected" ? (s.source_url as string) : null;
+    const isLive = s.status === "published";
+    const d = normalizeDoc(s.draft);
+    const photo = typeof s.photo === "string" && s.photo.startsWith("https://") ? s.photo : null;
+    return {
+      id: s.id as string,
+      name: s.name as string,
+      workspaceId: s.workspace_id as string,
+      workspaceName: ctx.workspaces.find((w) => w.id === s.workspace_id)?.name ?? "",
+      address: connected ? siteHost(connected) : (allDomains ?? []).find((x) => x.site_id === s.id)?.hostname ?? siteAddress(s.slug as string),
+      status: connected ? (isLive ? "Connected" : "Not connected") : isLive ? "Live" : "Draft",
+      live: isLive,
+      editHref: connected ? `/app/connect/${s.id}` : `/editor/${s.id}`,
+      preview: connected
+        ? (photo
+          // eslint-disable-next-line @next/next/no-img-element -- a picture from the owner's own website
+          ? <img src={photo} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+          : <span className="flex size-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-accent)_18%,transparent),transparent_60%)]"><Link2 className="size-8 text-accent" /></span>)
+        : <Thumbnail aspect={0.625}><SiteRenderer doc={d} page={d.pages[0]} basePath="#" mode="thumb" /></Thumbnail>,
+    };
+  });
+
   const quick = [
     { href: "/app/analytics", icon: BarChart3, title: "Analytics", text: "Who visits and how they found you" },
     { href: "/app/templates", icon: LayoutTemplate, title: "Themes Library", text: "Try a new look" },
@@ -133,6 +164,8 @@ export default async function WebsiteHome() {
         <h1 className="mt-0.5 text-[clamp(1.6rem,3.2vw,2.1rem)] font-semibold tracking-[-0.035em]">{current.name}</h1>
         <p className="mt-1 text-[14.5px] text-ink-3">{ext ? "Your website, connected. See who visits and answer their messages here." : "Build it, edit it and see who visits. Everything about your website is on this side."}</p>
       </header>
+
+      <WebsitesGallery sites={[...gallery.filter((g) => g.id === id), ...gallery.filter((g) => g.id !== id)]} currentId={id} currentWorkspaceId={ctx.workspace.id} canCreate={canEdit(ctx.role)} />
 
       {/* The website itself, always being scanned, with what you can do to it */}
       <section className="grid overflow-hidden rounded-[24px] bg-panel shadow-card lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">

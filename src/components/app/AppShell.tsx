@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
 import { SPACE_COOKIE, SPACE_HOME, spaceOf, type Space } from "@/lib/spaces";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -77,10 +77,8 @@ const NAV: Record<Space, Group[]> = {
   website: [{ title: "", items: [
     { href: "/app/website", label: "Overview", icon: LayoutDashboard, match: ["/app/website"] },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
     { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
     { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
-    { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
   ] }],
   marketing: [{ title: "", items: [
     { href: "/app", label: "Overview", icon: LayoutDashboard, match: ["/app"] },
