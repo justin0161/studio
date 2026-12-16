@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, GripHorizontal, Loader2, Lock, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowUp, Check, GripHorizontal, Loader2, Lock, MessageCircle, Plus, Trash2, Undo2, X } from "lucide-react";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { askCaspa } from "@/components/helper/CaspaHelper";
 import { addNote, deleteNote, orderNotes, updateNote } from "@/app/actions/notes";
-import { NOTE_BODY_MAX, NOTE_COLORS, moveId, noteTilt, type NoteColor, type PersonalNote } from "@/lib/notes";
+import { NOTE_BODY_MAX, NOTE_COLORS, moveId, noteTilt, searchNotes, type NoteColor, type NoteMatch, type PersonalNote } from "@/lib/notes";
 import { cn } from "@/lib/utils";
 
 const COLORS = Object.keys(NOTE_COLORS) as NoteColor[];
@@ -27,6 +29,8 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
   const [adding, setAdding] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
+  // What Ghozio found for the last question: those notes light up on the board.
+  const [found, setFound] = useState<string[] | null>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const pending = useRef(new Map<string, string>());
   const boxes = useRef(new Map<string, HTMLTextAreaElement>());
@@ -160,9 +164,10 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-3"><Lock className="size-3.5" />Only you can see these. Your AI team never reads them.</p>
+        <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-3"><Lock className="size-3.5" />Only you can see these. Ghozio reads them for you; the rest of your AI team never does.</p>
         <p className="text-[13px] tabular-nums text-ink-3">{notes.length === 1 ? "1 note" : `${notes.length} notes`}</p>
       </div>
+      <AskGhozio notes={notes} onFound={setFound} />
       {error && <p role="alert" className="mb-4 rounded-xl bg-bad-soft px-3.5 py-2.5 text-[13.5px] text-bad">{error}</p>}
 
       <div className="notes-board rounded-[28px] p-4 ring-1 ring-inset ring-line sm:p-8">
@@ -192,9 +197,10 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
             return (
               <li key={n.id} onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverId(n.id); } }} onDragLeave={() => setOverId((o) => (o === n.id ? null : o))} onDrop={(e) => { e.preventDefault(); drop(n.id); }}
                 className={cn("relative", overId === n.id && dragId !== n.id && "before:absolute before:-inset-2 before:rounded-xl before:border-2 before:border-dashed before:border-accent/50")}>
-                <article
+                <article data-note={n.id}
                   className={cn("sticky-note group/note relative flex aspect-square w-full flex-col rounded-[3px] transition duration-200 focus-within:z-10",
-                    fresh === n.id && "animate-note-stick", peeling === n.id && "animate-note-peel", dragId === n.id && "opacity-40")}
+                    fresh === n.id && "animate-note-stick", peeling === n.id && "animate-note-peel", dragId === n.id && "opacity-40",
+                    found && (found.includes(n.id) ? "note-found z-10" : "opacity-35 saturate-50"))}
                   style={{ "--tilt": `${noteTilt(n.id)}deg`, background: `linear-gradient(172deg, ${c.top} 0%, ${c.bottom} 100%)`, color: c.ink } as React.CSSProperties}>
                   {/* the tape that holds it on: also the handle to move it */}
                   <span data-grip={n.id} role="button" tabIndex={0} draggable
@@ -244,4 +250,97 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
       )}
     </div>
   );
+}
+
+/**
+ * Ghozio, at the top of the board: he has read every note, so you can ask him about
+ * them. Answers come straight from what you wrote (no AI needed); the notes he used
+ * light up on the board. He can also be asked from his button anywhere in the app.
+ */
+function AskGhozio({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: string[] | null) => void }) {
+  const [q, setQ] = useState("");
+  const [answer, setAnswer] = useState<{ q: string; hits: NoteMatch[] } | null>(null);
+  const written = notes.filter((n) => n.body.trim()).length;
+
+  const ask = (e: React.FormEvent) => {
+    e.preventDefault();
+    const question = q.trim();
+    if (!question) return;
+    const hits = searchNotes(notes, question, { limit: 3 });
+    setAnswer({ q: question, hits });
+    onFound(hits.length ? hits.map((h) => h.note.id) : null);
+    if (hits[0]) setTimeout(() => document.querySelector(`[data-note="${hits[0].note.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  };
+  const clear = () => { setAnswer(null); setQ(""); onFound(null); };
+  const show = (id: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-note="${id}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => document.getElementById(`note-${id}`)?.focus({ preventScroll: true }), 350);
+  };
+
+  return (
+    <section aria-label="Ask Ghozio about your notes" className="relative mb-5 overflow-hidden rounded-[22px] bg-panel p-4 shadow-card ring-1 ring-inset ring-accent/10 sm:p-5">
+      <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-56 rounded-full bg-[radial-gradient(circle,rgba(155,107,255,.16),transparent_65%)]" />
+      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex items-center gap-3 sm:block">
+          <EmployeeAvatar id="caspa" mood={answer?.hits.length ? "happy" : "idle"} className="size-14 shrink-0 sm:size-20" />
+          <p className="text-[12.5px] font-medium text-ink-3 sm:hidden">Ghozio, your manager</p>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="hidden text-[12.5px] font-medium text-ink-3 sm:block">Ghozio, your manager</p>
+          <p className="mt-0.5 text-[15.5px] font-semibold leading-snug tracking-[-0.01em]">
+            {written === 0
+              ? "Write anything on a note and I'll remember it. Later, just ask me."
+              : written === 1 ? "I've read your note. Ask me about it any time, here or from my button at the top." : `I've read all ${written} of your notes. Ask me about any of them, any time, here or from my button at the top.`}
+          </p>
+          <form onSubmit={ask} className="mt-3 flex items-center gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line transition focus-within:bg-panel focus-within:ring-2 focus-within:ring-accent">
+            <MessageCircle className="ms-2 size-4 shrink-0 text-accent" />
+            <label htmlFor="ask-notes" className="sr-only">Ask Ghozio about your notes</label>
+            <input id="ask-notes" value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} autoComplete="off" disabled={written === 0}
+              placeholder={written === 0 ? "Add a note first" : "e.g. what was the supplier's number?"}
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-[14.5px] outline-none placeholder:text-ink-3 disabled:cursor-not-allowed" />
+            <button disabled={!q.trim()} aria-label="Ask" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink text-on-ink transition hover:bg-ink-hover disabled:opacity-40"><ArrowUp className="size-4" /></button>
+          </form>
+
+          {answer && (
+            <div role="status" className="mt-3 animate-fade-up rounded-2xl bg-accent-soft/60 p-3 dark:bg-accent/10">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[14px] font-medium">
+                  {answer.hits.length === 0 ? "I couldn't find that in your notes." : answer.hits.length === 1 ? "Found it! It's in this note:" : `Found ${answer.hits.length} notes that match:`}
+                </p>
+                <button onClick={clear} aria-label="Close the answer" className="-me-1 -mt-1 rounded-lg p-1 text-ink-3 transition hover:bg-panel hover:text-ink"><X className="size-4" /></button>
+              </div>
+              {answer.hits.length > 0 ? (
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {answer.hits.map(({ note, words }) => {
+                    const c = NOTE_COLORS[note.color] ?? NOTE_COLORS.yellow;
+                    return (
+                      <li key={note.id}>
+                        <button type="button" onClick={() => show(note.id)} className="group block w-full rounded-lg p-2.5 text-start shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" style={{ background: c.top, color: c.ink }}>
+                          <span className="line-clamp-3 whitespace-pre-line text-[13.5px] leading-snug"><Highlight text={note.body.trim()} words={words} /></span>
+                          <span className="mt-1.5 block text-[11.5px] font-semibold opacity-70">Show me on the board</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-3">
+                  <span>Try another word from the note.</span>
+                  <button onClick={() => askCaspa(answer.q)} className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">Ask me in the chat instead</button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The words Ghozio matched, marked in the note. */
+function Highlight({ text, words }: { text: string; words: string[] }) {
+  if (!words.length) return <>{text}</>;
+  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return <>{text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="rounded-sm bg-white/70 px-0.5 text-inherit">{part}</mark> : part))}</>;
 }

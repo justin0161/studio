@@ -28,8 +28,11 @@ export async function POST(req: Request) {
   catch (e) { if (e instanceof LimitError) return NextResponse.json({ error: e.message }, { status: 429 }); throw e; }
 
   const { model } = await getAiSettings(supabase);
+  // Ghozio knows what this person wrote in My notes (their own notes in this workspace only).
+  const { data: mine } = await supabase.from("personal_notes").select("body")
+    .eq("workspace_id", ctx.workspace.id).eq("user_id", ctx.userId).neq("body", "").order("updated_at", { ascending: false }).limit(60);
   try {
-    const r = await claudeHelp({ model, guide: guideText(), paths: HELP_PATHS, where: pageHelp(path).where, history, question });
+    const r = await claudeHelp({ model, guide: guideText(), paths: [...HELP_PATHS, "/app/notes"], where: pageHelp(path).where, history, question, notes: (mine ?? []).map((n) => n.body as string) });
     await recordUsage(supabase, ctx, { kind: "help", demo: false, model: r.model, input: r.input, output: r.output });
     return NextResponse.json({ answer: r.answer, links: r.links });
   } catch (e) {

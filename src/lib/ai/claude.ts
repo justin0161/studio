@@ -169,7 +169,13 @@ export async function claudeEdit(opts: {
 export async function claudeHelp(opts: {
   model: string; guide: string; paths: string[]; where: string;
   history: { role: "user" | "assistant"; text: string }[]; question: string;
+  /** The person's own sticky notes (My notes), so Ghozio can answer questions about them. */
+  notes?: string[];
 }): Promise<{ answer: string; links: { label: string; href: string }[]; input: number; output: number; model: string }> {
+  const notes = (opts.notes ?? []).map((n) => n.trim()).filter(Boolean);
+  const notesBlock = notes.length
+    ? `\n\nTHEIR NOTES\nThe person's own private sticky notes from My notes, newest first. When they ask about something they wrote down, answer from these, quote the useful part and link to /app/notes. Never mention notes that aren't relevant.\n${notes.map((n, i) => `[${i + 1}] ${n.slice(0, 600)}`).join("\n").slice(0, 12000)}`
+    : "";
   const system = `You are Ghozio, the friendly ghost who helps people use Ghozio, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations).
 The person is currently on ${opts.where}.
 
@@ -180,7 +186,7 @@ Style: warm, brief and practical. British English. 1 to 4 short sentences, or a 
 Reply with ONLY a JSON object: {"answer": string, "links": [{"label": string, "href": string}]} with at most 2 links, each href one of: ${opts.paths.join(", ")}.
 
 GUIDE
-${opts.guide}`;
+${opts.guide}${notesBlock}`;
   const messages = [
     ...opts.history.slice(-6).map((m) => ({ role: m.role, content: m.text.slice(0, 2000) })),
     { role: "user" as const, content: opts.question },

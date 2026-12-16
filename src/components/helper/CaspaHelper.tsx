@@ -10,6 +10,7 @@ import { GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_VIOLET } from "@/components/ui
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/RichText";
 import { POINTS_ON } from "@/lib/features";
+import { askMyNotes } from "@/app/actions/notes";
 
 /* ---------------------------------------------------------------- character */
 
@@ -47,7 +48,7 @@ export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { 
 
 /* ---------------------------------------------------------------- helpers */
 
-type Msg = { id: number; from: "caspa" | "you"; text: string; links?: HelpLink[]; asks?: string[]; source?: "guide" | "ai" };
+type Msg = { id: number; from: "caspa" | "you"; text: string; links?: HelpLink[]; asks?: string[]; source?: "guide" | "ai" | "notes" };
 const STORE = "caspa-helper";
 const SEEN = "caspa-helper-seen";
 type Prefs = { hidden?: boolean; quiet?: boolean };
@@ -384,6 +385,16 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     } else {
       await new Promise((r) => setTimeout(r, 450 + Math.random() * 350));
     }
+    // Without an AI answer, Ghozio looks through what you wrote in My notes before his guide.
+    if (!reply && inApp) {
+      try {
+        const found = await askMyNotes(question);
+        if (found.length) {
+          const quote = found.map((n) => `“${n.body.trim()}”`).join("\n\n");
+          reply = { text: `${found.length === 1 ? "Here's what you wrote in **My notes**:" : "I found these in **My notes**:"}\n\n${quote}`, links: [{ label: "Open My notes", href: "/app/notes" }], source: "notes" };
+        }
+      } catch { /* the guide still answers */ }
+    }
     reply ??= guideAnswer(question);
     setMsgs((m) => [...m, { id: nextId.current++, from: "caspa", ...reply }]);
     setBusy(false);
@@ -480,6 +491,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
                         </div>
                       )}
                       {m.source === "guide" && i > 0 && <p className="mt-2 text-[11px] text-ink-3">From Ghozio&apos;s guide</p>}
+                      {m.source === "notes" && <p className="mt-2 text-[11px] text-ink-3">From your notes, only you can see them</p>}
                     </div>
                   ) : m.text}
                   {m.asks && (

@@ -40,3 +40,36 @@ export function moveId(ids: string[], from: string, to: string): string[] {
   out.splice(b, 0, from);
   return out;
 }
+
+// Ghozio reads your notes so you can ask him about them. This is the search he uses:
+// it works with or without AI, so it always finds what you actually wrote.
+const STOP = new Set("a an and are at be can could did do does for from had has have how i in is it its me my of on or our so that the their them then there this to was we what when where which who why will with you your about any find tell show note notes wrote write written ghozio please again".split(" "));
+
+/** The words worth matching in a question or a note, lower case, without the little ones. */
+export function noteWords(text: string): string[] {
+  return (text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").match(/[\p{L}\p{N}]+/gu) ?? [])
+    .filter((w) => (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
+}
+
+export type NoteMatch = { note: PersonalNote; score: number; words: string[] };
+
+/**
+ * The notes that answer a question, best first. A word counts when a note has it, or a
+ * longer word that starts with it ("plumb" finds "plumber"); numbers count double.
+ * `strict` asks for a clear match, for when the question might not be about notes at all.
+ */
+export function searchNotes(notes: PersonalNote[], question: string, opts: { limit?: number; strict?: boolean } = {}): NoteMatch[] {
+  const asked = [...new Set(noteWords(question))];
+  if (!asked.length) return [];
+  const out: NoteMatch[] = [];
+  for (const note of notes) {
+    const have = noteWords(note.body);
+    if (!have.length) continue;
+    const words = asked.filter((q) => have.some((w) => w === q || (q.length >= 3 && w.startsWith(q)) || (w.length >= 4 && q.startsWith(w))));
+    if (!words.length) continue;
+    const score = words.reduce((n, w) => n + (/\d/.test(w) ? 2 : 1), 0) / asked.length + words.length * 0.01;
+    if (opts.strict && words.length / asked.length < 0.5) continue;
+    out.push({ note, score, words });
+  }
+  return out.sort((a, b) => b.score - a.score || b.note.updated_at.localeCompare(a.note.updated_at)).slice(0, opts.limit ?? 3);
+}

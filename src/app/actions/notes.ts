@@ -2,7 +2,7 @@
 
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { NOTE_COLS, NOTE_MAX, cleanNote, isNoteColor, type NoteColor, type PersonalNote } from "@/lib/notes";
+import { NOTE_COLS, NOTE_MAX, cleanNote, isNoteColor, searchNotes, type NoteColor, type PersonalNote } from "@/lib/notes";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
@@ -49,4 +49,19 @@ export async function orderNotes(ids: string[]): Promise<Result> {
   const supabase = await createClient();
   const results = await Promise.all(ids.map((id, i) => supabase.from("personal_notes").update({ sort: i }).eq("id", id)));
   return results.some((r) => r.error) ? { ok: false, error: "Couldn't move that note. Please try again." } : { ok: true };
+}
+
+/**
+ * Ghozio's look through your own notes (this workspace only), for his chat on any page.
+ * Only clear matches come back, since the question may be about something else entirely.
+ */
+export async function askMyNotes(question: string): Promise<{ id: string; body: string; color: NoteColor; updated_at: string }[]> {
+  const q = typeof question === "string" ? question.slice(0, 600) : "";
+  if (q.trim().length < 2) return [];
+  const ctx = await getContext();
+  const supabase = await createClient();
+  const { data } = await supabase.from("personal_notes").select(NOTE_COLS)
+    .eq("workspace_id", ctx.workspace.id).eq("user_id", ctx.userId).limit(NOTE_MAX);
+  return searchNotes((data ?? []) as PersonalNote[], q, { strict: true, limit: 2 })
+    .map(({ note }) => ({ id: note.id, body: note.body, color: note.color, updated_at: note.updated_at }));
 }
