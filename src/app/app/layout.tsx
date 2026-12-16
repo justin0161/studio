@@ -37,6 +37,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       sites={siteList}
       currentSiteId={current?.id ?? null}
       workspaces={workspaces}
+      // A new workspace copies this one's plan when you own it (database: create_workspace).
+      newWorkspacePlan={ctx.role === "owner" ? ctx.plan.name : "Free"}
       canCreate={canEdit(ctx.role)}
       apps={appInstalls}
       // Of the thousands of themes, the palette names the hand-made ones and top picks.

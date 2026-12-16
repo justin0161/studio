@@ -109,6 +109,8 @@ type Props = {
   currentId: string | null;
   /** "panel": the full sidebar. "rail": the icon column. "bar": the phone top bar. */
   variant: "panel" | "rail" | "bar";
+  /** The plan a new workspace gets: the same as this one when you own it, otherwise Free. */
+  newPlan: string;
   onNavigate?: () => void;
 };
 
@@ -117,7 +119,7 @@ type Props = {
  * business with its own website, business notes, enquiries, AI team and plan: everything you do
  * saves to the one that's open. Like switching stores in Shopify.
  */
-export function SiteSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, onNavigate }: Props) {
+export function SiteSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, newPlan, onNavigate }: Props) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -315,7 +317,7 @@ export function SiteSwitcher({ workspaces, currentWorkspaceId, sites, currentId,
                 </div>
                 <input ref={nameBox} id={`${listId}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Business or client name" autoComplete="off"
                   className="mt-1.5 h-10 w-full rounded-lg bg-soft px-3 text-[14px] text-ink outline-none ring-1 ring-inset ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent/40" />
-                <p className="mt-2 text-[12px] leading-snug text-ink-3">A separate space with its own website, business notes, enquiries and AI team. It starts on the Free plan.</p>
+                <p className="mt-2 text-[12px] leading-snug text-ink-3">{`A separate space with its own website, business notes, enquiries and AI team. It gets the ${newPlan} plan.`}</p>
                 <button type="submit" disabled={pending || !name.trim()}
                   className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
                   {pending ? <Loader2 className="size-4 animate-spin" /> : <>Create workspace<ArrowRight className="size-3.5 rtl:-scale-x-100" /></>}

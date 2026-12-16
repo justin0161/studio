@@ -35,6 +35,8 @@ type Props = {
   currentSiteId: string | null;
   /** Every workspace this person belongs to, for the switcher. */
   workspaces: SwitcherWorkspace[];
+  /** The plan a new workspace gets. */
+  newWorkspacePlan: string;
   /** Can create websites (not view-only). */
   canCreate: boolean;
   /** The hand-made themes and top picks, for search and breadcrumbs (the full library is thousands). */
@@ -138,7 +140,7 @@ function Rail(props: SidebarProps) {
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
-      <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={props.sites} currentId={props.currentSiteId} /></div>
+      <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
       </button>
@@ -263,7 +265,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="space-y-2 px-3">
-        <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
+        <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
         {current && (
           <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
             className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
@@ -486,7 +488,7 @@ export function AppShell(props: Props) {
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={props.sites} currentId={props.currentSiteId} /></div>
+        <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <AskCaspaButton onClick={() => setDrawer(false)} />
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
