@@ -8,13 +8,14 @@ import { Alert, Badge, Button, Card, Input, Label, Select, Textarea } from "@/co
 import { cn, formatDate } from "@/lib/utils";
 import { BRAIN_BODY_MAX, BRAIN_KINDS, BRAIN_MAX_ENTRIES, brainAnswer, brainText, coverage, kindLabel, type BrainEntry, type BrainKind } from "@/lib/brain";
 import { deleteBrainNote, importBrainFile, saveBrainNote } from "@/app/actions/brain";
+import { WebsiteScanner } from "./WebsiteScanner";
 
 type Site = { id: string; name: string };
 type Draft = { id?: string; kind: BrainKind; title: string; body: string; siteId: string | null };
 const FILE_MAX = 1_000_000;
 const ACCEPT = ".txt,.md,.markdown,.csv,.tsv,.json,text/plain,text/markdown,text/csv";
 
-export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlocked }: { initial: BrainEntry[]; sites: Site[]; currentSiteId: string | null; editable: boolean; teamUnlocked: boolean }) {
+export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlocked, scanUrl = "", autoScan }: { initial: BrainEntry[]; sites: Site[]; currentSiteId: string | null; editable: boolean; teamUnlocked: boolean; scanUrl?: string; autoScan?: string }) {
   const [notes, setNotes] = useState(initial);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [filter, setFilter] = useState<BrainKind | "all">("all");
@@ -26,6 +27,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
   const [pending, start] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const notesRef = useRef<HTMLDivElement>(null);
 
   const siteName = (id: string | null) => (id ? sites.find((s) => s.id === id)?.name ?? "One website" : "All my websites");
   const words = notes.reduce((n, e) => n + (e.body.match(/\S+/g)?.length ?? 0), 0);
@@ -85,10 +87,16 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
       setNotice(r.notes.length > 1 ? `Added ${file.name} as ${r.notes.length} notes.` : `Added ${file.name}.`);
     });
   };
+  const scanned = (fresh: BrainEntry[], replaced: string[]) => setNotes((n) => [...fresh, ...n.filter((e) => !replaced.includes(e.id))]);
+  const seeWebsite = () => { setFilter("website"); setQuery(""); notesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const toScanner = () => document.getElementById("scan")?.scrollIntoView({ behavior: "smooth", block: "start" });
   const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
     <div className="space-y-6">
+      {/* Ghozio reads the website */}
+      {editable && <WebsiteScanner siteId={currentSiteId} defaultUrl={scanUrl} autoUrl={autoScan} onSaved={scanned} onSee={seeWebsite} />}
+
       {/* What it is, and how full it is */}
       <Card className="overflow-hidden p-0">
         <div className="grid gap-6 p-6 md:grid-cols-[1.3fr_1fr] md:p-7">
@@ -125,7 +133,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
                 const k = BRAIN_KINDS.find((x) => x.id === c.kind)!;
                 return (
                   <li key={c.kind}>
-                    <button type="button" disabled={!editable && !c.count} onClick={() => (c.count ? setFilter(c.kind) : add(c.kind))}
+                    <button type="button" disabled={!editable && !c.count} onClick={() => (c.count ? setFilter(c.kind) : c.kind === "website" ? toScanner() : add(c.kind))}
                       className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-[13.5px] transition hover:bg-panel disabled:hover:bg-transparent">
                       <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", c.count ? "bg-emerald-500 text-white" : "border border-dashed border-ink-3/50")}>{c.count > 0 && <Check className="size-3" />}</span>
                       <span className="flex-1">{k.label}</span>
@@ -211,7 +219,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
       )}
 
       {/* Notes */}
-      <div>
+      <div ref={notesRef} className="scroll-mt-24">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {(["all", ...BRAIN_KINDS.map((k) => k.id)] as const).map((k) => {

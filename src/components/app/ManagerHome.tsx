@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Crown, Inbox, MessageCircle, PenLine } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ArrowRight, Check, Clock, Crown, Globe, Inbox, MessageCircle, PenLine, ScanSearch } from "lucide-react";
 import { askCaspa } from "@/components/helper/CaspaHelper";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,8 @@ export type ManagerStep = {
   ask: string;
   done: boolean;
   locked?: string;
+  /** For "Tell Ghozio about your business": ask for the web address right here (prefilled with this). */
+  scan?: string;
 };
 
 type Props = {
@@ -55,10 +59,17 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Prop
                 <p className="mt-1 text-[15px] text-ink-2">{`${hi} Here's what we'll do next for ${siteName}:`}</p>
                 <h1 className="mt-1.5 text-[1.7rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-[2.1rem]">{next.title}</h1>
                 <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-ink-3">{next.why}</p>
-                <div className="mt-5 flex flex-wrap items-center gap-2">
+                {next.scan !== undefined && <ScanAsk initial={next.scan} />}
+                <div className={cn("mt-5 flex flex-wrap items-center gap-2", next.scan !== undefined && "mt-3")}>
+                  {next.scan !== undefined ? (
+                    <Link href="/app/brain" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-1 text-[13.5px] font-medium text-ink-2 hover:text-ink">
+                      <PenLine className="size-4" />No website? Add notes yourself
+                    </Link>
+                  ) : (
                   <Link href={next.href} className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[14.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
                     {next.cta}<ArrowRight className="size-4" />
                   </Link>
+                  )}
                   <button type="button" onClick={() => askCaspa(next.ask)} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:text-ink">
                     <MessageCircle className="size-4" />Show me how
                   </button>
@@ -126,5 +137,32 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Prop
         </ol>
       </section>
     </div>
+  );
+}
+
+/** The web address box on Home: Ghozio opens the business brain and starts reading straight away. */
+function ScanAsk({ initial }: { initial: string }) {
+  const router = useRouter();
+  const [url, setUrl] = useState(initial);
+  const [error, setError] = useState("");
+  return (
+    <form className="mt-5 max-w-xl" onSubmit={(e) => {
+      e.preventDefault();
+      if (!url.trim()) { setError("Type your web address first, like yourbusiness.co.uk"); return; }
+      router.push(`/app/brain?scan=${encodeURIComponent(url.trim())}#scan`);
+    }}>
+      <div className="flex flex-col gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line/70 focus-within:ring-2 focus-within:ring-accent sm:flex-row">
+        <label className="relative flex-1">
+          <span className="sr-only">Your web address</span>
+          <Globe className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+          <input value={url} onChange={(e) => { setUrl(e.target.value); setError(""); }} inputMode="url" autoComplete="url" spellCheck={false} placeholder="yourbusiness.co.uk"
+            className="h-11 w-full bg-transparent ps-9 pe-2 text-[15px] outline-none placeholder:text-ink-3" />
+        </label>
+        <button type="submit" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-[14.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
+          <ScanSearch className="size-4" />Scan my website
+        </button>
+      </div>
+      {error && <p role="alert" className="mt-1.5 text-[13px] font-medium text-bad">{error}</p>}
+    </form>
   );
 }

@@ -11,7 +11,9 @@ import { hasAiTeam } from "@/lib/employees/roster";
 
 export const metadata: Metadata = { title: "My business brain" };
 
-export default async function BrainPage() {
+export default async function BrainPage({ searchParams }: { searchParams: Promise<{ scan?: string | string[] }> }) {
+  const q = await searchParams;
+  const autoScan = typeof q.scan === "string" ? q.scan.slice(0, 300) : undefined;
   const ctx = await getContext();
   const supabase = await createClient();
   const [sites, site, res] = await Promise.all([
@@ -25,7 +27,7 @@ export default async function BrainPage() {
       {res.error ? (
         <Alert tone="warn">Your business brain couldn&apos;t be loaded just now. Refresh the page to try again.</Alert>
       ) : (
-        <BrainBoard initial={(res.data ?? []) as BrainEntry[]} sites={sites.map((s) => ({ id: s.id, name: s.name }))} currentSiteId={site?.id ?? null} editable={canEdit(ctx.role)} teamUnlocked={hasAiTeam(ctx.plan)} />
+        <BrainBoard initial={(res.data ?? []) as BrainEntry[]} sites={sites.map((s) => ({ id: s.id, name: s.name }))} currentSiteId={site?.id ?? null} editable={canEdit(ctx.role)} teamUnlocked={hasAiTeam(ctx.plan)} scanUrl={site?.external ?? ""} autoScan={autoScan} />
       )}
     </div>
   );
