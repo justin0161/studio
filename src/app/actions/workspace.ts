@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canManage, getContext } from "@/lib/data";
 import { SUPABASE_URL } from "@/lib/config";
+import { forgetSite } from "@/lib/current-site";
 import type { ActionResult } from "./sites";
 
 export async function renameWorkspace(name: string): Promise<ActionResult> {
@@ -42,6 +43,37 @@ export async function setProfilePhoto(url: string | null): Promise<ActionResult>
   const keep = url ? url.slice(folder.length) : null;
   const old = (files ?? []).map((f) => f.name).filter((n) => n !== keep).map((n) => `${ctx.userId}/${n}`);
   if (old.length) await supabase.storage.from("avatars").remove(old);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const dbMessage = (msg: string | undefined, fallback: string) => {
+  const m = /^(?:WORKSPACE_LIMIT|NAME_REQUIRED|NOT_MEMBER): (.+)$/.exec(msg ?? "");
+  return m ? m[1] : fallback;
+};
+
+/** Creates a new workspace (a separate business, on the Free plan) and opens it. */
+export async function createWorkspace(name: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  await getContext();
+  const clean = typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  if (!clean) return { ok: false, error: "Please enter a name." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_workspace", { p_name: clean });
+  if (error || typeof data !== "string") return { ok: false, error: dbMessage(error?.message, "Couldn't create the workspace. Please try again.") };
+  await forgetSite();
+  revalidatePath("/", "layout");
+  return { ok: true, id: data };
+}
+
+/** Opens another workspace this person belongs to. Everything in the app then shows and saves to it. */
+export async function switchWorkspace(id: string): Promise<ActionResult> {
+  const ctx = await getContext();
+  if (typeof id !== "string" || !ctx.workspaces.some((w) => w.id === id)) return { ok: false, error: "That workspace isn't one of yours." };
+  if (id === ctx.workspace.id) return { ok: true };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("switch_workspace", { p_workspace: id });
+  if (error) return { ok: false, error: dbMessage(error.message, "Couldn't open that workspace. Please try again.") };
+  await forgetSite();
   revalidatePath("/", "layout");
   return { ok: true };
 }

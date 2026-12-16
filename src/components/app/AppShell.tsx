@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, UserRound, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, UserRound, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import { SidebarTeam } from "./SidebarTeam";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
-import { SiteSwitcher } from "./SiteSwitcher";
+import { SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
@@ -33,6 +33,8 @@ type Props = {
   sites: PaletteSite[];
   /** The website the dashboard is showing (null when there are none yet). */
   currentSiteId: string | null;
+  /** Every workspace this person belongs to, for the switcher. */
+  workspaces: SwitcherWorkspace[];
   /** Can create websites (not view-only). */
   canCreate: boolean;
   /** The hand-made themes and top picks, for search and breadcrumbs (the full library is thousands). */
@@ -136,7 +138,7 @@ function Rail(props: SidebarProps) {
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
-      <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
+      <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
       </button>
@@ -261,11 +263,17 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="space-y-2 px-3">
-        <SiteSwitcher variant="panel" sites={sites} currentId={props.currentSiteId} full={full} canCreate={props.canCreate} onNavigate={onNavigate} />
+        <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
         {current && (
           <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
             className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
             <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
+          </Link>
+        )}
+        {!current && props.canCreate && (
+          <Link href="/app/create" onClick={onNavigate}
+            className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
+            <Plus className="size-4 text-accent" strokeWidth={2.5} />Add this workspace&apos;s website
           </Link>
         )}
       </div>
@@ -478,9 +486,7 @@ export function AppShell(props: Props) {
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        {props.currentSiteId
-          ? <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
-          : <Link href="/app" aria-label="Ghozio home"><Logo className="text-[15px]" /></Link>}
+        <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} sites={props.sites} currentId={props.currentSiteId} /></div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           <AskCaspaButton onClick={() => setDrawer(false)} />
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>

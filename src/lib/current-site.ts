@@ -57,3 +57,32 @@ export async function rememberSite(siteId: string) {
   const jar = await cookies();
   jar.set(SITE_COOKIE, siteId, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
 }
+
+/** A workspace in the switcher: its name and the website that stands for it (the most recently edited). */
+export type WorkspaceCard = {
+  id: string; name: string; role: string; current: boolean; sites: number;
+  site: { id: string; name: string; slug: string; status: string; external: string | null; look: SiteLook } | null;
+};
+
+/** Every workspace this person belongs to, each with the website that stands for it. */
+export const getWorkspaceCards = cache(async (): Promise<WorkspaceCard[]> => {
+  const ctx = await getContext();
+  const supabase = await createClient();
+  const ids = ctx.workspaces.map((w) => w.id);
+  const { data } = await supabase.from("sites").select("id,workspace_id,name,slug,status,updated_at,source_type,source_url,color:draft->theme->>primary,logo:draft->brand->>logoUrl,photo:draft->pages->0->sections->0->props->>image").in("workspace_id", ids).neq("status", "archived").order("updated_at", { ascending: false });
+  const rows = data ?? [];
+  return ctx.workspaces.map((w) => {
+    const mine = rows.filter((r) => r.workspace_id === w.id);
+    const top = mine[0];
+    return {
+      id: w.id, name: w.name, role: w.role, current: w.id === ctx.workspace.id, sites: mine.length,
+      site: top ? { id: top.id, name: top.name, slug: top.slug, status: top.status, external: top.source_type === "connected" ? top.source_url : null, look: { color: hex(top.color), logo: https(top.logo), photo: https(top.photo) } } : null,
+    };
+  });
+});
+
+/** Forgets the chosen website, so a newly opened workspace starts on its own latest website. */
+export async function forgetSite() {
+  const jar = await cookies();
+  jar.delete(SITE_COOKIE);
+}

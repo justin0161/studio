@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { Check, ChevronsUpDown, Crown, LayoutGrid, Link2, Loader2, Plus, Search } from "lucide-react";
+import { ArrowRight, Check, ChevronsUpDown, Loader2, Plus, Search, Settings2, X } from "lucide-react";
 import { switchSite } from "@/app/actions/current-site";
+import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
 import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
@@ -76,22 +77,47 @@ function Status({ live, connected }: { live: boolean; connected?: boolean }) {
   );
 }
 
+/** A workspace in the switcher, with the website that stands for it. */
+export type SwitcherWorkspace = {
+  id: string; name: string; sites: number;
+  site: { id: string; name: string; slug: string; status: string; host?: string | null; look?: Look } | null;
+};
+
+/** New accounts get names like "Sam's workspace"; once there's a website, its name reads better. */
+const label = (w: SwitcherWorkspace) => (/'s workspace$/i.test(w.name.trim()) && w.site ? w.site.name : w.name);
+
+/** A workspace's picture: its website's, or a tile with the workspace's first letter. */
+function WorkspaceMark({ w, size }: { w: SwitcherWorkspace; size: number }) {
+  return <SiteMark site={w.site ? { id: w.site.id, name: w.site.name, look: w.site.look } : { id: w.id, name: w.name }} size={size} />;
+}
+
+function Where({ w }: { w: SwitcherWorkspace }) {
+  if (!w.site) return <span className="truncate text-ink-3">No website yet</span>;
+  return (
+    <>
+      <Status live={w.site.status === "published"} connected={Boolean(w.site.host)} />
+      <span className="truncate">{w.site.host ?? siteAddress(w.site.slug)}</span>
+    </>
+  );
+}
+
 type Props = {
+  workspaces: SwitcherWorkspace[];
+  currentWorkspaceId: string;
+  /** The websites in the current workspace, to switch between when there's more than one. */
   sites: SwitcherSite[];
   currentId: string | null;
   /** "panel": the full sidebar. "rail": the icon column. "bar": the phone top bar. */
   variant: "panel" | "rail" | "bar";
-  /** The plan has no room for another website. */
-  full: boolean;
-  canCreate: boolean;
   onNavigate?: () => void;
 };
 
 /**
- * Like switching stores in Shopify: shows the website the dashboard is looking at, and lists
- * every website in the workspace. Picking one makes the whole dashboard about that website.
+ * The workspace you're in, and every other workspace you belong to. Each workspace is a separate
+ * business with its own website, business notes, enquiries, AI team and plan: everything you do
+ * saves to the one that's open. Like switching stores in Shopify.
  */
-export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNavigate }: Props) {
+export function SiteSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, onNavigate }: Props) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -100,21 +126,24 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
   const [pending, start] = useTransition();
   const [chosen, setChosen] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [making, setMaking] = useState(false);
+  const [name, setName] = useState("");
   const wrap = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const nameBox = useRef<HTMLInputElement>(null);
   const listId = useId();
 
-  // While a switch is on its way the new website shows straight away.
-  const shownId = pending && chosen ? chosen : currentId;
-  const current = sites.find((s) => s.id === shownId) ?? null;
-  const showSearch = sites.length > 5;
+  // While a switch is on its way the new workspace shows straight away.
+  const shownId = pending && chosen ? chosen : currentWorkspaceId;
+  const current = workspaces.find((w) => w.id === shownId) ?? workspaces[0];
+  const showSearch = workspaces.length > 6;
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? sites.filter((s) => `${s.name} ${s.slug}`.toLowerCase().includes(q)) : sites;
-  }, [sites, query]);
+    return q ? workspaces.filter((w) => `${w.name} ${w.site?.name ?? ""} ${w.site?.slug ?? ""}`.toLowerCase().includes(q)) : workspaces;
+  }, [workspaces, query]);
 
-  const close = useCallback(() => { setOpen(false); setQuery(""); setError(""); }, []);
+  const close = useCallback(() => { setOpen(false); setQuery(""); setError(""); setMaking(false); setName(""); }, []);
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) close(); };
@@ -123,19 +152,35 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
   }, [open, close]);
   useEffect(() => {
     if (!open) return;
-    if (showSearch) search.current?.focus();
+    if (making) nameBox.current?.focus();
+    else if (showSearch) search.current?.focus();
     else list.current?.querySelector<HTMLElement>("[aria-selected=true], [role=option]")?.focus();
-  }, [open, showSearch]);
+  }, [open, showSearch, making]);
 
   const toggle = () => {
     if (open) return close();
-    setActive(Math.max(0, sites.findIndex((s) => s.id === currentId)));
+    setActive(Math.max(0, workspaces.findIndex((w) => w.id === currentWorkspaceId)));
     setOpen(true);
   };
 
-  const pick = (id: string) => {
-    if (id === currentId) { close(); return; }
+  const pickWorkspace = (id: string) => {
+    if (id === currentWorkspaceId) { close(); return; }
     setChosen(id);
+    setError("");
+    close();
+    onNavigate?.();
+    start(async () => {
+      const r = await switchWorkspace(id);
+      if (!r.ok) { setError(r.error); setOpen(true); return; }
+      // A new workspace has its own websites, so pages about one website go back to Home.
+      const next = pathAfterSwitch(path);
+      if (next !== path) router.push(next);
+      router.refresh();
+    });
+  };
+
+  const pickSite = (id: string) => {
+    if (id === currentId) { close(); return; }
     setError("");
     close();
     onNavigate?.();
@@ -148,9 +193,25 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
     });
   };
 
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = name.trim();
+    if (!clean) { setError("Please enter a name."); return; }
+    setError("");
+    start(async () => {
+      const r = await createWorkspace(clean);
+      if (!r.ok) { setError(r.error); return; }
+      setChosen(r.id);
+      close();
+      onNavigate?.();
+      router.push("/app");
+      router.refresh();
+    });
+  };
+
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { e.preventDefault(); close(); return; }
-    if (!matches.length) return;
+    if (e.key === "Escape") { e.preventDefault(); if (making) { setMaking(false); setError(""); } else close(); return; }
+    if (making || !matches.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const n = (active + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length;
@@ -158,98 +219,114 @@ export function SiteSwitcher({ sites, currentId, variant, full, canCreate, onNav
       if (!showSearch) list.current?.querySelectorAll<HTMLElement>("[role=option]")[n]?.focus();
     } else if (e.key === "Enter" && showSearch) {
       e.preventDefault();
-      const s = matches[Math.min(active, matches.length - 1)];
-      if (s) pick(s.id);
+      const w = matches[Math.min(active, matches.length - 1)];
+      if (w) pickWorkspace(w.id);
     }
   };
 
-  // No websites yet: one clear way to make the first.
-  if (!current) {
-    if (variant === "rail") return null;
-    return (
-      <Link href="/app/create" onClick={onNavigate}
-        className={cn("flex items-center gap-2.5 rounded-xl border border-dashed border-line-2 text-start transition hover:border-accent/50 hover:bg-accent-soft/30", variant === "bar" ? "h-10 min-w-0 px-2.5" : "w-full p-2")}>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-accent-soft text-accent"><Plus className="size-4" strokeWidth={2.5} /></span>
-        <span className="min-w-0 truncate text-[13px] font-semibold">Create your first website</span>
-      </Link>
-    );
-  }
-
-  const live = current.status === "published";
+  if (!current) return null;
+  const title = label(current);
+  const otherSites = sites.length > 1 ? sites : [];
   return (
     <div ref={wrap} className={cn("relative", variant === "bar" && "min-w-0")} onKeyDown={onKey}>
-      {variant === "panel" && <p className="px-1 pb-1.5 text-[11px] font-medium text-ink-3">Working on</p>}
+      {variant === "panel" && <p className="px-1 pb-1.5 text-[11px] font-medium text-ink-3">Workspace</p>}
       <button type="button" onClick={toggle} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
-        aria-label={`Website: ${current.name}. Switch website`}
+        aria-label={`Workspace: ${title}. Switch workspace`}
+        data-tip={variant === "rail" && !open ? title : undefined} data-tip-hint={variant === "rail" && !open ? "Switch workspace" : undefined}
         className={cn("group relative flex items-center text-start transition",
           variant === "rail" && "size-10 justify-center rounded-xl hover:bg-soft",
           variant === "panel" && "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft",
           variant === "bar" && "h-10 min-w-0 max-w-full gap-2 rounded-xl px-1.5 hover:bg-soft",
           open && variant !== "rail" && "bg-soft")}>
         <span className="relative">
-          <SiteMark site={current} size={variant === "rail" ? 30 : variant === "bar" ? 28 : 34} />
+          <WorkspaceMark w={current} size={variant === "rail" ? 30 : variant === "bar" ? 28 : 34} />
           {pending && <span className="absolute inset-0 flex items-center justify-center rounded-[9px] bg-panel/70"><Loader2 className="size-4 animate-spin text-accent" /></span>}
         </span>
         {variant !== "rail" && (
           <>
             <span className="min-w-0 flex-1">
-              <span className={cn("block truncate font-semibold leading-tight text-ink", variant === "bar" ? "text-[14px]" : "text-[13.5px]")}>{current.name}</span>
-              {variant === "panel" && <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3"><Status live={live} connected={Boolean(current.host)} /><span className="truncate">{current.host ?? siteAddress(current.slug)}</span></span>}
+              <span className={cn("block truncate font-semibold leading-tight text-ink", variant === "bar" ? "text-[14px]" : "text-[13.5px]")}>{title}</span>
+              {variant === "panel" && <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3"><Where w={current} /></span>}
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-ink-3 transition group-hover:text-ink-2" />
           </>
         )}
-        {variant === "rail" && !open && (
-          <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-            {`${current.name} · Switch website`}
-          </span>
-        )}
       </button>
 
       {open && (
-        <div className={cn("absolute z-50 w-[300px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl bg-panel shadow-pop ring-1 ring-ink/[.06] animate-palette",
+        <div className={cn("absolute z-50 w-[312px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl bg-panel shadow-pop ring-1 ring-ink/[.06] animate-palette",
           variant === "rail" ? "start-full top-0 ms-3" : variant === "bar" ? "start-0 top-full mt-1.5" : "inset-x-0 top-full mt-1.5 w-auto")}>
           <div className="flex items-center justify-between px-3.5 pb-1.5 pt-3">
-            <p className="text-[11.5px] font-medium text-ink-3">Switch website</p>
-            <p className="text-[11.5px] tabular-nums text-ink-3">{sites.length === 1 ? "1 website" : `${sites.length} websites`}</p>
+            <p className="text-[11.5px] font-medium text-ink-3">Switch workspace</p>
+            <p className="text-[11.5px] tabular-nums text-ink-3">{workspaces.length === 1 ? "1 workspace" : `${workspaces.length} workspaces`}</p>
           </div>
           {showSearch && (
             <div className="px-2.5 pb-1.5">
               <label className="flex h-9 items-center gap-2 rounded-lg bg-soft px-2.5 text-[13px] text-ink-3 focus-within:ring-2 focus-within:ring-accent/30">
                 <Search className="size-4 shrink-0" />
-                <span className="sr-only">Find a website</span>
-                <input ref={search} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} placeholder="Find a website…"
+                <span className="sr-only">Find a workspace</span>
+                <input ref={search} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} placeholder="Find a workspace…"
                   aria-controls={listId} aria-activedescendant={matches[active] ? `${listId}-${matches[active].id}` : undefined}
                   className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
               </label>
             </div>
           )}
-          <ul ref={list} id={listId} role="listbox" aria-label="Your websites" className="max-h-[min(340px,50vh)] overflow-y-auto px-1.5 pb-1.5">
-            {matches.map((s, i) => {
-              const on = s.id === currentId;
+          <ul ref={list} id={listId} role="listbox" aria-label="Your workspaces" className="max-h-[min(320px,45vh)] overflow-y-auto px-1.5 pb-1.5">
+            {matches.map((w, i) => {
+              const on = w.id === currentWorkspaceId;
               return (
-                <li key={s.id} id={`${listId}-${s.id}`} role="option" aria-selected={on} tabIndex={showSearch ? -1 : 0}
-                  onClick={() => pick(s.id)} onMouseEnter={() => setActive(i)}
-                  onKeyDown={(e) => { if (!showSearch && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(s.id); } }}
+                <li key={w.id} id={`${listId}-${w.id}`} role="option" aria-selected={on} tabIndex={showSearch ? -1 : 0}
+                  onClick={() => pickWorkspace(w.id)} onMouseEnter={() => setActive(i)}
+                  onKeyDown={(e) => { if (!showSearch && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickWorkspace(w.id); } }}
                   className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl p-2 outline-none transition", i === active ? "bg-soft" : "", "focus-visible:ring-2 focus-visible:ring-accent/40")}>
-                  <SiteMark site={s} size={32} />
+                  <WorkspaceMark w={w} size={32} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-medium text-ink">{s.name}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3"><Status live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
+                    <span className="block truncate text-[13.5px] font-medium text-ink">{label(w)}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-3"><Where w={w} /></span>
                   </span>
                   {on && <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} />}
                 </li>
               );
             })}
-            {!matches.length && <li className="px-3 py-6 text-center text-[13px] text-ink-3">No website matches that.</li>}
+            {!matches.length && <li className="px-3 py-6 text-center text-[13px] text-ink-3">No workspace matches that.</li>}
           </ul>
+
+          {otherSites.length > 0 && (
+            <div className="border-t border-line px-1.5 pb-1.5 pt-2">
+              <p className="px-2 pb-1 text-[11.5px] font-medium text-ink-3">{`Websites in ${title}`}</p>
+              {otherSites.map((s) => (
+                <button key={s.id} type="button" onClick={() => pickSite(s.id)}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition hover:bg-soft">
+                  <SiteMark site={s} size={24} />
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{s.name}</span>
+                  {s.id === currentId && <Check className="size-3.5 shrink-0 text-accent" strokeWidth={2.5} />}
+                </button>
+              ))}
+            </div>
+          )}
+
           {error && <p role="alert" className="mx-3 mb-2 rounded-lg bg-bad-soft px-2.5 py-1.5 text-[12.5px] text-bad">{error}</p>}
           <div className="border-t border-line p-1.5">
-            {canCreate && (full
-              ? <Link href="/app/billing" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><Crown className="size-4 text-accent" />Upgrade for more websites</Link>
-              : <Link href="/app/create" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink transition hover:bg-soft"><Plus className="size-4 text-accent" strokeWidth={2.5} />Create a new website</Link>)}
-            {canCreate && !full && <Link href="/app/connect" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><Link2 className="size-4 text-ink-3" />Connect a website you already have</Link>}
-            <Link href="/app/sites" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><LayoutGrid className="size-4 text-ink-3" />See all websites</Link>
+            {making ? (
+              <form onSubmit={create} className="p-1.5">
+                <div className="flex items-center justify-between">
+                  <label htmlFor={`${listId}-name`} className="text-[13px] font-semibold text-ink">New workspace</label>
+                  <button type="button" onClick={() => { setMaking(false); setError(""); }} aria-label="Cancel" className="flex size-7 items-center justify-center rounded-lg text-ink-3 hover:bg-soft hover:text-ink"><X className="size-4" /></button>
+                </div>
+                <input ref={nameBox} id={`${listId}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Business or client name" autoComplete="off"
+                  className="mt-1.5 h-10 w-full rounded-lg bg-soft px-3 text-[14px] text-ink outline-none ring-1 ring-inset ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-accent/40" />
+                <p className="mt-2 text-[12px] leading-snug text-ink-3">A separate space with its own website, business notes, enquiries and AI team. It starts on the Free plan.</p>
+                <button type="submit" disabled={pending || !name.trim()}
+                  className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
+                  {pending ? <Loader2 className="size-4 animate-spin" /> : <>Create workspace<ArrowRight className="size-3.5 rtl:-scale-x-100" /></>}
+                </button>
+              </form>
+            ) : (
+              <>
+                <button type="button" onClick={() => { setMaking(true); setError(""); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[13px] font-medium text-ink transition hover:bg-soft"><Plus className="size-4 text-accent" strokeWidth={2.5} />Create a new workspace</button>
+                <Link href="/app/settings" onClick={() => { close(); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-ink-2 transition hover:bg-soft hover:text-ink"><Settings2 className="size-4 text-ink-3" />Workspace settings</Link>
+              </>
+            )}
           </div>
         </div>
       )}

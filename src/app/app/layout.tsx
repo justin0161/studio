@@ -2,7 +2,7 @@ import { siteHost } from "@/lib/connect";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/app/AppShell";
 import { canEdit, getContext } from "@/lib/data";
-import { getCurrentSite, getWorkspaceSites } from "@/lib/current-site";
+import { getCurrentSite, getWorkspaceCards, getWorkspaceSites } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
 import { aiLive } from "@/lib/config";
 import { TEMPLATES, industryOf } from "@/lib/site/templates";
@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getContext();
   const supabase = await createClient();
   // The whole dashboard is about one website at a time, chosen with the switcher in the sidebar.
-  const [sites, current] = await Promise.all([getWorkspaceSites(), getCurrentSite()]);
+  const [sites, current, cards] = await Promise.all([getWorkspaceSites(), getCurrentSite(), getWorkspaceCards()]);
   const currentId = current?.id ?? "00000000-0000-0000-0000-000000000000";
   const [{ count }, jar, { data: points }, { data: installs }] = await Promise.all([
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).is("read_at", null),
@@ -21,6 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
   const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
+  // Every workspace you belong to, each pictured by its own website, for the switcher.
+  const workspaces = cards.map((w) => ({ id: w.id, name: w.name, sites: w.sites, site: w.site && { id: w.site.id, name: w.site.name, slug: w.site.slug, status: w.site.status, host: w.site.external ? siteHost(w.site.external) : null, look: w.site.look } }));
   const siteList = sites.map((s) => ({ id: s.id, name: s.name, slug: s.slug, status: s.status, host: s.external ? siteHost(s.external) : null, look: s.look }));
   // App installs on the current website; the sidebar lists every app and shows which are on.
   const appInstalls = (installs ?? []).map((r) => ({ id: r.app_id as string, siteId: r.site_id as string, on: Boolean(r.enabled) }));
@@ -34,6 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       points={{ balance, latest: latest && { id: latest.id as string, points: Number(latest.points), note: latest.note as string | null } }}
       sites={siteList}
       currentSiteId={current?.id ?? null}
+      workspaces={workspaces}
       canCreate={canEdit(ctx.role)}
       apps={appInstalls}
       // Of the thousands of themes, the palette names the hand-made ones and top picks.
