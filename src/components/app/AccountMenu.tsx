@@ -50,7 +50,7 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
 
   return (
     <div className="relative" ref={ref} data-account-open={open || undefined}>
-      <button ref={button} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Account and settings"
+      <button ref={button} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Account and settings" data-tip={open ? undefined : "Your account"} data-tip-hint="Profile, plan, theme and sign out" data-tip-side="bottom"
         className={cn("flex h-9 items-center gap-1 rounded-full p-0.5 pe-1.5 transition hover:bg-soft", open && "bg-soft")}>
         <UserAvatar name={avatarName} photo={photo} size={30} />
         <ChevronDown className={cn("size-3.5 text-ink-3 transition-transform duration-200", open && "rotate-180")} />

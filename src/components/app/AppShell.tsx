@@ -8,6 +8,7 @@ import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil,
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
@@ -59,15 +60,6 @@ function useShortcutLabel() {
 }
 
 /** Hover label for icons in the narrow rail. */
-function Tip({ show, children }: { show: boolean; children: ReactNode }) {
-  if (!show) return null;
-  return (
-    <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-      {children}
-    </span>
-  );
-}
-
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const HOME = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
 /** One menu for everything: the everyday pages first, then the website, then Settings at the foot. */
@@ -132,12 +124,11 @@ function Rail(props: SidebarProps) {
     const I = n.icon;
     return (
       <li key={n.href}>
-        <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label}
+        <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label} data-tip={n.label} data-tip-hint={n.badge ? `${n.badge} new` : undefined}
           className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
             active ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
           <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
-          <Tip show>{n.label}{n.badge ? ` · ${n.badge} new` : ""}</Tip>
         </Link>
       </li>
     );
@@ -146,8 +137,8 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
-      <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
-        <Search className="size-[18px]" /><Tip show>Search</Tip>
+      <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
+        <Search className="size-[18px]" />
       </button>
       <ul className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((g, i) => (
@@ -158,11 +149,10 @@ function Rail(props: SidebarProps) {
                 {icon(n)}
                 {installed.map((a) => (
                   <li key={a.app.id}>
-                    <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
+                    <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} data-tip={a.app.name} data-tip-hint={a.on ? "Switched on" : "Off"} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
                       className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-soft")}>
                       <AppIcon app={a.app} size={22} className="transition duration-200 group-hover:scale-110" />
                       {a.on && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
-                      <Tip show>{a.app.name}{!a.on ? " · Off" : ""}</Tip>
                     </Link>
                   </li>
                 ))}
@@ -197,10 +187,9 @@ function Rail(props: SidebarProps) {
         </li>
         {props.onToggle && (
           <li>
-            <button onClick={props.onToggle} aria-label="Expand sidebar"
+            <button onClick={props.onToggle} aria-label="Expand sidebar" data-tip="Expand sidebar" data-tip-hint={"Ctrl + \\"}
               className="group relative flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
               <PanelLeftOpen className="size-[18px]" />
-              <Tip show>Expand sidebar · Ctrl+\</Tip>
             </button>
           </li>
         )}
@@ -264,7 +253,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Ghozio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
-          <button onClick={props.onToggle} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+\)"
+          <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
             <PanelLeftClose className="size-[18px]" />
           </button>
@@ -427,7 +416,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
           <Link href="/app/billing" className="me-1 inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
         <AskCaspaButton />
-        <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} title={unreadLeads ? `${unreadLeads} new enquir${unreadLeads === 1 ? "y" : "ies"}` : "No new enquiries"}
+        <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} data-tip="Enquiries" data-tip-hint={unreadLeads ? (unreadLeads === 1 ? "1 new message" : `${unreadLeads} new messages`) : "No new messages"} data-tip-side="bottom"
           className="relative flex size-9 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
           <Bell className="size-[17px]" />
           {unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
@@ -518,6 +507,7 @@ export function AppShell(props: Props) {
         </div>
       </div>
 
+      <FloatingTips />
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
       <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
       <WelcomeIntro firstVisit={props.firstVisit} />

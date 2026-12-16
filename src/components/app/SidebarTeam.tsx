@@ -20,11 +20,6 @@ const isHere = (path: string, m: Member) => {
  */
 export function SidebarTeam({ path, variant, onNavigate }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void }) {
   if (variant === "rail") {
-    const tip = (m: Member) => (
-      <span role="tooltip" className="pointer-events-none absolute start-full top-1/2 z-50 ms-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-        {m.name} · {m.title}
-      </span>
-    );
     const cls = (on: boolean) => cn("group relative flex size-7 items-center justify-center rounded-lg transition", on ? "bg-soft ring-1 ring-line" : "hover:bg-soft");
     const face = "size-6 transition-transform duration-200 group-hover:scale-110";
     // Two little columns, so the whole team fits in the narrow rail without scrolling.
@@ -32,14 +27,14 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
       <>
         <li aria-hidden className="my-1 h-px w-6 bg-line" />
         <li className="grid grid-cols-2 gap-1">
-          <button onClick={toggleCaspa} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} className={cls(false)}>
-            <EmployeeAvatar id="caspa" still className={face} />{tip(CASPA)}
+          <button onClick={toggleCaspa} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} className={cls(false)}>
+            <EmployeeAvatar id="caspa" still className={face} />
           </button>
           {TEAM.map((m) => {
             const on = isHere(path, m);
             return (
-              <Link key={m.id} href={deskOf(m)} aria-label={`${m.name}, ${m.title}`} aria-current={on ? "page" : undefined} className={cls(on)}>
-                <EmployeeAvatar id={m.id} still className={face} />{tip(m)}
+              <Link key={m.id} href={deskOf(m)} aria-label={`${m.name}, ${m.title}`} data-tip={`${m.name} · ${m.title}`} data-tip-hint={m.short} aria-current={on ? "page" : undefined} className={cls(on)}>
+                <EmployeeAvatar id={m.id} still className={face} />
               </Link>
             );
           })}
@@ -59,7 +54,7 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
       </div>
       <ul className="grid grid-cols-5 gap-0.5">
         <li>
-          <button onClick={() => { onNavigate?.(); toggleCaspa(); }} title={`${CASPA.name} · ${CASPA.title}`} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`}
+          <button onClick={() => { onNavigate?.(); toggleCaspa(); }} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} data-tip-side="top"
             className={cn(tile, "w-full text-ink-2 hover:bg-soft/70 hover:text-ink")}>
             <EmployeeAvatar id="caspa" still className={face} />
             <span className={name}>{CASPA.name}</span>
@@ -69,7 +64,7 @@ export function SidebarTeam({ path, variant, onNavigate }: { path: string; varia
           const on = isHere(path, m);
           return (
             <li key={m.id}>
-              <Link href={deskOf(m)} onClick={onNavigate} title={`${m.name} · ${m.title}`} aria-label={`${m.name}, ${m.title}`} aria-current={on ? "page" : undefined}
+              <Link href={deskOf(m)} onClick={onNavigate} aria-label={`${m.name}, ${m.title}`} data-tip={`${m.name} · ${m.title}`} data-tip-hint={m.short} data-tip-side="top" aria-current={on ? "page" : undefined}
                 className={cn(tile, on ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft/70 hover:text-ink")}>
                 <EmployeeAvatar id={m.id} still className={face} />
                 <span className={name}>{m.name}</span>

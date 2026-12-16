@@ -160,12 +160,10 @@ export function AskCaspaButton({ onClick, className }: { onClick?: () => void; c
 
   return (
       <button ref={ref} onClick={go} aria-label={s.alert ? "Ask Ghozio (has a tip for you)" : "Ask Ghozio"} aria-expanded={s.open} aria-haspopup="dialog"
+        data-tip={s.open ? undefined : s.alert ? "Ask Ghozio · has a tip" : "Ask Ghozio"} data-tip-hint="Help with anything · press ?" data-tip-side="bottom"
         onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         className={cn("group relative flex size-9 items-center justify-center rounded-full transition", s.open ? "bg-accent-soft ring-1 ring-inset ring-accent/25" : "hover:bg-soft", className)}>
         {ghost("size-[26px]")}
-        {!s.open && <span role="tooltip" className="pointer-events-none absolute end-0 top-full z-50 mt-2 -translate-y-1 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-medium text-on-ink opacity-0 shadow-pop transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(pointer:coarse)]:hidden">
-          {s.alert ? "Ask Ghozio · has a tip" : "Ask Ghozio"}<span className="ms-1.5 rounded bg-on-ink/15 px-1">?</span>
-        </span>}
       </button>
   );
 }

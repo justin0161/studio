@@ -674,3 +674,12 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
   .scan-found, .scan-tag { animation: scan-pop .35s cubic-bezier(.2,1.2,.4,1) both; }
   .scan-page { animation: scan-in .4s ease-out both; }
 }
+
+/* ---------------------------------------------------------------- Hover labels (FloatingTips) */
+@keyframes float-tip-r { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+@keyframes float-tip-b { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes float-tip-t { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.float-tip-right { animation: float-tip-r .14s ease-out both; }
+.float-tip-bottom { animation: float-tip-b .14s ease-out both; }
+.float-tip-top { animation: float-tip-t .14s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .float-tip { animation: none !important; } }
