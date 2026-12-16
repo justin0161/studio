@@ -408,6 +408,25 @@ body {
 @keyframes emp-blink { 0%, 93.5%, 97.5%, 100% { opacity: 0; } 94.5%, 96.5% { opacity: 1; } }
 @keyframes emp-hop { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-9%) scale(1.04, .97); } 55% { transform: translateY(0) scale(1.05, .94); } 75% { transform: translateY(-3%); } }
 .emp-av .emp-bob { transform-origin: 50% 90%; }
+
+/* In the dark the team glows: each ghost takes a deeper, richer tint of their own colour and a
+   soft halo in it, so the colour still says who's who. Previews inside .theme-light stay as they are. */
+.emp-av[data-emp="caspa"] { --emp-glow: #9b6bff; }
+.emp-av[data-emp="pip"] { --emp-glow: #34d399; }
+.emp-av[data-emp="bruno"] { --emp-glow: #fbbf24; }
+.emp-av[data-emp="millie"] { --emp-glow: #fb923c; }
+.emp-av[data-emp="dex"] { --emp-glow: #60a5fa; }
+.emp-av[data-emp="ziggy"] { --emp-glow: #f472b6; }
+.emp-av[data-emp="scout"] { --emp-glow: #94a3b8; }
+.emp-av[data-emp="dot"] { --emp-glow: #f87171; }
+.emp-av[data-emp="ace"] { --emp-glow: #22d3ee; }
+.emp-av[data-emp="penny"] { --emp-glow: #a3e635; }
+[data-theme="dark"] .emp-av:not(.theme-light *) img { filter: saturate(1.9) brightness(.88) contrast(1.06); }
+[data-theme="dark"] .emp-av:not(.theme-light *)::before {
+  content: ""; position: absolute; inset: 6% 10% 10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--emp-glow) 38%, transparent), transparent);
+}
+[data-theme="dark"] .emp-av:not(.theme-light *) .emp-shadow { background: radial-gradient(closest-side, color-mix(in oklab, var(--emp-glow) 55%, transparent), transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .emp-live .emp-bob { animation: emp-bob 3.6s ease-in-out infinite; }
   .emp-live .emp-shadow { animation: emp-shadow 3.6s ease-in-out infinite; }
