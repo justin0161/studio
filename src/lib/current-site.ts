@@ -20,14 +20,23 @@ export type WorkspaceSite = {
   external: string | null;
   /** When the install code was first found on that connected website. */
   connected_at: string | null;
+  /** How the website looks, for its little picture in the switcher: brand colour, logo and main photo. */
+  look: SiteLook;
 };
+export type SiteLook = { color: string | null; logo: string | null; photo: string | null };
+
+const hex = (v: unknown) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+const https = (v: unknown) => (typeof v === "string" && v.startsWith("https://") && v.length < 1000 ? v : null);
 
 /** Every website in the current workspace that isn't archived, most recently edited first. */
 export const getWorkspaceSites = cache(async (): Promise<WorkspaceSite[]> => {
   const ctx = await getContext();
   const supabase = await createClient();
-  const { data } = await supabase.from("sites").select("id,name,slug,status,updated_at,source_type,source_url,connected_at").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false });
-  return (data ?? []).map(({ source_type, source_url, ...s }) => ({ ...s, external: source_type === "connected" ? source_url : null })) as WorkspaceSite[];
+  const { data } = await supabase.from("sites").select("id,name,slug,status,updated_at,source_type,source_url,connected_at,color:draft->theme->>primary,logo:draft->brand->>logoUrl,photo:draft->pages->0->sections->0->props->>image").eq("workspace_id", ctx.workspace.id).neq("status", "archived").order("updated_at", { ascending: false });
+  return (data ?? []).map(({ source_type, source_url, color, logo, photo, ...s }) => ({
+    ...s, external: source_type === "connected" ? source_url : null,
+    look: { color: hex(color), logo: https(logo), photo: https(photo) },
+  })) as WorkspaceSite[];
 });
 
 /** The website the dashboard is showing, or null when the workspace has none yet. */

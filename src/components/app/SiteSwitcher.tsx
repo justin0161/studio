@@ -9,7 +9,7 @@ import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
 
-export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null };
+export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null; look?: Look };
 
 /** A steady colour for each website, so they're easy to tell apart at a glance. */
 const TINTS = [
@@ -22,12 +22,47 @@ function tint(id: string) {
   return TINTS[h % TINTS.length];
 }
 
-export function SiteMark({ site, size = 32 }: { site: { id: string; name: string }; size?: number }) {
-  const [bg, fg] = tint(site.id);
+type Look = { color: string | null; logo: string | null; photo: string | null };
+
+/** Unsplash photos are fetched at the size they're shown, not full size. */
+function small(url: string, px: number) {
+  try {
+    const u = new URL(url);
+    if (u.hostname !== "images.unsplash.com") return url;
+    u.searchParams.set("w", String(px)); u.searchParams.set("h", String(px)); u.searchParams.set("fit", "crop"); u.searchParams.set("q", "70");
+    return u.toString();
+  } catch { return url; }
+}
+
+/**
+ * A little picture of the website: its logo, else its main photo, else a tile in its brand colour
+ * with its first letter. So each website looks like itself, not like a placeholder.
+ */
+export function SiteMark({ site, size = 32 }: { site: { id: string; name: string; look?: Look }; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const look = site.look;
   const letter = (site.name.trim()[0] ?? "W").toUpperCase();
+  const radius = Math.round(size * 0.28);
+  const frame = "relative flex shrink-0 items-center justify-center overflow-hidden shadow-[0_1px_2px_rgba(9,9,11,.12),inset_0_0_0_1px_rgba(9,9,11,.08)]";
+  const img = !failed && (look?.logo ? { src: look.logo, logo: true } : look?.photo ? { src: small(look.photo, size * 2), logo: false } : null);
+  if (img) {
+    return (
+      <span aria-hidden className={cn(frame, img.logo && "bg-white")} style={{ width: size, height: size, borderRadius: radius }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the website's own picture, tiny */}
+        <img src={img.src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+          className={cn("size-full", img.logo ? "object-contain p-[12%]" : "object-cover")} />
+        <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(9,9,11,.08)]" />
+      </span>
+    );
+  }
+  const c = look?.color ?? tint(site.id)[1];
   return (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-[9px] font-semibold shadow-[inset_0_0_0_1px_rgba(9,9,11,.06)]"
-      style={{ width: size, height: size, background: bg, color: fg, fontSize: Math.round(size * 0.44) }}>
+    <span aria-hidden className={cn(frame, "font-semibold text-white")}
+      style={{
+        width: size, height: size, borderRadius: radius, fontSize: Math.round(size * 0.46), letterSpacing: "-0.02em",
+        background: `radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.38), transparent 55%), linear-gradient(145deg, color-mix(in oklab, ${c} 78%, white), ${c} 55%, color-mix(in oklab, ${c} 78%, black))`,
+        textShadow: "0 1px 2px rgba(0,0,0,.25)",
+      }}>
       {letter}
     </span>
   );

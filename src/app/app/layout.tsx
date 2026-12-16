@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
   const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
-  const siteList = sites.map((s) => ({ id: s.id, name: s.name, slug: s.slug, status: s.status, host: s.external ? siteHost(s.external) : null }));
+  const siteList = sites.map((s) => ({ id: s.id, name: s.name, slug: s.slug, status: s.status, host: s.external ? siteHost(s.external) : null, look: s.look }));
   // App installs on the current website; the sidebar lists every app and shows which are on.
   const appInstalls = (installs ?? []).map((r) => ({ id: r.app_id as string, siteId: r.site_id as string, on: Boolean(r.enabled) }));
   return (
