@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Globe, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, SlidersHorizontal, Sparkles, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, UserRound, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -20,9 +20,6 @@ import { AccountMenu } from "./AccountMenu";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { LEARN_ON, POINTS_ON } from "@/lib/features";
-import { LEVEL_COOKIE, type Level } from "@/lib/modes";
-import { LevelSwitch } from "./LevelSwitch";
-import { MODE_COOKIE, MODE_INFO, MODES, appMode, modeOfPath, type Mode } from "@/lib/modes";
 
 type Props = {
   children: ReactNode;
@@ -45,14 +42,10 @@ type Props = {
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
-  /** Website or Marketing: which tools the menu shows (remembered in a cookie). */
-  mode: Mode;
-  /** Beginner hides the advanced tools from the menu; Advanced shows everything. */
-  level: Level;
 };
 
 type Icon = ComponentType<{ className?: string }>;
-type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; children?: { href: string; label: string }[]; /** Only shown in Advanced view. */ advanced?: boolean };
+type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string };
 
 const under = (path: string, m: string) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/"));
 function isActive(path: string, match: string[], exclude: string[] = []) {
@@ -77,103 +70,63 @@ function Tip({ show, children }: { show: boolean; children: ReactNode }) {
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 const HOME = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
-const ANALYTICS = { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] };
-const APPS_ITEM = { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], advanced: true };
-/** Each mode's menu. Home, Analytics and Apps are in both (Apps lists that mode's apps). */
-const NAV: Record<Mode, Group[]> = {
-  web: [
-    { title: "Website", items: [
-      HOME,
-      { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
-      APPS_ITEM,
-      { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"], advanced: true },
-      ANALYTICS,
-    ] },
-  ],
-  marketing: [
-    { title: "Marketing", items: [
-      HOME,
-      { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"], advanced: true },
-      { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
-      { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
-      { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-      { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"], advanced: true },
-      APPS_ITEM,
-      ANALYTICS,
-    ] },
-  ],
-};
+/** One menu for everything: the everyday pages first, then the website, then Settings at the foot. */
+const NAV: Group[] = [
+  { title: "", items: [
+    HOME,
+    { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
+    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
+    { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
+    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+  ] },
+  { title: "Website", items: [
+    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
+    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+  ] },
+];
+/** Everything you set up once and come back to now and then lives under Settings. */
+const SETTINGS_ITEMS: NavItem[] = [
+  { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
+  { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
+  { href: "/app/hosting", label: "Server & domains", icon: Server, match: ["/app/hosting", "/app/domains"] },
+  { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
+  { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+];
 const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
-const SETTINGS: NavItem = {
-  href: "/app/settings", label: "Settings", icon: Settings, match: ["/app/settings", "/app/billing"],
-  children: [{ href: "/app/settings", label: "Account" }, { href: "/app/billing", label: "Upgrade & plan" }],
-};
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
-type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void; onMode: (m: Mode) => void; onLevel: (l: Level) => void };
+type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
 function useNav(props: Props) {
-  // "More" holds what's switched on (see lib/features) and, for admins, the platform admin.
-  const more = [...(POINTS_ON ? [POINTS] : []), ...(LEARN_ON ? [LEARN] : []), ...(props.user.isAdmin ? [ADMIN] : [])];
-  const groups: Group[] = more.length ? [...NAV[props.mode], { title: "More", items: more }] : NAV[props.mode];
-  // Beginner view keeps the menu short: the advanced tools are still in search and on their pages.
-  const shown = props.level === "advanced" ? groups : groups.map((g) => ({ ...g, items: g.items.filter((n) => !n.advanced) }));
-  return shown.map((g) => ({
+  return NAV.map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
       badge: n.href === "/app/leads" ? props.unreadLeads : undefined,
-      hint: n.href === "/app/templates" ? props.templateTotal.toLocaleString("en-GB") : n.href === "/app/rewards" ? props.points.balance.toLocaleString("en-GB") : undefined,
+      hint: n.href === "/app/templates" ? props.templateTotal.toLocaleString("en-GB") : undefined,
     })),
   }));
 }
 
-const MODE_ICON: Record<Mode, Icon> = { web: Globe, marketing: Ghost };
-
-/** Website or Marketing: a two-way switch at the top of the menu. */
-function ModeSwitch({ variant, mode, onMode }: { variant: "panel" | "rail"; mode: Mode; onMode: (m: Mode) => void }) {
-  if (variant === "rail") {
-    return (
-      <div role="radiogroup" aria-label="Mode" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
-        {MODES.map((m) => {
-          const I = MODE_ICON[m];
-          const on = m === mode;
-          return (
-            <button key={m} role="radio" aria-checked={on} aria-label={MODE_INFO[m].label} onClick={() => onMode(m)}
-              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-ink shadow-[0_1px_3px_rgba(17,17,24,.12)]" : "text-ink-3 hover:text-ink")}>
-              <I className="size-[17px]" />
-              <Tip show>{MODE_INFO[m].label}</Tip>
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <div role="radiogroup" aria-label="Mode" className="relative grid grid-cols-2 rounded-xl bg-soft p-1">
-      <span aria-hidden className={cn("absolute inset-y-1 start-1 w-[calc(50%-4px)] rounded-[9px] bg-panel shadow-[0_1px_3px_rgba(17,17,24,.12),0_0_0_1px_rgba(17,17,24,.04)] transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)]",
-        mode === "marketing" && "translate-x-full rtl:-translate-x-full")} />
-      {MODES.map((m) => {
-        const I = MODE_ICON[m];
-        const on = m === mode;
-        return (
-          <button key={m} role="radio" aria-checked={on} onClick={() => onMode(m)} title={MODE_INFO[m].about}
-            className={cn("relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-[9px] text-[13px] transition-colors", on ? "font-semibold text-ink" : "font-medium text-ink-3 hover:text-ink-2")}>
-            <I className="size-[15px]" />{MODE_INFO[m].label}
-          </button>
-        );
-      })}
-    </div>
-  );
+/** Settings and what's inside it: account, plan, server, business brain, workflows (and what's switched on). */
+function useSettings(props: Props): NavItem[] {
+  return [
+    ...SETTINGS_ITEMS,
+    ...(POINTS_ON ? [{ ...POINTS, hint: props.points.balance.toLocaleString("en-GB") }] : []),
+    ...(LEARN_ON ? [LEARN] : []),
+    ...(props.user.isAdmin ? [ADMIN] : []),
+  ];
 }
 
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
   const path = usePathname();
   const groups = useNav(props);
-  // Only this mode's switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => appMode(a.app) === props.mode && (a.on || path.startsWith(`/app/apps/${a.app.id}`)));
+  const settings = useSettings(props);
+  const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
+  // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -193,13 +146,12 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" sites={props.sites} currentId={props.currentSiteId} full={websiteLimitReached(props.sites.length, props.workspace.maxWebsites)} canCreate={props.canCreate} /></div>
-      <ModeSwitch variant="rail" mode={props.mode} onMode={props.onMode} />
       <button onClick={props.onSearch} aria-label="Search" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" /><Tip show>Search</Tip>
       </button>
       <ul className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((g, i) => (
-          <Fragment key={g.title}>
+          <Fragment key={g.title || "main"}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
             {g.items.map((n) => n.href === "/app/apps" ? (
               <Fragment key={n.href}>
@@ -221,14 +173,28 @@ function Rail(props: SidebarProps) {
         <SidebarTeam variant="rail" path={path} />
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
-        <li>
-          <button onClick={() => props.onLevel(props.level === "beginner" ? "advanced" : "beginner")} aria-label={props.level === "beginner" ? "Beginner view. Switch to Advanced to see every tool" : "Advanced view. Switch to Beginner to see just the basics"}
-            className="group relative flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
-            <SlidersHorizontal className="size-[18px]" />
-            <Tip show>{props.level === "beginner" ? "Beginner view · Show every tool" : "Advanced view · Show just the basics"}</Tip>
-          </button>
+        {/* Settings: hover or tab to it and everything inside opens beside the rail. */}
+        <li className="group/set relative">
+          <Link href="/app/settings" aria-label="Settings" aria-current={settingsOn ? "page" : undefined} aria-haspopup="menu"
+            className={cn("flex size-10 items-center justify-center rounded-xl transition", settingsOn ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+            <Settings className="size-[18px]" />
+          </Link>
+          <div className="invisible absolute bottom-0 start-full z-50 ps-2 opacity-0 transition duration-150 group-focus-within/set:visible group-focus-within/set:opacity-100 group-hover/set:visible group-hover/set:opacity-100">
+            <div role="menu" aria-label="Settings" className="w-52 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line">
+              <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-ink-3">Settings</p>
+              {settings.map((n) => {
+                const I = n.icon;
+                const active = isActive(path, n.match, n.exclude);
+                return (
+                  <Link key={n.href} role="menuitem" href={n.href} aria-current={active ? "page" : undefined}
+                    className={cn("flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition", active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+                    <I className="size-[15px] text-ink-3" /><span className="flex-1 truncate">{n.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         </li>
-        {icon(SETTINGS)}
         {props.onToggle && (
           <li>
             <button onClick={props.onToggle} aria-label="Expand sidebar"
@@ -243,13 +209,19 @@ function Rail(props: SidebarProps) {
   );
 }
 
-/** The labelled menu beside the rail: workspace, sections with headings, your websites and the plan. */
+/** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
 function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => appMode(a.app) === props.mode);
+  const settings = useSettings(props);
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
+  const inSettings = settings.some((n) => isActive(path, n.match, n.exclude));
+  const [settingsOpen, setSettingsOpen] = useState(inSettings);
+  // Opening a page that lives in Settings (from search or a link) opens Settings to show where you are.
+  const [seen, setSeen] = useState(path);
+  if (seen !== path) { setSeen(path); if (inSettings && !settingsOpen) setSettingsOpen(true); }
   const current = sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
 
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
@@ -279,13 +251,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
     );
   };
 
-  const heading = (title: string, extra?: ReactNode) => (
-    <div className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-5">
-      <p className="shrink-0 text-[11px] font-medium text-ink-3">{title}</p>
-      {extra}
-    </div>
-  );
-
+  const heading = (title: string) => <p className="px-2.5 pb-1 pt-5 text-[11px] font-medium text-ink-3">{title}</p>;
 
   const used = sites.length;
   const full = websiteLimitReached(used, workspace.maxWebsites);
@@ -307,46 +273,58 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" sites={sites} currentId={props.currentSiteId} full={full} canCreate={props.canCreate} onNavigate={onNavigate} />
-        <ModeSwitch variant="panel" mode={props.mode} onMode={props.onMode} />
+        {current && (
+          <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
+            className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
+            <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
+          </Link>
+        )}
       </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
-      <div className="px-3 pt-3">
-        {/* The one thing you're most likely to do next in this mode. */}
-        {current && (props.mode === "web"
-          ? <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
-              className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
-              <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
-            </Link>
-          : props.level === "advanced" ? <Link href="/app/workflows/new" onClick={onNavigate} aria-current={path === "/app/workflows/new" ? "page" : undefined}
-              className={cn("group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft",
-                path === "/app/workflows/new" && "bg-soft")}>
-              <Workflow className="size-4 text-ink-3" strokeWidth={2.25} />New workflow
-            </Link>
-          : null)}
-      </div>
-
-      <nav aria-label="Main" className="flex-1 px-3 pb-4">
-        {groups.map((g, gi) => (
-          <div key={g.title} className={gi === 0 ? "pt-2" : undefined}>
-            {gi > 0 && heading(g.title)}
+      <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
+        {groups.map((g) => (
+          <div key={g.title || "main"}>
+            {g.title && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
                 {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
               </li>
             ) : <li key={n.href}>{row(n)}</li>)}
-</ul>
+            </ul>
           </div>
         ))}
         <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} />
       </nav>
       </div>
 
-      <div className="shrink-0 space-y-1.5 border-t border-line/70 px-3 pb-3 pt-2.5">
-        <LevelSwitch level={props.level} onLevel={props.onLevel} />
-        <Link href="/app/billing" onClick={onNavigate} className="group block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
+      <div className="shrink-0 border-t border-line/70 px-3 pb-3 pt-2">
+        {/* Settings opens in place, so the menu above stays short. */}
+        <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} aria-controls="sidebar-settings"
+          className={cn("group flex h-8 w-full items-center gap-2 rounded-lg ps-1.5 pe-2 text-[13.5px] transition", inSettings && !settingsOpen ? "bg-soft font-semibold text-ink" : "font-medium text-ink-2 hover:bg-soft/70 hover:text-ink")}>
+          <span className="flex size-6 shrink-0 items-center justify-center text-ink-3 group-hover:text-ink-2"><Settings className="size-[15px]" /></span>
+          <span className="flex-1 text-start">Settings</span>
+          <ChevronDown className={cn("size-4 text-ink-3 transition-transform duration-200", settingsOpen && "rotate-180")} />
+        </button>
+        {settingsOpen && (
+          <ul id="sidebar-settings" className="ms-[17px] mt-0.5 space-y-0.5 border-s border-line ps-2 pb-1 animate-fade-in">
+            {settings.map((n) => {
+              const active = isActive(path, n.match, n.exclude);
+              return (
+                <li key={n.href}>
+                  <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                    className={cn("flex h-8 items-center gap-2 rounded-lg ps-2 pe-2 text-[13px] transition", active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+                    <span className="flex-1 truncate">{n.label}</span>
+                    {n.hint && <span className="rounded-md bg-soft px-1.5 py-px text-[11px] tabular-nums text-ink-3">{n.hint}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <Link href="/app/billing" onClick={onNavigate} className="group mt-1.5 block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
             <span className="flex-1 truncate text-ink-3">{WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
@@ -405,7 +383,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   return crumbs;
 }
 
-function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch, level, onLevel }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId" | "level"> & { onSearch: () => void; onLevel: (l: Level) => void }) {
+function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
@@ -455,7 +433,7 @@ function ContentHeader({ sites, templates, unreadLeads, demo, user, workspace, c
           {unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
         </Link>
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} level={level} onLevel={onLevel} />
+        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} />
       </div>
     </header>
   );
@@ -467,29 +445,6 @@ export function AppShell(props: Props) {
   const [palette, setPalette] = useState(false);
   const shortcut = useShortcutLabel();
   const path = usePathname();
-  const router = useRouter();
-  // The page decides the mode when it belongs to one; otherwise the last mode chosen.
-  const [mode, setModeState] = useState<Mode>(() => modeOfPath(path) ?? props.mode);
-  const saveMode = (m: Mode) => { document.cookie = `${MODE_COOKIE}=${m}; path=/; max-age=31536000; samesite=lax`; };
-  const chooseMode = useCallback((m: Mode) => {
-    if (m === mode) return;
-    setModeState(m);
-    saveMode(m);
-    // A page from the other mode makes way for that mode's Home; Home itself redraws for the new mode.
-    const own = modeOfPath(path);
-    if (own && own !== m) router.push("/app");
-    else router.refresh();
-  }, [mode, path, router]);
-
-  // Beginner or Advanced: the menu changes straight away, and Home redraws to match.
-  const [level, setLevel] = useState<Level>(props.level);
-  const chooseLevel = useCallback((l: Level) => {
-    if (l === level) return;
-    setLevel(l);
-    document.cookie = `${LEVEL_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-    router.refresh();
-  }, [level, router]);
-
   const toggleRail = useCallback(() => setRail((r) => !r), []);
   // Remember the choice so the next page load renders the same width straight away.
   useEffect(() => {
@@ -500,11 +455,7 @@ export function AppShell(props: Props) {
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) {
     setLastPath(path); setDrawer(false);
-    const own = modeOfPath(path);
-    if (own && own !== mode) setModeState(own);
   }
-  // Keep the cookie in step, so Home shows the same mode as the menu.
-  useEffect(() => { if (mode !== props.mode) saveMode(mode); }, [mode, props.mode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -531,8 +482,8 @@ export function AppShell(props: Props) {
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-panel")}>
         {rail
-          ? <Rail {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
-          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
+          ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
+          : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
       </aside>
 
       {/* Phone and tablet top bar */}
@@ -546,7 +497,7 @@ export function AppShell(props: Props) {
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
           </Link>
-          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} level={level} onLevel={chooseLevel} />
+          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
       </header>
 
@@ -555,19 +506,19 @@ export function AppShell(props: Props) {
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
-            <Panel {...props} mode={mode} onMode={chooseMode} level={level} onLevel={chooseLevel} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
+            <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
-          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} level={level} onLevel={chooseLevel} />
+          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
           <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
         </div>
       </div>
 
-      <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} mode={mode} onMode={chooseMode} />
+      <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
       <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
       <WelcomeIntro firstVisit={props.firstVisit} />
     </div>

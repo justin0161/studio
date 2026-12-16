@@ -5,9 +5,8 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import {
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles,
-  Link2, Bot, Brain, Clapperboard, Ghost, Workflow,
+  Link2, Bot, Brain, Clapperboard, Workflow,
 } from "lucide-react";
-import { MODE_INFO, type Mode } from "@/lib/modes";
 import { cn } from "@/lib/utils";
 import { switchSite } from "@/app/actions/current-site";
 
@@ -39,7 +38,7 @@ const ACTIONS: Omit<Entry, "group" | "words">[] = [
 ];
 
 /** ⌘K: jump to any page, website or template from the keyboard. */
-export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode, onMode }: { open: boolean; onClose: () => void; sites: PaletteSite[]; templates: PaletteTemplate[]; isAdmin: boolean; mode: Mode; onMode: (m: Mode) => void }) {
+export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { open: boolean; onClose: () => void; sites: PaletteSite[]; templates: PaletteTemplate[]; isAdmin: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -54,8 +53,6 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode,
 
   const all = useMemo<Entry[]>(() => {
     const e: Entry[] = [];
-    const other: Mode = mode === "web" ? "marketing" : "web";
-    e.push({ id: "m-switch", group: "Actions", label: `Switch to ${MODE_INFO[other].label}`, hint: MODE_INFO[other].about, href: `mode:${other}`, icon: other === "web" ? Globe : Ghost, words: `switch mode ${other} my website my manager marketing web menu sidebar` });
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
@@ -66,7 +63,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode,
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });
     for (const t of templates) e.push({ id: `t-${t.id}`, group: "Themes", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
     return e;
-  }, [sites, templates, isAdmin, mode]);
+  }, [sites, templates, isAdmin]);
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -79,7 +76,6 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin, mode,
   const go = (e: Entry | undefined) => {
     if (!e) return;
     onClose();
-    if (e.href.startsWith("mode:")) { onMode(e.href.slice(5) as Mode); return; }
     if (e.href.startsWith("switch:")) {
       switchSite(e.href.slice(7)).then((r) => { if (r.ok) { router.push("/app"); router.refresh(); } });
       return;

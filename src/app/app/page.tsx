@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { ArrowRight, ArrowUpRight, Blocks, Check, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
-import { LEVEL_COOKIE, MODE_COOKIE, appMode, readLevel, readMode } from "@/lib/modes";
+import { ArrowRight, ArrowUpRight, Blocks, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +10,6 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { Sparkline } from "@/components/app/Sparkline";
-import { AppIcon } from "@/components/app/AppIcon";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { FirstRun } from "@/components/app/FirstRun";
 import { ManagerHome, type ManagerStep } from "@/components/app/ManagerHome";
@@ -66,10 +63,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
-  // My website is about the website itself; My manager about winning customers. Same data, different focus.
-  const jar = await cookies();
-  const mode = readMode(jar.get(MODE_COOKIE)?.value);
-  const advanced = readLevel(jar.get(LEVEL_COOKIE)?.value) === "advanced";
   const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
@@ -113,19 +106,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const activeWorkflows = automations?.on ? workflows.filter((r) => r.enabled).length : 0;
   const drafts = draftsQ.count ?? 0;
   const brainNotes = brainQ.count ?? 0;
-  const modeApps = installs.filter((a) => appMode(a.app!) === mode);
+  const appsOn = installs.filter((a) => a.on).length;
   const team = hasAiTeam(ctx.plan);
   const nf = (n: number) => n.toLocaleString("en-GB");
 
-  const steps = [
-    ext ? { done: true, title: "Connect your website", href: setup, cta: "Open" } : { done: true, title: "Create your website", href: `/editor/${id}`, cta: "Edit" },
-    ext ? { done: live, title: "Add the install code", href: setup, cta: "Get the code" } : { done: live, title: "Publish it", href: `/editor/${id}`, cta: "Open the editor" },
-    { done: installs.length > 0, title: "Add your first app", href: "/app/apps", cta: "Browse apps" },
-    { done: totalLeads > 0, title: "Get your first enquiry", href: "/app/leads", cta: "View enquiries" },
-  ];
-  const next = steps.findIndex((x) => !x.done);
-
-  // My manager: the jobs that win customers, in the order a beginner should do them.
+  // Ghozio's plan: the jobs that get the website live and win customers, in the order a beginner should do them.
   const appOn = (appId: string) => installs.some((a) => a.app!.id === appId && a.on);
   const appHref = (appId: string) => (installs.some((a) => a.app!.id === appId) ? `/app/apps/${appId}/${id}` : `/app/apps/${appId}`);
   const plan: ManagerStep[] = [
@@ -138,92 +123,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     { id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN },
     { id: "follow", title: "Never miss a follow-up", why: "Make a workflow that thanks people for their message and reminds you to reply.", minutes: 3, href: "/app/workflows/new", cta: "Create a workflow", ask: "How do I automate the follow-up?", done: activeWorkflows > 0 },
   ];
-  const setupDone = next === -1;
 
   return (
     <div className="animate-fade-up">
-      {mode === "marketing" ? <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} /> : <>
-      {/* The website this dashboard is about */}
-      <section className="overflow-hidden rounded-[22px] bg-panel shadow-card">
-        <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
-          <div className="flex flex-col justify-between gap-6 p-5 sm:p-7">
-            <div>
-              <div className="flex items-center gap-3">
-                <SiteMark site={current} size={44} />
-                <div className="min-w-0">
-                  <h1 className="truncate text-[1.6rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[1.9rem]">{current.name}</h1>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
-                    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-                      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-                    </span>
-                    {live ? <a href={liveUrl} target="_blank" rel="noopener" className="truncate hover:text-ink hover:underline">{address}</a> : <span className="truncate">{address}</span>}
-                    <span aria-hidden>·</span><span>{`Edited ${timeAgo(current.updated_at)}`}</span>
-                  </p>
-                </div>
-              </div>
-              <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-ink-3">
-                {firstName ? `Hi ${firstName}. ` : ""}{`Everything for building and running ${current.name}: its pages, design, apps and server. Your AI team, enquiries and workflows are in My manager.`}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {ext ? <>
-                <Link href={setup} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
-                <a href={ext} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-4" />Visit website</a>
-              </> : <>
-              <Link href={`/editor/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-4" />Edit website</Link>
-              {live
-                ? <a href={liveUrl} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><ArrowUpRight className="size-4" />View live</a>
-                : <a href={`/preview/${id}`} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-panel px-4 text-[13.5px] font-medium shadow-card transition hover:bg-soft"><Eye className="size-4" />Preview</a>}
-              {advanced && <Link href={`/app/hosting/${id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink"><Server className="size-4" />Server</Link>}
-              </>}
-            </div>
-          </div>
-          {ext ? (
-            <Link href={setup} aria-label={`Set up ${current.name}`} className="group m-2 hidden flex-col items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#f6f5ff,#fff)] p-6 text-center ring-1 ring-ink/[.06] md:flex dark:bg-none dark:bg-soft">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
-              <span className="max-w-full truncate text-[15px] font-semibold">{address}</span>
-              <span className="text-[12.5px] text-ink-3">{live ? "Connected to Ghozio" : "Add the install code to finish connecting"}</span>
-            </Link>
-          ) : (
-          <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className="group relative m-2 hidden overflow-hidden rounded-2xl bg-soft ring-1 ring-ink/[.06] md:block">
-            <Thumbnail aspect={0.78} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-            <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
-            </span>
-          </Link>
-          )}
-        </div>
-      </section>
-
-      {/* Getting started, for this website */}
-      {!setupDone && (
-        <div className="mt-6 rounded-2xl bg-panel p-2 shadow-card">
-          <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-2">
-            <p className="text-[14px] font-semibold tracking-[-0.01em]">Get {current.name} going</p>
-            <span className="flex items-center gap-2 text-[12.5px] text-ink-3">{`${steps.filter((x) => x.done).length} of ${steps.length} done`}
-              <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink/[.07]"><span className="block h-full rounded-full bg-accent" style={{ width: `${(steps.filter((x) => x.done).length / steps.length) * 100}%` }} /></span>
-            </span>
-          </div>
-          <ol className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-4">
-            {steps.map((x, i) => (
-              <li key={x.title}>
-                <Link href={x.href} className={cn("group flex h-full items-start gap-3 rounded-xl p-3 transition", i === next ? "bg-accent-soft/60 ring-1 ring-inset ring-accent/20" : "hover:bg-soft")}>
-                  <span className={cn("mt-px flex size-6 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold",
-                    x.done ? "bg-accent text-white" : i === next ? "bg-panel text-accent ring-[1.5px] ring-accent" : "bg-soft text-ink-3")}>
-                    {x.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={cn("block text-[13.5px] font-medium", x.done && "text-ink-3 line-through decoration-ink-3/40")}>{x.title}</span>
-                    {i === next && <span className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-semibold text-accent">{x.cta}<ArrowRight className="size-3 transition group-hover:translate-x-0.5" /></span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-
-      </>}
+      {/* Ghozio and the one thing to do next */}
+      <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} />
 
       {/* Last 30 days */}
       <div className="mt-9 flex items-end justify-between">
@@ -233,22 +137,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-2xl bg-panel shadow-card xl:grid-cols-4 [&>*]:border-line/80 [&>*:nth-child(2n)]:border-s [&>*:nth-child(n+3)]:border-t xl:[&>*:nth-child(n)]:border-t-0 xl:[&>*:nth-child(n+2)]:border-s">
         <Metric id="visitors" label="Visitors" value={nf(visitors)} points={[...days.values()].map((d) => d.visitors.size)} delta={delta(visitors, prevVisitors)} href="/app/analytics" />
         <Metric id="views" label="Page views" value={nf(views.length)} points={[...days.values()].map((d) => d.views)} delta={delta(views.length, prev.length)} href="/app/analytics" />
-        {mode === "marketing" ? <>
-          <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
-          {team
-            ? <Metric id="drafts" label="Drafts to check" value={nf(drafts)} href="/app/employees" foot="Written by your AI team" />
-            : <Metric id="total" label="Enquiries in total" value={nf(totalLeads)} href="/app/leads" foot="Since your website started" />}
-        </> : <>
-        <Metric id="apps" label="Apps" value={nf(installs.filter((a) => a.on).length)} href="/app/apps" foot={installs.length ? `${nf(installs.length)} added to this website` : "None added yet"} />
-        {ext
-          ? <Metric id="pages" label="Install code" value={live ? "On" : "Off"} href={setup} foot={live ? `Working on ${address}` : "Not found on your website yet"} />
-          : <Metric id="pages" label="Pages" value={nf(doc.pages.length)} href={`/editor/${id}`} foot={live ? "Published" : "Not published yet"} />}
-        </>}
+        <Metric id="leads" label="New enquiries" value={nf(unread)} href="/app/leads" foot={`${nf(totalLeads)} received in total`} />
+        {team
+          ? <Metric id="drafts" label="Drafts to check" value={nf(drafts)} href="/app/employees" foot="Written by your AI team" />
+          : <Metric id="apps" label="Apps" value={nf(appsOn)} href="/app/apps" foot={installs.length ? `${nf(installs.length)} added to this website` : "None added yet"} />}
       </div>
 
-      {mode === "marketing" ? <>
-      {/* Messages from customers */}
-      <div className="mt-9">
+      <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        {/* Messages from customers */}
         <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
           {(latestQ.data ?? []).length === 0 ? (
             <div className="px-3 pb-6 pt-4 text-center">
@@ -274,58 +170,64 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             </ul>
           )}
         </Panel>
-      </div>
 
-      </> : <>
-      {/* The website's tools: Beginner keeps it to a new look; Advanced adds apps and the server. */}
-      {!advanced ? (
-        <Link href="/app/templates" className="group mt-9 flex items-center gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2"><LayoutTemplate className="size-[18px]" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-semibold">Themes Library</span>
-            <span className="block truncate text-[12.5px] text-ink-3">Try a new look for your website</span>
-          </span>
-          <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5" />
-        </Link>
-      ) : (
-      <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Panel title="Apps on this website" icon={Blocks} href="/app/apps" cta={modeApps.length ? "Add more" : "Browse apps"}>
-          {modeApps.length === 0 ? (
-            <p className="px-3 pb-4 pt-1 text-[13px] text-ink-3">Turn this website into a shop, a directory, an events listing and more. Marketing apps like reviews and a newsletter are in My manager.</p>
+        {/* The website this dashboard is about */}
+        <section className="overflow-hidden rounded-2xl bg-panel shadow-card">
+          {ext ? (
+            <Link href={setup} aria-label={`Set up ${current.name}`} className="m-2 flex flex-col items-center justify-center gap-2 rounded-xl bg-soft p-6 text-center">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
+              <span className="max-w-full truncate text-[14px] font-semibold">{address}</span>
+            </Link>
           ) : (
-            <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-              {modeApps.slice(0, 8).map((a) => (
-                <li key={a.app!.id}>
-                  <Link href={`/app/apps/${a.app!.id}/${id}`} className="flex items-center gap-2.5 rounded-xl p-2 transition hover:bg-soft">
-                    <AppIcon app={a.app!} size={28} />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{a.app!.name}</span>
-                    <span className={cn("text-[11px] font-medium", a.on ? "text-good" : "text-ink-3")}>{a.on ? "On" : "Off"}</span>
+            <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className="group relative m-2 block overflow-hidden rounded-xl bg-soft ring-1 ring-ink/[.06]">
+              <Thumbnail aspect={1.9} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+              <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+              </span>
+            </Link>
+          )}
+          <div className="px-4 pb-4 pt-2">
+            <div className="flex items-center gap-2.5">
+              <SiteMark site={current} size={32} />
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold">{current.name}</p>
+                <p className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-3">
+                  <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
+                    <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
+                  </span>
+                  {live ? <a href={liveUrl} target="_blank" rel="noopener" className="truncate hover:text-ink hover:underline">{address}</a> : <span className="truncate">{address}</span>}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ext ? <>
+                <Link href={setup} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
+                <a href={ext} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ring-1 ring-inset ring-line transition hover:bg-soft"><ArrowUpRight className="size-4" />Visit</a>
+              </> : <>
+                <Link href={`/editor/${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-4" />Edit website</Link>
+                {live
+                  ? <a href={liveUrl} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ring-1 ring-inset ring-line transition hover:bg-soft"><ArrowUpRight className="size-4" />View live</a>
+                  : <a href={`/preview/${id}`} target="_blank" rel="noopener" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ring-1 ring-inset ring-line transition hover:bg-soft"><Eye className="size-4" />Preview</a>}
+              </>}
+            </div>
+            <ul className="mt-3 border-t border-line/80 pt-2">
+              {[
+                { href: "/app/templates", icon: LayoutTemplate, title: "Themes Library", text: "Try a new look" },
+                { href: "/app/apps", icon: Blocks, title: "Apps", text: appsOn ? `${nf(appsOn)} switched on` : "Shop, bookings, reviews and more" },
+                ...(ext ? [] : [{ href: `/app/hosting/${id}`, icon: Server, title: "Server & domains", text: "Your address and backups" }]),
+              ].map((q) => (
+                <li key={q.title}>
+                  <Link href={q.href} className="group flex items-center gap-3 rounded-xl px-1.5 py-2 transition hover:bg-soft">
+                    <q.icon className="size-4 shrink-0 text-ink-3" />
+                    <span className="min-w-0 flex-1 truncate text-[13px]"><span className="font-medium">{q.title}</span><span className="text-ink-3">{` · ${q.text}`}</span></span>
+                    <ArrowRight className="size-3.5 text-ink-3 transition group-hover:translate-x-0.5" />
                   </Link>
                 </li>
               ))}
             </ul>
-          )}
-        </Panel>
-        <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          {[
-            { href: "/app/templates", icon: LayoutTemplate, title: "Themes Library", text: "Try a new look for your website" },
-            { href: ext ? setup : `/app/hosting/${id}`, icon: Server, title: "Server & domains", text: "Your address, files and backups" },
-          ].map((q) => (
-            <Link key={q.title} href={q.href} className="group flex items-center gap-3 rounded-2xl bg-panel p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-soft text-ink-2"><q.icon className="size-[18px]" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-semibold">{q.title}</span>
-                <span className="block truncate text-[12.5px] text-ink-3">{q.text}</span>
-              </span>
-              <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5" />
-            </Link>
-          ))}
-        </div>
+          </div>
+        </section>
       </div>
-      )}
-
-      </>}
-
     </div>
   );
 }

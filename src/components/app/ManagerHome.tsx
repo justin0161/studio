@@ -28,7 +28,7 @@ type Props = {
 };
 
 /**
- * My manager's Home: Ghozio says the one thing to do next, with a big button to do it and
+ * Home: Ghozio says the one thing to do next, with a big button to do it and
  * an offer to explain. Under him, the short plan he's working through with you.
  */
 export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Props) {
