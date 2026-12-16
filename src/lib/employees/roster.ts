@@ -25,6 +25,8 @@ export type Member = {
   jobs: EmployeeId[];
   /** What they really do for you today, in one sentence (for the website). */
   today: string;
+  /** What they do, in a few words (under their face in the team line-up). */
+  short: string;
 };
 
 export const CASPA: Member = {
@@ -34,7 +36,8 @@ export const CASPA: Member = {
   catchphrase: "Leave it with me!",
   colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
   jobs: [],
-  today: "Answers any question about Ghozio, any time, in the Ask Ghozio chat.",
+  short: "Your manager, here to help",
+    today: "Answers any question about Ghozio, any time, in the Ask Ghozio chat.",
 };
 
 /** The teammates, in the order they stand on the team page. */
@@ -46,6 +49,7 @@ export const TEAM: Member[] = [
     catchphrase: "I'll look after them!",
     colors: { body: "#e3faf0", rim: "#0e9f6e", face: "#0b6b4b", from: "#34d399", to: "#059669", soft: "#ecfdf5" },
     jobs: ["enquiry"],
+    short: "Replies to every enquiry",
     today: "Writes a friendly reply to every enquiry from your website, ready for you to send.",
   },
   {
@@ -55,6 +59,7 @@ export const TEAM: Member[] = [
     catchphrase: "Consider it organised!",
     colors: { body: "#fff4dc", rim: "#d97706", face: "#92400e", from: "#fbbf24", to: "#d97706", soft: "#fffbeb" },
     jobs: [],
+    short: "Runs your follow-ups",
     today: "Runs your workflows, so follow-ups and reminders happen on their own.",
   },
   {
@@ -64,6 +69,7 @@ export const TEAM: Member[] = [
     catchphrase: "It's the little things!",
     colors: { body: "#ffe9dd", rim: "#ea580c", face: "#9a3412", from: "#fb923c", to: "#ea580c", soft: "#fff7ed" },
     jobs: ["review"],
+    short: "Answers your customer reviews",
     today: "Writes a caring public reply to every review your customers leave.",
   },
   {
@@ -73,6 +79,7 @@ export const TEAM: Member[] = [
     catchphrase: "I've spotted something!",
     colors: { body: "#e1edff", rim: "#2563eb", face: "#1e3a8a", from: "#60a5fa", to: "#2563eb", soft: "#eff6ff" },
     jobs: ["seo"],
+    short: "Gets you found on Google",
     today: "Checks every page of your website and rewrites what Google reads.",
   },
   {
@@ -82,6 +89,7 @@ export const TEAM: Member[] = [
     catchphrase: "Let's make some noise!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
     jobs: ["social"],
+    short: "Makes your social media posts",
     today: "Designs a week of posts, carousels and short videos in your brand.",
   },
   {
@@ -91,6 +99,7 @@ export const TEAM: Member[] = [
     catchphrase: "I'll keep an eye on them!",
     colors: { body: "#e7e9f0", rim: "#475569", face: "#1e293b", from: "#94a3b8", to: "#475569", soft: "#f1f5f9" },
     jobs: ["competitors"],
+    short: "Watches your competitors",
     today: "Reads your competitors' websites and shows you where you can stand out.",
   },
   {
@@ -100,6 +109,7 @@ export const TEAM: Member[] = [
     catchphrase: "Got it, I'll text them back!",
     colors: { body: "#ffe1de", rim: "#dc2626", face: "#991b1b", from: "#f87171", to: "#dc2626", soft: "#fef2f2" },
     jobs: ["reception"],
+    short: "Texts back missed calls",
     today: "Drafts the text back to a missed call or message, asks the right questions and sums up the lead, ready for you to approve.",
   },
   {
@@ -109,6 +119,7 @@ export const TEAM: Member[] = [
     catchphrase: "Right on target!",
     colors: { body: "#dcf7fb", rim: "#0891b2", face: "#155e75", from: "#22d3ee", to: "#0891b2", soft: "#ecfeff" },
     jobs: ["ads"],
+    short: "Writes your online ads",
     today: "Writes Facebook, Instagram and Google ads with keywords, an audience and a budget plan, ready to copy into your ad accounts.",
   },
   {
@@ -118,6 +129,7 @@ export const TEAM: Member[] = [
     catchphrase: "You've got mail!",
     colors: { body: "#effbd6", rim: "#65a30d", face: "#3f6212", from: "#a3e635", to: "#65a30d", soft: "#f7fee7" },
     jobs: ["email"],
+    short: "Writes your emails",
     today: "Writes newsletters, offers and automatic email series with subject lines, preview text and a spam check, ready to paste into your email tool.",
   },
 ];

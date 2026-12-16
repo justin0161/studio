@@ -167,27 +167,29 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             </>)}
             <DutyRunner pending={pending} />
           </div>
-          <div className="flex items-end justify-between gap-0.5 sm:justify-center sm:gap-1.5">
-            {[...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)].map((m, i) => {
-              const lift = { transform: `translateY(${[8, -6, 2, -4, -14, -4, 2, -6, 4, 8][i] ?? 0}px)` };
-              // Ghozio, the manager, stands in the middle of the team, a little taller than the rest
-              if (m.id === "caspa") return (
-                <CaspaTrigger key="caspa" label={`${m.name}, ${m.title}`} className="group flex min-w-0 flex-[1.2] flex-col items-center sm:flex-none">
-                  <span style={lift} className="flex w-full flex-col items-center">
-                    <EmployeeAvatar id="caspa" className="w-full max-w-[112px] transition duration-300 group-hover:-translate-y-1.5 sm:w-28" />
-                    <span className="mt-1 text-[12.5px] font-semibold text-white">{m.name}</span>
+          {/* The whole team, spread out: who they are and what they do. Each one opens their desk. */}
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-5">
+            {[CASPA, ...TEAM].map((m) => {
+              const inner = (
+                <>
+                  <span aria-hidden className="pointer-events-none absolute -bottom-8 -start-8 size-24 rounded-full opacity-25 blur-2xl transition duration-300 group-hover:opacity-50" style={{ background: m.colors.from }} />
+                  <EmployeeAvatar id={m.id} className="relative size-12 shrink-0 transition duration-300 group-hover:-translate-y-0.5 sm:size-14" />
+                  <span className="relative min-w-0">
+                    <span className="block text-[14px] font-semibold leading-tight text-white">{m.name}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-white/65">{m.short}</span>
                   </span>
-                </CaspaTrigger>
+                </>
               );
+              const tile = "group relative flex h-full w-full items-center gap-2.5 overflow-hidden rounded-2xl bg-white/[.06] p-2.5 pe-3 text-start ring-1 ring-inset ring-white/10 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white/[.1] hover:ring-white/20 sm:gap-3";
               return (
-                <Link key={m.id} href={deskOf(m)} aria-label={`${m.name}, ${m.title}`}
-                  className="group flex min-w-0 flex-1 flex-col items-center sm:flex-none" style={lift}>
-                  <EmployeeAvatar id={m.id} className="w-full max-w-[88px] transition duration-300 group-hover:-translate-y-1.5 sm:w-[84px]" />
-                  <span className="mt-1 text-[12.5px] font-semibold text-white/85">{m.name}</span>
-                </Link>
+                <li key={m.id}>
+                  {m.id === "caspa"
+                    ? <CaspaTrigger label={`${m.name}, ${m.title}`} className={tile}>{inner}</CaspaTrigger>
+                    : <Link href={deskOf(m)} aria-label={`${m.name}, ${m.title}: ${m.short}`} className={tile}>{inner}</Link>}
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
