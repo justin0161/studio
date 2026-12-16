@@ -683,3 +683,15 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .float-tip-bottom { animation: float-tip-b .14s ease-out both; }
 .float-tip-top { animation: float-tip-t .14s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .float-tip { animation: none !important; } }
+
+/* ---------------------------------------------------------------- Home: the website, always being scanned */
+@keyframes thumb-auto { 0%, 6% { transform: translateY(0); } 47%, 53% { transform: translateY(var(--thumb-pan)); } 94%, 100% { transform: translateY(0); } }
+@keyframes thumb-scan { 0% { top: -14%; } 100% { top: 104%; } }
+@keyframes thumb-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.thumb-scan-line { top: -14%; }
+@media (prefers-reduced-motion: no-preference) {
+  .thumb-auto { animation: thumb-auto var(--thumb-cycle) ease-in-out infinite; }
+  .thumb-scan-line { animation: thumb-scan 3.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+  .thumb-blink { animation: thumb-blink 1.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .thumb-scan-line { display: none; } }

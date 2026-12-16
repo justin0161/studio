@@ -9,6 +9,7 @@ import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
+import { ScanOverlay } from "@/components/app/ScanOverlay";
 import { Sparkline } from "@/components/app/Sparkline";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { FirstRun } from "@/components/app/FirstRun";
@@ -63,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ] = await Promise.all([
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, draftsQ, brainQ, socialQ, readQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -75,7 +76,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
     // A saved week of social posts (trend reports are kept in the same table).
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("employee", "social").not("title", "like", "Trends for%"),
+    // When Ghozio last read this website (for the badge on its picture).
+    supabase.from("business_brain").select("updated_at").eq("workspace_id", ctx.workspace.id).eq("site_id", id).eq("kind", "website").order("updated_at", { ascending: false }).limit(1),
   ]);
+  const lastRead = readQ.data?.[0]?.updated_at as string | undefined;
+  const scanLabel = lastRead ? `Read by Ghozio · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Ghozio's view";
 
   const doc = normalizeDoc(siteQ.data?.draft);
   const live = current.status === "published";
@@ -124,10 +129,30 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     { id: "follow", title: "Never miss a follow-up", why: "Make a workflow that thanks people for their message and reminds you to reply.", minutes: 3, href: "/app/workflows/new", cta: "Create a workflow", ask: "How do I automate the follow-up?", done: activeWorkflows > 0 },
   ];
 
+  // The website, always being scanned: a picture that pans down the page with a scan line over it.
+  const frame = "group relative m-2 block overflow-hidden rounded-xl bg-soft ring-1 ring-ink/[.06]";
+  const scanning = ext
+    ? (current.look.photo ? (
+      <a href={ext} target="_blank" rel="noopener" aria-label={`Visit ${current.name}`} className={cn(frame, "aspect-[1.6]")}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the photo from the owner's own website */}
+        <img src={current.look.photo} alt="" referrerPolicy="no-referrer" className="size-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+        <ScanOverlay label={scanLabel} />
+      </a>
+    ) : null)
+    : (
+      <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className={frame}>
+        <Thumbnail aspect={0.625} scroll auto><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+        <ScanOverlay label={scanLabel} />
+        <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
+        </span>
+      </Link>
+    );
+
   return (
     <div className="animate-fade-up">
       {/* Ghozio and the one thing to do next */}
-      <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} />
+      <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} preview={scanning} />
 
       {/* Last 30 days */}
       <div className="mt-9 flex items-end justify-between">
@@ -173,19 +198,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
         {/* The website this dashboard is about */}
         <section className="overflow-hidden rounded-2xl bg-panel shadow-card">
-          {ext ? (
+          {/* On wide screens the website is shown, being scanned, in Ghozio's card at the top instead. */}
+          {scanning ? <div className="lg:hidden">{scanning}</div> : ext ? (
             <Link href={setup} aria-label={`Set up ${current.name}`} className="m-2 flex flex-col items-center justify-center gap-2 rounded-xl bg-soft p-6 text-center">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
               <span className="max-w-full truncate text-[14px] font-semibold">{address}</span>
             </Link>
-          ) : (
-            <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className="group relative m-2 block overflow-hidden rounded-xl bg-soft ring-1 ring-ink/[.06]">
-              <Thumbnail aspect={1.9} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-              <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-950 shadow-lg"><Pencil className="size-3.5" />Open editor</span>
-              </span>
-            </Link>
-          )}
+          ) : null}
           <div className="px-4 pb-4 pt-2">
             <div className="flex items-center gap-2.5">
               <SiteMark site={current} size={32} />

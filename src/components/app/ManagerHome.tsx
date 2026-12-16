@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, Clock, Crown, Globe, Inbox, MessageCircle, PenLine, ScanSearch } from "lucide-react";
 import { askCaspa } from "@/components/helper/CaspaHelper";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
@@ -30,13 +30,15 @@ type Props = {
   steps: ManagerStep[];
   unread: number;
   drafts: number;
+  /** Their website, being scanned, shown beside Ghozio on wide screens. */
+  preview?: ReactNode;
 };
 
 /**
  * Home: Ghozio says the one thing to do next, with a big button to do it and
  * an offer to explain. Under him, the short plan he's working through with you.
  */
-export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Props) {
+export function ManagerHome({ firstName, siteName, steps, unread, drafts, preview }: Props) {
   const open = steps.filter((s) => !s.locked);
   const next = open.find((s) => !s.done) ?? null;
   const done = steps.filter((s) => s.done).length;
@@ -90,6 +92,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts }: Prop
               </>
             )}
           </div>
+          {preview && <div className="-m-2 hidden w-[300px] shrink-0 self-center lg:block xl:w-[340px]">{preview}</div>}
         </div>
 
         {/* Things waiting for you right now */}
