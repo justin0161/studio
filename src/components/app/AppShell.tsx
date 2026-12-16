@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { Bell, Blocks, Bot, Brain, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -74,9 +74,7 @@ const NAV: Group[] = [
   { title: "", items: [
     HOME,
     { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
-    { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
-    { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"] },
     { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
     { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] },
   ] },
