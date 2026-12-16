@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, UserRound, Workflow, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Server, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -74,6 +74,7 @@ const NAV: Group[] = [
     { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
     { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
     { href: "/app/analytics", label: "Analytics", icon: BarChart3, match: ["/app/analytics"] },
+    { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] },
   ] },
   { title: "Website", items: [
     { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
@@ -367,6 +368,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
   } else if (top === "brain") crumbs.push({ label: "My business brain" });
+  else if (top === "notes") crumbs.push({ label: "My notes" });
   else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
   else if (top === "learn") {

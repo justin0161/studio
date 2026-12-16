@@ -94,6 +94,8 @@
   --font-serif: var(--font-display), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-note-stick: note-stick 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  --animate-note-peel: note-peel 0.26s ease-in both;
   --animate-build-in: build-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
@@ -695,3 +697,37 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
   .thumb-blink { animation: thumb-blink 1.6s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .thumb-scan-line { display: none; } }
+
+/* ------------------------------------------------------------ My notes: sticky notes on a board */
+.notes-board {
+  background-color: var(--color-panel);
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 9%, transparent) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+.sticky-note {
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 1px 1px rgba(60, 45, 0, .08), 0 10px 18px -12px rgba(60, 45, 0, .45), inset 0 -18px 24px -22px rgba(0, 0, 0, .18);
+}
+/* the corner lifting off the page */
+.sticky-note::after {
+  content: ""; position: absolute; z-index: -1; inset-inline-end: 6px; bottom: 10px; width: 55%; height: 18px;
+  background: transparent; box-shadow: 0 14px 12px rgba(40, 30, 0, .28); transform: rotate(3deg) skewX(8deg);
+}
+.sticky-note:hover, .sticky-note:focus-within { transform: rotate(0deg) translateY(-3px); box-shadow: 0 1px 1px rgba(60, 45, 0, .08), 0 22px 30px -16px rgba(60, 45, 0, .5), inset 0 -18px 24px -22px rgba(0, 0, 0, .18); }
+.note-tape {
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .42));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+  backdrop-filter: blur(1px);
+}
+@keyframes note-stick {
+  from { opacity: 0; transform: translateY(-14px) scale(1.08) rotate(calc(var(--tilt, 0deg) + 5deg)); box-shadow: 0 30px 40px -20px rgba(60, 45, 0, .45); }
+  to { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+}
+@keyframes note-peel {
+  to { opacity: 0; transform: translateY(-10px) rotate(calc(var(--tilt, 0deg) - 9deg)) scale(.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky-note, .sticky-note:hover, .sticky-note:focus-within { transform: none; }
+  .animate-note-stick, .animate-note-peel { animation: none; }
+}
