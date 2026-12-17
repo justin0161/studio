@@ -71,3 +71,22 @@ export async function adminPageAccess(): Promise<AdminPageAccess> {
   }
   return { ok: false, setup: { password: Boolean(password), serviceKey: Boolean(key) } };
 }
+
+/** The /admin panel: a database client for the admin work, and whether this visitor is a real admin.
+ *  Open to everyone while ADMIN_PAGE_OPEN is on; personal details are only shown to admins. */
+export async function adminPanelAccess(): Promise<{ db: SupabaseClient; admin: boolean } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const admin = data.user ? Boolean((await supabase.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle()).data?.is_admin) : false;
+  const key = serviceKey();
+  if (ADMIN_PAGE_OPEN && key) return { db: createSupabase(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } }), admin };
+  return admin ? { db: supabase as unknown as SupabaseClient, admin } : null;
+}
+
+/** "j•••@gmail.com": enough to tell people apart, not enough to contact them. */
+export function maskEmail(email: string | null | undefined): string {
+  if (!email) return "";
+  const [user, domain] = email.split("@");
+  return domain ? `${user.slice(0, 1)}•••@${domain}` : "•••";
+}
+export const maskName = (name: string | null | undefined) => (name ? `${name.trim().slice(0, 1)}•••` : "");

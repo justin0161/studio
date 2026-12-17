@@ -64,12 +64,12 @@ export function AiSettingsForm({ model, effort }: { model: string; effort: strin
   );
 }
 
-export function AdminToggle({ userId, isAdmin, self }: { userId: string; isAdmin: boolean; self: boolean }) {
+export function AdminToggle({ userId, isAdmin, self, locked }: { userId: string; isAdmin: boolean; self: boolean; locked?: boolean }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
     <label className="flex items-center gap-2 text-[13px]">
-      <input type="checkbox" checked={isAdmin} disabled={pending || self} onChange={(e) => { if (confirm(e.target.checked ? "Give this user full platform admin access?" : "Remove admin access?")) start(async () => { const r = await setUserAdmin(userId, e.target.checked); if (!r.ok) alert(r.error); router.refresh(); }); }} />
+      <input type="checkbox" checked={isAdmin} disabled={pending || self || locked} title={locked ? "Only admins can change who is an admin" : undefined} onChange={(e) => { if (confirm(e.target.checked ? "Give this user full platform admin access?" : "Remove admin access?")) start(async () => { const r = await setUserAdmin(userId, e.target.checked); if (!r.ok) alert(r.error); router.refresh(); }); }} />
       {isAdmin ? "Admin" : ""}
     </label>
   );

@@ -103,7 +103,7 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
 
       <div className="relative mx-auto max-w-[1600px] px-4 pb-16 sm:px-6">
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#38e1ff]/15 py-4">
-          {access.via === "account" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
+          {access.via !== "password" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
           <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Ghozio · Admin page</p>
           <nav aria-label="Time range" className="ms-auto flex gap-1 rounded-lg border border-[#38e1ff]/20 p-1">
             {RANGES.map((r) => (

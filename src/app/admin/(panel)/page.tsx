@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, Card, CardHeader, PageHeader, Stat, Alert } from "@/components/ui";
-import { createClient } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { adminPanelAccess, maskEmail, maskName } from "@/lib/admin/page-access";
 import { getContext, type Plan } from "@/lib/data";
 import { aiLive } from "@/lib/config";
 import { daysAgo, formatDate, timeAgo } from "@/lib/utils";
@@ -11,7 +12,12 @@ export const metadata: Metadata = { title: "Admin" };
 
 export default async function AdminPage() {
   const ctx = await getContext();
-  const supabase = await createClient();
+  const access = await adminPanelAccess();
+  if (!access) notFound();
+  const { db: supabase, admin } = access;
+  // Everyone can use the panel for now, but only admins see people's names, emails and messages.
+  const email = (e: string | null | undefined) => (admin ? e ?? "" : maskEmail(e));
+  const name = (n: string | null | undefined) => (admin ? n ?? "" : maskName(n));
   const [{ data: overview }, { data: plans }, { data: users }, { data: workspaces }, { data: ai }, { data: errors }, { data: settings }, { data: audit }, { data: feedback }, { data: enquiries }] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase.from("plans").select("*").order("sort"),
@@ -29,7 +35,7 @@ export default async function AdminPage() {
   const sitesByWs = new Map<string, number>();
   const { data: siteRows } = await supabase.from("sites").select("workspace_id");
   (siteRows ?? []).forEach((s) => sitesByWs.set(s.workspace_id, (sitesByWs.get(s.workspace_id) ?? 0) + 1));
-  const ownerEmail = new Map((users ?? []).map((u) => [u.id, u.email]));
+  const ownerEmail = new Map((users ?? []).map((u) => [u.id as string, email(u.email)]));
   const aiSettings = (settings?.value ?? {}) as { model?: string; effort?: string };
 
   return (
@@ -45,6 +51,7 @@ export default async function AdminPage() {
         <Stat label="Page views (30d)" value={(o.page_views_30d ?? 0).toLocaleString("en-GB")} />
         <Stat label="Enquiries (30d)" value={o.leads_30d ?? 0} />
       </div>
+      {!admin && <Alert tone="warn" className="mt-4">This panel is open to everyone for now. Names, emails and messages are hidden unless you&apos;re signed in with an admin account.</Alert>}
       <Alert tone="accent" className="mt-4">Infrastructure costs and subscription churn aren&apos;t shown yet: they need the Vercel and Stripe billing APIs to be connected. Support requests are also not built yet.</Alert>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
@@ -78,13 +85,13 @@ export default async function AdminPage() {
             {(enquiries ?? []).map((q) => (
               <li key={q.id} className="px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
-                  <span className="font-semibold text-ink">{q.name}</span>
-                  <a href={`mailto:${q.email}`} className="text-accent hover:underline">{q.email}</a>
+                  <span className="font-semibold text-ink">{name(q.name)}</span>
+                  {admin ? <a href={`mailto:${q.email}`} className="text-accent hover:underline">{q.email}</a> : <span>{email(q.email)}</span>}
                   {q.company && <span>{q.company}</span>}
                   {q.websites && <Badge>{q.websites}</Badge>}
                   <span className="ms-auto">{timeAgo(q.created_at)}</span>
                 </div>
-                <p className="mt-1.5 whitespace-pre-line text-ink-2">{q.message}</p>
+                <p className="mt-1.5 whitespace-pre-line text-ink-2">{admin ? q.message : "Message hidden. Sign in as an admin to read it."}</p>
               </li>
             ))}
           </ul>
@@ -132,8 +139,8 @@ export default async function AdminPage() {
             <thead className="border-b border-line bg-soft text-xs text-ink-3"><tr><th className="px-5 py-2 font-medium">Name</th><th className="px-5 py-2 font-medium">Email</th><th className="px-5 py-2 font-medium">Joined</th><th className="px-5 py-2 font-medium">Admin</th></tr></thead>
             <tbody className="divide-y divide-line">
               {(users ?? []).map((u) => (
-                <tr key={u.id}><td className="px-5 py-2.5 font-medium">{u.full_name}</td><td className="px-5 py-2.5 text-ink-2">{u.email}</td><td className="px-5 py-2.5 text-ink-3">{formatDate(u.created_at)}</td>
-                  <td className="px-5 py-2.5"><AdminToggle userId={u.id} isAdmin={u.is_admin} self={u.id === ctx.userId} /></td></tr>
+                <tr key={u.id}><td className="px-5 py-2.5 font-medium">{name(u.full_name)}</td><td className="px-5 py-2.5 text-ink-2">{email(u.email)}</td><td className="px-5 py-2.5 text-ink-3">{formatDate(u.created_at)}</td>
+                  <td className="px-5 py-2.5"><AdminToggle userId={u.id} isAdmin={u.is_admin} self={u.id === ctx.userId} locked={!admin} /></td></tr>
               ))}
             </tbody>
           </table>
