@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, Minus, ShieldCheck, Sparkles } from "lucide-react";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { SceneStage } from "@/components/app/team/SceneStage";
+import { DEMO } from "@/components/marketing/TeamSection";
 import { JsonLd, MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
-import { AI_TEAM_PLAN, memberById } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, TEAM, memberById } from "@/lib/employees/roster";
 import { TEAM_ORDER, TEAM_PAGES, teamPage, teamPath, teamPageFor } from "@/lib/content/ai-team";
 import { appHref, DOMAINS, marketingHref } from "@/lib/domains";
 import { guestAccess } from "@/lib/config";
@@ -120,6 +122,46 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
                 </div>
               </figure>
             </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- the job, acted out live */}
+        <section aria-labelledby="at-work" className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] text-white">
+          <div aria-hidden className="pointer-events-none absolute -end-32 top-0 size-[28rem] rounded-full opacity-40 blur-3xl" style={{ background: c.from }} />
+          <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live preview</p>
+            <h2 id="at-work" className="mt-4 text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{caspa ? "Ghozio runs the whole team" : `Watch ${m.name} at work`}</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-white/70">{caspa ? "Every teammate has one job, and Ghozio keeps them all on track. Here's each of them doing theirs, for a made-up florist." : `This is the job ${m.name} does for you, shown for a made-up business. You check everything before it goes out.`}</p>
+            {caspa ? (
+              <ul className="theme-light mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {TEAM.map((t) => (
+                  <li key={t.id}>
+                    <a href={marketingHref(teamPath(t.id))} className="group block overflow-hidden rounded-[22px] bg-white text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
+                      <SceneStage member={t} name={DEMO.name} host={DEMO.host} zoom={1.1} className="h-[200px]" />
+                      <span className="flex items-center gap-3 px-4 py-3">
+                        <EmployeeAvatar id={t.id} still className="size-10 shrink-0" />
+                        <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{t.name}</span><span className="block truncate text-[12.5px] text-[#77748a]">{t.title}</span></span>
+                        <ArrowRight className="size-4 text-[#77748a] transition group-hover:translate-x-0.5 rtl:-scale-x-100" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.35fr_1fr]">
+                <div className="theme-light overflow-hidden rounded-[28px] bg-white shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10">
+                  <SceneStage member={m} name={p.example.business.split(",")[0]} host={DEMO.host} big label={`${m.name} at work`} className="h-[260px] sm:h-[380px]" />
+                </div>
+                <ol className="space-y-3">
+                  {p.steps.map((st, i) => (
+                    <li key={st.title} className="flex gap-3.5 rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white" style={{ background: c.rim }}>{i + 1}</span>
+                      <span><span className="block text-[15.5px] font-semibold">{st.title}</span><span className="mt-0.5 block text-[14px] leading-snug text-white/70">{st.text}</span></span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
         </section>
 

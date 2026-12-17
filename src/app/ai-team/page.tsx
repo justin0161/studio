@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, ChevronDown, Inbox, ShieldCheck, Sparkles } from "lucide-react";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { SceneStage } from "@/components/app/team/SceneStage";
+import { DEMO } from "@/components/marketing/TeamSection";
 import { JsonLd, MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
 import { AI_TEAM_PLAN, CASPA, TEAM } from "@/lib/employees/roster";
 import { TEAM_HUB, TEAM_ORDER, teamPageFor, teamPath } from "@/lib/content/ai-team";
@@ -97,8 +99,10 @@ export default function AiTeamPage() {
               return (
                 <li key={m.id} className={m.id === "caspa" ? "sm:col-span-2 lg:col-span-3" : ""}>
                   <a href={marketingHref(teamPath(m.id))} className={`emp-host group relative flex h-full overflow-hidden rounded-[26px] p-5 ring-1 ring-black/[.06] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(19,16,41,.4)] ${m.id === "caspa" ? "flex-col items-center gap-5 sm:flex-row sm:p-8" : "flex-col"}`}>
-                    <div aria-hidden className="absolute inset-x-0 top-0 h-36" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
-                    <EmployeeAvatar id={m.id} className={`relative shrink-0 ${m.id === "caspa" ? "size-36 sm:size-44" : "mx-auto size-32"}`} />
+                    {m.id === "caspa"
+                      ? <div aria-hidden className="absolute inset-x-0 top-0 h-36" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
+                      : <SceneStage member={m} name={DEMO.name} host={DEMO.host} zoom={1.1} className="-mx-5 -mt-5 h-[210px]" />}
+                    <EmployeeAvatar id={m.id} className={`relative shrink-0 ${m.id === "caspa" ? "size-36 sm:size-44" : "mx-auto -mt-12 size-24 drop-shadow-lg"}`} />
                     <div className={`relative ${m.id === "caspa" ? "text-center sm:text-start" : "mt-2 text-center"}`}>
                       <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: m.colors.rim }}>{pg.role}</p>
                       <h3 className="mt-1 text-[22px] font-semibold tracking-tight">{m.name}</h3>

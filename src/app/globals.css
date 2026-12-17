@@ -799,6 +799,9 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .tw-zoom { --tw-z: 1.25; top: calc(50% + 20px); width: calc(100% / var(--tw-z)); height: calc((100% - 40px) / var(--tw-z)); transform: translate(-50%, -50%) scale(var(--tw-z)); }
 [dir="rtl"] .tw-zoom { transform: translate(50%, -50%) scale(var(--tw-z)); }
 @media (min-width: 640px) { .tw-zoom { --tw-z: 1.4; } }
+.tw-zoom.tw-zoom-xl { --tw-z: 1.15; }
+@media (min-width: 640px) { .tw-zoom.tw-zoom-xl { --tw-z: 1.6; } }
+@media (min-width: 1024px) { .tw-zoom.tw-zoom-xl { --tw-z: 1.9; } }
 /* A light running along the foot of a working teammate's scene. */
 .tw-work { background: linear-gradient(90deg, transparent, var(--c1), var(--c2), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: tw-work 2.4s linear infinite; }
 @keyframes tw-work { from { background-position: -100% 0; } to { background-position: 200% 0; } }

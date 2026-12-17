@@ -5,6 +5,10 @@ import { marketingHref } from "@/lib/domains";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, CASPA, TEAM, type Member } from "@/lib/employees/roster";
 import { appHref } from "@/lib/domains";
+import { SceneStage } from "@/components/app/team/SceneStage";
+
+/** The made-up business the scenes on the marketing site work for. */
+export const DEMO = { name: "Bloom Florist", host: "bloomflorist.co.uk" };
 
 const LINE_UP: Member[] = [...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)];
 const LIFT = [12, -2, 4, -6, -14, -6, 4, -2, 6, 12];
@@ -95,10 +99,11 @@ export function TeamSection() {
         {/* The teammates (the last row sits in the middle) */}
         <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-4">
           {TEAM.map((m) => (
-            <li key={m.id} className="theme-light group relative flex w-full flex-col overflow-hidden sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] rounded-[26px] bg-white p-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
-              <div aria-hidden className="absolute inset-x-0 top-0 h-40" style={{ background: `linear-gradient(180deg, ${m.colors.soft}, transparent)` }} />
-              <EmployeeAvatar id={m.id} className="relative mx-auto size-36" />
-              <div className="relative mt-2 text-center">
+            <li key={m.id} className="theme-light group relative flex w-full flex-col overflow-hidden sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] rounded-[26px] bg-white px-5 pb-5 text-[#151420] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
+              {/* Their job, acted out live */}
+              <SceneStage member={m} name={DEMO.name} host={DEMO.host} zoom={1.1} className="-mx-5 h-[210px]" />
+              <EmployeeAvatar id={m.id} className="relative mx-auto -mt-14 size-28 drop-shadow-lg" />
+              <div className="relative mt-1 text-center">
                 <h3 className="text-[22px] font-semibold tracking-tight">{m.name}</h3>
                 <p className="text-[13.5px] font-semibold" style={{ color: m.colors.rim }}>{m.title}</p>
                 <p className="text-[12.5px] text-[#77748a]">{m.nickname}</p>

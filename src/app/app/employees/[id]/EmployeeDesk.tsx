@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { SceneStage } from "@/components/app/team/SceneStage";
+import { memberById } from "@/lib/employees/roster";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
@@ -151,6 +153,12 @@ export function EmployeeDesk(props: Props) {
               <span>{say}</span>
             </div>
           </div>
+          {/* Their job, acted out live, for this business */}
+          {e.member !== "caspa" && (
+            <div className="hidden w-[300px] shrink-0 overflow-hidden rounded-2xl shadow-card ring-1 ring-line xl:block">
+              <SceneStage member={memberById(e.member)!} name={props.sites[0]?.name ?? "Your business"} host={props.sites[0]?.name ?? ""} zoom={1.05} label={`${e.name} at work`} className="h-[170px]" />
+            </div>
+          )}
           {duty !== null && !props.locked && (
             <div className="rounded-2xl bg-panel/80 p-4 ring-1 ring-line backdrop-blur sm:w-64">
               <label className="flex cursor-pointer items-center justify-between gap-3">
