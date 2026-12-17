@@ -9,6 +9,10 @@ import { SUPABASE_URL } from "@/lib/config";
 //   ADMIN_PAGE_PASSWORD        the password for the admin page
 //   SUPABASE_SERVICE_ROLE_KEY  lets the server read the admin data once the password is right
 // A signed-in platform admin can also open it without the password.
+//
+// For now the admin page is open to everyone (ADMIN_PAGE_OPEN): it shows totals and the media
+// library, never anyone's personal details. Set it to false to bring the password back.
+export const ADMIN_PAGE_OPEN = true;
 
 export const ADMIN_PAGE_COOKIE = "caspa_admin_page";
 export const ADMIN_PAGE_MAX_AGE = 60 * 60 * 12;
@@ -37,12 +41,20 @@ export function sameSecret(a: string, b: string) {
 }
 
 export type AdminPageAccess =
-  | { ok: true; via: "password" | "account"; db: SupabaseClient }
+  | { ok: true; via: "password" | "account" | "open"; db: SupabaseClient }
   | { ok: false; setup: { password: boolean; serviceKey: boolean } };
 
 /** Who may use the admin page right now, and a database client to use for it. */
 export async function adminPageAccess(): Promise<AdminPageAccess> {
   const password = adminPagePassword(), key = serviceKey();
+  // Open to everyone: the server reads the totals with its own key (never sent to the browser).
+  if (ADMIN_PAGE_OPEN && key) {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    let admin = false;
+    if (data.user) admin = Boolean((await supabase.from("profiles").select("is_admin").eq("id", data.user.id).maybeSingle()).data?.is_admin);
+    return { ok: true, via: admin ? "account" : "open", db: createSupabase(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } }) };
+  }
   if (password && key) {
     const jar = await cookies();
     const given = jar.get(ADMIN_PAGE_COOKIE)?.value ?? "";
