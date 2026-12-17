@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Globe2, KeyRound, Lock, MonitorSmartphone, MousePointerClick, Radar, Users } from "lucide-react";
-import { adminPageAccess } from "@/lib/admin/page-access";
+import { ArrowLeft, FileText, Globe2, KeyRound, Lock, MonitorSmartphone, MousePointerClick, Radar, Users } from "lucide-react";
+import { ADMIN_PAGE_OPEN, adminPageAccess } from "@/lib/admin/page-access";
 import { lockAdminPage, unlockAdminPage } from "./actions";
 import { COUNTRY, flag } from "@/lib/admin/geo";
 import { HoloScene, type DayPoint } from "./HoloScene";
@@ -50,6 +50,7 @@ function LockScreen({ wrong, setup }: { wrong: boolean; setup: { password: boole
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-[#02050c] px-4 text-[#d7f6ff]">
       <div aria-hidden className="holo-grid pointer-events-none fixed inset-0" />
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(50%_40%_at_50%_40%,rgba(56,225,255,.14),transparent_70%)]" />
+      {ADMIN_PAGE_OPEN && <div className="absolute end-4 top-4"><Link href="/admin/command/prospects" className="inline-flex items-center gap-1.5 rounded-lg border border-[#38e1ff]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#8fd9ee] hover:border-[#38e1ff]/70 hover:text-white"><FileText className="size-3.5" />Prospect reports</Link></div>}
       <div className="holo-panel relative w-full max-w-sm p-7 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#38e1ff]/10 text-[#38e1ff] ring-1 ring-[#38e1ff]/40"><Radar className="size-7" /></span>
         <p className="holo-label mt-5">Ghozio</p>
@@ -105,6 +106,7 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#38e1ff]/15 py-4">
           {access.via !== "password" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
           <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Ghozio · Admin page</p>
+          <Link href="/admin/command/prospects" className="inline-flex items-center gap-1.5 rounded-lg border border-[#38e1ff]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#8fd9ee] hover:border-[#38e1ff]/70 hover:text-white"><FileText className="size-3.5" />Prospect reports</Link>
           <nav aria-label="Time range" className="ms-auto flex gap-1 rounded-lg border border-[#38e1ff]/20 p-1">
             {RANGES.map((r) => (
               <Link key={r} href={`/admin/command?days=${r}`} aria-current={r === days ? "page" : undefined}
