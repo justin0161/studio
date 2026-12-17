@@ -214,11 +214,11 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     related: ["scout", "ace", "caspa"],
   },
   {
-    id: "ziggy", slug: "ziggy", role: "AI social media assistant",
-    seoTitle: "Ziggy: AI social media assistant that designs your posts",
-    description: "Ziggy is an AI social media assistant. He designs a week of posts, carousels and short videos in your brand, with captions and hashtags, ready to download.",
-    h1: "Meet Ziggy, the AI teammate who makes your social media",
-    lede: "Ziggy is an AI social media assistant. He learns your brand from your website and designs a whole week of posts, carousels, stories and short videos, with captions and hashtags, ready for you to download and post.",
+    id: "ziggy", slug: "ziggy", role: "AI social media manager",
+    seoTitle: "Ziggy: your AI social media manager",
+    description: "Ziggy is your AI social media manager. He learns your brand from your website, then writes captions and designs a week of posts, carousels and short videos.",
+    h1: "Ziggy, your AI social media manager",
+    lede: "Ziggy runs your business's social media without you staring at a blank screen or wrestling with design tools. Add your website once and Ziggy learns your brand colours, logo, photos and services. Every week, Ziggy looks up what's working right now, writes scroll-stopping captions and creates branded graphics, carousels and short videos, all lined up for you to check.",
     without: ["Staring at a blank screen every morning", "Posts that look nothing like your brand", "Weeks go by without posting at all"],
     with: ["A whole week of content in one click", "Designs in your colours, with your photos", "Captions, hooks and hashtags written for you"],
     steps: [
@@ -235,7 +235,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       answer: ["Matted ears, long nails, that \"wet dog\" smell even when dry? 🐾 Swipe for the 3 signs it's time for a pamper. Book a groom from the link in our bio."],
     },
     goodFor: ["Cafés, shops and restaurants", "Salons, gyms and studios", "Anyone who means to post more"],
-    notYet: ["Ziggy doesn't post to your accounts yet: you download and post", "Like any AI, he can get things wrong, so check before you post"],
+    notYet: ["Coming soon: posting straight to your accounts with one-tap approval. For now you download each design and post it", "Coming soon: turning raw photos from your phone into polished posts", "Coming soon: using your real customer reviews in posts", "Coming soon: tracking what gets engagement so Ziggy gets smarter every week", "Like any AI, he can get things wrong, so check before you post"],
     faq: [
       { q: "What does Ziggy do?", a: "Ziggy designs social media content for your business: posts, carousels, stories and short videos, in your brand, with captions and hashtags." },
       { q: "Does Ziggy post for me?", a: "Not yet. You download each design and post it on Instagram, Facebook, LinkedIn or wherever you like." },

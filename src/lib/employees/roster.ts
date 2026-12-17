@@ -83,13 +83,13 @@ export const TEAM: Member[] = [
     today: "Checks every page of your website and rewrites what Google reads.",
   },
   {
-    id: "ziggy", name: "Ziggy", title: "Marketing & Growth", nickname: "The creative one",
+    id: "ziggy", name: "Ziggy", title: "Social Media Manager", nickname: "The creative one",
     traits: "Imaginative, energetic, enthusiastic, adventurous and full of ideas.",
-    about: "Ziggy loves making things happen. Creates marketing campaigns, social content, promotions and ideas to attract new customers and grow the business.",
+    about: "Ziggy runs your social media. Learns your brand from your website, then writes the captions and designs your posts, carousels and short videos every week, ready for you to check.",
     catchphrase: "Let's make some noise!",
     colors: { body: "#ffe4f1", rim: "#db2777", face: "#9d174d", from: "#f472b6", to: "#db2777", soft: "#fdf2f8" },
     jobs: ["social"],
-    short: "Makes your social media posts",
+    short: "Runs your social media",
     today: "Designs a week of posts, carousels and short videos in your brand.",
   },
   {
