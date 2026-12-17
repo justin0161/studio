@@ -13,7 +13,7 @@ import { brainFor } from "@/lib/brain-load";
 import { kitWithExtras, loadSocialExtras, makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import {
-  brandKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
+  brandKit, mediaKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
   type SocialPlatform, type SocialTrend, type TrendReport,
 } from "@/lib/employees/social";
 
@@ -50,7 +50,9 @@ export async function POST(req: Request) {
   const doc = normalizeDoc(row.draft);
   const f = factsFromDoc(doc, url);
   const extras = await loadSocialExtras(supabase, ctx.workspace.id, row.id);
-  const kit = kitWithExtras(brandKit(doc, url), extras);
+  // The owner chose their own photos only, or Ziggy's designs (with the website's photos too).
+  const media = b.media === "mine" || b.media === "ziggy" ? b.media : null;
+  const kit = mediaKit(kitWithExtras(brandKit(doc, url), extras), media);
   const photos = kit.photos.length;
   const action = str(b.action, 20);
   const today = new Date();
@@ -131,6 +133,6 @@ export async function POST(req: Request) {
   const trend: SocialTrend | null = t && typeof t.title === "string" ? { title: str(t.title, 90), what: str(t.what, 280), idea: str(t.idea, 280), format: "reel", platforms: ps } : null;
   const photo = Number.isInteger(b.photo) && Number(b.photo) >= 0 && Number(b.photo) < photos ? Number(b.photo) : null;
   const review = Number.isInteger(b.review) ? extras.reviews[Number(b.review)] ?? null : null;
-  const out = await makeSocialPlan(supabase, ctx, row, f, kit, { days: photo != null || review ? 1 : days, topic, platforms: ps, trend, photo, review }, extras);
+  const out = await makeSocialPlan(supabase, ctx, row, f, kit, { days: photo != null || review ? 1 : days, topic, platforms: ps, trend, photo, review, media }, extras);
   return NextResponse.json(out);
 }

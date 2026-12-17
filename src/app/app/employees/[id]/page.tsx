@@ -53,7 +53,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     const locked = !hasAiTeam(ctx.plan);
     let kit = null, preview = null;
     let settings: SocialSettings = DEFAULT_SOCIAL_SETTINGS;
-    let extras: SocialExtras = { photos: [], reviews: [], learn: learnFrom([]) };
+    let extras: SocialExtras = { photos: [], videos: [], reviews: [], learn: learnFrom([]) };
     if (site) {
       const { data } = await supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
       if (data) {
@@ -63,15 +63,15 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
         const doc = normalizeDoc(data.draft);
         const [ex, set] = await Promise.all([
           loadSocialExtras(supabase, ctx.workspace.id, site.id),
-          supabase.from("social_settings").select("autopilot,platforms").eq("site_id", site.id).maybeSingle(),
+          supabase.from("social_settings").select("autopilot,platforms,media").eq("site_id", site.id).maybeSingle(),
         ]);
         extras = ex;
-        if (set.data) settings = { autopilot: set.data.autopilot !== false, platforms: (set.data.platforms as SocialSettings["platforms"])?.length ? set.data.platforms as SocialSettings["platforms"] : DEFAULT_SOCIAL_SETTINGS.platforms };
+        if (set.data) settings = { media: set.data.media === "mine" || set.data.media === "ziggy" ? set.data.media : null, autopilot: set.data.autopilot !== false, platforms: (set.data.platforms as SocialSettings["platforms"])?.length ? set.data.platforms as SocialSettings["platforms"] : DEFAULT_SOCIAL_SETTINGS.platforms };
         kit = kitWithExtras(brandKit(doc, url), extras);
         if (locked) preview = templatePlan(factsFromDoc(doc, url), kit, { days: 7, topic: "", platforms: ["instagram", "facebook", "tiktok"], today: new Date(), reviews: extras.reviews });
       }
     }
-    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
+    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
   }
 
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];

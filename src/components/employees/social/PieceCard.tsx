@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Film, Lightbulb, Loader2, Palette, Pause, Pencil, Play, RefreshCw, Share2, Trash2, Undo2 } from "lucide-react";
+import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Film, Lightbulb, Loader2, Palette, Pause, Pencil, Play, RefreshCw, Share2, Trash2, Undo2 } from "lucide-react";
 import { FORMAT_LABEL, SOCIAL_PLATFORMS, fullCaption, type BrandKit, type PieceResults, type SocialPiece } from "@/lib/employees/social";
 import type { Employee } from "@/lib/employees/roster";
-import { DESIGNS, SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
+import { DESIGNS, SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, ownVideoFile, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
 import { cn } from "@/lib/utils";
 
 const PLATFORM_BG: Record<string, string> = { instagram: "#d62976", facebook: "#1877f2", linkedin: "#0a66c2", tiktok: "#111111" };
@@ -26,10 +26,14 @@ type Props = {
   canTrack?: boolean;
   /** Shown inside a sheet: no card frame of its own. */
   bare?: boolean;
+  /** The owner's videos, to use one in a reel instead of Ziggy's animation. */
+  videos?: { id: string; url: string; note: string }[];
+  /** The day it's planned for (YYYY-MM-DD), the earliest it can move to, and moving it. */
+  date?: string; minDate?: string; onMove?: (date: string) => void;
   onChange: (p: SocialPiece) => void; onRemove: () => void; onRemix: (ask: string) => Promise<string | null>;
 };
 
-export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, bare = false, onChange, onRemove, onRemix }: Props) {
+export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, bare = false, videos = [], date, minDate, onMove, onChange, onRemove, onRemix }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [assets, setAssets] = useState<Assets | null>(null);
   const design: Design = designOf(p, index);
@@ -95,6 +99,14 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
   }
 
   async function makeVideo() {
+    if (p.video) {
+      if (locked || busy) return;
+      setBusy("video"); setNote("");
+      try { const f = await ownVideoFile(p.video, name); saveBlob(f, f.name); }
+      catch (err) { setNote(err instanceof Error ? err.message : "Couldn't save your video."); }
+      finally { setBusy(""); }
+      return;
+    }
     if (locked || busy || !assets) return;
     setBusy("video"); setProgress(0); setNote(""); setPlaying(false);
     try {
@@ -110,7 +122,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
     if (locked || busy) return;
     setBusy("share");
     try {
-      const fs = await files();
+      const fs = p.video ? [await ownVideoFile(p.video, name)] : await files();
       const data: ShareData = { text: fullCaption(p), files: fs };
       if (fs.length && navigator.canShare?.(data)) await navigator.share(data);
       else await navigator.share({ text: fullCaption(p) });
@@ -146,8 +158,10 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
 
       {/* The design */}
       <div className="relative mx-4 mt-3 overflow-hidden rounded-2xl bg-soft" style={{ aspectRatio: `${size.w} / ${size.h}`, maxHeight: isVideo || p.format === "story" ? 520 : undefined }}>
-        <canvas ref={canvas} width={size.w} height={size.h} className={cn("mx-auto block h-full w-auto max-w-full transition-opacity", assets ? "opacity-100" : "opacity-0")} aria-label={`${FORMAT_LABEL[p.format]}: ${p.headline}`} role="img" />
-        {!assets && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-ink-3" /></div>}
+        {p.video
+          ? <video src={p.video} controls playsInline preload="metadata" className="mx-auto block h-full w-auto max-w-full bg-black" aria-label={`Your video: ${p.headline}`} />
+          : <canvas ref={canvas} width={size.w} height={size.h} className={cn("mx-auto block h-full w-auto max-w-full transition-opacity", assets ? "opacity-100" : "opacity-0")} aria-label={`${FORMAT_LABEL[p.format]}: ${p.headline}`} role="img" />}
+        {!assets && !p.video && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-ink-3" /></div>}
         {frames > 1 && (
           <>
             <button type="button" aria-label="Previous slide" disabled={shown === 0} onClick={() => setSlide(shown - 1)} className="absolute start-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow disabled:opacity-0"><ChevronLeft className="size-5" /></button>
@@ -155,7 +169,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
             <span className="absolute bottom-2 end-2 rounded-full bg-black/60 px-2 py-0.5 text-[11.5px] font-semibold text-white">{shown + 1}/{frames}</span>
           </>
         )}
-        {isVideo && assets && busy !== "video" && (
+        {isVideo && !p.video && assets && busy !== "video" && (
           <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause" : "Play"} className="absolute bottom-3 start-3 flex size-11 items-center justify-center rounded-full bg-white/95 text-ink shadow-lg">
             {playing ? <Pause className="size-5" /> : <Play className="ms-0.5 size-5" />}
           </button>
@@ -167,6 +181,28 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
           </div>
         )}
       </div>
+
+      {/* The owner's own video, for a reel */}
+      {isVideo && !locked && (videos.length > 0 || p.video) && (
+        <label className="mx-4 mt-2 flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+          <Film className="size-3.5 text-ink-3" />Video
+          <select value={p.video ?? ""} onChange={(ev) => onChange({ ...p, video: ev.target.value || undefined })}
+            className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-2 py-1.5 text-[12.5px] font-medium outline-none focus:border-accent">
+            <option value="">{"Ziggy's animated video"}</option>
+            {videos.map((v, i) => <option key={v.id} value={v.url}>{v.note || `Your video ${i + 1}`}</option>)}
+            {p.video && !videos.some((v) => v.url === p.video) && <option value={p.video}>Your video</option>}
+          </select>
+        </label>
+      )}
+
+      {/* When it goes out */}
+      {date && onMove && !locked && (
+        <label className="mx-4 mt-2 flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+          <CalendarDays className="size-3.5 text-ink-3" />Post on
+          <input type="date" value={date} min={minDate} onChange={(ev) => ev.target.value && onMove(ev.target.value)}
+            className="rounded-lg border border-line bg-panel px-2 py-1 text-[12.5px] font-medium outline-none focus:border-accent" />
+        </label>
+      )}
 
       {/* Design switcher */}
       {!isVideo && (
@@ -212,7 +248,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
           <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
             {isVideo ? (
               <button type="button" onClick={makeVideo} disabled={!!busy || !assets} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
-                {busy === "video" ? <Loader2 className="size-4 animate-spin" /> : <Film className="size-4" />}Make video
+                {busy === "video" ? <Loader2 className="size-4 animate-spin" /> : p.video ? <Download className="size-4" /> : <Film className="size-4" />}{p.video ? "Download video" : "Make video"}
               </button>
             ) : (
               <button type="button" onClick={download} disabled={!!busy || !assets} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
@@ -226,7 +262,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
               <button type="button" onClick={share} disabled={!!busy} className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-2 text-[13px] font-semibold text-ink hover:bg-black/[.06]"><Share2 className="size-4" />Share</button>
             )}
             <span className="ms-auto flex items-center gap-1">
-              {isVideo && <button type="button" onClick={download} disabled={!!busy || !assets} title="Download the cover image" aria-label="Download the cover image" className="flex size-9 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Download className="size-4" /></button>}
+              {isVideo && !p.video && <button type="button" onClick={download} disabled={!!busy || !assets} title="Download the cover image" aria-label="Download the cover image" className="flex size-9 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Download className="size-4" /></button>}
               <button type="button" onClick={() => setEditing(!editing)} title="Edit the words" aria-label="Edit the words" className="flex size-9 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Pencil className="size-4" /></button>
               {canRemix && (
                 <span className="relative">

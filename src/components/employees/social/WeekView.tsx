@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { CheckCircle2, ChevronRight, Download, Film, Loader2, Send, Share2, X } from "lucide-react";
-import { FORMAT_LABEL, fullCaption, planDay, type BrandKit, type SocialPiece } from "@/lib/employees/social";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Plus, Film, Loader2, Send, Share2, X } from "lucide-react";
+import { FORMAT_LABEL, fullCaption, type BrandKit, type SocialPiece } from "@/lib/employees/social";
+import { addDays, monthGrid, parseKey, type CalItem } from "@/lib/employees/social-calendar";
 import type { Employee } from "@/lib/employees/roster";
 import { SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, loadAssets, pieceFiles, saveBlob, videoPhotos } from "./render";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function PieceThumb({ kit, piece: p, index, className }: { kit: BrandKit;
   const size = SIZES[p.format];
   const k = 0.25;
   useEffect(() => {
+    if (p.video) return;
     let alive = true;
     const isVideo = p.format === "reel";
     loadAssets(kit, [p.photo, ...(isVideo ? videoPhotos(p, kit) : [])]).then((a) => {
@@ -36,35 +38,24 @@ export function PieceThumb({ kit, piece: p, index, className }: { kit: BrandKit;
   }, [kit, p, index]);
   return (
     <span className={cn("relative block overflow-hidden bg-soft", className)} style={{ aspectRatio: `${size.w} / ${size.h}` }}>
-      <canvas ref={ref} width={size.w * k} height={size.h * k} className={cn("size-full object-cover transition-opacity", ready ? "opacity-100" : "opacity-0")} aria-hidden />
+      {p.video && <video src={`${p.video}#t=0.5`} muted playsInline preload="metadata" className="absolute inset-0 size-full object-cover" aria-hidden />}
+      {!p.video && <canvas ref={ref} width={size.w * k} height={size.h * k} className={cn("size-full object-cover transition-opacity", ready ? "opacity-100" : "opacity-0")} aria-hidden />}
       {p.format === "reel" && <Film className="absolute bottom-1 end-1 size-3.5 text-white drop-shadow" />}
     </span>
   );
 }
 
-export function dayName(base: string, day: number, style: "long" | "short" = "short") {
-  const d = new Date(new Date(base).getTime() + day * 86_400_000);
-  return d.toLocaleDateString(undefined, style === "long" ? { weekday: "long", day: "numeric", month: "short" } : { weekday: "short", day: "numeric" });
-}
-
-/** The piece to post today, or the next one still waiting. */
-export function pickToday(pieces: SocialPiece[], base: string, now: Date): { piece: SocialPiece; when: "today" | "next" | "late" } | null {
-  const today = planDay(base, now);
-  const waiting = pieces.filter((p) => p.status !== "posted");
-  const t = waiting.find((p) => p.day === today);
-  if (t) return { piece: t, when: "today" };
-  const next = waiting.filter((p) => p.day > today).sort((a, b) => a.day - b.day)[0];
-  if (next) return { piece: next, when: "next" };
-  const late = waiting.sort((a, b) => b.day - a.day)[0];
-  return late ? { piece: late, when: "late" } : null;
+/** "Thursday 17 Dec" (long) or "Thu 17" (short) for a YYYY-MM-DD date. */
+export function dayLabel(date: string, style: "long" | "short" = "long") {
+  return parseKey(date).toLocaleDateString(undefined, style === "long" ? { weekday: "long", day: "numeric", month: "short" } : { weekday: "short", day: "numeric" });
 }
 
 /* ------------------------------------------------------------------ today */
 
 type Stage = "" | "making" | "ready" | "shared" | "saved";
 
-export function TodayCard({ e, kit, piece: p, index, base, when, locked, onPosted, onOpen }: {
-  e: Employee; kit: BrandKit; piece: SocialPiece; index: number; base: string; when: "today" | "next" | "late"; locked: boolean;
+export function TodayCard({ e, kit, piece: p, index, date, when, locked, onPosted, onOpen }: {
+  e: Employee; kit: BrandKit; piece: SocialPiece; index: number; date: string; when: "today" | "next" | "late"; locked: boolean;
   onPosted: () => void; onOpen: () => void;
 }) {
   const canShare = useSyncExternalStore(subscribe, canShareFiles, () => false);
@@ -72,9 +63,10 @@ export function TodayCard({ e, kit, piece: p, index, base, when, locked, onPoste
   const [files, setFiles] = useState<File[] | null>(null);
   const [progress, setProgress] = useState(0);
   const [note, setNote] = useState("");
-  const isVideo = p.format === "reel";
+  // Only Ziggy's animated videos take time to make; the owner's own video is ready to go.
+  const isVideo = p.format === "reel" && !p.video;
   const name = `${fileSlug(kit.name)}-${fileSlug(p.idea)}`;
-  const key = `${p.id}:${p.headline}:${p.caption}:${p.design ?? ""}`;
+  const key = `${p.id}:${p.headline}:${p.caption}:${p.design ?? ""}:${p.video ?? ""}`;
   const [made, setMade] = useState(key);
   if (made !== key) { setMade(key); setFiles(null); setStage(""); }
 
@@ -124,7 +116,7 @@ export function TodayCard({ e, kit, piece: p, index, base, when, locked, onPoste
     if (!(await copied)) setNote("Couldn't copy the caption. Open the post to copy it.");
   }
 
-  const label = when === "today" ? "Today" : when === "next" ? `Up next · ${dayName(base, p.day, "long")}` : `Still to post · ${dayName(base, p.day, "long")}`;
+  const label = when === "today" ? "Today" : when === "next" ? `Up next · ${dayLabel(date)}` : `Still to post · ${dayLabel(date)}`;
   const help = stage === "shared" ? "Did it go up? Tap below so I can keep track."
     : stage === "saved" ? "Saved to your downloads and the caption is copied. Paste it into Instagram, Facebook or TikTok, then tap below."
     : canShare ? "Tap Post it, pick Instagram, Facebook or TikTok, and paste the caption (I copy it for you)."
@@ -186,39 +178,141 @@ export function TodayCard({ e, kit, piece: p, index, base, when, locked, onPoste
 
 /* ------------------------------------------------------------------ the week */
 
-export function WeekList({ e, kit, pieces, base, now, onOpen }: {
-  e: Employee; kit: BrandKit; pieces: SocialPiece[]; base: string; now: Date; onOpen: (id: string) => void;
+const STATUS = {
+  posted: { label: "Posted", cls: "bg-sky-50 text-sky-800", dot: "#0284c7" },
+  ready: { label: "Ready", cls: "bg-emerald-50 text-emerald-800", dot: "#10b981" },
+  missed: { label: "Not posted", cls: "bg-amber-50 text-amber-900", dot: "#f59e0b" },
+} as const;
+const statusOf = (x: CalItem, today: string) => (x.piece.status === "posted" ? STATUS.posted : x.date < today ? STATUS.missed : STATUS.ready);
+
+function ItemRow({ e, kitFor, x, today, onOpen }: { e: Employee; kitFor: (x: CalItem) => BrandKit; x: CalItem; today: string; onOpen: (x: CalItem) => void }) {
+  const st = statusOf(x, today);
+  return (
+    <button type="button" onClick={() => onOpen(x)} className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-start transition hover:bg-soft/70", x.piece.status === "posted" && "opacity-75")}>
+      <PieceThumb kit={kitFor(x)} piece={x.piece} index={x.index} className="w-11 shrink-0 rounded-lg ring-1 ring-line" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-semibold">{x.piece.headline}</span>
+        <span className="block truncate text-[12.5px] text-ink-3">{FORMAT_LABEL[x.piece.format]}{x.piece.video ? " · your video" : ""}</span>
+      </span>
+      <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", st.cls)}>{x.piece.status === "posted" && <CheckCircle2 className="size-3.5" />}{st.label}</span>
+      <ChevronRight className="size-4 shrink-0 text-ink-3" />
+    </button>
+  );
+}
+
+/** The next seven days, one row per day. Empty days can have a post added in a tap. */
+export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd }: {
+  e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void;
 }) {
-  const today = planDay(base, now);
-  const order = pieces.map((p, i) => ({ p, i })).sort((a, b) => a.p.day - b.p.day || a.i - b.i);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line">
-      {order.map(({ p, i }) => {
-        const posted = p.status === "posted";
-        const isToday = p.day === today;
+      {days.map((d) => {
+        const list = items.filter((x) => x.date === d);
+        const isToday = d === today;
         return (
-          <li key={p.id}>
-            <button type="button" onClick={() => onOpen(p.id)} className={cn("flex w-full items-center gap-3 px-3 py-2.5 text-start transition hover:bg-soft/60 sm:px-4", posted && "opacity-70")}>
-              <span className="w-12 shrink-0 text-center">
-                <span className={cn("block text-[11px] font-semibold uppercase tracking-wide", isToday ? "" : "text-ink-3")} style={isToday ? { color: e.colors.rim } : undefined}>{isToday ? "Today" : new Date(new Date(base).getTime() + p.day * 86_400_000).toLocaleDateString(undefined, { weekday: "short" })}</span>
-                <span className="block text-[15px] font-semibold tabular-nums">{new Date(new Date(base).getTime() + p.day * 86_400_000).getDate()}</span>
-              </span>
-              <PieceThumb kit={kit} piece={p} index={i} className="w-11 shrink-0 rounded-lg ring-1 ring-line" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">{p.headline}</span>
-                <span className="block truncate text-[12.5px] text-ink-3">{FORMAT_LABEL[p.format]}{p.idea ? ` · ${p.idea}` : ""}</span>
-              </span>
-              {posted ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11.5px] font-semibold text-sky-800"><CheckCircle2 className="size-3.5" />Posted</span>
-              ) : (
-                <span className="hidden shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-semibold text-emerald-800 sm:inline">Ready</span>
+          <li key={d} className="flex gap-2 px-2 py-2 sm:px-3">
+            <span className="w-12 shrink-0 pt-1.5 text-center">
+              <span className={cn("block text-[11px] font-semibold uppercase tracking-wide", !isToday && "text-ink-3")} style={isToday ? { color: e.colors.rim } : undefined}>{isToday ? "Today" : parseKey(d).toLocaleDateString(undefined, { weekday: "short" })}</span>
+              <span className="block text-[16px] font-semibold tabular-nums">{parseKey(d).getDate()}</span>
+            </span>
+            <div className="min-w-0 flex-1">
+              {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} />)}
+              {!list.length && (
+                <div className="flex min-h-14 items-center gap-2 px-2">
+                  <span className="flex-1 text-[13px] text-ink-3">Nothing planned</span>
+                  {canAdd && <button type="button" onClick={() => onAdd(d)} disabled={busy} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[12.5px] font-semibold hover:bg-black/[.06] disabled:opacity-60"><Plus className="size-3.5" />Add a post</button>}
+                </div>
               )}
-              <ChevronRight className="size-4 shrink-0 text-ink-3" />
-            </button>
+            </div>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/* ------------------------------------------------------------------ the calendar */
+
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => new Date(2024, 0, d).toLocaleDateString(undefined, { weekday: "short" })); // 1 Jan 2024 was a Monday
+
+/** A month at a glance: what's ready, posted or missed on every day. Pick a day to see its posts. */
+export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd }: {
+  e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void;
+}) {
+  const t = parseKey(today);
+  const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() });
+  const [picked, setPicked] = useState(today);
+  const weeks = monthGrid(month.y, month.m);
+  const byDay = new Map<string, CalItem[]>();
+  for (const x of items) byDay.set(x.date, [...(byDay.get(x.date) ?? []), x]);
+  const move = (n: number) => setMonth(({ y, m }) => ({ y: new Date(y, m + n, 1).getFullYear(), m: new Date(y, m + n, 1).getMonth() }));
+  const title = new Date(month.y, month.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const list = byDay.get(picked) ?? [];
+  const inMonth = items.filter((x) => parseKey(x.date).getMonth() === month.m && parseKey(x.date).getFullYear() === month.y);
+
+  return (
+    <div className="overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line">
+      <div className="flex items-center gap-2 px-4 pb-2 pt-4">
+        <p className="min-w-0 flex-1 text-[16px] font-semibold">{title}</p>
+        <button type="button" onClick={() => { setMonth({ y: t.getFullYear(), m: t.getMonth() }); setPicked(today); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 ring-1 ring-line hover:bg-soft">Today</button>
+        <button type="button" onClick={() => move(-1)} aria-label="Previous month" className="flex size-8 items-center justify-center rounded-full ring-1 ring-line hover:bg-soft"><ChevronLeft className="size-4" /></button>
+        <button type="button" onClick={() => move(1)} aria-label="Next month" className="flex size-8 items-center justify-center rounded-full ring-1 ring-line hover:bg-soft"><ChevronRight className="size-4" /></button>
+      </div>
+      <p className="px-4 pb-3 text-[12.5px] text-ink-3">{`${inMonth.filter((x) => x.piece.status === "posted").length} posted · ${inMonth.filter((x) => x.piece.status !== "posted" && x.date >= today).length} ready · ${inMonth.filter((x) => x.piece.status !== "posted" && x.date < today).length} not posted`}</p>
+
+      <div className="grid grid-cols-7 border-t border-line text-center text-[11px] font-semibold uppercase tracking-wide text-ink-3">
+        {WEEKDAYS.map((w) => <span key={w} className="py-1.5">{w}</span>)}
+      </div>
+      <div role="grid" aria-label={title} className="grid grid-cols-7 border-t border-line">
+        {weeks.flat().map((d) => {
+          const day = parseKey(d);
+          const here = byDay.get(d) ?? [];
+          const other = day.getMonth() !== month.m;
+          const isToday = d === today;
+          const on = d === picked;
+          return (
+            <button key={d} type="button" role="gridcell" aria-selected={on} onClick={() => setPicked(d)}
+              aria-label={`${dayLabel(d)}: ${here.length === 1 ? "1 post" : `${here.length} posts`}`}
+              className={cn("relative flex min-h-16 flex-col items-stretch gap-1 border-b border-e border-line p-1 text-start transition sm:min-h-28 sm:p-1.5", other ? "bg-soft/40" : "bg-panel hover:bg-soft/50", on && "ring-2 ring-inset")}
+              style={on ? { ["--tw-ring-color" as string]: e.colors.rim } : undefined}>
+              <span className={cn("flex size-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums", other && "text-ink-3/60", isToday && "text-white")} style={isToday ? { background: e.colors.rim } : undefined}>{day.getDate()}</span>
+              {/* Phones: coloured dots. Bigger screens: little previews. */}
+              <span className="flex flex-wrap gap-0.5 px-0.5 sm:hidden">{here.slice(0, 4).map((x) => <span key={x.piece.id} className="size-1.5 rounded-full" style={{ background: statusOf(x, today).dot }} />)}</span>
+              <span className="hidden flex-col gap-1 sm:flex">
+                {here.slice(0, 2).map((x) => (
+                  <span key={x.piece.id} className="flex items-center gap-1.5 rounded-md bg-soft/80 p-0.5 pe-1.5">
+                    <PieceThumb kit={kitFor(x)} piece={x.piece} index={x.index} className="w-5 shrink-0 rounded-[3px]" />
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{x.piece.headline}</span>
+                    <span className="size-1.5 shrink-0 rounded-full" style={{ background: statusOf(x, today).dot }} />
+                  </span>
+                ))}
+                {here.length > 2 && <span className="px-1 text-[11px] font-semibold text-ink-3">{`+${here.length - 2} more`}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* The day you picked */}
+      <div className="p-3 sm:p-4">
+        <p className="px-1 text-[14px] font-semibold">{picked === today ? `Today · ${dayLabel(picked)}` : dayLabel(picked)}</p>
+        <div className="mt-1.5">
+          {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} />)}
+          {!list.length && <p className="px-1 py-2 text-[13px] text-ink-3">{picked < today ? "Nothing was planned for this day." : "Nothing planned for this day yet."}</p>}
+          {canAdd && picked >= today && (
+            <button type="button" onClick={() => onAdd(picked)} disabled={busy} className="mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
+              <Plus className="size-4" />{list.length ? "Add another post" : "Add a post for this day"}
+            </button>
+          )}
+        </div>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12px] text-ink-3">
+          {Object.values(STATUS).map((st) => <span key={st.label} className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: st.dot }} />{st.label}</span>)}
+        </p>
+      </div>
+    </div>
   );
 }
 

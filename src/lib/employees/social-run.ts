@@ -4,21 +4,23 @@ import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
 import { getAiSettings, recordUsage } from "@/lib/ai/service";
 import { claudeTask } from "@/lib/ai/claude";
-import { checkPlan, cleanReviews, learnFrom, planPrompt, templatePlan, withOwnerPhotos, type BrandKit, type Learnings, type ReviewQuote, type SocialPlan, type SocialPlatform, type SocialTrend } from "./social";
+import { checkPlan, cleanReviews, learnFrom, planPrompt, templatePlan, withOwnerPhotos, type BrandKit, type Learnings, type MediaChoice, type ReviewQuote, type SocialPlan, type SocialPlatform, type SocialTrend } from "./social";
 import type { BusinessFacts } from "./work";
 
-export type OwnerPhotoRow = { id: string; url: string; note: string; path: string; created_at: string };
-export type SocialExtras = { photos: OwnerPhotoRow[]; reviews: ReviewQuote[]; learn: Learnings };
+export type OwnerPhotoRow = { id: string; url: string; note: string; path: string; created_at: string; kind: "photo" | "video" };
+/** Photos go into the brand kit; videos are kept for the owner to use in their own reels. */
+export type SocialExtras = { photos: OwnerPhotoRow[]; videos: OwnerPhotoRow[]; reviews: ReviewQuote[]; learn: Learnings };
 
 /** The owner's own photos, real reviews to quote, and what has worked before (from the numbers the owner entered). */
 export async function loadSocialExtras(supabase: SupabaseClient, workspaceId: string, siteId: string): Promise<SocialExtras> {
   const [photos, reviews, work] = await Promise.all([
-    supabase.from("social_photos").select("id,url,note,path,created_at").eq("workspace_id", workspaceId).eq("site_id", siteId).order("created_at", { ascending: true }).limit(24),
+    supabase.from("social_photos").select("id,url,note,path,created_at,kind").eq("workspace_id", workspaceId).eq("site_id", siteId).order("created_at", { ascending: true }).limit(40),
     supabase.from("reviews").select("name,rating,body").eq("workspace_id", workspaceId).eq("site_id", siteId).eq("status", "approved").gte("rating", 4).order("created_at", { ascending: false }).limit(20),
     supabase.from("employee_work").select("result").eq("workspace_id", workspaceId).eq("site_id", siteId).eq("employee", "social").order("created_at", { ascending: false }).limit(40),
   ]);
   return {
-    photos: (photos.data ?? []) as OwnerPhotoRow[],
+    photos: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind !== "video"),
+    videos: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind === "video"),
     reviews: cleanReviews(reviews.data ?? []),
     learn: learnFrom((work.data ?? []).map((w) => w.result)),
   };
@@ -34,7 +36,7 @@ export const kitWithExtras = (kit: BrandKit, x: SocialExtras) => (kit.owned != n
 export async function makeSocialPlan(
   supabase: SupabaseClient, ctx: AppContext, site: { id: string },
   f: BusinessFacts, kit: BrandKit,
-  o: { days: number; topic: string; platforms: SocialPlatform[]; trend?: SocialTrend | null; photo?: number | null; review?: ReviewQuote | null },
+  o: { days: number; topic: string; platforms: SocialPlatform[]; trend?: SocialTrend | null; photo?: number | null; review?: ReviewQuote | null; media?: MediaChoice | null },
   extras?: SocialExtras,
 ): Promise<{ plan: SocialPlan; live: boolean; fallback: boolean; workId: string | null }> {
   const x = extras ?? await loadSocialExtras(supabase, ctx.workspace.id, site.id);
@@ -57,6 +59,7 @@ export async function makeSocialPlan(
   const isLive = !!plan;
   plan ??= templatePlan(f, kit, opts);
   // A post made from one of the owner's photos always uses that photo.
+  if (o.media) plan.media = o.media;
   if (opts.days === 1 && o.photo != null && o.photo >= 0 && o.photo < kit.photos.length) plan.pieces = plan.pieces.map((p) => ({ ...p, photo: o.photo! }));
   const { data: saved } = await supabase.from("employee_work").insert({
     workspace_id: ctx.workspace.id, site_id: site.id, employee: "social", title: plan.title.slice(0, 200), result: plan, live: isLive, status: "ready",

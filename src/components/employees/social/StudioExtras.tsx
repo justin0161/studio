@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ImagePlus, Loader2, Plug, Star, Trash2, Trophy, Wand2 } from "lucide-react";
+import { Film, ImagePlus, Loader2, Plug, Star, Trash2, Trophy, Wand2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { addSocialPhoto, deleteSocialPhoto, setSocialPhotoNote, type SocialPhoto } from "@/app/actions/social";
-import { FORMAT_LABEL, LEARN_MIN, MAX_OWNER_PHOTOS, type Learnings, type ReviewQuote } from "@/lib/employees/social";
+import { FORMAT_LABEL, LEARN_MIN, MAX_OWNER_PHOTOS, MAX_OWNER_VIDEOS, type Learnings, type ReviewQuote } from "@/lib/employees/social";
 import type { Employee } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
 
@@ -25,83 +25,116 @@ async function shrink(file: File): Promise<Blob | null> {
   } catch { return null; }
 }
 
-/* ------------------------------------------------------------------ your photos */
+/* ------------------------------------------------------------------ your photos and videos */
 
-export function PhotoLibrary({ e, siteId, workspaceId, photos, setPhotos, firstIndex, busy, canEdit, onMake }: {
-  e: Employee; siteId: string; workspaceId: string; photos: SocialPhoto[]; setPhotos: (fn: (p: SocialPhoto[]) => SocialPhoto[]) => void;
+const VIDEO_TYPES = /^video\/(mp4|quicktime|webm)$/;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+
+export function PhotoLibrary({ e, siteId, workspaceId, photos, setPhotos, videos, setVideos, firstIndex, busy, canEdit, mine, onMake, onMakeVideo }: {
+  e: Employee; siteId: string; workspaceId: string;
+  photos: SocialPhoto[]; setPhotos: (fn: (p: SocialPhoto[]) => SocialPhoto[]) => void;
+  videos: SocialPhoto[]; setVideos: (fn: (p: SocialPhoto[]) => SocialPhoto[]) => void;
   /** Where the owner's photos start in the brand kit. */
-  firstIndex: number; busy: boolean; canEdit: boolean; onMake: (index: number) => void;
+  firstIndex: number; busy: boolean; canEdit: boolean;
+  /** The owner chose to use only their own photos and videos. */
+  mine: boolean;
+  onMake: (index: number) => void; onMakeVideo: (v: SocialPhoto) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState("");
 
+  async function uploadVideo(file: File) {
+    if (!VIDEO_TYPES.test(file.type)) return setError("That video couldn't be used. Try an MP4 or MOV from your phone.");
+    if (file.size > MAX_VIDEO_BYTES) return setError("That video is over 50 MB. Trim it to under a minute and try again.");
+    if (videos.length >= MAX_OWNER_VIDEOS) return setError(`You can keep up to ${MAX_OWNER_VIDEOS} videos. Remove one first.`);
+    const path = `${workspaceId}/${siteId}/social/${crypto.randomUUID()}.${VIDEO_EXT[file.type]}`;
+    const { error: up } = await createClient().storage.from("social-videos").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+    if (up) return setError("The upload didn't work. Check your connection and try again.");
+    const r = await addSocialPhoto(siteId, path, "", "video");
+    if (!r.ok) return setError(r.error);
+    setVideos((v) => [...v, r.photo]);
+  }
+
+  async function uploadPhoto(file: File) {
+    if (photos.length >= MAX_OWNER_PHOTOS) return setError(`You can keep up to ${MAX_OWNER_PHOTOS} photos. Remove one first.`);
+    let blob: Blob | null = file;
+    if (!TYPES.test(file.type) || file.size > MAX_BYTES / 2 || file.type === "image/jpeg") blob = await shrink(file);
+    if (!blob && TYPES.test(file.type) && file.size <= MAX_BYTES) blob = file;
+    if (!blob || blob.size > MAX_BYTES) return setError("That photo couldn't be used. Try a JPG or PNG under 5 MB.");
+    const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
+    const path = `${workspaceId}/${siteId}/social/${crypto.randomUUID()}.${ext}`;
+    const { error: up } = await createClient().storage.from("site-assets").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
+    if (up) return setError("The upload didn't work. Check your connection and try again.");
+    const r = await addSocialPhoto(siteId, path, "");
+    if (!r.ok) return setError(r.error);
+    setPhotos((p) => [...p, r.photo]);
+  }
+
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setError("");
-    const list = [...files].slice(0, Math.max(0, MAX_OWNER_PHOTOS - photos.length));
-    if (!list.length) return setError(`You can keep up to ${MAX_OWNER_PHOTOS} photos. Remove one first.`);
-    const supabase = createClient();
-    for (const file of list) {
+    for (const file of [...files]) {
       setUploading((n) => n + 1);
-      try {
-        let blob: Blob | null = file;
-        if (!TYPES.test(file.type) || file.size > MAX_BYTES / 2 || file.type === "image/jpeg") blob = await shrink(file);
-        if (!blob && TYPES.test(file.type) && file.size <= MAX_BYTES) blob = file;
-        if (!blob || blob.size > MAX_BYTES) { setError("That photo couldn't be used. Try a JPG or PNG under 5 MB."); continue; }
-        const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
-        const path = `${workspaceId}/${siteId}/social/${crypto.randomUUID()}.${ext}`;
-        const { error: up } = await supabase.storage.from("site-assets").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
-        if (up) { setError("The upload didn't work. Check your connection and try again."); continue; }
-        const r = await addSocialPhoto(siteId, path, "");
-        if (!r.ok) { setError(r.error); continue; }
-        setPhotos((p) => [...p, r.photo]);
-      } finally { setUploading((n) => n - 1); }
+      try { await (file.type.startsWith("video/") ? uploadVideo(file) : uploadPhoto(file)); }
+      finally { setUploading((n) => n - 1); }
     }
     if (input.current) input.current.value = "";
   }
 
-  async function saveNote(id: string, note: string) {
-    const r = await setSocialPhotoNote(siteId, id, note);
+  async function saveNote(item: SocialPhoto, note: string) {
+    const set = item.kind === "video" ? setVideos : setPhotos;
+    set((p) => p.map((x) => (x.id === item.id ? { ...x, note } : x)));
+    const r = await setSocialPhotoNote(siteId, item.id, note);
     if (!r.ok) setError(r.error);
   }
 
-  async function remove(id: string) {
-    const r = await deleteSocialPhoto(siteId, id);
+  async function remove(item: SocialPhoto) {
+    const r = await deleteSocialPhoto(siteId, item.id);
     if (!r.ok) return setError(r.error);
-    setPhotos((p) => p.filter((x) => x.id !== id));
+    (item.kind === "video" ? setVideos : setPhotos)((p) => p.filter((x) => x.id !== item.id));
   }
 
+  const all = [...photos.map((p, i) => ({ p, i })), ...videos.map((p) => ({ p, i: -1 }))];
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <p className="min-w-0 flex-1 text-[13.5px] text-ink-3">Real photos do better than anything. Add a few from your phone and say what&apos;s in them: I&apos;ll use them in your posts.</p>
+        <p className="min-w-0 flex-1 text-[13.5px] text-ink-3">{mine
+          ? "Your posts use only these. Add photos and short videos from your phone and say what's in them: I design every post around them."
+          : "Real photos do better than anything. Add photos and short videos from your phone and say what's in them: I'll use them in your posts."}</p>
         {canEdit && (
           <>
-            <input ref={input} type="file" accept="image/*" multiple className="sr-only" id="zig-photos" onChange={(ev) => upload(ev.target.files)} />
+            <input ref={input} type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple className="sr-only" id="zig-photos" onChange={(ev) => upload(ev.target.files)} />
             <label htmlFor="zig-photos" className={cn("inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white", uploading && "pointer-events-none opacity-60")} style={{ background: e.colors.rim }}>
-              {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{uploading ? "Uploading…" : "Add photos"}
+              {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{uploading ? "Uploading…" : "Add photos or videos"}
             </label>
           </>
         )}
       </div>
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[12.5px] text-red-800 ring-1 ring-red-200">{error}</p>}
-      {photos.length > 0 && (
+      {all.length > 0 && (
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {photos.map((ph, i) => (
-            <li key={ph.id} className="overflow-hidden rounded-2xl bg-soft ring-1 ring-line">
-              <div className="relative aspect-square">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ph.url} alt={ph.note || "Your photo"} className="size-full object-cover" loading="lazy" />
-                {canEdit && <button type="button" onClick={() => remove(ph.id)} aria-label="Remove photo" title="Remove photo" className="absolute end-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-white/90 text-ink-2 shadow hover:text-red-600"><Trash2 className="size-4" /></button>}
-                <button type="button" onClick={() => onMake(firstIndex + i)} disabled={busy || !canEdit}
-                  className="absolute bottom-1.5 start-1.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow disabled:opacity-60"><Wand2 className="size-3.5" style={{ color: e.colors.rim }} />Post this</button>
-              </div>
-              <input defaultValue={ph.note} maxLength={200} disabled={!canEdit} aria-label="What's in this photo?" placeholder="What's in this photo?"
-                onBlur={(ev) => { const v = ev.target.value.trim(); if (v !== ph.note) { setPhotos((p) => p.map((x) => (x.id === ph.id ? { ...x, note: v } : x))); saveNote(ph.id, v); } }}
-                className="w-full border-0 border-t border-line bg-panel px-2.5 py-2 text-[12.5px] outline-none focus:bg-soft" />
-            </li>
-          ))}
+          {all.map(({ p: ph, i }) => {
+            const video = ph.kind === "video";
+            return (
+              <li key={ph.id} className="overflow-hidden rounded-2xl bg-soft ring-1 ring-line">
+                <div className="relative aspect-square">
+                  {video
+                    ? <video src={`${ph.url}#t=0.5`} muted playsInline preload="metadata" className="size-full object-cover" aria-label={ph.note || "Your video"} />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    : <img src={ph.url} alt={ph.note || "Your photo"} className="size-full object-cover" loading="lazy" />}
+                  {video && <span className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white"><Film className="size-3" />Video</span>}
+                  {canEdit && <button type="button" onClick={() => remove(ph)} aria-label={video ? "Remove video" : "Remove photo"} title={video ? "Remove video" : "Remove photo"} className="absolute end-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-white/90 text-ink-2 shadow hover:text-red-600"><Trash2 className="size-4" /></button>}
+                  <button type="button" onClick={() => (video ? onMakeVideo(ph) : onMake(firstIndex + i))} disabled={busy || !canEdit}
+                    className="absolute bottom-1.5 start-1.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow disabled:opacity-60"><Wand2 className="size-3.5" style={{ color: e.colors.rim }} />Post this</button>
+                </div>
+                <input defaultValue={ph.note} maxLength={200} disabled={!canEdit} aria-label={video ? "What's in this video?" : "What's in this photo?"} placeholder={video ? "What's in this video?" : "What's in this photo?"}
+                  onBlur={(ev) => { const v = ev.target.value.trim(); if (v !== ph.note) saveNote(ph, v); }}
+                  className="w-full border-0 border-t border-line bg-panel px-2.5 py-2 text-[12.5px] outline-none focus:bg-soft" />
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

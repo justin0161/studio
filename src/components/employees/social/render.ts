@@ -411,6 +411,7 @@ export function designOf(p: SocialPiece, index: number): Design {
 
 /** Everything needed to post a piece: the images (one per slide), or the video for a reel. */
 export async function pieceFiles(kit: BrandKit, p: SocialPiece, design: Design, name: string, onProgress: (n: number) => void = () => {}): Promise<File[]> {
+  if (p.video) return [await ownVideoFile(p.video, name)];
   const isVideo = p.format === "reel";
   const a = await loadAssets(kit, [p.photo, ...(isVideo ? videoPhotos(p, kit) : [])]);
   if (isVideo) {
@@ -423,4 +424,13 @@ export async function pieceFiles(kit: BrandKit, p: SocialPiece, design: Design, 
     out.push(new File([blob], `${name}${n > 1 ? `-${i + 1}` : ""}.png`, { type: "image/png" }));
   }
   return out;
+}
+
+/** The owner's own video, as a file ready to share or save. */
+export async function ownVideoFile(url: string, name: string): Promise<File> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Couldn't load your video. Check your connection and try again.");
+  const blob = await res.blob();
+  const ext = blob.type.includes("quicktime") ? "mov" : blob.type.includes("webm") ? "webm" : "mp4";
+  return new File([blob], `${name}.${ext}`, { type: blob.type || "video/mp4" });
 }

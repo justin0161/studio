@@ -15,8 +15,21 @@ export const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = [
   { value: "linkedin", label: "LinkedIn" },
 ];
 /** Whether Ziggy plans each week on his own, and which platforms he plans for. */
-export type SocialSettings = { autopilot: boolean; platforms: SocialPlatform[] };
-export const DEFAULT_SOCIAL_SETTINGS: SocialSettings = { autopilot: true, platforms: ["instagram", "facebook", "tiktok"] };
+/** Where the pictures come from: only the owner's own photos and videos, or Ziggy's designs (website photos too). */
+export type MediaChoice = "mine" | "ziggy";
+export type SocialSettings = { autopilot: boolean; platforms: SocialPlatform[]; media: MediaChoice | null };
+export const DEFAULT_SOCIAL_SETTINGS: SocialSettings = { autopilot: true, platforms: ["instagram", "facebook", "tiktok"], media: null };
+
+/** The brand kit a plan uses: with "mine", only the owner's photos (the website's are left out). */
+export function mediaKit(kit: BrandKit, media: MediaChoice | null | undefined): BrandKit {
+  if (media !== "mine") return kit;
+  const site = kit.photos.length - (kit.owned ?? 0);
+  return { ...kit, photos: kit.photos.slice(site), notes: (kit.notes ?? []).slice(site), owned: kit.owned ?? 0 };
+}
+
+/** A video the owner uploaded to Ziggy's library (public storage URL). */
+export const OWNER_VIDEO = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/social-videos\/[\w/.-]{10,300}$/;
+export const MAX_OWNER_VIDEOS = 12;
 
 /** Midnight at the start of this week (Monday), local time. */
 export function weekStart(now: Date): Date {
@@ -69,11 +82,13 @@ export type SocialPiece = {
   results?: PieceResults;
   /** Which of the three designs the owner picked (0 to 2). Missing means the default for its place. */
   design?: number;
+  /** The owner's own video for this post, used instead of Ziggy's animated one. */
+  video?: string;
 };
 export type PieceStatus = "draft" | "approved" | "posted";
 export type PieceResults = { likes: number; comments: number; shares: number; views: number };
 export type WebSource = { url: string; title: string };
-export type SocialPlan = { v: 2; title: string; summary: string; pieces: SocialPiece[]; sources: WebSource[] };
+export type SocialPlan = { v: 2; title: string; summary: string; pieces: SocialPiece[]; sources: WebSource[]; media?: MediaChoice };
 export type SocialIdea = { title: string; angle: string; format: SocialFormat };
 export type SocialTrend = { title: string; what: string; idea: string; format: SocialFormat; platforms: SocialPlatform[] };
 export type TrendReport = { v: 2; kind: "trends"; trends: SocialTrend[]; sources: WebSource[]; searchedAt: string };
@@ -179,7 +194,7 @@ export function checkPiece(raw: unknown, photos: number, fallbackDay = 0, progre
   const day = Math.round(Number(o.day));
   return {
     id: typeof o.id === "string" && /^[a-z0-9]{2,30}$/i.test(o.id) ? o.id : pid(),
-    day: Number.isFinite(day) ? Math.min(29, Math.max(0, day)) : fallbackDay,
+    day: Number.isFinite(day) ? Math.min(60, Math.max(0, day)) : fallbackDay,
     format: format === "carousel" && slides.length < 3 ? "post" : format === "reel" && scenes.length < 2 ? "post" : format,
     platforms: platformsOf(o.platforms, format),
     idea: one(o.idea, 80) || headline,
@@ -201,8 +216,11 @@ const STATUS_SET = new Set<PieceStatus>(["draft", "approved", "posted"]);
 const count = (v: unknown) => Math.min(1e9, Math.max(0, Math.round(Number(v) || 0)));
 
 /** The owner's approval, posting date and results. Only kept when the owner saves, never from the AI. */
-function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design"> {
-  const design = o.design === 0 || o.design === 1 || o.design === 2 ? { design: o.design } : {};
+function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design" | "video"> {
+  const design = {
+    ...(o.design === 0 || o.design === 1 || o.design === 2 ? { design: o.design } : {}),
+    ...(typeof o.video === "string" && OWNER_VIDEO.test(o.video) ? { video: o.video } : {}),
+  };
   const status = STATUS_SET.has(o.status as PieceStatus) ? (o.status as PieceStatus) : "draft";
   if (status === "draft") return design;
   if (status === "approved") return { status, ...design };
@@ -218,7 +236,7 @@ export function checkPlan(raw: unknown, photos: number, progress = false): Socia
   const pieces = list(o.pieces).map((x, i) => checkPiece(x, photos, i, progress)).filter((x): x is SocialPiece => !!x).slice(0, 14);
   if (!pieces.length) return null;
   pieces.sort((a, b) => a.day - b.day);
-  return { v: 2, title: one(o.title, 80) || "Your content plan", summary: one(o.summary, 300), pieces, sources };
+  return { v: 2, title: one(o.title, 80) || "Your content plan", summary: one(o.summary, 300), pieces, sources, ...(o.media === "mine" || o.media === "ziggy" ? { media: o.media } : {}) };
 }
 
 export function checkIdeas(raw: unknown): SocialIdea[] {
@@ -356,8 +374,8 @@ export function learningsText(l: Learnings): string {
 }
 
 export function remixPrompt(f: BusinessFacts, piece: SocialPiece, ask: string, photos: number) {
-  const { id: _id, status: _s, postedAt: _p, results: _r, design: _d, ...rest } = piece;
-  void _id; void _s; void _p; void _r; void _d;
+  const { id: _id, status: _s, postedAt: _p, results: _r, design: _d, video: _v, ...rest } = piece;
+  void _id; void _s; void _p; void _r; void _d; void _v;
   return {
     system: socialSystem().replace(/"pieces": \[\{/, '"pieces": [{ /* exactly one piece */'),
     prompt: `<business>\n${briefText(f)}\n</business>\n\nThere are ${photos} photos (0 to ${Math.max(0, photos - 1)}).\nHere is a piece of content you wrote:\n${JSON.stringify(rest)}\n\nRewrite it${ask ? " as the owner asks:\n<owner_notes>\n" + ask + "\n</owner_notes>" : " so it's even more scroll-stopping, with a fresh hook and angle"}. Keep the same day. Return one piece in "pieces".`,
