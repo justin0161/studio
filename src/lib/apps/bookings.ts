@@ -21,7 +21,12 @@ export type BookingSettings = {
   button: string;
   intro: string;
   position: "left" | "right";
+  /** Dates the owner changed in the calendar (closed, busy or special hours). Loaded with the site, never stored here. */
+  days?: Record<string, Hours>;
 };
+
+/** The hours for one date: a calendar change if there is one, else the usual weekday hours. */
+export const hoursOn = (s: BookingSettings, date: string): Hours => s.days?.[date] ?? s.hours[dayOf(date)];
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const clampInt = (v: unknown, lo: number, hi: number, d: number) => {
@@ -132,7 +137,7 @@ export function bookableDates(s: BookingSettings, now: number): string[] {
   const out: string[] = [];
   for (let i = 0; i <= s.daysAhead; i++) {
     const d = addDays(today, i);
-    if (s.hours[dayOf(d)].open) out.push(d);
+    if (hoursOn(s, d).open) out.push(d);
   }
   return out;
 }
@@ -142,7 +147,7 @@ export type Busy = { start: number; end: number };
 /** Free start times on a date for a service, as "HH:MM" plus the exact moment. */
 export function freeSlots(s: BookingSettings, date: string, minutes: number, busy: Busy[], now: number): { time: string; at: number }[] {
   if (!DATE_RE.test(date)) return [];
-  const h = s.hours[dayOf(date)];
+  const h = hoursOn(s, date);
   if (!h.open) return [];
   const earliest = now + s.noticeHours * 3600_000;
   const latest = now + (s.daysAhead + 1) * 86_400_000;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { CalendarDays, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
 import { SPACE_COOKIE, SPACE_HOME, spaceOf, type Space } from "@/lib/spaces";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -84,6 +84,7 @@ const NAV: Record<Space, Group[]> = {
     { href: "/app", label: "Overview", icon: LayoutDashboard, match: ["/app"] },
     { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
     { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
+    { href: "/app/calendar", label: "Calendar", icon: CalendarDays, match: ["/app/calendar"] },
     { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
     { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
   ] }],

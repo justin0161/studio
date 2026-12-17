@@ -5,7 +5,8 @@ import { SITES, siteHref, siteNameFromHost } from "@/lib/domains";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeDoc } from "@/lib/site/schema";
 import { normalizeSeo, type SeoSettings } from "./seo";
-import { normalizeBookings } from "./bookings";
+import { addDays, dateIn, normalizeBookings } from "./bookings";
+import { bookingDays, overrideMap } from "@/lib/calendar";
 import { normalizeReviews, normalizeSummary } from "./reviews";
 import { normalizeSignups } from "./signups";
 import { normalizeBlog, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore, type CollectionApp } from "./collections";
@@ -25,13 +26,20 @@ export const loadPublicSite = cache(async (slug: string) => {
   const a = (apps && typeof apps === "object" ? apps : {}) as Record<string, unknown>;
   const seo: SeoSettings | null = a.seo ? normalizeSeo(a.seo) : null;
   // Only published reviews are ever loaded, and only while the Reviews app is switched on.
+  // Days the owner closed, marked busy or gave special hours in the calendar.
+  let bookings = a.bookings ? normalizeBookings(a.bookings) : null;
+  if (bookings) {
+    const today = dateIn(Date.now(), bookings.timezone);
+    const { data: days } = await supabase.rpc("get_calendar_days", { p_site: row.id, p_from: addDays(today, -1), p_to: addDays(today, 62) });
+    bookings = { ...bookings, days: bookingDays(overrideMap(days as unknown[] | null)) };
+  }
   const reviews = a.reviews ? { settings: normalizeReviews(a.reviews), summary: normalizeSummary((await supabase.rpc("get_published_reviews", { p_slug: slug })).data) } : null;
   return {
     id: row.id as string, slug: row.slug as string, name: String(row.name ?? ""),
     /** For a connected website (built elsewhere): where it really lives. */
     externalUrl: typeof row.external_url === "string" && /^https?:\/\//.test(row.external_url) ? (row.external_url as string) : null,
     showBranding: Boolean(row.show_branding), doc: normalizeDoc(row.document), seo,
-    bookings: a.bookings ? normalizeBookings(a.bookings) : null,
+    bookings,
     signups: a.signups ? normalizeSignups(a.signups) : null,
     reviews,
     apps: {

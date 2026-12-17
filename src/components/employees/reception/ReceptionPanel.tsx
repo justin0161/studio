@@ -2,6 +2,7 @@
 
 // Dot's desk: try a missed call or a customer's text, set her hours and rules, and see what she'll
 // connect to. Nothing here sends anything to a customer: Dot drafts, the owner approves.
+import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BellRing, CalendarDays, Clock, Inbox, MessageCircle, MessagesSquare, PhoneCall, PhoneMissed, PhoneOff, Save, ShieldCheck, Sparkles, UserCheck, Voicemail } from "lucide-react";
@@ -169,6 +170,9 @@ function Rules({ e, siteId, business, initial, canEdit }: { e: Employee; siteId:
                 );
               })}
             </div>
+            <Link href="/app/calendar" className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline" style={{ color: e.colors.rim }}>
+              <CalendarDays className="size-4" />Closed, busy or different hours on a certain day? Set it in the calendar
+            </Link>
           </div>
 
           <Field label="Missed call during work hours" hint="Sent when you can't pick up. {business} becomes your business name.">
@@ -247,8 +251,9 @@ function Connections({ e }: { e: Employee }) {
         <li className="flex items-start gap-3 rounded-2xl bg-soft/60 p-3 sm:col-span-2">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ background: e.colors.soft, color: e.colors.face }}><CalendarDays className="size-4" /></span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-semibold">Live calendar times</span>
-            <span className="block text-[12.5px] leading-snug text-ink-3">Offers real free slots and books the one they pick.</span>
+            <span className="block text-[13.5px] font-semibold">Booking appointments into your calendar</span>
+            <span className="block text-[12.5px] leading-snug text-ink-3">Offers real free times and puts the one they pick in your calendar. The calendar is ready now, and Dot already reads your closed and busy days.</span>
+            <Link href="/app/calendar" className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-semibold hover:underline" style={{ color: e.colors.rim }}>Open the calendar</Link>
             <span className="mt-1.5 flex flex-wrap gap-1">{CALENDARS.map((c) => <span key={c} translate="no" className="rounded-full bg-panel px-2 py-0.5 text-[11.5px] font-medium text-ink-2 ring-1 ring-line">{c}</span>)}</span>
           </span>
           <Soon />

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import {
+import { CalendarDays,
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles, StickyNote,
   Link2, Bot, Brain, Clapperboard, Workflow,
@@ -25,6 +25,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
   { id: "p-team", label: "AI employees", hint: "Chat with your team", href: "/app/employees", icon: Bot },
   { id: "p-social", label: "Social media", hint: "Ziggy's studio", href: "/app/employees/social", icon: Clapperboard },
+  { id: "p-calendar", label: "Calendar", hint: "Days off, special hours and appointments", href: "/app/calendar", icon: CalendarDays },
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },
   { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/brain", icon: Brain },
   { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },

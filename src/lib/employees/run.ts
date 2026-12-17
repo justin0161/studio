@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
+import { addDays, dateIn } from "@/lib/apps/bookings";
+import { calendarForDot, overrideMap } from "@/lib/calendar";
 import { cleanSettings, checkReception, draftReception, type ReceptionInput } from "./reception";
 import { readCompetitors, type CompetitorPage } from "./competitors";
 import { checkAds, cleanAdsInput, draftAds } from "./ads";
@@ -79,10 +81,19 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   // Dot works from the owner's hours and questions for this website.
   let call: ReceptionInput = { name: "", message: "", afterHours: false };
   let desk = cleanSettings(null);
+  let calendar = "";
   if (id === "reception") {
     call = { name: str(b.name, 120), message: str(b.message, 1600), afterHours: b.afterHours === true };
     const { data } = await supabase.from("reception_settings").select("settings").eq("site_id", siteId).eq("workspace_id", ctx.workspace.id).maybeSingle();
     desk = cleanSettings(data?.settings);
+    // Days the owner closed, marked busy or gave special hours, so Dot never offers them.
+    const today = dateIn(Date.now(), "Europe/London");
+    const { data: days } = await supabase.from("calendar_days").select("day, status, from_time, to_time, note")
+      .eq("site_id", siteId).eq("workspace_id", ctx.workspace.id).gte("day", today).lte("day", addDays(today, 28));
+    const changed = overrideMap(days);
+    calendar = calendarForDot(today, desk.hours, changed);
+    // Closed today in the calendar: reply with the out-of-hours message.
+    if (changed[today]?.status === "closed") call = { ...call, afterHours: true };
   }
 
   // Ace works from the owner's goal, budget and channels.
@@ -113,7 +124,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
     email: () => ({ prompt: emailPrompt(f, goal, details, tone), check: (r) => { const d = checkEmailFor(r, goal); return wrap("email", d && { ...d, from: f.name }); }, draft: () => ({ employee: "email", data: { ...draftEmail(f, goal, details, tone), from: f.name } }), title: (r) => `${EMAIL_GOALS.find((g) => g.value === goal)?.label}: ${r.employee === "email" ? r.data.subjects[0] : ""}` }),
     competitors: () => ({ prompt: competitorsPrompt(f, pages, details), check: (r) => wrap("competitors", checkCompetitors(r, pages)), draft: () => ({ employee: "competitors", data: draftCompetitors(f, pages) }), title: () => `Competitor check: ${pages.map((p) => p.name).join(", ")}` }),
     ads: () => ({ prompt: adsPrompt(f, adsIn), check: (r) => wrap("ads", checkAds(r, adsIn, f)), draft: () => ({ employee: "ads", data: draftAds(f, adsIn) }), title: () => `${adsIn.channels.map((c) => (c === "meta" ? "Facebook" : "Google")).join(" and ")} ads${adsIn.promote ? `: ${adsIn.promote}` : ` for ${site.name}`}` }),
-    reception: () => ({ prompt: receptionPrompt(f, call, desk), check: (r) => wrap("reception", checkReception(r)), draft: () => ({ employee: "reception", data: draftReception(f, call, desk) }), title: (r) => (call.message ? `Text back to ${(r.employee === "reception" && r.data.lead.name) || call.name || "a customer"}` : "Missed call text-back") }),
+    reception: () => ({ prompt: receptionPrompt(f, call, desk, calendar), check: (r) => wrap("reception", checkReception(r)), draft: () => ({ employee: "reception", data: draftReception(f, call, desk) }), title: (r) => (call.message ? `Text back to ${(r.employee === "reception" && r.data.lead.name) || call.name || "a customer"}` : "Missed call text-back") }),
   };
   const job = jobs[id]();
 
