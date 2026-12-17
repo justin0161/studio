@@ -8,7 +8,6 @@ import { aiLive } from "@/lib/config";
 import { TEMPLATES, industryOf } from "@/lib/site/templates";
 import { loadFired } from "@/lib/employees/hires";
 import { hasAiTeam } from "@/lib/employees/roster";
-import { SPACE_COOKIE, isSpace } from "@/lib/spaces";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
@@ -52,7 +51,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       templates={TEMPLATES.filter((t) => t.topPick || !t.styleKey).map((t) => ({ id: t.id, name: t.name, kind: industryOf(t).label }))}
       templateTotal={TEMPLATES.length}
       firstVisit={!ctx.profile.intro_seen && !ctx.isGuest}
-      space={isSpace(jar.get(SPACE_COOKIE)?.value) ? (jar.get(SPACE_COOKIE)!.value as "website" | "marketing") : "website"}
     >
       {children}
     </AppShell>

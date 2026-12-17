@@ -8,6 +8,7 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { askCaspa } from "@/components/helper/CaspaHelper";
 import { connectWebsite } from "@/app/actions/connect";
 import { routeStart } from "@/lib/start";
+import { TEAM } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
 
 const IDEAS = [
@@ -19,8 +20,8 @@ const IDEAS = [
 
 const HOW = [
   { icon: MessageCircle, title: "Tell Ghozio about your business", text: "One sentence is plenty." },
-  { icon: Sparkles, title: "He builds your website", text: "Words, photos and pages, in under a minute." },
-  { icon: Rocket, title: "Press Publish", text: "You're online and enquiries come to you here." },
+  { icon: Sparkles, title: "Your website is ready", text: "He builds one in under a minute, or connects the one you have." },
+  { icon: Rocket, title: "Your AI team gets to work", text: "They learn your business and draft replies, posts and more for you to check." },
 ];
 
 type Reply =
@@ -81,9 +82,9 @@ export function StartChoice({ firstName }: { firstName: string }) {
           <div className="relative mt-3 rounded-2xl bg-panel px-5 py-3.5 shadow-card ring-1 ring-inset ring-line/60">
             <span aria-hidden className="absolute -top-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-panel ring-1 ring-line/60 [clip-path:polygon(0_0,100%_0,0_100%)] rtl:translate-x-1/2" />
             <p className="text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em]">
-              {`${hi} Tell me about your business and I'll build your website in under a minute.`}
+              {`${hi} Tell me about your business and your AI team will get to work.`}
             </p>
-            <p className="mt-1 text-[14px] text-ink-3">Already have a website? Just type its address.</p>
+            <p className="mt-1 text-[14px] text-ink-3">I&apos;ll set up your website in under a minute so the team can learn your business. Already have one? Just type its address.</p>
           </div>
         </div>
 
@@ -156,6 +157,15 @@ export function StartChoice({ firstName }: { firstName: string }) {
             </li>
           ))}
         </ol>
+
+        {/* The team that's waiting to start */}
+        <Link href="/app/employees" className="group mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-3 rounded-2xl bg-panel/70 px-4 py-2.5 ring-1 ring-inset ring-line/50 transition hover:ring-accent/40">
+          <span className="flex -space-x-2">
+            {TEAM.map((m) => <EmployeeAvatar key={m.id} id={m.id} still className="size-9 rounded-full bg-panel ring-2 ring-panel" />)}
+          </span>
+          <span className="text-[13px] font-medium text-ink-2 group-hover:text-ink">Meet your AI team</span>
+          <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-accent" />
+        </Link>
 
         {/* For people who'd rather browse */}
         <p className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-ink-3">

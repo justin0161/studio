@@ -51,7 +51,7 @@ function Panel({ title, icon: Icon, href, cta, children }: { title: string; icon
   );
 }
 
-/** The Website side's home: your website, how it's doing, and what's waiting for you. */
+/** My website: your websites, how they're doing, and what's waiting for you. */
 export default async function WebsiteHome() {
   const ctx = await getContext();
   const current = await getCurrentSite();
@@ -162,7 +162,7 @@ export default async function WebsiteHome() {
       <header className="mb-6">
         <p className="text-[13px] font-medium text-ink-3">My website</p>
         <h1 className="mt-0.5 text-[clamp(1.6rem,3.2vw,2.1rem)] font-semibold tracking-[-0.035em]">{current.name}</h1>
-        <p className="mt-1 text-[14.5px] text-ink-3">{ext ? "Your website, connected. See who visits and answer their messages here." : "Build it, edit it and see who visits. Everything about your website is on this side."}</p>
+        <p className="mt-1 text-[14.5px] text-ink-3">{ext ? "Your website, connected. See who visits and answer their messages here." : "Build it, edit it and see who visits. Your AI team looks after it with you."}</p>
       </header>
 
       <WebsitesGallery sites={[...gallery.filter((g) => g.id === id), ...gallery.filter((g) => g.id !== id)]} currentId={id} currentWorkspaceId={ctx.workspace.id} canCreate={canEdit(ctx.role)} />

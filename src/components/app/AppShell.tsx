@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { CalendarDays, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, LayoutDashboard, Inbox, LayoutTemplate, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
-import { SPACE_COOKIE, SPACE_HOME, spaceOf, type Space } from "@/lib/spaces";
+import { CalendarDays, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -53,8 +52,6 @@ type Props = {
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
-  /** The side last used (from the cookie), for pages that belong to both. */
-  space: Space;
 };
 
 type Icon = ComponentType<{ className?: string }>;
@@ -72,50 +69,44 @@ function useShortcutLabel() {
 }
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
-/** Two sides, two short menus. Website: build it and run it. Marketing: Ghozio and the AI team win customers. */
-const NAV: Record<Space, Group[]> = {
-  website: [{ title: "", items: [
-    { href: "/app/website", label: "Overview", icon: LayoutDashboard, match: ["/app/website"] },
-    { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-    { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
-    { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
-  ] }],
-  marketing: [{ title: "", items: [
-    { href: "/app", label: "Overview", icon: LayoutDashboard, match: ["/app"] },
-    { href: "/app/employees", label: "AI employees", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
-    { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
-    { href: "/app/calendar", label: "Calendar", icon: CalendarDays, match: ["/app/calendar"] },
-    { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
-    { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
-  ] }],
-};
+/**
+ * One menu. The business comes first: Ghozio, the AI team and everything they look after.
+ * Your website is underneath, because it's one of the things the team runs for you.
+ */
+const BUSINESS: Group = { title: "", items: [
+  { href: "/app", label: "Home", icon: Home, match: ["/app"] },
+  { href: "/app/employees", label: "AI team", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
+  { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
+  { href: "/app/calendar", label: "Calendar", icon: CalendarDays, match: ["/app/calendar"] },
+  { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
+  { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
+  { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
+] };
+const WEBSITE_ITEMS: Group["items"] = [
+  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics"] },
+  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+  { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
+];
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
   { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
 ];
-const SPACES: { id: Space; label: string; icon: Icon; about: string }[] = [
-  { id: "website", label: "Website", icon: Globe, about: "Build and run your website" },
-  { id: "marketing", label: "Marketing", icon: Megaphone, about: "Ghozio and your AI team win you customers" },
-];
-/** The side this page belongs to, or the one you were last on for pages that are on both. */
-function useSpace(fallback: Space): Space {
-  const path = usePathname();
-  const own = spaceOf(path);
-  useEffect(() => {
-    if (own) document.cookie = `${SPACE_COOKIE}=${own}; path=/; max-age=31536000; samesite=lax`;
-  }, [own]);
-  return own ?? fallback;
-}
 const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
-function useNav(props: Props, space: Space) {
-  return NAV[space].map((g) => ({
+function useNav(props: Props) {
+  const current = props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
+  // Editing the website you're on is one click; with no website yet, making one is.
+  const edit: Group["items"] = current
+    ? [{ href: current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
+    : props.canCreate ? [{ href: "/app/create", label: "Make my website", icon: Plus, match: ["/app/create"] }] : [];
+  const website: Group = { title: "Your website", items: [WEBSITE_ITEMS[0], ...edit, ...WEBSITE_ITEMS.slice(1)] };
+  return [BUSINESS, website].map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -135,34 +126,10 @@ function useSettings(props: Props): NavItem[] {
   ];
 }
 
-/** Website | Marketing: the one choice that decides what the menu shows. */
-function SpaceToggle({ space, onNavigate }: { space: Space; onNavigate?: () => void }) {
-  const about = SPACES.find((x) => x.id === space)!.about;
-  return (
-    <div>
-      <div role="group" aria-label="Side of the app" className="grid grid-cols-2 gap-0.5 rounded-xl bg-soft p-0.5">
-        {SPACES.map((x) => {
-          const on = x.id === space;
-          const I = x.icon;
-          return (
-            <Link key={x.id} href={SPACE_HOME[x.id]} onClick={onNavigate} aria-current={on ? "true" : undefined}
-              className={cn("flex h-8 items-center justify-center gap-1.5 rounded-[10px] text-[13px] font-semibold transition",
-                on ? "bg-panel text-ink shadow-sm ring-1 ring-line" : "text-ink-3 hover:text-ink")}>
-              <I className={cn("size-[15px]", on && (x.id === "website" ? "text-[#0ea5e9]" : "text-accent"))} />{x.label}
-            </Link>
-          );
-        })}
-      </div>
-      <p className="mt-1.5 px-1 text-[11.5px] leading-snug text-ink-3">{about}</p>
-    </div>
-  );
-}
-
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
   const path = usePathname();
-  const space = useSpace(props.space);
-  const groups = useNav(props, space);
+  const groups = useNav(props);
   const settings = useSettings(props);
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
   // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
@@ -185,19 +152,6 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
-      {/* Until there's a website, there's only one thing to do, so the two sides stay hidden. */}
-      {props.sites.length > 0 && <div role="group" aria-label="Side of the app" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
-        {SPACES.map((x) => {
-          const on = x.id === space;
-          const I = x.icon;
-          return (
-            <Link key={x.id} href={SPACE_HOME[x.id]} aria-label={x.label} aria-current={on ? "true" : undefined} data-tip={x.label} data-tip-hint={x.about}
-              className={cn("group relative flex size-9 items-center justify-center rounded-[10px] transition", on ? "bg-panel text-ink shadow-sm ring-1 ring-line" : "text-ink-3 hover:text-ink")}>
-              <I className={cn("size-[17px]", on && (x.id === "website" ? "text-[#0ea5e9]" : "text-accent"))} />
-            </Link>
-          );
-        })}
-      </div>}
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
       </button>
@@ -219,9 +173,10 @@ function Rail(props: SidebarProps) {
                 ))}
               </Fragment>
             ) : icon(n))}
+            {/* The team's faces sit right under the business menu. */}
+            {i === 0 && props.sites.length > 0 && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
           </Fragment>
         ))}
-        {space === "marketing" && props.sites.length > 0 && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
         {icon(NOTES)}
@@ -264,8 +219,7 @@ function Rail(props: SidebarProps) {
 function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
-  const space = useSpace(props.space);
-  const groups = useNav(props, space);
+  const groups = useNav(props);
   const settings = useSettings(props);
   const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
@@ -274,8 +228,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   // Opening a page that lives in Settings (from search or a link) opens Settings to show where you are.
   const [seen, setSeen] = useState(path);
   if (seen !== path) { setSeen(path); if (inSettings && !settingsOpen) setSettingsOpen(true); }
-  const current = sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
-
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -325,25 +277,12 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
-        {sites.length > 0 && <SpaceToggle space={space} onNavigate={onNavigate} />}
-        {current && space === "website" && (
-          <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
-            className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
-            <Pencil className="size-4 text-ink-3" strokeWidth={2.25} />{current.host ? "Set up your website" : "Edit website"}
-          </Link>
-        )}
-        {!current && props.canCreate && (
-          <Link href="/app/create" onClick={onNavigate}
-            className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
-            <Plus className="size-4 text-accent" strokeWidth={2.5} />Add this workspace&apos;s website
-          </Link>
-        )}
       </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
-        {groups.map((g) => (
+        {groups.map((g, gi) => (
           <div key={g.title || "main"}>
             {g.title && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
@@ -353,9 +292,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
               </li>
             ) : <li key={n.href}>{row(n)}</li>)}
             </ul>
+            {gi === 0 && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
           </div>
         ))}
-        {space === "marketing" && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
       </nav>
       </div>
 
@@ -407,10 +346,9 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const parts = path.split("/").filter(Boolean); // ["app", ...]
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
-  // Every page on one side starts with that side, so you always know which half of the app you're in.
-  const side = spaceOf(path);
-  if (side) crumbs.push({ label: side === "website" ? "Website" : "Marketing", href: path === SPACE_HOME[side] ? undefined : SPACE_HOME[side] });
-  if (!top || top === "website") crumbs.push({ label: "Overview" });
+  if (!top) crumbs.push({ label: "Home" });
+  else if (top === "website") crumbs.push({ label: "My website" });
+  else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });
   else if (top === "create") crumbs.push({ label: "All websites", href: "/app/sites" }, { label: "New website" });
@@ -429,7 +367,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
   } else if (top === "employees" && parts[2] === "social") crumbs.push({ label: "Social media" });
   else if (top === "employees") {
-    crumbs.push({ label: "AI employees", href: parts[2] ? "/app/employees" : undefined });
+    crumbs.push({ label: "AI team", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
   } else if (top === "brain") crumbs.push({ label: "My business brain" });

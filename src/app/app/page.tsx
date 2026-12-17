@@ -22,9 +22,9 @@ import { loadBrain } from "@/lib/brain-load";
 import { siteAddress } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
-export const metadata: Metadata = { title: "Marketing" };
+export const metadata: Metadata = { title: "Home" };
 
-/** The Marketing side's home: Ghozio's next step, the AI team at work and the plan. */
+/** Home: Ghozio's next step, the AI team at work and the plan. */
 export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view } = await searchParams;
   // The list of websites moved to its own page.
