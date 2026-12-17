@@ -29,7 +29,7 @@ const looksLikeUi = (s) => {
   if (!/\p{L}{2}/u.test(t)) return false;
   if (/^[a-z0-9_.:/#@-]+$/.test(t)) return false; // ids, paths, tokens, class names
   if (/^(https?:|mailto:|tel:|\/|\.|#|--|@)/.test(t)) return false;
-  if (/^[a-z-]+(\s+[a-z0-9:/[\]().%-]+)+$/.test(t) && /(^|\s)(flex|grid|text-|bg-|px-|py-|p-|m[xytrbl]?-|w-|h-|size-|rounded|border|ring|gap-|items-|justify-|font-|leading-|tracking-|shadow|hidden|block|inline|absolute|relative|fixed|sticky|top-|left-|right-|bottom-|z-|opacity|transition|duration|hover:|focus|group|sm:|md:|lg:|min-|max-|overflow|truncate|shrink|grow|col-|row-|animate|cursor|select|pointer|aspect|object|whitespace|underline|uppercase)/.test(t)) return false;
+  if (/^[a-z][a-z0-9-]*(\s+[a-z0-9:/[\]().%-]+)+$/.test(t) && /(^|\s)(flex|grid|text-|bg-|px-|py-|p-|m[xytrbl]?-|w-|h-|size-|rounded|border|ring|gap-|items-|justify-|font-|leading-|tracking-|shadow|hidden|block|inline|absolute|relative|fixed|sticky|top-|left-|right-|bottom-|z-|opacity|transition|duration|hover:|focus|group|sm:|md:|lg:|min-|max-|overflow|truncate|shrink|grow|col-|row-|animate|cursor|select|pointer|aspect|object|whitespace|underline|uppercase)/.test(t)) return false;
   if (/^[A-Z_]+$/.test(t)) return false;
   if (/^[A-Z][a-z]+\/[A-Za-z_]+$/.test(t)) return false; // time zones
   if (/^[A-Z][a-z]+(?:[A-Z][a-z]+)+$/.test(t)) return false; // schema.org types such as BarOrPub

@@ -22,13 +22,13 @@ export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: s
   // Fired teammates leave the sidebar until they're hired back.
   const team = TEAM.filter((m) => !fired.includes(m.id));
   if (variant === "rail") {
-    const cls = (on: boolean) => cn("group relative flex size-7 items-center justify-center rounded-lg transition", on ? "bg-soft ring-1 ring-line" : "hover:bg-soft");
-    const face = "size-6 transition-transform duration-200 group-hover:scale-110";
-    // Two little columns, so the whole team fits in the narrow rail without scrolling.
+    const cls = (on: boolean) => cn("group relative flex size-10 items-center justify-center rounded-xl transition", on ? "bg-soft ring-1 ring-line" : "hover:bg-soft");
+    const face = "size-8 transition-transform duration-200 group-hover:scale-110";
+    // One column of faces: the team is the main thing in the sidebar.
     return (
       <>
         <li aria-hidden className="my-1 h-px w-6 bg-line" />
-        <li className="grid grid-cols-2 gap-1">
+        <li className="flex flex-col items-center gap-1">
           <button onClick={toggleCaspa} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} className={cls(false)}>
             <EmployeeAvatar id="caspa" still className={face} />
           </button>
@@ -45,31 +45,36 @@ export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: s
     );
   }
 
-  const tile = "group flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1.5 transition";
-  const face = "size-9 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105";
-  const name = "w-full truncate text-center text-[10.5px] font-medium leading-tight";
+  const row = "group flex w-full min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-start transition";
+  const face = "size-9 shrink-0 transition-transform duration-200 group-hover:scale-110";
+  const label = (name: string, title: string) => (
+    <span className="min-w-0 flex-1 leading-tight">
+      <span className="block truncate text-[13.5px] font-semibold text-ink">{name}</span>
+      <span className="block truncate text-[11.5px] text-ink-3">{title}</span>
+    </span>
+  );
   return (
-    <div className="pt-5">
+    <div className="pt-4">
       <div className="flex items-center justify-between gap-2 px-2.5 pb-1.5">
         <p className="text-[11px] font-medium text-ink-3">Your AI team</p>
         <Link href="/app/employees" onClick={onNavigate} className="text-[11px] font-medium text-ink-3 transition hover:text-ink">See all</Link>
       </div>
-      <ul className="grid grid-cols-5 gap-0.5">
+      <ul className="space-y-0.5">
         <li>
-          <button onClick={() => { onNavigate?.(); toggleCaspa(); }} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} data-tip-side="top"
-            className={cn(tile, "w-full text-ink-2 hover:bg-soft/70 hover:text-ink")}>
+          <button onClick={() => { onNavigate?.(); toggleCaspa(); }} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
+            className={cn(row, "hover:bg-soft/70")}>
             <EmployeeAvatar id="caspa" still className={face} />
-            <span className={name}>{CASPA.name}</span>
+            {label(CASPA.name, CASPA.title)}
           </button>
         </li>
         {team.map((m) => {
           const on = isHere(path, m);
           return (
             <li key={m.id}>
-              <Link href={deskOf(m)} onClick={onNavigate} aria-label={`${m.name}, ${m.title}`} data-tip={`${m.name} · ${m.title}`} data-tip-hint={m.short} data-tip-side="top" aria-current={on ? "page" : undefined}
-                className={cn(tile, on ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft/70 hover:text-ink")}>
+              <Link href={deskOf(m)} onClick={onNavigate} aria-label={`${m.name}, ${m.title}`} data-tip={m.short} data-tip-side="right" aria-current={on ? "page" : undefined}
+                className={cn(row, on ? "bg-soft" : "hover:bg-soft/70")}>
                 <EmployeeAvatar id={m.id} still className={face} />
-                <span className={name}>{m.name}</span>
+                {label(m.name, m.title)}
               </Link>
             </li>
           );

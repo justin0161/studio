@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { CalendarDays, Bell, Blocks, Bot, Brain, ChevronDown, Clapperboard, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Inbox, LayoutTemplate, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Workflow, X } from "lucide-react";
+import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -73,19 +73,13 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
  * One menu. The business comes first: Ghozio, the AI team and everything they look after.
  * Your website is underneath, because it's one of the things the team runs for you.
  */
+// The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
 const BUSINESS: Group = { title: "", items: [
   { href: "/app", label: "Home", icon: Home, match: ["/app"] },
-  { href: "/app/employees", label: "AI team", icon: Bot, match: ["/app/employees"], exclude: ["/app/employees/social"] },
-  { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] },
-  { href: "/app/calendar", label: "Calendar", icon: CalendarDays, match: ["/app/calendar"] },
-  { href: "/app/employees/social", label: "Social media", icon: Clapperboard, match: ["/app/employees/social"] },
-  { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] },
-  { href: "/app/brain", label: "My business brain", icon: Brain, match: ["/app/brain"] },
-] };
+]};
 const WEBSITE_ITEMS: Group["items"] = [
-  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics"] },
+  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"] },
   { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
-  { href: "/app/templates", label: "Themes Library", icon: LayoutTemplate, match: ["/app/templates"] },
 ];
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */

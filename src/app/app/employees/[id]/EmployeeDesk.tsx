@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SceneStage } from "@/components/app/team/SceneStage";
 import { memberById } from "@/lib/employees/roster";
@@ -12,7 +12,7 @@ import { EmailOut } from "@/components/employees/email/EmailOut";
 import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
 import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
-  AI_TEAM_PLAN, EMPLOYEES, TEAM, TONES, employeeById,
+  AI_TEAM_PLAN, EMPLOYEES, TONES, employeeById,
   type AdChannel, type AdGoal, type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
@@ -55,6 +55,12 @@ const SERIES: typeof GOALS = [
   { value: "thanks", label: "After-visit series", desc: "Thank you, review, come back", icon: <HeartHandshake />, placeholder: "e.g. our Google reviews link is g.page/r/... and most people come back every 6 weeks" },
   { value: "winback", label: "Win-back series", desc: "3 emails for old customers", icon: <RotateCcw />, placeholder: "e.g. we've added Sunday openings and a new loyalty card" },
 ];
+
+/** Pages that belong to a teammate's job, now that they're not in the sidebar. */
+const RELATED: Partial<Record<EmployeeId, { href: string; label: string }>> = {
+  enquiry: { href: "/app/leads", label: "All enquiries" },
+  reception: { href: "/app/calendar", label: "Calendar and opening hours" },
+};
 
 export function EmployeeDesk(props: Props) {
   const e = employeeById(props.employeeId)!;
@@ -191,14 +197,11 @@ export function EmployeeDesk(props: Props) {
             ))}
           </div>
         )}
-        <div className="flex min-w-0 flex-wrap items-center gap-0.5 sm:gap-1">
-          {TEAM.map((m) => (
-            <Link key={m.id} href={m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows"} aria-label={`${m.name}, ${m.title}`} aria-current={m.id === e.member ? "page" : undefined} title={m.name}
-              className={cn("flex size-9 items-center justify-center rounded-xl transition sm:size-10", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
-              <EmployeeAvatar id={m.id} still className="size-7 sm:size-8" />
-            </Link>
-          ))}
-        </div>
+        {RELATED[e.id] && (
+          <Link href={RELATED[e.id]!.href} className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3.5 py-1.5 text-[13.5px] font-semibold shadow-card ring-1 ring-line transition hover:bg-soft" style={{ color: e.colors.rim }}>
+            {RELATED[e.id]!.label}<ArrowRight className="size-4" />
+          </Link>
+        )}
       </div>
 
       <div className="mt-4">
