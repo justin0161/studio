@@ -1,59 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Globe, ImageIcon, LayoutTemplate, Link2, Sparkles, Wand2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { ArrowRight, Globe, ImageIcon, LayoutTemplate, Link2, Loader2, MessageCircle, Rocket, Sparkles, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { ConnectForm } from "@/app/app/connect/ConnectForm";
-import { PromptBar } from "@/components/app/PromptBar";
+import { askCaspa } from "@/components/helper/CaspaHelper";
+import { connectWebsite } from "@/app/actions/connect";
+import { routeStart } from "@/lib/start";
 import { cn } from "@/lib/utils";
-
-type Path = "connect" | "create";
 
 const IDEAS = [
   "A cosy coffee shop in Bristol",
   "A personal trainer in Leeds",
   "A wedding photographer",
-  "A dental clinic in London",
+  "A plumber in Manchester",
 ];
 
-const CHOICES: { id: Path; icon: typeof Link2; title: string; text: string; points: string[] }[] = [
-  {
-    id: "connect",
-    icon: Link2,
-    title: "Connect my website",
-    text: "I already have a website and want to keep it.",
-    points: ["Works wherever it was built", "Visitor stats and enquiries here"],
-  },
-  {
-    id: "create",
-    icon: Sparkles,
-    title: "Create a new website",
-    text: "I need a website, or I want a fresh one.",
-    points: ["Ready in under a minute", "We write the words and pick the photos"],
-  },
+const HOW = [
+  { icon: MessageCircle, title: "Tell Ghozio about your business", text: "One sentence is plenty." },
+  { icon: Sparkles, title: "He builds your website", text: "Words, photos and pages, in under a minute." },
+  { icon: Rocket, title: "Press Publish", text: "You're online and enquiries come to you here." },
 ];
+
+type Reply =
+  | { kind: "website"; url: string; host: string }
+  | { kind: "asked"; text: string }
+  | { kind: "short" }
+  | null;
 
 /**
- * The start of everything: Ghozio asks one question with two answers.
- * Picking one opens the ways to do it, right here.
+ * The start of everything: one box. Ghozio works out what you typed. A description builds the
+ * website, a web address offers to connect or rebuild it, and a question opens his chat.
  */
-export function StartChoice({ firstName, inspiration }: { firstName: string; inspiration?: ReactNode }) {
-  const [path, setPath] = useState<Path | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
+export function StartChoice({ firstName }: { firstName: string }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [reply, setReply] = useState<Reply>(null);
+  const [error, setError] = useState("");
+  const [going, setGoing] = useState(false);
+  const [connecting, start] = useTransition();
+  const input = useRef<HTMLInputElement>(null);
 
-  // Bring the options into view on small screens, where they open below the cards.
-  useEffect(() => {
-    if (!path || !panel.current) return;
-    const r = panel.current.getBoundingClientRect();
-    if (r.top > window.innerHeight * 0.75) panel.current.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [path]);
+  const build = (prompt: string) => {
+    setGoing(true);
+    router.push(`/app/create?prompt=${encodeURIComponent(prompt)}`);
+  };
 
-  const says = path === "connect"
-    ? "Great, let's keep the website you have. What's its address?"
-    : path === "create"
-      ? "Lovely, let's build one. Tell me about your business in a sentence."
-      : <>{firstName ? <span>{`Hi ${firstName}!`}</span> : <span>Hi!</span>}{" "}<span>I&apos;m Ghozio, your manager. Let&apos;s get your website sorted. Do you already have one?</span></>;
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const intent = routeStart(text);
+    if (intent.kind === "describe") return build(intent.text);
+    if (intent.kind === "question") { askCaspa(intent.text); setReply({ kind: "asked", text: intent.text }); return; }
+    if (intent.kind === "website") { setReply(intent); return; }
+    setReply({ kind: "short" });
+    input.current?.focus();
+  };
+
+  const connect = (url: string) => {
+    setError("");
+    start(async () => {
+      const r = await connectWebsite(url);
+      if (!r.ok) { setError(r.error); return; }
+      router.push(`/app/connect/${r.siteId}`);
+    });
+  };
+
+  const hi = firstName ? `Hi ${firstName}!` : "Hi!";
 
   return (
     <div className="animate-fade-up">
@@ -62,95 +76,95 @@ export function StartChoice({ firstName, inspiration }: { firstName: string; ins
 
         {/* Ghozio asks */}
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <EmployeeAvatar id="caspa" mood={path ? "happy" : "idle"} className="size-24 sm:size-32" />
+          <EmployeeAvatar id="caspa" mood={reply ? "happy" : "idle"} className="size-24 sm:size-32" />
           <p className="mt-1 text-[12.5px] font-medium text-ink-3">Ghozio, your manager</p>
           <div className="relative mt-3 rounded-2xl bg-panel px-5 py-3.5 shadow-card ring-1 ring-inset ring-line/60">
             <span aria-hidden className="absolute -top-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-panel ring-1 ring-line/60 [clip-path:polygon(0_0,100%_0,0_100%)] rtl:translate-x-1/2" />
-            <p key={path ?? "ask"} aria-live="polite" className="animate-fade-up text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em]">{says}</p>
+            <p className="text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em]">
+              {`${hi} Tell me about your business and I'll build your website in under a minute.`}
+            </p>
+            <p className="mt-1 text-[14px] text-ink-3">Already have a website? Just type its address.</p>
           </div>
         </div>
 
-        {/* The two answers */}
-        <div role="group" aria-label="How do you want to start?" className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-2 sm:gap-4">
-          {CHOICES.map((c) => {
-            const on = path === c.id;
-            return (
-              <button key={c.id} type="button" onClick={() => setPath(on ? null : c.id)} aria-expanded={on} aria-controls="start-options"
-                className={cn(
-                  "group relative flex flex-col items-start rounded-2xl bg-panel p-5 text-start shadow-card ring-1 ring-inset transition duration-200 sm:p-6",
-                  on ? "ring-2 ring-accent shadow-lift" : "ring-line/70 hover:-translate-y-0.5 hover:shadow-lift hover:ring-accent/40",
-                  path && !on && "opacity-60 hover:opacity-100",
-                )}>
-                <span className={cn("flex size-11 items-center justify-center rounded-xl transition", on ? "bg-accent text-white" : "bg-accent-soft text-accent")}><c.icon className="size-5" /></span>
-                <span className="mt-4 flex items-center gap-1.5 text-[17px] font-semibold tracking-[-0.015em]">{c.title}<ArrowRight className={cn("size-4 transition", on ? "rotate-90 text-accent" : "text-ink-3 group-hover:translate-x-0.5")} /></span>
-                <span className="mt-1 text-[14px] text-ink-3">{c.text}</span>
-                <span className="mt-3 flex flex-col gap-1">
-                  {c.points.map((p) => <span key={p} className="flex items-center gap-1.5 text-[12.5px] text-ink-2"><Check className="size-3.5 text-good" />{p}</span>)}
-                </span>
-                {on && <span className="absolute end-4 top-4 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">Selected</span>}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* What opens once they pick */}
-        <div id="start-options" ref={panel} className="mx-auto max-w-3xl scroll-mt-24">
-          {path === "connect" && (
-            <div key="connect" className="mt-5 animate-fade-up rounded-2xl bg-panel p-5 shadow-card ring-1 ring-inset ring-line/60 sm:p-6">
-              <ConnectForm initialUrl="" />
-              <ol className="mt-4 grid gap-2.5 text-[12.5px] text-ink-2 sm:grid-cols-3">
-                {["Enter your website's address", "Copy one line of code into your website", "We check it's there, and you're connected"].map((t, i) => (
-                  <li key={t} className="flex items-start gap-2">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-soft text-[11px] font-semibold text-ink">{i + 1}</span>
-                    <span className="pt-px">{t}</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-5 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
-                <Option href="/app/create?mode=url" icon={Wand2} title="Redesign it instead" text="We rebuild your website from its address, modern and fast." />
-                <Option href="/app/connect" icon={Globe} title="What do I get?" text="See everything connecting adds to your website." />
-              </div>
-            </div>
-          )}
-
-          {path === "create" && (
-            <div key="create" className="mt-5 animate-fade-up rounded-2xl bg-panel p-5 shadow-card ring-1 ring-inset ring-line/60 sm:p-6">
-              <PromptBar hero autoFocus />
-              <div className="mt-3 flex flex-wrap gap-2">
-                {IDEAS.map((i) => (
-                  <Link key={i} href={`/app/create?prompt=${encodeURIComponent(i)}`} className="rounded-full bg-soft px-3 py-1.5 text-[12.5px] text-ink-2 transition hover:bg-accent-soft hover:text-accent">{i}</Link>
-                ))}
-              </div>
-              <p className="mt-5 border-t border-line pt-4 text-[12.5px] font-medium text-ink-3">Or start another way</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                <Option href="/app/templates" icon={LayoutTemplate} title="Pick a template" text="A finished design for your kind of business." />
-                <Option href="/app/create?mode=image" icon={ImageIcon} title="Match a look I like" text="Upload a screenshot, we match its colours." />
-                <Option href="/app/create?mode=url" icon={Wand2} title="Redesign my old one" text="Paste its address and we rebuild it." />
-              </div>
-            </div>
-          )}
-
-          {path && (
-            <button type="button" onClick={() => setPath(null)} className="mx-auto mt-4 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] font-medium text-ink-3 transition hover:text-ink">
-              <ArrowLeft className="size-3.5 rtl:rotate-180" />Back to both choices
+        {/* The one box */}
+        <form onSubmit={submit} className="mx-auto mt-7 max-w-2xl">
+          <div className="flex items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_16px_40px_-18px_rgba(90,72,224,.45)] transition focus-within:shadow-[0_0_0_2px_rgba(90,72,224,.6),0_0_0_6px_rgba(90,72,224,.12),0_16px_40px_-18px_rgba(90,72,224,.5)]">
+            <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
+            <label htmlFor="start-box" className="sr-only">Tell Ghozio about your business, or type your web address</label>
+            <input id="start-box" ref={input} autoFocus value={text} maxLength={4000} autoComplete="off"
+              onChange={(e) => { setText(e.target.value); if (reply?.kind === "short") setReply(null); }}
+              placeholder="e.g. A florist in Bath, or yourbusiness.co.uk"
+              className="min-w-0 flex-1 bg-transparent px-1 py-3.5 text-[16px] text-ink outline-none placeholder:text-ink-3 sm:text-[17px]" />
+            <button disabled={going} className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-ink px-5 text-[15px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-70">
+              {going ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4 rtl:rotate-180" />}<span className="hidden sm:inline">Go</span>
             </button>
+          </div>
+        </form>
+
+        {/* What Ghozio says back */}
+        <div aria-live="polite" className="mx-auto max-w-2xl">
+          {reply?.kind === "short" && (
+            <p className="mt-3 animate-fade-up text-center text-[14px] text-ink-2">{"Tell me a little more, like “a florist in Bath that does weddings”."}</p>
+          )}
+          {reply?.kind === "asked" && (
+            <p className="mt-3 flex animate-fade-up items-center justify-center gap-2 text-center text-[14px] text-ink-2"><MessageCircle className="size-4 text-accent" />I&apos;m answering in the chat. When you&apos;re ready, tell me about your business here.</p>
+          )}
+          {reply?.kind === "website" && (
+            <div className="mt-4 animate-fade-up rounded-2xl bg-panel p-4 shadow-card ring-1 ring-inset ring-accent/30 sm:p-5">
+              <p className="flex items-center gap-2 text-[15px] font-semibold"><Globe className="size-4 text-accent" />{`Is ${reply.host} your website? What would you like?`}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <button type="button" onClick={() => connect(reply.url)} disabled={connecting}
+                  className="flex items-start gap-3 rounded-xl bg-ink p-3.5 text-start text-on-ink transition hover:bg-ink-hover disabled:opacity-70">
+                  {connecting ? <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin" /> : <Link2 className="mt-0.5 size-5 shrink-0" />}
+                  <span><span className="block text-[14.5px] font-semibold">{connecting ? "Reading your website…" : "Keep it and connect it"}</span><span className="block text-[12.5px] opacity-75">See visitors and get enquiries here.</span></span>
+                </button>
+                <Link href={`/app/create?mode=url&url=${encodeURIComponent(reply.url)}`}
+                  className="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-inset ring-line transition hover:bg-soft">
+                  <Wand2 className="mt-0.5 size-5 shrink-0 text-accent" />
+                  <span><span className="block text-[14.5px] font-semibold">Build me a better one</span><span className="block text-[12.5px] text-ink-3">Ghozio rebuilds it, modern and fast.</span></span>
+                </Link>
+              </div>
+              {error && <p role="alert" className="mt-2 text-[13px] text-bad">{error}</p>}
+            </div>
           )}
         </div>
+
+        {/* One click ideas */}
+        {!reply || reply.kind !== "website" ? (
+          <div className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-2">
+            <span className="self-center text-[12.5px] text-ink-3">Try:</span>
+            {IDEAS.map((i) => (
+              <button key={i} type="button" onClick={() => build(i)} disabled={going}
+                className="rounded-full bg-panel px-3 py-1.5 text-[12.5px] text-ink-2 shadow-card ring-1 ring-inset ring-line/60 transition hover:text-accent hover:ring-accent/40">{i}</button>
+            ))}
+          </div>
+        ) : null}
+
+        {/* How it works, so nothing is a surprise */}
+        <ol className="mx-auto mt-9 grid max-w-3xl gap-3 sm:grid-cols-3">
+          {HOW.map((h, i) => (
+            <li key={h.title} className="flex items-start gap-3 rounded-2xl bg-panel/70 p-3.5 ring-1 ring-inset ring-line/50">
+              <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <h.icon className="size-4" />
+                <span className="absolute -end-1.5 -top-1.5 flex size-4.5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-on-ink">{i + 1}</span>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13.5px] font-semibold leading-snug">{h.title}</span>
+                <span className="block text-[12.5px] text-ink-3">{h.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        {/* For people who'd rather browse */}
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-ink-3">
+          <span>Rather pick a design?</span>
+          <Link href="/app/templates" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><LayoutTemplate className="size-4" />Browse templates</Link>
+          <Link href="/app/create?mode=image" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><ImageIcon className="size-4" />Match a look I like</Link>
+          <button type="button" onClick={() => askCaspa("How does Ghozio work?")} className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Ask Ghozio a question</button>
+        </p>
       </section>
-
-      {path === "create" && inspiration}
     </div>
-  );
-}
-
-function Option({ href, icon: Icon, title, text }: { href: string; icon: typeof Link2; title: string; text: string }) {
-  return (
-    <Link href={href} className="group flex items-start gap-3 rounded-xl p-3 transition hover:bg-soft">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-soft text-ink-2 transition group-hover:bg-accent-soft group-hover:text-accent"><Icon className="size-4" /></span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-1 text-[13.5px] font-medium">{title}<ArrowRight className="size-3 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 rtl:rotate-180" /></span>
-        <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{text}</span>
-      </span>
-    </Link>
   );
 }

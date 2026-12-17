@@ -155,11 +155,11 @@ const MODES: { id: Mode; label: string; icon: typeof Globe }[] = [
   { id: "image", label: "From a screenshot", icon: ImageIcon },
 ];
 
-export function CreateWizard({ initialMode, live, initialPrompt = "", starter = "", app, backdrop, workspaceId }: { initialMode: Mode; live: boolean; initialPrompt?: string; starter?: string; app?: { id: string; name: string } | null; backdrop?: ReactNode; workspaceId: string }) {
+export function CreateWizard({ initialMode, live, initialPrompt = "", initialUrl = "", starter = "", app, backdrop, workspaceId }: { initialMode: Mode; live: boolean; initialPrompt?: string; initialUrl?: string; starter?: string; app?: { id: string; name: string } | null; backdrop?: ReactNode; workspaceId: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [prompt, setPrompt] = useState(initialPrompt || starter);
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [brand, setBrand] = useState<BrandDraft>({ name: "", logo: "" });
   const [stage, setStage] = useState<"describe" | "brand">("describe");
   const name = brand.name, logo = brand.logo;

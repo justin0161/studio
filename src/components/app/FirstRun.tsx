@@ -29,5 +29,5 @@ export function StartOptions() {
 
 /** The first screen for a workspace with no websites yet: Ghozio asks one question with two answers. */
 export function FirstRun({ firstName }: { firstName: string }) {
-  return <StartChoice firstName={firstName} inspiration={<Showcase />} />;
+  return <StartChoice firstName={firstName} />;
 }

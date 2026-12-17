@@ -184,7 +184,8 @@ function Rail(props: SidebarProps) {
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
       <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
-      <div role="group" aria-label="Side of the app" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
+      {/* Until there's a website, there's only one thing to do, so the two sides stay hidden. */}
+      {props.sites.length > 0 && <div role="group" aria-label="Side of the app" className="mb-2 flex flex-col gap-0.5 rounded-xl bg-soft p-0.5">
         {SPACES.map((x) => {
           const on = x.id === space;
           const I = x.icon;
@@ -195,7 +196,7 @@ function Rail(props: SidebarProps) {
             </Link>
           );
         })}
-      </div>
+      </div>}
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
       </button>
@@ -219,7 +220,7 @@ function Rail(props: SidebarProps) {
             ) : icon(n))}
           </Fragment>
         ))}
-        {space === "marketing" && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
+        {space === "marketing" && props.sites.length > 0 && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
         {icon(NOTES)}
@@ -323,7 +324,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
-        <SpaceToggle space={space} onNavigate={onNavigate} />
+        {sites.length > 0 && <SpaceToggle space={space} onNavigate={onNavigate} />}
         {current && space === "website" && (
           <Link href={current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`} onClick={onNavigate}
             className="group flex h-8 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium text-ink ring-1 ring-inset ring-line transition hover:bg-soft">
@@ -353,7 +354,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             </ul>
           </div>
         ))}
-        {space === "marketing" && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
+        {space === "marketing" && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
       </nav>
       </div>
 

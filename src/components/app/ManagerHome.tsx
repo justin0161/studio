@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, Clock, Crown, Globe, Inbox, MessageCircle, PenLine, ScanSearch } from "lucide-react";
 import { askCaspa } from "@/components/helper/CaspaHelper";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { AskGhozioBar } from "@/components/helper/AskGhozioBar";
 import { cn } from "@/lib/utils";
 
 /** One job in the marketing plan. `locked` names the plan it needs, when this account can't do it yet. */
@@ -60,7 +61,16 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
             <p className="hidden text-[13px] font-medium text-ink-3 sm:block">Ghozio, your manager</p>
             {next ? (
               <>
-                <p className="mt-1 text-[15px] text-ink-2">{`${hi} Here's what we'll do next for ${siteName}:`}</p>
+                {/* Where you are: one segment per step, so it's always clear how far there is to go */}
+                <div className="mt-2 flex items-center gap-3">
+                  <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 text-[12px] font-semibold text-accent">{`Step ${steps.indexOf(next) + 1} of ${steps.length}`}</span>
+                  <ol aria-label="Your setup" className="flex max-w-[260px] flex-1 gap-1">
+                    {steps.map((s) => (
+                      <li key={s.id} title={s.title} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-ink" : s === next ? "bg-accent" : "bg-ink/10")} />
+                    ))}
+                  </ol>
+                </div>
+                <p className="mt-3 text-[15px] text-ink-2">{`${hi} Here's what we'll do next for ${siteName}:`}</p>
                 <h1 className="mt-1.5 text-[1.7rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-[2.1rem]">{next.title}</h1>
                 <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-ink-3">{next.why}</p>
                 {next.scan !== undefined && <ScanAsk initial={next.scan} />}
@@ -95,6 +105,11 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
             )}
           </div>
           {preview && <div className="-m-2 hidden w-[300px] shrink-0 self-center lg:block xl:w-[340px]">{preview}</div>}
+        </div>
+
+        {/* Help is always one sentence away */}
+        <div className="border-t border-line/80 px-5 py-4 sm:px-8">
+          <AskGhozioBar suggestions={next ? [next.ask, "What does each AI teammate do?", "How do I get more customers?"] : ["How do I get more customers?", "What should I post this week?", "How do I reply to an enquiry?"]} />
         </div>
 
         {/* Things waiting for you right now */}
