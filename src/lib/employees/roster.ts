@@ -190,8 +190,8 @@ export const EMPLOYEES: Employee[] = [
   seat({
     id: "social", member: "ziggy", label: "Social media",
     tagline: "Designs a week of posts, carousels and short videos in your brand.",
-    does: ["Learns your business and brand from your website", "Designs posts, carousels, stories and short videos", "Finds what's trending, when you ask"],
-    hello: "Hey, I'm Ziggy! Press the big button and I'll make your whole week of social media.",
+    does: ["Learns your business and brand from your website", "Designs posts, carousels, stories and short videos", "Plans a fresh week by himself, every week"],
+    hello: "Hey, I'm Ziggy! I plan your whole week of social media, and you post each one with a tap.",
     working: ["Dreaming up ideas…", "Writing hooks…", "Picking hashtags…"],
     voice: "Upbeat, natural and human, never cheesy. Strong first line, short paragraphs, a clear call to action, a few emojis where they fit (fewer on LinkedIn).",
   }),

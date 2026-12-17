@@ -14,6 +14,25 @@ export const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = [
   { value: "tiktok", label: "TikTok" },
   { value: "linkedin", label: "LinkedIn" },
 ];
+/** Whether Ziggy plans each week on his own, and which platforms he plans for. */
+export type SocialSettings = { autopilot: boolean; platforms: SocialPlatform[] };
+export const DEFAULT_SOCIAL_SETTINGS: SocialSettings = { autopilot: true, platforms: ["instagram", "facebook", "tiktok"] };
+
+/** Midnight at the start of this week (Monday), local time. */
+export function weekStart(now: Date): Date {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+/** Which day of a plan (0 = the day it was made) falls on `now`, or -1 before it starts. */
+export function planDay(base: string | Date, now: Date): number {
+  const b = new Date(base);
+  const start = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.round((today - start) / 86_400_000);
+}
+
 export const FORMAT_LABEL: Record<SocialFormat, string> = { post: "Post", carousel: "Carousel", reel: "Reel / short video", story: "Story" };
 
 export type Slide = { title: string; text: string };
@@ -48,6 +67,8 @@ export type SocialPiece = {
   postedAt?: string;
   /** The numbers the owner typed in after posting it. */
   results?: PieceResults;
+  /** Which of the three designs the owner picked (0 to 2). Missing means the default for its place. */
+  design?: number;
 };
 export type PieceStatus = "draft" | "approved" | "posted";
 export type PieceResults = { likes: number; comments: number; shares: number; views: number };
@@ -180,13 +201,14 @@ const STATUS_SET = new Set<PieceStatus>(["draft", "approved", "posted"]);
 const count = (v: unknown) => Math.min(1e9, Math.max(0, Math.round(Number(v) || 0)));
 
 /** The owner's approval, posting date and results. Only kept when the owner saves, never from the AI. */
-function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results"> {
+function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design"> {
+  const design = o.design === 0 || o.design === 1 || o.design === 2 ? { design: o.design } : {};
   const status = STATUS_SET.has(o.status as PieceStatus) ? (o.status as PieceStatus) : "draft";
-  if (status === "draft") return {};
-  if (status === "approved") return { status };
+  if (status === "draft") return design;
+  if (status === "approved") return { status, ...design };
   const at = typeof o.postedAt === "string" && !Number.isNaN(Date.parse(o.postedAt)) ? new Date(o.postedAt).toISOString() : undefined;
   const r = o.results && typeof o.results === "object" ? (o.results as Record<string, unknown>) : null;
-  return { status, ...(at ? { postedAt: at } : {}), ...(r ? { results: { likes: count(r.likes), comments: count(r.comments), shares: count(r.shares), views: count(r.views) } } : {}) };
+  return { status, ...design, ...(at ? { postedAt: at } : {}), ...(r ? { results: { likes: count(r.likes), comments: count(r.comments), shares: count(r.shares), views: count(r.views) } } : {}) };
 }
 
 /** Plans from the AI start as drafts; the owner's saved plans keep their approvals and results. */
@@ -334,8 +356,8 @@ export function learningsText(l: Learnings): string {
 }
 
 export function remixPrompt(f: BusinessFacts, piece: SocialPiece, ask: string, photos: number) {
-  const { id: _id, status: _s, postedAt: _p, results: _r, ...rest } = piece;
-  void _id; void _s; void _p; void _r;
+  const { id: _id, status: _s, postedAt: _p, results: _r, design: _d, ...rest } = piece;
+  void _id; void _s; void _p; void _r; void _d;
   return {
     system: socialSystem().replace(/"pieces": \[\{/, '"pieces": [{ /* exactly one piece */'),
     prompt: `<business>\n${briefText(f)}\n</business>\n\nThere are ${photos} photos (0 to ${Math.max(0, photos - 1)}).\nHere is a piece of content you wrote:\n${JSON.stringify(rest)}\n\nRewrite it${ask ? " as the owner asks:\n<owner_notes>\n" + ask + "\n</owner_notes>" : " so it's even more scroll-stopping, with a fresh hook and angle"}. Keep the same day. Return one piece in "pieces".`,

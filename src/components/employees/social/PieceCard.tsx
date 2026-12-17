@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Film, Lightbulb, Loader2, Palette, Pause, Pencil, Play, RefreshCw, Share2, Trash2, Undo2 } from "lucide-react";
 import { FORMAT_LABEL, SOCIAL_PLATFORMS, fullCaption, type BrandKit, type PieceResults, type SocialPiece } from "@/lib/employees/social";
 import type { Employee } from "@/lib/employees/roster";
-import { DESIGNS, SIZES, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
+import { DESIGNS, SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
 import { cn } from "@/lib/utils";
 
 const PLATFORM_BG: Record<string, string> = { instagram: "#d62976", facebook: "#1877f2", linkedin: "#0a66c2", tiktok: "#111111" };
@@ -24,13 +24,16 @@ type Props = {
   locked: boolean; canRemix: boolean;
   /** Approve it, mark it as posted and add its results (needs a saved plan). */
   canTrack?: boolean;
+  /** Shown inside a sheet: no card frame of its own. */
+  bare?: boolean;
   onChange: (p: SocialPiece) => void; onRemove: () => void; onRemix: (ask: string) => Promise<string | null>;
 };
 
-export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, onChange, onRemove, onRemix }: Props) {
+export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, bare = false, onChange, onRemove, onRemix }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [assets, setAssets] = useState<Assets | null>(null);
-  const [design, setDesign] = useState<Design>(DESIGNS[index % DESIGNS.length]);
+  const design: Design = designOf(p, index);
+  const setDesign = (d: Design) => onChange({ ...p, design: DESIGNS.indexOf(d) });
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -133,7 +136,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
   const field = "w-full rounded-xl border border-line bg-panel px-3 py-2 text-[14px] outline-none focus:border-accent focus:ring-4 focus:ring-accent/10";
 
   return (
-    <article id={`piece-${p.id}`} className={cn("flex scroll-mt-24 flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1", p.status === "approved" ? "ring-emerald-300" : "ring-line")}>
+    <article id={`piece-${p.id}`} className={cn("flex flex-col overflow-hidden", bare ? "" : "rounded-[22px] bg-panel shadow-card ring-1 ring-line")}>
       {/* Day, format and platforms */}
       <div className="flex flex-wrap items-center gap-1.5 px-4 pt-4">
         <span className="me-auto text-[13px] font-semibold text-ink">{dayLabel}</span>
@@ -250,47 +253,32 @@ const NUMBERS: { key: keyof PieceResults; label: string }[] = [
   { key: "likes", label: "Likes" }, { key: "comments", label: "Comments" }, { key: "shares", label: "Shares" }, { key: "views", label: "Views" },
 ];
 
-/** Draft, approved (ready to post) or posted, and the numbers once it's out. */
+/** Ready to post, or posted with how it did. */
 function Progress({ e, p, set }: { e: Employee; p: SocialPiece; set: (patch: Partial<SocialPiece>) => void }) {
-  const status = p.status ?? "draft";
   const r: PieceResults = p.results ?? { likes: 0, comments: 0, shares: 0, views: 0 };
   const pill = "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold";
-  const undo = (to: Partial<SocialPiece>, label: string) => (
-    <button type="button" onClick={() => set(to)} title={label} aria-label={label} className="flex size-8 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Undo2 className="size-4" /></button>
+  if (p.status !== "posted") return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-soft/70 p-3">
+      <button type="button" onClick={() => set({ status: "posted", postedAt: new Date().toISOString() })} className={cn(pill, "text-white")} style={{ background: e.colors.rim }}><CheckCircle2 className="size-4" />I&apos;ve posted this</button>
+      <span className="text-[12px] text-ink-3">Then tell me how it did, and I&apos;ll learn from it.</span>
+    </div>
   );
   return (
     <div className="mt-3 rounded-2xl bg-soft/70 p-3">
-      {status === "draft" && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => set({ status: "approved" })} className={cn(pill, "text-white")} style={{ background: e.colors.rim }}><Check className="size-4" />Approve</button>
-          <span className="text-[12px] text-ink-3">Approved posts go in your “Ready to post” list.</span>
-        </div>
-      )}
-      {status === "approved" && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={cn(pill, "bg-emerald-50 text-emerald-800")}><CheckCircle2 className="size-4" />Ready to post</span>
-          <button type="button" onClick={() => set({ status: "posted", postedAt: new Date().toISOString() })} className={cn(pill, "bg-panel text-ink ring-1 ring-line hover:bg-soft")}>Mark as posted</button>
-          <span className="ms-auto">{undo({ status: "draft" }, "Back to draft")}</span>
-        </div>
-      )}
-      {status === "posted" && (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={cn(pill, "bg-sky-50 text-sky-800")}><CheckCircle2 className="size-4" />{p.postedAt ? `Posted ${new Date(p.postedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Posted"}</span>
-            <span className="ms-auto">{undo({ status: "approved", postedAt: undefined }, "Not posted yet")}</span>
-          </div>
-          <p className="mt-2.5 text-[12px] font-semibold text-ink-2">How did it do?</p>
-          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-            {NUMBERS.map((n) => (
-              <label key={n.key} className="block text-[11px] text-ink-3">{n.label}
-                <input type="number" inputMode="numeric" min={0} max={1000000000} value={r[n.key] || ""} placeholder="0"
-                  onChange={(ev) => set({ results: { ...r, [n.key]: Math.max(0, Math.min(1e9, Math.round(Number(ev.target.value) || 0))) } })}
-                  className="mt-0.5 w-full rounded-lg border border-line bg-panel px-2 py-1.5 text-[13px] tabular-nums text-ink outline-none focus:border-accent" />
-              </label>
-            ))}
-          </div>
-        </>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={cn(pill, "bg-sky-50 text-sky-800")}><CheckCircle2 className="size-4" />{p.postedAt ? `Posted ${new Date(p.postedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Posted"}</span>
+        <button type="button" onClick={() => set({ status: undefined, postedAt: undefined })} title="Not posted yet" aria-label="Not posted yet" className="ms-auto flex size-8 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Undo2 className="size-4" /></button>
+      </div>
+      <p className="mt-2.5 text-[12px] font-semibold text-ink-2">How did it do? <span className="font-normal text-ink-3">(add these a day or two later)</span></p>
+      <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+        {NUMBERS.map((n) => (
+          <label key={n.key} className="block text-[11px] text-ink-3">{n.label}
+            <input type="number" inputMode="numeric" min={0} max={1000000000} value={r[n.key] || ""} placeholder="0"
+              onChange={(ev) => set({ results: { ...r, [n.key]: Math.max(0, Math.min(1e9, Math.round(Number(ev.target.value) || 0))) } })}
+              className="mt-0.5 w-full rounded-lg border border-line bg-panel px-2 py-1.5 text-[13px] tabular-nums text-ink outline-none focus:border-accent" />
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

@@ -403,3 +403,24 @@ export function saveBlob(blob: Blob, name: string) {
 }
 
 export const fileSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "post";
+
+/** The design a piece uses: the owner's pick, or the default for its place in the week. */
+export function designOf(p: SocialPiece, index: number): Design {
+  return DESIGNS[typeof p.design === "number" ? p.design : index % DESIGNS.length] ?? DESIGNS[0];
+}
+
+/** Everything needed to post a piece: the images (one per slide), or the video for a reel. */
+export async function pieceFiles(kit: BrandKit, p: SocialPiece, design: Design, name: string, onProgress: (n: number) => void = () => {}): Promise<File[]> {
+  const isVideo = p.format === "reel";
+  const a = await loadAssets(kit, [p.photo, ...(isVideo ? videoPhotos(p, kit) : [])]);
+  if (isVideo) {
+    const { blob, ext } = await recordVideo(kit, a, p, onProgress);
+    return [new File([blob], `${name}.${ext}`, { type: blob.type || `video/${ext}` })];
+  }
+  const n = frameCount(p), out: File[] = [];
+  for (let i = 0; i < n; i++) {
+    const blob = await renderPng(kit, a, p, design, i);
+    out.push(new File([blob], `${name}${n > 1 ? `-${i + 1}` : ""}.png`, { type: "image/png" }));
+  }
+  return out;
+}

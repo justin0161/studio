@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { getWorkspaceSites } from "@/lib/current-site";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
-import { MAX_OWNER_PHOTOS } from "@/lib/employees/social";
+import { MAX_OWNER_PHOTOS, SOCIAL_PLATFORMS, type SocialSettings } from "@/lib/employees/social";
 import type { ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -67,5 +67,18 @@ export async function deleteSocialPhoto(siteId: string, id: string): Promise<Act
   if (error) return { ok: false, error: "Couldn't remove that photo. Try again." };
   if (data?.path) await e.supabase.storage.from("site-assets").remove([data.path]);
   done();
+  return { ok: true };
+}
+
+
+/** Whether Ziggy plans each week on his own, and which platforms he plans for. */
+export async function saveSocialSettings(siteId: string, s: SocialSettings): Promise<ActionResult> {
+  const e = await editorFor(siteId);
+  if ("error" in e) return { ok: false, error: e.error! };
+  const platforms = [...new Set((Array.isArray(s?.platforms) ? s.platforms : []).filter((p) => SOCIAL_PLATFORMS.some((x) => x.value === p)))];
+  if (!platforms.length) return { ok: false, error: "Pick at least one platform." };
+  const { error } = await e.supabase.from("social_settings")
+    .upsert({ site_id: siteId, workspace_id: e.ctx.workspace.id, autopilot: s.autopilot !== false, platforms, updated_at: new Date().toISOString() }, { onConflict: "site_id" });
+  if (error) return { ok: false, error: "Couldn't save that. Try again." };
   return { ok: true };
 }

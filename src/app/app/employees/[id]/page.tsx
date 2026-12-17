@@ -9,7 +9,7 @@ import { FiredDesk } from "@/components/app/team/FiredDesk";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
 import { SocialStudio } from "@/components/employees/social/SocialStudio";
-import { brandKit, learnFrom, templatePlan } from "@/lib/employees/social";
+import { DEFAULT_SOCIAL_SETTINGS, brandKit, learnFrom, templatePlan, type SocialSettings } from "@/lib/employees/social";
 import { kitWithExtras, loadSocialExtras, type SocialExtras } from "@/lib/employees/social-run";
 import { factsFromDoc } from "@/lib/employees/work";
 import { normalizeDoc } from "@/lib/site/schema";
@@ -52,6 +52,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   if (e.id === "social") {
     const locked = !hasAiTeam(ctx.plan);
     let kit = null, preview = null;
+    let settings: SocialSettings = DEFAULT_SOCIAL_SETTINGS;
     let extras: SocialExtras = { photos: [], reviews: [], learn: learnFrom([]) };
     if (site) {
       const { data } = await supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
@@ -60,12 +61,17 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
         const href = data.status === "published" ? siteHref(data.slug) : "";
         const url = href.startsWith("/") ? `https://${h.get("host") ?? ""}${href}` : href;
         const doc = normalizeDoc(data.draft);
-        extras = await loadSocialExtras(supabase, ctx.workspace.id, site.id);
+        const [ex, set] = await Promise.all([
+          loadSocialExtras(supabase, ctx.workspace.id, site.id),
+          supabase.from("social_settings").select("autopilot,platforms").eq("site_id", site.id).maybeSingle(),
+        ]);
+        extras = ex;
+        if (set.data) settings = { autopilot: set.data.autopilot !== false, platforms: (set.data.platforms as SocialSettings["platforms"])?.length ? set.data.platforms as SocialSettings["platforms"] : DEFAULT_SOCIAL_SETTINGS.platforms };
         kit = kitWithExtras(brandKit(doc, url), extras);
         if (locked) preview = templatePlan(factsFromDoc(doc, url), kit, { days: 7, topic: "", platforms: ["instagram", "facebook", "tiktok"], today: new Date(), reviews: extras.reviews });
       }
     }
-    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} reviews={extras.reviews} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
+    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
   }
 
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
