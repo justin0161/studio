@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarRange, Crown, ExternalLink, History, Lightbulb, Loader2, Sparkles, TrendingUp, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarRange, CheckCheck, Crown, ExternalLink, History, Lightbulb, Loader2, Sparkles, TrendingUp, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, EMPLOYEES, TEAM, employeeById, type SocialResult } from "@/lib/employees/roster";
-import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, type BrandKit, type SocialIdea, type SocialPiece, type SocialPlan, type SocialPlatform, type SocialTrend, type TrendReport } from "@/lib/employees/social";
+import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, learnFrom, type BrandKit, type ReviewQuote, type SocialIdea, type SocialPiece, type SocialPlan, type SocialPlatform, type SocialTrend, type TrendReport } from "@/lib/employees/social";
 import type { WorkRow } from "@/lib/employees/briefing";
 import { PieceCard } from "./PieceCard";
+import { AutoComingSoon, PhotoLibrary, ReadyQueue, ReviewPicks, WhatWorks } from "./StudioExtras";
+import type { SocialPhoto } from "@/app/actions/social";
 import { cn, formatDateTime } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
 
@@ -19,6 +21,11 @@ type Props = {
   locked: boolean; guest: boolean; canEdit: boolean;
   /** Whether live AI is switched on for Ghozio. */
   live: boolean;
+  siteId: string | null; workspaceId: string;
+  /** Photos the owner added, in the order the brand kit uses. */
+  photos: SocialPhoto[];
+  /** Approved 4 and 5 star reviews Ziggy may quote. */
+  reviews: ReviewQuote[];
 };
 type Open = { plan: SocialPlan; workId: string | null; base: string; live: boolean; fallback?: boolean };
 type Busy = "" | "week" | "one" | "ideas" | "trends";
@@ -69,7 +76,17 @@ export function SocialStudio(props: Props) {
     return () => clearInterval(t);
   }, [busy]);
 
-  const kit = props.kit;
+  // The owner's photos sit after the website's in the brand kit, so a photo's number is stable.
+  const [photos, setPhotos] = useState(props.photos);
+  const base = props.kit;
+  const siteCount = base ? base.photos.length - (base.owned ?? 0) : 0;
+  const urls = photos.map((p) => p.url).join("\n");
+  const kit = useMemo<BrandKit | null>(() => {
+    if (!base) return null;
+    const own = urls ? urls.split("\n") : [];
+    return { ...base, photos: [...base.photos.slice(0, siteCount), ...own], owned: own.length };
+  }, [base, siteCount, urls]);
+  const learn = useMemo(() => learnFrom([open?.plan, ...work.map((w) => w.result)]), [open, work]);
   const blocked = props.locked || !props.canEdit || !kit;
 
   async function call(body: Record<string, unknown>) {
@@ -79,11 +96,11 @@ export function SocialStudio(props: Props) {
     return j;
   }
 
-  async function makePlan(days: 1 | 7, extra: { topic?: string; trend?: SocialTrend } = {}) {
+  async function makePlan(days: 1 | 7, extra: { topic?: string; trend?: SocialTrend; photo?: number; review?: number } = {}) {
     if (blocked || busy) return;
     setBusy(days === 1 ? "one" : "week"); setStep(0); setError("");
     try {
-      const j = await call({ action: "plan", days, topic: extra.topic ?? topic, trend: extra.trend ?? null });
+      const j = await call({ action: "plan", days, topic: extra.topic ?? topic, trend: extra.trend ?? null, photo: extra.photo ?? null, review: extra.review ?? null });
       const now = new Date().toISOString();
       setOpen({ plan: j.plan, workId: j.workId, base: now, live: !!j.live, fallback: !!j.fallback });
       setMade((n) => n + 1);
@@ -132,7 +149,7 @@ export function SocialStudio(props: Props) {
   async function remix(piece: SocialPiece, ask: string): Promise<string | null> {
     try {
       const j = await call({ action: "remix", piece, ask });
-      update((pl) => ({ ...pl, pieces: pl.pieces.map((x) => (x.id === piece.id ? j.piece : x)) }));
+      update((pl) => ({ ...pl, pieces: pl.pieces.map((x) => (x.id === piece.id ? { ...j.piece, ...(x.status === "approved" ? { status: "approved" } : {}) } : x)) }));
       return null;
     } catch (err) { return err instanceof Error ? err.message : "Couldn't rewrite it."; }
   }
@@ -208,10 +225,10 @@ export function SocialStudio(props: Props) {
             ))}
           </div>
         )}
-        <div className="flex items-center gap-1">
+        <div className="-mx-1 flex max-w-full items-center gap-1 overflow-x-auto px-1 py-1">
           {TEAM.map((m) => (
             <Link key={m.id} href={m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows"} aria-label={`${m.name}, ${m.title}`} title={m.name}
-              className={cn("flex size-10 items-center justify-center rounded-xl transition", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
+              className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl transition", m.id === e.member ? "bg-panel shadow-card ring-1 ring-line" : "opacity-60 hover:opacity-100")}>
               <EmployeeAvatar id={m.id} still className="size-8" />
             </Link>
           ))}
@@ -255,15 +272,24 @@ export function SocialStudio(props: Props) {
                   <h2 className="flex items-center gap-2 text-[1.35rem] font-semibold tracking-[-0.02em]"><CalendarRange className="size-5" style={{ color: e.colors.rim }} />{open.plan.title}</h2>
                   {open.plan.summary && <p className="mt-0.5 max-w-3xl text-[14px] text-ink-3">{open.plan.summary}</p>}
                 </div>
+                {!props.locked && open.workId && props.canEdit && open.plan.pieces.some((p) => !p.status || p.status === "draft") && (
+                  <button type="button" onClick={() => update((pl) => ({ ...pl, pieces: pl.pieces.map((x) => (!x.status || x.status === "draft" ? { ...x, status: "approved" } : x)) }))}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white" style={{ background: e.colors.rim }}><CheckCheck className="size-4" />Approve all</button>
+                )}
                 {!props.locked && (
                   <span className={cn("rounded-full px-2.5 py-1 text-[12px] font-semibold", open.live ? "bg-emerald-50 text-emerald-800" : "bg-soft text-ink-3")}>
                     {open.live ? "Written by live AI" : "Made from your website (template)"}
                   </span>
                 )}
               </div>
+              {!props.locked && (
+                <ReadyQueue e={e} pieces={open.plan.pieces.filter((p) => p.status === "approved")} label={(p) => dayLabel(open.base, p.day)}
+                  onPosted={(p) => update((pl) => ({ ...pl, pieces: pl.pieces.map((x) => (x.id === p.id ? { ...x, status: "posted", postedAt: new Date().toISOString() } : x)) }))}
+                  onShow={(p) => document.getElementById(`piece-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+              )}
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {open.plan.pieces.map((p, i) => (
-                  <PieceCard key={p.id} e={e} kit={kit} piece={p} index={i} dayLabel={dayLabel(open.base, p.day)} locked={props.locked} canRemix={!props.locked && props.live && !!open.workId}
+                  <PieceCard key={p.id} e={e} kit={kit} piece={p} index={i} dayLabel={dayLabel(open.base, p.day)} locked={props.locked} canRemix={!props.locked && props.live && !!open.workId && p.status !== "posted"} canTrack={!props.locked && !!open.workId && props.canEdit}
                     onChange={(np) => update((pl) => ({ ...pl, pieces: pl.pieces.map((x) => (x.id === p.id ? np : x)) }))}
                     onRemove={() => update((pl) => ({ ...pl, pieces: pl.pieces.filter((x) => x.id !== p.id) }))}
                     onRemix={(ask) => remix(p, ask)} />
@@ -271,6 +297,18 @@ export function SocialStudio(props: Props) {
               </div>
               {open.plan.pieces.length === 0 && <Box className="p-6 text-center text-[14px] text-ink-3">You removed everything. Press “Make my week” for a fresh plan.</Box>}
             </div>
+          )}
+
+          {/* The owner's photos and reviews, and what has worked */}
+          {!props.locked && props.siteId && (
+            <>
+              <PhotoLibrary e={e} siteId={props.siteId} workspaceId={props.workspaceId} photos={photos} setPhotos={setPhotos} firstIndex={siteCount}
+                busy={!!busy} canEdit={props.canEdit} onMake={(photo) => makePlan(1, { photo })} />
+              <div className="grid gap-4 lg:grid-cols-2">
+                <ReviewPicks e={e} reviews={props.reviews} busy={!!busy} canEdit={props.canEdit} onMake={(review) => makePlan(1, { review })} />
+                <WhatWorks e={e} learn={learn} />
+              </div>
+            </>
           )}
 
           {/* Ideas and trends */}
@@ -345,6 +383,7 @@ export function SocialStudio(props: Props) {
               </Box>
             </div>
           )}
+          {!props.locked && <AutoComingSoon />}
         </div>
       )}
     </div>

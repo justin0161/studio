@@ -10,7 +10,7 @@ import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai
 import { claudeResearch, claudeTask } from "@/lib/ai/claude";
 import { factsFromDoc } from "@/lib/employees/work";
 import { brainFor } from "@/lib/brain-load";
-import { makeSocialPlan } from "@/lib/employees/social-run";
+import { kitWithExtras, loadSocialExtras, makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import {
   brandKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
@@ -28,8 +28,8 @@ const err = (status: number, error: string) => NextResponse.json({ error }, { st
 
 /**
  * Ziggy's social studio. Actions: "plan" (a week, or one post), "ideas", "trends" (searches the web,
- * only when the owner presses the button), "remix" (rewrite one piece) and "save" (keep the owner's edits).
- * Nothing is ever posted: the owner downloads, copies or shares it themselves.
+ * only when the owner presses the button), "remix" (rewrite one piece) and "save" (keep the owner's edits, approvals and results).
+ * Nothing is ever posted: the owner downloads, copies or shares it themselves and marks it as posted.
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return err(403, "Bad origin");
@@ -49,7 +49,8 @@ export async function POST(req: Request) {
   const url = href.startsWith("/") ? origin + href : href;
   const doc = normalizeDoc(row.draft);
   const f = factsFromDoc(doc, url);
-  const kit = brandKit(doc, url);
+  const extras = await loadSocialExtras(supabase, ctx.workspace.id, row.id);
+  const kit = kitWithExtras(brandKit(doc, url), extras);
   const photos = kit.photos.length;
   const action = str(b.action, 20);
   const today = new Date();
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
   // Saving the owner's edits costs nothing and needs no AI.
   if (action === "save") {
     const workId = str(b.workId, 40);
-    const plan = checkPlan(b.plan, photos);
+    const plan = checkPlan(b.plan, photos, true);
     if (!UUID.test(workId) || !plan) return err(400, "There was nothing to save.");
     const { error } = await supabase.from("employee_work").update({ result: plan, title: plan.title.slice(0, 200), updated_at: new Date().toISOString() })
       .eq("id", workId).eq("workspace_id", ctx.workspace.id).eq("employee", "social");
@@ -119,7 +120,7 @@ export async function POST(req: Request) {
       const raw = (r.json as { pieces?: unknown[] } | null)?.pieces?.[0] ?? r.json;
       const out = checkPiece(raw, photos, piece.day);
       await usage({ model: r.model, input: r.input, output: r.output, success: !!out });
-      if (out) return NextResponse.json({ piece: { ...out, id: piece.id, day: piece.day } });
+      if (out) return NextResponse.json({ piece: { ...out, id: piece.id, day: piece.day, photo: piece.photo >= photos - (kit.owned ?? 0) ? piece.photo : out.photo } });
     } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
     return err(502, "Ziggy couldn't rewrite that one just now. Try again in a moment.");
   }
@@ -128,6 +129,8 @@ export async function POST(req: Request) {
   const days = Number(b.days) === 1 ? 1 : 7;
   const t = (b.trend ?? null) as Record<string, unknown> | null;
   const trend: SocialTrend | null = t && typeof t.title === "string" ? { title: str(t.title, 90), what: str(t.what, 280), idea: str(t.idea, 280), format: "reel", platforms: ps } : null;
-  const out = await makeSocialPlan(supabase, ctx, row, f, kit, { days, topic, platforms: ps, trend });
+  const photo = Number.isInteger(b.photo) && Number(b.photo) >= 0 && Number(b.photo) < photos ? Number(b.photo) : null;
+  const review = Number.isInteger(b.review) ? extras.reviews[Number(b.review)] ?? null : null;
+  const out = await makeSocialPlan(supabase, ctx, row, f, kit, { days: photo != null || review ? 1 : days, topic, platforms: ps, trend, photo, review }, extras);
   return NextResponse.json(out);
 }
