@@ -6,3 +6,5 @@
 export const POINTS_ON = false;
 /** Learn: the courses in the app and the public course pages. */
 export const LEARN_ON = false;
+/** Testing: anyone can switch their workspace to Business (or back to Free) for free, no card. */
+export const FREE_UPGRADES = true;
