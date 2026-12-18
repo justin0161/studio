@@ -62,7 +62,7 @@ describe("the report", () => {
     const h = helpersFor(report(WEAK).checks);
     expect(h[0].id).toBe("pip");
     expect(h.find((x) => x.id === "dot")!.points[0]).toContain("missed callers");
-    expect(h).toHaveLength(9);
+    expect(h).toHaveLength(7);
     expect(h.every((x) => x.points.length >= 1 && x.points.length <= 3)).toBe(true);
   });
 });
@@ -74,8 +74,8 @@ describe("the PDF", () => {
   it("makes a branded A4 report", async () => {
     const r = report(WEAK, "facebook.com/bloomleeds", 2500);
     const av = "/tmp/claude-0/-home-user-studio/59d747e9-4e97-5759-a98d-c6c9e242b919/scratchpad/av";
-    const avatars = existsSync(av) ? Object.fromEntries(["caspa", "pip", "dot", "millie", "ziggy", "dex", "penny"].map((m) => [m, new Uint8Array(readFileSync(`${av}/${m}.png`))])) : {};
-    const team = Object.fromEntries(["pip", "dot", "millie", "ziggy", "dex", "penny", "ace", "scout", "bruno"].map((id) => [id, { name: id[0].toUpperCase() + id.slice(1), title: "Teammate", color: "#db2777" }]));
+    const avatars = existsSync(av) ? Object.fromEntries(["caspa", "pip", "dot", "millie", "ziggy", "ace", "penny"].map((m) => [m, new Uint8Array(readFileSync(`${av}/${m}.png`))])) : {};
+    const team = Object.fromEntries(["pip", "dot", "millie", "ziggy", "penny", "ace", "bruno"].map((id) => [id, { name: id[0].toUpperCase() + id.slice(1), title: "Teammate", color: "#db2777" }]));
     const bytes = await makeProspectPdf(r, {
       regular: readFileSync("public/fonts/logo/inter-500.woff"), bold: readFileSync("public/fonts/logo/inter-800.woff"), avatars,
     }, { signupUrl: "https://app.example.com/signup", teamPlan: "Business", team, preparedBy: "The Ghozio team" });

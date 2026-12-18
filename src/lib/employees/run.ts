@@ -68,7 +68,7 @@ export async function runEmployeeJob(supabase: SupabaseClient, ctx: AppContext, 
   const url = href.startsWith("/") ? origin + href : href;
   const f = factsFromDoc(normalizeDoc(site.draft), url);
 
-  // Scout reads the competitors' websites first (public addresses only, see competitors.ts).
+  // Ace reads the competitors' websites first (public addresses only, see competitors.ts).
   let pages: CompetitorPage[] = [];
   if (id === "competitors") {
     const urls = (Array.isArray(b.urls) ? b.urls : []).filter((u): u is string => typeof u === "string").map((u) => u.trim().slice(0, 300)).filter(Boolean);

@@ -13,7 +13,7 @@ const both = cleanAdsInput({ goal: "bookings", promote: "", area: "", budget: 20
 
 describe("Ace, the ads teammate", () => {
   it("is on the team, has a desk, a chat and his pictures", () => {
-    expect(memberById("ace")?.jobs).toEqual(["ads"]);
+    expect(memberById("ace")?.jobs).toEqual(["ads", "seo", "competitors"]);
     expect(employeeById("ads")?.member).toBe("ace");
     expect(CHAT_MEMBERS).toContain("ace");
     expect(OWNER.ads).toBe("ace");

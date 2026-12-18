@@ -4,7 +4,7 @@
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
 export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "dex" | "ziggy" | "scout" | "dot" | "ace" | "penny";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -73,16 +73,6 @@ export const TEAM: Member[] = [
     today: "Writes a caring public reply to every review your customers leave.",
   },
   {
-    id: "dex", name: "Dex", title: "Business Intelligence", nickname: "The clever one",
-    traits: "Curious, analytical, observant, thoughtful and a little nerdy.",
-    about: "Dex loves figuring things out. Studies business performance, spots trends, understands what's working and finds opportunities the owner might have missed.",
-    catchphrase: "I've spotted something!",
-    colors: { body: "#e1edff", rim: "#2563eb", face: "#1e3a8a", from: "#60a5fa", to: "#2563eb", soft: "#eff6ff" },
-    jobs: ["seo"],
-    short: "Gets you found on Google",
-    today: "Checks every page of your website and rewrites what Google reads.",
-  },
-  {
     id: "ziggy", name: "Ziggy", title: "Social Media Manager", nickname: "The creative one",
     traits: "Imaginative, energetic, enthusiastic, adventurous and full of ideas.",
     about: "Ziggy runs your social media. Learns your brand from your website, then writes the captions and designs your posts, carousels and short videos every week, ready for you to check.",
@@ -91,16 +81,6 @@ export const TEAM: Member[] = [
     jobs: ["social"],
     short: "Runs your social media",
     today: "Designs a week of posts, carousels and short videos in your brand.",
-  },
-  {
-    id: "scout", name: "Scout", title: "Competitor Research", nickname: "The sharp-eyed one",
-    traits: "Observant, competitive, sharp, fair-minded and quietly determined.",
-    about: "Scout keeps an eye on the competition. Looks at what other businesses are offering, how they talk about themselves and how they price things, then shows you where you can stand out.",
-    catchphrase: "I'll keep an eye on them!",
-    colors: { body: "#e7e9f0", rim: "#475569", face: "#1e293b", from: "#94a3b8", to: "#475569", soft: "#f1f5f9" },
-    jobs: ["competitors"],
-    short: "Watches your competitors",
-    today: "Reads your competitors' websites and shows you where you can stand out.",
   },
   {
     id: "dot", name: "Dot", title: "24/7 Receptionist", nickname: "The always-on one",
@@ -118,7 +98,7 @@ export const TEAM: Member[] = [
     about: "Ace is your marketing guy. Keeps an eye on your competitors, gets you found on Google and in local searches, writes your Google ads and helps you win more five-star reviews, all from what your website says.",
     catchphrase: "Let's get you found!",
     colors: { body: "#e0e7ff", rim: "#4f46e5", face: "#312e81", from: "#818cf8", to: "#4f46e5", soft: "#eef2ff" },
-    jobs: ["ads"],
+    jobs: ["ads", "seo", "competitors"],
     short: "Gets you more customers",
     today: "Checks your competitors, your Google pages, local search and reviews, and writes your Google ads, all on one page.",
   },
@@ -196,10 +176,10 @@ export const EMPLOYEES: Employee[] = [
     voice: "Upbeat, natural and human, never cheesy. Strong first line, short paragraphs, a clear call to action, a few emojis where they fit (fewer on LinkedIn).",
   }),
   seat({
-    id: "seo", member: "dex", label: "Check my website",
+    id: "seo", member: "ace", label: "Check my website",
     tagline: "Checks every page and finds what would help you show up in Google.",
     does: ["Checks the titles and descriptions of every page", "Rewrites them so people click", "Applies the fixes to your website for you"],
-    hello: "Hello, I'm Dex. Choose a website and I'll check how it looks in Google.",
+    hello: "Ace here! I'll check how your website looks in Google and write better titles and descriptions.",
     working: ["Reading every page…", "Checking titles and descriptions…", "Writing better ones…"],
     voice: "Clear and precise. Page titles of 30 to 60 characters with the business name at the end, descriptions of 120 to 155 characters that say what the page offers and where, written for people first.",
   }),
@@ -212,10 +192,10 @@ export const EMPLOYEES: Employee[] = [
     voice: "Warm, personal and concise, like a note from a friend who runs the business. A subject line under 50 characters that makes people curious without clickbait, a preview line that adds to it, one idea per email, short paragraphs and one clear call to action. No ALL CAPS, at most one exclamation mark.",
   }),
   seat({
-    id: "competitors", member: "scout", label: "Check my competitors",
+    id: "competitors", member: "ace", label: "Check my competitors",
     tagline: "Reads your competitors' websites and shows you where you can stand out.",
     does: ["Reads up to 3 competitor websites", "Compares them with your business", "Shows you where you can stand out"],
-    hello: "Scout here. Give me up to 3 competitor websites and I'll show you how you compare.",
+    hello: "Ace here! Give me up to 3 competitor websites and I'll show you how you compare.",
     working: ["Reading their websites…", "Comparing them with yours…", "Spotting where you can stand out…"],
     voice: "Sharp, fair and practical. Compare businesses honestly, never insult a competitor, and turn every finding into something the owner can do this week.",
   }),
@@ -239,7 +219,9 @@ export const EMPLOYEES: Employee[] = [
 
 export const employeeById = (id: string): Employee | undefined => EMPLOYEES.find((e) => e.id === id);
 
-/** Old desk addresses (from before the team was renamed) and teammates' names, so links keep working. */
+/** Old desk addresses (from before the team was renamed) and teammates' names, so links keep working.
+ *  Checking your website and your competitors now live on Ace's marketing page. */
+export const IN_MARKETING: EmployeeId[] = ["seo", "competitors"];
 export const DESK_ALIASES: Record<string, string> = {
   ivy: "enquiry", rex: "review", juno: "social", ollie: "seo", mae: "email",
   pip: "enquiry", millie: "review", dex: "seo", ziggy: "social", dot: "reception", scout: "competitors", ace: "ads", penny: "email",
@@ -336,6 +318,6 @@ export function cleanText(v: unknown, max: number): string {
   return v.replace(/\r/g, "").replace(/[ \t]*—[ \t]*/g, ", ").replace(/\*\*/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 }
 
-/** Title and description lengths Dex aims for. */
+/** Title and description lengths Ace aims for. */
 export const SEO_TITLE = { min: 30, max: 60 };
 export const SEO_DESC = { min: 110, max: 160 };

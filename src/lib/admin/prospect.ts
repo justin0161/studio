@@ -5,7 +5,7 @@ import { parse } from "node-html-parser";
 import type { PageRead } from "@/lib/brain-scan";
 
 export type ProspectArea = "found" | "customers" | "social";
-export type Helper = "dex" | "pip" | "dot" | "millie" | "ziggy" | "penny" | "ace" | "scout" | "bruno";
+export type Helper = "pip" | "dot" | "millie" | "ziggy" | "penny" | "ace" | "bruno";
 
 export type ProspectCheck = {
   id: string;
@@ -154,28 +154,28 @@ export function buildReport(input: ProspectInput): ProspectReport {
   const local = facts.localBusiness || allFacts.some((f) => f.localBusiness);
 
   const checks: ProspectCheck[] = [
-    { id: "secure", area: "found", title: "Secure website (https)", ok: url.startsWith("https://"), helper: "dex",
+    { id: "secure", area: "found", title: "Secure website (https)", ok: url.startsWith("https://"), helper: "ace",
       found: url.startsWith("https://") ? "Your website loads securely." : "Your website doesn't load securely, so browsers can show a 'Not secure' warning.",
       why: "Google prefers secure websites, and a warning makes visitors leave." },
-    { id: "title", area: "found", title: "A clear page title for Google", ok: title.length >= 15 && title.length <= 65, helper: "dex",
+    { id: "title", area: "found", title: "A clear page title for Google", ok: title.length >= 15 && title.length <= 65, helper: "ace",
       found: !title ? "Your home page has no title, so Google has to guess what to show." : title.length < 15 ? `Your title is very short: "${title}".` : title.length > 65 ? `Your title is ${title.length} characters, so Google will cut it off.` : `Your title reads "${title}".`,
       why: "The title is the blue link people click in Google. It should say what you do and where." },
-    { id: "description", area: "found", title: "A description for Google", ok: desc.length >= 50 && desc.length <= 170, helper: "dex",
+    { id: "description", area: "found", title: "A description for Google", ok: desc.length >= 50 && desc.length <= 170, helper: "ace",
       found: !desc ? "There's no description, so Google picks random words from your page." : desc.length < 50 ? "Your description is too short to sell you." : desc.length > 170 ? "Your description is too long, so Google cuts it off." : "You have a good description.",
       why: "This is the short text under your link in Google. A good one gets more people to click." },
-    { id: "heading", area: "found", title: "One main heading", ok: facts.h1 === 1, helper: "dex",
+    { id: "heading", area: "found", title: "One main heading", ok: facts.h1 === 1, helper: "ace",
       found: facts.h1 === 0 ? "Your home page has no main heading." : facts.h1 > 1 ? `Your home page has ${facts.h1} main headings, which muddles the message.` : "Your home page has one clear main heading.",
       why: "Google reads the main heading to understand what the page is about." },
-    { id: "mobile", area: "found", title: "Set up for phones", ok: facts.viewport, helper: "dex",
+    { id: "mobile", area: "found", title: "Set up for phones", ok: facts.viewport, helper: "ace",
       found: facts.viewport ? "Your website is set up to fit phone screens." : "Your website isn't set up for phone screens, so it may look tiny or need zooming.",
       why: "Most local searches happen on a phone, and Google ranks phone-friendly websites higher." },
-    { id: "alt", area: "found", title: "Photos described for Google", ok: facts.images > 0 && altShare >= 0.8, helper: "dex",
+    { id: "alt", area: "found", title: "Photos described for Google", ok: facts.images > 0 && altShare >= 0.8, helper: "ace",
       found: facts.images === 0 ? "We couldn't find any photos on your home page." : `${facts.withAlt} of your ${facts.images} home page photos have a description.`,
       why: "Photo descriptions help you show up in Google Images and help people using screen readers." },
-    { id: "local", area: "found", title: "Business details Google can read", ok: local, helper: "dex",
+    { id: "local", area: "found", title: "Business details Google can read", ok: local, helper: "ace",
       found: local ? "Your website tells Google your business details in its own format." : "Your website doesn't give Google your business details (name, address, hours) in the format it reads best.",
       why: "These details help you appear in local results and on Google Maps." },
-    { id: "speed", area: "found", title: "Quick to load", ok: input.ms > 0 && input.ms < 1800, helper: "dex",
+    { id: "speed", area: "found", title: "Quick to load", ok: input.ms > 0 && input.ms < 1800, helper: "ace",
       found: `Your home page took ${(input.ms / 1000).toFixed(1)} seconds to reach our server.`,
       why: "Slow pages lose visitors, especially on phones. Every second counts." },
 
@@ -252,17 +252,15 @@ const HELP: Record<string, string> = {
   newsletter: "Write newsletters and offers that bring customers back",
 };
 const ALWAYS: Record<Helper, string[]> = {
-  dex: ["Check how your website looks in Google and what to fix first"],
   pip: ["Reply to enquiries from your website, in your tone of voice"],
   dot: ["Draft text replies to missed calls and customer texts"],
   millie: ["Reply to reviews so every customer feels heard"],
   ziggy: ["Learn which posts get the most likes and comments, and plan more like them"],
   penny: ["Write emails people actually open"],
-  ace: ["Write Facebook and Google ads that bring in local customers"],
-  scout: ["Look at your competitors and show you where you can win"],
+  ace: ["Check how your website looks in Google and what to fix first", "Look at your competitors and show you where you can win", "Write Google ads that bring in local customers"],
   bruno: ["Run your follow-ups and reminders so nothing slips"],
 };
-const ORDER: Helper[] = ["pip", "dot", "millie", "ziggy", "dex", "penny", "ace", "scout", "bruno"];
+const ORDER: Helper[] = ["pip", "dot", "millie", "ziggy", "ace", "penny", "bruno"];
 
 export function helpersFor(checks: ProspectCheck[]): { id: Helper; points: string[] }[] {
   const out = new Map<Helper, string[]>();

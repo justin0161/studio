@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Little live scenes, one per teammate, that show their job happening: Pip replying to an
- * enquiry, Scout's radar sweeping, Ace popping up on the map. Pure CSS loops (see .tw-* in
+ * enquiry, Ace popping up on the map. Pure CSS loops (see .tw-* in
  * globals.css); they pause when the teammate is fired and sit still for reduced motion.
  * They illustrate the job: nothing in them is real data apart from the business's name.
  */
@@ -68,37 +68,6 @@ function Millie({ name }: SceneProps) {
   );
 }
 
-/** Dex: a scan line runs down a page, checks tick, the score ring fills. */
-function Dex({ host }: SceneProps) {
-  const checks = ["Page title", "Description", "Headings"];
-  return (
-    <div className="absolute inset-0 flex items-center gap-3 px-4">
-      <div className={cn(card, "relative h-[84%] flex-1 overflow-hidden px-2.5 py-2")}>
-        <p className="flex items-center gap-1 truncate text-[9.5px] text-ink-3"><Search className="size-2.5 shrink-0" />{host}</p>
-        <div className="mt-1.5 space-y-1">
-          {checks.map((c, i) => (
-            <p key={c} className="flex items-center justify-between gap-1 text-[10px] text-ink-2">
-              <span className="truncate">{c}</span>
-              <span className={cn("flex size-3.5 items-center justify-center rounded-full bg-[var(--c2)] text-white", ["tw-s2", "tw-s3", "tw-s4"][i])}><Check className="size-2.5" /></span>
-            </p>
-          ))}
-        </div>
-        <span aria-hidden className="tw-scan pointer-events-none absolute inset-x-0 h-6 bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--c1)_45%,transparent))] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[var(--c2)]" />
-      </div>
-      <div className="relative size-[68px] shrink-0">
-        <svg viewBox="0 0 36 36" className="size-full -rotate-90">
-          <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3.5" className="text-ink/10" />
-          <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--c2)" strokeWidth="3.5" strokeLinecap="round" pathLength={100} strokeDasharray="100" className="tw-ring" />
-        </svg>
-        <span className="absolute inset-0 flex flex-col items-center justify-center">
-          <Search className="size-3.5 text-[var(--c2)]" />
-          <span className="text-[8.5px] font-semibold text-ink-3">Google</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 /** Ziggy: posts slide up a phone screen while likes float away. */
 function Ziggy({ name }: SceneProps) {
   const posts = [
@@ -123,27 +92,6 @@ function Ziggy({ name }: SceneProps) {
       {[[-62, 0], [58, 0.9], [-40, 1.8], [70, 2.5]].map(([x, t]) => (
         <Heart key={x} aria-hidden className="tw-rise absolute bottom-3 size-4 fill-[var(--c2)] text-[var(--c2)]" style={{ insetInlineStart: `calc(50% + ${x}px)`, ...d(t) }} />
       ))}
-    </div>
-  );
-}
-
-/** Scout: a radar sweeps and competitors ping up, each with a price. */
-function Scout() {
-  const blips: [number, number, string, number][] = [[24, 30, "£45", 0.2], [68, 24, "£60", 1.1], [60, 70, "£38", 1.9]];
-  return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="relative size-[108px] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--c1)_18%,var(--color-panel))_0%,var(--color-panel)_70%)] ring-1 ring-[color-mix(in_oklab,var(--c1)_45%,transparent)]">
-        <span aria-hidden className="absolute inset-[22%] rounded-full ring-1 ring-[color-mix(in_oklab,var(--c1)_35%,transparent)]" />
-        <span aria-hidden className="absolute inset-[44%] rounded-full bg-[var(--c2)]" />
-        <span aria-hidden className="tw-sweep absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,color-mix(in_oklab,var(--c2)_55%,transparent),transparent_28%)]" />
-        {blips.map(([x, y, price, t]) => (
-          <span key={price} className="absolute" style={{ insetInlineStart: `${x}%`, top: `${y}%` }}>
-            <span aria-hidden className="tw-ping absolute -inset-1 rounded-full bg-[var(--c2)]" style={d(t)} />
-            <span className="relative block size-2 rounded-full bg-[var(--c2)] ring-2 ring-panel" />
-            <span className="tw-tag absolute start-2.5 -top-1 whitespace-nowrap rounded-md bg-panel px-1 text-[9px] font-semibold text-ink shadow-sm" style={d(t)}>{price}</span>
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
@@ -203,7 +151,7 @@ function Penny({ name }: SceneProps) {
 }
 
 const SCENES: Record<Exclude<MemberId, "caspa">, (p: SceneProps) => ReactNode> = {
-  pip: Pip, bruno: Bruno, millie: Millie, dex: Dex, ziggy: Ziggy, scout: Scout, dot: Dot, ace: Ace, penny: Penny,
+  pip: Pip, bruno: Bruno, millie: Millie, ziggy: Ziggy, dot: Dot, ace: Ace, penny: Penny,
 };
 
 export function TeamScene({ id, ...p }: SceneProps & { id: Exclude<MemberId, "caspa"> }) {

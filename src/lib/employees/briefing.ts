@@ -14,7 +14,7 @@ export type DeskReview = { id: string; site_id: string; name: string; rating: nu
 export type SiteScore = { id: string; name: string; live: boolean; score: number; total: number; misses: string[] };
 export type Duty = { enquiry: boolean; review: boolean };
 
-/** Dex's free check of each website (no AI needed): how many search basics are in place. */
+/** Ace's free check of each website (no AI needed): how many search basics are in place. */
 export async function siteScores(supabase: SupabaseClient, ctx: AppContext, siteId: string | null): Promise<SiteScore[]> {
   if (!siteId) return [];
   const { data } = await supabase.from("sites").select("id,name,status,draft").eq("workspace_id", ctx.workspace.id).eq("id", siteId).neq("status", "archived");

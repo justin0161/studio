@@ -33,7 +33,7 @@ export type ActionKind = ChatAction["kind"];
 
 /** Whose job each thing is. Ghozio, the manager, can ask anyone. */
 export const OWNER: Record<ActionKind, MemberId> = {
-  enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "dex", competitors: "scout", reception: "dot", ads: "ace", workflows: "bruno", status: "bruno",
+  enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "ace", competitors: "ace", reception: "dot", ads: "ace", workflows: "bruno", status: "bruno",
 };
 export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
 
@@ -43,11 +43,9 @@ export const CHIPS: Record<MemberId, string[]> = {
   pip: ["Reply to my latest enquiry", "What can you do?"],
   bruno: ["What needs me today?", "Set up a workflow"],
   millie: ["Reply to my latest review", "What can you do?"],
-  dex: ["Check my website in Google", "What can you do?"],
   ziggy: ["Make my social media week", "Write one post about our best seller", "What can you do?"],
-  scout: ["Compare me with a competitor", "What can you do?"],
   dot: ["Draft my missed-call text", "What can you do?"],
-  ace: ["Make Facebook and Google ads", "Make a Google ad", "Make a Facebook ad"],
+  ace: ["Check my website in Google", "Compare me with a competitor", "Make a Google ad", "Make Facebook and Google ads"],
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
 };
 
@@ -57,25 +55,21 @@ export const INTRO: Record<MemberId, string> = {
   pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
-  dex: "Hi, Dex here. I check how your website looks in Google and write better titles and descriptions. Ask me to check your website.",
   ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, in your brand. What shall we shout about?",
-  scout: "Hi, I'm Scout. Send me a competitor's website or two and I'll show you how you compare and where you can stand out.",
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
-  ace: "Ace here! I write Facebook, Instagram and Google ads from your website, with the keywords, the audience and a budget plan. Tell me what you want more of, and I'll aim for the bullseye.",
+  ace: "Ace here, your marketing guy! I check how your website looks in Google, compare you with your competitors and write your Google, Facebook and Instagram ads. Tell me what you want more of and I'll get you found.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
 };
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dex to check your website in Google, Scout to look at your competitors, Dot to text back missed calls, and Ace to write your Facebook and Google ads. Just tell me what you need. To teach the team something, start with \"Remember that\".",
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, and Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads. Just tell me what you need. To teach the team something, start with \"Remember that\".",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
-  dex: "I check every page of your website for Google and write better titles and descriptions. Say \"check my website\".",
   ziggy: "I can make a whole week of social media, or one post about anything you like. For emails, chat to Penny.",
-  scout: "Send me up to three competitors' website addresses and I'll compare them with yours.",
   dot: "I draft text replies to missed calls and customer messages. Say \"draft my missed-call text\", or write \"text back:\" and paste what the customer sent. Phone lines aren't connected yet, so you send the replies yourself for now.",
-  ace: "I write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
+  ace: "I check your website for Google and write better titles and descriptions (say \"check my website\"), compare you with up to three competitors (send me their website addresses), and write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
   penny: "I write emails: a newsletter, an offer, an event invite or big news. I also write automatic series: a welcome series for new subscribers, an after-visit series that thanks customers and asks for a review, and a win-back series. Say \"write a newsletter about\" and your news. I don't send emails yet, so you paste them into your email tool.",
 };
 
@@ -149,7 +143,7 @@ export function statusText(s: { enquiries: number; reviews: number; drafts: numb
   if (s.drafts) parts.push(s.drafts === 1 ? "1 draft is ready for you to check" : `${s.drafts} drafts are ready for you to check`);
   if (s.enquiries) parts.push(s.enquiries === 1 ? "1 enquiry is waiting for a reply" : `${s.enquiries} enquiries are waiting for a reply`);
   if (s.reviews) parts.push(s.reviews === 1 ? "1 review needs an answer" : `${s.reviews} reviews need an answer`);
-  if (s.seoLeft) parts.push(s.seoLeft === 1 ? "Dex found 1 thing to improve for Google" : `Dex found ${s.seoLeft} things to improve for Google`);
+  if (s.seoLeft) parts.push(s.seoLeft === 1 ? "Ace found 1 thing to improve for Google" : `Ace found ${s.seoLeft} things to improve for Google`);
   if (!parts.length) return "You're all caught up. Nothing is waiting for you. Want Ziggy to make this week's social media?";
   return `Here's what's waiting: ${parts.join(", ")}.`;
 }

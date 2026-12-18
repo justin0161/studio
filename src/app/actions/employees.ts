@@ -1,7 +1,7 @@
 "use server";
 import { getCurrentSite } from "@/lib/current-site";
 
-// Things the AI employees do for you once you've said yes: Dex's search titles go into the website's draft
+// Things the AI employees do for you once you've said yes: Ace's search titles go into the website's draft
 // (saved as a version you can restore), drafts are marked done or dismissed, and Pip and Millie go on or off duty.
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +30,7 @@ export async function applySeoChanges(siteId: string, changes: { pageId: string;
     applied++;
   }
   if (!applied) return { ok: false, error: "There was nothing to apply." };
-  const r = await saveDraft(siteId, doc, "Search titles by Dex");
+  const r = await saveDraft(siteId, doc, "Search titles by Ace");
   if (!r.ok) return r;
   if (workId) await setWorkStatus(workId, "done");
   revalidatePath("/app/employees", "layout");

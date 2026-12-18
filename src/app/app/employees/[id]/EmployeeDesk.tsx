@@ -95,7 +95,7 @@ export function EmployeeDesk(props: Props) {
   // Ziggy
   const [goal, setGoal] = useState<EmailGoal | null>(null);
   const [details, setDetails] = useState("");
-  // Scout
+  // Competitors
   const [rivals, setRivals] = useState(["", "", ""]);
   // Ace
   const [adGoal, setAdGoal] = useState<AdGoal>("enquiries");

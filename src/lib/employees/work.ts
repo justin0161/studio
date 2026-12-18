@@ -100,7 +100,7 @@ export function checkEmail(raw: unknown): EmailResult | null {
   return body && subjects.length ? { subjects, preview: cleanText(o.preview, 140), body } : null;
 }
 
-/** Merges Dex's suggestions with the real pages, so only pages that exist can be changed. */
+/** Merges Ace's search suggestions with the real pages, so only pages that exist can be changed. */
 export function checkSeo(raw: unknown, f: BusinessFacts): SeoResult | null {
   const o = (raw ?? {}) as Record<string, unknown>;
   const byId = new Map(f.pages.map((p) => [p.id, p]));
@@ -117,7 +117,7 @@ export function checkSeo(raw: unknown, f: BusinessFacts): SeoResult | null {
   return { checks: seoChecks(f), pages, tips };
 }
 
-/* -------------------------------------------------------------- Dex's checks */
+/* -------------------------------------------------------------- Google checks */
 
 export function seoChecks(f: BusinessFacts): SeoResult["checks"] {
   const titles = f.pages.map((p) => p.seoTitle);
@@ -269,7 +269,7 @@ export function draftEmail(f: BusinessFacts, goal: EmailGoal, details: string, t
   return { ...(T[goal] ?? T.newsletter!), goal };
 }
 
-/* -------------------------------------------------------------- Scout: competitors */
+/* -------------------------------------------------------------- Competitors */
 
 /** What a page says about itself, worked out from its text alone. */
 export function readSignals(text: string, html = ""): CompetitorSignals {

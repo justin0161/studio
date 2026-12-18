@@ -9,9 +9,7 @@ const PEOPLE = [
   ["pip", "pip", "Pip", "AI enquiry assistant", "Replies to every enquiry from your website", "#34d399", "#059669", "#ecfdf5", "#0b6b4b"],
   ["bruno", "bruno", "Bruno", "AI operations assistant", "Runs your follow-ups and workflows on their own", "#fbbf24", "#d97706", "#fffbeb", "#92400e"],
   ["millie", "millie", "Millie", "AI review reply assistant", "Writes a caring reply to every customer review", "#fb923c", "#ea580c", "#fff7ed", "#9a3412"],
-  ["dex", "dex", "Dex", "AI SEO assistant", "Gets your business found on Google", "#60a5fa", "#2563eb", "#eff6ff", "#1e3a8a"],
   ["ziggy", "ziggy", "Ziggy", "AI social media assistant", "Designs a week of posts, carousels and videos", "#f472b6", "#db2777", "#fdf2f8", "#9d174d"],
-  ["scout", "scout", "Scout", "AI competitor research", "Shows you where you can stand out", "#94a3b8", "#475569", "#f1f5f9", "#1e293b"],
   ["dot", "dot", "Dot", "AI receptionist", "Texts back every missed call", "#f87171", "#dc2626", "#fef2f2", "#991b1b"],
   ["ace", "ace", "Ace", "AI marketing assistant", "Gets you found, reviewed and chosen", "#818cf8", "#4f46e5", "#eef2ff", "#312e81"],
   ["penny", "penny", "Penny", "AI email marketing assistant", "Writes newsletters and emails people open", "#a3e635", "#65a30d", "#f7fee7", "#3f6212"],
@@ -46,12 +44,12 @@ async function hub() {
     <defs><radialGradient id="bg" cx="0.5" cy="0" r="1.1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#14082f"/><stop offset="1" stop-color="#0b0618"/></radialGradient></defs>
     <rect width="100%" height="100%" fill="url(#bg)"/>
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#ffffff">Meet your AI team</text>
-    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Ten AI employees for small businesses · Ghozio</text>
+    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Eight AI employees for small businesses · Ghozio</text>
   </svg>`;
-  const order = ["pip", "bruno", "millie", "dex", "caspa", "ziggy", "scout", "dot", "ace", "penny"];
+  const order = ["pip", "bruno", "millie", "caspa", "ziggy", "dot", "ace", "penny"];
   const comps = [];
   const small = 108, big = 216;
-  let x = (W - (small * 9 + big)) / 2;
+  let x = (W - (small * 7 + big)) / 2;
   for (const id of order) {
     const size = id === "caspa" ? big : small;
     const buf = await sharp(join(ROOT, `public/employees/${id}.webp`)).resize(size, size).png().toBuffer();

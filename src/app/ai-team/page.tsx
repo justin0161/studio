@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const FAQ = [
   { q: "What is an AI employee?", a: "An AI employee is an AI assistant with one clear job, like replying to enquiries or writing social media posts. On Ghozio each one learns your business from your website and drafts the work for you to check." },
   { q: "Do they send or post anything on their own?", a: "No. Every reply, post, ad and email waits for you. You read it, change it if you like, and send it yourself." },
-  { q: "Which plan includes the AI team?", a: `Ghozio, the manager, helps on every plan, including free. The other nine teammates come with the ${AI_TEAM_PLAN} plan.` },
+  { q: "Which plan includes the AI team?", a: `Ghozio, the manager, helps on every plan, including free. The other seven teammates come with the ${AI_TEAM_PLAN} plan.` },
   { q: "How do they learn about my business?", a: "From your website and your business notes. Give Ghozio your web address and he reads it for the whole team. You can add or change notes at any time." },
   { q: "Will they replace my staff?", a: "They take on the repetitive writing and admin, like replies, posts and follow-ups, so you and your people have more time for customers." },
   { q: "Can AI make mistakes?", a: "Yes, so you always check before anything goes out. The team only uses facts from your business notes and won't make up prices or times." },
@@ -63,9 +63,9 @@ export default function AiTeamPage() {
           <div aria-hidden className="pointer-events-none absolute -start-24 bottom-0 -z-10 size-96 rounded-full bg-[#db2777]/20 blur-3xl" />
           <div className="mx-auto max-w-6xl px-5 pb-16 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-16">
             <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Ghozio</a><span className="mx-2">/</span><span className="text-white/70">AI team</span></nav>
-            <p className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 rounded-full bg-emerald-400" />Ten AI employees, one for every job</p>
+            <p className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 rounded-full bg-emerald-400" />Eight AI employees, one for every job</p>
             <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4rem]">Meet your AI team: AI employees for small businesses</h1>
-            <p id="lede" className="mx-auto mt-5 max-w-2xl text-[17.5px] leading-relaxed text-white/75">Ghozio and nine AI teammates learn your business from your website, then reply to enquiries and reviews, write your posts, ads and emails, text back missed calls and get you found on Google. You check everything before it goes out.</p>
+            <p id="lede" className="mx-auto mt-5 max-w-2xl text-[17.5px] leading-relaxed text-white/75">Ghozio and seven AI teammates learn your business from your website, then reply to enquiries and reviews, write your posts, ads and emails, text back missed calls and get you found on Google. You check everything before it goes out.</p>
 
             <ul className="emp-many mx-auto mt-12 flex max-w-5xl items-end justify-center gap-0.5 sm:gap-3">
               {lineUp.map((m) => {

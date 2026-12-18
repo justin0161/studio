@@ -3,7 +3,7 @@ import { getCurrentSite } from "@/lib/current-site";
 import { notFound, redirect } from "next/navigation";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { DESK_ALIASES, employeeById, hasAiTeam, memberById } from "@/lib/employees/roster";
+import { DESK_ALIASES, IN_MARKETING, employeeById, hasAiTeam, memberById, type EmployeeId } from "@/lib/employees/roster";
 import { loadFired } from "@/lib/employees/hires";
 import { FiredDesk } from "@/components/app/team/FiredDesk";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
@@ -30,10 +30,14 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   const sp = await searchParams;
   // Old addresses and teammates' names lead to the right desk; Bruno looks after workflows.
   if (id === "bruno") redirect("/app/workflows");
-  if (DESK_ALIASES[id]) {
-    const q = new URLSearchParams(Object.entries(sp).filter((kv): kv is [string, string] => typeof kv[1] === "string")).toString();
-    redirect(`/app/employees/${DESK_ALIASES[id]}${q ? `?${q}` : ""}`);
+  // Checking the website and the competitors happen on Ace's marketing page.
+  const to = DESK_ALIASES[id] ?? id;
+  const q = new URLSearchParams(Object.entries(sp).filter((kv): kv is [string, string] => typeof kv[1] === "string"));
+  if (IN_MARKETING.includes(to as EmployeeId)) {
+    q.set("tab", to);
+    redirect(`/app/employees/ads?${q}`);
   }
+  if (to !== id) redirect(`/app/employees/${to}${q.size ? `?${q}` : ""}`);
   const e = employeeById(id);
   if (!e) notFound();
   const ctx = await getContext();
@@ -106,10 +110,10 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     );
   }
 
-  let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];
+  let leads: DeskLead[] = [], reviews: DeskReview[] = [];
+  const scores: SiteScore[] = [];
   if (e.id === "enquiry") leads = await loadLeads(supabase, ctx, sid);
   if (e.id === "review") reviews = await loadReviews(supabase, ctx, sid);
-  if (e.id === "seo") scores = await siteScores(supabase, ctx, sid);
   // Dot: this website's hours and rules, and the business name for her texts.
   let reception: ReceptionSettings | undefined, business = "";
   if (e.id === "reception" && site) {

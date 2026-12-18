@@ -3,7 +3,7 @@ import { parse } from "node-html-parser";
 import { safeFetchHtml } from "@/lib/import/safe-fetch";
 import { readSignals } from "./work";
 
-// Scout reads competitors' public home pages. Everything goes through safeFetchHtml (public
+// Ace reads competitors' public home pages. Everything goes through safeFetchHtml (public
 // addresses only, size and redirect limits), scripts are never run and only plain text is kept.
 
 export type CompetitorPage = {

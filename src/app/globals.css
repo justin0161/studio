@@ -417,9 +417,7 @@ body {
 .emp-av[data-emp="pip"] { --emp-glow: #34d399; }
 .emp-av[data-emp="bruno"] { --emp-glow: #fbbf24; }
 .emp-av[data-emp="millie"] { --emp-glow: #fb923c; }
-.emp-av[data-emp="dex"] { --emp-glow: #60a5fa; }
 .emp-av[data-emp="ziggy"] { --emp-glow: #f472b6; }
-.emp-av[data-emp="scout"] { --emp-glow: #94a3b8; }
 .emp-av[data-emp="dot"] { --emp-glow: #f87171; }
 .emp-av[data-emp="ace"] { --emp-glow: #818cf8; }
 .emp-av[data-emp="penny"] { --emp-glow: #a3e635; }
@@ -450,9 +448,7 @@ body {
 @keyframes emp-talk { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2%) rotate(-2deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-2%) rotate(2deg); } }
 @keyframes emp-tick { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: translateY(2%) rotate(3deg); } 40%, 80% { transform: rotate(0); } }
 @keyframes emp-send { 0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-8%) rotate(4deg); } 70% { transform: translateY(-2%) rotate(-1deg); } 100% { transform: translateY(0) rotate(0); } }
-@keyframes emp-scan { 0%, 100% { transform: translateX(0) rotate(0); } 30% { transform: translateX(-4%) rotate(-3deg); } 70% { transform: translateX(4%) rotate(3deg); } }
 @keyframes emp-shout { 0%, 100% { transform: scale(1) rotate(0); } 15% { transform: scale(1.05) rotate(-2deg); } 30% { transform: scale(1.02) rotate(2deg); } 45% { transform: scale(1.05) rotate(-2deg); } 60% { transform: scale(1) rotate(0); } }
-@keyframes emp-look { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-5%) rotate(-4deg); } 75% { transform: translateX(5%) rotate(4deg); } }
 @keyframes emp-throw { 0%, 100% { transform: rotate(0) translateY(0); } 20% { transform: rotate(-5deg) translateY(1%); } 35% { transform: rotate(4deg) translateY(-5%); } 55% { transform: rotate(0) translateY(0); } }
 @keyframes emp-launch { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-1%, 2%) rotate(-3deg); } 45% { transform: translate(1%, -6%) rotate(3deg); } 70% { transform: translate(0, -1%) rotate(0); } }
 @keyframes emp-call { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-2%); } }
@@ -463,9 +459,7 @@ body {
   .emp-av[data-emp="pip"] { --emp-act: emp-talk .9s ease-in-out infinite; }
   .emp-av[data-emp="bruno"] { --emp-act: emp-tick 1.4s ease-in-out infinite; }
   .emp-av[data-emp="millie"] { --emp-act: emp-send 1.1s cubic-bezier(.3,1.3,.5,1) infinite; }
-  .emp-av[data-emp="dex"] { --emp-act: emp-scan 2.2s ease-in-out infinite; }
   .emp-av[data-emp="ziggy"] { --emp-act: emp-shout .8s ease-in-out infinite; }
-  .emp-av[data-emp="scout"] { --emp-act: emp-look 2.4s ease-in-out infinite; }
   .emp-av[data-emp="dot"] { --emp-act: emp-call 1.3s ease-in-out infinite; }
   .emp-av[data-emp="ace"] { --emp-act: emp-throw 1.3s cubic-bezier(.3,1.3,.5,1) infinite; }
   .emp-av[data-emp="penny"] { --emp-act: emp-launch 1.4s cubic-bezier(.3,1.2,.5,1) infinite; }
@@ -759,13 +753,9 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .tw-stage .tw-glow1 { animation: tw-glow1 var(--tw-d) ease-out infinite both; }
 .tw-stage .tw-glow2 { animation: tw-glow2 var(--tw-d) ease-out infinite both; }
 .tw-stage .tw-glow3 { animation: tw-glow3 var(--tw-d) ease-out infinite both; }
-.tw-stage .tw-scan { animation: tw-scan 2.8s ease-in-out infinite alternate; }
 .tw-stage .tw-ring { animation: tw-ring var(--tw-d) ease-out infinite both; }
 .tw-stage .tw-slide { animation: tw-slide 6s cubic-bezier(.6,0,.3,1) infinite; }
 .tw-stage .tw-rise { animation: tw-rise 3.2s ease-out infinite both; }
-.tw-stage .tw-sweep { animation: tw-sweep 2.6s linear infinite; }
-.tw-stage .tw-ping { animation: tw-ping 2.6s ease-out infinite both; }
-.tw-stage .tw-tag { animation: tw-tag 2.6s ease-out infinite both; }
 .tw-stage .tw-shake { animation: tw-shake var(--tw-d) ease-in-out infinite; }
 .tw-stage .tw-arrow { animation: tw-arrow var(--tw-d) cubic-bezier(.5,0,.2,1) infinite both; }
 .tw-stage .tw-hit { animation: tw-hit var(--tw-d) ease-out infinite both; }
@@ -781,13 +771,9 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 @keyframes tw-glow1 { 0%, 6% { background: var(--soft); color: var(--c2); } 10%, 92% { background: var(--c2); color: #fff; } }
 @keyframes tw-glow2 { 0%, 42% { background: var(--soft); color: var(--c2); } 46%, 92% { background: var(--c2); color: #fff; } }
 @keyframes tw-glow3 { 0%, 78% { background: var(--soft); color: var(--c2); } 82%, 92% { background: var(--c2); color: #fff; } }
-@keyframes tw-scan { from { top: -8%; } to { top: 86%; } }
 @keyframes tw-ring { 0%, 8% { stroke-dashoffset: 100; } 70%, 92% { stroke-dashoffset: 8; } 100% { stroke-dashoffset: 100; } }
 @keyframes tw-slide { 0%, 22% { transform: translateY(0); } 33%, 55% { transform: translateY(-76px); } 66%, 88% { transform: translateY(-152px); } 100% { transform: translateY(-228px); } }
 @keyframes tw-rise { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80px) scale(1.15) rotate(12deg); } }
-@keyframes tw-sweep { to { transform: rotate(360deg); } }
-@keyframes tw-ping { 0% { transform: scale(.4); opacity: .7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
-@keyframes tw-tag { 0%, 8% { opacity: 0; transform: translateY(3px); } 16%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes tw-shake { 0%, 3% { transform: rotate(0); } 5% { transform: rotate(-14deg); } 7% { transform: rotate(14deg); } 9% { transform: rotate(-10deg); } 11% { transform: rotate(10deg); } 13%, 100% { transform: rotate(0); } }
 @keyframes tw-arrow { 0%, 10% { transform: translate(140%, -50%); opacity: 0; } 14% { opacity: 1; } 34%, 90% { transform: translate(-6%, -50%); opacity: 1; } 96%, 100% { transform: translate(-6%, -50%); opacity: 0; } }
 @keyframes tw-hit { 0%, 33% { transform: scale(1); opacity: 0; } 35% { opacity: .9; } 55%, 100% { transform: scale(2.6); opacity: 0; } }

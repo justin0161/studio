@@ -12,10 +12,10 @@ const f = factsFromDoc(doc, "https://waggle.caspa.website");
 
 describe("AI employees", () => {
   it("has Ghozio and seven unique teammates, and every job has someone to do it", () => {
-    expect(TEAM).toHaveLength(9);
+    expect(TEAM).toHaveLength(7);
     const all = [CASPA, ...TEAM];
-    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(10);
-    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(10);
+    for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(8);
+    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(8);
     for (const m of all) expect(m.catchphrase.length).toBeLessThan(50);
     for (const e of EMPLOYEES) expect(memberById(e.member)?.jobs).toContain(e.id);
     expect(TEAM.flatMap((m) => m.jobs).sort()).toEqual(EMPLOYEES.map((e) => e.id).sort());
@@ -82,7 +82,7 @@ describe("AI employees", () => {
     expect(j.posts[0]).toMatchObject({ platform: "instagram", text: "Hello, there", hashtags: ["Dogs", "badtag"] });
   });
 
-  it("only lets Dex change pages that exist", () => {
+  it("only lets Ace change pages that exist", () => {
     const real = f.pages[0].id;
     const r = checkSeo({ pages: [{ pageId: "nope", title: "x", description: "y" }, { pageId: real, title: "New title", description: "New description" }, { pageId: real, title: "Again", description: "Twice" }] }, f)!;
     expect(r.pages).toHaveLength(1);

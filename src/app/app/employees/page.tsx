@@ -77,7 +77,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   for (const s of scores.filter((s) => s.score < s.total)) {
     items.push({
       key: `s${s.id}`, e: byId.seo, title: `${s.name}: ${s.score} of ${s.total} search basics in place`, detail: `To fix: ${s.misses.slice(0, 2).join(" · ")}`,
-      href: "/app/employees/seo", cta: "Fix it with Dex", ready: false,
+      href: "/app/employees/seo", cta: "Fix it with Ace", ready: false,
     });
   }
   for (const w of work.filter((w) => w.status === "ready" && !w.source && w.employee !== "seo").slice(0, 4)) {
@@ -101,10 +101,9 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
       const n = reviews.filter((r) => !r.reply).length;
       return n ? (n === 1 ? "1 review to answer" : `${n} reviews to answer`) : duty.review ? "On duty, all replied" : "All replied";
     }
-    if (m.id === "dex" && scores.length) {
-      const fixes = scores.filter((s) => s.score < s.total).length;
+    if (m.id === "ace" && scores.length) {
       const left = scores[0].total - scores[0].score;
-      return fixes ? (left === 1 ? "1 thing to improve" : `${left} things to improve`) : "Your website looks good";
+      return left ? (left === 1 ? "1 thing to improve for Google" : `${left} things to improve for Google`) : "Your website looks good in Google";
     }
     if (m.id === "bruno") return items.length ? (items.length === 1 ? "1 thing on your list" : `${items.length} things on your list`) : "Everything's in order";
     const n = work.filter((w) => m.jobs.includes(w.employee)).length;

@@ -33,6 +33,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Dex and Scout retired: their jobs moved to Ace, the marketing guy.
+  async redirects() {
+    return [
+      { source: "/ai-team/dex", destination: "/ai-team/ace", permanent: true },
+      { source: "/ai-team/scout", destination: "/ai-team/ace", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
