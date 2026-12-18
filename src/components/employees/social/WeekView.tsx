@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, Plus, Film, Loader2, Send, Share2, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, GripVertical, Plus, Film, Loader2, Send, Share2, X } from "lucide-react";
 import { FORMAT_LABEL, fullCaption, type BrandKit, type SocialPiece } from "@/lib/employees/social";
 import { addDays, monthGrid, parseKey, type CalItem } from "@/lib/employees/social-calendar";
 import type { Employee } from "@/lib/employees/roster";
@@ -24,7 +24,7 @@ export function PieceThumb({ kit, piece: p, index, className }: { kit: BrandKit;
   const size = SIZES[p.format];
   const k = 0.25;
   useEffect(() => {
-    if (p.video) return;
+    if (p.video || p.image) return;
     let alive = true;
     const isVideo = p.format === "reel";
     loadAssets(kit, [p.photo, ...(isVideo ? videoPhotos(p, kit) : [])]).then((a) => {
@@ -40,7 +40,9 @@ export function PieceThumb({ kit, piece: p, index, className }: { kit: BrandKit;
   return (
     <span className={cn("relative block overflow-hidden bg-soft", className)} style={{ aspectRatio: `${size.w} / ${size.h}` }}>
       {p.video && <video src={`${p.video}#t=0.5`} muted playsInline preload="metadata" className="absolute inset-0 size-full object-cover" aria-hidden />}
-      {!p.video && <canvas ref={ref} width={size.w * k} height={size.h * k} className={cn("size-full object-cover transition-opacity", ready ? "opacity-100" : "opacity-0")} aria-hidden />}
+      {/* eslint-disable-next-line @next/next/no-img-element -- the owner's own picture */}
+      {p.image && !p.video && <img src={p.image} alt="" className="absolute inset-0 size-full object-cover" />}
+      {!p.video && !p.image && <canvas ref={ref} width={size.w * k} height={size.h * k} className={cn("size-full object-cover transition-opacity", ready ? "opacity-100" : "opacity-0")} aria-hidden />}
       {p.format === "reel" && <Film className="absolute bottom-1 end-1 size-3.5 text-white drop-shadow" />}
     </span>
   );
@@ -180,6 +182,32 @@ export function TodayCard({ e, kit, piece: p, index, date, when, locked, onPoste
   );
 }
 
+/* ------------------------------------------------------------------ drag and drop */
+
+const DRAG = "application/x-ziggy-post";
+const keyOf = (x: CalItem) => `${x.row.id}|${x.piece.id}`;
+/** Drag a post onto another day to move it there (posted ones stay where they went out). */
+function useDrop(items: CalItem[], today: string, onMoveItem?: (x: CalItem, date: string) => void) {
+  const [over, setOver] = useState("");
+  const [dragging, setDragging] = useState("");
+  const drag = (x: CalItem) => (onMoveItem && x.piece.status !== "posted" ? {
+    draggable: true,
+    onDragStart: (ev: DragEvent) => { ev.dataTransfer.setData(DRAG, keyOf(x)); ev.dataTransfer.effectAllowed = "move"; setDragging(keyOf(x)); },
+    onDragEnd: () => { setDragging(""); setOver(""); },
+  } : {});
+  const drop = (d: string) => (onMoveItem && d >= today ? {
+    onDragOver: (ev: DragEvent) => { if (ev.dataTransfer.types.includes(DRAG)) { ev.preventDefault(); ev.dataTransfer.dropEffect = "move"; if (over !== d) setOver(d); } },
+    onDragLeave: (ev: DragEvent) => { if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setOver((o) => (o === d ? "" : o)); },
+    onDrop: (ev: DragEvent) => {
+      ev.preventDefault(); setOver(""); setDragging("");
+      const k = ev.dataTransfer.getData(DRAG);
+      const x = items.find((y) => keyOf(y) === k);
+      if (x && x.date !== d) onMoveItem(x, d);
+    },
+  } : {});
+  return { over, dragging, drag, drop };
+}
+
 /* ------------------------------------------------------------------ the week */
 
 const STATUS = {
@@ -189,16 +217,18 @@ const STATUS = {
 } as const;
 const statusOf = (x: CalItem, today: string) => (x.piece.status === "posted" ? STATUS.posted : x.date < today ? STATUS.missed : STATUS.ready);
 
-function ItemRow({ e, kitFor, x, today, onOpen, onChat }: { e: Employee; kitFor: (x: CalItem) => BrandKit; x: CalItem; today: string; onOpen: (x: CalItem) => void; onChat?: (x: CalItem) => void }) {
+function ItemRow({ e, kitFor, x, today, onOpen, onChat, dragProps, lifted }: { e: Employee; kitFor: (x: CalItem) => BrandKit; x: CalItem; today: string; onOpen: (x: CalItem) => void; onChat?: (x: CalItem) => void; dragProps?: Record<string, unknown>; lifted?: boolean }) {
   const st = statusOf(x, today);
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={cn("flex items-center gap-1.5", dragProps?.draggable ? "cursor-grab active:cursor-grabbing" : "", lifted && "opacity-40")} {...dragProps}>
+      {!!dragProps?.draggable && <GripVertical aria-hidden className="hidden size-4 shrink-0 text-ink-3/60 sm:block" />}
     <button type="button" onClick={() => onOpen(x)} className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1.5 text-start transition hover:bg-soft/70", x.piece.status === "posted" && "opacity-75")}>
       <PieceThumb kit={kitFor(x)} piece={x.piece} index={x.index} className="w-11 shrink-0 rounded-lg ring-1 ring-line" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">{x.piece.headline}</span>
         <span className="block truncate text-[12.5px] text-ink-3">{FORMAT_LABEL[x.piece.format]}{x.piece.video ? " · your video" : ""}</span>
       </span>
+      {x.piece.time && <span className="hidden shrink-0 text-[12px] tabular-nums text-ink-3 sm:inline">{x.piece.time}</span>}
       <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", st.cls)}>{x.piece.status === "posted" && <CheckCircle2 className="size-3.5" />}{st.label}</span>
       <ChevronRight className="size-4 shrink-0 text-ink-3" />
     </button>
@@ -208,27 +238,28 @@ function ItemRow({ e, kitFor, x, today, onOpen, onChat }: { e: Employee; kitFor:
 }
 
 /** The next seven days, one row per day. Empty days can have a post added in a tap. */
-export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat }: {
+export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat, onMoveItem }: {
   e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
-  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void; onMoveItem?: (x: CalItem, date: string) => void;
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const dnd = useDrop(items, today, onMoveItem);
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line">
       {days.map((d) => {
         const list = items.filter((x) => x.date === d);
         const isToday = d === today;
         return (
-          <li key={d} className="flex gap-2 px-2 py-2 sm:px-3">
+          <li key={d} {...dnd.drop(d)} className={cn("flex gap-2 px-2 py-2 transition-colors sm:px-3", dnd.over === d && "bg-[#fff0f7] ring-2 ring-inset ring-[#db2777]/40 dark:bg-[#db2777]/10")}>
             <span className="w-12 shrink-0 pt-1.5 text-center">
               <span className={cn("block text-[11px] font-semibold uppercase tracking-wide", !isToday && "text-ink-3")} style={isToday ? { color: e.colors.rim } : undefined}>{isToday ? "Today" : parseKey(d).toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="block text-[16px] font-semibold tabular-nums">{parseKey(d).getDate()}</span>
             </span>
             <div className="min-w-0 flex-1">
-              {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} />)}
+              {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} dragProps={dnd.drag(x)} lifted={dnd.dragging === keyOf(x)} />)}
               {!list.length && (
                 <div className="flex min-h-14 items-center gap-2 px-2">
-                  <span className="flex-1 text-[13px] text-ink-3">Nothing planned</span>
+                  <span className="flex-1 text-[13px] text-ink-3">{dnd.over === d ? "Drop it here" : "Nothing planned"}</span>
                   {canAdd && <button type="button" onClick={() => onAdd(d)} disabled={busy} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[12.5px] font-semibold hover:bg-black/[.06] disabled:opacity-60"><Plus className="size-3.5" />Add a post</button>}
                 </div>
               )}
@@ -245,10 +276,11 @@ export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAd
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => new Date(2024, 0, d).toLocaleDateString(undefined, { weekday: "short" })); // 1 Jan 2024 was a Monday
 
 /** A month at a glance: what's ready, posted or missed on every day. Pick a day to see its posts. */
-export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat }: {
+export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat, onMoveItem }: {
   e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
-  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void; onMoveItem?: (x: CalItem, date: string) => void;
 }) {
+  const dnd = useDrop(items, today, onMoveItem);
   const t = parseKey(today);
   const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() });
   const [picked, setPicked] = useState(today);
@@ -281,24 +313,25 @@ export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, on
           const isToday = d === today;
           const on = d === picked;
           return (
-            <button key={d} type="button" role="gridcell" aria-selected={on} onClick={() => setPicked(d)}
-              aria-label={`${dayLabel(d)}: ${here.length === 1 ? "1 post" : `${here.length} posts`}`}
-              className={cn("relative flex min-h-16 flex-col items-stretch gap-1 border-b border-e border-line p-1 text-start transition sm:min-h-28 sm:p-1.5", other ? "bg-soft/40" : "bg-panel hover:bg-soft/50", on && "ring-2 ring-inset")}
-              style={on ? { ["--tw-ring-color" as string]: e.colors.rim } : undefined}>
+            <div key={d} role="gridcell" tabIndex={0} aria-selected={on} onClick={() => setPicked(d)} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setPicked(d); } }}
+              aria-label={`${dayLabel(d)}: ${here.length === 1 ? "1 post" : `${here.length} posts`}`} {...dnd.drop(d)}
+              className={cn("relative flex min-h-16 cursor-pointer flex-col items-stretch gap-1 border-b border-e border-line p-1 text-start outline-none transition focus-visible:ring-2 focus-visible:ring-inset sm:min-h-28 sm:p-1.5", other ? "bg-soft/40" : "bg-panel hover:bg-soft/50", on && "ring-2 ring-inset", dnd.over === d && "bg-[#fff0f7] ring-2 ring-inset dark:bg-[#db2777]/10")}
+              style={on || dnd.over === d ? { ["--tw-ring-color" as string]: dnd.over === d ? "#db2777" : e.colors.rim } : undefined}>
               <span className={cn("flex size-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums", other && "text-ink-3/60", isToday && "text-white")} style={isToday ? { background: e.colors.rim } : undefined}>{day.getDate()}</span>
               {/* Phones: coloured dots. Bigger screens: little previews. */}
               <span className="flex flex-wrap gap-0.5 px-0.5 sm:hidden">{here.slice(0, 4).map((x) => <span key={x.piece.id} className="size-1.5 rounded-full" style={{ background: statusOf(x, today).dot }} />)}</span>
               <span className="hidden flex-col gap-1 sm:flex">
-                {here.slice(0, 2).map((x) => (
-                  <span key={x.piece.id} className="flex items-center gap-1.5 rounded-md bg-soft/80 p-0.5 pe-1.5">
+                {here.slice(0, 3).map((x) => (
+                  <span key={x.piece.id} {...dnd.drag(x)} onClick={(ev) => { ev.stopPropagation(); onOpen(x); }} title={x.piece.status === "posted" ? x.piece.headline : `${x.piece.headline}. Drag to move it to another day.`}
+                    className={cn("flex items-center gap-1.5 rounded-md bg-soft/80 p-0.5 pe-1.5 transition hover:bg-soft", x.piece.status !== "posted" && onMoveItem && "cursor-grab active:cursor-grabbing", dnd.dragging === keyOf(x) && "opacity-40")}>
                     <PieceThumb kit={kitFor(x)} piece={x.piece} index={x.index} className="w-5 shrink-0 rounded-[3px]" />
                     <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{x.piece.headline}</span>
                     <span className="size-1.5 shrink-0 rounded-full" style={{ background: statusOf(x, today).dot }} />
                   </span>
                 ))}
-                {here.length > 2 && <span className="px-1 text-[11px] font-semibold text-ink-3">{`+${here.length - 2} more`}</span>}
+                {here.length > 3 && <span className="px-1 text-[11px] font-semibold text-ink-3">{`+${here.length - 3} more`}</span>}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>
@@ -307,7 +340,7 @@ export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, on
       <div className="p-3 sm:p-4">
         <p className="px-1 text-[14px] font-semibold">{picked === today ? `Today · ${dayLabel(picked)}` : dayLabel(picked)}</p>
         <div className="mt-1.5">
-          {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} />)}
+          {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} dragProps={dnd.drag(x)} lifted={dnd.dragging === keyOf(x)} />)}
           {!list.length && <p className="px-1 py-2 text-[13px] text-ink-3">{picked < today ? "Nothing was planned for this day." : "Nothing planned for this day yet."}</p>}
           {canAdd && picked >= today && (
             <button type="button" onClick={() => onAdd(picked)} disabled={busy} className="mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
@@ -315,6 +348,7 @@ export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, on
             </button>
           )}
         </div>
+        {onMoveItem && <p className="mt-3 hidden px-1 text-[12px] text-ink-3 sm:block">Tip: drag a post onto another day to move it.</p>}
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12px] text-ink-3">
           {Object.values(STATUS).map((st) => <span key={st.label} className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: st.dot }} />{st.label}</span>)}
         </p>

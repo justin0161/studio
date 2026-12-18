@@ -84,7 +84,19 @@ export type SocialPiece = {
   design?: number;
   /** The owner's own video for this post, used instead of Ziggy's animated one. */
   video?: string;
+  /** The owner's own picture, posted as it is instead of one of Ziggy's designs. */
+  image?: string;
+  /** When on the day it should go out ("18:30"). */
+  time?: string;
+  /** The connected accounts it's meant for. */
+  accounts?: string[];
+  /** Where Ziggy posted it, when the owner pressed Post now. */
+  published?: { account: string; url: string; at: string }[];
+  /** The owner chose the day (dragged it in the calendar), so a newer week never replaces it. */
+  pinned?: boolean;
 };
+/** A picture the owner uploaded to Ghozio (public storage URL in site-assets). */
+export const OWNER_IMAGE = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/site-assets\/[\w/.-]{10,300}$/;
 export type PieceStatus = "draft" | "approved" | "posted";
 export type PieceResults = { likes: number; comments: number; shares: number; views: number };
 export type WebSource = { url: string; title: string };
@@ -194,7 +206,8 @@ export function checkPiece(raw: unknown, photos: number, fallbackDay = 0, progre
   const day = Math.round(Number(o.day));
   return {
     id: typeof o.id === "string" && /^[a-z0-9]{2,30}$/i.test(o.id) ? o.id : pid(),
-    day: Number.isFinite(day) ? Math.min(60, Math.max(0, day)) : fallbackDay,
+    // The owner can move a post anywhere in the calendar; Ziggy's own plans stay within two months.
+    day: Number.isFinite(day) ? (progress ? Math.min(400, Math.max(-400, day)) : Math.min(60, Math.max(0, day))) : fallbackDay,
     format: format === "carousel" && slides.length < 3 ? "post" : format === "reel" && scenes.length < 2 ? "post" : format,
     platforms: platformsOf(o.platforms, format),
     idea: one(o.idea, 80) || headline,
@@ -216,10 +229,20 @@ const STATUS_SET = new Set<PieceStatus>(["draft", "approved", "posted"]);
 const count = (v: unknown) => Math.min(1e9, Math.max(0, Math.round(Number(v) || 0)));
 
 /** The owner's approval, posting date and results. Only kept when the owner saves, never from the AI. */
-function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design" | "video"> {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design" | "video" | "image" | "time" | "accounts" | "published" | "pinned"> {
+  const pub = list(o.published).map((x) => (x ?? {}) as Record<string, unknown>)
+    .filter((x) => typeof x.account === "string" && UUID_RE.test(x.account) && typeof x.url === "string" && HTTPS.test(x.url) && typeof x.at === "string" && !Number.isNaN(Date.parse(x.at)))
+    .map((x) => ({ account: x.account as string, url: (x.url as string).slice(0, 2000), at: new Date(x.at as string).toISOString() })).slice(0, 12);
+  const accounts = list(o.accounts).filter((x): x is string => typeof x === "string" && UUID_RE.test(x)).slice(0, 20);
   const design = {
     ...(o.design === 0 || o.design === 1 || o.design === 2 ? { design: o.design } : {}),
     ...(typeof o.video === "string" && OWNER_VIDEO.test(o.video) ? { video: o.video } : {}),
+    ...(typeof o.image === "string" && OWNER_IMAGE.test(o.image) ? { image: o.image } : {}),
+    ...(typeof o.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.time) ? { time: o.time } : {}),
+    ...(accounts.length ? { accounts } : {}),
+    ...(pub.length ? { published: pub } : {}),
+    ...(o.pinned === true ? { pinned: true } : {}),
   };
   const status = STATUS_SET.has(o.status as PieceStatus) ? (o.status as PieceStatus) : "draft";
   if (status === "draft") return design;

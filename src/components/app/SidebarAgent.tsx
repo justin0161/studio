@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { TEAM, type Member, type MemberId } from "@/lib/employees/roster";
-import { DESK, deskFor } from "@/lib/employees/desks";
+import { DESK, chatFor, deskFor } from "@/lib/employees/desks";
 import { cn } from "@/lib/utils";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -58,8 +58,12 @@ function groupsFor(id: MemberId, website?: WebsiteNav): Group[] {
       { label: "All enquiries", icon: Inbox, base: "/app/leads" },
     ] }];
     case "ziggy": return [
+      { title: "Your accounts", places: [
+        { label: "Overview", icon: Users, base: d, absent: ["tab", "view", "more", "panel"] },
+        { label: "Create a post", icon: Pencil, base: d, q: { tab: "create" } },
+      ] },
       { title: "Your posts", places: [
-        { label: "This week", icon: LayoutList, base: d, absent: ["view", "more", "panel"] },
+        { label: "This week", icon: LayoutList, base: d, q: { tab: "plan" }, absent: ["view", "more", "panel"] },
         { label: "Calendar", icon: CalendarRange, base: d, q: { view: "calendar" } },
       ] },
       { title: "Help Ziggy", places: [
@@ -155,7 +159,7 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
             <p className="mt-0.5 line-clamp-2 text-[11.5px] text-ink-3">{m.short}</p>
           </div>
         </div>
-        <Link href={`${deskFor(m.id)}#chat`} onClick={onNavigate}
+        <Link href={chatFor(m.id)} onClick={onNavigate}
           className="relative mt-3 flex h-8 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105"
           style={{ background: `linear-gradient(180deg, ${c.from}, ${c.to})` }}>
           <MessageCircle className="size-3.5" />{`Chat with ${m.name}`}

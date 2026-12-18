@@ -81,6 +81,11 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
   const name = `${fileSlug(kit.name)}-${index + 1}-${fileSlug(p.idea)}`;
 
   async function files(): Promise<File[]> {
+    if (p.image) {
+      const res = await fetch(p.image);
+      const blob = await res.blob();
+      return [new File([blob], `${name}.jpg`, { type: blob.type || "image/jpeg" })];
+    }
     if (!assets) return [];
     const out: File[] = [];
     for (let i = 0; i < (isVideo ? 1 : frames); i++) {
@@ -158,10 +163,12 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
 
       {/* The design */}
       <div className="relative mx-4 mt-3 overflow-hidden rounded-2xl bg-soft" style={{ aspectRatio: `${size.w} / ${size.h}`, maxHeight: isVideo || p.format === "story" ? 520 : undefined }}>
-        {p.video
+        {/* eslint-disable-next-line @next/next/no-img-element -- the owner's own picture */}
+        {p.image && !p.video ? <img src={p.image} alt={p.headline} className="mx-auto block h-full w-auto max-w-full object-contain" />
+          : p.video
           ? <video src={p.video} controls playsInline preload="metadata" className="mx-auto block h-full w-auto max-w-full bg-black" aria-label={`Your video: ${p.headline}`} />
           : <canvas ref={canvas} width={size.w} height={size.h} className={cn("mx-auto block h-full w-auto max-w-full transition-opacity", assets ? "opacity-100" : "opacity-0")} aria-label={`${FORMAT_LABEL[p.format]}: ${p.headline}`} role="img" />}
-        {!assets && !p.video && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-ink-3" /></div>}
+        {!assets && !p.video && !p.image && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-ink-3" /></div>}
         {frames > 1 && (
           <>
             <button type="button" aria-label="Previous slide" disabled={shown === 0} onClick={() => setSlide(shown - 1)} className="absolute start-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow disabled:opacity-0"><ChevronLeft className="size-5" /></button>
@@ -204,8 +211,8 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
         </label>
       )}
 
-      {/* Design switcher */}
-      {!isVideo && (
+      {/* Design switcher (the owner's own picture is posted as it is) */}
+      {!isVideo && !p.image && (
         <div className="mx-4 mt-2 flex items-center gap-1.5">
           <Palette className="size-3.5 text-ink-3" />
           {DESIGNS.map((d, i) => (
@@ -251,7 +258,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
                 {busy === "video" ? <Loader2 className="size-4 animate-spin" /> : p.video ? <Download className="size-4" /> : <Film className="size-4" />}{p.video ? "Download video" : "Make video"}
               </button>
             ) : (
-              <button type="button" onClick={download} disabled={!!busy || !assets} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
+              <button type="button" onClick={download} disabled={!!busy || (!assets && !p.image)} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
                 {busy === "download" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}{frames > 1 ? `Download ${frames} slides` : "Download"}
               </button>
             )}

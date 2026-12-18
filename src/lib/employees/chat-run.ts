@@ -10,7 +10,7 @@ import { searchGuide } from "@/lib/help/guide";
 import { BRAIN_MAX_ENTRIES, brainAnswer, brainText, guessKind, isBrainKind, rememberText, titleFrom, type BrainKind } from "@/lib/brain";
 import { loadBrain } from "@/lib/brain-load";
 import { runEmployeeJob } from "./run";
-import { deskFor } from "./desks";
+import { chatFor } from "./desks";
 import { makeSocialPlan } from "./social-run";
 import { brandKit } from "./social";
 import { briefText, factsFromDoc } from "./work";
@@ -28,7 +28,7 @@ type Reply = { body: string; card: ChatCard | null };
 const ONE: Record<string, string> = { post: "post", carousel: "carousel", reel: "short video", story: "story" };
 const MANY: Record<string, string> = { post: "posts", carousel: "carousels", reel: "short videos", story: "stories" };
 // Each teammate's chat is at the top of their own page.
-const chatHref = (m: MemberId) => `${deskFor(m)}#chat`;
+const chatHref = (m: MemberId) => chatFor(m);
 
 export async function loadChats(supabase: SupabaseClient, ctx: AppContext, siteId: string | null, member?: MemberId, limit = 200): Promise<ChatMessage[]> {
   let q = supabase.from("employee_chats").select(COLS).eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(limit);

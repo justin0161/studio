@@ -35,6 +35,10 @@ type Props = {
   settings: SocialSettings;
   /** Opened from the sidebar on one part of the studio. */
   initialView?: string; initialMore?: string; initialPanel?: string;
+  /** Inside Ziggy's hub, which already shows who he is. */
+  embedded?: boolean;
+  /** Posts written in the hub's composer, to add to the calendar. */
+  incoming?: WorkRow[];
 };
 type Busy = "" | "week" | "one" | "ideas" | "trends";
 type MakeExtra = { topic?: string; trend?: SocialTrend; photo?: number; review?: number; date?: string; video?: string };
@@ -55,6 +59,11 @@ export function SocialStudio(props: Props) {
   const [now] = useState(() => new Date());
   const today = dateKey(now);
   const [work, setWork] = useState(props.work);
+  const [seenIncoming, setSeenIncoming] = useState(props.incoming);
+  if (props.incoming !== seenIncoming) {
+    setSeenIncoming(props.incoming);
+    setWork((w) => [...(props.incoming ?? []).filter((r) => !w.some((x) => x.id === r.id)), ...w]);
+  }
   const [preview, setPreview] = useState(props.preview);
   const [topic, setTopic] = useState("");
   const [focus, setFocus] = useState(false);
@@ -256,7 +265,8 @@ export function SocialStudio(props: Props) {
   const chatItem = chat && chat !== "studio" ? items.find((x) => x.row.id === chat.row && x.piece.id === chat.piece) ?? null : null;
   const canChat = !props.locked && !!kit && !!props.siteId;
   const chatAbout = canChat ? (x: CalItem) => { setChatFirst(""); setChat({ row: x.row.id, piece: x.piece.id }); } : undefined;
-  const moveItem = (x: CalItem, d: string) => setPiece(x.row.id, x.piece.id, (p) => ({ ...p, day: Math.max(0, Math.min(60, daysBetween(dateKey(new Date(x.row.base)), d))) }));
+  // Moving a post (dragged in the calendar, or a new date picked): the owner's choice, so it stays put.
+  const moveItem = (x: CalItem, d: string) => setPiece(x.row.id, x.piece.id, (p) => ({ ...p, day: Math.max(-400, Math.min(400, daysBetween(dateKey(new Date(x.row.base)), d))), pinned: true }));
   const closeChat = useCallback(() => setChat(null), []);
 
   const selRow = sel ? rows.find((r) => r.id === sel.row) : undefined;
@@ -276,19 +286,21 @@ export function SocialStudio(props: Props) {
     : settings.autopilot ? "I'll plan your week as soon as you're ready." : e.hello);
 
   return (
-    <div className="animate-fade-up">
-      <Link href="/app/employees" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />AI team</Link>
+    <div className={props.embedded ? "" : "animate-fade-up"}>
+      {!props.embedded && <Link href="/app/employees" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />AI team</Link>}
 
       {/* Ziggy */}
       <section className="relative overflow-hidden rounded-[28px] px-4 py-5 ring-1 ring-line sm:px-6" style={{ background: `radial-gradient(120% 160% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 62%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 size-72 rounded-full blur-3xl" style={{ background: `${e.colors.from}2e` }} />
         <div className="relative flex items-start gap-3 sm:gap-5">
-          <EmployeeAvatar id={e.member} mood={busy ? "working" : made ? "happy" : "idle"} className="size-16 shrink-0 sm:size-24" />
+          {!props.embedded && <EmployeeAvatar id={e.member} mood={busy ? "working" : made ? "happy" : "idle"} className="size-16 shrink-0 sm:size-24" />}
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[1.9rem]">{e.name}</h1>
-                <p className="text-[13px] font-semibold" style={{ color: e.colors.rim }}>{e.role}</p>
+                {props.embedded
+                  ? <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em]">Ziggy&apos;s plan for you</h2>
+                  : <><h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[1.9rem]">{e.name}</h1>
+                    <p className="text-[13px] font-semibold" style={{ color: e.colors.rim }}>{e.role}</p></>}
               </div>
               {!props.locked && kit && (
                 <button type="button" onClick={() => setPanel("settings")} aria-label="Ziggy's settings" title="Settings"
@@ -421,11 +433,11 @@ export function SocialStudio(props: Props) {
                     </Box>
                   ) : null}
                   <div className="mt-4">
-                    <WeekAgenda e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} />
+                    <WeekAgenda e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} onMoveItem={!blocked ? moveItem : undefined} />
                   </div>
                 </>
               ) : (
-                <CalendarView e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} />
+                <CalendarView e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} onMoveItem={!blocked ? moveItem : undefined} />
               )}
             </section>
           )}
@@ -539,7 +551,7 @@ export function SocialStudio(props: Props) {
               canRemix={!props.locked && props.live && !!selRow.id && selPiece.status !== "posted"} canTrack={!props.locked && !!selRow.id && props.canEdit}
               videos={videos} date={pieceDate(selRow.base, selPiece.day)}
               minDate={[today, dateKey(new Date(selRow.base))].sort()[1]}
-              onMove={selRow.id && props.canEdit ? (d) => setPiece(selRow.id, selPiece.id, (p) => ({ ...p, day: Math.max(0, Math.min(60, daysBetween(dateKey(new Date(selRow.base)), d))) })) : undefined}
+              onMove={selRow.id && props.canEdit ? (d) => setPiece(selRow.id, selPiece.id, (p) => ({ ...p, day: Math.max(-400, Math.min(400, daysBetween(dateKey(new Date(selRow.base)), d))), pinned: true })) : undefined}
               onChange={(np) => setPiece(selRow.id, selPiece.id, () => np)}
               onRemove={() => { updateRow(selRow.id, (pl) => ({ ...pl, pieces: pl.pieces.filter((x) => x.id !== selPiece.id) })); setPanel(""); }}
               onRemix={(ask) => remix(selRow, selPiece, ask)} />
@@ -599,7 +611,7 @@ export function SocialStudio(props: Props) {
                 ))}
               </div>
             </div>
-            <p className="rounded-xl bg-soft px-4 py-3 text-[12.5px] text-ink-3">Nothing is ever posted without you. Automatic posting is coming once Instagram and Facebook can be connected to Ghozio.</p>
+            <p className="rounded-xl bg-soft px-4 py-3 text-[12.5px] text-ink-3">Nothing is ever posted without you. Posting by itself at the time you pick is coming soon.</p>
           </div>
         </Sheet>
       )}

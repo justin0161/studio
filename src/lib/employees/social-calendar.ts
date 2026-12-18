@@ -44,7 +44,7 @@ export function calendarItems(rows: PlanRow[]): CalItem[] {
     row.plan.pieces.forEach((piece, index) => {
       const date = pieceDate(row.base, piece.day);
       const posted = piece.status === "posted";
-      if (!posted && isWeek(row) && covered.some((c) => c.i < i && date >= c.from && date <= c.to)) return;
+      if (!posted && !piece.pinned && isWeek(row) && covered.some((c) => c.i < i && date >= c.from && date <= c.to)) return;
       // The same post saved twice (an older studio added single posts to the week as well).
       const sig = `${date}|${piece.headline}|${piece.caption.slice(0, 80)}`;
       if (seen.has(sig)) return;

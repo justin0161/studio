@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight, BookOpen, CheckCircle2, MessageCircle, MessageSquareText, Send, Star } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { deskFor } from "@/lib/employees/desks";
+import { chatFor, deskFor } from "@/lib/employees/desks";
 import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/employees/briefing";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
@@ -23,7 +23,7 @@ type Item = { key: string; e: Employee; title: string; detail: string; href: str
 export default async function EmployeesPage({ searchParams }: { searchParams: Promise<{ view?: string; with?: string }> }) {
   const sp = await searchParams;
   // The old team chat: each teammate's chat is now at the top of their own page.
-  if (sp.view === "chat") redirect(isChatMember(sp.with) ? `${deskFor(sp.with)}#chat` : "/app/ghozio");
+  if (sp.view === "chat") redirect(isChatMember(sp.with) ? chatFor(sp.with) : "/app/ghozio");
   const ctx = await getContext();
   const supabase = await createClient();
   const editor = canEdit(ctx.role);
@@ -234,7 +234,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                     <span className="size-1.5 rounded-full" style={{ background: m.colors.rim }} />{caspa ? "Always here to help" : status(m)}
                   </span>
                   <span className="flex flex-wrap gap-2">
-                    <Link href={`${deskOf(m)}#chat`} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
+                    <Link href={chatFor(m.id)} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
                     {caspa ? (
                       <Link href="/app/ghozio" className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></Link>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (

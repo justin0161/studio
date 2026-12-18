@@ -8,3 +8,6 @@ export const DESK: Partial<Record<MemberId, string>> = {
 
 /** Where a teammate works (their desk), for links to them. */
 export const deskFor = (id: MemberId) => DESK[id] ?? "/app/employees";
+
+/** Where to chat with a teammate: the chat at the top of their page (Ziggy's is in his calendar). */
+export const chatFor = (id: MemberId) => (id === "ziggy" ? "/app/employees/social?tab=plan#chat" : `${deskFor(id)}#chat`);

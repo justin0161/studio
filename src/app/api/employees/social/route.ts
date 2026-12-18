@@ -12,6 +12,8 @@ import { factsFromDoc } from "@/lib/employees/work";
 import { brainFor } from "@/lib/brain-load";
 import { kitWithExtras, loadSocialExtras, makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
+import { NEEDS_AI, checkCompose, composePrompt, isComposeMode, offlineHashtags, offlineQuestion, offlineShorter, offlineWrite } from "@/lib/social/compose";
+import { isAccountPlatform } from "@/lib/social/platforms";
 import {
   brandKit, mediaKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
   type SocialPlatform, type SocialTrend, type TrendReport,
@@ -71,7 +73,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  if (!["plan", "ideas", "trends", "remix"].includes(action)) return err(400, "Unknown action.");
+  // A post the owner wrote in the composer goes into the calendar (one post, on the day they chose).
+  if (action === "add") {
+    const plan = checkPlan({ title: str(b.title, 80) || "Your post", summary: "", pieces: [b.piece] }, Math.max(1, photos), true);
+    if (!plan) return err(400, "Write something first.");
+    const { data: saved, error } = await supabase.from("employee_work").insert({
+      workspace_id: ctx.workspace.id, site_id: row.id, employee: "social", title: plan.title.slice(0, 200), result: plan, live: false, status: "ready",
+    }).select("id,created_at").maybeSingle();
+    if (error || !saved) return err(500, "Couldn't save your post. Try again.");
+    return NextResponse.json({ workId: saved.id, created_at: saved.created_at, plan });
+  }
+
+  if (!["plan", "ideas", "trends", "remix", "compose"].includes(action)) return err(400, "Unknown action.");
   f.brain = await brainFor(supabase, ctx.workspace.id, site.id, `${topic} ${str(b.ask, 600)} social media`);
   try { await checkAiAllowed(supabase, ctx, { costOnly: true }); }
   catch (e) { if (e instanceof LimitError) return err(429, e.message); throw e; }
@@ -110,6 +123,27 @@ export async function POST(req: Request) {
       } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
     } else await usage({ model: "demo", success: true });
     return NextResponse.json({ ideas: templateIdeas(f), live: false, fallback: live });
+  }
+
+  /* -------- help in the composer */
+  if (action === "compose") {
+    const mode = isComposeMode(b.mode) ? b.mode : null;
+    const text = str(b.text, 5000);
+    const on = (Array.isArray(b.on) ? b.on : []).filter(isAccountPlatform);
+    if (!mode) return err(400, "Unknown help.");
+    if (mode !== "write" && !text) return err(400, "Write something first, then Ziggy can help.");
+    if (live) {
+      try {
+        const r = await claudeTask({ model, ...composePrompt(f, mode, text, topic, on), maxTokens: 1500 });
+        const out = checkCompose(r.json, mode);
+        await usage({ model: r.model, input: r.input, output: r.output, success: !!out });
+        if (out) return NextResponse.json({ ...out, live: true });
+      } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
+    }
+    if (NEEDS_AI.includes(mode)) return err(503, "Rewriting needs live AI, which isn't switched on yet. You can still edit the words yourself.");
+    await usage({ model: "demo", success: true });
+    if (mode === "hashtags") return NextResponse.json({ hashtags: offlineHashtags(f, text), live: false });
+    return NextResponse.json({ text: mode === "write" ? offlineWrite(f, topic) : mode === "shorter" ? offlineShorter(text) : offlineQuestion(text), live: false });
   }
 
   /* -------- remix one piece */
