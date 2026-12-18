@@ -30,6 +30,7 @@ const looksLikeUi = (s) => {
   if (/^[a-z0-9_.:/#@-]+$/.test(t)) return false; // ids, paths, tokens, class names
   if (/^(https?:|mailto:|tel:|\/|\.|#|--|@)/.test(t)) return false;
   if (/^[a-z][a-z0-9-]*(\s+[a-z0-9:/[\]().%-]+)+$/.test(t) && /(^|\s)(flex|grid|text-|bg-|px-|py-|p-|m[xytrbl]?-|w-|h-|size-|rounded|border|ring|gap-|items-|justify-|font-|leading-|tracking-|shadow|hidden|block|inline|absolute|relative|fixed|sticky|top-|left-|right-|bottom-|z-|opacity|transition|duration|hover:|focus|group|sm:|md:|lg:|min-|max-|overflow|truncate|shrink|grow|col-|row-|animate|cursor|select|pointer|aspect|object|whitespace|underline|uppercase)/.test(t)) return false;
+  if (/^([a-z][a-z0-9]*-)[a-z0-9-]+(\s+\1[a-z0-9-]+)*$/.test(t)) return false; // css class lists such as "d3-coin-face d3-coin-back"
   if (/^[A-Z_]+$/.test(t)) return false;
   if (/^[A-Z][a-z]+\/[A-Za-z_]+$/.test(t)) return false; // time zones
   if (/^[A-Z][a-z]+(?:[A-Z][a-z]+)+$/.test(t)) return false; // schema.org types such as BarOrPub
@@ -59,7 +60,7 @@ function propName(node) {
 }
 
 function insideNonUi(node) {
-  for (let n = node.parent, depth = 0; n && depth < 6; n = n.parent, depth++) {
+  for (let c = node, n = node.parent, depth = 0; n && depth < 6; c = n, n = n.parent, depth++) {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return true;
     if (ts.isCallExpression(n)) {
       const callee = n.expression.getText();
@@ -68,7 +69,8 @@ function insideNonUi(node) {
     if (ts.isNewExpression(n)) return true;
     if (ts.isElementAccessExpression(n)) return true;
     if (ts.isBinaryExpression(n) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(n.operatorToken.kind)) return true;
-    if (ts.isCaseClause(n)) return true;
+    // Only the case label itself is code; the statements inside a case can say things.
+    if (ts.isCaseClause(n) && n.expression === c) return true;
     if (ts.isTypeNode(n) || ts.isLiteralTypeNode(n)) return true;
     if (ts.isJsxAttribute(n)) return NOT_UI_PROPS.has(n.name.getText());
     if (ts.isPropertyAssignment(n) && NOT_UI_PROPS.has(n.name.getText().replace(/["']/g, ""))) return true;

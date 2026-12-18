@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, Crown, ExternalLink, LayoutList, Lightbulb, Loader2, PartyPopper, Plus, Settings2, Sparkles, TrendingUp, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, MessageCircle, CalendarDays, Camera, Check, Crown, ExternalLink, LayoutList, Lightbulb, Loader2, PartyPopper, Plus, Settings2, Sparkles, TrendingUp, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, employeeById, type SocialResult } from "@/lib/employees/roster";
 import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, learnFrom, mediaKit, type BrandKit, type MediaChoice, type ReviewQuote, type SocialIdea, type SocialPiece, type SocialPlan, type SocialPlatform, type SocialSettings, type SocialTrend, type TrendReport } from "@/lib/employees/social";
@@ -11,6 +11,7 @@ import type { WorkRow } from "@/lib/employees/briefing";
 import { PieceCard } from "./PieceCard";
 import { AutoComingSoon, PhotoLibrary, ReviewPicks, WhatWorks } from "./StudioExtras";
 import { CalendarView, Sheet, TodayCard, UpgradeLink, WeekAgenda, dayLabel } from "./WeekView";
+import { ZiggyChat } from "./ZiggyChat";
 import { saveSocialSettings, type SocialPhoto } from "@/app/actions/social";
 import { cn, formatDateTime } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
@@ -68,6 +69,10 @@ export function SocialStudio(props: Props) {
   const [panel, setPanel] = useState<"" | "piece" | "settings">("");
   const [sel, setSel] = useState<{ row: string | null; piece: string } | null>(null);
   const [view, setView] = useState<"week" | "calendar">("week");
+  // Chatting with Ziggy: about the whole studio, or about one post.
+  const [chat, setChat] = useState<{ row: string | null; piece: string } | "studio" | null>(null);
+  const [chatFirst, setChatFirst] = useState("");
+  const [ask, setAsk] = useState("");
   const [more, setMore] = useState<"photos" | "reviews" | "results">("photos");
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const moreRef = useRef<HTMLElement>(null);
@@ -226,6 +231,12 @@ export function SocialStudio(props: Props) {
   const markPosted = (x: CalItem) => setPiece(x.row.id, x.piece.id, (p) => ({ ...p, status: "posted", postedAt: new Date().toISOString() }));
   const addFor = (date: string) => makePlan(1, { date });
 
+  const chatItem = chat && chat !== "studio" ? items.find((x) => x.row.id === chat.row && x.piece.id === chat.piece) ?? null : null;
+  const canChat = !props.locked && !!kit && !!props.siteId;
+  const chatAbout = canChat ? (x: CalItem) => { setChatFirst(""); setChat({ row: x.row.id, piece: x.piece.id }); } : undefined;
+  const moveItem = (x: CalItem, d: string) => setPiece(x.row.id, x.piece.id, (p) => ({ ...p, day: Math.max(0, Math.min(60, daysBetween(dateKey(new Date(x.row.base)), d))) }));
+  const closeChat = useCallback(() => setChat(null), []);
+
   const selRow = sel ? rows.find((r) => r.id === sel.row) : undefined;
   const selPiece = selRow?.plan.pieces.find((p) => p.id === sel?.piece);
   const selIndex = selRow && selPiece ? selRow.plan.pieces.indexOf(selPiece) : 0;
@@ -266,6 +277,18 @@ export function SocialStudio(props: Props) {
               {busy && <span className="mt-1.5 inline-flex shrink-0 gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full" style={{ background: e.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>}
               <span>{say}</span>
             </div>
+            {canChat && settings.media && (
+              <form onSubmit={(ev) => { ev.preventDefault(); setChatFirst(ask.trim()); setAsk(""); setChat("studio"); }} className="mt-2.5 flex max-w-2xl items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <MessageCircle className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+                  <input value={ask} onChange={(ev) => setAsk(ev.target.value)} maxLength={600} aria-label="Message Ziggy" placeholder="Ask Ziggy for anything…"
+                    className="w-full rounded-full border border-line bg-panel py-2.5 pe-4 ps-10 text-[15px] outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/10" />
+                </div>
+                <button type="submit" aria-label={ask.trim() ? "Send" : "Open chat"} className="flex size-10 shrink-0 items-center justify-center rounded-full text-white" style={{ background: e.colors.rim }}>
+                  {ask.trim() ? <ArrowUp className="size-5" /> : <MessageCircle className="size-5" />}
+                </button>
+              </form>
+            )}
 
             {!props.locked && kit && settings.media && (
               <div className="mt-4">
@@ -368,7 +391,7 @@ export function SocialStudio(props: Props) {
                 <>
                   {up ? (
                     <TodayCard e={e} kit={kitFor(up.item)} piece={up.item.piece} index={up.item.index} date={up.item.date} when={up.when} locked={props.locked}
-                      onPosted={() => markPosted(up.item)} onOpen={() => openItem(up.item)} />
+                      onPosted={() => markPosted(up.item)} onOpen={() => openItem(up.item)} onChat={chatAbout ? () => chatAbout(up.item) : undefined} />
                   ) : items.length > 0 ? (
                     <Box className="flex items-center gap-3 p-5">
                       <PartyPopper className="size-6 shrink-0" style={{ color: e.colors.rim }} />
@@ -376,11 +399,11 @@ export function SocialStudio(props: Props) {
                     </Box>
                   ) : null}
                   <div className="mt-4">
-                    <WeekAgenda e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} />
+                    <WeekAgenda e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} />
                   </div>
                 </>
               ) : (
-                <CalendarView e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} />
+                <CalendarView e={e} kitFor={kitFor} items={items} today={today} canAdd={!blocked && !!settings.media} busy={!!busy} onOpen={openItem} onAdd={addFor} onChat={chatAbout} />
               )}
             </section>
           )}
@@ -480,6 +503,16 @@ export function SocialStudio(props: Props) {
       {panel === "piece" && selRow && selPiece && kit && (
         <Sheet title={dayLabel(pieceDate(selRow.base, selPiece.day))} onClose={closePanel}>
           <div className="py-4">
+            {canChat && selRow.id && (
+              <button type="button" onClick={() => chatAbout?.({ row: selRow, piece: selPiece, index: selIndex, date: pieceDate(selRow.base, selPiece.day) })}
+                className="mx-4 mb-3 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl p-2.5 pe-4 text-start ring-1 ring-line transition hover:bg-soft/60" style={{ background: e.colors.soft }}>
+                <EmployeeAvatar id="ziggy" className="size-11" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold">Chat with Ziggy about this post</span>
+                  <span className="block text-[12.5px] text-ink-3">Tell me what to change and I&apos;ll do it.</span>
+                </span>
+              </button>
+            )}
             <PieceCard bare e={e} kit={kitFor({ row: selRow })} piece={selPiece} index={selIndex} dayLabel="" locked={props.locked}
               canRemix={!props.locked && props.live && !!selRow.id && selPiece.status !== "posted"} canTrack={!props.locked && !!selRow.id && props.canEdit}
               videos={videos} date={pieceDate(selRow.base, selPiece.day)}
@@ -491,6 +524,21 @@ export function SocialStudio(props: Props) {
             {props.locked && <div className="px-4 pt-2"><UpgradeLink e={e} plan={AI_TEAM_PLAN} /></div>}
           </div>
         </Sheet>
+      )}
+
+      {chat && kit && props.siteId && (chat === "studio" || chatItem) && (
+        <ZiggyChat key={chat === "studio" ? "studio" : `${chat.row}-${chat.piece}`} e={e} siteId={props.siteId} today={today}
+          focus={chatItem ? { item: chatItem, kit: kitFor(chatItem) } : null}
+          photos={chatItem ? kitFor(chatItem).photos.length : 0} live={props.live} canEdit={props.canEdit} busy={!!busy} first={chatFirst} next={up?.item ?? null}
+          onClose={closeChat}
+          onPiece={(x, np) => setPiece(x.row.id, x.piece.id, () => np)}
+          onMove={moveItem}
+          onRemove={(x) => updateRow(x.row.id, (pl) => ({ ...pl, pieces: pl.pieces.filter((y) => y.id !== x.piece.id) }))}
+          onRemix={(x, a) => remix(x.row, x.piece, a)}
+          onOpen={(x) => { setChat(null); openItem(x); }}
+          onWeek={() => void makePlan(7)}
+          onPost={(topic) => void makePlan(1, { topic })}
+          onCalendar={() => setView("calendar")} />
       )}
 
       {panel === "settings" && (

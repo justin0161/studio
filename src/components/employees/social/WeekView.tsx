@@ -9,6 +9,7 @@ import { addDays, monthGrid, parseKey, type CalItem } from "@/lib/employees/soci
 import type { Employee } from "@/lib/employees/roster";
 import { SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, loadAssets, pieceFiles, saveBlob, videoPhotos } from "./render";
 import { cn } from "@/lib/utils";
+import { ZiggyFace } from "./ZiggyChat";
 
 const subscribe = () => () => {};
 const canShareFiles = () => {
@@ -54,9 +55,9 @@ export function dayLabel(date: string, style: "long" | "short" = "long") {
 
 type Stage = "" | "making" | "ready" | "shared" | "saved";
 
-export function TodayCard({ e, kit, piece: p, index, date, when, locked, onPosted, onOpen }: {
+export function TodayCard({ e, kit, piece: p, index, date, when, locked, onPosted, onOpen, onChat }: {
   e: Employee; kit: BrandKit; piece: SocialPiece; index: number; date: string; when: "today" | "next" | "late"; locked: boolean;
-  onPosted: () => void; onOpen: () => void;
+  onPosted: () => void; onOpen: () => void; onChat?: () => void;
 }) {
   const canShare = useSyncExternalStore(subscribe, canShareFiles, () => false);
   const [stage, setStage] = useState<Stage>("");
@@ -125,9 +126,12 @@ export function TodayCard({ e, kit, piece: p, index, date, when, locked, onPoste
   return (
     <div className="overflow-hidden rounded-[26px] bg-panel shadow-card ring-1 ring-line">
       <div className="flex flex-col gap-5 p-4 sm:flex-row sm:p-5">
-        <button type="button" onClick={onOpen} className="mx-auto w-44 shrink-0 overflow-hidden rounded-2xl ring-1 ring-line sm:mx-0 sm:w-48" aria-label="Open this post">
-          <PieceThumb kit={kit} piece={p} index={index} />
-        </button>
+        <div className="relative mx-auto w-44 shrink-0 sm:mx-0 sm:w-48">
+          <button type="button" onClick={onOpen} className="block w-full overflow-hidden rounded-2xl ring-1 ring-line" aria-label="Open this post">
+            <PieceThumb kit={kit} piece={p} index={index} />
+          </button>
+          {onChat && <ZiggyFace onClick={onChat} className="absolute -bottom-3 -end-3 size-12" />}
+        </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="flex flex-wrap items-center gap-2">
             <span className="rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-white" style={{ background: e.colors.rim }}>{label}</span>
@@ -185,10 +189,11 @@ const STATUS = {
 } as const;
 const statusOf = (x: CalItem, today: string) => (x.piece.status === "posted" ? STATUS.posted : x.date < today ? STATUS.missed : STATUS.ready);
 
-function ItemRow({ e, kitFor, x, today, onOpen }: { e: Employee; kitFor: (x: CalItem) => BrandKit; x: CalItem; today: string; onOpen: (x: CalItem) => void }) {
+function ItemRow({ e, kitFor, x, today, onOpen, onChat }: { e: Employee; kitFor: (x: CalItem) => BrandKit; x: CalItem; today: string; onOpen: (x: CalItem) => void; onChat?: (x: CalItem) => void }) {
   const st = statusOf(x, today);
   return (
-    <button type="button" onClick={() => onOpen(x)} className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-start transition hover:bg-soft/70", x.piece.status === "posted" && "opacity-75")}>
+    <div className="flex items-center gap-1.5">
+    <button type="button" onClick={() => onOpen(x)} className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1.5 text-start transition hover:bg-soft/70", x.piece.status === "posted" && "opacity-75")}>
       <PieceThumb kit={kitFor(x)} piece={x.piece} index={x.index} className="w-11 shrink-0 rounded-lg ring-1 ring-line" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">{x.piece.headline}</span>
@@ -197,13 +202,15 @@ function ItemRow({ e, kitFor, x, today, onOpen }: { e: Employee; kitFor: (x: Cal
       <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", st.cls)}>{x.piece.status === "posted" && <CheckCircle2 className="size-3.5" />}{st.label}</span>
       <ChevronRight className="size-4 shrink-0 text-ink-3" />
     </button>
+    {onChat && <ZiggyFace onClick={() => onChat(x)} className="size-9" />}
+    </div>
   );
 }
 
 /** The next seven days, one row per day. Empty days can have a post added in a tap. */
-export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd }: {
+export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat }: {
   e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
-  onOpen: (x: CalItem) => void; onAdd: (date: string) => void;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void;
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   return (
@@ -218,7 +225,7 @@ export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAd
               <span className="block text-[16px] font-semibold tabular-nums">{parseKey(d).getDate()}</span>
             </span>
             <div className="min-w-0 flex-1">
-              {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} />)}
+              {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} />)}
               {!list.length && (
                 <div className="flex min-h-14 items-center gap-2 px-2">
                   <span className="flex-1 text-[13px] text-ink-3">Nothing planned</span>
@@ -238,9 +245,9 @@ export function WeekAgenda({ e, kitFor, items, today, canAdd, busy, onOpen, onAd
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => new Date(2024, 0, d).toLocaleDateString(undefined, { weekday: "short" })); // 1 Jan 2024 was a Monday
 
 /** A month at a glance: what's ready, posted or missed on every day. Pick a day to see its posts. */
-export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd }: {
+export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, onAdd, onChat }: {
   e: Employee; kitFor: (x: CalItem) => BrandKit; items: CalItem[]; today: string; canAdd: boolean; busy: boolean;
-  onOpen: (x: CalItem) => void; onAdd: (date: string) => void;
+  onOpen: (x: CalItem) => void; onAdd: (date: string) => void; onChat?: (x: CalItem) => void;
 }) {
   const t = parseKey(today);
   const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() });
@@ -300,7 +307,7 @@ export function CalendarView({ e, kitFor, items, today, canAdd, busy, onOpen, on
       <div className="p-3 sm:p-4">
         <p className="px-1 text-[14px] font-semibold">{picked === today ? `Today · ${dayLabel(picked)}` : dayLabel(picked)}</p>
         <div className="mt-1.5">
-          {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} />)}
+          {list.map((x) => <ItemRow key={`${x.row.id}-${x.piece.id}`} e={e} kitFor={kitFor} x={x} today={today} onOpen={onOpen} onChat={onChat} />)}
           {!list.length && <p className="px-1 py-2 text-[13px] text-ink-3">{picked < today ? "Nothing was planned for this day." : "Nothing planned for this day yet."}</p>}
           {canAdd && picked >= today && (
             <button type="button" onClick={() => onAdd(picked)} disabled={busy} className="mt-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold text-white disabled:opacity-60" style={{ background: e.colors.rim }}>
