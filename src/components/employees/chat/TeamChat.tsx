@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUp, Briefcase, CalendarRange, Crown, MessageCircle, Send, Square, Trash2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
@@ -10,6 +11,7 @@ import { CompetitorsOut, ReceptionOut, EnquiryOut, ReviewOut, SeoOut } from "@/c
 import { AI_TEAM_PLAN, employeeById, isAlwaysOn, type AdsResult, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
 import { CHAT_MEMBERS, CHIPS, INTRO, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { FORMAT_LABEL } from "@/lib/employees/social";
+import { deskFor } from "@/lib/employees/desks";
 import { cn } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
 
@@ -20,6 +22,9 @@ type Props = {
   statuses: Record<string, string>;
   unlocked: boolean; canEdit: boolean; guest: boolean;
   siteId: string | null;
+  /** Just one conversation, with no list of chats (Ghozio's own page). */
+  solo?: MemberId;
+  className?: string;
 };
 
 const ME = "#f23c57";
@@ -68,8 +73,9 @@ function Rich({ text }: { text: string }) {
 /* ------------------------------------------------------------------ the chat */
 
 export function TeamChat(props: Props) {
+  const router = useRouter();
   const [messages, setMessages] = useState(props.messages);
-  const [open, setOpen] = useState<MemberId | null>(props.initial);
+  const [open, setOpen] = useState<MemberId | null>(props.solo ?? props.initial);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState<MemberId | null>(null);
   const [error, setError] = useState("");
@@ -102,6 +108,8 @@ export function TeamChat(props: Props) {
   }, [open, lastId, busy]);
 
   function choose(id: MemberId | null) {
+    // On a single chat, another teammate's chat opens in the team chat.
+    if (props.solo) { if (id && id !== props.solo) window.location.assign(`/app/employees?view=chat&with=${id}`); return; }
     setOpen(id); setError(""); setText("");
     const url = id ? `/app/employees?view=chat&with=${id}` : "/app/employees?view=chat";
     try { window.history.replaceState(null, "", url); } catch { /* ignore */ }
@@ -119,6 +127,8 @@ export function TeamChat(props: Props) {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Something went wrong. Please try again."); setMessages((m) => m.filter((x) => x.id !== temp.id)); setText(body); return; }
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...(j.user ? [j.user] : [temp]), ...(j.replies ?? [])]);
+      // On Ghozio's page, what he knows is shown above the chat: keep it up to date.
+      if (props.solo) router.refresh();
     } catch {
       setError("You seem to be offline. Check your connection and try again.");
       setMessages((m) => m.filter((x) => x.id !== temp.id)); setText(body);
@@ -135,9 +145,9 @@ export function TeamChat(props: Props) {
   const lockedChat = !!open && !isAlwaysOn(open) && !props.unlocked;
 
   return (
-    <div className="flex h-[calc(100dvh-13.5rem)] min-h-[480px] overflow-hidden rounded-[26px] bg-panel shadow-card ring-1 ring-line lg:h-[calc(100dvh-12.5rem)]">
+    <div className={cn("flex overflow-hidden rounded-[26px] bg-panel shadow-card ring-1 ring-line", props.className ?? "h-[calc(100dvh-13.5rem)] min-h-[480px] lg:h-[calc(100dvh-12.5rem)]")}>
       {/* Conversations */}
-      <aside className={cn("w-full shrink-0 flex-col border-line md:flex md:w-[320px] md:border-e", open ? "hidden" : "flex")} aria-label="Chats">
+      {!props.solo && <aside className={cn("w-full shrink-0 flex-col border-line md:flex md:w-[320px] md:border-e", open ? "hidden" : "flex")} aria-label="Chats">
         <div className="flex items-center justify-between px-5 pb-2 pt-5">
           <h2 className="text-[22px] font-bold tracking-tight">Chat</h2>
           <MessageCircle className="size-5 text-ink-3" />
@@ -173,7 +183,7 @@ export function TeamChat(props: Props) {
           })}
         </ul>
         <p className="border-t border-line px-5 py-3 text-[12px] leading-snug text-ink-3">Nothing is sent or posted without you. Drafts written by AI can make mistakes, so check them first.</p>
-      </aside>
+      </aside>}
 
       {/* The conversation */}
       <section className={cn("min-w-0 flex-1 flex-col", open ? "flex" : "hidden md:flex")} aria-label={open ? `Chat with ${memberOf(open).name}` : "Chat"}>
@@ -186,12 +196,12 @@ export function TeamChat(props: Props) {
         ) : (() => {
           const m = memberOf(open);
           const grad = `linear-gradient(135deg, ${m.colors.from}, ${m.colors.to})`;
-          const desk = m.jobs[0] ? `/app/employees/${m.jobs[0]}` : open === "bruno" ? "/app/workflows" : null;
+          const desk = props.solo ? null : open === "caspa" ? null : deskFor(open);
           return (
             <>
               {/* Header */}
               <header className="flex items-center gap-3 border-b border-line px-3 py-2.5 sm:px-4">
-                <button type="button" onClick={() => choose(null)} aria-label="Back to chats" className="flex size-9 items-center justify-center rounded-full hover:bg-soft md:hidden"><ArrowLeft className="size-5" /></button>
+                <button type="button" onClick={() => choose(null)} aria-label="Back to chats" className={cn("flex size-9 items-center justify-center rounded-full hover:bg-soft md:hidden", props.solo && "hidden")}><ArrowLeft className="size-5" /></button>
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full p-[2.5px]" style={{ background: grad }}>
                   <span className="flex size-full items-center justify-center overflow-hidden rounded-full" style={{ background: m.colors.soft }}>
                     <EmployeeAvatar id={open} still className="size-9 translate-y-0.5" />

@@ -9,7 +9,6 @@ import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type Em
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/employees/briefing";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { DutyRunner } from "./DutyRunner";
-import { CaspaTrigger } from "./CaspaTrigger";
 import { TeamChat } from "@/components/employees/chat/TeamChat";
 import { loadChats } from "@/lib/employees/chat-run";
 import { isChatMember } from "@/lib/employees/chat";
@@ -32,7 +31,7 @@ function ViewSwitch({ chat }: { chat: boolean }) {
       <Link href="/app/employees" aria-current={!chat ? "page" : undefined} className={cn(tab, !chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><Users className="size-4" />Team</Link>
       <Link href="/app/employees?view=chat" aria-current={chat ? "page" : undefined} className={cn(tab, chat ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")}><MessageCircle className="size-4" />Chat</Link>
     </nav>
-    <Link href="/app/brain" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13.5px] font-medium text-ink-2 ring-1 ring-line transition hover:text-ink hover:ring-accent/40"><Brain className="size-4 text-violet-500" />My business brain</Link>
+    <Link href="/app/ghozio?tab=brain" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13.5px] font-medium text-ink-2 ring-1 ring-line transition hover:text-ink hover:ring-accent/40"><Brain className="size-4 text-violet-500" />My business brain</Link>
     </div>
   );
 }
@@ -185,7 +184,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
               return (
                 <li key={m.id}>
                   {m.id === "caspa"
-                    ? <CaspaTrigger label={`${m.name}, ${m.title}`} className={tile}>{inner}</CaspaTrigger>
+                    ? <Link href="/app/ghozio" aria-label={`${m.name}, ${m.title}`} className={tile}>{inner}</Link>
                     : <Link href={deskOf(m)} aria-label={`${m.name}, ${m.title}: ${m.short}`} className={tile}>{inner}</Link>}
                 </li>
               );
@@ -254,7 +253,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             return (
               <div key={m.id} className="group relative flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-pop">
                 {caspa
-                  ? <CaspaTrigger className="relative flex items-end gap-4 px-5 pb-4 pt-5 text-start" label={`${m.name}, ${m.title}`}>{head}</CaspaTrigger>
+                  ? <Link href="/app/ghozio" className="relative flex items-end gap-4 px-5 pb-4 pt-5">{head}</Link>
                   : <Link href={deskOf(m)} className="relative flex items-end gap-4 px-5 pb-4 pt-5">{head}</Link>}
                 <p className="px-5 text-[14px] leading-snug text-ink-2">{m.about}</p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-5 pb-5 pt-5">
@@ -262,9 +261,9 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                     <span className="size-1.5 rounded-full" style={{ background: m.colors.rim }} />{caspa ? "Always here to help" : status(m)}
                   </span>
                   <span className="flex flex-wrap gap-2">
-                    <Link href={`/app/employees?view=chat&with=${m.id}`} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
+                    <Link href={caspa ? "/app/ghozio" : `/app/employees?view=chat&with=${m.id}`} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
                     {caspa ? (
-                      <CaspaTrigger className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></CaspaTrigger>
+                      <Link href="/app/ghozio" className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></Link>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (
                       <Link key={j.id} href={`/app/employees/${j.id}`} className={btn} style={grad}>{j.label}<ArrowRight className="size-3.5" /></Link>
                     )) : m.id === "maxxe" ? (

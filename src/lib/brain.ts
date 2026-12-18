@@ -94,7 +94,7 @@ export function brainAnswer(entries: BrainEntry[], question: string): { entry: B
 
 /** "Remember that we're closed on Mondays" → "We're closed on Mondays". */
 export function rememberText(text: string): string | null {
-  const m = text.trim().match(/^(?:please\s+)?(?:remember|note|don'?t forget|keep in mind|add (?:this )?to (?:my|your|the) (?:business )?brain)\b(?:\s+that)?[\s:,-]*([\s\S]{4,})$/i);
+  const m = text.trim().match(/^(?:(?:please|hey ghozio|ghozio)[\s,]+)?(?:can you\s+)?(?:remember|note|make a note(?: of)?|note down|write down|don'?t forget|keep in mind|for (?:future )?reference|fyi|(?:save|store|keep) (?:this|that)(?: for later| in your (?:memory|brain))?|add (?:this )?to (?:my|your|the) (?:business )?brain)\b(?:\s+that)?[\s:,-]*([\s\S]{4,})$/i);
   if (!m) return null;
   const t = m[1].trim().replace(/^that\s+/i, "");
   // "Don't forget to reply to my review" is a job, not a fact.

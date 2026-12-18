@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
 import {
-  ArrowLeft, BarChart3, Binoculars, Blocks, CalendarDays, Globe, LayoutTemplate, Link2, Pencil, Server, CalendarRange, Camera, ChartColumn, Gift, Heart, History, Inbox, LayoutList, Mail, MapPin,
+  ArrowLeft, BarChart3, Brain, Binoculars, Blocks, CalendarDays, Globe, LayoutTemplate, Link2, Pencil, Server, CalendarRange, Camera, ChartColumn, Gift, Heart, History, Inbox, LayoutList, Mail, MapPin,
   Megaphone, MessageCircle, MessageSquareReply, Newspaper, PartyPopper, PhoneMissed, Plus, RefreshCw, Search, Send, Settings2, Sparkles, Star, Users, Workflow,
 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
@@ -100,6 +100,11 @@ function groupsFor(id: MemberId, website?: WebsiteNav): Group[] {
       { label: "Create powerful ads", icon: Megaphone, base: d, q: { tab: "ads" } },
       { label: "Track your competitors", icon: Binoculars, base: d, q: { tab: "competitors" } },
     ] }];
+    case "caspa": return [{ title: "Ghozio", places: [
+      { label: "Chat with Ghozio", icon: MessageCircle, base: d, absent: ["tab"] },
+      { label: "What Ghozio knows", icon: Brain, base: d, q: { tab: "brain" } },
+      { label: "Everyone on the team", icon: Users, base: "/app/employees" },
+    ] }];
     case "maxxe": return [
       { title: "Your website", places: [
         { label: "My website", icon: Globe, base: d },
@@ -150,7 +155,7 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
             <p className="mt-0.5 line-clamp-2 text-[11.5px] text-ink-3">{m.short}</p>
           </div>
         </div>
-        <Link href={`/app/employees?view=chat&with=${m.id}`} onClick={onNavigate}
+        <Link href={m.id === "caspa" ? "/app/ghozio" : `/app/employees?view=chat&with=${m.id}`} onClick={onNavigate}
           className="relative mt-3 flex h-8 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105"
           style={{ background: `linear-gradient(180deg, ${c.from}, ${c.to})` }}>
           <MessageCircle className="size-3.5" />{`Chat with ${m.name}`}

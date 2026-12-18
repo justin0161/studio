@@ -385,7 +385,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     crumbs.push({ label: "AI team", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
-  } else if (top === "brain") crumbs.push({ label: "My business brain" });
+  } else if (top === "ghozio") crumbs.push({ label: "Ghozio" });
   else if (top === "notes") crumbs.push({ label: "My notes" });
   else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
@@ -405,10 +405,10 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
 /** The business brain, always one click away: a little brain that thinks, with how much it knows. */
 function BrainButton({ count, compact }: { count: number; compact?: boolean }) {
   const path = usePathname();
-  const on = isActive(path, ["/app/brain"]);
+  const on = isActive(path, ["/app/ghozio?tab=brain"]);
   const hint = count === 0 ? "Teach it about your business" : count === 1 ? "Knows 1 thing about your business" : `Knows ${count.toLocaleString("en-GB")} things about your business`;
   return (
-    <Link href="/app/brain" aria-label={`My business brain. ${hint}`} aria-current={on ? "page" : undefined}
+    <Link href="/app/ghozio?tab=brain" aria-label={`My business brain. ${hint}`} aria-current={on ? "page" : undefined}
       data-tip={compact ? undefined : "My business brain"} data-tip-hint={compact ? undefined : hint} data-tip-side="bottom"
       className={cn("brain-btn relative flex items-center gap-1.5 rounded-lg transition", compact ? "p-1.5" : "h-9 pe-2.5 ps-1.5", on ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-soft hover:text-ink")}>
       <BrainArt className={compact ? "size-7" : "size-7"} />

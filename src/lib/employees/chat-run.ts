@@ -16,7 +16,7 @@ import { briefText, factsFromDoc } from "./work";
 import { loadLeads, loadReviews, loadWork, siteScores } from "./briefing";
 import { AI_TEAM_PLAN, EMAIL_GOALS, hasAiTeam, isAlwaysOn, isEmailGoal, type EmailGoal, type MemberId } from "./roster";
 import {
-  CAN_DO, OWNER, WEBSITE_WANTS, canDo, detectIntent, isWebsiteWant, memberOf, statusText,
+  CAN_DO, OWNER, WEBSITE_WANTS, canDo, detectIntent, isBrainQuestion, isWebsiteWant, memberOf, statusText,
   type ActionKind, type ChatAction, type ChatCard, type ChatLink, type ChatMessage,
 } from "./chat";
 
@@ -49,7 +49,7 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
   if (fact && (member === "caspa" || unlocked)) {
     // "Remember that…" goes straight into the business brain, so the whole team knows it from now on.
     const r = await remember(supabase, ctx, fact);
-    replies.push({ body: r.ok ? "Got it! I've added that to your business brain, so the whole team will use it from now on." : r.error, card: { type: "links", links: [{ label: "Open your business brain", href: "/app/brain" }] } });
+    replies.push({ body: r.ok ? "Got it, I'll remember that. It's in your business brain now, so the whole team will use it from now on." : r.error, card: { type: "links", links: [{ label: "See everything I know", href: "/app/ghozio?tab=brain" }] } });
   } else if (!isAlwaysOn(member) && !unlocked) {
     replies.push({ body: `I'd love to help! I work on the ${AI_TEAM_PLAN} plan, along with the rest of the team. Upgrade and I'll get started straight away.`, card: { type: "upgrade" } });
   } else {
@@ -253,12 +253,19 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
 /* ------------------------------------------------------------------ without live AI */
 
 async function simpleTurn(supabase: SupabaseClient, ctx: AppContext, member: MemberId, unlocked: boolean, text: string, c: Ctx, origin: string): Promise<Reply[]> {
+  // "What do you know about my business?": what's in the business brain.
+  if (member === "caspa" && isBrainQuestion(text)) {
+    const brainLink: ChatCard = { type: "links", links: [{ label: "See everything I know", href: "/app/ghozio?tab=brain" }] };
+    if (!c.brain.length) return [{ body: "Nothing yet! Tell me something with \"Remember that\", or give me your web address on the What I know tab and I'll read your website.", card: brainLink }];
+    const titles = c.brain.slice(0, 6).map((e) => `• ${e.title}`).join("\n");
+    return [{ body: `I know ${c.brain.length === 1 ? "1 thing" : `${c.brain.length} things`} about your business, and the whole team uses what I know. The latest:\n${titles}`, card: brainLink }];
+  }
   const intent = detectIntent(text);
   if (!intent) {
     // A question about the business: answer from the business brain when a note matches well.
     if ((member === "caspa" || unlocked) && /\?\s*$|^(what|when|where|who|how|do|does|did|is|are|can|which|why)\b/i.test(text.trim())) {
       const hit = brainAnswer(c.brain, text);
-      if (hit) return [{ body: `Here's what your business brain says (${hit.entry.title}):\n\n${hit.snippet}`, card: { type: "links", links: [{ label: "Open your business brain", href: "/app/brain" }] } }];
+      if (hit) return [{ body: `Here's what your business brain says (${hit.entry.title}):\n\n${hit.snippet}`, card: { type: "links", links: [{ label: "Open your business brain", href: "/app/ghozio?tab=brain" }] } }];
     }
     if (member === "caspa") {
       const a = searchGuide(text, 1)[0];
@@ -340,7 +347,7 @@ ${c.reviews.length ? `Reviews without a reply:\n${c.reviews.slice(0, 5).map((r) 
           const fact = typeof input.fact === "string" ? input.fact.trim().slice(0, 4000) : "";
           if (!fact) return "There was nothing to remember.";
           const r = await remember(supabase, ctx, fact, isBrainKind(input.kind) ? input.kind : undefined);
-          if (r.ok) cards.push({ type: "links", links: [{ label: "Open your business brain", href: "/app/brain" }] });
+          if (r.ok) cards.push({ type: "links", links: [{ label: "Open your business brain", href: "/app/ghozio?tab=brain" }] });
           return r.ok ? "Saved to the business brain. The whole team will use it from now on." : r.error;
         }
         const t = tools.find((x) => x.name === name);

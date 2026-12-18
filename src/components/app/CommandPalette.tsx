@@ -27,7 +27,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-social", label: "Social media", hint: "Ziggy's studio", href: "/app/employees/social", icon: Clapperboard },
   { id: "p-calendar", label: "Calendar", hint: "Days off, special hours and appointments", href: "/app/calendar", icon: CalendarDays },
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },
-  { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/brain", icon: Brain },
+  { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/ghozio?tab=brain", icon: Brain },
   { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },

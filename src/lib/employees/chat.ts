@@ -45,7 +45,7 @@ export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" 
 
 /** The quick replies under each chat: things that work with one tap. */
 export const CHIPS: Record<MemberId, string[]> = {
-  caspa: ["What needs me today?", "Reply to my latest enquiry", "Make my social media week", "Check my website in Google"],
+  caspa: ["What do you know about my business?", "What needs me today?", "How do I publish my website?", "Make my social media week"],
   pip: ["Reply to my latest enquiry", "What can you do?"],
   bruno: ["What needs me today?", "Set up a workflow"],
   millie: ["Reply to my latest review", "What can you do?"],
@@ -58,7 +58,7 @@ export const CHIPS: Record<MemberId, string[]> = {
 
 /** What each teammate says when you open their chat for the first time. */
 export const INTRO: Record<MemberId, string> = {
-  caspa: "Hi, I'm Ghozio, your manager. Tell me what you need and I'll get the right person on it. You can also chat to anyone on the team directly.",
+  caspa: "Hi, I'm Ghozio, your manager. Ask me anything about Ghozio or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on.",
   pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
@@ -96,6 +96,11 @@ export function pasted(text: string): string | undefined {
   if (i < 0) return undefined;
   const rest = text.slice(i + 1).trim().replace(/^["“']|["”']$/g, "");
   return rest.length >= 20 ? rest.slice(0, 3000) : undefined;
+}
+
+/** "What do you know about my business?": Ghozio answers from the business brain. */
+export function isBrainQuestion(text: string) {
+  return /\bwhat (do|did) you (know|remember)\b|\bwhat have you (learn(ed|t)|remembered)\b|\bwhat'?s in (my|your|the) (business )?brain\b/i.test(text);
 }
 
 export type Intent = ChatAction | { kind: "hello" } | { kind: "help" } | null;

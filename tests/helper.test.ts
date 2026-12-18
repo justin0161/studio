@@ -4,7 +4,7 @@ import { ARTICLES, HELP_PATHS, pageHelp, searchGuide } from "@/lib/help/guide";
 
 /** True when a /app path has a page in the app router. */
 function pageExists(href: string) {
-  const parts = href.replace(/^\/app\/?/, "").split("/").filter(Boolean);
+  const parts = href.replace(/[?#].*$/, "").replace(/^\/app\/?/, "").split("/").filter(Boolean);
   const base = "src/app/app";
   if (!parts.length) return existsSync(`${base}/page.tsx`);
   if (parts[0] === "apps" && parts[1]) return existsSync(`${base}/apps/[appId]/page.tsx`);

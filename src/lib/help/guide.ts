@@ -120,7 +120,7 @@ const ALL_ARTICLES: Article[] = [
     id: "brain", title: "Teach Ghozio your business",
     words: "brain business brain teach notes facts prices opening hours tone voice remember learn about my business knowledge",
     answer: "Open **My business brain** and press **Add a note**. Write down things like your prices, opening hours, what makes you different and how you like to talk to customers. You can also upload a text file, or tell me in chat: start with \"Remember that…\". Your AI team reads these notes before they write anything for you.",
-    links: [{ label: "My business brain", href: "/app/brain" }],
+    links: [{ label: "My business brain", href: "/app/ghozio?tab=brain" }],
   },
   {
     id: "social", title: "Plan your social media posts",

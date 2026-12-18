@@ -76,7 +76,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
                 {next.scan !== undefined && <ScanAsk initial={next.scan} />}
                 <div className={cn("mt-5 flex flex-wrap items-center gap-2", next.scan !== undefined && "mt-3")}>
                   {next.scan !== undefined ? (
-                    <Link href="/app/brain" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-1 text-[13.5px] font-medium text-ink-2 hover:text-ink">
+                    <Link href="/app/ghozio?tab=brain" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-1 text-[13.5px] font-medium text-ink-2 hover:text-ink">
                       <PenLine className="size-4" />No website? Add notes yourself
                     </Link>
                   ) : (
@@ -171,7 +171,7 @@ function ScanAsk({ initial }: { initial: string }) {
     <form className="mt-5 max-w-xl" onSubmit={(e) => {
       e.preventDefault();
       if (!url.trim()) { setError("Type your web address first, like yourbusiness.co.uk"); return; }
-      router.push(`/app/brain?scan=${encodeURIComponent(url.trim())}#scan`);
+      router.push(`/app/ghozio?tab=brain&scan=${encodeURIComponent(url.trim())}#scan`);
     }}>
       <div className="flex flex-col gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line/70 focus-within:ring-2 focus-within:ring-accent sm:flex-row">
         <label className="relative flex-1">

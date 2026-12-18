@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { toggleCaspa } from "@/components/helper/CaspaHelper";
 import { CASPA, type Member, type MemberId } from "@/lib/employees/roster";
 import { deskFor, teamInOrder } from "./SidebarAgent";
 import { cn } from "@/lib/utils";
@@ -17,8 +16,8 @@ const isHere = (path: string, m: Member) => {
 
 /**
  * The whole team as little ghosts in the sidebar. Click one to go to their desk, and the
- * sidebar opens their own corner (see SidebarAgent); Ghozio opens his chat instead,
- * because he's the one you talk to.
+ * sidebar opens their own corner (see SidebarAgent). Ghozio's page is his chat and
+ * everything he knows about your business.
  */
 export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; onPick?: (id: MemberId, desk: string) => void; fired?: string[] }) {
   // In the sidebar's order; fired teammates leave the sidebar until they're hired back.
@@ -31,9 +30,9 @@ export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: {
       <>
         <li aria-hidden className="my-1 h-px w-6 bg-line" />
         <li className="flex flex-col items-center gap-1">
-          <button onClick={toggleCaspa} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} className={cls(false)}>
+          <Link href="/app/ghozio" aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} aria-current={path === "/app/ghozio" ? "page" : undefined} className={cls(path === "/app/ghozio")}>
             <EmployeeAvatar id="caspa" still className={face} />
-          </button>
+          </Link>
           {team.map((m) => {
             const on = isHere(path, m);
             return (
@@ -63,11 +62,11 @@ export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: {
       </div>
       <ul className="space-y-0.5">
         <li>
-          <button onClick={() => { onNavigate?.(); toggleCaspa(); }} aria-label={`Ask ${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
-            className={cn(row, "hover:bg-soft/70")}>
+          <Link href="/app/ghozio" onClick={() => (onPick ? onPick("caspa", "/app/ghozio") : onNavigate?.())} aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
+            aria-current={path === "/app/ghozio" ? "page" : undefined} className={cn(row, path === "/app/ghozio" ? "bg-soft" : "hover:bg-soft/70")}>
             <EmployeeAvatar id="caspa" still className={face} />
             {label(CASPA.name, CASPA.title)}
-          </button>
+          </Link>
         </li>
         {team.map((m) => {
           const on = isHere(path, m);

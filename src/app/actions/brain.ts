@@ -58,7 +58,7 @@ export async function saveBrainNote(input: NoteInput): Promise<ActionResult<{ no
       : await supabase.from("business_brain").insert({ ...row, workspace_id: ctx.workspace.id }).select(BRAIN_COLS).maybeSingle();
   if (!res) return { ok: false, error: `Your business brain holds up to ${BRAIN_MAX_ENTRIES} notes. Join or remove a few first.` };
   if (res.error || !res.data) return { ok: false, error: "Couldn't save that. Try again." };
-  revalidatePath("/app/brain");
+  revalidatePath("/app/ghozio");
   return { ok: true, note: res.data as BrainEntry };
 }
 
@@ -68,7 +68,7 @@ export async function deleteBrainNote(id: string): Promise<ActionResult> {
   if (!UUID.test(String(id))) return { ok: false, error: "Not found." };
   const { error } = await s.supabase.from("business_brain").delete().eq("id", id).eq("workspace_id", s.ctx.workspace.id);
   if (error) return { ok: false, error: "Couldn't delete that. Try again." };
-  revalidatePath("/app/brain");
+  revalidatePath("/app/ghozio");
   return { ok: true };
 }
 
@@ -90,7 +90,7 @@ export async function importBrainFile(input: { name: string; text: string; kind:
   const rows = parts.map((body, i) => ({ workspace_id: ctx.workspace.id, site_id: site, kind, title: (parts.length > 1 ? `${name} (part ${i + 1})` : name).slice(0, BRAIN_TITLE_MAX), body }));
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
   if (error) return { ok: false, error: "Couldn't add that file. Try again." };
-  revalidatePath("/app/brain");
+  revalidatePath("/app/ghozio");
   return { ok: true, notes: (data ?? []) as BrainEntry[] };
 }
 
@@ -138,7 +138,7 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
   if (error) return { ok: false, error: "Couldn't save what Ghozio found. Try again." };
   if (replaced.length) await supabase.from("business_brain").delete().in("id", replaced).eq("workspace_id", ctx.workspace.id);
-  revalidatePath("/app/brain");
+  revalidatePath("/app/ghozio");
   revalidatePath("/app");
 
   return {

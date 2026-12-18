@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrls, isChatMember, pasted, socialTopic, statusText } from "@/lib/employees/chat";
+import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrls, isBrainQuestion, isChatMember, pasted, socialTopic, statusText } from "@/lib/employees/chat";
 
 describe("team chat: who does what", () => {
   it("has a chat, intro, chips and abilities for everyone", () => {
@@ -22,6 +22,7 @@ describe("team chat: who does what", () => {
   });
   it("every chip is understood by the person it's shown for", () => {
     for (const m of CHAT_MEMBERS) for (const c of CHIPS[m]) {
+      if (m === "caspa" && isBrainQuestion(c)) continue;
       const i = detectIntent(c);
       expect(i, `${m}: ${c}`).not.toBeNull();
       if (i && "kind" in i && i.kind !== "hello" && i.kind !== "help") expect(canDo(m, i.kind), `${m}: ${c}`).toBe(true);
