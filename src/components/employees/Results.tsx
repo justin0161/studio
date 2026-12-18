@@ -182,7 +182,7 @@ export function SeoOut({ e, data, siteId, canEdit, workId }: { e: Employee; data
       })}
       {data.tips.length > 0 && (
         <OutCard>
-          <p className="text-[13.5px] font-semibold">Dex&apos;s tips</p>
+          <p className="text-[13.5px] font-semibold">{`${e.name}'s tips`}</p>
           <ul className="mt-2 space-y-1.5">{data.tips.map((t) => <li key={t} className="flex gap-2 text-[13.5px] text-ink-2"><Sparkles className="mt-0.5 size-3.5 shrink-0" style={{ color: e.colors.rim }} />{t}</li>)}</ul>
         </OutCard>
       )}

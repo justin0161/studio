@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Check, Heart, Mail, MousePointerClick, Phone, PhoneMissed, Search, Star } from "lucide-react";
+import { Check, Heart, Mail, MapPin, Phone, PhoneMissed, Search, Star } from "lucide-react";
 import type { MemberId } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
 
 /**
  * Little live scenes, one per teammate, that show their job happening: Pip replying to an
- * enquiry, Scout's radar sweeping, Ace hitting the bullseye. Pure CSS loops (see .tw-* in
+ * enquiry, Scout's radar sweeping, Ace popping up on the map. Pure CSS loops (see .tw-* in
  * globals.css); they pause when the teammate is fired and sit still for reduced motion.
  * They illustrate the job: nothing in them is real data apart from the business's name.
  */
@@ -163,26 +163,21 @@ function Dot({ name }: SceneProps) {
   );
 }
 
-/** Ace: the arrow flies in and hits the bullseye; the ad goes out to the right people. */
+/** Ace: the business pops up on the map near you, and the stars roll in. */
 function Ace({ name }: SceneProps) {
   return (
     <div className="absolute inset-0 flex items-center gap-3 px-4">
-      <div className="relative size-[92px] shrink-0">
-        {[0, 18, 34].map((inset, i) => (
-          <span key={inset} aria-hidden className={cn("absolute rounded-full", i % 2 ? "bg-panel" : "bg-[var(--c2)]")} style={{ inset: `${inset}%` }} />
-        ))}
-        <span aria-hidden className="tw-hit absolute inset-[34%] rounded-full ring-4 ring-[var(--c1)]" />
-        <span aria-hidden className="tw-arrow absolute start-1/2 top-1/2 flex h-1 w-[78px] -translate-y-1/2 items-center">
-          <span className="size-0 border-y-[5px] border-e-[8px] border-y-transparent border-e-ink" />
-          <span className="h-[3px] flex-1 bg-ink" />
-          <span className="h-2.5 w-2 rounded-sm bg-[var(--c2)]" />
-        </span>
+      <div aria-hidden className="relative size-[92px] shrink-0 overflow-hidden rounded-2xl bg-[var(--c1)]/15 ring-1 ring-line">
+        <span className="absolute inset-x-0 top-[38%] h-2 -rotate-12 bg-panel" />
+        <span className="absolute inset-y-0 start-[58%] w-2 rotate-6 bg-panel" />
+        <span className="absolute start-[14%] top-[62%] size-3 rounded-full bg-[var(--c2)]/30" />
+        <MapPin className="tw-s1 absolute start-1/2 top-[22%] size-9 -translate-x-1/2 animate-bounce fill-[var(--c2)] text-panel" />
       </div>
-      <div className={cn(card, "tw-s3 min-w-0 flex-1 px-2.5 py-2")}>
-        <p className="text-[8.5px] font-medium text-ink-3">Sponsored</p>
+      <div className={cn(card, "tw-s2 min-w-0 flex-1 px-2.5 py-2")}>
+        <p className="text-[8.5px] font-medium text-ink-3">Near you</p>
         <p className="truncate text-[11px] font-semibold">{name}</p>
-        <p className="text-[10px] leading-snug text-ink-2">Book this week and get seen first.</p>
-        <span className="tw-s4 mt-1 inline-flex items-center gap-1 rounded-md bg-[var(--c2)] px-1.5 py-0.5 text-[9.5px] font-semibold text-white"><MousePointerClick className="size-3" />Book now</span>
+        <p className="mt-0.5 flex gap-0.5">{["tw-s1", "tw-s2", "tw-s3", "tw-s4", "tw-s4"].map((c, i) => <Star key={i} className={cn(c, "size-3 fill-amber-400 text-amber-400")} />)}</p>
+        <span className="tw-s4 mt-1 inline-flex items-center gap-1 rounded-md bg-[var(--c2)] px-1.5 py-0.5 text-[9.5px] font-semibold text-white"><MapPin className="size-3" />Directions</span>
       </div>
     </div>
   );

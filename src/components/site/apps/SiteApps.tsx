@@ -36,6 +36,13 @@ export function SiteApps({ slug, path, theme, brand, bookings, reviews, signups 
   const badge = reviews && reviews.settings.badge ? reviews : null;
   const sameSide = badge && bookings && badge.settings.position === bookingSide;
 
+  // A shared review link (…#reviews) opens the reviews window straight away.
+  useEffect(() => {
+    if (window.location.hash !== "#reviews" || !reviews) return;
+    const t = requestAnimationFrame(() => setOpen("reviews"));
+    return () => cancelAnimationFrame(t);
+  }, [reviews]);
+
   // Any link to #book or #reviews on the website opens the matching window.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

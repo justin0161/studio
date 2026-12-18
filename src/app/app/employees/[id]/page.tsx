@@ -16,6 +16,8 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { siteHref } from "@/lib/domains";
 import { aiLive } from "@/lib/config";
 import { headers } from "next/headers";
+import { MarketingHub } from "@/components/employees/marketing/MarketingHub";
+import { localChecks, reviewStats, type LocalCheck } from "@/lib/employees/marketing";
 import { cleanSettings, type ReceptionSettings } from "@/lib/employees/reception";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: e ? `${e.name}, ${e.role}` : "AI employees" };
 }
 
-export default async function EmployeeDeskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lead?: string; review?: string }> }) {
+export default async function EmployeeDeskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lead?: string; review?: string; tab?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   // Old addresses and teammates' names lead to the right desk; Bruno looks after workflows.
@@ -72,6 +74,36 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       }
     }
     return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
+  }
+
+  // Ace looks after all the marketing on one page.
+  if (e.id === "ads") {
+    let checks: LocalCheck[] = [], business = "", url = "", reviewsOn = false;
+    const [reviews, scores, rivals, seoWork] = await Promise.all([
+      loadReviews(supabase, ctx, sid, 200), siteScores(supabase, ctx, sid),
+      loadWork(supabase, ctx, sid, "competitors"), loadWork(supabase, ctx, sid, "seo"),
+    ]);
+    if (site) {
+      const [{ data }, { data: apps }] = await Promise.all([
+        supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle(),
+        supabase.from("site_apps").select("app_id").eq("site_id", site.id).eq("workspace_id", ctx.workspace.id),
+      ]);
+      const installed = (apps ?? []).map((a) => a.app_id as string);
+      reviewsOn = installed.includes("reviews");
+      if (data) {
+        const live = data.status === "published";
+        const href = live ? siteHref(data.slug) : "";
+        url = href.startsWith("/") ? `https://${(await headers()).get("host") ?? ""}${href}` : href;
+        const facts = factsFromDoc(normalizeDoc(data.draft), url);
+        business = facts.name;
+        checks = localChecks(facts, { live, apps: installed, reviews: reviews.length });
+      }
+    }
+    return (
+      <MarketingHub site={site ? { id: site.id, name: site.name, live: site.status === "published" } : null} business={business} url={url}
+        checks={checks} stats={reviewStats(reviews)} reviews={reviews} reviewsOn={reviewsOn} scores={scores}
+        work={{ ads: work, competitors: rivals, seo: seoWork }} canEdit={canEdit(ctx.role)} locked={!hasAiTeam(ctx.plan)} guest={ctx.isGuest} initialTab={sp.tab} />
+    );
   }
 
   let leads: DeskLead[] = [], reviews: DeskReview[] = [], scores: SiteScore[] = [];

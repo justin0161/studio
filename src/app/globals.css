@@ -421,7 +421,7 @@ body {
 .emp-av[data-emp="ziggy"] { --emp-glow: #f472b6; }
 .emp-av[data-emp="scout"] { --emp-glow: #94a3b8; }
 .emp-av[data-emp="dot"] { --emp-glow: #f87171; }
-.emp-av[data-emp="ace"] { --emp-glow: #22d3ee; }
+.emp-av[data-emp="ace"] { --emp-glow: #818cf8; }
 .emp-av[data-emp="penny"] { --emp-glow: #a3e635; }
 [data-theme="dark"] .emp-av:not(.theme-light *) img { filter: saturate(1.9) brightness(.88) contrast(1.06); }
 [data-theme="dark"] .emp-av:not(.theme-light *)::before {

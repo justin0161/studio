@@ -61,10 +61,10 @@ export const CAST = {
     brows: [[0.08, 0.16], [-0.04, 0.16]], mouth: "open", arms: [[-0.9, 0.85], [0.6, -0.05, 0.95]],
   },
   ace: {
-    R: 1, H: 1.5, sx: 1.02, flare: 0.1, lean: -0.1, sweep: -0.1, lobes: 8, amp: 0.16, rotY: -0.16, tilt: -0.04,
-    body: "#b9eef7", sheen: "#effcff", iris: "#0e8fb0", deep: "#155e75", line: "#0891b2",
-    eye: { e: 0.25, th: 0.28, y: 0.1, up: 0.95, low: 0.5 },
-    brows: [[-0.08, 0.14], [0.16, 0.12]], mouth: "smirk", arms: [[-0.85, -0.5], [0.7, 0.2, 0.9]],
+    R: 1, H: 1.5, sx: 1.02, flare: 0.12, lean: -0.12, sweep: -0.12, lobes: 8, amp: 0.18, rotY: -0.18, tilt: -0.05,
+    body: "#a9b4ff", sheen: "#eef0ff", iris: "#3f37c9", deep: "#26206e", line: "#4f46e5",
+    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.8, low: 0.5 },
+    brows: [[0.1, 0.2], [-0.06, 0.2]], mouth: "grin", arms: [[-0.8, 0.75, 0.6], [0.45, 1, 0.45]],
   },
   penny: {
     R: 0.97, H: 1.45, sx: 1, flare: 0.13, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.18, tilt: 0.05,
@@ -85,7 +85,7 @@ export const ACTS = {
   dex: { arms: [[-0.85, -0.55], [0.25, 0.7, 1]], prop: { at: [0.27, 0.12, 1.12], rot: [0, -0.15, 0.45] } },
   ziggy: { mouth: "open", arms: [[-0.85, -0.4], [0.35, 0.55, 1]], prop: { at: [0.32, -0.32, 1.02], rot: [0.2, -0.35, -1.25] } },
   scout: { arms: [[-0.35, 0.75, 1], [0.35, 0.75, 1]], prop: { at: [0, 0.14, 1.2], rot: [0, 0, 0] } },
-  ace: { mouth: "grin", dart: true, arms: [[-0.85, 0.2, 0.6], [0.4, 1, 0.5]], prop: { off: [-0.16, 0.12, 0.16], rot: [0.05, -0.15, 0.1] } },
+  ace: { mouth: "open", stars: true, arms: [[-0.95, 0.85, 0.35], [0.7, 0.95, 0.35]] },
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
   penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
@@ -532,37 +532,44 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
   if (id === "ace") {
-    // a baseball cap, ready for game day
-    const capMat = new THREE.MeshPhysicalMaterial({ color: "#11667e", roughness: 0.55, sheen: 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color("#67e8f9"), clearcoat: 0.3 });
-    const cap = new THREE.Group(); cap.position.set(0, 0.02, 0); cap.rotation.set(-0.06, 0, -0.08);
-    const crown = shadowy(new THREE.Mesh(new THREE.SphereGeometry(c.R * 1.03, 56, 28, 0, Math.PI * 2, 0, 0.98), capMat)); crown.scale.set(c.sx, 1, 1); cap.add(crown);
-    const peakS = new THREE.Shape(); peakS.absarc(0, 0, c.R * 1.32, Math.PI * 0.24, Math.PI * 0.76, false); peakS.absarc(0, 0, c.R * 0.7, Math.PI * 0.76, Math.PI * 0.24, true);
-    const peak = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(peakS, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: "#0f3d4a", roughness: 0.45, clearcoat: 0.5 })));
-    peak.rotation.x = Math.PI / 2 + 0.2; peak.position.set(0, c.R * 0.6, 0); cap.add(peak);
-    const button = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), new THREE.MeshPhysicalMaterial({ color: "#22d3ee", roughness: 0.3, clearcoat: 0.6 }))); button.position.y = c.R * 1.03; cap.add(button);
-    group.add(cap);
-    // a target, because good ads find the right people
-    const tg = new THREE.Group(); put(tg, hands[1], [0.06, 0.18, 0.14], [-0.1, -0.4, 0.05]);
-    const ringCols = ["#ef4444", "#ffffff", "#ef4444", "#ffffff", "#ef4444"];
-    const rim = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 48), new THREE.MeshPhysicalMaterial({ color: "#1f2937", roughness: 0.4, clearcoat: 0.5 })));
-    rim.rotation.x = Math.PI / 2; tg.add(rim);
-    ringCols.forEach((col, k) => {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(0.32 - k * 0.064, 48), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.45, clearcoat: 0.4 }));
-      d.position.z = 0.042 + k * 0.002; tg.add(d);
-    });
-    if (A?.dart) {
-      // ...and a dart, right in the middle
-      const dart = new THREE.Group(); dart.position.set(0.01, 0.01, 0.05); dart.rotation.set(-0.45, 0.55, 0); dart.scale.setScalar(1.5);
-      const shaft = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 12), new THREE.MeshPhysicalMaterial({ color: "#f5c542", roughness: 0.25, metalness: 0.7 })));
-      shaft.rotation.x = Math.PI / 2; shaft.position.z = 0.15; dart.add(shaft);
-      for (const r of [0, Math.PI / 2]) {
-        const fl = new THREE.Shape(); fl.moveTo(0, 0); fl.lineTo(0.09, 0.1); fl.lineTo(0, 0.12); fl.lineTo(-0.09, 0.1); fl.closePath();
-        const m = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(fl, { depth: 0.008, bevelEnabled: false }), new THREE.MeshPhysicalMaterial({ color: "#0891b2", roughness: 0.4, side: THREE.DoubleSide })));
-        m.rotation.set(Math.PI / 2, r, 0); m.position.z = 0.26; dart.add(m);
+    const gold = new THREE.MeshPhysicalMaterial({ color: "#ffd23a", roughness: 0.28, metalness: 0.3, clearcoat: 0.9, emissive: new THREE.Color("#ffb300"), emissiveIntensity: 0.22 });
+    const star = (outer, inner = outer * 0.48) => {
+      const sh = new THREE.Shape();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? inner : outer, a = Math.PI / 2 + (k * Math.PI) / 5; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      sh.closePath();
+      return new THREE.ExtrudeGeometry(sh, { depth: outer * 0.22, bevelEnabled: true, bevelThickness: outer * 0.08, bevelSize: outer * 0.07, bevelSegments: 3 });
+    };
+    // a confident swoosh of a quiff
+    const hairMat = new THREE.MeshPhysicalMaterial({ color: "#2f2a8f", roughness: 0.35, clearcoat: 0.8, sheen: 0.6, sheenColor: new THREE.Color("#8f8cff") });
+    // three swept strands, rising at the front and curling over
+    [[-0.05, 0.11, 0], [0.1, 0.09, 0.06], [-0.2, 0.08, -0.05]].forEach(([x0, r, z0], k) => {
+      const pts = [];
+      for (let i = 0; i <= 30; i++) {
+        const t = i / 30;
+        pts.push(V(x0 - 0.25 + t * 0.55, c.R * 0.86 + Math.sin(t * Math.PI * 0.9) * (0.3 - k * 0.05) , z0 - 0.35 + t * 0.75 - Math.max(0, t - 0.8) * 0.6));
       }
-      tg.add(dart);
+      group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 16), hairMat)));
+    });
+    // a gold star badge: top marks
+    const bs = surf(0.42, -0.78 * c.R);
+    const badge = shadowy(new THREE.Mesh(star(0.14), gold)); badge.position.copy(bs.p).addScaledVector(bs.n, 0.02); orient(badge, bs.n); badge.rotateZ(-0.15); group.add(badge);
+    // a map pin with a star: found on the map, five stars from customers
+    const pin = new THREE.Group(); put(pin, hands[1], [0.02, 0.3, 0.1], [0.12, -0.35, -0.12]); pin.scale.setScalar(1.15);
+    const red = new THREE.MeshPhysicalMaterial({ color: "#ff3b5c", roughness: 0.25, clearcoat: 0.9, emissive: new THREE.Color("#ff1f4b"), emissiveIntensity: 0.06 });
+    const head = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.3, 48, 32), red)); head.scale.z = 0.62; pin.add(head);
+    const tip = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.205, 0.42, 40), red)); tip.rotation.z = Math.PI; tip.position.y = -0.32; tip.scale.z = 0.62; pin.add(tip);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.17, 40), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.3, clearcoat: 0.6 })); face.position.z = 0.19; pin.add(face);
+    const ps = shadowy(new THREE.Mesh(star(0.11), gold)); ps.position.z = 0.19; pin.add(ps);
+    group.add(pin);
+    if (A?.stars) {
+      // ...and the reviews roll in: five gold stars
+      for (let k = 0; k < 5; k++) {
+        const t = (k - 2) / 2;
+        const st = shadowy(new THREE.Mesh(star(0.13), gold));
+        st.position.set(t * 0.62, c.R * 1.5 + (1 - t * t) * 0.18, 0.3); st.rotation.set(0.15, t * 0.5, -t * 0.25);
+        group.add(st);
+      }
     }
-    group.add(tg);
   }
 
 
@@ -636,7 +643,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0), ace: V(-0.3, 0.3, 0), penny: V(0.5, 0.4, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0), ace: V(-0.2, 0.5, 0), penny: V(0.5, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

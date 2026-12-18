@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SceneStage } from "@/components/app/team/SceneStage";
-import { memberById } from "@/lib/employees/roster";
+import { memberById, type MemberId } from "@/lib/employees/roster";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
@@ -27,6 +27,8 @@ type Props = {
   employeeId: EmployeeId; sites: Site[]; scores: SiteScore[]; leads: DeskLead[]; reviews: DeskReview[]; work: WorkRow[];
   duty: boolean | null; canEdit: boolean; initialLead?: string; initialReview?: string; locked?: boolean; guest?: boolean;
   reception?: ReceptionSettings; business?: string;
+  /** Shown inside another teammate's page (Ace's marketing hub): no header, and in their colours. */
+  embed?: boolean; look?: MemberId;
 };
 type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
@@ -63,7 +65,9 @@ const RELATED: Partial<Record<EmployeeId, { href: string; label: string }>> = {
 };
 
 export function EmployeeDesk(props: Props) {
-  const e = employeeById(props.employeeId)!;
+  const base = employeeById(props.employeeId)!;
+  const lookOf = props.look ? memberById(props.look) : undefined;
+  const e: Employee = lookOf ? { ...base, name: lookOf.name, role: lookOf.title, colors: lookOf.colors } : base;
   const jobs = EMPLOYEES.filter((j) => j.member === e.member);
   const router = useRouter();
   const [tab, setTab] = useState<"work" | "history">("work");
@@ -99,7 +103,7 @@ export function EmployeeDesk(props: Props) {
   const [area, setArea] = useState("");
   const [budget, setBudget] = useState(BUDGET.start);
   const [currency, setCurrency] = useState<string>("£");
-  const [channels, setChannels] = useState<AdChannel[]>(["meta", "google"]);
+  const [channels, setChannels] = useState<AdChannel[]>(props.embed ? ["google"] : ["meta", "google"]);
 
   useEffect(() => {
     if (!busy) return;
@@ -142,6 +146,7 @@ export function EmployeeDesk(props: Props) {
 
   return (
     <div className="animate-fade-up">
+      {!props.embed && <>
       <Link href="/app/employees" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-4" />AI team</Link>
 
       {/* Who they are */}
@@ -180,15 +185,16 @@ export function EmployeeDesk(props: Props) {
           )}
         </div>
       </section>
+      </>}
 
       {/* Teammates and tabs */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3", !props.embed && "mt-5")}>
         <div className="inline-flex gap-1 rounded-full bg-soft p-1">
           <TabBtn on={tab === "work"} onClick={() => setTab("work")} e={e}><Wand2 className="size-4" />New job</TabBtn>
           <TabBtn on={tab === "history"} onClick={() => setTab("history")} e={e}><History className="size-4" />History{history.length ? ` (${history.length})` : ""}</TabBtn>
         </div>
         {/* Someone with more than one job  can switch between them here */}
-        {jobs.length > 1 && (
+        {jobs.length > 1 && !props.embed && (
           <div className="inline-flex gap-1 rounded-full bg-soft p-1">
             {jobs.map((j) => (
               <Link key={j.id} href={`/app/employees/${j.id}`} aria-current={j.id === e.id ? "page" : undefined}
@@ -197,13 +203,19 @@ export function EmployeeDesk(props: Props) {
             ))}
           </div>
         )}
-        {RELATED[e.id] && (
+        {RELATED[e.id] && !props.embed && (
           <Link href={RELATED[e.id]!.href} className="inline-flex items-center gap-1.5 rounded-full bg-panel px-3.5 py-1.5 text-[13.5px] font-semibold shadow-card ring-1 ring-line transition hover:bg-soft" style={{ color: e.colors.rim }}>
             {RELATED[e.id]!.label}<ArrowRight className="size-4" />
           </Link>
         )}
       </div>
 
+      {props.embed && (error || busy) && (
+        <p role={error ? "alert" : "status"} className={cn("mt-3 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[14px]", error ? "bg-red-50 text-red-800" : "bg-soft text-ink-2")}>
+          {busy && <span className="inline-flex shrink-0 gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full" style={{ background: e.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>}
+          {error || e.working[line]}
+        </p>
+      )}
       <div className="mt-4">
         {props.locked && tab === "work" ? (<>
           <Panel className="relative overflow-hidden p-8 text-center">
@@ -277,7 +289,7 @@ export function EmployeeDesk(props: Props) {
                     </div>
                     {s.misses.length > 0 && <ul className="mt-3 space-y-1">{s.misses.slice(0, 3).map((m) => <li key={m} className="flex gap-2 text-[13px] text-ink-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-red-400" />{m}</li>)}</ul>}
                     <div className="mt-auto pt-4">
-                      <Go e={e} busy={busy && siteId === s.id} disabled={busy || !props.canEdit} onClick={() => { setSiteId(s.id); run({}, s.id); }}>{s.score === s.total ? "Polish my titles" : "Fix it with Dex"}</Go>
+                      <Go e={e} busy={busy && siteId === s.id} disabled={busy || !props.canEdit} onClick={() => { setSiteId(s.id); run({}, s.id); }}>{s.score === s.total ? "Polish my titles" : `Fix it with ${e.name}`}</Go>
                     </div>
                   </Panel>
                 ))}

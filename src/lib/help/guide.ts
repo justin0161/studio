@@ -135,10 +135,10 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Dot, your receptionist", href: "/app/employees/reception" }],
   },
   {
-    id: "ads", title: "Make Facebook, Instagram and Google ads",
-    words: "ads ad advert adverts advertising facebook ads instagram ads google ads ppc paid campaign boost budget keywords audience ace meta ads manager",
-    answer: "Open **AI employees** and choose **Ace**. Pick what you want more of, what to promote, where your customers are and a daily budget, then press **Write my ads**. Ace writes three Facebook and Instagram ads, a Google search ad with keywords to bid on, who to show them to and how to split your budget, all checked against each platform's character limits. Change any line, then copy the ads into Meta Ads Manager or Google Ads. Ace doesn't connect to your ad accounts yet, so nothing is published or spent without you. This comes with the Business plan.",
-    links: [{ label: "Ace, your ads teammate", href: "/app/employees/ads" }],
+    id: "ads", title: "Marketing: competitors, Google, local search, reviews and ads",
+    words: "marketing ads ad advert adverts advertising facebook ads instagram ads google ads ppc paid campaign boost budget keywords audience ace meta ads manager local seo google maps business profile reviews competitors",
+    answer: "Open **AI employees** and choose **Ace**, your marketing teammate. His page shows your **Local** search basics, **Reviews**, **Google**, **Competitors** and **Google Ads** at a glance: tap one to work on it. For ads, pick what you want more of, what to promote, where your customers are and a daily budget, then press **Write my ads**. Ace writes three Facebook and Instagram ads, a Google search ad with keywords to bid on, who to show them to and how to split your budget, all checked against each platform's character limits. Change any line, then copy the ads into Meta Ads Manager or Google Ads. Ace doesn't connect to your ad accounts yet, so nothing is published or spent without you. This comes with the Business plan.",
+    links: [{ label: "Ace, your marketing teammate", href: "/app/employees/ads" }],
   },
   {
     id: "email-marketing", title: "Write marketing emails and automatic email series",
