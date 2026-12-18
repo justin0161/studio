@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Binoculars, Mail, Sparkles, Check, Crown, ExternalLink, MapPin, Megaphone, MessageSquareHeart, Search, Share2, Star, X } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { Copy, Stars } from "@/components/employees/Results";
 import { EmployeeDesk } from "@/app/app/employees/[id]/EmployeeDesk";
 import { AI_TEAM_PLAN, employeeById, memberById, type Employee } from "@/lib/employees/roster";
+import { setQuery } from "@/lib/url-state";
 import { reviewAsk, type LocalCheck, type MarketingArea, type ReviewStats } from "@/lib/employees/marketing";
 import type { DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
 import { POINTS_ON } from "@/lib/features";
@@ -50,7 +51,13 @@ export function MarketingHub(props: Props) {
   const e: Employee = employeeById("ads")!;
   const ace = memberById("ace")!;
   const next = props.checks.find((c) => !c.ok);
-  const [tab, setTab] = useState<MarketingArea>(AREAS.some((a) => a.id === props.initialTab) ? props.initialTab as MarketingArea : next ? "local" : "seo");
+  const areaOf = (t?: string) => (AREAS.some((a) => a.id === t) ? t as MarketingArea : next ? "local" : "seo");
+  const [tab, setTabState] = useState<MarketingArea>(areaOf(props.initialTab));
+  // The address keeps up, so the sidebar shows where you are; a sidebar link moves straight there.
+  const setTab = (t: MarketingArea) => setTabState(t);
+  useEffect(() => { setQuery("tab", tab); }, [tab]);
+  const [seenTab, setSeenTab] = useState(props.initialTab);
+  if (seenTab !== props.initialTab) { setSeenTab(props.initialTab); setTabState(areaOf(props.initialTab)); }
   const grad = `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})`;
 
   const localDone = props.checks.filter((c) => c.ok).length;

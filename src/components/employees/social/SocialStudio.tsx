@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUp, MessageCircle, CalendarDays, Camera, Check, Crown, ExternalLink, LayoutList, Lightbulb, Loader2, PartyPopper, Plus, Settings2, Sparkles, TrendingUp, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AI_TEAM_PLAN, employeeById, type SocialResult } from "@/lib/employees/roster";
+import { setQuery } from "@/lib/url-state";
 import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, learnFrom, mediaKit, type BrandKit, type MediaChoice, type ReviewQuote, type SocialIdea, type SocialPiece, type SocialPlan, type SocialPlatform, type SocialSettings, type SocialTrend, type TrendReport } from "@/lib/employees/social";
 import { calendarItems, dateKey, daysBetween, needsNewWeek, nextUp, pieceDate, type CalItem, type PlanRow } from "@/lib/employees/social-calendar";
 import type { WorkRow } from "@/lib/employees/briefing";
@@ -32,6 +33,8 @@ type Props = {
   /** Approved 4 and 5 star reviews Ziggy may quote. */
   reviews: ReviewQuote[];
   settings: SocialSettings;
+  /** Opened from the sidebar on one part of the studio. */
+  initialView?: string; initialMore?: string; initialPanel?: string;
 };
 type Busy = "" | "week" | "one" | "ideas" | "trends";
 type MakeExtra = { topic?: string; trend?: SocialTrend; photo?: number; review?: number; date?: string; video?: string };
@@ -66,16 +69,35 @@ export function SocialStudio(props: Props) {
     return t && Date.now() - new Date(t.created_at).getTime() < 7 * 86_400_000 ? (t.result as unknown as TrendReport) : null;
   });
   const [made, setMade] = useState(0);
-  const [panel, setPanel] = useState<"" | "piece" | "settings">("");
+  const [panel, setPanelState] = useState<"" | "piece" | "settings">(props.initialPanel === "settings" ? "settings" : "");
+  // The address keeps up with what's open, so the sidebar shows where you are.
+  const setPanel = useCallback((p: "" | "piece" | "settings") => { setPanelState(p); setQuery("panel", p === "settings" ? p : null); }, []);
   const [sel, setSel] = useState<{ row: string | null; piece: string } | null>(null);
-  const [view, setView] = useState<"week" | "calendar">("week");
+  const [view, setViewState] = useState<"week" | "calendar">(props.initialView === "calendar" ? "calendar" : "week");
+  const setView = (v: "week" | "calendar") => { setViewState(v); setQuery("view", v === "calendar" ? v : null); };
   // Chatting with Ziggy: about the whole studio, or about one post.
   const [chat, setChat] = useState<{ row: string | null; piece: string } | "studio" | null>(null);
   const [chatFirst, setChatFirst] = useState("");
   const [ask, setAsk] = useState("");
-  const [more, setMore] = useState<"photos" | "reviews" | "results">("photos");
+  const isMore = (v: unknown): v is "photos" | "reviews" | "results" => v === "photos" || v === "reviews" || v === "results";
+  const [more, setMoreState] = useState<"photos" | "reviews" | "results">(isMore(props.initialMore) ? props.initialMore : "photos");
+  const setMore = (m: "photos" | "reviews" | "results") => { setMoreState(m); setQuery("more", m); };
+  // A sidebar link to another part of the studio moves straight there.
+  const [seen, setSeen] = useState({ view: props.initialView, more: props.initialMore, panel: props.initialPanel });
+  if (seen.view !== props.initialView || seen.more !== props.initialMore || seen.panel !== props.initialPanel) {
+    setSeen({ view: props.initialView, more: props.initialMore, panel: props.initialPanel });
+    if (seen.view !== props.initialView) setViewState(props.initialView === "calendar" ? "calendar" : "week");
+    if (seen.more !== props.initialMore && isMore(props.initialMore)) setMoreState(props.initialMore);
+    if (seen.panel !== props.initialPanel) setPanelState(props.initialPanel === "settings" ? "settings" : "");
+  }
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const moreRef = useRef<HTMLElement>(null);
+  // Sent here for the photos, reviews or results: bring that section into view.
+  useEffect(() => {
+    if (!props.initialMore) return;
+    const f = requestAnimationFrame(() => moreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => cancelAnimationFrame(f);
+  }, [props.initialMore]);
 
   useEffect(() => {
     if (!busy) return;

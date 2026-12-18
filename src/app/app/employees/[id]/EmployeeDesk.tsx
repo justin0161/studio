@@ -7,12 +7,13 @@ import { ArrowLeft, ArrowRight, CalendarHeart, Crown, CalendarRange, Check, Chev
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SceneStage } from "@/components/app/team/SceneStage";
 import { memberById, type MemberId } from "@/lib/employees/roster";
+import { setQuery } from "@/lib/url-state";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { AD_GOALS, BUDGET, CURRENCIES, monthly, splitBudget } from "@/lib/employees/ads";
 import { CompetitorsOut, ReceptionOut, Field, inputCls, EnquiryOut, SocialOut, SeoOut, ReviewOut, Segmented, Stars } from "@/components/employees/Results";
 import {
-  AI_TEAM_PLAN, EMPLOYEES, TONES, employeeById,
+  AI_TEAM_PLAN, EMPLOYEES, TONES, employeeById, isEmailGoal,
   type AdChannel, type AdGoal, type EmailGoal, type Employee, type EmployeeId, type EmployeeResult, type Tone,
 } from "@/lib/employees/roster";
 import type { DeskLead, DeskReview, SiteScore, WorkRow } from "@/lib/employees/briefing";
@@ -29,6 +30,8 @@ type Props = {
   reception?: ReceptionSettings; business?: string;
   /** Shown inside another teammate's page (Ace's marketing hub): no header, and in their colours. */
   embed?: boolean; look?: MemberId;
+  /** Opened from the sidebar on a part of the desk: its history, or one kind of email. */
+  initialShow?: string; initialGoal?: string;
 };
 type Out = { r: EmployeeResult; live: boolean; fallback?: boolean; workId: string | null; siteId: string; run: number };
 
@@ -70,7 +73,9 @@ export function EmployeeDesk(props: Props) {
   const e: Employee = lookOf ? { ...base, name: lookOf.name, role: lookOf.title, colors: lookOf.colors } : base;
   const jobs = EMPLOYEES.filter((j) => j.member === e.member);
   const router = useRouter();
-  const [tab, setTab] = useState<"work" | "history">("work");
+  const [tab, setTabState] = useState<"work" | "history">(props.initialShow === "history" ? "history" : "work");
+  // The address keeps up, so the sidebar shows where you are (not when shown inside Ace's page).
+  const setTab = (t: "work" | "history") => { setTabState(t); if (!props.embed) setQuery("show", t === "history" ? t : null); };
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState(0);
   const [error, setError] = useState("");
@@ -93,7 +98,15 @@ export function EmployeeDesk(props: Props) {
   const [socialTile, setSocialTile] = useState<"week" | "promote" | "everywhere" | null>(null);
   const [topic, setTopic] = useState("");
   // Ziggy
-  const [goal, setGoal] = useState<EmailGoal | null>(null);
+  const [goal, setGoalState] = useState<EmailGoal | null>(isEmailGoal(props.initialGoal) ? props.initialGoal : null);
+  const setGoal = (g: EmailGoal) => { setGoalState(g); setQuery("goal", g); };
+  // A sidebar link to another part of this desk moves straight there.
+  const [seen, setSeen] = useState({ show: props.initialShow, goal: props.initialGoal });
+  if (seen.show !== props.initialShow || seen.goal !== props.initialGoal) {
+    setSeen({ show: props.initialShow, goal: props.initialGoal });
+    if (seen.show !== props.initialShow) setTabState(props.initialShow === "history" ? "history" : "work");
+    if (seen.goal !== props.initialGoal && isEmailGoal(props.initialGoal)) { setGoalState(props.initialGoal); setTabState("work"); }
+  }
   const [details, setDetails] = useState("");
   // Competitors
   const [rivals, setRivals] = useState(["", "", ""]);

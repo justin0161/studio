@@ -110,6 +110,13 @@
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* A teammate's corner of the sidebar slides in from the side. */
+@keyframes sb-slide { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.sb-slide { animation: sb-slide .26s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .sb-slide { animation-name: sb-slide-rtl; }
+@keyframes sb-slide-rtl { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.sb-back { animation: fade-in .2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .sb-slide, .sb-back { animation: none; } }
 @keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }

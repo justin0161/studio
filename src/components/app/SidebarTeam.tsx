@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { toggleCaspa } from "@/components/helper/CaspaHelper";
-import { CASPA, TEAM, type Member } from "@/lib/employees/roster";
+import { CASPA, type Member, type MemberId } from "@/lib/employees/roster";
+import { teamInOrder } from "./SidebarAgent";
 import { cn } from "@/lib/utils";
 
 /** Where each teammate works: their first job's desk (Bruno runs the workflows). */
@@ -15,12 +16,13 @@ const isHere = (path: string, m: Member) => {
 };
 
 /**
- * The whole team as little ghosts in the sidebar. Click one to go to their desk;
- * Ghozio opens his chat instead, because he's the one you talk to.
+ * The whole team as little ghosts in the sidebar. Click one to go to their desk, and the
+ * sidebar opens their own corner (see SidebarAgent); Ghozio opens his chat instead,
+ * because he's the one you talk to.
  */
-export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; fired?: string[] }) {
-  // Fired teammates leave the sidebar until they're hired back.
-  const team = TEAM.filter((m) => !fired.includes(m.id));
+export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; onPick?: (id: MemberId, desk: string) => void; fired?: string[] }) {
+  // In the sidebar's order; fired teammates leave the sidebar until they're hired back.
+  const team = teamInOrder(fired);
   if (variant === "rail") {
     const cls = (on: boolean) => cn("group relative flex size-10 items-center justify-center rounded-xl transition", on ? "bg-soft ring-1 ring-line" : "hover:bg-soft");
     const face = "size-8 transition-transform duration-200 group-hover:scale-110";
@@ -71,7 +73,7 @@ export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: s
           const on = isHere(path, m);
           return (
             <li key={m.id}>
-              <Link href={deskOf(m)} onClick={onNavigate} aria-label={`${m.name}, ${m.title}`} data-tip={m.short} data-tip-side="right" aria-current={on ? "page" : undefined}
+              <Link href={deskOf(m)} onClick={() => (onPick ? onPick(m.id, deskOf(m)) : onNavigate?.())} aria-label={`${m.name}, ${m.title}`} data-tip={m.short} data-tip-side="right" aria-current={on ? "page" : undefined}
                 className={cn(row, on ? "bg-soft" : "hover:bg-soft/70")}>
                 <EmployeeAvatar id={m.id} still className={face} />
                 {label(m.name, m.title)}

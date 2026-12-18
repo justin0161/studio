@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: e ? `${e.name}, ${e.role}` : "AI employees" };
 }
 
-export default async function EmployeeDeskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lead?: string; review?: string; tab?: string }> }) {
+export default async function EmployeeDeskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lead?: string; review?: string; tab?: string; show?: string; goal?: string; view?: string; more?: string; panel?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   // Old addresses and teammates' names lead to the right desk; Bruno looks after workflows.
@@ -77,7 +77,8 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
         if (locked) preview = templatePlan(factsFromDoc(doc, url), kit, { days: 7, topic: "", platforms: ["instagram", "facebook", "tiktok"], today: new Date(), reviews: extras.reviews });
       }
     }
-    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()} />;
+    return <SocialStudio kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()}
+      initialView={sp.view} initialMore={sp.more} initialPanel={sp.panel} />;
   }
 
   // Ace looks after all the marketing on one page.
@@ -139,6 +140,8 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       guest={ctx.isGuest}
       initialLead={sp.lead}
       initialReview={sp.review}
+      initialShow={sp.show}
+      initialGoal={sp.goal}
       reception={reception}
       business={business}
     />
