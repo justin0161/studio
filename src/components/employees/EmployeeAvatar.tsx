@@ -14,7 +14,7 @@ const ACT_FRAMES: Record<AvatarId, number> = { caspa: 2, pip: 1, bruno: 1, milli
  * The AI team, rendered in 3D (see scripts/employees-3d). They float, blink now and then,
  * hop when they finish a job and bob faster while they work. Hover one (or the card or link
  * they sit in) and they act out their job: Ghozio waves, Dot takes a call, Ace
- * cheers under his gold stars. All motion is CSS; people who prefer reduced motion see the pose, still.
+ * aims his crossbow and hits the bullseye. All motion is CSS; people who prefer reduced motion see the pose, still.
  */
 export function EmployeeAvatar({ id, mood = "idle", className, still }: { id: AvatarId; mood?: AvatarMood; className?: string; still?: boolean }) {
   return (

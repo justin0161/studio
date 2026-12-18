@@ -63,8 +63,8 @@ export const CAST = {
   ace: {
     R: 1, H: 1.5, sx: 1.02, flare: 0.12, lean: -0.12, sweep: -0.12, lobes: 8, amp: 0.18, rotY: -0.18, tilt: -0.05,
     body: "#a9b4ff", sheen: "#eef0ff", iris: "#3f37c9", deep: "#26206e", line: "#4f46e5",
-    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.8, low: 0.5 },
-    brows: [[0.1, 0.2], [-0.06, 0.2]], mouth: "grin", arms: [[-0.8, 0.75, 0.6], [0.45, 1, 0.45]],
+    eye: { e: 0.25, th: 0.28, y: 0.12, up: 1.05, low: 0.55 },
+    brows: [[0.02, 0.1], [-0.1, 0.15]], mouth: "smirk", arms: [[-0.35, -0.2, 1], [0.75, -0.55, 0.7]],
   },
   penny: {
     R: 0.97, H: 1.45, sx: 1, flare: 0.13, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.18, tilt: 0.05,
@@ -85,7 +85,7 @@ export const ACTS = {
   dex: { arms: [[-0.85, -0.55], [0.25, 0.7, 1]], prop: { at: [0.27, 0.12, 1.12], rot: [0, -0.15, 0.45] } },
   ziggy: { mouth: "open", arms: [[-0.85, -0.4], [0.35, 0.55, 1]], prop: { at: [0.32, -0.32, 1.02], rot: [0.2, -0.35, -1.25] } },
   scout: { arms: [[-0.35, 0.75, 1], [0.35, 0.75, 1]], prop: { at: [0, 0.14, 1.2], rot: [0, 0, 0] } },
-  ace: { mouth: "open", stars: true, arms: [[-0.95, 0.85, 0.35], [0.7, 0.95, 0.35]] },
+  ace: { aim: true, eye: { wink: "left" }, arms: [[-0.2, 0.55, 1], [0.6, 0.2, 0.9]] },
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
   penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
@@ -231,7 +231,7 @@ function roundRectShape(w, h, r) {
 
 export function build(id, { blink = false, act = 0 } = {}) {
   const A = act ? ACTS[id] : null;
-  const c = A ? { ...CAST[id], arms: (act === 2 && A.arms2) || A.arms || CAST[id].arms, mouth: A.mouth ?? CAST[id].mouth } : CAST[id];
+  const c = A ? { ...CAST[id], arms: (act === 2 && A.arms2) || A.arms || CAST[id].arms, mouth: A.mouth ?? CAST[id].mouth, eye: { ...CAST[id].eye, ...A.eye } } : CAST[id];
   // Put the item in their hand where it goes (or where the action moves it).
   const put = (obj, hand, off, rot) => {
     const o = A?.prop;
@@ -532,43 +532,98 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
   if (id === "ace") {
-    const gold = new THREE.MeshPhysicalMaterial({ color: "#ffd23a", roughness: 0.28, metalness: 0.3, clearcoat: 0.9, emissive: new THREE.Color("#ffb300"), emissiveIntensity: 0.22 });
+    const gold = new THREE.MeshPhysicalMaterial({ color: "#f5c542", roughness: 0.22, metalness: 0.85, clearcoat: 0.6 });
     const star = (outer, inner = outer * 0.48) => {
       const sh = new THREE.Shape();
       for (let k = 0; k < 10; k++) { const r = k % 2 ? inner : outer, a = Math.PI / 2 + (k * Math.PI) / 5; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
       sh.closePath();
       return new THREE.ExtrudeGeometry(sh, { depth: outer * 0.22, bevelEnabled: true, bevelThickness: outer * 0.08, bevelSize: outer * 0.07, bevelSegments: 3 });
     };
-    // a confident swoosh of a quiff
-    const hairMat = new THREE.MeshPhysicalMaterial({ color: "#2f2a8f", roughness: 0.35, clearcoat: 0.8, sheen: 0.6, sheenColor: new THREE.Color("#8f8cff") });
-    // three swept strands, rising at the front and curling over
-    [[-0.05, 0.11, 0], [0.1, 0.09, 0.06], [-0.2, 0.08, -0.05]].forEach(([x0, r, z0], k) => {
+    // neat, side-parted hair: swept across in a smooth fringe, the look of someone who means business
+    const hairMat = new THREE.MeshPhysicalMaterial({ color: "#26206e", roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.15, sheen: 0.5, sheenColor: new THREE.Color("#8f8cff") });
+    [[0.08, 0.07, 0.05], [0.04, 0.075, 0.06], [0.0, 0.08, 0.065], [-0.04, 0.075, 0.055], [-0.08, 0.065, 0.04]].forEach(([dy, r, hump]) => {
       const pts = [];
-      for (let i = 0; i <= 30; i++) {
-        const t = i / 30;
-        pts.push(V(x0 - 0.25 + t * 0.55, c.R * 0.86 + Math.sin(t * Math.PI * 0.9) * (0.3 - k * 0.05) , z0 - 0.35 + t * 0.75 - Math.max(0, t - 0.8) * 0.6));
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24, th = -0.55 + t * 1.15, y = (0.93 - t * 0.3 + dy) * c.R;
+        const sp = surf(th, Math.min(y, 0.97 * c.R));
+        pts.push(sp.p.addScaledVector(sp.n, 0.02 + Math.sin(t * Math.PI) * hump));
       }
       group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 16), hairMat)));
     });
-    // a gold star badge: top marks
-    const bs = surf(0.42, -0.78 * c.R);
-    const badge = shadowy(new THREE.Mesh(star(0.14), gold)); badge.position.copy(bs.p).addScaledVector(bs.n, 0.02); orient(badge, bs.n); badge.rotateZ(-0.15); group.add(badge);
-    // a map pin with a star: found on the map, five stars from customers
-    const pin = new THREE.Group(); put(pin, hands[1], [0.02, 0.3, 0.1], [0.12, -0.35, -0.12]); pin.scale.setScalar(1.15);
-    const red = new THREE.MeshPhysicalMaterial({ color: "#ff3b5c", roughness: 0.25, clearcoat: 0.9, emissive: new THREE.Color("#ff1f4b"), emissiveIntensity: 0.06 });
-    const head = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.3, 48, 32), red)); head.scale.z = 0.62; pin.add(head);
-    const tip = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.205, 0.42, 40), red)); tip.rotation.z = Math.PI; tip.position.y = -0.32; tip.scale.z = 0.62; pin.add(tip);
-    const face = new THREE.Mesh(new THREE.CircleGeometry(0.17, 40), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.3, clearcoat: 0.6 })); face.position.z = 0.19; pin.add(face);
-    const ps = shadowy(new THREE.Mesh(star(0.11), gold)); ps.position.z = 0.19; pin.add(ps);
-    group.add(pin);
-    if (A?.stars) {
-      // ...and the reviews roll in: five gold stars
-      for (let k = 0; k < 5; k++) {
-        const t = (k - 2) / 2;
-        const st = shadowy(new THREE.Mesh(star(0.13), gold));
-        st.position.set(t * 0.62, c.R * 1.5 + (1 - t * t) * 0.18, 0.3); st.rotation.set(0.15, t * 0.5, -t * 0.25);
-        group.add(st);
+    // a sharp navy tie with a gold tie bar
+    const satin = new THREE.MeshPhysicalMaterial({ color: "#1e1b4b", roughness: 0.32, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color("#6366f1"), clearcoat: 0.5 });
+    const knotS = new THREE.Shape(); knotS.moveTo(-0.075, 0.05); knotS.lineTo(0.075, 0.05); knotS.lineTo(0.05, -0.06); knotS.lineTo(-0.05, -0.06); knotS.closePath();
+    group.add(shadowy(new THREE.Mesh(conform(new THREE.ExtrudeGeometry(knotS, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 }), 0, -0.62 * c.R, 0.006), satin)));
+    const blade = new THREE.Shape(); blade.moveTo(-0.045, 0); blade.lineTo(0.045, 0); blade.lineTo(0.1, -0.5); blade.lineTo(0, -0.6); blade.lineTo(-0.1, -0.5); blade.closePath();
+    group.add(shadowy(new THREE.Mesh(conform(new THREE.ExtrudeGeometry(blade, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 4 }), 0, -0.69 * c.R, 0.004), satin)));
+    const bar = new THREE.Shape(); bar.moveTo(-0.11, 0.014); bar.lineTo(0.11, 0.014); bar.lineTo(0.11, -0.014); bar.lineTo(-0.11, -0.014); bar.closePath();
+    group.add(new THREE.Mesh(conform(new THREE.ExtrudeGeometry(bar, { depth: 0.012, bevelEnabled: false }), 0, -0.93 * c.R, 0.04), gold));
+    // a gold star pin on his lapel: top marks
+    const bs = surf(0.5, -0.72 * c.R);
+    const badge = shadowy(new THREE.Mesh(star(0.1), gold)); badge.position.copy(bs.p).addScaledVector(bs.n, 0.02); orient(badge, bs.n); badge.rotateZ(-0.15); group.add(badge);
+
+    // his signature tool: a crossbow, because he shoots straight
+    const wood = new THREE.MeshPhysicalMaterial({ color: "#5b3a22", roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2, sheen: 0.3, sheenColor: new THREE.Color("#c08457") });
+    const steel = new THREE.MeshPhysicalMaterial({ color: "#2d2a5a", roughness: 0.22, metalness: 0.7, clearcoat: 0.8 });
+    const limbMat = new THREE.MeshPhysicalMaterial({ color: "#4f46e5", roughness: 0.25, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 });
+    const xb = new THREE.Group();
+    // the stock, from the shoulder end (x = -0.62) to the front (x = 0.5)
+    const stockS = new THREE.Shape();
+    stockS.moveTo(-0.62, 0.04); stockS.quadraticCurveTo(-0.64, -0.12, -0.56, -0.17); stockS.lineTo(-0.36, -0.1);
+    stockS.quadraticCurveTo(-0.22, -0.05, -0.1, -0.055); stockS.lineTo(0.5, -0.035); stockS.lineTo(0.52, 0.035); stockS.lineTo(-0.3, 0.05); stockS.quadraticCurveTo(-0.5, 0.07, -0.62, 0.04);
+    const stock = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(stockS, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 16 }), wood));
+    stock.position.z = -0.035; xb.add(stock);
+    // the rail on top, the grip and trigger underneath
+    const rail = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.05), steel)); rail.position.set(0.18, 0.062, 0); xb.add(rail);
+    const gripS = new THREE.Shape(); gripS.moveTo(-0.16, -0.04); gripS.lineTo(-0.05, -0.04); gripS.lineTo(-0.1, -0.24); gripS.quadraticCurveTo(-0.15, -0.27, -0.2, -0.24); gripS.closePath();
+    const grip = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(gripS, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), wood)); grip.position.z = -0.03; xb.add(grip);
+    const guard = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 8, 24, Math.PI), steel); guard.position.set(-0.01, -0.06, 0); guard.rotation.z = Math.PI; xb.add(guard);
+    // the bow: two swept limbs at the front, gold-capped, with the string drawn back
+    const front = 0.42, tips = [];
+    for (const side of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3([V(front, 0.06, 0), V(front + 0.03, 0.06, side * 0.2), V(front - 0.02, 0.06, side * 0.38), V(front - 0.12, 0.06, side * 0.5)]);
+      xb.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.03, 12), limbMat)));
+      const cap = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.038, 16, 12), gold)); cap.position.set(front - 0.12, 0.06, side * 0.5); xb.add(cap);
+      tips.push(V(front - 0.12, 0.06, side * 0.5));
+    }
+    const nock = V(-0.06, 0.08, 0);
+    const string = new THREE.MeshPhysicalMaterial({ color: "#f1f0ff", roughness: 0.5 });
+    for (const t of tips) xb.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(t, nock), 4, 0.008, 6), string));
+    const hub = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 20), steel)); hub.position.set(front, 0.06, 0); xb.add(hub);
+    // the bolt, loaded and ready: gold tip, red flights
+    const bolt = new THREE.Group();
+    const shaft = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.72, 10), new THREE.MeshPhysicalMaterial({ color: "#e5e7eb", roughness: 0.35, clearcoat: 0.6 })));
+    shaft.rotation.z = Math.PI / 2; bolt.add(shaft);
+    const head = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.11, 16), gold)); head.rotation.z = -Math.PI / 2; head.position.x = 0.41; bolt.add(head);
+    const flight = new THREE.MeshPhysicalMaterial({ color: "#ef4444", roughness: 0.45, side: THREE.DoubleSide });
+    for (const a of [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]) {
+      const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(0.13, 0); fs.lineTo(0.05, 0.05); fs.closePath();
+      const f = new THREE.Mesh(new THREE.ShapeGeometry(fs), flight); f.position.x = -0.36; f.rotation.x = a; bolt.add(f);
+    }
+    bolt.position.set(0.06, 0.1, 0); xb.add(bolt);
+    // held across his body, aimed up and away; when he aims, it comes up level
+    // (tipped towards us so you see the bow spread wide, the way you'd draw one)
+    xb.rotation.order = "ZYX";
+    if (A?.aim) { xb.position.set(0.3, -0.5, 1.1); xb.rotation.set(0.75, 0.15, 0.3); }
+    else { xb.position.set(0.1, -0.8, 1.08); xb.rotation.set(1.05, 0.1, 0.45); }
+    xb.scale.setScalar(1.55);
+    group.add(xb);
+    if (A?.aim) {
+      // ...and straight into the bullseye
+      const target = new THREE.Group(); target.position.set(1.5, 0.5, 0.35); target.rotation.set(0, -0.55, 0.05);
+      [["#ffffff", 0.36], ["#ef4444", 0.29], ["#ffffff", 0.21], ["#ef4444", 0.13], ["#f5c542", 0.06]].forEach(([col, r], k) => {
+        const ring = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 48), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.4, clearcoat: 0.5 })));
+        ring.rotation.x = Math.PI / 2; ring.position.z = k * 0.012; target.add(ring);
+      });
+      const hit = new THREE.Group(); hit.position.set(0, 0, 0.06);
+      const hs = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 10), new THREE.MeshPhysicalMaterial({ color: "#e5e7eb", roughness: 0.35 })));
+      hs.rotation.x = Math.PI / 2; hs.position.z = 0.17; hit.add(hs);
+      for (const a of [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]) {
+        const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(0, 0.12); fs.lineTo(0.05, 0.04); fs.closePath();
+        const f = new THREE.Mesh(new THREE.ShapeGeometry(fs), flight); f.position.z = 0.22; f.rotation.set(-Math.PI / 2, 0, a); hit.add(f);
       }
+      target.add(hit);
+      group.add(target);
     }
   }
 
