@@ -8,7 +8,7 @@ import { Editor } from "./Editor";
 
 export const metadata: Metadata = { title: "Editor" };
 
-export default async function EditorPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
+export default async function EditorPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string; ask?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const ctx = await getContext();
@@ -31,6 +31,7 @@ export default async function EditorPage({ params, searchParams }: { params: Pro
       live={aiLive()}
       isNew={sp.new === "1"}
       showBranding={showBranding}
+      ask={typeof sp.ask === "string" ? sp.ask.slice(0, 2000) : undefined}
     />
   );
 }

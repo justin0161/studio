@@ -94,14 +94,18 @@ const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, 
 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
-function useNav(props: Props) {
+/** Editing the website you're on is one click; with no website yet, making one is. */
+function websiteEdit(props: Props): Group["items"] {
   const current = props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
-  // Editing the website you're on is one click; with no website yet, making one is.
-  const edit: Group["items"] = current
+  return current
     ? [{ href: current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
     : props.canCreate ? [{ href: "/app/create", label: "Make my website", icon: Plus, match: ["/app/create"] }] : [];
-  const website: Group = { title: "Your website", items: [WEBSITE_ITEMS[0], ...edit, ...WEBSITE_ITEMS.slice(1)] };
-  return [BUSINESS, website].map((g) => ({
+}
+
+function useNav(props: Props) {
+  const website: Group = { title: "Your website", items: [WEBSITE_ITEMS[0], ...websiteEdit(props), ...WEBSITE_ITEMS.slice(1)] };
+  // Once there's a website, everything about it lives with Maxxe, the web designer, in the team.
+  return (props.sites.length > 0 ? [BUSINESS] : [BUSINESS, website]).map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
@@ -255,6 +259,7 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
     );
   };
 
+  const appsList = installed.length > 0 && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />;
   const heading = (title: string) => <p className="px-2.5 pb-1 pt-5 text-[11px] font-medium text-ink-3">{title}</p>;
 
   const used = sites.length;
@@ -285,6 +290,7 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
         <nav aria-label={`${agent.name}'s work`} className="flex-1">
           <Suspense fallback={null}>
             <SidebarAgent key={agent.id} member={agent} team={teamInOrder(props.firedTeam)} path={path} onNavigate={onNavigate}
+              website={agent.id === "maxxe" ? { edit: websiteEdit(props)[0] ?? null, apps: appsList } : undefined}
               onBack={() => setPicked({ from: path, to: path, id: null })} onPick={(id, desk) => { setPicked({ from: path, to: desk, id }); props.onStay?.(desk); }} />
           </Suspense>
         </nav>

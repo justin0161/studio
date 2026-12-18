@@ -8,7 +8,10 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { deskOf } from "@/components/app/SidebarTeam";
 import { TeamScene } from "@/components/app/team/TeamScenes";
 import { setHired } from "@/app/actions/employees";
-import { AI_TEAM_PLAN, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, TEAM, isAlwaysOn, type Member, type MemberId } from "@/lib/employees/roster";
+
+/** The teammates you can hire and fire (Maxxe looks after your website on every plan, so always stays). */
+const HIRED_TEAM = TEAM.filter((m) => !isAlwaysOn(m.id));
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -56,7 +59,7 @@ export function TeamWidgets({ fired, unlocked, canEdit, ready, siteName, host }:
     });
   };
 
-  const hiredCount = unlocked ? TEAM.length - off.size : 0;
+  const hiredCount = unlocked ? HIRED_TEAM.length - off.size : 0;
 
   return (
     <section aria-labelledby="team-widgets" className="pt-4">
@@ -79,12 +82,12 @@ export function TeamWidgets({ fired, unlocked, canEdit, ready, siteName, host }:
             {unlocked ? <span className="relative flex size-2.5"><span className="absolute inset-0 animate-ping rounded-full bg-good opacity-60" /><span className="relative size-2.5 rounded-full bg-good" /></span> : <Lock className="size-4" />}
           </span>
           <div className="leading-tight">
-            <p className="text-[15px] font-semibold tabular-nums">{unlocked ? `${hiredCount} of ${TEAM.length} active` : "Not hired yet"}</p>
+            <p className="text-[15px] font-semibold tabular-nums">{unlocked ? `${hiredCount} of ${HIRED_TEAM.length} active` : "Not hired yet"}</p>
             <p className="text-[12px] text-ink-3">{unlocked ? (off.size ? `${off.size} off the team` : "Everyone is working") : `Comes with the ${AI_TEAM_PLAN} plan`}</p>
           </div>
         </div>
         <ul aria-hidden className="flex min-w-[180px] flex-1 gap-1">
-          {TEAM.map((m) => {
+          {HIRED_TEAM.map((m) => {
             const on = unlocked && !off.has(m.id);
             return <li key={m.id} title={m.name} className="h-2 flex-1 rounded-full transition-colors duration-500" style={{ background: on ? m.colors.to : "color-mix(in oklab, var(--color-ink) 10%, transparent)" }} />;
           })}
@@ -96,7 +99,7 @@ export function TeamWidgets({ fired, unlocked, canEdit, ready, siteName, host }:
       {error && <p role="alert" className="mt-3 rounded-xl bg-bad-soft px-3 py-2 text-[13px] text-bad">{error}</p>}
 
       <ul className="mt-4 grid gap-5 md:grid-cols-2">
-        {TEAM.map((m) => {
+        {HIRED_TEAM.map((m) => {
           const hired = unlocked && !off.has(m.id);
           const fired = unlocked && !hired;
           const drafts = hired ? ready[m.id] ?? 0 : 0;

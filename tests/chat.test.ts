@@ -3,7 +3,7 @@ import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrl
 
 describe("team chat: who does what", () => {
   it("has a chat, intro, chips and abilities for everyone", () => {
-    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "ziggy", "dot", "ace", "penny"]);
+    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "ziggy", "dot", "ace", "penny", "maxxe"]);
     for (const m of CHAT_MEMBERS) {
       expect(INTRO[m].length).toBeGreaterThan(20);
       expect(CAN_DO[m].length).toBeGreaterThan(20);
@@ -40,6 +40,25 @@ describe("understanding a message without AI", () => {
     expect(detectIntent("Check my website in Google")?.kind).toBe("seo");
     expect(detectIntent("set up a workflow")?.kind).toBe("workflows");
     expect(detectIntent("What needs me today?")?.kind).toBe("status");
+  });
+  it("sends website jobs to Maxxe, and leaves Google, posts and emails to the others", () => {
+    const want = (m: string) => { const i = detectIntent(m); return i?.kind === "website" ? i.want : i?.kind; };
+    expect(want("Make me a new website")).toBe("create");
+    expect(want("make a website for my dog grooming business in Leeds")).toBe("create");
+    expect(want("change the headline to Fresh bread every morning")).toBe("edit");
+    expect(want("make my website look more premium")).toBe("edit");
+    expect(want("update our opening hours on the website")).toBe("edit");
+    expect(want("Try a new look")).toBe("look");
+    expect(want("Add a booking form")).toBe("apps");
+    expect(want("Publish my website")).toBe("publish");
+    expect(want("I want to use my own domain")).toBe("domain");
+    expect(want("connect my existing wordpress site")).toBe("connect");
+    expect(want("how many visitors did I get")).toBe("visits");
+    expect(want("Check my website in Google")).toBe("seo");
+    expect(want("add a post about our new cakes")).toBe("social");
+    expect(want("Write a newsletter email")).toBe("email");
+    expect(want("text back: Hi there, can you fix my leaking tap?")).toBe("reception");
+    expect(OWNER.website).toBe("maxxe");
   });
   it("tells a week of posts from one post", () => {
     expect(detectIntent("Make my social media week")).toEqual({ kind: "social", days: 7, topic: "" });

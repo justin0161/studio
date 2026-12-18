@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import {
-  ArrowLeft, Binoculars, CalendarDays, CalendarRange, Camera, ChartColumn, Gift, Heart, History, Inbox, LayoutList, Mail, MapPin,
+  ArrowLeft, BarChart3, Binoculars, Blocks, CalendarDays, Globe, LayoutTemplate, Link2, Pencil, Server, CalendarRange, Camera, ChartColumn, Gift, Heart, History, Inbox, LayoutList, Mail, MapPin,
   Megaphone, MessageCircle, MessageSquareReply, Newspaper, PartyPopper, PhoneMissed, Plus, RefreshCw, Search, Send, Settings2, Sparkles, Star, Users, Workflow,
 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { TEAM, type Member, type MemberId } from "@/lib/employees/roster";
+import { DESK, deskFor } from "@/lib/employees/desks";
 import { cn } from "@/lib/utils";
 
 type Icon = ComponentType<{ className?: string }>;
 /** One place in a teammate's work. Active when the page is `base` with these query values, and none of `absent`. */
-type Place = { label: string; icon: Icon; base: string; q?: Record<string, string>; absent?: string[] };
+type Place = { label: string; icon: Icon; base: string; q?: Record<string, string>; absent?: string[]; /** Also active on pages under it. */ under?: boolean };
+/** The website parts of Maxxe's corner that depend on the website you're on. */
+export type WebsiteNav = { edit: { label: string; href: string } | null; apps: ReactNode };
 type Group = { title: string; places: Place[] };
 
 /** The order the team sits in the sidebar, under Ghozio. */
-export const SIDEBAR_ORDER: MemberId[] = ["dot", "pip", "ziggy", "penny", "millie", "bruno", "ace"];
+export const SIDEBAR_ORDER: MemberId[] = ["dot", "pip", "ziggy", "penny", "millie", "bruno", "ace", "maxxe"];
 
 /** The team in the sidebar's order, without anyone who's been let go. */
 export const teamInOrder = (fired: string[] = []) => {
@@ -25,21 +28,22 @@ export const teamInOrder = (fired: string[] = []) => {
   return TEAM.filter((m) => !fired.includes(m.id)).sort((a, b) => rank(a) - rank(b));
 };
 
-const DESK: Partial<Record<MemberId, string>> = {
-  pip: "/app/employees/enquiry", millie: "/app/employees/review", ziggy: "/app/employees/social", penny: "/app/employees/email",
-  dot: "/app/employees/reception", ace: "/app/employees/ads", bruno: "/app/workflows",
-};
+export { deskFor };
+
+/** Everything about your website is Maxxe's. */
+const WEBSITE_PATHS = ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates", "/app/apps", "/app/create"];
 
 /** The teammate whose work this page is, if any. */
 export const memberAt = (path: string): MemberId | null => {
   for (const [id, base] of Object.entries(DESK)) if (path === base || path.startsWith(base + "/")) return id as MemberId;
+  if (WEBSITE_PATHS.some((b) => path === b || path.startsWith(b + "/"))) return "maxxe";
   return null;
 };
 
 const hrefOf = (p: Place) => (p.q ? `${p.base}?${new URLSearchParams(p.q)}` : p.base);
 
 /** Everything each teammate looks after, so the sidebar can take you straight there. */
-function groupsFor(id: MemberId): Group[] {
+function groupsFor(id: MemberId, website?: WebsiteNav): Group[] {
   const d = DESK[id] ?? "/app/employees";
   const history = (label: string): Place => ({ label, icon: History, base: d, q: { show: "history" } });
   switch (id) {
@@ -96,6 +100,21 @@ function groupsFor(id: MemberId): Group[] {
       { label: "Create powerful ads", icon: Megaphone, base: d, q: { tab: "ads" } },
       { label: "Track your competitors", icon: Binoculars, base: d, q: { tab: "competitors" } },
     ] }];
+    case "maxxe": return [
+      { title: "Your website", places: [
+        { label: "My website", icon: Globe, base: d },
+        ...(website?.edit && website.edit.href !== "/app/create" ? [{ label: website.edit.label, icon: Pencil, base: website.edit.href }] : []),
+        { label: "Visitors", icon: BarChart3, base: "/app/analytics" },
+        { label: "Themes", icon: LayoutTemplate, base: "/app/templates", under: true },
+        { label: "Web address", icon: Server, base: "/app/hosting", under: true },
+      ] },
+      { title: "Apps on your website", places: [{ label: "Apps", icon: Blocks, base: "/app/apps" }] },
+      { title: "More websites", places: [
+        { label: "All your websites", icon: LayoutList, base: "/app/sites" },
+        { label: "Make a new website", icon: Plus, base: "/app/create" },
+        { label: "Connect a website you have", icon: Link2, base: "/app/connect", under: true },
+      ] },
+    ];
     default: return [];
   }
 }
@@ -104,11 +123,13 @@ function groupsFor(id: MemberId): Group[] {
  * A teammate's own corner of the sidebar: who they are, a chat with them, and a link
  * to every part of their work. Opens when you pick them from the team.
  */
-export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick }: {
+export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick, website }: {
   member: Member; team: Member[]; path: string; onBack: () => void; onNavigate?: () => void; onPick: (id: MemberId, desk: string) => void;
+  /** For Maxxe: editing the website you're on, and the apps on it. */
+  website?: WebsiteNav;
 }) {
   const sp = useSearchParams();
-  const on = (p: Place) => path === p.base && Object.entries(p.q ?? {}).every(([k, v]) => sp.get(k) === v) && (p.absent ?? []).every((k) => !sp.get(k));
+  const on = (p: Place) => (path === p.base || (!!p.under && path.startsWith(p.base + "/"))) && Object.entries(p.q ?? {}).every(([k, v]) => sp.get(k) === v) && (p.absent ?? []).every((k) => !sp.get(k));
   const c = m.colors;
   return (
     <div className="sb-slide px-3 pb-4 pt-2">
@@ -137,7 +158,7 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
       </div>
 
       {/* Every part of their work */}
-      {groupsFor(m.id).map((g) => (
+      {groupsFor(m.id, website).map((g) => (
         <div key={g.title}>
           <p className="px-2.5 pb-1 pt-4 text-[11px] font-medium text-ink-3">{g.title}</p>
           <ul className="space-y-0.5">
@@ -157,6 +178,8 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
               );
             })}
           </ul>
+          {/* The apps on your website, under Apps */}
+          {m.id === "maxxe" && g.places.some((p) => p.base === "/app/apps") && website?.apps}
         </div>
       ))}
 
@@ -164,7 +187,7 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
       <p className="px-2.5 pb-1.5 pt-5 text-[11px] font-medium text-ink-3">The rest of the team</p>
       <div className="grid grid-cols-6 gap-0.5 px-1">
         {team.filter((t) => t.id !== m.id).map((t) => (
-          <Link key={t.id} href={DESK[t.id] ?? "/app/employees"} onClick={() => onPick(t.id, DESK[t.id] ?? "/app/employees")} aria-label={`${t.name}, ${t.title}`} data-tip={t.name} data-tip-hint={t.title}
+          <Link key={t.id} href={deskFor(t.id)} onClick={() => onPick(t.id, deskFor(t.id))} aria-label={`${t.name}, ${t.title}`} data-tip={t.name} data-tip-hint={t.title}
             className="group flex aspect-square items-center justify-center rounded-xl transition hover:bg-soft">
             <EmployeeAvatar id={t.id} still className="size-[30px] transition-transform duration-200 group-hover:scale-110" />
           </Link>

@@ -13,6 +13,7 @@ const PEOPLE = [
   ["dot", "dot", "Dot", "AI receptionist", "Texts back every missed call", "#f87171", "#dc2626", "#fef2f2", "#991b1b"],
   ["ace", "ace", "Ace", "AI marketing assistant", "Gets you found, reviewed and chosen", "#818cf8", "#4f46e5", "#eef2ff", "#312e81"],
   ["penny", "penny", "Penny", "AI email marketing assistant", "Writes newsletters and emails people open", "#a3e635", "#65a30d", "#f7fee7", "#3f6212"],
+  ["maxxe", "maxxe", "Maxxe", "AI web designer", "Builds and updates your website", "#22d3ee", "#0891b2", "#ecfeff", "#155e75"],
 ];
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const W = 1200, H = 630;
@@ -44,12 +45,12 @@ async function hub() {
     <defs><radialGradient id="bg" cx="0.5" cy="0" r="1.1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#14082f"/><stop offset="1" stop-color="#0b0618"/></radialGradient></defs>
     <rect width="100%" height="100%" fill="url(#bg)"/>
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#ffffff">Meet your AI team</text>
-    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Eight AI employees for small businesses · Ghozio</text>
+    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Ghozio</text>
   </svg>`;
-  const order = ["pip", "bruno", "millie", "caspa", "ziggy", "dot", "ace", "penny"];
+  const order = ["pip", "bruno", "millie", "maxxe", "caspa", "ziggy", "dot", "ace", "penny"];
   const comps = [];
-  const small = 108, big = 216;
-  let x = (W - (small * 7 + big)) / 2;
+  const small = 104, big = 208;
+  let x = (W - (small * (order.length - 1) + big)) / 2;
   for (const id of order) {
     const size = id === "caspa" ? big : small;
     const buf = await sharp(join(ROOT, `public/employees/${id}.webp`)).resize(size, size).png().toBuffer();

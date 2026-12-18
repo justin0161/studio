@@ -7,7 +7,7 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { CompetitorsOut, ReceptionOut, EnquiryOut, ReviewOut, SeoOut } from "@/components/employees/Results";
-import { AI_TEAM_PLAN, employeeById, type AdsResult, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, employeeById, isAlwaysOn, type AdsResult, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
 import { CHAT_MEMBERS, CHIPS, INTRO, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { cn } from "@/lib/utils";
@@ -132,7 +132,7 @@ export function TeamChat(props: Props) {
     if (res.ok) setMessages((m) => m.filter((x) => x.member !== member));
   }
 
-  const lockedChat = !!open && open !== "caspa" && !props.unlocked;
+  const lockedChat = !!open && !isAlwaysOn(open) && !props.unlocked;
 
   return (
     <div className="flex h-[calc(100dvh-13.5rem)] min-h-[480px] overflow-hidden rounded-[26px] bg-panel shadow-card ring-1 ring-line lg:h-[calc(100dvh-12.5rem)]">

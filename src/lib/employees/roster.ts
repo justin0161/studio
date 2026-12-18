@@ -4,7 +4,7 @@
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
 export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny" | "maxxe";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -112,7 +112,21 @@ export const TEAM: Member[] = [
     short: "Writes your emails",
     today: "Writes newsletters, offers and automatic email series with subject lines, preview text and a spam check, ready to paste into your email tool.",
   },
+  {
+    id: "maxxe", name: "Maxxe", title: "Web Designer", nickname: "The creative perfectionist",
+    traits: "Creative, precise, patient, tidy-minded and happiest when a page looks just right.",
+    about: "Maxxe builds and looks after your website. Makes you a new one from a sentence, changes anything you ask in the editor, tries new looks, adds apps like bookings and reviews, and sorts out your web address. Just say what you want.",
+    catchphrase: "Leave the pixels to me!",
+    colors: { body: "#dcf6fb", rim: "#0891b2", face: "#155e75", from: "#22d3ee", to: "#0891b2", soft: "#ecfeff" },
+    jobs: [],
+    short: "Builds and updates your website",
+    today: "Makes your website from a sentence, then changes anything you ask in the editor, with a preview to keep or discard.",
+  },
 ];
+
+/** Teammates who help on every plan, because they look after the basics: Ghozio and the website. */
+export const ALWAYS_ON: MemberId[] = ["caspa", "maxxe"];
+export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
 
 /** The AI team comes with the Business plan and up (plans.app_level 2, the same level that unlocks every app). */
 export const AI_TEAM_PLAN = "Business";

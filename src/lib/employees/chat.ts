@@ -28,12 +28,18 @@ export type ChatAction =
   | { kind: "reception"; message?: string }
   | { kind: "ads"; channels: AdChannel[]; promote: string }
   | { kind: "workflows" }
+  | { kind: "website"; want: WebsiteWant; ask: string }
   | { kind: "status" };
+
+/** What Maxxe can help with on your website. */
+export const WEBSITE_WANTS = ["create", "edit", "publish", "look", "apps", "domain", "connect", "visits"] as const;
+export type WebsiteWant = (typeof WEBSITE_WANTS)[number];
+export const isWebsiteWant = (v: unknown): v is WebsiteWant => typeof v === "string" && (WEBSITE_WANTS as readonly string[]).includes(v);
 export type ActionKind = ChatAction["kind"];
 
 /** Whose job each thing is. Ghozio, the manager, can ask anyone. */
 export const OWNER: Record<ActionKind, MemberId> = {
-  enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "ace", competitors: "ace", reception: "dot", ads: "ace", workflows: "bruno", status: "bruno",
+  enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "ace", competitors: "ace", reception: "dot", ads: "ace", workflows: "bruno", website: "maxxe", status: "bruno",
 };
 export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
 
@@ -47,6 +53,7 @@ export const CHIPS: Record<MemberId, string[]> = {
   dot: ["Draft my missed-call text", "What can you do?"],
   ace: ["Check my website in Google", "Compare me with a competitor", "Make a Google ad", "Make Facebook and Google ads"],
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
+  maxxe: ["Change my website's headline", "Try a new look", "Add a booking form", "Make me a new website"],
 };
 
 /** What each teammate says when you open their chat for the first time. */
@@ -59,17 +66,19 @@ export const INTRO: Record<MemberId, string> = {
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
   ace: "Ace here, your marketing guy! I check how your website looks in Google, compare you with your competitors and write your Google, Facebook and Instagram ads. Tell me what you want more of and I'll get you found.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
+  maxxe: "Hi, I'm Maxxe, your web designer! Tell me what you'd like on your website, like \"change the headline to Fresh bread every morning\" or \"make it look more premium\", and I'll do it in the editor for you to check. I can make you a brand new website too.",
 };
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, and Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads. Just tell me what you need. To teach the team something, start with \"Remember that\".",
+  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads, and Maxxe to build and change your website. Just tell me what you need. To teach the team something, start with \"Remember that\".",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",
   ziggy: "I can make a whole week of social media, or one post about anything you like. For emails, chat to Penny.",
   dot: "I draft text replies to missed calls and customer messages. Say \"draft my missed-call text\", or write \"text back:\" and paste what the customer sent. Phone lines aren't connected yet, so you send the replies yourself for now.",
   ace: "I check your website for Google and write better titles and descriptions (say \"check my website\"), compare you with up to three competitors (send me their website addresses), and write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
+  maxxe: "I look after your website. Tell me a change in your own words, like \"change the headline to\" and the new words, or \"add a section with our prices\", and I'll make it in the editor: you see a preview first, and nothing changes until you press Keep. I can also make you a new website from a sentence, try a new look, add apps like bookings and reviews, and help with your web address and publishing.",
   penny: "I write emails: a newsletter, an offer, an event invite or big news. I also write automatic series: a welcome series for new subscribers, an after-visit series that thanks customers and asks for a review, and a win-back series. Say \"write a newsletter about\" and your news. I don't send emails yet, so you paste them into your email tool.",
 };
 
@@ -109,6 +118,8 @@ export function detectIntent(raw: string): Intent {
   if (/\b(missed call|missed-call|text ?back|text message|sms|whatsapp|voicemail|receptionist)\b/.test(t)) return { kind: "reception", message: pasted(text) };
   if (/\breview/.test(t)) return { kind: "review", message: pasted(text) };
   if (/\b(enquir|inquir|lead|customer message|reply to (this|them|the customer))/.test(t)) return { kind: "enquiry", message: pasted(text) };
+  const web = websiteWant(t);
+  if (web) return { kind: "website", want: web, ask: text.slice(0, 1500) };
   if (/\b(seo|google|search|rank|ranking|titles?|meta)\b/.test(t)) return { kind: "seo" };
   if (/\b(workflow|automat|follow-?ups?|reminders?)\b/.test(t)) return { kind: "workflows" };
   if (/\b(needs? me|to ?do|on my list|waiting|catch me up|what'?s new|today)\b/.test(t) && !/\b(post|email)\b/.test(t)) return { kind: "status" };
@@ -121,6 +132,23 @@ export function detectIntent(raw: string): Intent {
     return { kind: "social", days: one ? 1 : 7, topic: socialTopic(text) };
   }
   return null;
+}
+
+/** Is this a job for Maxxe? Google, social media and email jobs belong to Ace, Ziggy and Penny. */
+export function websiteWant(t: string): WebsiteWant | null {
+  const site = /\b(web ?sites?|site|web ?page|home ?page|landing page)\b/.test(t);
+  if (/\b(make|build|create|design|start|set up|need|want)\b.{0,20}\b(a|an|new|another|second)\s+(new\s+)?(web ?site|site|web ?page|landing page)\b/.test(t)) return "create";
+  if (/\b(connect|link|use|bring)\b.*\b(existing|other|old|current|wordpress|wix|squarespace|shopify)\b.*\b(web ?site|site)\b|\balready have a (web ?site|site)\b/.test(t)) return "connect";
+  if (/\b(google|seo|search|rank|ranking)\b/.test(t)) return null;
+  if (/\b(posts?|social|instagram|facebook|tiktok|emails?|newsletter|ads?|adverts?|reviews?|enquir\w*|competitors?)\b/.test(t) && !site) return null;
+  if (/\b(publish|go live|put (it|my (web ?)?site|my website) (live|online)|make (it|my (web ?)?site) live)\b/.test(t)) return "publish";
+  if (/\b(domain|web address|custom address|my own address)\b/.test(t)) return "domain";
+  if (/\b(visitors|analytics|traffic|how many (people|visits|views)|page views)\b/.test(t)) return "visits";
+  if (/\b(themes?|templates?)\b|\b(new|fresh|different) (look|design|style)\b|\bredesign\b/.test(t)) return "look";
+  if (/\b(booking (form|app|button|page|system)|add (a |an )?(app|apps|shop|online shop|gallery|blog|menu app|price list app|map|chat button))\b|\bapps?\b/.test(t)) return "apps";
+  const verb = /\b(change|edit|update|rewrite|re-?word|fix|add|remove|delete|move|replace|swap|make|put|tweak|improve)\b/.test(t);
+  const part = /\b(web ?site|site|page|headline|heading|title|section|photos?|images?|pictures?|text|wording|words|button|menu|footer|header|logo|hero|colou?rs?|fonts?|layout|testimonials?|prices|opening hours|contact (form|details)|faqs?)\b/.test(t);
+  return verb && part ? "edit" : null;
 }
 
 /** "Write one post about our new cakes" -> "our new cakes". */

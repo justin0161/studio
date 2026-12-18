@@ -7,8 +7,8 @@
 //   under "notYet", in plain words.
 // - Examples are labelled as examples, for a made-up business. No invented customers,
 //   quotes, reviews or statistics.
-// - Pronouns: Ghozio, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else is
-//   called by name.
+// - Pronouns: Ghozio, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else
+//   (Maxxe included) is called by name.
 import { CASPA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
 import type { Faq } from "./types";
 
@@ -314,6 +314,39 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     where: "Penny's desk in the AI team",
     related: ["ziggy", "millie", "bruno"],
   },
+  {
+    id: "maxxe", slug: "maxxe", role: "AI web designer",
+    seoTitle: "Maxxe: AI web designer that builds and updates your website",
+    description: "Maxxe is the AI web designer for small businesses. Makes your website from one sentence, then changes anything you ask, with a preview before it goes live.",
+    h1: "Meet Maxxe, the AI web designer who looks after your website",
+    lede: "Maxxe is an AI web designer. Describe your business in a sentence and Maxxe builds your website, then changes anything you ask in plain words, like a new headline, your prices or a whole new look, and shows you a preview before anything changes.",
+    without: ["Waiting days for a web designer to make a small change", "A website that's out of date because editing it is fiddly", "Not knowing where to start with themes, apps and web addresses"],
+    with: ["A new website from one sentence, in about a minute", "Changes made in plain words, with a preview first", "Themes, apps and your web address in one place"],
+    steps: [
+      { title: "Tell Maxxe about your business", text: "One sentence is enough. Maxxe builds a website with your services, photos and a way for customers to get in touch." },
+      { title: "Ask for changes in plain words", text: "\"Change the headline to Fresh bread every morning\" or \"make it look more premium\". Maxxe makes the change in the editor." },
+      { title: "Keep it, then publish", text: "You see a preview first. Press Keep if you like it, then Publish to put it live." },
+    ],
+    gets: ["A website made from one sentence", "Any change made from a message, previewed before it's kept", "New looks from the themes library", "Apps like bookings, reviews and a menu", "Help with publishing and your web address"],
+    example: {
+      business: "Happy Paws, a dog groomer",
+      askLabel: "You ask",
+      ask: "Change the headline to Gentle grooming in Leeds and add our prices",
+      answerLabel: "Maxxe replies",
+      answer: ["On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep."],
+    },
+    goodFor: ["Businesses without a website yet", "Owners who want to keep their website up to date", "Anyone who'd rather say what they want than learn an editor"],
+    notYet: ["Maxxe can only change websites made with Ghozio: a website connected from somewhere else is changed where it was made", "Maxxe doesn't publish for you: you press Publish when you're happy", "Like any AI, Maxxe can get things wrong, so check the preview before you keep it"],
+    faq: [
+      { q: "What does Maxxe do?", a: "Maxxe builds and looks after your website: makes a new one from a sentence, changes anything you ask in plain words, helps you try new looks, add apps and set up your web address." },
+      { q: "Will Maxxe change my website without asking?", a: "No. Every change shows as a preview first. Nothing changes until you press Keep, and nothing goes live until you press Publish." },
+      { q: "Which plan includes Maxxe?", a: "Maxxe helps on every plan, including free. How many AI changes you can make each month depends on your plan." },
+      { q: "Can Maxxe edit a website I already have?", a: "If your website was made somewhere else, you can connect it so the team can look after your visitors, enquiries and reviews, but changes to it are still made where it was built." },
+      { q: "Do I need to know anything about web design?", a: "No. Say what you want in your own words. You can also click any text or photo on your website and change it yourself." },
+    ],
+    where: "My website, and Maxxe's chat in the AI team",
+    related: ["caspa", "ace", "ziggy"],
+  },
 ];
 
 export const TEAM_PAGES: TeamPage[] = PAGES.map((p) => ({ ...p, updated: UPDATED }));
@@ -327,5 +360,5 @@ export const TEAM_ORDER: Member[] = [CASPA, ...TEAM];
 
 export const TEAM_HUB = {
   title: "Your AI team: AI employees for small businesses",
-  description: "Meet Ghozio and seven AI employees who reply to enquiries and reviews, write posts, ads and emails, text back missed calls and get you found on Google.",
+  description: "Meet Ghozio and eight AI employees who build your website, answer enquiries and reviews, write posts, ads and emails and get you found on Google.",
 };

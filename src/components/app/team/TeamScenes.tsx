@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Check, Heart, Mail, MapPin, Phone, PhoneMissed, Search, Star } from "lucide-react";
+import { Check, Globe, Heart, Mail, MapPin, Phone, PhoneMissed, Search, Star } from "lucide-react";
 import type { MemberId } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
 
@@ -150,8 +150,33 @@ function Penny({ name }: SceneProps) {
   );
 }
 
+/** Maxxe: a website builds itself, block by block, and goes live. */
+function Maxxe({ name, host }: SceneProps) {
+  return (
+    <div className="absolute inset-0 flex items-center px-4">
+      <div className={cn(card, "relative w-full overflow-hidden")}>
+        <p className="flex items-center gap-1 border-b border-line/70 px-2 py-1">
+          {["#f87171", "#fbbf24", "#34d399"].map((c) => <span key={c} className="size-1.5 rounded-full" style={{ background: c }} />)}
+          <span className="ms-1.5 flex-1 truncate rounded-full bg-soft px-2 text-[8.5px] text-ink-3">{host || "yourname.com"}</span>
+        </p>
+        <div className="space-y-1 p-1.5">
+          <div className="tw-s1 rounded-lg bg-[linear-gradient(120deg,var(--c1),var(--c2))] px-2 py-1.5 text-white">
+            <p className="truncate text-[10.5px] font-semibold">{name}</p>
+            <span className="mt-0.5 inline-block rounded-full bg-white/90 px-1.5 text-[8px] font-semibold text-[var(--c2)]">Book now</span>
+          </div>
+          <div className="tw-s2 grid grid-cols-3 gap-1">
+            {[0, 1, 2].map((i) => <span key={i} className="h-5 rounded-md bg-[color-mix(in_oklab,var(--c1)_22%,var(--color-panel,#fff))]" />)}
+          </div>
+          <p className="tw-s3 h-1.5 w-3/4 rounded-full bg-soft" />
+        </div>
+      </div>
+      <span className={cn(chip, "tw-s4 absolute bottom-3 end-3")}><Globe className="size-3" />Published</span>
+    </div>
+  );
+}
+
 const SCENES: Record<Exclude<MemberId, "caspa">, (p: SceneProps) => ReactNode> = {
-  pip: Pip, bruno: Bruno, millie: Millie, ziggy: Ziggy, dot: Dot, ace: Ace, penny: Penny,
+  pip: Pip, bruno: Bruno, millie: Millie, ziggy: Ziggy, dot: Dot, ace: Ace, penny: Penny, maxxe: Maxxe,
 };
 
 export function TeamScene({ id, ...p }: SceneProps & { id: Exclude<MemberId, "caspa"> }) {

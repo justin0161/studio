@@ -4,11 +4,11 @@ import Link from "next/link";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { toggleCaspa } from "@/components/helper/CaspaHelper";
 import { CASPA, type Member, type MemberId } from "@/lib/employees/roster";
-import { teamInOrder } from "./SidebarAgent";
+import { deskFor, teamInOrder } from "./SidebarAgent";
 import { cn } from "@/lib/utils";
 
-/** Where each teammate works: their first job's desk (Bruno runs the workflows). */
-export const deskOf = (m: Member) => (m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows");
+/** Where each teammate works (Bruno runs the workflows, Maxxe looks after the website). */
+export const deskOf = (m: Member) => deskFor(m.id);
 
 const isHere = (path: string, m: Member) => {
   const desk = deskOf(m);

@@ -31,6 +31,8 @@ type Props = {
   live: boolean;
   isNew: boolean;
   showBranding: boolean;
+  /** A change Maxxe was asked for in the team chat: the AI starts on it straight away. */
+  ask?: string;
 };
 
 type Device = "desktop" | "tablet" | "mobile";
@@ -103,7 +105,7 @@ function Modal({ children, onClose, className }: { children: React.ReactNode; on
 
 type Tab = "ai" | "edit" | "design";
 
-export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }: Props) {
+export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, ask }: Props) {
   const { doc, commit, undo, redo, canUndo, canRedo } = useHistoryState(initialDoc);
   const [pageId, setPageId] = useState(initialDoc.pages[0].id);
   const [selected, setSelected] = useState<string | null>(null);
@@ -151,6 +153,19 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding }:
   const page: Page = shown.pages.find((p) => p.id === pageId) ?? shown.pages[0];
   const section = page.sections.find((s) => s.id === selected) ?? null;
   const fieldCtx: FieldCtx = useMemo(() => ({ workspaceId: site.workspaceId, siteId: site.id, pageSlugs: doc.pages.map((p) => ({ slug: p.slug, title: p.title })) }), [site, doc.pages]);
+
+  // A change asked for in the team chat: start on it once, then drop ?ask= so a refresh doesn't ask again.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!ask || asked.current) return;
+    asked.current = true;
+    window.history.replaceState(null, "", `/editor/${site.id}`);
+    if (!canEdit) return;
+    requestAnimationFrame(() => {
+      setTab("ai"); setSheet(window.matchMedia("(max-width: 1023px)").matches);
+      chat.send(ask, { doc: initialDoc, pageId: initialDoc.pages[0].id, target: null, live, onProposal: (p) => { setProposal(p); setCompare(false); } });
+    });
+  }, [ask, canEdit, chat, initialDoc, live, site.id]);
 
   // Drop ?new=1 so a refresh doesn't show the welcome again.
   useEffect(() => { if (isNew) window.history.replaceState(null, "", `/editor/${site.id}`); }, [isNew, site.id]);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Brain, CheckCircle2, MessageCircle, MessageSquareText, Send, Star, Users } from "lucide-react";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { deskFor } from "@/lib/employees/desks";
 import { AI_TEAM_PLAN, CASPA, EMPLOYEES, TEAM, hasAiTeam, type Employee, type EmployeeId, type Member } from "@/lib/employees/roster";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores } from "@/lib/employees/briefing";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
@@ -105,11 +106,12 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
       const left = scores[0].total - scores[0].score;
       return left ? (left === 1 ? "1 thing to improve for Google" : `${left} things to improve for Google`) : "Your website looks good in Google";
     }
+    if (m.id === "maxxe") return "Here on every plan";
     if (m.id === "bruno") return items.length ? (items.length === 1 ? "1 thing on your list" : `${items.length} things on your list`) : "Everything's in order";
     const n = work.filter((w) => m.jobs.includes(w.employee)).length;
     return n ? (n === 1 ? "1 job in history" : `${n} jobs in history`) : "Ready when you are";
   };
-  const deskOf = (m: Member) => (m.jobs[0] ? `/app/employees/${m.jobs[0]}` : "/app/workflows");
+  const deskOf = (m: Member) => deskFor(m.id);
   const jobsOf = (m: Member) => m.jobs.map((j) => byId[j]);
 
   if (chatView) {
@@ -265,7 +267,9 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                       <CaspaTrigger className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></CaspaTrigger>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (
                       <Link key={j.id} href={`/app/employees/${j.id}`} className={btn} style={grad}>{j.label}<ArrowRight className="size-3.5" /></Link>
-                    )) : (
+                    )) : m.id === "maxxe" ? (
+                      <Link href="/app/website" className={btn} style={grad}>Your website<ArrowRight className="size-3.5" /></Link>
+                    ) : (
                       <Link href="/app/workflows" className={btn} style={grad}>Set up a workflow<ArrowRight className="size-3.5" /></Link>
                     )}
                   </span>
