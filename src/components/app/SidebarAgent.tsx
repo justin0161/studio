@@ -155,7 +155,7 @@ export function SidebarAgent({ member: m, team, path, onBack, onNavigate, onPick
             <p className="mt-0.5 line-clamp-2 text-[11.5px] text-ink-3">{m.short}</p>
           </div>
         </div>
-        <Link href={m.id === "caspa" ? "/app/ghozio" : `/app/employees?view=chat&with=${m.id}`} onClick={onNavigate}
+        <Link href={`${deskFor(m.id)}#chat`} onClick={onNavigate}
           className="relative mt-3 flex h-8 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-semibold text-white shadow-sm transition hover:brightness-105"
           style={{ background: `linear-gradient(180deg, ${c.from}, ${c.to})` }}>
           <MessageCircle className="size-3.5" />{`Chat with ${m.name}`}

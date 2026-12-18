@@ -23,7 +23,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-hosting", label: "Server & domains", href: "/app/hosting", icon: Server },
   { id: "p-leads", label: "Enquiries", href: "/app/leads", icon: Inbox },
   { id: "p-analytics", label: "Analytics", href: "/app/analytics", icon: BarChart3 },
-  { id: "p-team", label: "AI team", hint: "Chat with your team", href: "/app/employees", icon: Bot },
+  { id: "p-team", label: "AI team", hint: "Meet your team", href: "/app/employees", icon: Bot },
   { id: "p-social", label: "Social media", hint: "Ziggy's studio", href: "/app/employees/social", icon: Clapperboard },
   { id: "p-calendar", label: "Calendar", hint: "Days off, special hours and appointments", href: "/app/calendar", icon: CalendarDays },
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },

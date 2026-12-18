@@ -10,6 +10,7 @@ import { searchGuide } from "@/lib/help/guide";
 import { BRAIN_MAX_ENTRIES, brainAnswer, brainText, guessKind, isBrainKind, rememberText, titleFrom, type BrainKind } from "@/lib/brain";
 import { loadBrain } from "@/lib/brain-load";
 import { runEmployeeJob } from "./run";
+import { deskFor } from "./desks";
 import { makeSocialPlan } from "./social-run";
 import { brandKit } from "./social";
 import { briefText, factsFromDoc } from "./work";
@@ -26,10 +27,12 @@ type Site = { id: string; name: string } | null;
 type Reply = { body: string; card: ChatCard | null };
 const ONE: Record<string, string> = { post: "post", carousel: "carousel", reel: "short video", story: "story" };
 const MANY: Record<string, string> = { post: "posts", carousel: "carousels", reel: "short videos", story: "stories" };
-const chatHref = (m: MemberId) => `/app/employees?view=chat&with=${m}`;
+// Each teammate's chat is at the top of their own page.
+const chatHref = (m: MemberId) => `${deskFor(m)}#chat`;
 
-export async function loadChats(supabase: SupabaseClient, ctx: AppContext, siteId: string | null, limit = 400): Promise<ChatMessage[]> {
+export async function loadChats(supabase: SupabaseClient, ctx: AppContext, siteId: string | null, member?: MemberId, limit = 200): Promise<ChatMessage[]> {
   let q = supabase.from("employee_chats").select(COLS).eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(limit);
+  if (member) q = q.eq("member", member);
   q = siteId ? q.eq("site_id", siteId) : q.is("site_id", null);
   const { data } = await q;
   return ((data ?? []) as ChatMessage[]).reverse();

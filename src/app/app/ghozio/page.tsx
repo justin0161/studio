@@ -33,7 +33,7 @@ export default async function GhozioPage({ searchParams }: { searchParams: Promi
   ]);
   const known = res.data?.length ?? 0;
   const editor = canEdit(ctx.role);
-  const chats = brainTab ? [] : (await loadChats(supabase, ctx, site?.id ?? null)).filter((m) => m.member === "caspa");
+  const chats = brainTab ? [] : await loadChats(supabase, ctx, site?.id ?? null, "caspa");
   const c = CASPA.colors;
   const tab = (on: boolean) => cn("inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition", on ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-soft hover:text-ink");
 
@@ -66,7 +66,7 @@ export default async function GhozioPage({ searchParams }: { searchParams: Promi
           <BrainBoard initial={(res.data ?? []) as BrainEntry[]} sites={sites.map((s) => ({ id: s.id, name: s.name }))} currentSiteId={site?.id ?? null} editable={editor} teamUnlocked={hasAiTeam(ctx.plan)} scanUrl={site?.external ?? ""} autoScan={autoScan} />
         )
       ) : (
-        <TeamChat solo="caspa" messages={chats} initial="caspa" statuses={{}} unlocked={hasAiTeam(ctx.plan)} canEdit={editor} guest={ctx.isGuest} siteId={site?.id ?? null}
+        <TeamChat member="caspa" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={editor} guest={ctx.isGuest} siteId={site?.id ?? null}
           className="h-[calc(100dvh-22rem)] min-h-[460px]" />
       )}
     </div>

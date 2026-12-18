@@ -8,6 +8,7 @@ import { loadFired } from "@/lib/employees/hires";
 import { FiredDesk } from "@/components/app/team/FiredDesk";
 import { loadDuty, loadLeads, loadReviews, loadWork, siteScores, type DeskLead, type DeskReview, type SiteScore } from "@/lib/employees/briefing";
 import { EmployeeDesk } from "./EmployeeDesk";
+import { DeskChat } from "@/components/employees/chat/DeskChat";
 import { SocialStudio } from "@/components/employees/social/SocialStudio";
 import { DEFAULT_SOCIAL_SETTINGS, brandKit, learnFrom, templatePlan, type SocialSettings } from "@/lib/employees/social";
 import { kitWithExtras, loadSocialExtras, type SocialExtras } from "@/lib/employees/social-run";
@@ -105,9 +106,12 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       }
     }
     return (
+      <>
+      <DeskChat member={e.member} />
       <MarketingHub site={site ? { id: site.id, name: site.name, live: site.status === "published" } : null} business={business} url={url}
         checks={checks} stats={reviewStats(reviews)} reviews={reviews} reviewsOn={reviewsOn} scores={scores}
         work={{ ads: work, competitors: rivals, seo: seoWork }} canEdit={canEdit(ctx.role)} locked={!hasAiTeam(ctx.plan)} guest={ctx.isGuest} initialTab={sp.tab} />
+      </>
     );
   }
 
@@ -127,6 +131,8 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
   }
 
   return (
+    <>
+    <DeskChat member={e.member} />
     <EmployeeDesk
       employeeId={e.id}
       sites={site ? [{ id: site.id, name: site.name, live: site.status === "published" }] : []}
@@ -145,5 +151,6 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
       reception={reception}
       business={business}
     />
+    </>
   );
 }

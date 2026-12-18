@@ -300,7 +300,7 @@ export function SocialStudio(props: Props) {
               <span>{say}</span>
             </div>
             {canChat && settings.media && (
-              <form onSubmit={(ev) => { ev.preventDefault(); setChatFirst(ask.trim()); setAsk(""); setChat("studio"); }} className="mt-2.5 flex max-w-2xl items-center gap-2">
+              <form id="chat" onSubmit={(ev) => { ev.preventDefault(); setChatFirst(ask.trim()); setAsk(""); setChat("studio"); }} className="mt-2.5 scroll-mt-24 flex max-w-2xl items-center gap-2">
                 <div className="relative min-w-0 flex-1">
                   <MessageCircle className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
                   <input value={ask} onChange={(ev) => setAsk(ev.target.value)} maxLength={600} aria-label="Message Ziggy" placeholder="Ask Ziggy for anything…"

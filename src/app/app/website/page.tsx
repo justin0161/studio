@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUp, ArrowUpRight, BarChart3, MessageCircle, Sparkles, Blocks, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Inbox, LayoutTemplate, Link2, Pencil, Server, TrendingDown, TrendingUp } from "lucide-react";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -18,8 +18,7 @@ import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 import { WebsitesGallery, type GalleryWebsite } from "@/components/app/WebsitesGallery";
 import { canEdit } from "@/lib/data";
-import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { memberById } from "@/lib/employees/roster";
+import { DeskChat } from "@/components/employees/chat/DeskChat";
 
 export const metadata: Metadata = { title: "My website" };
 
@@ -62,8 +61,6 @@ export default async function WebsiteHome() {
 
   const supabase = await createClient();
   const id = current.id;
-  const maxxe = memberById("maxxe")!;
-  const editor = canEdit(ctx.role);
   const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, readQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
@@ -163,38 +160,9 @@ export default async function WebsiteHome() {
 
   return (
     <div className="animate-fade-up">
-      {/* Maxxe, the web designer, looks after this page: say what you want and it happens in the editor */}
-      <header className="relative mb-6 overflow-hidden rounded-[24px] p-5 ring-1 ring-inset ring-[#0891b2]/15 sm:p-6" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${maxxe.colors.soft}, var(--color-panel, #fff) 65%)` }}>
-        <div aria-hidden className="pointer-events-none absolute -end-10 -top-16 size-56 rounded-full bg-[#22d3ee]/20 blur-3xl" />
-        <div className="relative flex flex-col gap-5 md:flex-row md:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
-            <EmployeeAvatar id="maxxe" className="size-20 shrink-0 sm:size-24" />
-            <div className="min-w-0">
-              <p className="text-[12.5px] font-semibold text-[#0891b2]">{`${maxxe.name} · ${maxxe.title}`}</p>
-              <h1 className="mt-0.5 truncate text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.035em]">{current.name}</h1>
-              <p className="mt-1 text-[14px] text-ink-3">{ext ? "Your website, connected. I keep an eye on your visitors and messages here." : "Tell me what you'd like on your website and I'll do it in the editor. You check it before anything changes."}</p>
-            </div>
-          </div>
-          {ext || !editor ? (
-            <Link href="/app/employees?view=chat&with=maxxe" className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-[linear-gradient(180deg,#22d3ee,#0891b2)] px-4 text-[13.5px] font-semibold text-white shadow-sm transition hover:brightness-105 md:self-center"><MessageCircle className="size-4" />{`Chat with ${maxxe.name}`}</Link>
-          ) : (
-            <form action={`/editor/${id}`} className="w-full md:max-w-[400px]">
-              <label htmlFor="maxxe-ask" className="sr-only">{`Tell ${maxxe.name} what to change`}</label>
-              <div className="flex items-center gap-1.5 rounded-2xl bg-panel p-1.5 shadow-[0_8px_24px_-16px_rgba(8,145,178,.6)] ring-1 ring-[#0891b2]/25 focus-within:ring-2 focus-within:ring-[#0891b2]/50">
-                <Sparkles className="ms-2 size-4 shrink-0 text-[#0891b2]" />
-                <input id="maxxe-ask" name="ask" required maxLength={600} autoComplete="off" placeholder="Change the headline to…" className="h-9 min-w-0 flex-1 bg-transparent px-1 text-[14px] outline-none placeholder:text-ink-3" />
-                <button type="submit" aria-label={`Ask ${maxxe.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#0891b2] text-white transition hover:bg-[#0e7490]"><ArrowUp className="size-4" /></button>
-              </div>
-              <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 px-1 text-[12px] text-ink-3">
-                {["Make it look more premium", "Add our opening hours"].map((q) => (
-                  <Link key={q} href={`/editor/${id}?ask=${encodeURIComponent(q)}`} className="hover:text-ink hover:underline">{q}</Link>
-                ))}
-                <Link href="/app/employees?view=chat&with=maxxe" className="font-medium text-[#0891b2] hover:underline">{`Chat with ${maxxe.name}`}</Link>
-              </p>
-            </form>
-          )}
-        </div>
-      </header>
+      {/* Maxxe, the web designer, looks after this page: chat to get anything on the website done */}
+      <h1 className="sr-only">{current.name}</h1>
+      <DeskChat member="maxxe" />
 
       <WebsitesGallery sites={[...gallery.filter((g) => g.id === id), ...gallery.filter((g) => g.id !== id)]} currentId={id} currentWorkspaceId={ctx.workspace.id} canCreate={canEdit(ctx.role)} />
 
