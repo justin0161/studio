@@ -87,3 +87,83 @@ export function offlineWrite(f: BusinessFacts, topic: string): string {
   const contact = f.url ? `Find out more: ${f.url}` : f.phone ? `Call us on ${f.phone}` : "Send us a message to find out more.";
   return [`${about.charAt(0).toUpperCase()}${about.slice(1)} at ${f.name} ✨`, f.description || f.tagline, contact].filter(Boolean).join("\n\n").slice(0, 2000);
 }
+
+/* ------------------------------------------------------------------ one version per platform */
+
+/** What each platform's readers expect, for the AI and for the simple rewrite. */
+export const STYLE: Record<AccountPlatform, { tags: number; advice: string }> = {
+  instagram: { tags: 10, advice: "Instagram: a strong first line (only it shows before 'more'), short paragraphs, emojis welcome, links don't work in captions so say 'link in bio', hashtags together at the end." },
+  facebook: { tags: 3, advice: "Facebook: friendly and conversational, like talking to neighbours. Links work. At most 3 hashtags, or none." },
+  linkedin: { tags: 3, advice: "LinkedIn: professional and useful, first person from the business, a clear point or lesson, no more than 1 or 2 emojis, 3 hashtags at the end." },
+  x: { tags: 2, advice: "X: one punchy thought, under 260 characters in total including hashtags, at most 2 hashtags, no filler." },
+  tiktok: { tags: 5, advice: "TikTok: a short caption for a video, a hook in the first few words, casual and fun, 3 to 5 hashtags." },
+  youtube: { tags: 3, advice: "YouTube: a video description, the first line says what the video shows, then a sentence or two, then up to 3 hashtags." },
+  pinterest: { tags: 0, advice: "Pinterest: a helpful, searchable description under 500 characters with the words people would search for, no hashtags, few or no emojis." },
+};
+
+const TAG_RE = /#[\p{L}\p{N}_]+/gu;
+const EMOJI_RE = /[\p{Extended_Pictographic}\uFE0F\u200D]/gu;
+const URL_RE = /https?:\/\/\S+/g;
+const tidy = (s: string) => s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").trim();
+
+/** Split a post into its words and the hashtags at the end (and any used inside it). */
+export function splitTags(text: string): { body: string; tags: string[] } {
+  const t = text.trim();
+  const tail = t.match(/(?:\s*#[\p{L}\p{N}_]+)+\s*$/u)?.[0] ?? "";
+  const body = t.slice(0, t.length - tail.length).trim();
+  const tags = [...new Set((tail.match(TAG_RE) ?? []).map((h) => h.slice(1)))];
+  return { body, tags };
+}
+
+/** Cut to `max` characters at a sentence or word, never mid-word. */
+function fit(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const sentence = cut.match(/^[\s\S]*[.!?](?=\s|$)/)?.[0];
+  if (sentence && sentence.length > max * 0.5) return sentence.trim();
+  return `${cut.replace(/\s+\S*$/, "").trim()}…`;
+}
+
+/** A version of the post made for one platform by simple rules, so it works without AI. */
+export function offlineTailor(text: string, platform: AccountPlatform, link = ""): string {
+  const { body: raw, tags } = splitTags(text);
+  const max = platformInfo(platform)?.max ?? 2200;
+  const keep = tags.slice(0, STYLE[platform].tags).map((h) => `#${h}`).join(" ");
+  let body = raw;
+  if (platform === "instagram") body = body.replace(URL_RE, "(link in bio)");
+  if (platform === "linkedin") body = body.replace(EMOJI_RE, "");
+  if (platform === "pinterest") body = body.replace(TAG_RE, "").replace(EMOJI_RE, "");
+  body = tidy(body);
+  if (platform === "tiktok" && body.length > 300) body = offlineShorter(body);
+  if (platform === "x") {
+    const room = 280 - (keep ? keep.length + 2 : 0) - (link ? 25 : 0);
+    if (body.length > room) body = offlineShorter(body.replace(/\n+/g, " "));
+    body = fit(body.replace(/\n{2,}/g, "\n"), room);
+  }
+  return fit([body, keep].filter(Boolean).join("\n\n"), max);
+}
+
+export function tailorPrompt(f: BusinessFacts, text: string, link: string, platforms: AccountPlatform[]) {
+  return {
+    system: [
+      "You are Ziggy, the social media manager in a small business's AI team. You adapt one post for each platform so it feels native there, in the business's own voice.",
+      "Keep every fact, offer and call to action. Never invent prices, offers, awards, reviews, statistics or facts. British English unless the business is clearly elsewhere.",
+      ...platforms.map((p) => `- ${STYLE[p].advice} Maximum ${platformInfo(p)?.max} characters.`),
+      link ? `The post links to ${link}; the link is added separately, so don't repeat it in the text.` : "",
+      `Answer with JSON only: {"versions": {${platforms.map((p) => `"${p}": string`).join(", ")}}}`,
+    ].filter(Boolean).join("\n"),
+    prompt: `${briefText(f)}\n\nAdapt this post for each platform:\n<post>\n${text}\n</post>`,
+  };
+}
+
+/** The AI's versions, only for the platforms asked for and within each one's limit. */
+export function checkTailor(raw: unknown, platforms: AccountPlatform[]): Partial<Record<AccountPlatform, string>> {
+  const v = ((raw ?? {}) as { versions?: unknown }).versions;
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const out: Partial<Record<AccountPlatform, string>> = {};
+  for (const p of platforms) {
+    const t = typeof o[p] === "string" ? tidy((o[p] as string).replace(/\r/g, "")) : "";
+    if (t) out[p] = fit(t, platformInfo(p)?.max ?? 2200);
+  }
+  return out;
+}

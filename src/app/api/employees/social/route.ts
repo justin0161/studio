@@ -12,11 +12,11 @@ import { factsFromDoc } from "@/lib/employees/work";
 import { brainFor } from "@/lib/brain-load";
 import { kitWithExtras, loadSocialExtras, makeSocialPlan } from "@/lib/employees/social-run";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
-import { NEEDS_AI, checkCompose, composePrompt, isComposeMode, offlineHashtags, offlineQuestion, offlineShorter, offlineWrite } from "@/lib/social/compose";
-import { isAccountPlatform } from "@/lib/social/platforms";
+import { NEEDS_AI, checkCompose, checkTailor, composePrompt, isComposeMode, offlineHashtags, offlineQuestion, offlineShorter, offlineTailor, offlineWrite, tailorPrompt } from "@/lib/social/compose";
+import { isAccountPlatform, type AccountPlatform } from "@/lib/social/platforms";
 import {
   brandKit, mediaKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
-  type SocialPlatform, type SocialTrend, type TrendReport,
+  isSocialPlatform, type SocialPlatform, type SocialTrend, type TrendReport,
 } from "@/lib/employees/social";
 
 export const maxDuration = 300;
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const photos = kit.photos.length;
   const action = str(b.action, 20);
   const today = new Date();
-  const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter((p): p is SocialPlatform => ["instagram", "facebook", "linkedin", "tiktok"].includes(String(p)));
+  const platforms = (Array.isArray(b.platforms) ? b.platforms : []).filter(isSocialPlatform);
   const ps: SocialPlatform[] = platforms.length ? platforms : ["instagram", "facebook", "tiktok"];
   const topic = str(b.topic, 800);
 
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ workId: saved.id, created_at: saved.created_at, plan });
   }
 
-  if (!["plan", "ideas", "trends", "remix", "compose"].includes(action)) return err(400, "Unknown action.");
+  if (!["plan", "ideas", "trends", "remix", "compose", "tailor"].includes(action)) return err(400, "Unknown action.");
   f.brain = await brainFor(supabase, ctx.workspace.id, site.id, `${topic} ${str(b.ask, 600)} social media`);
   try { await checkAiAllowed(supabase, ctx, { costOnly: true }); }
   catch (e) { if (e instanceof LimitError) return err(429, e.message); throw e; }
@@ -144,6 +144,28 @@ export async function POST(req: Request) {
     await usage({ model: "demo", success: true });
     if (mode === "hashtags") return NextResponse.json({ hashtags: offlineHashtags(f, text), live: false });
     return NextResponse.json({ text: mode === "write" ? offlineWrite(f, topic) : mode === "shorter" ? offlineShorter(text) : offlineQuestion(text), live: false });
+  }
+
+  /* -------- one version of the post for each platform */
+  if (action === "tailor") {
+    const text = str(b.text, 5000);
+    const link = typeof b.link === "string" && /^https:\/\/[^\s"'<>]{3,2000}$/.test(b.link) ? b.link : "";
+    const on = [...new Set((Array.isArray(b.on) ? b.on : []).filter(isAccountPlatform))];
+    if (!text) return err(400, "Write something first, then Ziggy can help.");
+    if (!on.length) return err(400, "Choose where it's going.");
+    let versions: Partial<Record<AccountPlatform, string>> = {};
+    let usedAi = false;
+    if (live) {
+      try {
+        const r = await claudeTask({ model, ...tailorPrompt(f, text, link, on), maxTokens: 3000 });
+        versions = checkTailor(r.json, on);
+        usedAi = Object.keys(versions).length > 0;
+        await usage({ model: r.model, input: r.input, output: r.output, success: usedAi });
+      } catch (e) { await usage({ model, success: false, error: e instanceof Error ? e.message : "AI error" }); }
+    } else await usage({ model: "demo", success: true });
+    // Any platform the AI missed (or every one, without AI) gets the simple rewrite.
+    for (const p of on) versions[p] ??= offlineTailor(text, p, link);
+    return NextResponse.json({ versions, live: usedAi });
   }
 
   /* -------- remix one piece */

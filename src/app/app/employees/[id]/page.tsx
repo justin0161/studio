@@ -63,6 +63,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     const locked = !hasAiTeam(ctx.plan);
     let kit = null, preview = null;
     let settings: SocialSettings = DEFAULT_SOCIAL_SETTINGS;
+    let platformsSet = false;
     let extras: SocialExtras = { photos: [], videos: [], reviews: [], learn: learnFrom([]) };
     if (site) {
       const { data } = await supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
@@ -76,6 +77,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
           supabase.from("social_settings").select("autopilot,platforms,media").eq("site_id", site.id).maybeSingle(),
         ]);
         extras = ex;
+        platformsSet = !!set.data;
         if (set.data) settings = { media: set.data.media === "mine" || set.data.media === "ziggy" ? set.data.media : null, autopilot: set.data.autopilot !== false, platforms: (set.data.platforms as SocialSettings["platforms"])?.length ? set.data.platforms as SocialSettings["platforms"] : DEFAULT_SOCIAL_SETTINGS.platforms };
         kit = kitWithExtras(brandKit(doc, url), extras);
         if (locked) preview = templatePlan(factsFromDoc(doc, url), kit, { days: 7, topic: "", platforms: ["instagram", "facebook", "tiktok"], today: new Date(), reviews: extras.reviews });
@@ -87,7 +89,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     const tab = isHubTab(sp.tab) ? sp.tab : sp.view || sp.more || sp.panel ? "plan" : "accounts";
     return <ZiggyHub kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()}
       initialView={sp.view} initialMore={sp.more} initialPanel={sp.panel}
-      accounts={accounts} days={days} ready={readyProviders()} tab={tab}
+      accounts={accounts} days={days} ready={readyProviders()} tab={tab} platformsSet={platformsSet}
       connected={Number(sp.connected) > 0 ? Math.min(50, Number(sp.connected)) : undefined} socialError={typeof sp.social_error === "string" ? sp.social_error.slice(0, 300) : undefined} />;
   }
 

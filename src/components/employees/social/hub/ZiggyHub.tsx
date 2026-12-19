@@ -2,14 +2,16 @@
 
 import { useCallback, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarRange, LayoutDashboard, PenSquare } from "lucide-react";
+import { ArrowLeft, CalendarRange, ChevronDown, LayoutDashboard, PenSquare } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SocialStudio } from "../SocialStudio";
 import { AccountsHome } from "./AccountsHome";
 import { Composer, type Added } from "./Composer";
 import { PlatformIcon } from "./PlatformIcon";
+import { PlatformPicker } from "./PlatformPicker";
+import { saveSocialPlatforms } from "@/app/actions/social";
 import { employeeById } from "@/lib/employees/roster";
-import type { HubTab, Provider, SocialAccount, StatDay } from "@/lib/social/platforms";
+import { platformInfo, type AccountPlatform, type HubTab, type Provider, type SocialAccount, type StatDay } from "@/lib/social/platforms";
 import type { WorkRow } from "@/lib/employees/briefing";
 import { setQuery } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
@@ -22,6 +24,8 @@ type Props = ComponentProps<typeof SocialStudio> & {
   tab: HubTab;
   connected?: number;
   socialError?: string;
+  /** Whether the owner has chosen their platforms yet. */
+  platformsSet: boolean;
 };
 
 const TABS: { id: HubTab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -33,7 +37,21 @@ const TABS: { id: HubTab; label: string; icon: typeof LayoutDashboard }[] = [
 /** Ziggy's place: all your social media accounts and their numbers, a composer, and the calendar of posts. */
 export function ZiggyHub(props: Props) {
   const e = employeeById("social")!;
-  const { accounts, days, ready, tab: initialTab, connected, socialError, ...studio } = props;
+  const { accounts, days, ready, tab: initialTab, connected, socialError, platformsSet, ...studio } = props;
+  const canChoose = studio.canEdit && !studio.locked && !!studio.siteId;
+  // The platforms the business posts on: everything Ziggy does follows them.
+  const [platforms, setPlatforms] = useState<AccountPlatform[]>(studio.settings.platforms);
+  const [chosen, setChosen] = useState(platformsSet);
+  const [picking, setPicking] = useState(!platformsSet && canChoose);
+  // The first time, it's a welcome step that stays until the owner says they're done.
+  const [firstRun, setFirstRun] = useState(!platformsSet && canChoose);
+  const [pickError, setPickError] = useState("");
+  const choosePlatforms = useCallback(async (next: AccountPlatform[]) => {
+    if (!next.length || !studio.siteId) return;
+    setPlatforms(next); setPickError("");
+    const r = await saveSocialPlatforms(studio.siteId, next);
+    if (!r.ok) setPickError(r.error);
+  }, [studio.siteId]);
   const [tab, setTabState] = useState<HubTab>(initialTab);
   // A sidebar link to another tab moves straight there.
   const [seen, setSeen] = useState(initialTab);
@@ -77,25 +95,49 @@ export function ZiggyHub(props: Props) {
             </button>
           )}
         </div>
-        <nav aria-label="Ziggy" className="relative -mx-1 mt-4 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}
-              className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition", tab === t.id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-panel/70 hover:text-ink")}>
-              <t.icon className="size-4" />{t.label}
-            </button>
-          ))}
-        </nav>
+        <div className="relative mt-4 flex flex-wrap items-center gap-2">
+          <nav aria-label="Ziggy" className="-mx-1 flex min-w-0 flex-1 basis-full gap-1 overflow-x-auto px-1 [scrollbar-width:none] sm:basis-auto">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}
+                className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition", tab === t.id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-panel/70 hover:text-ink")}>
+                <t.icon className="size-4" />{t.label}
+              </button>
+            ))}
+          </nav>
+          <button type="button" onClick={() => setPicking((v) => !v)} aria-expanded={picking} aria-controls="your-platforms"
+            title={platforms.map((p) => platformInfo(p)?.label).join(", ")}
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-panel/80 pe-2.5 ps-1.5 text-[12.5px] font-semibold text-ink-2 ring-1 ring-line transition hover:text-ink">
+            <span className="flex -space-x-1.5">{platforms.slice(0, 7).map((p) => <PlatformIcon key={p} platform={p} tile className="size-6 text-[13px] ring-2 ring-panel" />)}</span>
+            Your platforms<ChevronDown className={cn("size-3.5 transition", picking && "rotate-180")} />
+          </button>
+        </div>
       </header>
 
+      {picking && (
+        <section id="your-platforms" aria-label="Your platforms" className="mb-5 rounded-[24px] bg-panel p-4 shadow-card ring-1 ring-line sm:p-5">
+          <div className="mb-3 flex flex-wrap items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{firstRun ? "Where do you post?" : "Your platforms"}</h2>
+              <p className="mt-0.5 text-[13.5px] text-ink-3">{firstRun ? "Pick every platform your business uses. Ziggy plans, writes and sizes posts for each one, and you can change them any time." : "Ziggy plans, writes and sizes posts for each one you pick. Change them any time."}</p>
+            </div>
+            <button type="button" onClick={() => { setPicking(false); setFirstRun(false); if (!chosen && canChoose) { setChosen(true); void choosePlatforms(platforms); } }}
+              className="inline-flex h-9 shrink-0 items-center rounded-full bg-ink px-4 text-[13px] font-semibold text-on-ink">{firstRun ? "That's all of them" : "Done"}</button>
+          </div>
+          <PlatformPicker value={platforms} onChange={(next) => { setChosen(true); void choosePlatforms(next); }} disabled={!canChoose} />
+          {!canChoose && <p className="mt-3 text-[12.5px] text-ink-3">{studio.locked ? "Pick your platforms once Ziggy is on your plan." : "Only people who can edit this website can change these."}</p>}
+          {pickError && <p role="alert" className="mt-3 text-[13px] text-red-700">{pickError}</p>}
+        </section>
+      )}
+
       {tab === "accounts" && (
-        <AccountsHome accounts={accounts} days={days} ready={ready} canEdit={studio.canEdit} locked={studio.locked} connected={connected} error={socialError} onCreate={() => setTab("create")} />
+        <AccountsHome platforms={platforms} accounts={accounts} days={days} ready={ready} canEdit={studio.canEdit} locked={studio.locked} connected={connected} error={socialError} onCreate={() => setTab("create")} />
       )}
       {tab === "create" && (
-        <Composer accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
+        <Composer platforms={platforms} accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
           onAdded={onAdded} onOpenAccounts={() => setTab("accounts")} />
       )}
       {/* The calendar stays open in the background, so nothing in it is lost when you switch tabs. */}
-      <div hidden={tab !== "plan"}><SocialStudio {...studio} incoming={added} embedded /></div>
+      <div hidden={tab !== "plan"}><SocialStudio {...studio} platforms={platforms} onPlatforms={canChoose ? choosePlatforms : undefined} incoming={added} embedded /></div>
     </div>
   );
 }

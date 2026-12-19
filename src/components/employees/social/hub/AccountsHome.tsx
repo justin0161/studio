@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, CheckCircle2, Crown, Eye, Heart, Lightbulb, Loader2, MessageCircle, MoreHorizontal, Play, Plus, RefreshCw, Repeat2, Sparkles, Trophy, Unplug, Users } from "lucide-react";
 import { PlatformIcon, platformBg } from "./PlatformIcon";
-import { PROVIDERS, compact, engagementRate, growth, platformInfo, totals, type AccountPost, type Provider, type SocialAccount, type StatDay } from "@/lib/social/platforms";
+import { PROVIDERS, compact, engagementRate, growth, platformInfo, totals, type AccountPlatform, type AccountPost, type Provider, type SocialAccount, type StatDay } from "@/lib/social/platforms";
 import { tips, topPost } from "@/lib/social/insights";
 import { AI_TEAM_PLAN } from "@/lib/employees/roster";
 import { cn, timeAgo } from "@/lib/utils";
 
 type Props = {
   accounts: SocialAccount[];
+  /** The platforms the business posts on: shown first when connecting. */
+  platforms: AccountPlatform[];
   days: StatDay[];
   ready: Provider[];
   canEdit: boolean; locked: boolean;
@@ -107,7 +109,7 @@ export function AccountsHome(props: Props) {
         </>
       )}
 
-      {(adding || accounts.length === 0) && <Connect ready={props.ready} accounts={accounts} canEdit={props.canEdit} locked={props.locked} empty={accounts.length === 0} />}
+      {(adding || accounts.length === 0) && <Connect ready={props.ready} platforms={props.platforms} accounts={accounts} canEdit={props.canEdit} locked={props.locked} empty={accounts.length === 0} />}
     </div>
   );
 }
@@ -329,7 +331,35 @@ function GridPost({ a, p, showBadge, tall, wide }: { a: SocialAccount; p: Accoun
 }
 
 /** Connect a platform. Only platforms whose sign-in is set up can be connected; the rest are coming soon. */
-function Connect({ ready, accounts, canEdit, locked, empty }: { ready: Provider[]; accounts: SocialAccount[]; canEdit: boolean; locked: boolean; empty: boolean }) {
+function Connect({ ready, platforms, accounts, canEdit, locked, empty }: { ready: Provider[]; platforms: AccountPlatform[]; accounts: SocialAccount[]; canEdit: boolean; locked: boolean; empty: boolean }) {
+  // The platforms the business uses come first; the rest wait behind "Other platforms".
+  const yours = PROVIDERS.filter((pv) => pv.platforms.some((p) => platforms.includes(p)) || accounts.some((a) => pv.platforms.includes(a.platform)));
+  const others = PROVIDERS.filter((pv) => !yours.includes(pv));
+  const card = (pv: (typeof PROVIDERS)[number]) => {
+    const on = ready.includes(pv.id);
+    const n = accounts.filter((a) => pv.platforms.includes(a.platform)).length;
+    const icons = (
+      <span className="flex -space-x-1.5">{pv.platforms.map((p) => <PlatformIcon key={p} platform={p} tile className="size-10 text-[22px] ring-2 ring-panel" />)}</span>
+    );
+    const body = (
+      <>
+        {icons}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14.5px] font-semibold">{pv.label}</span>
+          <span className="block truncate text-[12.5px] text-ink-3">{n ? (n === 1 ? "1 connected" : `${n} connected`) : on ? (pv.id === "meta" ? "Pages and business accounts" : "Sign in to connect") : "Coming soon"}</span>
+        </span>
+        {on && canEdit && !locked ? <span className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-on-ink">{n ? "Add" : "Connect"}</span>
+          : !on ? <span className="rounded-full bg-soft px-2.5 py-1 text-[11.5px] font-semibold text-ink-3">Coming soon</span> : null}
+      </>
+    );
+    return (
+      <li key={pv.id}>
+        {on && canEdit && !locked
+          ? <a href={`/api/social/connect/${pv.id}`} className="flex items-center gap-3 rounded-2xl bg-panel p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card">{body}</a>
+          : <div className="flex items-center gap-3 rounded-2xl bg-panel/70 p-3 ring-1 ring-line">{body}</div>}
+      </li>
+    );
+  };
   return (
     <section aria-label="Connect your social media" className={cn("rounded-[24px] p-5 sm:p-6", empty ? "bg-[radial-gradient(120%_120%_at_0%_0%,#fff0f7,var(--color-panel,#fff)_60%)] shadow-card ring-1 ring-[#db2777]/15" : "bg-panel shadow-card ring-1 ring-line")}>
       {empty ? (
@@ -339,33 +369,15 @@ function Connect({ ready, accounts, canEdit, locked, empty }: { ready: Provider[
         </>
       ) : <h2 className="text-[16px] font-semibold">Add another account</h2>}
       {locked && <Link href="/app/billing#plans" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-on-ink"><Crown className="size-4" />{`Connect accounts with the ${AI_TEAM_PLAN} plan`}</Link>}
-      <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {PROVIDERS.map((pv) => {
-          const on = ready.includes(pv.id);
-          const n = accounts.filter((a) => pv.platforms.includes(a.platform)).length;
-          const icons = (
-            <span className="flex -space-x-1.5">{pv.platforms.map((p) => <PlatformIcon key={p} platform={p} tile className="size-10 text-[22px] ring-2 ring-panel" />)}</span>
-          );
-          const body = (
-            <>
-              {icons}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-semibold">{pv.label}</span>
-                <span className="block truncate text-[12.5px] text-ink-3">{n ? (n === 1 ? "1 connected" : `${n} connected`) : on ? (pv.id === "meta" ? "Pages and business accounts" : "Sign in to connect") : "Coming soon"}</span>
-              </span>
-              {on && canEdit && !locked ? <span className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-semibold text-on-ink">{n ? "Add" : "Connect"}</span>
-                : !on ? <span className="rounded-full bg-soft px-2.5 py-1 text-[11.5px] font-semibold text-ink-3">Coming soon</span> : null}
-            </>
-          );
-          return (
-            <li key={pv.id}>
-              {on && canEdit && !locked
-                ? <a href={`/api/social/connect/${pv.id}`} className="flex items-center gap-3 rounded-2xl bg-panel p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card">{body}</a>
-                : <div className="flex items-center gap-3 rounded-2xl bg-panel/70 p-3 ring-1 ring-line">{body}</div>}
-            </li>
-          );
-        })}
-      </ul>
+      <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{(yours.length ? yours : PROVIDERS).map(card)}</ul>
+      {yours.length > 0 && others.length > 0 && (
+        <details className="group mt-3">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-semibold text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+            Other platforms<span aria-hidden className="transition group-open:rotate-180">⌄</span>
+          </summary>
+          <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{others.map(card)}</ul>
+        </details>
+      )}
       <p className="mt-4 text-[12.5px] text-ink-3">You sign in on the platform itself; Ghozio never sees your password. You can disconnect at any time.</p>
     </section>
   );

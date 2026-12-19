@@ -5,7 +5,7 @@ import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
 import { SUPABASE_URL } from "@/lib/config";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
-import { platformInfo } from "@/lib/social/platforms";
+import { isAccountPlatform, platformInfo } from "@/lib/social/platforms";
 import { loadAccounts, postTo, syncOne } from "@/lib/social/store";
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -48,13 +48,16 @@ export async function POST(req: Request) {
     // Pictures must be ones uploaded to this website's own storage, so the platforms can fetch them.
     const prefix = `${SUPABASE_URL}/storage/v1/object/public/site-assets/${ctx.workspace.id}/${site.id}/social/`;
     const image = typeof b.image === "string" && b.image.startsWith(prefix) && !/[\s"'<>]|\.\./.test(b.image) ? b.image : undefined;
-    if (!text && !image) return err(400, "Write something or add a picture first.");
+    // Ziggy's version of the post for each platform, where the owner made them.
+    const raw = b.versions && typeof b.versions === "object" ? (b.versions as Record<string, unknown>) : {};
+    const versions = new Map(Object.entries(raw).filter(([k, v]) => isAccountPlatform(k) && typeof v === "string" && v.trim()).map(([k, v]) => [k, (v as string).trim()]));
+    if (!text && !image && !versions.size) return err(400, "Write something or add a picture first.");
     const results = [];
     for (const a of picked) {
       const info = platformInfo(a.platform)!;
       if (!info.canPost) { results.push({ id: a.id, ok: false, error: `${info.label} doesn't let apps post for you yet. Download it and post it in the ${info.label} app.` }); continue; }
       if (info.needsMedia && !image) { results.push({ id: a.id, ok: false, error: `${info.label} posts need a picture.` }); continue; }
-      const r = await postTo(supabase, ctx, a, { text: text.slice(0, info.max), image, link });
+      const r = await postTo(supabase, ctx, a, { text: (versions.get(a.platform) ?? text).slice(0, info.max), image, link });
       results.push({ id: a.id, ...r });
     }
     return NextResponse.json({ results });

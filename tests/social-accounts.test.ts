@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanPosts, cleanStats, compact, engagementRate, growth, isHubTab, totals, type SocialAccount } from "@/lib/social/platforms";
 import { tips, topPost } from "@/lib/social/insights";
-import { checkCompose, offlineHashtags, offlineQuestion, offlineShorter, offlineWrite } from "@/lib/social/compose";
+import { checkCompose, checkTailor, offlineHashtags, offlineQuestion, offlineShorter, offlineTailor, offlineWrite, splitTags, tailorPrompt } from "@/lib/social/compose";
 import { checkPlan, type SocialPiece } from "@/lib/employees/social";
 import { calendarItems, type PlanRow } from "@/lib/employees/social-calendar";
 import type { BusinessFacts } from "@/lib/employees/work";
@@ -161,5 +161,61 @@ describe("posts the owner plans", () => {
     const ids = calendarItems([old, fresh]).map((x) => x.piece.id);
     expect(ids).toContain("moved");
     expect(ids).not.toContain("plain");
+  });
+});
+
+describe("one version for each platform", () => {
+  const post = "New spring bouquets are in 💐 Tulips, daffodils and peonies, all wrapped by hand in our Leeds shop this morning. Every bunch lasts at least a week. See them all at https://bloom.example/spring and pick yours before Saturday!\n\nBook yours today.\n\n#BloomFlorist #Leeds #Flowers #Spring #Tulips #Peonies #SupportLocal";
+
+  it("splits the hashtags off the end", () => {
+    expect(splitTags(post).tags).toEqual(["BloomFlorist", "Leeds", "Flowers", "Spring", "Tulips", "Peonies", "SupportLocal"]);
+    expect(splitTags(post).body.endsWith("Book yours today.")).toBe(true);
+    expect(splitTags("No tags here").tags).toEqual([]);
+  });
+
+  it("fits X in 280 characters with at most 2 hashtags, leaving room for the link", () => {
+    const x = offlineTailor(post, "x", "https://bloom.example");
+    expect(x.length).toBeLessThanOrEqual(255);
+    expect(x.match(/#\w+/g)).toEqual(["#BloomFlorist", "#Leeds"]);
+    expect(x).not.toMatch(/\w…\w/);
+  });
+
+  it("says link in bio on Instagram and keeps its hashtags", () => {
+    const ig = offlineTailor(post, "instagram");
+    expect(ig).toContain("(link in bio)");
+    expect(ig).not.toContain("https://");
+    expect(ig.match(/#\w+/g)?.length).toBe(7);
+  });
+
+  it("drops emojis on LinkedIn and hashtags on Pinterest", () => {
+    const li = offlineTailor(post, "linkedin");
+    expect(li).not.toContain("💐");
+    expect(li.match(/#\w+/g)?.length).toBe(3);
+    const pin = offlineTailor(post, "pinterest");
+    expect(pin).not.toContain("#");
+    expect(pin.length).toBeLessThanOrEqual(500);
+  });
+
+  it("keeps Facebook to 3 hashtags and the link", () => {
+    const fb = offlineTailor(post, "facebook");
+    expect(fb).toContain("https://bloom.example/spring");
+    expect(fb.match(/#\w+/g)?.length).toBe(3);
+  });
+
+  it("asks the AI for exactly the platforms needed and checks the answer", () => {
+    const pr = tailorPrompt(facts, post, "", ["x", "linkedin"]);
+    expect(pr.system).toContain('"x": string');
+    expect(pr.system).not.toContain('"instagram": string');
+    const v = checkTailor({ versions: { x: "a".repeat(400), linkedin: "  Hello  ", instagram: "not asked" } }, ["x", "linkedin"]);
+    expect(v.linkedin).toBe("Hello");
+    expect(v.x!.length).toBeLessThanOrEqual(280);
+    expect(v).not.toHaveProperty("instagram");
+    expect(checkTailor(null, ["x"])).toEqual({});
+  });
+
+  it("keeps the owner's platform versions when they save", () => {
+    const p = checkPlan({ title: "One", pieces: [{ day: 0, caption: "Hello", headline: "Hi", versions: { x: " Short ", instagram: "Long one", myspace: "no", facebook: 3 } }] }, 0, true)!.pieces[0];
+    expect(p.versions).toEqual({ x: "Short", instagram: "Long one" });
+    expect(checkPlan({ title: "One", pieces: [{ day: 0, caption: "Hello", headline: "Hi", versions: { x: "Short" } }] }, 0, false)!.pieces[0].versions).toBeUndefined();
   });
 });

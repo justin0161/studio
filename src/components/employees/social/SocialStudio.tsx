@@ -33,6 +33,9 @@ type Props = {
   /** Approved 4 and 5 star reviews Ziggy may quote. */
   reviews: ReviewQuote[];
   settings: SocialSettings;
+  /** The platforms the owner posts on, when the page above looks after them. */
+  platforms?: SocialPlatform[];
+  onPlatforms?: (next: SocialPlatform[]) => void;
   /** Opened from the sidebar on one part of the studio. */
   initialView?: string; initialMore?: string; initialPanel?: string;
   /** Inside Ziggy's hub, which already shows who he is. */
@@ -68,6 +71,7 @@ export function SocialStudio(props: Props) {
   const [topic, setTopic] = useState("");
   const [focus, setFocus] = useState(false);
   const [settings, setSettings] = useState(props.settings);
+  const platforms = props.platforms ?? settings.platforms;
   const [busy, setBusy] = useState<Busy>("");
   const [auto, setAuto] = useState(false);
   const [step, setStep] = useState(0);
@@ -148,7 +152,7 @@ export function SocialStudio(props: Props) {
   const weekPosted = week.filter((x) => x.piece.status === "posted").length;
 
   async function call(body: Record<string, unknown>) {
-    const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ platforms: settings.platforms, media: settings.media ?? "ziggy", ...body }) });
+    const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ platforms, media: settings.media ?? "ziggy", ...body }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error || "Something went wrong. Please try again.");
     return j;
@@ -245,12 +249,14 @@ export function SocialStudio(props: Props) {
   async function changeSettings(next: SocialSettings) {
     setSettings(next);
     if (!props.siteId || !props.canEdit || props.locked) return;
-    const r = await saveSocialSettings(props.siteId, next);
+    const r = await saveSocialSettings(props.siteId, props.platforms ? { ...next, platforms: props.platforms } : next);
     if (!r.ok) setError(r.error);
   }
   const toggle = (p: SocialPlatform) => {
-    const ps = settings.platforms;
-    void changeSettings({ ...settings, platforms: ps.includes(p) ? (ps.length > 1 ? ps.filter((x) => x !== p) : ps) : [...ps, p] });
+    const ps = platforms;
+    const next = ps.includes(p) ? (ps.length > 1 ? ps.filter((x) => x !== p) : ps) : [...ps, p];
+    if (props.onPlatforms) props.onPlatforms(next);
+    else void changeSettings({ ...settings, platforms: next });
   };
   function chooseMedia(media: MediaChoice) {
     void changeSettings({ ...settings, media });
@@ -604,9 +610,9 @@ export function SocialStudio(props: Props) {
               <p className="mt-0.5 text-[13.5px] text-ink-3">I write and size everything for these.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {SOCIAL_PLATFORMS.map((p) => (
-                  <button key={p.value} type="button" onClick={() => toggle(p.value)} aria-pressed={settings.platforms.includes(p.value)} disabled={!props.canEdit}
-                    className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-semibold ring-1 transition", settings.platforms.includes(p.value) ? "bg-ink text-white ring-ink" : "bg-panel text-ink-2 ring-line hover:text-ink")}>
-                    {settings.platforms.includes(p.value) && <Check className="size-4" />}{p.label}
+                  <button key={p.value} type="button" onClick={() => toggle(p.value)} aria-pressed={platforms.includes(p.value)} disabled={!props.canEdit}
+                    className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-semibold ring-1 transition", platforms.includes(p.value) ? "bg-ink text-white ring-ink" : "bg-panel text-ink-2 ring-line hover:text-ink")}>
+                    {platforms.includes(p.value) && <Check className="size-4" />}{p.label}
                   </button>
                 ))}
               </div>

@@ -7,8 +7,36 @@ import type { Employee } from "@/lib/employees/roster";
 import { DESIGNS, SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, ownVideoFile, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
 import { cn } from "@/lib/utils";
 
-const PLATFORM_BG: Record<string, string> = { instagram: "#d62976", facebook: "#1877f2", linkedin: "#0a66c2", tiktok: "#111111" };
+const PLATFORM_BG: Record<string, string> = { instagram: "#d62976", facebook: "#1877f2", linkedin: "#0a66c2", tiktok: "#111111", youtube: "#ff0000", x: "#000000", pinterest: "#e60023" };
 const subscribe = () => () => {};
+
+/** The words Ziggy made for each platform: open one to read it, copy it to post it. */
+function Versions({ versions }: { versions: Partial<Record<string, string>> }) {
+  const [copied, setCopied] = useState("");
+  const entries = SOCIAL_PLATFORMS.filter((x) => versions[x.value]);
+  return (
+    <div className="mt-3 rounded-xl bg-soft p-2">
+      <p className="px-1 pb-1.5 text-[12px] font-semibold text-ink-3">A version for each platform</p>
+      <ul className="space-y-1">
+        {entries.map((x) => (
+          <li key={x.value}>
+            <details className="group rounded-lg bg-panel ring-1 ring-line">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-2.5 py-1.5 text-[12.5px] font-semibold [&::-webkit-details-marker]:hidden">
+                <span className="rounded-full px-2 py-0.5 text-[11px] text-white" style={{ background: PLATFORM_BG[x.value] }}>{x.label}</span>
+                <span className="min-w-0 flex-1 truncate font-normal text-ink-3">{versions[x.value]}</span>
+                <button type="button" onClick={async (ev) => { ev.preventDefault(); try { await navigator.clipboard.writeText(versions[x.value] ?? ""); setCopied(x.value); setTimeout(() => setCopied(""), 1600); } catch { /* blocked */ } }}
+                  aria-label={`Copy the ${x.label} version`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-soft px-2 py-1 text-[11.5px] text-ink-2 hover:text-ink">
+                  {copied === x.value ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}{copied === x.value ? "Copied" : "Copy"}
+                </button>
+              </summary>
+              <p className="whitespace-pre-line border-t border-line px-2.5 py-2 text-[13px] leading-relaxed text-ink-2">{versions[x.value]}</p>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 const canShareNow = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
 const REMIXES = [
@@ -243,6 +271,7 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
           <>
             <p className={cn("whitespace-pre-line text-[14px] leading-relaxed text-ink-2", locked && "select-none")}>{p.caption}</p>
             {p.hashtags.length > 0 && <p className="mt-2 text-[13px] font-medium text-[#1877f2]">{p.hashtags.map((h) => `#${h}`).join(" ")}</p>}
+            {p.versions && Object.keys(p.versions).length > 0 && <Versions versions={p.versions} />}
             {p.why && <p className="mt-3 flex gap-2 rounded-xl bg-soft px-3 py-2 text-[12.5px] leading-snug text-ink-2"><Lightbulb className="mt-0.5 size-3.5 shrink-0" style={{ color: e.colors.rim }} /><span><span className="font-semibold">Why this works: </span>{p.why}</span></p>}
           </>
         )}

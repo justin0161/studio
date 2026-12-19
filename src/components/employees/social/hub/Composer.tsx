@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarClock, Check, CheckCircle2, Copy, Crown, Download, Hash, ImagePlus, Images, Link2, Loader2, MessageCircleQuestion, Palette, Scissors, Send, Smile, Sparkles, Wand2, X, XCircle } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Check, CheckCircle2, Copy, Crown, Download, Hash, ImagePlus, Images, Layers, Link2, Loader2, MessageCircleQuestion, Palette, Scissors, Send, Smile, Sparkles, Undo2, Wand2, X, XCircle } from "lucide-react";
 import { PlatformIcon, platformBg } from "./PlatformIcon";
 import { PostPreview, type PreviewWho } from "./PostPreview";
 import { PieceThumb } from "../WeekView";
 import { DESIGNS, SIZES, canvasBlob, drawFrame, fileSlug, loadAssets, loadPhoto, saveBlob, type Design } from "../render";
 import { PLATFORMS, platformInfo, type AccountPlatform, type SocialAccount } from "@/lib/social/platforms";
-import type { BrandKit, SocialPiece, SocialPlan, SocialPlatform } from "@/lib/employees/social";
+import type { BrandKit, SocialPiece, SocialPlan } from "@/lib/employees/social";
 import { dateKey, daysBetween } from "@/lib/employees/social-calendar";
 import { NEEDS_AI, type ComposeMode } from "@/lib/social/compose";
 import { AI_TEAM_PLAN } from "@/lib/employees/roster";
@@ -21,6 +21,8 @@ type Result = { id: string; ok: boolean; url?: string; error?: string };
 
 type Props = {
   accounts: SocialAccount[];
+  /** The platforms the business posts on. */
+  platforms: AccountPlatform[];
   kit: BrandKit | null;
   siteId: string | null; workspaceId: string;
   canEdit: boolean; locked: boolean; live: boolean;
@@ -37,7 +39,6 @@ const HELP: { mode: ComposeMode; label: string; icon: typeof Wand2 }[] = [
   { mode: "fun", label: "More fun", icon: Sparkles },
   { mode: "pro", label: "More professional", icon: Wand2 },
 ];
-const PLAN_PLATFORMS: SocialPlatform[] = ["instagram", "facebook", "tiktok", "linkedin"];
 
 /** The words for Ziggy's designed picture: the first line as the headline, then a short line. */
 function designWords(text: string): { headline: string; sub: string } {
@@ -73,7 +74,10 @@ export function Composer(props: Props) {
   const [mediaUrl, setMediaUrl] = useState("");
   const [date, setDate] = useState(() => dateKey(new Date()));
   const [time, setTime] = useState("18:00");
-  const [busy, setBusy] = useState<"" | ComposeMode | "post" | "save">("");
+  const [busy, setBusy] = useState<"" | ComposeMode | "tailor" | "post" | "save">("");
+  /** Ziggy's version of the post for each platform, and which one is being edited ("all" is the main post). */
+  const [versions, setVersions] = useState<Partial<Record<AccountPlatform, string>>>({});
+  const [editing, setEditing] = useState<"all" | AccountPlatform>("all");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [results, setResults] = useState<Result[] | null>(null);
@@ -84,15 +88,28 @@ export function Composer(props: Props) {
 
   const chosen = props.accounts.filter((a) => picked.includes(a.id));
   const platforms = useMemo(() => [...new Set(chosen.map((a) => a.platform))], [chosen]);
-  const [tab, setTab] = useState<AccountPlatform>(() => ok[0]?.platform ?? "instagram");
-  const previewPlatforms: AccountPlatform[] = chosen.length ? platforms : PLATFORMS.map((p) => p.id);
+  const [tab, setTab] = useState<AccountPlatform>(() => ok[0]?.platform ?? props.platforms[0] ?? "instagram");
+  // The accounts picked, or with none, the platforms the business posts on.
+  const previewPlatforms: AccountPlatform[] = chosen.length ? platforms : props.platforms.length ? props.platforms : PLATFORMS.map((p) => p.id);
   const on = previewPlatforms.includes(tab) ? tab : previewPlatforms[0];
   const who: PreviewWho = (() => {
     const a = chosen.find((x) => x.platform === on) ?? props.accounts.find((x) => x.platform === on);
     return a ? { name: a.name, handle: a.handle, avatar: a.avatar_url } : { name: kit?.name ?? "Your business", handle: "", avatar: kit?.logoUrl ?? "" };
   })();
-  const limit = chosen.length ? Math.min(...chosen.map((a) => platformInfo(a.platform)!.max)) : 2200;
   const fullText = text.trim();
+  const versionOf = (p: AccountPlatform) => (versions[p] ?? text).trim();
+  const vPlatforms = previewPlatforms.filter((p) => versions[p] != null);
+  const editingNow: "all" | AccountPlatform = editing !== "all" && versions[editing] != null ? editing : "all";
+  /** The words in the box: the main post, or one platform's version. */
+  const cur = editingNow === "all" ? text : versions[editingNow] ?? "";
+  const setCur = (v: string | ((t: string) => string)) => {
+    if (editingNow === "all") setText(v);
+    else setVersions((vs) => ({ ...vs, [editingNow]: typeof v === "function" ? v(vs[editingNow] ?? "") : v }));
+  };
+  const sharing = chosen.filter((a) => versions[a.platform] == null);
+  const limit = editingNow !== "all" ? platformInfo(editingNow)!.max : sharing.length ? Math.min(...sharing.map((a) => platformInfo(a.platform)!.max)) : 2200;
+  const tooLong = [...new Set(chosen.map((a) => a.platform))].filter((p) => versionOf(p).length > platformInfo(p)!.max);
+  function edit(p: "all" | AccountPlatform) { setEditing(p); if (p !== "all") setTab(p); }
 
   // The piece Ziggy's designs are drawn from.
   const words = designWords(text);
@@ -121,19 +138,39 @@ export function Composer(props: Props) {
 
   async function help(mode: ComposeMode) {
     if (blocked || busy) return;
-    if (mode !== "write" && !text.trim()) { setError("Write something first, then Ziggy can help."); return; }
+    if (mode !== "write" && !cur.trim()) { setError("Write something first, then Ziggy can help."); return; }
     setBusy(mode); setError(""); setNote("");
     try {
-      const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "compose", mode, text, topic, on: platforms }) });
+      const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "compose", mode, text: mode === "write" ? text : cur, topic, on: editingNow === "all" ? platforms : [editingNow] }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Ziggy couldn't help just now. Try again."); return; }
-      if (Array.isArray(j.hashtags)) setText((t) => `${t.trim()}\n\n${(j.hashtags as string[]).map((h) => `#${h}`).join(" ")}`);
-      else if (typeof j.text === "string") setText(j.text);
+      if (mode === "write" && typeof j.text === "string") { setText(j.text); setVersions({}); setEditing("all"); }
+      else if (Array.isArray(j.hashtags)) setCur((t) => `${t.trim()}\n\n${(j.hashtags as string[]).map((h) => `#${h}`).join(" ")}`);
+      else if (typeof j.text === "string") setCur(j.text);
       if (mode === "write" && media.kind === "none" && kit) setMedia({ kind: "design", design: "photo", photo: 0 });
       if (!j.live) setNote(mode === "write" ? "Made from your website. Switch on live AI for posts written fresh every time." : "");
     } catch { setError("You seem to be offline."); }
     finally { setBusy(""); }
   }
+
+  /** Ziggy rewrites the post for each platform it's going to. */
+  async function tailor() {
+    if (blocked || busy) return;
+    if (!fullText) { setError("Write something first, then Ziggy can help."); return; }
+    setBusy("tailor"); setError(""); setNote("");
+    try {
+      const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "tailor", text: fullText, link: link || undefined, on: previewPlatforms }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.versions) { setError(j.error || "Ziggy couldn't help just now. Try again."); return; }
+      const vs = j.versions as Partial<Record<AccountPlatform, string>>;
+      setVersions(vs);
+      const first = previewPlatforms.find((p) => vs[p] != null);
+      if (first) edit(first);
+      setNote(j.live ? "Ziggy made a version for each platform. Check each one, then post." : "Ziggy fitted your post to each platform: length, hashtags and links. Switch on live AI for full rewrites in each platform's style.");
+    } catch { setError("You seem to be offline."); }
+    finally { setBusy(""); }
+  }
+  function unTailor() { setVersions({}); setEditing("all"); setNote(""); }
 
   async function finalBlob(): Promise<Blob | null> {
     if (media.kind === "none") return null;
@@ -166,11 +203,11 @@ export function Composer(props: Props) {
 
   function piece(image: string | undefined, extra: Partial<SocialPiece>): Record<string, unknown> {
     const first = fullText.split("\n")[0].slice(0, 160) || words.headline;
-    const ps = platforms.filter((p): p is SocialPlatform => PLAN_PLATFORMS.includes(p as SocialPlatform));
+    const ps = platforms.length ? platforms : props.platforms;
     return {
       day: daysBetween(dateKey(new Date()), date), format: "post", platforms: ps.length ? ps : ["instagram"], idea: words.headline.slice(0, 80), hook: first,
       caption: [fullText, link].filter(Boolean).join("\n\n"), hashtags: [], headline: words.headline, sub: words.sub, cta: "", slides: [], scenes: [], why: "", photo: 0,
-      status: "approved", time, accounts: picked, pinned: true, ...(image ? { image } : {}), ...extra,
+      status: "approved", time, accounts: picked, pinned: true, ...(image ? { image } : {}), ...(vPlatforms.length ? { versions: Object.fromEntries(vPlatforms.map((p) => [p, versionOf(p)])) } : {}), ...extra,
     };
   }
 
@@ -184,6 +221,7 @@ export function Composer(props: Props) {
 
   async function schedule() {
     if (blocked || busy || !fullText) { if (!fullText) setError("Write something first."); return; }
+    if (tooLong.length) { setError(`Too long for ${tooLong.map((p) => platformInfo(p)!.label).join(" and ")}. Press Shorter and Ziggy will trim it.`); return; }
     setBusy("save"); setError(""); setNote(""); setResults(null);
     try {
       const image = await uploadPicture();
@@ -199,13 +237,14 @@ export function Composer(props: Props) {
     if (blocked || busy) return;
     if (!picked.length) { setError("Choose at least one account to post to."); return; }
     if (!fullText && media.kind === "none") { setError("Write something or add a picture first."); return; }
+    if (tooLong.length) { setError(`Too long for ${tooLong.map((p) => platformInfo(p)!.label).join(" and ")}. Press Shorter and Ziggy will trim it.`); return; }
     const needs = chosen.filter((a) => platformInfo(a.platform)!.needsMedia && media.kind === "none");
     if (needs.length) { setError(`Add a picture to post on ${[...new Set(needs.map((a) => platformInfo(a.platform)!.label))].join(" and ")}, or untick it.`); return; }
     if (!window.confirm(`Post this now to ${chosen.map((a) => `${a.name || a.handle} (${platformInfo(a.platform)!.label})`).join(", ")}?`)) return;
     setBusy("post"); setError(""); setNote(""); setResults(null);
     try {
       const image = await uploadPicture();
-      const res = await fetch("/api/social/accounts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "publish", ids: picked, text: fullText, image, link: link || undefined }) });
+      const res = await fetch("/api/social/accounts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "publish", ids: picked, text: fullText, versions: Object.fromEntries(vPlatforms.map((p) => [p, versionOf(p)])), image, link: link || undefined }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Posting didn't work. Try again."); return; }
       const rs = (j.results ?? []) as Result[];
@@ -219,14 +258,14 @@ export function Composer(props: Props) {
     finally { setBusy(""); }
   }
 
-  function reset() { setText(""); setLink(""); setShowLink(false); setMedia({ kind: "none" }); setPicker(""); }
+  function reset() { setText(""); setVersions({}); setEditing("all"); setLink(""); setShowLink(false); setMedia({ kind: "none" }); setPicker(""); }
 
   async function download() {
     try { const b = await finalBlob(); if (b) saveBlob(b, `${fileSlug(words.headline)}.jpg`); }
     catch (e) { setError(e instanceof Error ? e.message : "Couldn't save the picture."); }
   }
   async function copy() {
-    try { await navigator.clipboard.writeText([fullText, link].filter(Boolean).join("\n\n")); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* blocked */ }
+    try { await navigator.clipboard.writeText([versionOf(on), on === "instagram" ? "" : link].filter(Boolean).join("\n\n")); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* blocked */ }
   }
 
   function onFile(f: File | undefined) {
@@ -290,8 +329,27 @@ export function Composer(props: Props) {
             </button>
           </form>
 
+          {vPlatforms.length > 0 && (
+            <div className="mt-3 flex items-center gap-2">
+              <div className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Which version you're editing">
+                <button type="button" role="tab" aria-selected={editingNow === "all"} onClick={() => edit("all")}
+                  className={cn(chip, "shrink-0 ring-1", editingNow === "all" ? "bg-ink text-on-ink ring-ink" : "bg-panel text-ink-2 ring-line")}>Main post</button>
+                {vPlatforms.map((p) => (
+                  <button key={p} type="button" role="tab" aria-selected={editingNow === p} onClick={() => edit(p)}
+                    className={cn(chip, "shrink-0 ring-1", editingNow === p ? "text-white ring-transparent" : "bg-panel text-ink-2 ring-line", versionOf(p).length > platformInfo(p)!.max && "ring-2 ring-red-400")}
+                    style={editingNow === p ? { background: platformBg(p) } : undefined}>
+                    <PlatformIcon platform={p} className="size-3.5" />{platformInfo(p)?.label}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={unTailor} title="Use the main post everywhere" className={cn(chip, "shrink-0 text-ink-3 hover:text-ink")}><Undo2 className="size-3.5" /><span className="hidden sm:inline">One post for all</span></button>
+            </div>
+          )}
+          {editingNow !== "all"
+            ? <p className="mt-2 text-[12.5px] text-ink-3">{`Only the ${platformInfo(editingNow)?.label} version changes here.`}</p>
+            : vPlatforms.length > 0 && <p className="mt-2 text-[12.5px] text-ink-3">The main post goes to any account without its own version. Changed it? Press Make versions again.</p>}
           <label htmlFor="post-text" className="sr-only">Your post</label>
-          <textarea id="post-text" value={text} onChange={(ev) => setText(ev.target.value)} disabled={blocked} rows={7} maxLength={5000}
+          <textarea id="post-text" value={cur} onChange={(ev) => setCur(ev.target.value)} disabled={blocked} rows={7} maxLength={5000}
             placeholder="Write your post, or let Ziggy write it…" className="mt-3 w-full resize-y rounded-xl bg-transparent text-[15.5px] leading-relaxed outline-none placeholder:text-ink-3" />
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
@@ -302,9 +360,17 @@ export function Composer(props: Props) {
                 </button>
               ))}
             </div>
-            <span className={cn("text-[12px] tabular-nums", fullText.length > limit ? "font-semibold text-red-600" : "text-ink-3")}>{`${fullText.length} / ${limit}`}</span>
+            <span className={cn("text-[12px] tabular-nums", cur.trim().length > limit ? "font-semibold text-red-600" : "text-ink-3")}>{`${cur.trim().length} / ${limit}`}</span>
           </div>
-          {fullText.length > limit && <p className="-mt-1 mb-3 text-[12.5px] text-red-700">{`Too long for ${chosen.filter((a) => platformInfo(a.platform)!.max < fullText.length).map((a) => platformInfo(a.platform)!.label).filter((v, i, x) => x.indexOf(v) === i).join(" and ")}. Press Shorter and Ziggy will trim it.`}</p>}
+          {tooLong.length > 0 && <p className="-mt-1 mb-3 text-[12.5px] text-red-700">{`Too long for ${tooLong.map((p) => platformInfo(p)!.label).join(" and ")}. Press Shorter and Ziggy will trim it.`}</p>}
+          {/* One post, made right for every platform */}
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-soft px-3 py-2.5">
+            <Layers className="size-4 shrink-0 text-[#db2777]" />
+            <p className="min-w-0 flex-1 text-[13px] text-ink-2"><span className="font-semibold text-ink">{vPlatforms.length ? `${vPlatforms.length} versions ready` : "Make it right for each platform"}</span>{" "}<span className="text-ink-3">{vPlatforms.length ? "Check each one in its tab." : "Ziggy fits the length, tone, hashtags and links for each one."}</span></p>
+            <button type="button" onClick={tailor} disabled={blocked || !!busy || !fullText} className={cn(chip, "shrink-0 bg-[#db2777] text-white")}>
+              {busy === "tailor" ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}{vPlatforms.length ? "Make versions again" : "Make versions"}
+            </button>
+          </div>
         </div>
 
         {/* The picture */}
@@ -399,7 +465,7 @@ export function Composer(props: Props) {
       <section aria-label="Preview" className="lg:sticky lg:top-20">
         <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Preview on">
           {previewPlatforms.map((p) => (
-            <button key={p} type="button" role="tab" aria-selected={on === p} onClick={() => setTab(p)}
+            <button key={p} type="button" role="tab" aria-selected={on === p} onClick={() => { setTab(p); if (vPlatforms.length) setEditing(versions[p] != null ? p : "all"); }}
               className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold ring-1 transition", on === p ? "text-white ring-transparent" : "bg-panel text-ink-2 ring-line hover:text-ink")}
               style={on === p ? { background: platformBg(p) } : undefined}>
               <PlatformIcon platform={p} className="size-3.5" />{platformInfo(p)?.label}
@@ -407,10 +473,10 @@ export function Composer(props: Props) {
           ))}
         </div>
         <div className="rounded-[28px] bg-[radial-gradient(120%_100%_at_50%_0%,#fdf2f8,#f4f4f5)] px-3 py-6 ring-1 ring-line dark:bg-[radial-gradient(120%_100%_at_50%_0%,#3b1530,#18181b)] sm:px-6">
-          <PostPreview platform={on} who={who} text={fullText} image={mediaUrl} link={link} />
+          <PostPreview platform={on} who={who} text={versionOf(on)} image={mediaUrl} link={on === "instagram" ? "" : link} />
         </div>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={copy} disabled={!fullText} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}>{copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}{copied ? "Copied" : "Copy words"}</button>
+          <button type="button" onClick={copy} disabled={!versionOf(on)} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}>{copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}{copied ? "Copied" : "Copy words"}</button>
           {media.kind !== "none" && <button type="button" onClick={download} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}><Download className="size-3.5" />Download picture</button>}
         </div>
       </section>

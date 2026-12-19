@@ -87,3 +87,15 @@ export async function saveSocialSettings(siteId: string, s: SocialSettings): Pro
   if (error) return { ok: false, error: "Couldn't save that. Try again." };
   return { ok: true };
 }
+
+/** The platforms the owner posts on. Saved on its own, so the other settings stay as they are. */
+export async function saveSocialPlatforms(siteId: string, list: string[]): Promise<ActionResult> {
+  const e = await editorFor(siteId);
+  if ("error" in e) return { ok: false, error: e.error! };
+  const platforms = [...new Set((Array.isArray(list) ? list : []).filter((p) => SOCIAL_PLATFORMS.some((x) => x.value === p)))];
+  if (!platforms.length) return { ok: false, error: "Pick at least one platform." };
+  const { error } = await e.supabase.from("social_settings")
+    .upsert({ site_id: siteId, workspace_id: e.ctx.workspace.id, platforms, updated_at: new Date().toISOString() }, { onConflict: "site_id" });
+  if (error) return { ok: false, error: "Couldn't save that. Try again." };
+  return { ok: true };
+}

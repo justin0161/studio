@@ -5,7 +5,7 @@ import type { SiteDoc } from "@/lib/site/schema";
 import { briefText, type BusinessFacts } from "./work";
 import { cleanText, employeeById, type SocialResult } from "./roster";
 
-export type SocialPlatform = "instagram" | "facebook" | "linkedin" | "tiktok";
+export type SocialPlatform = "instagram" | "facebook" | "linkedin" | "tiktok" | "youtube" | "x" | "pinterest";
 export type SocialFormat = "post" | "carousel" | "reel" | "story";
 
 export const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = [
@@ -13,7 +13,11 @@ export const SOCIAL_PLATFORMS: { value: SocialPlatform; label: string }[] = [
   { value: "facebook", label: "Facebook" },
   { value: "tiktok", label: "TikTok" },
   { value: "linkedin", label: "LinkedIn" },
+  { value: "youtube", label: "YouTube" },
+  { value: "x", label: "X" },
+  { value: "pinterest", label: "Pinterest" },
 ];
+export const isSocialPlatform = (v: unknown): v is SocialPlatform => SOCIAL_PLATFORMS.some((p) => p.value === v);
 /** Whether Ziggy plans each week on his own, and which platforms he plans for. */
 /** Where the pictures come from: only the owner's own photos and videos, or Ziggy's designs (website photos too). */
 export type MediaChoice = "mine" | "ziggy";
@@ -94,6 +98,8 @@ export type SocialPiece = {
   published?: { account: string; url: string; at: string }[];
   /** The owner chose the day (dragged it in the calendar), so a newer week never replaces it. */
   pinned?: boolean;
+  /** The owner's version of the caption for particular platforms (Instagram, X…). */
+  versions?: Partial<Record<string, string>>;
 };
 /** A picture the owner uploaded to Ghozio (public storage URL in site-assets). */
 export const OWNER_IMAGE = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/site-assets\/[\w/.-]{10,300}$/;
@@ -177,7 +183,7 @@ export function brandKit(doc: SiteDoc, url = ""): BrandKit {
 
 /* ------------------------------------------------------------------ checks */
 
-const PLATFORM_SET = new Set<SocialPlatform>(["instagram", "facebook", "linkedin", "tiktok"]);
+const PLATFORM_SET = new Set<SocialPlatform>(SOCIAL_PLATFORMS.map((p) => p.value));
 const FORMAT_SET = new Set<SocialFormat>(["post", "carousel", "reel", "story"]);
 const one = (v: unknown, max: number) => cleanText(v, max).replace(/\s*\n+\s*/g, " ");
 const list = (v: unknown) => (Array.isArray(v) ? v : []);
@@ -229,11 +235,14 @@ const STATUS_SET = new Set<PieceStatus>(["draft", "approved", "posted"]);
 const count = (v: unknown) => Math.min(1e9, Math.max(0, Math.round(Number(v) || 0)));
 
 /** The owner's approval, posting date and results. Only kept when the owner saves, never from the AI. */
+const VERSION_KEYS = ["instagram", "facebook", "tiktok", "linkedin", "youtube", "x", "pinterest"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design" | "video" | "image" | "time" | "accounts" | "published" | "pinned"> {
+function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" | "postedAt" | "results" | "design" | "video" | "image" | "time" | "accounts" | "published" | "pinned" | "versions"> {
   const pub = list(o.published).map((x) => (x ?? {}) as Record<string, unknown>)
     .filter((x) => typeof x.account === "string" && UUID_RE.test(x.account) && typeof x.url === "string" && HTTPS.test(x.url) && typeof x.at === "string" && !Number.isNaN(Date.parse(x.at)))
     .map((x) => ({ account: x.account as string, url: (x.url as string).slice(0, 2000), at: new Date(x.at as string).toISOString() })).slice(0, 12);
+  const vraw = o.versions && typeof o.versions === "object" && !Array.isArray(o.versions) ? (o.versions as Record<string, unknown>) : {};
+  const versions = Object.fromEntries(Object.entries(vraw).filter(([k, v]) => VERSION_KEYS.includes(k) && typeof v === "string" && v.trim()).map(([k, v]) => [k, (v as string).trim().slice(0, 5000)]));
   const accounts = list(o.accounts).filter((x): x is string => typeof x === "string" && UUID_RE.test(x)).slice(0, 20);
   const design = {
     ...(o.design === 0 || o.design === 1 || o.design === 2 ? { design: o.design } : {}),
@@ -243,6 +252,7 @@ function checkProgress(o: Record<string, unknown>): Pick<SocialPiece, "status" |
     ...(accounts.length ? { accounts } : {}),
     ...(pub.length ? { published: pub } : {}),
     ...(o.pinned === true ? { pinned: true } : {}),
+    ...(Object.keys(versions).length ? { versions } : {}),
   };
   const status = STATUS_SET.has(o.status as PieceStatus) ? (o.status as PieceStatus) : "draft";
   if (status === "draft") return design;
@@ -281,7 +291,7 @@ export function checkTrends(raw: unknown): SocialTrend[] {
 
 const SHAPE = `{"title": string /* a name for this plan, e.g. "Spring week for Bramble Bakes" */, "summary": string /* one or two sentences on the strategy */,
 "pieces": [{
-  "day": number /* 0 = first day */, "format": "post"|"carousel"|"reel"|"story", "platforms": ("instagram"|"facebook"|"tiktok"|"linkedin")[],
+  "day": number /* 0 = first day */, "format": "post"|"carousel"|"reel"|"story", "platforms": ("instagram"|"facebook"|"tiktok"|"linkedin"|"youtube"|"x"|"pinterest")[] /* only platforms the owner uses */,
   "idea": string /* a few words */, "hook": string /* the scroll-stopping first line */,
   "caption": string /* the full caption, starting with the hook, short paragraphs, a clear call to action, emojis only where natural */,
   "hashtags": string[] /* 5 to 10, without #, a mix of niche, local and broader tags */,
