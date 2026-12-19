@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { getWorkspaceSites } from "@/lib/current-site";
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
-import { MAX_OWNER_PHOTOS, MAX_OWNER_VIDEOS, SOCIAL_PLATFORMS, type SocialSettings } from "@/lib/employees/social";
+import { MAX_OWNER_PHOTOS, MAX_OWNER_VIDEOS, MAX_SAVED_DESIGNS, SOCIAL_PLATFORMS, type SocialSettings } from "@/lib/employees/social";
+import { MEDIA_COLS, cleanMediaTags, type SocialPhoto } from "@/lib/social/library";
 import type { ActionResult } from "./sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,7 +17,10 @@ const VIDEO_FILE = /^[0-9a-f-]{36}\.(mp4|mov|webm)$/;
 const bucketOf = (kind: string) => (kind === "video" ? "social-videos" : "site-assets");
 const note = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 200) : "");
 
-export type SocialPhoto = { id: string; url: string; note: string; path: string; created_at: string; kind: "photo" | "video" };
+export type { SocialPhoto };
+/** What the browser measured about a file it uploaded. */
+export type MediaMeta = { width?: number; height?: number; duration?: number; bytes?: number; source?: "upload" | "design" };
+const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v <= max ? Math.round(v) : null);
 
 async function editorFor(siteId: string) {
   const ctx = await getContext();
@@ -30,23 +34,28 @@ async function editorFor(siteId: string) {
 const done = () => revalidatePath("/app/employees/social");
 
 /** Keep a photo or video the browser has just uploaded to <workspace>/<site>/social/. */
-export async function addSocialPhoto(siteId: string, path: string, text: string, kind: "photo" | "video" = "photo"): Promise<ActionResult<{ photo: SocialPhoto }>> {
+export async function addSocialPhoto(siteId: string, path: string, text: string, kind: "photo" | "video" = "photo", meta: MediaMeta = {}): Promise<ActionResult<{ photo: SocialPhoto }>> {
   const e = await editorFor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   const video = kind === "video";
   const bucket = bucketOf(kind);
   const prefix = `${e.ctx.workspace.id}/${siteId}/social/`;
   if (typeof path !== "string" || !path.startsWith(prefix) || !(video ? VIDEO_FILE : FILE).test(path.slice(prefix.length))) return { ok: false, error: "That upload didn't work. Try again." };
-  const max = video ? MAX_OWNER_VIDEOS : MAX_OWNER_PHOTOS;
-  const { count } = await e.supabase.from("social_photos").select("id", { count: "exact", head: true }).eq("site_id", siteId).eq("kind", video ? "video" : "photo");
+  const design = !video && meta?.source === "design";
+  const max = video ? MAX_OWNER_VIDEOS : design ? MAX_SAVED_DESIGNS : MAX_OWNER_PHOTOS;
+  const { count } = await e.supabase.from("social_photos").select("id", { count: "exact", head: true }).eq("site_id", siteId).eq("kind", video ? "video" : "photo").eq("source", design ? "design" : "upload");
   if ((count ?? 0) >= max) {
     await e.supabase.storage.from(bucket).remove([path]);
-    return { ok: false, error: video ? `You can keep up to ${max} videos. Remove one first.` : `You can keep up to ${max} photos. Remove one first.` };
+    return { ok: false, error: video ? `You can keep up to ${max} videos. Remove one first.` : design ? `You can keep up to ${max} saved designs. Remove one first.` : `You can keep up to ${max} photos. Remove one first.` };
   }
   const url = e.supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   const { data, error } = await e.supabase.from("social_photos")
-    .insert({ site_id: siteId, workspace_id: e.ctx.workspace.id, path, url, note: note(text), kind: video ? "video" : "photo" })
-    .select("id,url,note,path,created_at,kind").single();
+    .insert({
+      site_id: siteId, workspace_id: e.ctx.workspace.id, path, url, note: note(text), kind: video ? "video" : "photo",
+      width: int(meta?.width, 20000), height: int(meta?.height, 20000), duration: video && typeof meta?.duration === "number" && meta.duration > 0 && meta.duration <= 3600 ? meta.duration : null,
+      bytes: int(meta?.bytes, 2_000_000_000), source: design ? "design" : "upload",
+    })
+    .select(MEDIA_COLS).single();
   if (error || !data) return { ok: false, error: "Couldn't keep that photo. Try again." };
   done();
   return { ok: true, photo: data as SocialPhoto };
@@ -61,6 +70,39 @@ export async function setSocialPhotoNote(siteId: string, id: string, text: strin
   if (error) return { ok: false, error: "Couldn't save that. Try again." };
   done();
   return { ok: true };
+}
+
+/** Change an item in the content library: what's in it, its tags, or whether it's a favourite. */
+export async function updateSocialMedia(siteId: string, id: string, patch: { note?: string; tags?: string[]; favourite?: boolean }): Promise<ActionResult> {
+  const e = await editorFor(siteId);
+  if ("error" in e) return { ok: false, error: e.error! };
+  if (!UUID.test(id)) return { ok: false, error: "That item wasn't found." };
+  const row: Record<string, unknown> = {};
+  if (typeof patch?.note === "string") row.note = note(patch.note);
+  if (Array.isArray(patch?.tags)) row.tags = cleanMediaTags(patch.tags);
+  if (typeof patch?.favourite === "boolean") row.favourite = patch.favourite;
+  if (!Object.keys(row).length) return { ok: true };
+  const { error } = await e.supabase.from("social_photos").update(row).eq("id", id).eq("site_id", siteId);
+  if (error) return { ok: false, error: "Couldn't save that. Try again." };
+  done();
+  return { ok: true };
+}
+
+/** Remove several items from the content library, and their files. */
+export async function deleteSocialMedia(siteId: string, ids: string[]): Promise<ActionResult<{ removed: string[] }>> {
+  const e = await editorFor(siteId);
+  if ("error" in e) return { ok: false, error: e.error! };
+  const list = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && UUID.test(x)).slice(0, 200);
+  if (!list.length) return { ok: false, error: "Choose something to remove." };
+  const { data, error } = await e.supabase.from("social_photos").delete().in("id", list).eq("site_id", siteId).select("id,path,kind");
+  if (error) return { ok: false, error: "Couldn't remove that. Try again." };
+  const rows = (data ?? []) as { id: string; path: string; kind: string }[];
+  for (const kind of ["photo", "video"]) {
+    const paths = rows.filter((r) => (r.kind === "video") === (kind === "video")).map((r) => r.path);
+    if (paths.length) await e.supabase.storage.from(bucketOf(kind)).remove(paths);
+  }
+  done();
+  return { ok: true, removed: rows.map((r) => r.id) };
 }
 
 /** Remove a photo from Ziggy's library and from storage. */

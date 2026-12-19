@@ -64,7 +64,7 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     let kit = null, preview = null;
     let settings: SocialSettings = DEFAULT_SOCIAL_SETTINGS;
     let platformsSet = false;
-    let extras: SocialExtras = { photos: [], videos: [], reviews: [], learn: learnFrom([]) };
+    let extras: SocialExtras = { photos: [], videos: [], designs: [], reviews: [], learn: learnFrom([]) };
     if (site) {
       const { data } = await supabase.from("sites").select("draft,slug,status").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
       if (data) {
@@ -86,10 +86,10 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     // Connected social media accounts and their daily numbers.
     const accounts = site && !locked ? await loadAccounts(supabase, ctx.workspace.id, site.id) : [];
     const days = await loadStatDays(supabase, ctx.workspace.id, accounts.map((a) => a.id));
-    const tab = isHubTab(sp.tab) ? sp.tab : sp.view || sp.more || sp.panel ? "plan" : "accounts";
+    const tab = isHubTab(sp.tab) ? sp.tab : sp.more === "photos" ? "library" : sp.view || sp.more || sp.panel ? "plan" : "accounts";
     return <ZiggyHub kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()}
       initialView={sp.view} initialMore={sp.more} initialPanel={sp.panel}
-      accounts={accounts} days={days} ready={readyProviders()} tab={tab} platformsSet={platformsSet}
+      accounts={accounts} days={days} ready={readyProviders()} tab={tab} platformsSet={platformsSet} designs={extras.designs}
       connected={Number(sp.connected) > 0 ? Math.min(50, Number(sp.connected)) : undefined} socialError={typeof sp.social_error === "string" ? sp.social_error.slice(0, 300) : undefined} />;
   }
 

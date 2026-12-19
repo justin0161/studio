@@ -160,7 +160,7 @@ export function applyZig(p: SocialPiece, i: ZigIntent, o: { photos: number }): {
       return { piece: { ...p, design: to }, reply: to === now ? "That's the design it already has." : "New design on. Like it? Say \"another design\" to try the next one." };
     }
     case "photo": {
-      if (o.photos < 2) return { piece: null, reply: "There's only one photo to choose from. Add more under Your photos and videos and I'll use them." };
+      if (o.photos < 2) return { piece: null, reply: "There's only one photo to choose from. Add more in your Content library and I'll use them." };
       return { piece: { ...p, photo: (p.photo + 1) % o.photos }, reply: "Swapped the photo. Say \"another photo\" to keep going." };
     }
     case "approve":

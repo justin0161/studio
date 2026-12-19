@@ -42,6 +42,12 @@ type Props = {
   embedded?: boolean;
   /** Posts written in the hub's composer, to add to the calendar. */
   incoming?: WorkRow[];
+  /** Ziggy's hub asked for a post made from one library item. */
+  make?: { nonce: number; item: SocialPhoto } | null;
+  /** The hub's content library looks after photos and videos. */
+  onOpenLibrary?: () => void;
+  /** Tells the hub about saved posts, so the library can say what's used. */
+  onWork?: (work: WorkRow[]) => void;
 };
 type Busy = "" | "week" | "one" | "ideas" | "trends";
 type MakeExtra = { topic?: string; trend?: SocialTrend; photo?: number; review?: number; date?: string; video?: string };
@@ -121,6 +127,9 @@ export function SocialStudio(props: Props) {
   // The owner's photos sit after the website's in the brand kit, so a photo's number is stable.
   const [photos, setPhotos] = useState(props.photos);
   const [videos, setVideos] = useState(props.videos);
+  // In the hub, the content library owns these: follow it.
+  const [seenMedia, setSeenMedia] = useState([props.photos, props.videos]);
+  if (seenMedia[0] !== props.photos || seenMedia[1] !== props.videos) { setSeenMedia([props.photos, props.videos]); setPhotos(props.photos); setVideos(props.videos); }
   const base = props.kit;
   const siteCount = base ? base.photos.length - (base.owned ?? 0) : 0;
   const urls = photos.map((p) => p.url).join("\n");
@@ -260,13 +269,32 @@ export function SocialStudio(props: Props) {
   };
   function chooseMedia(media: MediaChoice) {
     void changeSettings({ ...settings, media });
-    if (media === "mine" && noMedia) { setMore("photos"); setTimeout(() => moreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
+    if (media === "mine" && noMedia && props.onOpenLibrary) props.onOpenLibrary();
+    else if (media === "mine" && noMedia) { setMore("photos"); setTimeout(() => moreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
   }
 
   const openItem = (x: CalItem) => { setSel({ row: x.row.id, piece: x.piece.id }); setPanel("piece"); };
   const closePanel = useCallback(() => setPanel(""), []);
   const markPosted = (x: CalItem) => setPiece(x.row.id, x.piece.id, (p) => ({ ...p, status: "posted", postedAt: new Date().toISOString() }));
   const addFor = (date: string) => makePlan(1, { date });
+  const { onWork } = props;
+  useEffect(() => { onWork?.(work); }, [work, onWork]);
+  // "Ziggy makes a post from it", from the content library.
+  const lastMake = useRef(props.make?.nonce ?? 0);
+  useEffect(() => {
+    const m = props.make;
+    if (!m || m.nonce === lastMake.current) return;
+    const t = setTimeout(() => {
+      lastMake.current = m.nonce;
+      if (m.item.kind === "video") void makePlan(1, { topic: m.item.note ? `${m.item.note} (as a short video)` : "A short video from our day", video: m.item.url });
+      else {
+        const i = photos.findIndex((p) => p.url === m.item.url);
+        void makePlan(1, i >= 0 ? { photo: (mine ? 0 : siteCount) + i } : { topic: m.item.note || "" });
+      }
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.make]);
 
   const chatItem = chat && chat !== "studio" ? items.find((x) => x.row.id === chat.row && x.piece.id === chat.piece) ?? null : null;
   const canChat = !props.locked && !!kit && !!props.siteId;
@@ -460,7 +488,10 @@ export function SocialStudio(props: Props) {
                       className={cn("rounded-full px-3 py-1.5 text-[13px] transition sm:px-3.5", more === k ? "bg-panel font-semibold shadow-sm" : "text-ink-2 hover:text-ink")} style={more === k ? { color: e.colors.face } : undefined}>{label}</button>
                   ))}
                 </div>
-                {more === "photos" && (
+                {more === "photos" && props.onOpenLibrary && (
+                  <LibraryStrip photos={photos} videos={videos} onOpen={props.onOpenLibrary} color={e.colors.face} />
+                )}
+                {more === "photos" && !props.onOpenLibrary && (
                   <PhotoLibrary e={e} siteId={props.siteId} workspaceId={props.workspaceId} photos={photos} setPhotos={setPhotos} videos={videos} setVideos={setVideos}
                     firstIndex={mine ? 0 : siteCount} mine={mine} busy={!!busy} canEdit={props.canEdit}
                     onMake={(photo) => makePlan(1, { photo })} onMakeVideo={(v) => makePlan(1, { topic: v.note ? `${v.note} (as a short video)` : "A short video from our day", video: v.url })} />
@@ -650,4 +681,29 @@ function Switch({ on, color, label, disabled, onChange }: { on: boolean; color: 
 
 function Box({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("rounded-[22px] bg-panel shadow-card ring-1 ring-line", className)}>{children}</div>;
+}
+
+/** In the hub: a peek at the content library, with the way in. */
+function LibraryStrip({ photos, videos, onOpen, color }: { photos: SocialPhoto[]; videos: SocialPhoto[]; onOpen: () => void; color: string }) {
+  const all = [...photos, ...videos].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
+  const n = photos.length + videos.length;
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      {all.length > 0 && (
+        <div className="flex -space-x-3">
+          {all.map((x) => x.kind === "video"
+            ? <video key={x.id} src={`${x.url}#t=0.5`} muted playsInline preload="metadata" className="size-14 rounded-2xl object-cover ring-2 ring-panel" />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img key={x.id} src={x.url} alt="" className="size-14 rounded-2xl object-cover ring-2 ring-panel" />)}
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold">{n ? (n === 1 ? "1 photo or video in your content library" : `${n} photos and videos in your content library`) : "Your content library is empty"}</p>
+        <p className="text-[13px] text-ink-3">{n ? "Add more, describe them and pick favourites there." : "Add photos and videos from your phone or computer. I design posts around them."}</p>
+      </div>
+      <button type="button" onClick={onOpen} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-on-ink">
+        <Camera className="size-4" style={{ color }} />Open Content library
+      </button>
+    </div>
+  );
 }

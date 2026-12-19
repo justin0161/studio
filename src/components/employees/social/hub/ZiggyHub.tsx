@@ -1,18 +1,20 @@
 "use client";
 
-import { useCallback, useState, type ComponentProps } from "react";
+import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarRange, ChevronDown, LayoutDashboard, PenSquare } from "lucide-react";
+import { ArrowLeft, CalendarRange, ChevronDown, Images, LayoutDashboard, PenSquare } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SocialStudio } from "../SocialStudio";
 import { AccountsHome } from "./AccountsHome";
 import { Composer, type Added } from "./Composer";
+import { ContentLibrary } from "./ContentLibrary";
 import { PlatformIcon } from "./PlatformIcon";
 import { PlatformPicker } from "./PlatformPicker";
 import { saveSocialPlatforms } from "@/app/actions/social";
 import { employeeById } from "@/lib/employees/roster";
 import { platformInfo, type AccountPlatform, type HubTab, type Provider, type SocialAccount, type StatDay } from "@/lib/social/platforms";
 import type { WorkRow } from "@/lib/employees/briefing";
+import { usageOf, type SocialPhoto } from "@/lib/social/library";
 import { setQuery } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 
@@ -26,18 +28,21 @@ type Props = ComponentProps<typeof SocialStudio> & {
   socialError?: string;
   /** Whether the owner has chosen their platforms yet. */
   platformsSet: boolean;
+  /** Designs Ziggy made that the owner kept in the library. */
+  designs: SocialPhoto[];
 };
 
-const TABS: { id: HubTab; label: string; icon: typeof LayoutDashboard }[] = [
+const TABS: { id: HubTab; label: string; short?: string; icon: typeof LayoutDashboard }[] = [
   { id: "accounts", label: "Overview", icon: LayoutDashboard },
   { id: "create", label: "Create", icon: PenSquare },
   { id: "plan", label: "Calendar", icon: CalendarRange },
+  { id: "library", label: "Content library", short: "Library", icon: Images },
 ];
 
 /** Ziggy's place: all your social media accounts and their numbers, a composer, and the calendar of posts. */
 export function ZiggyHub(props: Props) {
   const e = employeeById("social")!;
-  const { accounts, days, ready, tab: initialTab, connected, socialError, platformsSet, ...studio } = props;
+  const { accounts, days, ready, tab: initialTab, connected, socialError, platformsSet, designs, photos: initialPhotos, videos: initialVideos, ...studio } = props;
   const canChoose = studio.canEdit && !studio.locked && !!studio.siteId;
   // The platforms the business posts on: everything Ziggy does follows them.
   const [platforms, setPlatforms] = useState<AccountPlatform[]>(studio.settings.platforms);
@@ -70,6 +75,19 @@ export function ZiggyHub(props: Props) {
     setAdded((a) => [row, ...a]);
   }, [props.siteId]);
 
+  // Everything in the content library. Photos stay in the order they were added, which the brand kit relies on.
+  const [media, setMedia] = useState<SocialPhoto[]>(() => [...initialPhotos, ...initialVideos, ...designs]);
+  const photos = useMemo(() => media.filter((x) => x.kind === "photo" && x.source !== "design").sort((a, b) => a.created_at.localeCompare(b.created_at)), [media]);
+  const videos = useMemo(() => media.filter((x) => x.kind === "video"), [media]);
+  const [work, setWork] = useState<WorkRow[]>(studio.work);
+  const usage = useMemo(() => {
+    const siteCount = studio.kit ? studio.kit.photos.length - (studio.kit.owned ?? 0) : 0;
+    return usageOf(work.map((w) => w.result), photos.map((p) => p.url), siteCount);
+  }, [work, photos, studio.kit]);
+  const [make, setMake] = useState<{ nonce: number; item: SocialPhoto } | null>(null);
+  const [useItem, setUseItem] = useState<SocialPhoto | null>(null);
+  const onSaved = useCallback((item: SocialPhoto) => setMedia((m) => [...m, item]), []);
+
   const ok = accounts.filter((a) => a.status === "ok");
   return (
     <div className="animate-fade-up">
@@ -90,7 +108,7 @@ export function ZiggyHub(props: Props) {
             </button>
           )}
           {!studio.locked && studio.canEdit && tab !== "create" && (
-            <button type="button" onClick={() => setTab("create")} className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-white shadow-lg transition hover:brightness-105" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
+            <button type="button" onClick={() => { setUseItem(null); setTab("create"); }} className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-white shadow-lg transition hover:brightness-105" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
               <PenSquare className="size-4" />Create a post
             </button>
           )}
@@ -100,7 +118,7 @@ export function ZiggyHub(props: Props) {
             {TABS.map((t) => (
               <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined}
                 className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition", tab === t.id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-panel/70 hover:text-ink")}>
-                <t.icon className="size-4" />{t.label}
+                <t.icon className="size-4" />{t.short ? <><span className="sm:hidden">{t.short}</span><span className="max-sm:hidden">{t.label}</span></> : t.label}
               </button>
             ))}
           </nav>
@@ -130,14 +148,19 @@ export function ZiggyHub(props: Props) {
       )}
 
       {tab === "accounts" && (
-        <AccountsHome platforms={platforms} accounts={accounts} days={days} ready={ready} canEdit={studio.canEdit} locked={studio.locked} connected={connected} error={socialError} onCreate={() => setTab("create")} />
+        <AccountsHome platforms={platforms} accounts={accounts} days={days} ready={ready} canEdit={studio.canEdit} locked={studio.locked} connected={connected} error={socialError} onCreate={() => { setUseItem(null); setTab("create"); }} />
       )}
       {tab === "create" && (
-        <Composer platforms={platforms} accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
-          onAdded={onAdded} onOpenAccounts={() => setTab("accounts")} />
+        <Composer key={useItem?.id ?? "new"} initialMedia={useItem} library={media} onSaved={onSaved} platforms={platforms} accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
+          onAdded={onAdded} onOpenAccounts={() => setTab("accounts")} onOpenLibrary={() => setTab("library")} />
+      )}
+      {tab === "library" && (
+        <ContentLibrary items={media} setItems={setMedia} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} usage={usage}
+          onUse={(item) => { setUseItem(item); setTab("create"); }}
+          onMake={(item) => { setMake((m) => ({ nonce: (m?.nonce ?? 0) + 1, item })); setTab("plan"); }} />
       )}
       {/* The calendar stays open in the background, so nothing in it is lost when you switch tabs. */}
-      <div hidden={tab !== "plan"}><SocialStudio {...studio} platforms={platforms} onPlatforms={canChoose ? choosePlatforms : undefined} incoming={added} embedded /></div>
+      <div hidden={tab !== "plan"}><SocialStudio {...studio} photos={photos} videos={videos} make={make} onOpenLibrary={() => setTab("library")} onWork={setWork} platforms={platforms} onPlatforms={canChoose ? choosePlatforms : undefined} incoming={added} embedded /></div>
     </div>
   );
 }

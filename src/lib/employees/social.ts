@@ -33,7 +33,9 @@ export function mediaKit(kit: BrandKit, media: MediaChoice | null | undefined): 
 
 /** A video the owner uploaded to Ziggy's library (public storage URL). */
 export const OWNER_VIDEO = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/social-videos\/[\w/.-]{10,300}$/;
-export const MAX_OWNER_VIDEOS = 12;
+export const MAX_OWNER_VIDEOS = 20;
+/** Ziggy designs the owner keeps in the content library. */
+export const MAX_SAVED_DESIGNS = 60;
 
 /** Midnight at the start of this week (Monday), local time. */
 export function weekStart(now: Date): Date {
@@ -129,7 +131,7 @@ export type OwnerPhoto = { url: string; note: string };
 /** A real review, approved by the owner, safe to quote with the first name only. */
 export type ReviewQuote = { name: string; rating: number; body: string };
 
-export const MAX_OWNER_PHOTOS = 24;
+export const MAX_OWNER_PHOTOS = 60;
 
 /** The brand kit with the owner's own photos added after the website's. */
 export function withOwnerPhotos(kit: BrandKit, owner: OwnerPhoto[]): BrandKit {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarClock, Check, CheckCircle2, Copy, Crown, Download, Hash, ImagePlus, Images, Layers, Link2, Loader2, MessageCircleQuestion, Palette, Scissors, Send, Smile, Sparkles, Undo2, Wand2, X, XCircle } from "lucide-react";
+import { ArrowUpRight, BookmarkPlus, CalendarClock, Check, CheckCircle2, Copy, Crown, Download, Hash, ImagePlus, Images, Layers, Link2, Loader2, MessageCircleQuestion, Palette, Scissors, Send, Smile, Sparkles, Undo2, Wand2, X, XCircle } from "lucide-react";
 import { PlatformIcon, platformBg } from "./PlatformIcon";
 import { PostPreview, type PreviewWho } from "./PostPreview";
 import { PieceThumb } from "../WeekView";
@@ -13,9 +13,11 @@ import { dateKey, daysBetween } from "@/lib/employees/social-calendar";
 import { NEEDS_AI, type ComposeMode } from "@/lib/social/compose";
 import { AI_TEAM_PLAN } from "@/lib/employees/roster";
 import { createClient } from "@/lib/supabase/client";
+import type { SocialPhoto } from "@/lib/social/library";
+import { uploadToLibrary } from "@/lib/social/upload";
 import { cn } from "@/lib/utils";
 
-type Media = { kind: "none" } | { kind: "upload"; blob: Blob; url: string } | { kind: "photo"; index: number } | { kind: "design"; design: Design; photo: number };
+type Media = { kind: "none" } | { kind: "library"; url: string } | { kind: "upload"; blob: Blob; url: string } | { kind: "photo"; index: number } | { kind: "design"; design: Design; photo: number };
 export type Added = { id: string; created_at: string; plan: SocialPlan };
 type Result = { id: string; ok: boolean; url?: string; error?: string };
 
@@ -29,6 +31,13 @@ type Props = {
   /** A post went into the calendar. */
   onAdded: (row: Added) => void;
   onOpenAccounts: () => void;
+  /** Everything in the content library. */
+  library?: SocialPhoto[];
+  /** Start with this library picture. */
+  initialMedia?: SocialPhoto | null;
+  /** A picture was kept in the content library. */
+  onSaved?: (item: SocialPhoto) => void;
+  onOpenLibrary?: () => void;
 };
 
 const HELP: { mode: ComposeMode; label: string; icon: typeof Wand2 }[] = [
@@ -69,12 +78,14 @@ export function Composer(props: Props) {
   const [link, setLink] = useState("");
   const [showLink, setShowLink] = useState(false);
   const [topic, setTopic] = useState("");
-  const [media, setMedia] = useState<Media>({ kind: "none" });
+  const [media, setMedia] = useState<Media>(() => (props.initialMedia && props.initialMedia.kind === "photo" ? { kind: "library", url: props.initialMedia.url } : { kind: "none" }));
+  const [savedKey, setSavedKey] = useState("");
+  const libraryPics = useMemo(() => (props.library ?? []).filter((x) => x.kind === "photo").sort((a, b) => Number(!!b.favourite) - Number(!!a.favourite) || b.created_at.localeCompare(a.created_at)), [props.library]);
   const [picker, setPicker] = useState<"" | "photos" | "design">("");
   const [mediaUrl, setMediaUrl] = useState("");
   const [date, setDate] = useState(() => dateKey(new Date()));
   const [time, setTime] = useState("18:00");
-  const [busy, setBusy] = useState<"" | ComposeMode | "tailor" | "post" | "save">("");
+  const [busy, setBusy] = useState<"" | ComposeMode | "tailor" | "post" | "save" | "lib">("");
   /** Ziggy's version of the post for each platform, and which one is being edited ("all" is the main post). */
   const [versions, setVersions] = useState<Partial<Record<AccountPlatform, string>>>({});
   const [editing, setEditing] = useState<"all" | AccountPlatform>("all");
@@ -119,12 +130,16 @@ export function Composer(props: Props) {
   });
 
   // The picture shown in the preview.
-  const mediaKey = media.kind === "design" ? `d:${media.design}:${media.photo}:${words.headline}:${words.sub}` : media.kind === "photo" ? `p:${media.index}` : media.kind === "upload" ? media.url : "";
+  const mediaKey = media.kind === "design" ? `d:${media.design}:${media.photo}:${words.headline}:${words.sub}` : media.kind === "photo" ? `p:${media.index}` : media.kind === "upload" || media.kind === "library" ? media.url : "";
+  // Website photos that aren't already in the library.
+  const libUrls = new Set((props.library ?? []).map((x) => x.url));
+  const sitePics = (kit?.photos ?? []).map((src, i) => ({ src, i })).filter((x) => !libUrls.has(x.src));
+  const kitIndex = (url: string) => Math.max(0, kit?.photos.indexOf(url) ?? 0);
   useEffect(() => {
     let alive = true;
     const t = setTimeout(async () => {
       if (media.kind === "none") { setMediaUrl(""); return; }
-      if (media.kind === "upload") { setMediaUrl(media.url); return; }
+      if (media.kind === "upload" || media.kind === "library") { setMediaUrl(media.url); return; }
       if (!kit) return;
       if (media.kind === "photo") { setMediaUrl(kit.photos[media.index] ?? ""); return; }
       try {
@@ -180,6 +195,11 @@ export function Composer(props: Props) {
       if (!img) throw new Error("That picture couldn't be read. Try another one.");
       return jpegFrom(img, img.naturalWidth, img.naturalHeight);
     }
+    if (media.kind === "library") {
+      const img = await loadPhoto(media.url);
+      if (!img) throw new Error("That picture couldn't be read. Try another one.");
+      return jpegFrom(img, img.naturalWidth, img.naturalHeight);
+    }
     if (!kit) return null;
     if (media.kind === "photo") {
       const img = await loadPhoto(kit.photos[media.index] ?? "");
@@ -192,6 +212,8 @@ export function Composer(props: Props) {
 
   /** Put the picture somewhere the platforms can fetch it. */
   async function uploadPicture(): Promise<string | undefined> {
+    // Already in the library, so the platforms can fetch it as it is.
+    if (media.kind === "library") return media.url;
     const blob = await finalBlob();
     if (!blob) return undefined;
     const path = `${props.workspaceId}/${props.siteId}/social/post-${crypto.randomUUID()}.jpg`;
@@ -264,6 +286,22 @@ export function Composer(props: Props) {
     try { const b = await finalBlob(); if (b) saveBlob(b, `${fileSlug(words.headline)}.jpg`); }
     catch (e) { setError(e instanceof Error ? e.message : "Couldn't save the picture."); }
   }
+  /** Keep this picture in the content library for later. */
+  async function saveToLibrary() {
+    if (!props.siteId || blocked || busy) return;
+    setBusy("lib"); setError("");
+    try {
+      const design = media.kind === "design";
+      const blob = media.kind === "upload" ? media.blob : await finalBlob();
+      if (!blob) return;
+      const item = await uploadToLibrary(blob, { siteId: props.siteId, workspaceId: props.workspaceId, source: design ? "design" : "upload", note: design ? words.headline : "" });
+      props.onSaved?.(item);
+      if (media.kind === "upload") setMedia({ kind: "library", url: item.url });
+      setSavedKey(design ? mediaKey : `l:${item.url}`);
+    } catch (e) { setError(e instanceof Error ? e.message : "Couldn't save it to your library."); }
+    finally { setBusy(""); }
+  }
+  const saved = savedKey === mediaKey || (media.kind === "library" && savedKey === `l:${media.url}`);
   async function copy() {
     try { await navigator.clipboard.writeText([versionOf(on), on === "instagram" ? "" : link].filter(Boolean).join("\n\n")); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* blocked */ }
   }
@@ -378,22 +416,46 @@ export function Composer(props: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <input ref={file} type="file" accept="image/*" className="hidden" onChange={(ev) => { onFile(ev.target.files?.[0]); ev.target.value = ""; }} />
             <button type="button" onClick={() => file.current?.click()} disabled={blocked} className={cn(chip, "bg-soft text-ink-2 hover:text-ink", media.kind === "upload" && "bg-ink text-on-ink")}><ImagePlus className="size-4" />Your picture</button>
-            {kit && kit.photos.length > 0 && <button type="button" onClick={() => setPicker(picker === "photos" ? "" : "photos")} disabled={blocked} aria-expanded={picker === "photos"} className={cn(chip, "bg-soft text-ink-2 hover:text-ink", media.kind === "photo" && "bg-ink text-on-ink")}><Images className="size-4" />Your photos</button>}
-            {kit && <button type="button" onClick={() => { setPicker(picker === "design" ? "" : "design"); if (media.kind !== "design") setMedia({ kind: "design", design: "photo", photo: media.kind === "photo" ? media.index : 0 }); }} disabled={blocked} aria-expanded={picker === "design"}
+            {(libraryPics.length > 0 || sitePics.length > 0 || props.onOpenLibrary) && <button type="button" onClick={() => setPicker(picker === "photos" ? "" : "photos")} disabled={blocked} aria-expanded={picker === "photos"} className={cn(chip, "bg-soft text-ink-2 hover:text-ink", (media.kind === "photo" || media.kind === "library") && "bg-ink text-on-ink")}><Images className="size-4" />Content library</button>}
+            {kit && <button type="button" onClick={() => { setPicker(picker === "design" ? "" : "design"); if (media.kind !== "design") setMedia({ kind: "design", design: "photo", photo: media.kind === "photo" ? media.index : media.kind === "library" ? kitIndex(media.url) : 0 }); }} disabled={blocked} aria-expanded={picker === "design"}
               className={cn(chip, media.kind === "design" ? "bg-[#db2777] text-white" : "bg-[#fff0f7] text-[#be185d] hover:bg-[#ffe4f1]")}><Palette className="size-4" />Ziggy designs it</button>}
             <button type="button" onClick={() => setShowLink((s) => !s)} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}><Link2 className="size-4" />Link</button>
             {media.kind !== "none" && <button type="button" onClick={() => { setMedia({ kind: "none" }); setPicker(""); }} className={cn(chip, "text-ink-3 hover:text-red-600")}><X className="size-4" />Remove picture</button>}
           </div>
           {showLink && <input value={link} onChange={(ev) => setLink(ev.target.value)} type="url" inputMode="url" placeholder="https://" aria-label="Link" maxLength={2000} className="mt-2.5 h-10 w-full rounded-xl border border-line bg-panel px-3 text-[14px] outline-none focus:border-accent" />}
-          {picker === "photos" && kit && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {kit.photos.map((src, i) => (
-                <button key={src + i} type="button" onClick={() => setMedia(media.kind === "design" ? { ...media, photo: i } : { kind: "photo", index: i })} aria-label={`Photo ${i + 1}`}
-                  className={cn("size-20 shrink-0 overflow-hidden rounded-xl ring-2 transition", (media.kind === "photo" && media.index === i) || (media.kind === "design" && media.photo === i) ? "ring-[#db2777]" : "ring-transparent hover:ring-line")}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
-                </button>
-              ))}
+          {picker === "photos" && (
+            <div className="mt-3 space-y-3">
+              <div>
+                <p className="mb-1.5 flex items-center gap-2 text-[12px] font-semibold text-ink-3">From your content library
+                  {props.onOpenLibrary && <button type="button" onClick={props.onOpenLibrary} className="ms-auto font-semibold text-[#be185d] hover:underline">Add photos</button>}
+                </p>
+                {libraryPics.length ? (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {libraryPics.map((x) => (
+                      <button key={x.id} type="button" onClick={() => setMedia({ kind: "library", url: x.url })} aria-label={x.note || (x.source === "design" ? "Saved design" : "Library photo")} title={x.note || undefined}
+                        className={cn("relative size-20 shrink-0 overflow-hidden rounded-xl ring-2 transition", media.kind === "library" && media.url === x.url ? "ring-[#db2777]" : "ring-transparent hover:ring-line")}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={x.url} alt="" className="size-full object-cover" />
+                        {x.source === "design" && <Palette className="absolute bottom-1 end-1 size-3.5 rounded bg-white/90 p-0.5 text-[#db2777]" />}
+                      </button>
+                    ))}
+                  </div>
+                ) : <p className="text-[12.5px] text-ink-3">Nothing here yet. Photos you upload and designs you save show up here.</p>}
+              </div>
+              {sitePics.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[12px] font-semibold text-ink-3">From your website</p>
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {sitePics.map(({ src, i }) => (
+                      <button key={src + i} type="button" onClick={() => setMedia({ kind: "photo", index: i })} aria-label={`Website photo ${i + 1}`}
+                        className={cn("size-20 shrink-0 overflow-hidden rounded-xl ring-2 transition", media.kind === "photo" && media.index === i ? "ring-[#db2777]" : "ring-transparent hover:ring-line")}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
           {picker === "design" && kit && media.kind === "design" && (
@@ -478,6 +540,11 @@ export function Composer(props: Props) {
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={copy} disabled={!versionOf(on)} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}>{copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}{copied ? "Copied" : "Copy words"}</button>
           {media.kind !== "none" && <button type="button" onClick={download} className={cn(chip, "bg-soft text-ink-2 hover:text-ink")}><Download className="size-3.5" />Download picture</button>}
+          {props.onSaved && (media.kind === "upload" || media.kind === "design" || saved) && (
+            <button type="button" onClick={saveToLibrary} disabled={blocked || saved || !!busy} className={cn(chip, saved ? "bg-emerald-50 text-emerald-700" : "bg-[#fff0f7] text-[#be185d] hover:bg-[#ffe4f1]")}>
+              {busy === "lib" ? <Loader2 className="size-3.5 animate-spin" /> : saved ? <Check className="size-3.5" /> : <BookmarkPlus className="size-3.5" />}{saved ? "In your library" : "Save to library"}
+            </button>
+          )}
         </div>
       </section>
     </div>

@@ -41,8 +41,8 @@ export const PROVIDERS: { id: Provider; label: string; platforms: AccountPlatfor
 ];
 
 /** The parts of Ziggy's page. */
-export type HubTab = "accounts" | "create" | "plan";
-export const isHubTab = (v: unknown): v is HubTab => v === "accounts" || v === "create" || v === "plan";
+export type HubTab = "accounts" | "create" | "plan" | "library";
+export const isHubTab = (v: unknown): v is HubTab => v === "accounts" || v === "create" || v === "plan" || v === "library";
 
 export const platformInfo = (id: string): PlatformInfo | undefined => PLATFORMS.find((p) => p.id === id);
 export const isAccountPlatform = (v: unknown): v is AccountPlatform => PLATFORMS.some((p) => p.id === v);

@@ -67,7 +67,7 @@ function groupsFor(id: MemberId, website?: WebsiteNav): Group[] {
         { label: "Calendar", icon: CalendarRange, base: d, q: { view: "calendar" } },
       ] },
       { title: "Help Ziggy", places: [
-        { label: "Your photos and videos", icon: Camera, base: d, q: { more: "photos" } },
+        { label: "Content library", icon: Camera, base: d, q: { tab: "library" } },
         { label: "Reviews to share", icon: Star, base: d, q: { more: "reviews" } },
         { label: "Results", icon: ChartColumn, base: d, q: { more: "results" } },
         { label: "Ziggy's settings", icon: Settings2, base: d, q: { panel: "settings" } },

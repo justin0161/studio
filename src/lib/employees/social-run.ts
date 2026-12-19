@@ -1,4 +1,5 @@
 import "server-only";
+import { MEDIA_COLS, type SocialPhoto } from "@/lib/social/library";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -7,19 +8,21 @@ import { claudeTask } from "@/lib/ai/claude";
 import { checkPlan, cleanReviews, learnFrom, planPrompt, templatePlan, withOwnerPhotos, type BrandKit, type Learnings, type MediaChoice, type ReviewQuote, type SocialPlan, type SocialPlatform, type SocialTrend } from "./social";
 import type { BusinessFacts } from "./work";
 
-export type OwnerPhotoRow = { id: string; url: string; note: string; path: string; created_at: string; kind: "photo" | "video" };
+export type OwnerPhotoRow = SocialPhoto;
 /** Photos go into the brand kit; videos are kept for the owner to use in their own reels. */
-export type SocialExtras = { photos: OwnerPhotoRow[]; videos: OwnerPhotoRow[]; reviews: ReviewQuote[]; learn: Learnings };
+export type SocialExtras = { photos: OwnerPhotoRow[]; videos: OwnerPhotoRow[]; designs: OwnerPhotoRow[]; reviews: ReviewQuote[]; learn: Learnings };
 
 /** The owner's own photos, real reviews to quote, and what has worked before (from the numbers the owner entered). */
 export async function loadSocialExtras(supabase: SupabaseClient, workspaceId: string, siteId: string): Promise<SocialExtras> {
   const [photos, reviews, work] = await Promise.all([
-    supabase.from("social_photos").select("id,url,note,path,created_at,kind").eq("workspace_id", workspaceId).eq("site_id", siteId).order("created_at", { ascending: true }).limit(40),
+    supabase.from("social_photos").select(MEDIA_COLS).eq("workspace_id", workspaceId).eq("site_id", siteId).order("created_at", { ascending: true }).limit(200),
     supabase.from("reviews").select("name,rating,body").eq("workspace_id", workspaceId).eq("site_id", siteId).eq("status", "approved").gte("rating", 4).order("created_at", { ascending: false }).limit(20),
     supabase.from("employee_work").select("result").eq("workspace_id", workspaceId).eq("site_id", siteId).eq("employee", "social").order("created_at", { ascending: false }).limit(40),
   ]);
   return {
-    photos: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind !== "video"),
+    // Saved designs already have words on them, so Ziggy doesn't design on top of them.
+    photos: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind !== "video" && p.source !== "design"),
+    designs: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind !== "video" && p.source === "design"),
     videos: ((photos.data ?? []) as OwnerPhotoRow[]).filter((p) => p.kind === "video"),
     reviews: cleanReviews(reviews.data ?? []),
     learn: learnFrom((work.data ?? []).map((w) => w.result)),
