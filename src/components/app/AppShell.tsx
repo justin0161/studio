@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { employeeById, memberById, type MemberId } from "@/lib/employees/roster";
+import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { employeeById } from "@/lib/employees/roster";
 import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -13,7 +13,8 @@ import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
 import { SidebarTeam } from "./SidebarTeam";
-import { SidebarAgent, memberAt, teamInOrder } from "./SidebarAgent";
+import { memberAt } from "./SidebarAgent";
+import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
@@ -215,7 +216,7 @@ function Rail(props: SidebarProps) {
 }
 
 /** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
-function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string) => void }) {
+function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
@@ -227,11 +228,6 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
   // Opening a page that lives in Settings (from search or a link) opens Settings to show where you are.
   const [seen, setSeen] = useState(path);
   if (seen !== path) { setSeen(path); if (inSettings && !settingsOpen) setSettingsOpen(true); }
-  // On a teammate's desk, the sidebar shows their own corner; "Main menu" goes back.
-  // (Picking a teammate opens it straight away, while their desk is still loading.)
-  const [picked, setPicked] = useState<{ from: string; to: string; id: MemberId | null } | null>(null);
-  const agentId = picked && (path === picked.from || path === picked.to) ? picked.id : memberAt(path);
-  const agent = agentId && !props.firedTeam.includes(agentId) ? memberById(agentId) ?? null : null;
   const row = (n: NavItem, expandable?: { open: boolean; toggle: () => void }) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -259,7 +255,6 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
     );
   };
 
-  const appsList = installed.length > 0 && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />;
   const heading = (title: string) => <p className="px-2.5 pb-1 pt-5 text-[11px] font-medium text-ink-3">{title}</p>;
 
   const used = sites.length;
@@ -286,16 +281,7 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
-      {agent ? (
-        <nav aria-label={`${agent.name}'s work`} className="flex-1">
-          <Suspense fallback={null}>
-            <SidebarAgent key={agent.id} member={agent} team={teamInOrder(props.firedTeam)} path={path} onNavigate={onNavigate}
-              website={agent.id === "maxxe" ? { edit: websiteEdit(props)[0] ?? null, apps: appsList } : undefined}
-              onBack={() => setPicked({ from: path, to: path, id: null })} onPick={(id, desk) => { setPicked({ from: path, to: desk, id }); props.onStay?.(desk); }} />
-          </Suspense>
-        </nav>
-      ) : (
-      <nav aria-label="Main" className={cn("flex-1 px-3 pb-4 pt-2", picked && !picked.id && "sb-back")}>
+      <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
         {groups.map((g, gi) => (
           <div key={g.title || "main"}>
             {g.title && heading(g.title)}
@@ -306,11 +292,10 @@ function Panel(props: SidebarProps & { mobile?: boolean; onStay?: (path: string)
               </li>
             ) : <li key={n.href}>{row(n)}</li>)}
             </ul>
-            {gi === 0 && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} onPick={(id, desk) => { setPicked({ from: path, to: desk.split("?")[0], id }); props.onStay?.(desk.split("?")[0]); }} />}
+            {gi === 0 && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
           </div>
         ))}
       </nav>
-      )}
       </div>
 
       <div className="shrink-0 border-t border-line/70 px-3 pb-3 pt-2">
@@ -489,14 +474,9 @@ export function AppShell(props: Props) {
     document.cookie = `sidebar=${rail ? "rail" : "full"}; path=/; max-age=31536000; samesite=lax`;
   }, [rail]);
 
-  // Close the phone menu whenever the page changes, except after picking a teammate:
-  // then it stays open on their corner of the menu.
+  // Close the phone menu whenever the page changes.
   const [lastPath, setLastPath] = useState(path);
-  const [stayFor, setStayFor] = useState<string | null>(null);
-  if (lastPath !== path) {
-    setLastPath(path); setStayFor(null);
-    if (stayFor !== path) setDrawer(false);
-  }
+  if (lastPath !== path) { setLastPath(path); setDrawer(false); }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -546,7 +526,7 @@ export function AppShell(props: Props) {
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
-            <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onStay={setStayFor} onSearch={() => { setDrawer(false); setPalette(true); }} />
+            <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>
         </div>
       )}
@@ -554,7 +534,10 @@ export function AppShell(props: Props) {
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
           <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
-          <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">{props.children}</main>
+          <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
+            {props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
+            {props.children}
+          </main>
         </div>
       </div>
 

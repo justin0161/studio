@@ -2,24 +2,22 @@
 
 import Link from "next/link";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { CASPA, type Member, type MemberId } from "@/lib/employees/roster";
-import { deskFor, teamInOrder } from "./SidebarAgent";
+import { CASPA, type Member } from "@/lib/employees/roster";
+import { deskFor, memberAt, teamInOrder } from "./SidebarAgent";
 import { cn } from "@/lib/utils";
 
 /** Where each teammate works (Bruno runs the workflows, Maxxe looks after the website). */
 export const deskOf = (m: Member) => deskFor(m.id);
 
-const isHere = (path: string, m: Member) => {
-  const desk = deskOf(m);
-  return path === desk || path.startsWith(desk + "/");
-};
+/** Whether this page is part of a teammate's work (Maxxe's covers every website page). */
+const isHere = (path: string, m: Member) => memberAt(path) === m.id;
 
 /**
- * The whole team as little ghosts in the sidebar. Click one to go to their desk, and the
- * sidebar opens their own corner (see SidebarAgent). Ghozio's page is his chat and
+ * The whole team as little ghosts in the sidebar. Click one to go to their page, where
+ * tabs along the top lead to every part of their work. Ghozio's page is his chat and
  * everything he knows about your business.
  */
-export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; onPick?: (id: MemberId, desk: string) => void; fired?: string[] }) {
+export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; fired?: string[] }) {
   // In the sidebar's order; fired teammates leave the sidebar until they're hired back.
   const team = teamInOrder(fired);
   if (variant === "rail") {
@@ -62,7 +60,7 @@ export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: {
       </div>
       <ul className="space-y-0.5">
         <li>
-          <Link href="/app/ghozio" onClick={() => (onPick ? onPick("caspa", "/app/ghozio") : onNavigate?.())} aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
+          <Link href="/app/ghozio" onClick={onNavigate} aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
             aria-current={path === "/app/ghozio" ? "page" : undefined} className={cn(row, path === "/app/ghozio" ? "bg-soft" : "hover:bg-soft/70")}>
             <EmployeeAvatar id="caspa" still className={face} />
             {label(CASPA.name, CASPA.title)}
@@ -72,7 +70,7 @@ export function SidebarTeam({ path, variant, onNavigate, onPick, fired = [] }: {
           const on = isHere(path, m);
           return (
             <li key={m.id}>
-              <Link href={deskOf(m)} onClick={() => (onPick ? onPick(m.id, deskOf(m)) : onNavigate?.())} aria-label={`${m.name}, ${m.title}`} data-tip={m.short} data-tip-side="right" aria-current={on ? "page" : undefined}
+              <Link href={deskOf(m)} onClick={onNavigate} aria-label={`${m.name}, ${m.title}`} data-tip={m.short} data-tip-side="right" aria-current={on ? "page" : undefined}
                 className={cn(row, on ? "bg-soft" : "hover:bg-soft/70")}>
                 <EmployeeAvatar id={m.id} still className={face} />
                 {label(m.name, m.title)}

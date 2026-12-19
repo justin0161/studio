@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarHeart, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarHeart, Clock, Inbox as InboxIcon, Crown, CalendarRange, Check, ChevronDown, ClipboardPaste, History, HeartHandshake, Megaphone, Newspaper, RotateCcw, Send, UserPlus, Sparkles, Star, Tag, Trash2, Wand2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SceneStage } from "@/components/app/team/SceneStage";
 import { memberById, type MemberId } from "@/lib/employees/roster";
@@ -202,9 +202,16 @@ export function EmployeeDesk(props: Props) {
 
       {/* Teammates and tabs */}
       <div className={cn("flex flex-wrap items-center justify-between gap-3", !props.embed && "mt-5")}>
+        <div className="flex flex-wrap items-center gap-1">
         <div className="inline-flex gap-1 rounded-full bg-soft p-1">
           <TabBtn on={tab === "work"} onClick={() => setTab("work")} e={e}><Wand2 className="size-4" />New job</TabBtn>
           <TabBtn on={tab === "history"} onClick={() => setTab("history")} e={e}><History className="size-4" />History{history.length ? ` (${history.length})` : ""}</TabBtn>
+        </div>
+          {!props.embed && DESK_LINKS[e.id]?.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-ink-3 transition hover:text-ink">
+              <l.icon className="size-4" />{l.label}<ArrowUpRight className="size-3.5 opacity-60" />
+            </Link>
+          ))}
         </div>
         {/* Someone with more than one job  can switch between them here */}
         {jobs.length > 1 && !props.embed && (
@@ -580,6 +587,13 @@ function HistoryList({ e, rows, canEdit, sites, onDismiss }: { e: Employee; rows
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("rounded-[22px] bg-panel shadow-card ring-1 ring-line", className)}>{children}</div>;
 }
+
+/** Related pages for each teammate, beside their tabs. */
+const DESK_LINKS: Record<string, { label: string; href: string; icon: typeof Clock }[]> = {
+  reception: [{ label: "Opening hours", href: "/app/calendar", icon: Clock }],
+  enquiry: [{ label: "All enquiries", href: "/app/leads", icon: InboxIcon }],
+  review: [{ label: "Get more reviews", href: "/app/employees/ads?tab=reviews", icon: Send }],
+};
 
 function TabBtn({ on, onClick, e, children }: { on: boolean; onClick: () => void; e: Employee; children: ReactNode }) {
   return (

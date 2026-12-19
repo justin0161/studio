@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Brain, MessageCircle } from "lucide-react";
+import { Brain, MessageCircle, Users } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { BrainBoard } from "@/components/brain/BrainBoard";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
@@ -54,9 +54,10 @@ export default async function GhozioPage({ searchParams }: { searchParams: Promi
         </div>
       </header>
 
-      <nav aria-label="Ghozio" className="mb-4 flex gap-1.5">
+      <nav aria-label="Ghozio" className="mb-4 flex flex-wrap gap-1.5">
         <Link href="/app/ghozio" aria-current={!brainTab ? "page" : undefined} className={tab(!brainTab)}><MessageCircle className="size-4" />Chat</Link>
         <Link href="/app/ghozio?tab=brain" aria-current={brainTab ? "page" : undefined} className={tab(brainTab)}><Brain className="size-4" />What I know</Link>
+        <Link href="/app/employees" className={tab(false)}><Users className="size-4" />Everyone on the team</Link>
       </nav>
 
       {brainTab ? (
