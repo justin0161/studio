@@ -81,3 +81,4 @@ Guest access is **on** by default. Visitors who open the dashboard get a private
 
 - **Hobby plan:** AI generation with Claude can take 1–2 minutes. The route allows up to 300 seconds, which Vercel supports with Fluid Compute (the default for new projects).
 - **Custom domains:** these can't be routed yet (see README).
+- **Going live with Ziggy:** see [LAUNCH-SETUP.md](LAUNCH-SETUP.md) for live AI, automatic posting and social account setup.

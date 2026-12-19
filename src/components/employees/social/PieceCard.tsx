@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Film, Lightbulb, Loader2, Palette, Pause, Pencil, Play, RefreshCw, Share2, Trash2, Undo2 } from "lucide-react";
 import { FORMAT_LABEL, SOCIAL_PLATFORMS, fullCaption, type BrandKit, type PieceResults, type SocialPiece } from "@/lib/employees/social";
 import type { Employee } from "@/lib/employees/roster";
-import { DESIGNS, SIZES, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, ownVideoFile, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
+import { AutoPost, type AutoCtx } from "./AutoPost";
+import { DESIGNS, SIZES, canvasBlob, designOf, drawFrame, drawVideoFrame, fileSlug, frameCount, loadAssets, ownVideoFile, recordVideo, renderPng, saveBlob, videoLength, videoPhotos, type Assets, type Design } from "./render";
 import { cn } from "@/lib/utils";
 
 const PLATFORM_BG: Record<string, string> = { instagram: "#d62976", facebook: "#1877f2", linkedin: "#0a66c2", tiktok: "#111111", youtube: "#ff0000", x: "#000000", pinterest: "#e60023" };
@@ -59,9 +60,11 @@ type Props = {
   /** The day it's planned for (YYYY-MM-DD), the earliest it can move to, and moving it. */
   date?: string; minDate?: string; onMove?: (date: string) => void;
   onChange: (p: SocialPiece) => void; onRemove: () => void; onRemix: (ask: string) => Promise<string | null>;
+  /** Ziggy posting it by himself to connected accounts. */
+  auto?: AutoCtx;
 };
 
-export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, bare = false, videos = [], date, minDate, onMove, onChange, onRemove, onRemix }: Props) {
+export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix, canTrack = false, bare = false, videos = [], date, minDate, onMove, onChange, onRemove, onRemix, auto }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [assets, setAssets] = useState<Assets | null>(null);
   const design: Design = designOf(p, index);
@@ -277,6 +280,19 @@ export function PieceCard({ e, kit, piece: p, index, dayLabel, locked, canRemix,
         )}
         {note && <p role="status" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900 ring-1 ring-amber-200">{note}</p>}
 
+        {canTrack && auto && p.status !== "posted" && !locked && (
+          <AutoPost e={e} p={p} auto={auto} isVideo={isVideo && !p.image} slides={frames} set={set} render={async () => {
+            if (!assets) return null;
+            // Platforms want a JPEG: draw the design's first slide onto white and save it as one.
+            const png = await renderPng(kit, assets, p, design, 0);
+            const bmp = await createImageBitmap(png);
+            const c = document.createElement("canvas");
+            c.width = bmp.width; c.height = bmp.height;
+            const x = c.getContext("2d")!;
+            x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0); bmp.close();
+            return canvasBlob(c, "image/jpeg", 0.9);
+          }} />
+        )}
         {canTrack && <Progress e={e} p={p} set={set} />}
 
         {/* Actions */}

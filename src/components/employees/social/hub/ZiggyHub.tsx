@@ -151,7 +151,7 @@ export function ZiggyHub(props: Props) {
         <AccountsHome platforms={platforms} accounts={accounts} days={days} ready={ready} canEdit={studio.canEdit} locked={studio.locked} connected={connected} error={socialError} onCreate={() => { setUseItem(null); setTab("create"); }} />
       )}
       {tab === "create" && (
-        <Composer key={useItem?.id ?? "new"} initialMedia={useItem} library={media} onSaved={onSaved} platforms={platforms} accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
+        <Composer key={useItem?.id ?? "new"} autoReady={studio.autoReady} initialMedia={useItem} library={media} onSaved={onSaved} platforms={platforms} accounts={accounts} kit={studio.kit} siteId={studio.siteId} workspaceId={studio.workspaceId} canEdit={studio.canEdit} locked={studio.locked} live={studio.live}
           onAdded={onAdded} onOpenAccounts={() => setTab("accounts")} onOpenLibrary={() => setTab("library")} />
       )}
       {tab === "library" && (
@@ -160,7 +160,7 @@ export function ZiggyHub(props: Props) {
           onMake={(item) => { setMake((m) => ({ nonce: (m?.nonce ?? 0) + 1, item })); setTab("plan"); }} />
       )}
       {/* The calendar stays open in the background, so nothing in it is lost when you switch tabs. */}
-      <div hidden={tab !== "plan"}><SocialStudio {...studio} photos={photos} videos={videos} make={make} onOpenLibrary={() => setTab("library")} onWork={setWork} platforms={platforms} onPlatforms={canChoose ? choosePlatforms : undefined} incoming={added} embedded /></div>
+      <div hidden={tab !== "plan"}><SocialStudio {...studio} accounts={accounts} photos={photos} videos={videos} make={make} onOpenLibrary={() => setTab("library")} onWork={setWork} platforms={platforms} onPlatforms={canChoose ? choosePlatforms : undefined} incoming={added} embedded /></div>
     </div>
   );
 }

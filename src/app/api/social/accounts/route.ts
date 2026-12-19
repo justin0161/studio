@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       const info = platformInfo(a.platform)!;
       if (!info.canPost) { results.push({ id: a.id, ok: false, error: `${info.label} doesn't let apps post for you yet. Download it and post it in the ${info.label} app.` }); continue; }
       if (info.needsMedia && !image) { results.push({ id: a.id, ok: false, error: `${info.label} posts need a picture.` }); continue; }
-      const r = await postTo(supabase, ctx, a, { text: (versions.get(a.platform) ?? text).slice(0, info.max), image, link });
+      const r = await postTo(supabase, ctx.workspace.id, a, { text: (versions.get(a.platform) ?? text).slice(0, info.max), image, link });
       results.push({ id: a.id, ...r });
     }
     return NextResponse.json({ results });

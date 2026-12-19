@@ -14,6 +14,9 @@ import { kitWithExtras, loadSocialExtras, makeSocialPlan } from "@/lib/employees
 import { AI_TEAM_PLAN, hasAiTeam } from "@/lib/employees/roster";
 import { NEEDS_AI, checkCompose, checkTailor, composePrompt, isComposeMode, offlineHashtags, offlineQuestion, offlineShorter, offlineTailor, offlineWrite, tailorPrompt } from "@/lib/social/compose";
 import { isAccountPlatform, type AccountPlatform } from "@/lib/social/platforms";
+import { isTimeZone, keepPosted } from "@/lib/social/schedule";
+import { syncQueue } from "@/lib/social/queue";
+import type { SocialPlan } from "@/lib/employees/social";
 import {
   brandKit, mediaKit, checkIdeas, checkPiece, checkPlan, checkTrends, ideasPrompt, remixPrompt, templateIdeas, trendsPrompt,
   isSocialPlatform, type SocialPlatform, type SocialTrend, type TrendReport,
@@ -65,12 +68,17 @@ export async function POST(req: Request) {
   // Saving the owner's edits costs nothing and needs no AI.
   if (action === "save") {
     const workId = str(b.workId, 40);
-    const plan = checkPlan(b.plan, photos, true);
-    if (!UUID.test(workId) || !plan) return err(400, "There was nothing to save.");
+    const checked = checkPlan(b.plan, photos, true);
+    if (!UUID.test(workId) || !checked) return err(400, "There was nothing to save.");
+    const { data: cur } = await supabase.from("employee_work").select("result,created_at,site_id").eq("id", workId).eq("workspace_id", ctx.workspace.id).eq("employee", "social").maybeSingle();
+    if (!cur) return err(404, "That plan wasn't found.");
+    // Whatever Ziggy already posted by himself stays posted, even when saved from an older copy.
+    const plan = keepPosted(checkPlan(cur.result, Math.max(photos, 99), true) as SocialPlan | null, checked);
     const { error } = await supabase.from("employee_work").update({ result: plan, title: plan.title.slice(0, 200), updated_at: new Date().toISOString() })
       .eq("id", workId).eq("workspace_id", ctx.workspace.id).eq("employee", "social");
     if (error) return err(500, "Couldn't save your changes. Try again.");
-    return NextResponse.json({ ok: true });
+    if (isTimeZone(b.tz) && cur.site_id) await syncQueue(supabase, { workspaceId: ctx.workspace.id, siteId: cur.site_id, workId, plan, base: cur.created_at, tz: b.tz });
+    return NextResponse.json({ ok: true, plan });
   }
 
   // A post the owner wrote in the composer goes into the calendar (one post, on the day they chose).
@@ -81,6 +89,7 @@ export async function POST(req: Request) {
       workspace_id: ctx.workspace.id, site_id: row.id, employee: "social", title: plan.title.slice(0, 200), result: plan, live: false, status: "ready",
     }).select("id,created_at").maybeSingle();
     if (error || !saved) return err(500, "Couldn't save your post. Try again.");
+    if (isTimeZone(b.tz)) await syncQueue(supabase, { workspaceId: ctx.workspace.id, siteId: row.id, workId: saved.id, plan, base: saved.created_at, tz: b.tz });
     return NextResponse.json({ workId: saved.id, created_at: saved.created_at, plan });
   }
 

@@ -15,6 +15,7 @@ import { AI_TEAM_PLAN } from "@/lib/employees/roster";
 import { createClient } from "@/lib/supabase/client";
 import type { SocialPhoto } from "@/lib/social/library";
 import { uploadToLibrary } from "@/lib/social/upload";
+import { localZone } from "@/lib/social/schedule";
 import { cn } from "@/lib/utils";
 
 type Media = { kind: "none" } | { kind: "library"; url: string } | { kind: "upload"; blob: Blob; url: string } | { kind: "photo"; index: number } | { kind: "design"; design: Design; photo: number };
@@ -38,6 +39,8 @@ type Props = {
   /** A picture was kept in the content library. */
   onSaved?: (item: SocialPhoto) => void;
   onOpenLibrary?: () => void;
+  /** Automatic posting is switched on for the app. */
+  autoReady?: boolean;
 };
 
 const HELP: { mode: ComposeMode; label: string; icon: typeof Wand2 }[] = [
@@ -234,21 +237,33 @@ export function Composer(props: Props) {
   }
 
   async function addToCalendar(p: Record<string, unknown>): Promise<boolean> {
-    const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "add", title: words.headline, piece: p }) });
+    const res = await fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tz: localZone(), action: "add", title: words.headline, piece: p }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) { setError(j.error || "Couldn't save it. Try again."); return false; }
     props.onAdded({ id: j.workId, created_at: j.created_at, plan: j.plan });
     return true;
   }
 
+  // Accounts Ziggy can post to by himself (TikTok and YouTube don't let apps post).
+  const auto = chosen.filter((a) => a.status === "ok" && platformInfo(a.platform)!.canPost);
   async function schedule() {
     if (blocked || busy || !fullText) { if (!fullText) setError("Write something first."); return; }
     if (tooLong.length) { setError(`Too long for ${tooLong.map((p) => platformInfo(p)!.label).join(" and ")}. Press Shorter and Ziggy will trim it.`); return; }
+    const noPic = auto.filter((a) => platformInfo(a.platform)!.needsMedia && media.kind === "none");
+    if (noPic.length) { setError(`${[...new Set(noPic.map((a) => platformInfo(a.platform)!.label))].join(" and ")} posts need a picture. Add one, or untick ${noPic.length === 1 ? "that account" : "those accounts"}.`); return; }
+    const when = new Date(`${date}T${time}`);
+    if (auto.length && when.getTime() < new Date().getTime() - 60_000) { setError("That time has already passed. Pick a later time, or press Post now."); return; }
     setBusy("save"); setError(""); setNote(""); setResults(null);
     try {
       const image = await uploadPicture();
-      if (await addToCalendar(piece(image, {}))) {
-        setNote(date === dateKey(new Date()) ? "Added to today in your calendar." : `Added to your calendar for ${new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}.`);
+      if (await addToCalendar(piece(image, { accounts: auto.map((a) => a.id) }))) {
+        const day = date === dateKey(new Date()) ? "today" : when.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+        const at = when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        setNote(auto.length && !props.autoReady
+          ? "Added to your calendar. Automatic posting isn't switched on for this app yet, so post it with Post now on the day."
+          : auto.length
+          ? (auto.length === 1 ? `Scheduled. Ziggy will post it ${day === "today" ? "today" : `on ${day}`} at ${at}.` : `Scheduled. Ziggy will post it to ${auto.length} accounts ${day === "today" ? "today" : `on ${day}`} at ${at}.`)
+          : day === "today" ? "Added to today in your calendar." : `Added to your calendar for ${day}.`);
         reset();
       }
     } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); }
@@ -493,7 +508,7 @@ export function Composer(props: Props) {
           </label>
           <div className="ms-auto flex flex-wrap gap-2">
             <button type="button" onClick={schedule} disabled={blocked || !!busy || !fullText} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-soft px-4 text-[13.5px] font-semibold disabled:opacity-50">
-              {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <CalendarClock className="size-4" />}Add to calendar
+              {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <CalendarClock className="size-4" />}{auto.length && props.autoReady ? "Schedule" : "Add to calendar"}
             </button>
             {props.accounts.length > 0 && (
               <button type="button" onClick={postNow} disabled={blocked || !!busy || !picked.length} className="inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[13.5px] font-semibold text-white shadow-lg disabled:opacity-50" style={{ background: "linear-gradient(135deg,#f472b6,#db2777)" }}>
@@ -519,7 +534,7 @@ export function Composer(props: Props) {
               })}
             </ul>
           )}
-          <p className="text-[12px] text-ink-3">Nothing is posted until you press Post now. Posts in your calendar wait there for you to post them on the day.</p>
+          <p className="text-[12px] text-ink-3">{!props.autoReady ? "Nothing is posted until you press Post now. Posts in your calendar wait there for you to post them on the day." : auto.length ? "Schedule and Ziggy posts it at that time to the accounts you ticked, even when you're not here." : "Pick connected accounts and Ziggy posts it by himself at the time you choose. Without them, it waits in your calendar for you."}</p>
         </div>
       </section>
 

@@ -219,11 +219,3 @@ export function WhatWorks({ e, learn }: { e: Employee; learn: Learnings }) {
 
 /* ------------------------------------------------------------------ coming soon */
 
-export function AutoComingSoon() {
-  return (
-    <p className="flex items-start gap-2 px-1 text-[12.5px] leading-snug text-ink-3">
-      <Plug className="mt-0.5 size-3.5 shrink-0" />
-      <span><span className="font-semibold text-ink-2">Coming soon: </span>posts going out by themselves at the time you pick. For now, posts wait in your calendar until you press Post now, or post them in one tap from your phone.</span>
-    </p>
-  );
-}

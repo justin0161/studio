@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Badge, Card, CardHeader, PageHeader, Stat, Alert } from "@/components/ui";
 import { notFound } from "next/navigation";
@@ -40,7 +41,7 @@ export default async function AdminPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Platform admin" description="Users, workspaces, plans and AI usage across Ghozio." />
+      <PageHeader title="Platform admin" description="Users, workspaces, plans and AI usage across Ghozio." actions={admin ? <Link href="/admin/setup" className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-soft">Launch setup</Link> : undefined} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Users" value={o.users ?? 0} hint={`${o.new_users_30d ?? 0} new in 30 days`} />
         <Stat label="Active subscribers" value={o.active_subscriptions ?? 0} hint={`${o.free_workspaces ?? 0} free workspaces`} />

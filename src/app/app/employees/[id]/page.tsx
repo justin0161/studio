@@ -11,6 +11,8 @@ import { EmployeeDesk } from "./EmployeeDesk";
 import { DeskChat } from "@/components/employees/chat/DeskChat";
 import { ZiggyHub } from "@/components/employees/social/hub/ZiggyHub";
 import { isHubTab } from "@/lib/social/platforms";
+import { loadQueue } from "@/lib/social/queue";
+import { autoPostReady } from "@/lib/supabase/admin";
 import { loadAccounts, loadStatDays } from "@/lib/social/store";
 import { readyProviders } from "@/lib/social/providers";
 import { DEFAULT_SOCIAL_SETTINGS, brandKit, learnFrom, templatePlan, type SocialSettings } from "@/lib/employees/social";
@@ -86,10 +88,11 @@ export default async function EmployeeDeskPage({ params, searchParams }: { param
     // Connected social media accounts and their daily numbers.
     const accounts = site && !locked ? await loadAccounts(supabase, ctx.workspace.id, site.id) : [];
     const days = await loadStatDays(supabase, ctx.workspace.id, accounts.map((a) => a.id));
+    const queue = site && !locked ? await loadQueue(supabase, ctx.workspace.id, site.id) : [];
     const tab = isHubTab(sp.tab) ? sp.tab : sp.more === "photos" ? "library" : sp.view || sp.more || sp.panel ? "plan" : "accounts";
     return <ZiggyHub kit={kit} preview={preview} siteId={site?.id ?? null} workspaceId={ctx.workspace.id} photos={extras.photos} videos={extras.videos} reviews={extras.reviews} settings={settings} work={work} locked={locked} guest={ctx.isGuest} canEdit={canEdit(ctx.role)} live={aiLive()}
       initialView={sp.view} initialMore={sp.more} initialPanel={sp.panel}
-      accounts={accounts} days={days} ready={readyProviders()} tab={tab} platformsSet={platformsSet} designs={extras.designs}
+      accounts={accounts} days={days} ready={readyProviders()} tab={tab} platformsSet={platformsSet} designs={extras.designs} queue={queue} autoReady={autoPostReady()}
       connected={Number(sp.connected) > 0 ? Math.min(50, Number(sp.connected)) : undefined} socialError={typeof sp.social_error === "string" ? sp.social_error.slice(0, 300) : undefined} />;
   }
 

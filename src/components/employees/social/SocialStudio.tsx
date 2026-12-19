@@ -10,11 +10,14 @@ import { FORMAT_LABEL, SOCIAL_PLATFORMS, fromLegacy, isPlan, learnFrom, mediaKit
 import { calendarItems, dateKey, daysBetween, needsNewWeek, nextUp, pieceDate, type CalItem, type PlanRow } from "@/lib/employees/social-calendar";
 import type { WorkRow } from "@/lib/employees/briefing";
 import { PieceCard } from "./PieceCard";
-import { AutoComingSoon, PhotoLibrary, ReviewPicks, WhatWorks } from "./StudioExtras";
+import { PhotoLibrary, ReviewPicks, WhatWorks } from "./StudioExtras";
 import { CalendarView, Sheet, TodayCard, UpgradeLink, WeekAgenda, dayLabel } from "./WeekView";
 import { ZiggyChat } from "./ZiggyChat";
 import { saveSocialSettings, type SocialPhoto } from "@/app/actions/social";
+import { localZone } from "@/lib/social/schedule";
 import { cn, formatDateTime } from "@/lib/utils";
+import type { SocialAccount } from "@/lib/social/platforms";
+import type { QueueItem } from "@/lib/social/queue";
 import { POINTS_ON } from "@/lib/features";
 
 type Props = {
@@ -48,6 +51,12 @@ type Props = {
   onOpenLibrary?: () => void;
   /** Tells the hub about saved posts, so the library can say what's used. */
   onWork?: (work: WorkRow[]) => void;
+  /** Connected accounts, so Ziggy can post calendar posts by himself. */
+  accounts?: SocialAccount[];
+  /** Automatic posting is switched on for the app. */
+  autoReady?: boolean;
+  /** Posts waiting to go out, or that couldn't. */
+  queue?: QueueItem[];
 };
 type Busy = "" | "week" | "one" | "ideas" | "trends";
 type MakeExtra = { topic?: string; trend?: SocialTrend; photo?: number; review?: number; date?: string; video?: string };
@@ -179,7 +188,7 @@ export function SocialStudio(props: Props) {
     const old = timers.current.get(rowId);
     if (old) clearTimeout(old);
     timers.current.set(rowId, setTimeout(() => {
-      fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save", workId: rowId, plan, media: plan.media ?? "ziggy" }) }).catch(() => {});
+      fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tz: localZone(), action: "save", workId: rowId, plan, media: plan.media ?? "ziggy" }) }).catch(() => {});
     }, 700));
   }, []);
   const setPiece = useCallback((rowId: string | null, pieceId: string, fn: (p: SocialPiece) => SocialPiece) =>
@@ -206,7 +215,7 @@ export function SocialStudio(props: Props) {
       }
       if (j.workId) {
         setWork((w) => [{ id: j.workId, site_id: "", employee: "social", source: null, source_id: null, title: plan.title, result: plan as unknown as WorkRow["result"], live: !!j.live, status: "ready" as const, created_at: at }, ...w]);
-        if (changed) fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "save", workId: j.workId, plan, media: plan.media ?? "ziggy" }) }).catch(() => {});
+        if (changed) fetch("/api/employees/social", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tz: localZone(), action: "save", workId: j.workId, plan, media: plan.media ?? "ziggy" }) }).catch(() => {});
       }
       if (days === 1 && plan.pieces[0]) { setSel({ row: j.workId, piece: plan.pieces[0].id }); setPanel("piece"); }
       setMade((n) => n + 1); setTopic(""); setFocus(false);
@@ -566,7 +575,6 @@ export function SocialStudio(props: Props) {
             </section>
           )}
 
-          {!props.locked && <AutoComingSoon />}
         </div>
       )}
 
@@ -591,7 +599,8 @@ export function SocialStudio(props: Props) {
               onMove={selRow.id && props.canEdit ? (d) => setPiece(selRow.id, selPiece.id, (p) => ({ ...p, day: Math.max(-400, Math.min(400, daysBetween(dateKey(new Date(selRow.base)), d))), pinned: true })) : undefined}
               onChange={(np) => setPiece(selRow.id, selPiece.id, () => np)}
               onRemove={() => { updateRow(selRow.id, (pl) => ({ ...pl, pieces: pl.pieces.filter((x) => x.id !== selPiece.id) })); setPanel(""); }}
-              onRemix={(ask) => remix(selRow, selPiece, ask)} />
+              onRemix={(ask) => remix(selRow, selPiece, ask)}
+              auto={props.accounts && props.siteId && selRow.id ? { accounts: props.accounts, ready: !!props.autoReady, siteId: props.siteId, workspaceId: props.workspaceId, date: pieceDate(selRow.base, selPiece.day), queued: props.queue?.find((q) => q.work_id === selRow.id && q.piece_id === selPiece.id) } : undefined} />
             {props.locked && <div className="px-4 pt-2"><UpgradeLink e={e} plan={AI_TEAM_PLAN} /></div>}
           </div>
         </Sheet>

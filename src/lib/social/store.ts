@@ -92,9 +92,9 @@ export async function syncStale(supabase: SupabaseClient, ctx: AppContext, accou
 }
 
 /** Post to one account for the owner. */
-export async function postTo(supabase: SupabaseClient, ctx: AppContext, account: SocialAccount, o: Outgoing): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+export async function postTo(supabase: SupabaseClient, workspaceId: string, account: SocialAccount, o: Outgoing): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   try {
-    const live = await liveToken(supabase, ctx.workspace.id, account);
+    const live = await liveToken(supabase, workspaceId, account);
     const url = await publish(account.platform, account.external_id, account.handle, live.access, live.extra, o);
     return { ok: true, url };
   } catch (e) {
