@@ -11,6 +11,7 @@ import { canSeal } from "@/lib/social/crypto";
 import { providerReady } from "@/lib/social/providers";
 import { PROVIDERS } from "@/lib/social/platforms";
 import { hasAdminKey } from "@/lib/supabase/admin";
+import { replicateReady } from "@/lib/ai/replicate";
 
 export const metadata: Metadata = { title: "Launch setup" };
 export const dynamic = "force-dynamic";
@@ -69,6 +70,13 @@ export default async function SetupPage() {
           <p className="px-5 pb-5 text-sm text-ink-2">
             The database also needs two Vault secrets, <code className="font-mono text-xs">ziggy_cron_url</code> (set it to <code className="break-all font-mono text-xs">{origin || "https://your-app-domain"}/api/social/cron</code>) and <code className="font-mono text-xs">ziggy_cron_secret</code>. This page can&apos;t check those; until both exist, nothing is posted.
           </p>
+        </Card>
+        <Card>
+          <CardHeader title="Pictures, videos and team photos" />
+          <ul className="px-5 pb-2">
+            <Row ok={replicateReady()} name="Replicate key" envs={["REPLICATE_API_TOKEN"]}>Turns on the Image maker and Video maker in the AI Studio, and team portraits. Optional: REPLICATE_IMAGE_MODEL, REPLICATE_VIDEO_MODEL.</Row>
+          </ul>
+          <p className="px-5 pb-5 text-sm text-ink-2"><Link href="/admin/portraits" className="font-medium text-ink underline-offset-2 hover:underline">Make the team portraits</Link></p>
         </Card>
         <Card>
           <CardHeader title="3. Social accounts" />

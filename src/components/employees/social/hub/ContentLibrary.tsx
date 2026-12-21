@@ -260,6 +260,7 @@ export function ContentLibrary(props: Props) {
                       <span className="absolute start-2 top-2 flex gap-1">
                         {video && <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-semibold text-white"><Play className="size-3 fill-current" />{durationText(x.duration) || "Video"}</span>}
                         {x.source === "design" && <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink"><Palette className="size-3" style={{ color: PINK }} />Design</span>}
+                        {x.source === "ai" && <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink"><Sparkles className="size-3" style={{ color: PINK }} />AI</span>}
                       </span>
                       {n > 0 && <span className="absolute bottom-2 end-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink group-hover:opacity-0">{n === 1 ? "In 1 post" : `In ${n} posts`}</span>}
                       {!x.note && x.source !== "design" && !n && <span className="absolute bottom-2 end-2 size-2.5 rounded-full bg-amber-400 ring-2 ring-white" title="Add a description so Ziggy knows what's in it" />}

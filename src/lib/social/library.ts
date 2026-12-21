@@ -5,7 +5,7 @@
 export type SocialPhoto = {
   id: string; url: string; note: string; path: string; created_at: string; kind: "photo" | "video";
   favourite?: boolean; tags?: string[]; width?: number | null; height?: number | null;
-  duration?: number | null; bytes?: number | null; source?: "upload" | "design";
+  duration?: number | null; bytes?: number | null; source?: "upload" | "design" | "ai";
 };
 export const MEDIA_COLS = "id,url,note,path,created_at,kind,favourite,tags,width,height,duration,bytes,source";
 

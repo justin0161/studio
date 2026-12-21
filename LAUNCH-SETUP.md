@@ -1,6 +1,6 @@
 # Launch setup: live AI, automatic posting and social accounts
 
-Three things have to be switched on before Ziggy's main features work for real customers:
+Three things have to be switched on before Ziggy's main features work for real customers (step 4, pictures and videos, is optional):
 
 1. **Live AI.** Without a key, the team gives example answers.
 2. **Automatic posting.** Ziggy posts scheduled posts at their time, even when nobody has the app open.
@@ -148,6 +148,21 @@ Google needs to verify the app before people outside your test users can connect
 
 ---
 
+## Step 4: Pictures, videos and team photos (Replicate)
+
+The **Image maker** and **Video maker** in the AI Studio, and the team's portrait photos, are made with Replicate. Until the key is added they show as "Coming soon".
+
+1. Sign up at replicate.com. Under **Account → Billing**, add a card and, if you want, a monthly spend limit.
+2. Under **Account → API tokens**, create a token.
+3. In Vercel, add `REPLICATE_API_TOKEN` for **Production**. Redeploy.
+4. Optional settings (Vercel):
+   - `REPLICATE_IMAGE_MODEL` and `REPLICATE_VIDEO_MODEL`: another model, written as `owner/name`, if you'd rather not use the defaults. The model must accept a `prompt` input.
+   - `REPLICATE_IMAGE_USD` and `REPLICATE_VIDEO_USD`: what one picture or video roughly costs you, so it counts toward each plan's AI spending cap. Check the prices on each model's page.
+5. Check it: open **AI Studio → Image maker** in the app, describe a picture and make it. It should appear on the page and in the content library.
+6. Team photos: as a platform admin, open **/admin/portraits**, check each description and press **Make portrait**. This also needs `SUPABASE_SERVICE_ROLE_KEY` (step 2b). Everyone using the app then sees the photos in place of the 3D characters. **Use the character** switches a teammate back.
+
+---
+
 ## What Ziggy can and can't post (be honest with customers)
 
 | Platform | Posts by himself? |
@@ -165,6 +180,7 @@ Google needs to verify the app before people outside your test users can connect
 - [ ] /admin/setup shows every row you need as **Ready**.
 - [ ] Both Vault secrets are saved (step 2c).
 - [ ] A live AI answer works (step 1).
+- [ ] If you offer pictures and videos: one of each is made and lands in the content library (step 4).
 - [ ] Each platform you offer connects with a real account and shows its numbers.
 - [ ] A scheduled test post goes out on each platform you offer, and the **Posted** link opens it.
 - [ ] Platforms whose apps aren't approved yet stay unconfigured, so customers see them as not available rather than failing.

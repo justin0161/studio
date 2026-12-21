@@ -12,6 +12,8 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { FreeTool } from "@/components/tools/FreeTools";
 import { QrTool } from "@/app/tools/qr-code-generator/QrTool";
 import { WriteTool } from "@/components/studio/WriteTool";
+import { MediaTool } from "@/components/studio/MediaTool";
+import { replicateReady } from "@/lib/ai/replicate";
 import { STUDIO_ICON } from "@/components/studio/StudioIcons";
 
 export async function generateMetadata({ params }: { params: Promise<{ tool: string }> }): Promise<Metadata> {
@@ -44,6 +46,7 @@ export default async function StudioToolPage({ params }: { params: Promise<{ too
 
       <div className="mt-6">
         {t.kind === "write" && <WriteTool tool={t.id} fields={t.fields} cta={t.cta} color={t.color} live={aiLive()} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} />}
+        {t.kind === "media" && <MediaTool kind={t.media} color={t.color} ready={replicateReady()} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} />}
         {t.kind === "free" && <FreeTool tool={t.tool} />}
         {t.kind === "qr" && <QrTool />}
         {t.kind === "soon" && (

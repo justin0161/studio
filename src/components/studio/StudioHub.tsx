@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { STUDIO_ICON } from "./StudioIcons";
 
 /** Every tool in the Studio, searchable and grouped, each with the teammate who runs it. */
-export function StudioHub() {
+export function StudioHub({ mediaReady }: { mediaReady: boolean }) {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<StudioGroup | "all">("all");
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -65,7 +65,7 @@ export function StudioHub() {
                   <Link href={toolHref(t)} className="group relative flex h-full flex-col rounded-[20px] bg-panel p-4 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-5">
                     <span className="flex items-start justify-between gap-2">
                       <span className="flex size-11 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-105" style={{ background: `${t.color}1f`, color: t.color }}><Icon className="size-5" /></span>
-                      {t.kind === "soon" && <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-ink-3 ring-1 ring-inset ring-line">Coming soon</span>}
+                      {(t.kind === "soon" || (t.kind === "media" && !mediaReady)) && <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-ink-3 ring-1 ring-inset ring-line">Coming soon</span>}
                     </span>
                     <span className="mt-3 text-[14.5px] font-semibold leading-snug">{t.name}</span>
                     <span className="mt-0.5 line-clamp-2 flex-1 text-[12.5px] text-ink-3">{t.short}</span>

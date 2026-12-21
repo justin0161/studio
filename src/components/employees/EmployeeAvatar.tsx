@@ -1,3 +1,6 @@
+"use client";
+
+import { usePortraits } from "@/components/employees/PortraitsProvider";
 import { cn } from "@/lib/utils";
 import type { MemberId } from "@/lib/employees/roster";
 
@@ -17,6 +20,18 @@ const ACT_FRAMES: Record<AvatarId, number> = { caspa: 2, pip: 1, bruno: 1, milli
  * aims his crossbow and hits the bullseye. All motion is CSS; people who prefer reduced motion see the pose, still.
  */
 export function EmployeeAvatar({ id, mood = "idle", className, still }: { id: AvatarId; mood?: AvatarMood; className?: string; still?: boolean }) {
+  // Once a teammate has a photo, they show as a round portrait; until then, their 3D character.
+  const photo = usePortraits()[id];
+  if (photo) {
+    return (
+      <span aria-hidden data-emp={id} className={cn("emp-av relative inline-block aspect-square shrink-0", !still && "emp-live", `emp-${mood}`, className)}>
+        <span className="emp-bob absolute inset-[6%]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the team's own photos, from our storage */}
+          <img src={photo} alt="" width={480} height={480} decoding="async" draggable={false} className="size-full select-none rounded-full object-cover shadow-[0_6px_18px_-8px_rgba(20,10,40,.45)] ring-2 ring-white" />
+        </span>
+      </span>
+    );
+  }
   return (
     <span aria-hidden data-emp={id} className={cn("emp-av relative inline-block aspect-square shrink-0", !still && "emp-live", `emp-${mood}`, className)}>
       <span className="emp-shadow pointer-events-none absolute inset-x-[24%] bottom-[1%] h-[7%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,10,40,.28),transparent)]" />

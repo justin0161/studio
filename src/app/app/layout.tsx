@@ -8,6 +8,8 @@ import { aiLive } from "@/lib/config";
 import { TEMPLATES, industryOf } from "@/lib/site/templates";
 import { loadFired } from "@/lib/employees/hires";
 import { hasAiTeam } from "@/lib/employees/roster";
+import { cleanPortraits } from "@/lib/employees/portraits";
+import { PortraitsProvider } from "@/components/employees/PortraitsProvider";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
@@ -15,14 +17,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The whole dashboard is about one website at a time, chosen with the switcher in the sidebar.
   const [sites, current, cards] = await Promise.all([getWorkspaceSites(), getCurrentSite(), getWorkspaceCards()]);
   const currentId = current?.id ?? "00000000-0000-0000-0000-000000000000";
-  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }, fired] = await Promise.all([
+  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }, fired, { data: portraitData }] = await Promise.all([
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).is("read_at", null),
     cookies(),
     supabase.from("point_events").select("id,points,note").eq("user_id", ctx.userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).order("installed_at"),
     supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
     loadFired(supabase, ctx.workspace.id),
+    supabase.rpc("team_portraits"),
   ]);
+  const portraits = cleanPortraits(portraitData);
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
   const latest = (points ?? []).find((e) => Number(e.points) > 0) ?? null;
   // Every workspace you belong to, each pictured by its own website, for the switcher.
@@ -31,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // App installs on the current website; the sidebar lists every app and shows which are on.
   const appInstalls = (installs ?? []).map((r) => ({ id: r.app_id as string, siteId: r.site_id as string, on: Boolean(r.enabled) }));
   return (
+    <PortraitsProvider portraits={portraits}>
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
       user={{ name: ctx.profile.full_name ?? "", photo: ctx.profile.avatar_url, email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
@@ -54,5 +59,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
+    </PortraitsProvider>
   );
 }

@@ -32,6 +32,7 @@ export type StudioTool = {
   | { kind: "qr" }
   | { kind: "link"; href: string }
   | { kind: "write"; fields: WriteField[]; cta: string }
+  | { kind: "media"; media: "image" | "video" }
   | { kind: "soon"; detail: string }
 );
 
@@ -40,8 +41,8 @@ const TONE: WriteField = { id: "tone", label: "Tone", options: ["Friendly", "Pro
 
 export const STUDIO_TOOLS: StudioTool[] = [
   // Pictures and video
-  { id: "images", name: "Image maker", short: "A picture from a sentence", group: "create", member: "ziggy", color: "#db2777", keywords: "image picture photo ai generate art illustration", kind: "soon", detail: "Describe a picture and get it made for your posts, website and ads. Coming soon." },
-  { id: "video", name: "Video maker", short: "A short video from a sentence", group: "create", member: "ziggy", color: "#7c3aed", keywords: "video reel clip animation ai generate", kind: "soon", detail: "Describe a short video and get it made for Reels, TikTok and Shorts. Coming soon." },
+  { id: "images", name: "Image maker", short: "A picture from a sentence", group: "create", member: "ziggy", color: "#db2777", keywords: "image picture photo ai generate art illustration", kind: "media", media: "image" },
+  { id: "video", name: "Video maker", short: "A short video from a sentence", group: "create", member: "ziggy", color: "#7c3aed", keywords: "video reel clip animation ai generate", kind: "media", media: "video" },
   { id: "posts", name: "Social posts", short: "Designed posts, carousels and reels", group: "create", member: "ziggy", color: "#e11d48", keywords: "social instagram facebook post carousel reel design", kind: "link", href: "/app/employees/social?tab=create" },
   { id: "logo", name: "Logo maker", short: "A simple logo in minutes", group: "create", member: "maxxe", color: "#0891b2", keywords: "logo brand mark icon", kind: "free", tool: "logo" },
   { id: "card", name: "Business cards", short: "Print-ready cards", group: "create", member: "maxxe", color: "#0d9488", keywords: "business card print", kind: "free", tool: "card" },
