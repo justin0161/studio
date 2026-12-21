@@ -406,7 +406,7 @@ export function SocialStudio(props: Props) {
         <Box className="mt-5 p-8 text-center">
           <p className="text-[16px] font-semibold">I learn your business from your website.</p>
           <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll plan your social media.</p>
-          <Link href="/app/create" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
+          <Link href="/app/website/new" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
         </Box>
       ) : (
         <div className="mt-6 space-y-6">

@@ -41,7 +41,7 @@ export default async function HostingPage() {
         } />
 
       {(sites ?? []).length === 0 ? (
-        <Card><EmptyState icon={<Globe className="size-5" />} title="Your server is empty" description="Create a website first. It gets a home on your server the moment you make it." action={<ButtonLink href="/app/create">Create a website</ButtonLink>} /></Card>
+        <Card><EmptyState icon={<Globe className="size-5" />} title="Your server is empty" description="Create a website first. It gets a home on your server the moment you make it." action={<ButtonLink href="/app/website/new">Create a website</ButtonLink>} /></Card>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(sites ?? []).map((s, i) => {
@@ -78,7 +78,7 @@ export default async function HostingPage() {
               </Link>
             );
           })}
-          <Link href="/app/create" className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-line-2 p-6 text-center text-ink-3 transition hover:border-accent/50 hover:text-accent">
+          <Link href="/app/website/new" className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-line-2 p-6 text-center text-ink-3 transition hover:border-accent/50 hover:text-accent">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-soft"><Sparkles className="size-5" /></span>
             <span className="text-[15px] font-semibold">Host another website</span>
             <span className="text-[13px]">Create one with AI in under a minute</span>

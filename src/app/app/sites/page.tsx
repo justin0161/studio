@@ -70,7 +70,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
         </div>
         <div className="flex gap-2">
           <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Themes Library</ButtonLink>
-          <ButtonLink href="/app/create" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
+          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
         })}
 
         {filter !== "archived" && filter !== "live" && (
-          <Link href="/app/create" className="group flex min-h-[300px] flex-col items-center justify-center rounded-[20px] border border-dashed border-line-2 p-6 text-center transition hover:border-accent/50 hover:bg-accent-soft/30">
+          <Link href="/app/website/new" className="group flex min-h-[300px] flex-col items-center justify-center rounded-[20px] border border-dashed border-line-2 p-6 text-center transition hover:border-accent/50 hover:bg-accent-soft/30">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-b from-panel to-accent-soft text-accent shadow-card transition group-hover:scale-105"><Sparkles className="size-5" /></span>
             <span className="mt-4 text-[15px] font-semibold">Create another website</span>
             <span className="mt-1 max-w-[16rem] text-[13px] leading-relaxed text-ink-3">Describe the business and AI builds it in under a minute.</span>

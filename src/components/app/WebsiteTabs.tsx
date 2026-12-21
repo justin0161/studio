@@ -20,7 +20,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
   ];
   const more: Tab[] = [
     { label: "All websites", href: "/app/sites", icon: LayoutList, under: true },
-    { label: "New website", href: "/app/create", icon: Plus, under: true },
+    { label: "New website", href: "/app/website/new", icon: Plus, under: true },
     { label: "Connect a website", href: "/app/connect", icon: Link2, under: true },
   ];
   const [open, setOpen] = useState(false);

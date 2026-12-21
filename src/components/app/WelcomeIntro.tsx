@@ -243,7 +243,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                 <p className="mt-1.5 max-w-md text-[13.5px] text-white/65">Watch it again any time from Learn, or just ask me when you&apos;re stuck.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   <button onClick={() => seek(0)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-medium ring-1 ring-inset ring-white/15 hover:bg-white/15"><RotateCcw className="size-4" />Watch again</button>
-                  <Link href="/app/create" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#1f1a5e] shadow-lg hover:bg-[#f1f0fd]">Create my first website<ArrowRight className="size-4" /></Link>
+                  <Link href="/app/website/new" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#1f1a5e] shadow-lg hover:bg-[#f1f0fd]">Create my first website<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
             )}
@@ -306,7 +306,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
           {LEARN_ON ? <p className="text-[12.5px] text-white/50">You can watch this again any time from <Link href="/app/learn" onClick={onClose} className="font-medium text-white/80 underline-offset-2 hover:underline">Learn</Link>.</p> : <span />}
           <div className="flex gap-2">
             <button onClick={onClose} className="h-10 rounded-full px-4 text-[13.5px] font-medium text-white/75 hover:bg-white/10 hover:text-white">{replay ? "Close" : "Skip for now"}</button>
-            <Link href="/app/create" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#1f1a5e] hover:bg-[#f1f0fd]">Create my first website<ArrowRight className="size-4" /></Link>
+            <Link href="/app/website/new" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#1f1a5e] hover:bg-[#f1f0fd]">Create my first website<ArrowRight className="size-4" /></Link>
           </div>
         </footer>
       </div>

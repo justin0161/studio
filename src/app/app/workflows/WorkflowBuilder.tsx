@@ -78,7 +78,7 @@ export function WorkflowBuilder(props: { sites: BuilderSite[]; plan: PlanInfo; i
       <Card className="mx-auto max-w-lg p-8 text-center">
         <p className="text-[16px] font-semibold">Make a website first</p>
         <p className="mt-2 text-[14px] text-ink-3">Workflows start when something happens on your website, like an enquiry or a booking. Create your website and come back.</p>
-        <Link href="/app/create" className="mt-5 inline-flex h-10 items-center rounded-[10px] bg-ink px-4 text-sm font-medium text-on-ink">New website</Link>
+        <Link href="/app/website/new" className="mt-5 inline-flex h-10 items-center rounded-[10px] bg-ink px-4 text-sm font-medium text-on-ink">New website</Link>
       </Card>
     );
   }

@@ -36,7 +36,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-billing", label: "Upgrade & plan", hint: "See how to upgrade", href: "/app/billing", icon: CreditCard },
 ];
 const ACTIONS: Omit<Entry, "group" | "words">[] = [
-  { id: "a-new", label: "Create a new website", hint: "Describe your business", href: "/app/create", icon: Sparkles },
+  { id: "a-new", label: "Create a new website", hint: "With Maxxe, a theme or from scratch", href: "/app/website/new", icon: Sparkles },
   { id: "a-connect", label: "Connect a website you already have", hint: "Keep it and add our tools", href: "/app/connect", icon: Link2 },
   { id: "a-url", label: "Redesign an existing website", hint: "Paste its address", href: "/app/create?mode=url", icon: Globe },
   { id: "a-shot", label: "Start from a screenshot", hint: "Upload a design you like", href: "/app/create?mode=image", icon: ImageIcon },

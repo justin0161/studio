@@ -107,7 +107,7 @@ export function MarketingHub(props: Props) {
         </div>
       ) : !props.site ? (
         <div className="mt-5 rounded-[24px] bg-panel p-8 text-center shadow-card ring-1 ring-line">
-          <Link href="/app/create" className="inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
+          <Link href="/app/website/new" className="inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
         </div>
       ) : (<>
         {/* Everything at a glance: tap one to work on it */}

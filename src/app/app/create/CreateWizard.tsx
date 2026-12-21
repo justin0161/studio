@@ -308,6 +308,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", initialUrl
       {backdrop && <div className="fixed inset-0 -z-10 hidden md:block">{backdrop}</div>}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[420px] max-w-4xl rounded-full bg-[radial-gradient(closest-side,rgba(114,104,205,.2),rgba(90,72,224,.08),transparent)] blur-2xl" />
       <div className="relative mx-auto max-w-3xl pt-2 sm:pt-8 animate-fade-up">
+        <Link href="/app/website/new" className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowRight className="size-3.5 rotate-180" />Other ways to start</Link>
         <div className="text-center">
           <h1 className="text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.2rem]">
             {mode === "url" ? "Let's give your site a glow-up" : mode === "image" ? "Show us a look you love" : "What should we build?"}

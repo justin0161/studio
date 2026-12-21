@@ -102,7 +102,7 @@ function websiteEdit(props: Props): Group["items"] {
   const current = props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
   return current
     ? [{ href: current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
-    : props.canCreate ? [{ href: "/app/create", label: "Make my website", icon: Plus, match: ["/app/create"] }] : [];
+    : props.canCreate ? [{ href: "/app/website/new", label: "Make my website", icon: Plus, match: ["/app/website/new", "/app/create"] }] : [];
 }
 
 function useNav(props: Props) {

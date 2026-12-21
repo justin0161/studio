@@ -60,7 +60,7 @@ export function RewardsView(props: Props) {
     {
       icon: Sparkles, title: "Create your first website", points: `+${r.first_site}`, done: data.first_site,
       text: data.first_site ? "Done. Nice work!" : "Describe your business and Work Office App builds it in about a minute.",
-      action: !data.first_site && <Link href="/app/create" className={linkBtn}>Make a website<ArrowRight className="size-3.5" /></Link>,
+      action: !data.first_site && <Link href="/app/website/new" className={linkBtn}>Make a website<ArrowRight className="size-3.5" /></Link>,
     },
     {
       icon: Rocket, title: "Publish a website", points: `+${r.publish} each`, done: data.published >= r.publish_max, progress: [data.published, r.publish_max],

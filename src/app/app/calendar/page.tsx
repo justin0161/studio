@@ -21,7 +21,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     return (
       <div className="animate-fade-up">
         <PageHeader icon={<CalendarDays />} title="Calendar" description="Your hours, days off and appointments, in one place." />
-        <EmptyState icon={<CalendarDays />} title="Make your website first" description="The calendar belongs to a website. Make one and come back to set your days." action={<ButtonLink href="/app/create">Make my website</ButtonLink>} />
+        <EmptyState icon={<CalendarDays />} title="Make your website first" description="The calendar belongs to a website. Make one and come back to set your days." action={<ButtonLink href="/app/website/new">Make my website</ButtonLink>} />
       </div>
     );
   }

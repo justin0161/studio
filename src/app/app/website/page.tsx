@@ -10,7 +10,7 @@ import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { Sparkline } from "@/components/app/Sparkline";
 import { SiteMark } from "@/components/app/SiteSwitcher";
-import { FirstRun } from "@/components/app/FirstRun";
+import { MaxxeStart } from "@/components/app/website/MaxxeStart";
 import { AppIcon } from "@/components/app/AppIcon";
 import { appById } from "@/lib/apps/catalog";
 import { siteAddress, siteHref } from "@/lib/domains";
@@ -58,7 +58,7 @@ export default async function WebsiteHome() {
   const ctx = await getContext();
   const current = await getCurrentSite();
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
-  if (!current) return <FirstRun firstName={firstName} />;
+  if (!current) return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} />;
 
   const supabase = await createClient();
   const id = current.id;
@@ -348,7 +348,7 @@ export default async function WebsiteHome() {
             <p className="mt-0.5 text-[13px] text-ink-3">Add another website. It gets its own enquiries, apps and AI team.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/app/create" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Sparkles className="size-4" />New website</Link>
+            <Link href="/app/website/new" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Sparkles className="size-4" />New website</Link>
             <Link href="/app/connect" className="inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold ring-1 ring-inset ring-line transition hover:bg-soft"><Link2 className="size-4" />Connect one</Link>
           </div>
         </section>

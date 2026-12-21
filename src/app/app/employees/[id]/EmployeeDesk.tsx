@@ -253,7 +253,7 @@ export function EmployeeDesk(props: Props) {
           <Panel className="p-8 text-center">
             <p className="text-[16px] font-semibold">I learn your business from your website.</p>
             <p className="mt-1 text-[14px] text-ink-3">Create one first (it only takes a minute), then come back and I&apos;ll get to work.</p>
-            <Link href="/app/create" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
+            <Link href="/app/website/new" className="mt-4 inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>Create a website</Link>
           </Panel>
         ) : tab === "history" ? (
           <HistoryList e={e} rows={history} canEdit={props.canEdit} sites={props.sites} onDismiss={(id) => setWork((w) => w.filter((x) => x.id !== id))} />

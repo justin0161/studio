@@ -11,7 +11,7 @@ const ALL_ARTICLES: Article[] = [
     id: "create", title: "Make a new website",
     words: "create new website build make start ai generate describe prompt business wizard first site",
     answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Work Office App builds a full website in about a minute, and you can change anything afterwards.",
-    links: [{ label: "Make a website", href: "/app/create" }],
+    links: [{ label: "Make a website", href: "/app/website/new" }],
   },
   {
     id: "templates", title: "Start from a template",
@@ -301,7 +301,7 @@ export function pageHelp(path: string): PageHelp {
   return {
     where: "your dashboard", nudge: "Hi, I'm Morgan! Click me any time you need a hand.",
     tips: [
-      { text: "Make a new website", href: "/app/create" },
+      { text: "Make a new website", href: "/app/website/new" },
       { text: "Add bookings, reviews and more", href: "/app/apps" },
       { text: "Put a website online", ask: "How do I put my website online?" },
       { text: "Keyboard shortcuts", ask: "What are the keyboard shortcuts?" },

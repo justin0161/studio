@@ -119,7 +119,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
               <p className="mt-0.5 text-[13px] text-ink-3">{lockedPlan ? `${app.name} comes with the ${lockedPlan} plan and above.` : editor ? "The app is added to this website only. Switch website in the menu to add it to another." : "Ask an owner or editor to install apps."}</p>
             </div>
             {(sites ?? []).length === 0 ? (
-              <EmptyState icon={<Globe />} title="No websites yet" description="Create a website, then add apps to it." action={<ButtonLink href="/app/create" size="sm">Create a website</ButtonLink>} />
+              <EmptyState icon={<Globe />} title="No websites yet" description="Create a website, then add apps to it." action={<ButtonLink href="/app/website/new" size="sm">Create a website</ButtonLink>} />
             ) : (
               <ul className="divide-y divide-line">
                 {(sites ?? []).map((s) => {

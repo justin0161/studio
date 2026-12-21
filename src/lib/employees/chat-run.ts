@@ -133,7 +133,7 @@ async function doAction(supabase: SupabaseClient, ctx: AppContext, c: Ctx, by: M
   if (a.kind === "website") return websiteAction(supabase, ctx, c.site, asked, a);
   if (!c.site) {
     const body = "We learn your business from your website, so create one first. It only takes a minute.";
-    return { body, card: { type: "links", links: [{ label: "Create a website", href: "/app/create" }] }, note: "The owner has no website yet." };
+    return { body, card: { type: "links", links: [{ label: "Create a website", href: "/app/website/new" }] }, note: "The owner has no website yet." };
   }
   const site = c.site;
   const job = async (input: Parameters<typeof runEmployeeJob>[2], extra: { to?: string; reviewId?: string } = {}) => {

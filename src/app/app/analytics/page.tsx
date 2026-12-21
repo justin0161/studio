@@ -114,7 +114,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         {header}
         <div className="rounded-2xl bg-panel px-6 py-14 text-center shadow-card">
           <p className="text-[16px] font-semibold">Create a website to see who visits it</p>
-          <Link href="/app/create" className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Create a website<ArrowRight className="size-4" /></Link>
+          <Link href="/app/website/new" className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Create a website<ArrowRight className="size-4" /></Link>
         </div>
       </div>
     );
