@@ -10,6 +10,7 @@ import { analyseHtml } from "@/lib/import/extract";
 import { hasSnippet, normaliseSiteUrl, siteHost } from "@/lib/connect";
 import { rememberSite } from "@/lib/current-site";
 import { insertSite, type ActionResult } from "./sites";
+import { existingWebsite, ONE_WEBSITE_TAKEN } from "@/lib/one-website";
 
 /**
  * Connects a website the business already has (built anywhere). We read its home page once to
@@ -21,6 +22,15 @@ export async function connectWebsite(raw: string): Promise<ActionResult<{ siteId
   if (!canEdit(ctx.role)) return { ok: false, error: "You don't have permission to add websites in this workspace." };
   const url = normaliseSiteUrl(raw);
   if (!url) return { ok: false, error: "Please enter your website's address, like yourbusiness.com" };
+
+  // One website per account: if it's already connected open it, otherwise stop before fetching anything.
+  const db = await createClient();
+  const taken = await existingWebsite(db, ctx.workspace.id);
+  if (taken) {
+    const { data: mine } = await db.from("sites").select("source_url").eq("id", taken).single();
+    if (mine?.source_url && siteHost(mine.source_url) === siteHost(url)) { await rememberSite(taken); return { ok: true, siteId: taken }; }
+    return { ok: false, error: ONE_WEBSITE_TAKEN };
+  }
 
   let page;
   try { page = await safeFetchHtml(url); }

@@ -10,6 +10,7 @@ import { assessSite, polishSite } from "@/lib/site/quality";
 import { safeFetchHtml, ImportError } from "@/lib/import/safe-fetch";
 import { analyseHtml, type SiteAnalysis } from "@/lib/import/extract";
 import { insertSite } from "@/app/actions/sites";
+import { existingWebsite, ONE_WEBSITE_TAKEN } from "@/lib/one-website";
 import { sameOrigin } from "@/lib/http/origin";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 
@@ -28,6 +29,9 @@ export async function POST(req: Request) {
   const prompt = String(body.prompt ?? "").slice(0, 4000);
   const kind: AiKind = body.mode === "url" ? "generate_url" : body.mode === "image" ? "generate_image" : "generate_prompt";
   if (body.mode === "prompt" && prompt.trim().length < 8) return NextResponse.json({ error: "Please describe the website you want in a little more detail." }, { status: 400 });
+
+  // One website per account: say so before any AI is spent.
+  if (await existingWebsite(supabase, ctx.workspace.id)) return NextResponse.json({ error: ONE_WEBSITE_TAKEN }, { status: 409 });
 
   // Check the plan's website limit up front so we don't spend AI credits on a site that can't be saved.
   const { count } = WEBSITE_LIMIT_ENABLED

@@ -1,5 +1,6 @@
 "use client";
 
+import { ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -66,7 +67,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
             <button className={item} onClick={() => { if (confirm("Take this website offline? Visitors will no longer be able to see it.")) run(() => unpublishSite(site.id)); }}><CloudOff className="size-4" />Unpublish</button>
           </>}
           <button className={item} onClick={() => { const n = prompt("Rename website", site.name); if (n && n !== site.name) run(() => renameSite(site.id, n)); }}><Type className="size-4" />Rename</button>
-          <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/app/edit/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>
+          {!ONE_WEBSITE && <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/app/edit/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>}
           <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Server &amp; domain</Link>
           <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
           {canManage && site.status !== "archived" && <Link className={item} href={`/app/hosting/${site.id}?tab=handover`}><Handshake className="size-4" />Hand over to a client</Link>}

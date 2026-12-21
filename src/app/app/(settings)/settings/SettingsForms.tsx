@@ -53,10 +53,10 @@ export function WorkspaceForm({ name, canEdit }: { name: string; canEdit: boolea
   const r = useResult();
   const router = useRouter();
   return (
-    <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => { const res = await renameWorkspace(value); if (res.ok) { r.ok("Workspace renamed."); router.refresh(); } else r.fail(res.error); }); }}>
-      <div><Label>Workspace name</Label><Input value={value} onChange={(e) => setValue(e.target.value)} disabled={!canEdit} maxLength={80} /></div>
+    <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); start(async () => { const res = await renameWorkspace(value); if (res.ok) { r.ok("Business name saved."); router.refresh(); } else r.fail(res.error); }); }}>
+      <div><Label>Business name</Label><Input value={value} onChange={(e) => setValue(e.target.value)} disabled={!canEdit} maxLength={80} /></div>
       {r.msg && <Alert tone={r.msg.tone}>{r.msg.text}</Alert>}
-      {canEdit && <Button disabled={pending}>Save workspace</Button>}
+      {canEdit && <Button disabled={pending}>Save name</Button>}
     </form>
   );
 }

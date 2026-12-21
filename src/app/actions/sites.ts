@@ -13,6 +13,7 @@ import { SUPABASE_URL } from "@/lib/config";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { isAllowedSiteName, siteHref } from "@/lib/domains";
 import { rememberSite } from "@/lib/current-site";
+import { existingWebsite, ONE_WEBSITE_TAKEN } from "@/lib/one-website";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -35,6 +36,8 @@ export async function insertSite(opts: { name: string; doc: SiteDoc; source: str
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You don't have permission to create websites in this workspace." };
   const supabase = await createClient();
+  // One website per account: a second one can't be made until the first is deleted.
+  if (await existingWebsite(supabase, ctx.workspace.id)) return { ok: false, error: ONE_WEBSITE_TAKEN };
   const doc = normalizeDoc(opts.doc);
   const name = opts.name.trim().slice(0, 120) || doc.brand.name;
   let slug = baseSlug(name);
@@ -151,6 +154,8 @@ export async function archiveSite(siteId: string, archived: boolean): Promise<Ac
   const ctx = await getContext();
   if (!canEdit(ctx.role)) return { ok: false, error: "You have view-only access." };
   const supabase = await createClient();
+  // Bringing an archived website back can't make a second one.
+  if (!archived && (await existingWebsite(supabase, ctx.workspace.id))) return { ok: false, error: ONE_WEBSITE_TAKEN };
   if (!archived && WEBSITE_LIMIT_ENABLED) {
     // Unarchiving counts towards the plan limit again.
     const { count } = await supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived");

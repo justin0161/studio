@@ -1,5 +1,6 @@
 "use client";
 
+import { ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
@@ -109,7 +110,8 @@ function websiteEdit(props: Props): Group["items"] {
 function useNav(props: Props) {
   // Website first: your website and its tools, then the team that helps you grow it.
   const groups: Group[] = [
-    { title: "", items: [HOME, WEBSITE_ITEMS[0], ...websiteEdit(props), WEBSITE_ITEMS[1]] },
+    // With no website yet, "Make my website" stands in for "My website" (they'd open the same page).
+    { title: "", items: [HOME, ...(ONE_WEBSITE && !props.sites.length ? [] : [WEBSITE_ITEMS[0]]), ...websiteEdit(props), WEBSITE_ITEMS[1]] },
     { title: "Grow", items: TEAM_ITEMS },
   ];
   return groups.map((g) => ({
@@ -328,7 +330,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         <Link href="/app/billing" onClick={onNavigate} className="group mt-1.5 block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
-            <span className="flex-1 truncate text-ink-3">{WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
+            <span className="flex-1 truncate text-ink-3">{ONE_WEBSITE ? "Your plan" : WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
             <span className={cn("inline-flex items-center font-medium", full || workspace.planId === "free" ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>{full || workspace.planId === "free" ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
           </div>
           {WEBSITE_LIMIT_ENABLED && (
@@ -353,7 +355,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });
-  else if (top === "create") crumbs.push({ label: "All websites", href: "/app/sites" }, { label: "New website" });
+  else if (top === "create") crumbs.push(ONE_WEBSITE ? { label: "My website", href: "/app/website" } : { label: "All websites", href: "/app/sites" }, { label: "New website" });
   else if (top === "edit") crumbs.push({ label: "My website", href: "/app/website" }, { label: "Edit website" });
   else if (top === "templates") {
     crumbs.push({ label: "Themes Library", href: parts[2] ? "/app/templates" : undefined });
@@ -420,10 +422,11 @@ function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, 
     <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
-          <li className="hidden min-w-0 items-center gap-1 xl:flex">
+          {/* The website (or, with workspaces on, the workspace) this page belongs to. */}
+          {(site || !ONE_WEBSITE) && <li className="hidden min-w-0 items-center gap-1 xl:flex">
             <span className={cn("truncate", site ? "font-medium text-ink-2" : "text-ink-3")}>{site ? site.name : workspace.name}</span>
             <span className="px-0.5 text-line-2">/</span>
-          </li>
+          </li>}
           {crumbs.map((c, i) => {
             const last = i === crumbs.length - 1;
             return (

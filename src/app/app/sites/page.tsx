@@ -1,3 +1,4 @@
+import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, LayoutTemplate, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "All websites" };
 type Filter = "all" | "live" | "draft" | "archived";
 
 export default async function AllWebsites({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  await leaveIfHasWebsite();
   const { view } = await searchParams;
   const ctx = await getContext();
   const supabase = await createClient();

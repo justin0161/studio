@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ONE_WEBSITE } from "@/lib/features";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Check, Code2, Eye, Globe, Inbox, Link2, Palette, Pencil, Plus, Rocket, Sparkles, TrendingDown, TrendingUp, Type } from "lucide-react";
 import { getContext } from "@/lib/data";
@@ -170,7 +171,9 @@ export default async function WebsiteHome() {
     ext
       ? { href: setup, icon: Code2, title: "Install code", text: "Connect your website", color: "#0891b2", badge: 0 }
       : { href: `/app/edit/${id}`, icon: Type, title: "Edit words and photos", text: "Click anything to change it", color: "#0891b2", badge: 0 },
-    { href: "/app/templates", icon: Palette, title: "Change the look", text: "Try a new theme in one click", color: "#7c3aed", badge: 0 },
+    ...(ext ? [] : [ONE_WEBSITE
+      ? { href: `/app/edit/${id}?tab=design`, icon: Palette, title: "Change the look", text: "Colours, fonts and style", color: "#7c3aed", badge: 0 }
+      : { href: "/app/templates", icon: Palette, title: "Change the look", text: "Try a new theme in one click", color: "#7c3aed", badge: 0 }]),
     { href: "/app/apps", icon: Blocks, title: "Add an app", text: appsOn ? `${nf(appsOn)} switched on` : "Bookings, reviews and more", color: "#db2777", badge: 0 },
     ...(ext ? [] : [{ href: `/app/hosting/${id}`, icon: Globe, title: "Web address", text: domain ? domain.hostname : "Get your own .com", color: "#059669", badge: 0 }]),
     { href: "/app/analytics", icon: BarChart3, title: "Visitors", text: visitors ? `${nf(visitors)} in 30 days` : "Who visits and how they found you", color: "#2563eb", badge: 0 },
@@ -340,7 +343,7 @@ export default async function WebsiteHome() {
       )}
 
       {/* Every website you look after */}
-      {gallery.length <= 1 ? (canEdit(ctx.role) && (
+      {gallery.length <= 1 ? (canEdit(ctx.role) && !ONE_WEBSITE && (
         <section className="mt-10 flex flex-col gap-4 rounded-[24px] border border-dashed border-line p-5 sm:flex-row sm:items-center sm:p-6">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Plus className="size-5" /></span>
           <div className="min-w-0 flex-1">

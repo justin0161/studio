@@ -1,3 +1,4 @@
+import { leaveIfHasWebsite } from "@/lib/one-website";
 import type { Metadata } from "next";
 import { getContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -8,6 +9,7 @@ import { appById } from "@/lib/apps/catalog";
 export const metadata: Metadata = { title: "Create with AI" };
 
 export default async function CreatePage({ searchParams }: { searchParams: Promise<{ mode?: string; prompt?: string; app?: string; url?: string }> }) {
+  await leaveIfHasWebsite();
   const { mode, prompt, app: appId, url } = await searchParams;
   // From an app's "Create a new … website" button: start the description off and add the app afterwards.
   const app = typeof appId === "string" ? appById(appId) : undefined;

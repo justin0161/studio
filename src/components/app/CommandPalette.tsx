@@ -1,5 +1,6 @@
 "use client";
 
+import { ONE_WEBSITE } from "@/lib/features";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { CalendarDays,
@@ -43,6 +44,8 @@ const ACTIONS: Omit<Entry, "group" | "words">[] = [
 ];
 
 /** ⌘K: jump to any page, website or template from the keyboard. */
+const STARTS = new Set(["a-new", "a-connect", "a-url", "a-shot"]);
+
 export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { open: boolean; onClose: () => void; sites: PaletteSite[]; templates: PaletteTemplate[]; isAdmin: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -58,13 +61,14 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
 
   const all = useMemo<Entry[]>(() => {
     const e: Entry[] = [];
-    for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
+    // One website per account: once it exists, there's no new website to start.
+    for (const a of ACTIONS) if (!(ONE_WEBSITE && sites.length && STARTS.has(a.id))) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
       e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/app/edit/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
       e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} on your server`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting server domain publish backup files` });
     }
-    for (const p of PAGES) e.push({ ...p, group: "Go to", words: p.label });
+    for (const p of PAGES) if (!(ONE_WEBSITE && (p.id === "p-sites" || (sites.length && p.id === "p-templates")))) e.push({ ...p, group: "Go to", words: p.label });
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });
     for (const t of templates) e.push({ id: `t-${t.id}`, group: "Themes", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
     return e;

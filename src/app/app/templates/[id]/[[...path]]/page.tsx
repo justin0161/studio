@@ -1,3 +1,4 @@
+import { leaveIfHasWebsite } from "@/lib/one-website";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TemplatePreview({ params }: Props) {
+  await leaveIfHasWebsite();
   const ctx = await getContext();
   const { id, path } = await params;
   const tpl = templateById(id);

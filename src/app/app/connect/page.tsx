@@ -1,3 +1,4 @@
+import { leaveIfHasWebsite } from "@/lib/one-website";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Bot, Inbox, LayoutGrid, Link2, Sparkles } from "lucide-react";
@@ -14,6 +15,7 @@ const GETS = [
 ];
 
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
+  await leaveIfHasWebsite();
   const { url } = await searchParams;
   return (
     <div className="mx-auto max-w-3xl animate-fade-up">

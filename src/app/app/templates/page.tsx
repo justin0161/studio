@@ -1,3 +1,4 @@
+import { leaveIfHasWebsite } from "@/lib/one-website";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Box, Eye, LayoutTemplate, SearchX, Star } from "lucide-react";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Themes Library" };
 const PAGE_SIZE = 24;
 
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; top?: string; d3?: string; show?: string }> }) {
+  await leaveIfHasWebsite();
   const ctx = await getContext();
   const sp = await searchParams;
   const filters: Filters = { q: sp.q?.slice(0, 80), category: sp.category, pages: sp.pages, look: sp.look, motion: sp.motion, colour: sp.colour, sort: sp.sort, top: sp.top === "1" ? "1" : undefined, d3: sp.d3 === "any" || DIMENSIONS.some((d) => d.key === sp.d3) ? sp.d3 : undefined };

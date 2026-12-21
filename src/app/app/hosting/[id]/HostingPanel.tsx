@@ -613,7 +613,7 @@ function SettingsTab({ data, online, goOffline, pending }: { data: HostingData; 
               <p className="text-[13px] text-ink-3">Permanently deletes the website, its pages, backups, enquiries and domains. This can&apos;t be undone. Type <span className="font-semibold text-ink">{data.site.name}</span> to confirm.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={data.site.name} className={cn(field, "max-w-xs")} aria-label="Type the website name to confirm" />
-                <button disabled={confirmName !== data.site.name || busy} onClick={() => start(async () => { const r = await deleteSite(data.site.id); if (!r.ok) say("del", r as { ok: boolean; error?: string }, ""); else router.push("/app/hosting"); })}
+                <button disabled={confirmName !== data.site.name || busy} onClick={() => start(async () => { const r = await deleteSite(data.site.id); if (!r.ok) say("del", r as { ok: boolean; error?: string }, ""); else router.push("/app"); })}
                   className={cn(btn, "bg-bad text-white hover:brightness-110")}><Trash2 className="size-4" />Delete forever</button>
               </div>
               {msgFor("del")}

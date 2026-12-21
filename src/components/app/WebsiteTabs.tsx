@@ -1,5 +1,6 @@
 "use client";
 
+import { ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { BarChart3, Blocks, ChevronDown, Globe, LayoutList, LayoutTemplate, Link2, Plus, Server } from "lucide-react";
@@ -15,10 +16,11 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
     ...(edit && edit.href !== "/app/create" ? [{ label: edit.label, href: edit.href, icon: edit.icon }] : []),
     { label: "Visitors", href: "/app/analytics", icon: BarChart3 },
     { label: "Apps", href: "/app/apps", icon: Blocks, under: true },
-    { label: "Themes", href: "/app/templates", icon: LayoutTemplate, under: true },
+    // One website per account: themes start a new website, so they're for before you have one.
+    ...(ONE_WEBSITE ? [] : [{ label: "Themes", href: "/app/templates", icon: LayoutTemplate, under: true }]),
     { label: "Web address", href: "/app/hosting", icon: Server, under: true },
   ];
-  const more: Tab[] = [
+  const more: Tab[] = ONE_WEBSITE ? [] : [
     { label: "All websites", href: "/app/sites", icon: LayoutList, under: true },
     { label: "New website", href: "/app/website/new", icon: Plus, under: true },
     { label: "Connect a website", href: "/app/connect", icon: Link2, under: true },
@@ -46,7 +48,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
           );
         })}
       </div>
-      <div ref={box} className="relative shrink-0">
+      {more.length > 0 && <div ref={box} className="relative shrink-0">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu"
           className={cn("inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold transition", more.some(on) ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
           {more.find(on)?.label ?? "More"}<ChevronDown className={cn("size-4 transition", open && "rotate-180")} />
@@ -61,7 +63,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
             ))}
           </div>
         )}
-      </div>
+      </div>}
     </nav>
   );
 }

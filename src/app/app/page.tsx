@@ -134,7 +134,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             </div>
 
             <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
-              {!ext && <Link href="/app/templates" className={small}><LayoutTemplate className="size-3.5" />Change design</Link>}
+              {!ext && <Link href={`/app/edit/${id}?tab=design`} className={small}><LayoutTemplate className="size-3.5" />Change design</Link>}
               <Link href="/app/apps" className={small}><Blocks className="size-3.5" />Apps</Link>
               {!ext && <Link href={`/app/hosting/${id}`} className={small}><Globe className="size-3.5" />Web address</Link>}
               <Link href="/app/analytics" className={small}><BarChart3 className="size-3.5" />Visitors</Link>

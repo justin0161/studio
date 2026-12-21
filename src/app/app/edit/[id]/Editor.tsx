@@ -29,6 +29,8 @@ type Props = {
   canEdit: boolean;
   live: boolean;
   isNew: boolean;
+  /** Open on this side panel tab (from links like "Change design"). */
+  startTab?: "edit" | "design";
   showBranding: boolean;
   /** A change Maxxe was asked for in the team chat: the AI starts on it straight away. */
   ask?: string;
@@ -104,12 +106,12 @@ function Modal({ children, onClose, className }: { children: React.ReactNode; on
 
 type Tab = "ai" | "edit" | "design";
 
-export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, ask }: Props) {
+export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, ask, startTab }: Props) {
   const { doc, commit, undo, redo, canUndo, canRedo } = useHistoryState(initialDoc);
   const [pageId, setPageId] = useState(initialDoc.pages[0].id);
   const [selected, setSelected] = useState<string | null>(null);
   const [device, setDevice] = useState<Device>("desktop");
-  const [tab, setTab] = useState<Tab>("ai");
+  const [tab, setTab] = useState<Tab>(startTab ?? "ai");
   const [savedDoc, setSavedDoc] = useState(initialDoc);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState("");

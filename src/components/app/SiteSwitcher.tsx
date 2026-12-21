@@ -9,6 +9,7 @@ import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
 import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
+import { ONE_WEBSITE } from "@/lib/features";
 
 export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null; look?: Look };
 
@@ -114,12 +115,46 @@ type Props = {
   onNavigate?: () => void;
 };
 
+/** The top of the sidebar: your website (one per account for now), or the workspace switcher. */
+export function SiteSwitcher(props: Props) {
+  return ONE_WEBSITE ? <YourWebsite {...props} /> : <WorkspaceSwitcher {...props} />;
+}
+
+/** Your website, at the top of the menu: its picture, name and whether it's live. One click opens it. */
+function YourWebsite({ sites, currentId, variant, onNavigate }: Props) {
+  const site = sites.find((s) => s.id === currentId) ?? sites[0];
+  const href = site ? "/app/website" : "/app/website/new";
+  const name = site?.name ?? "Make your website";
+  return (
+    <Link href={href} onClick={onNavigate} aria-label={site ? `${site.name}: your website` : name}
+      data-tip={variant === "rail" ? name : undefined}
+      className={cn("group relative flex items-center text-start transition",
+        variant === "rail" && "size-10 justify-center rounded-xl hover:bg-soft",
+        variant === "panel" && "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft",
+        variant === "bar" && "h-10 min-w-0 max-w-full gap-2 rounded-xl px-1.5 hover:bg-soft")}>
+      {site
+        ? <SiteMark site={site} size={variant === "rail" ? 30 : variant === "bar" ? 28 : 34} />
+        : <span className={cn("flex shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent", variant === "panel" ? "size-[34px]" : "size-[28px]")}><Plus className="size-4" strokeWidth={2.5} /></span>}
+      {variant !== "rail" && (
+        <span className="min-w-0 flex-1">
+          <span className={cn("block truncate font-semibold leading-tight text-ink", variant === "bar" ? "text-[14px]" : "text-[13.5px]")}>{name}</span>
+          {variant === "panel" && (
+            <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3">
+              {site ? <><Status live={site.status === "published"} connected={Boolean(site.host)} /><span className="truncate">{site.host ?? siteAddress(site.slug)}</span></> : "Make one or connect yours"}
+            </span>
+          )}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 /**
  * The workspace you're in, and every other workspace you belong to. Each workspace is a separate
  * business with its own website, business notes, enquiries, AI team and plan: everything you do
  * saves to the one that's open. Like switching stores in Shopify.
  */
-export function SiteSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, newPlan, onNavigate }: Props) {
+function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, newPlan, onNavigate }: Props) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
