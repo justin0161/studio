@@ -6,6 +6,7 @@ import { CalendarDays,
   ArrowLeftRight, ArrowRight, BarChart3, Blocks, Home, CornerDownLeft, CreditCard, Globe, ImageIcon, Inbox, LayoutGrid, LayoutTemplate, Pencil,
   Search, Server, Settings, Shield, Sparkles, StickyNote,
   Link2, Bot, Brain, Clapperboard, Workflow,
+  WandSparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { switchSite } from "@/app/actions/current-site";
@@ -26,6 +27,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-team", label: "AI team", hint: "Meet your team", href: "/app/employees", icon: Bot },
   { id: "p-social", label: "Social media", hint: "Ziggy's studio", href: "/app/employees/social", icon: Clapperboard },
   { id: "p-calendar", label: "Calendar", hint: "Days off, special hours and appointments", href: "/app/calendar", icon: CalendarDays },
+  { id: "p-studio", label: "AI Studio", hint: "Designs, writing, plans and more", href: "/app/studio", icon: WandSparkles },
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },
   { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/ghozio?tab=brain", icon: Brain },
   { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },

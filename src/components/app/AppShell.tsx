@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
-import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, X } from "lucide-react";
+import { studioTool } from "@/lib/studio/tools";
+import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,7 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
 const BUSINESS: Group = { title: "", items: [
   { href: "/app", label: "Home", icon: Home, match: ["/app"] },
+  { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
 ]};
 const WEBSITE_ITEMS: Group["items"] = [
   { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"] },
@@ -372,6 +374,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     if (em) crumbs.push({ label: em.name });
   } else if (top === "ghozio") crumbs.push({ label: "Ghozio" });
   else if (top === "notes") crumbs.push({ label: "My notes" });
+  else if (top === "studio") crumbs.push({ label: "AI Studio", href: parts[2] ? "/app/studio" : undefined }, ...(parts[2] ? [{ label: studioTool(parts[2])?.name ?? "Tool" }] : []));
   else if (top === "leads") crumbs.push({ label: "Enquiries" });
   else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
   else if (top === "learn") {
