@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, WandSparkles, X } from "lucide-react";
+import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,6 @@ import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { AppIcon } from "./AppIcon";
 import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
-import { SidebarTeam } from "./SidebarTeam";
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
@@ -77,13 +76,15 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
  * Your website is underneath, because it's one of the things the team runs for you.
  */
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
-const BUSINESS: Group = { title: "", items: [
-  { href: "/app", label: "Home", icon: Home, match: ["/app"] },
-  { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
-]};
+const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
 const WEBSITE_ITEMS: Group["items"] = [
-  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"] },
+  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"], exclude: ["/app/website/new"] },
   { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+];
+/** The whole team sits behind one menu item; each teammate's page is a click from there. */
+const TEAM_ITEMS: Group["items"] = [
+  { href: "/app/employees", label: "AI team", icon: Users, match: ["/app/employees", "/app/morgan", "/app/leads", "/app/calendar", "/app/workflows", "/app/brain"] },
+  { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
 ];
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
@@ -106,14 +107,16 @@ function websiteEdit(props: Props): Group["items"] {
 }
 
 function useNav(props: Props) {
-  const website: Group = { title: "Your website", items: [WEBSITE_ITEMS[0], ...websiteEdit(props), ...WEBSITE_ITEMS.slice(1)] };
-  // Once there's a website, everything about it lives with Maxxe, the web designer, in the team.
-  return (props.sites.length > 0 ? [BUSINESS] : [BUSINESS, website]).map((g) => ({
+  // Website first: your website and its tools, then the team that helps you grow it.
+  const groups: Group[] = [
+    { title: "", items: [HOME, WEBSITE_ITEMS[0], ...websiteEdit(props), WEBSITE_ITEMS[1]] },
+    { title: "Grow", items: TEAM_ITEMS },
+  ];
+  return groups.map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
-      badge: n.href === "/app/leads" ? props.unreadLeads : undefined,
-      hint: n.href === "/app/templates" ? props.templateTotal.toLocaleString("en-GB") : undefined,
+      badge: n.href === "/app/employees" ? props.unreadLeads : undefined,
     })),
   }));
 }
@@ -175,8 +178,6 @@ function Rail(props: SidebarProps) {
                 ))}
               </Fragment>
             ) : icon(n))}
-            {/* The team's faces sit right under the business menu. */}
-            {i === 0 && props.sites.length > 0 && <SidebarTeam variant="rail" path={path} fired={props.firedTeam} />}
           </Fragment>
         ))}
       </ul>
@@ -284,7 +285,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
-        {groups.map((g, gi) => (
+        {groups.map((g) => (
           <div key={g.title || "main"}>
             {g.title && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
@@ -294,7 +295,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
               </li>
             ) : <li key={n.href}>{row(n)}</li>)}
             </ul>
-            {gi === 0 && sites.length > 0 && <SidebarTeam variant="panel" path={path} onNavigate={onNavigate} fired={props.firedTeam} />}
           </div>
         ))}
       </nav>
