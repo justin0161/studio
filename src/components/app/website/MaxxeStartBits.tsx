@@ -46,7 +46,7 @@ export function ScratchBox({ disabled }: { disabled: boolean }) {
   const make = () => start(async () => {
     setError("");
     const r = await createBlankSite(name);
-    if (r.ok) router.push(`/editor/${r.siteId}?new=1`);
+    if (r.ok) router.push(`/app/edit/${r.siteId}?new=1`);
     else setError(r.error || "Something went wrong. Please try again.");
   });
   return (

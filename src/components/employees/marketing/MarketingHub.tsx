@@ -149,8 +149,8 @@ export function MarketingHub(props: Props) {
 }
 
 const FIX: Record<NonNullable<LocalCheck["fix"]>, (site: string) => { href: string; label: string }> = {
-  editor: (s) => ({ href: `/editor/${s}`, label: "Add it" }),
-  publish: (s) => ({ href: `/editor/${s}`, label: "Publish" }),
+  editor: (s) => ({ href: `/app/edit/${s}`, label: "Add it" }),
+  publish: (s) => ({ href: `/app/edit/${s}`, label: "Publish" }),
   "seo-app": (s) => ({ href: `/app/apps/seo/${s}`, label: "Switch on" }),
   "reviews-app": (s) => ({ href: `/app/apps/reviews/${s}`, label: "Switch on" }),
 };
@@ -263,7 +263,7 @@ function ReviewsPanel({ e, siteId, business, url, on, stats, reviews }: { e: Emp
         {!link && (
           <p className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900">
             {on ? "Publish your website to add a link where customers can leave a review." : "Switch on the Reviews app so customers can leave a review on your website, then I'll add the link."}
-            {" "}<Link href={on ? `/editor/${siteId}` : `/app/apps/reviews/${siteId}`} className="font-semibold underline">{on ? "Publish" : "Switch on Reviews"}</Link>
+            {" "}<Link href={on ? `/app/edit/${siteId}` : `/app/apps/reviews/${siteId}`} className="font-semibold underline">{on ? "Publish" : "Switch on Reviews"}</Link>
           </p>
         )}
       </section>

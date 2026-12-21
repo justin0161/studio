@@ -94,7 +94,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
           const archived = s.status === "archived";
           // A connected website was built elsewhere: it has no pages here to edit or preview.
           const ext = s.source_type === "connected" ? (s.source_url as string) : null;
-          const edit = ext ? `/app/connect/${s.id}` : `/editor/${s.id}`;
+          const edit = ext ? `/app/connect/${s.id}` : `/app/edit/${s.id}`;
           const domain = domains.find((d) => d.site_id === s.id && d.status === "active") ?? domains.find((d) => d.site_id === s.id);
           const address = ext ? siteHost(ext) : domain?.hostname ?? siteAddress(s.slug);
           const stats = [
@@ -174,7 +174,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
           <div className="col-span-full rounded-2xl border border-dashed border-line-2 px-6 py-12 text-center">
             <p className="font-medium">{filter === "live" ? "No live websites yet" : "No archived websites"}</p>
             <p className="mt-1 text-[13.5px] text-ink-3">{filter === "live" ? "Open a website and press Publish to put it online." : "Websites you archive appear here."}</p>
-            {filter === "live" && <Link href={`/editor/${firstDraft.id}`} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:underline">Open {firstDraft.name}<ArrowRight className="size-3.5" /></Link>}
+            {filter === "live" && <Link href={`/app/edit/${firstDraft.id}`} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:underline">Open {firstDraft.name}<ArrowRight className="size-3.5" /></Link>}
           </div>
         )}
       </div>

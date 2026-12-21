@@ -29,7 +29,7 @@ export function UseTemplateButton({ templateId, templateName, workspaceId, size 
     setError("");
     const r = await createFromTemplate(templateId, { name: b.name, logoUrl: b.logo });
     if (!r.ok) return setError(r.error);
-    router.push(`/editor/${r.siteId}?new=1`);
+    router.push(`/app/edit/${r.siteId}?new=1`);
   });
 
   return (

@@ -143,7 +143,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
       {/* ---- the website, in one simple card */}
       <div className="rounded-2xl bg-panel p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <a href={online ? siteHref(data.site.slug) : `/editor/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="block w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-line sm:w-44" aria-label={online ? "Visit site" : "Edit website"}>
+          <a href={online ? siteHref(data.site.slug) : `/app/edit/${data.site.id}`} target={online ? "_blank" : undefined} rel="noopener" className="block w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-line sm:w-44" aria-label={online ? "Visit site" : "Edit website"}>
             <div className={cn(!online && "opacity-70 grayscale")}>{preview}</div>
           </a>
           <div className="min-w-0 flex-1">
@@ -162,7 +162,7 @@ export function HostingPanel({ data, preview }: { data: HostingData; preview: Re
             {online
               ? <a href={siteHref(data.site.slug)} target="_blank" rel="noopener" className={btnDark}><ExternalLink className="size-4" />Visit site</a>
               : data.canEdit && <button onClick={goLive} disabled={pending} className={cn(btn, "bg-good text-white hover:brightness-110")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Put it online</button>}
-            <Link href={`/editor/${data.site.id}`} className={btnGhost}><PenLine className="size-4" />Edit website</Link>
+            <Link href={`/app/edit/${data.site.id}`} className={btnGhost}><PenLine className="size-4" />Edit website</Link>
           </div>
         </div>
         {online && data.unpublishedChanges && data.canEdit && (
@@ -209,8 +209,8 @@ function Overview({ data, online, goLive, pending, setTab, trend }: { data: Host
   const steps = [
     { done: true, title: "Website made", text: `${data.pages.length} pages, ready to go.`, action: null },
     { done: online, title: "Put it online", text: "One click and anyone can visit it, on a free, secure address.", action: data.canEdit ? <button onClick={goLive} disabled={pending} className={cn(btnDark, "h-9")}>{pending ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />}Go live</button> : null },
-    { done: data.hasContact, title: "Add your contact details", text: "Add an email or phone number so customers can reach you.", action: <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Add details</Link> },
-    { done: todos === 0, title: "Tidy up a few things", text: todos === 1 ? `One small thing to fix: ${data.quality.todos[0].label.toLowerCase()}.` : todos ? `${todos} small things to fix, like: ${data.quality.todos[0].label.toLowerCase()}.` : "", action: <Link href={`/editor/${data.site.id}`} className={cn(btnGhost, "h-9")}>Fix</Link> },
+    { done: data.hasContact, title: "Add your contact details", text: "Add an email or phone number so customers can reach you.", action: <Link href={`/app/edit/${data.site.id}`} className={cn(btnGhost, "h-9")}>Add details</Link> },
+    { done: todos === 0, title: "Tidy up a few things", text: todos === 1 ? `One small thing to fix: ${data.quality.todos[0].label.toLowerCase()}.` : todos ? `${todos} small things to fix, like: ${data.quality.todos[0].label.toLowerCase()}.` : "", action: <Link href={`/app/edit/${data.site.id}`} className={cn(btnGhost, "h-9")}>Fix</Link> },
   ];
   const left = steps.filter((s) => !s.done);
   const done = steps.filter((s) => s.done);
@@ -461,7 +461,7 @@ function Files({ data }: { data: HostingData }) {
               <span className="flex size-9 items-center justify-center rounded-xl bg-soft"><FileText className="size-4 text-ink-2" /></span>
               <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-semibold">{p.title}</p><p className="truncate font-mono text-[12px] text-ink-3">/{p.slug} · {p.sections} section{p.sections === 1 ? "" : "s"}</p></div>
               {!p.live && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">Not live</span>}
-              <Link href={`/editor/${data.site.id}`} className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-ink-2 hover:bg-soft hover:text-ink">Edit</Link>
+              <Link href={`/app/edit/${data.site.id}`} className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-ink-2 hover:bg-soft hover:text-ink">Edit</Link>
             </li>
           ))}
         </ul>
@@ -539,7 +539,7 @@ function Backups({ data }: { data: HostingData }) {
   return (
     <Panel title="Backups & version history" description="Every save, AI change and publish is kept automatically. Restore any of them, or download a copy to keep."
       action={<button onClick={() => dl()} disabled={!!busy} className={cn(btnDark, "h-9")}>{busy === "dl" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download current site</button>}>
-      {msg && <div className={cn("mb-4 flex items-center justify-between gap-3 rounded-2xl p-4 text-[13.5px]", msg.tone === "good" ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}><span>{msg.text}</span>{msg.tone === "good" && <Link href={`/editor/${data.site.id}`} className="font-semibold underline">Open editor</Link>}</div>}
+      {msg && <div className={cn("mb-4 flex items-center justify-between gap-3 rounded-2xl p-4 text-[13.5px]", msg.tone === "good" ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}><span>{msg.text}</span>{msg.tone === "good" && <Link href={`/app/edit/${data.site.id}`} className="font-semibold underline">Open editor</Link>}</div>}
       {data.versions.length === 0 ? <p className="text-[13.5px] text-ink-3">No versions saved yet.</p> : (
         <ul className="divide-y divide-line rounded-2xl border border-line">
           {data.versions.map((v, i) => (

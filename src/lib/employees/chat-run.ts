@@ -247,10 +247,10 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
     : reply("You can use your own web address, like yourname.com. Here's where to set it up.", [link("Your web address", `/app/hosting/${site.id}`)], "Shown the owner where to set up a domain.");
   if (connected) return reply("Your website was built somewhere else, so changes are made there. I can still help with your visitors, enquiries and apps here.", [link("Your website", "/app/website")], "The website is connected from elsewhere, so it can't be edited here.");
   if (a.want === "publish") return live
-    ? reply("Your website is already live. After you change something, press Publish in the editor and it updates straight away.", [link("Open the editor", `/editor/${site.id}`)], "The website is already published.")
-    : reply("Nearly there! Open the editor and press Publish at the top. Your website goes live straight away.", [link("Open the editor", `/editor/${site.id}`)], "Shown the owner how to publish.");
-  if (a.want === "look") return reply("Want a fresh look? Try a different theme, or ask me to change the colours and fonts in the editor.", [link("Browse themes", "/app/templates"), link("Change colours and fonts", `/editor/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], "Shown the owner themes and the editor.");
-  return reply("On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep.", [link("Make the change", `/editor/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], `Opened the editor with the change: ${a.ask.slice(0, 200)}`);
+    ? reply("Your website is already live. After you change something, press Publish in the editor and it updates straight away.", [link("Open the editor", `/app/edit/${site.id}`)], "The website is already published.")
+    : reply("Nearly there! Open the editor and press Publish at the top. Your website goes live straight away.", [link("Open the editor", `/app/edit/${site.id}`)], "Shown the owner how to publish.");
+  if (a.want === "look") return reply("Want a fresh look? Try a different theme, or ask me to change the colours and fonts in the editor.", [link("Browse themes", "/app/templates"), link("Change colours and fonts", `/app/edit/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], "Shown the owner themes and the editor.");
+  return reply("On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep.", [link("Make the change", `/app/edit/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], `Opened the editor with the change: ${a.ask.slice(0, 200)}`);
 }
 
 /* ------------------------------------------------------------------ without live AI */

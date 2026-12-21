@@ -42,7 +42,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
         publish={async () => { const r = await publishSite(site.id); if (r.ok) { setPickAddress(false); setMsg(null); router.refresh(); window.open(r.url, "_blank", "noopener"); } return r; }} />}
       <div className="flex items-center gap-1.5">
         {!compact && site.status !== "archived" && !site.external && (
-          <Link href={`/editor/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-hover"><Pencil className="size-3.5" /> Edit</Link>
+          <Link href={`/app/edit/${site.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-hover"><Pencil className="size-3.5" /> Edit</Link>
         )}
         <button onClick={() => setOpen((o) => !o)} disabled={pending} className={cn("inline-flex size-8 items-center justify-center rounded-lg border border-line-2 bg-panel text-ink-2 hover:bg-soft", pending && "animate-pulse")} aria-label="Website actions">
           <MoreHorizontal className="size-4" />
@@ -56,7 +56,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
             <button className={item} onClick={() => { const n = prompt("Rename website", site.name); if (n && n !== site.name) run(() => renameSite(site.id, n)); }}><Type className="size-4" />Rename</button>
             <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
           </> : <>
-          {site.status !== "archived" && <Link className={item} href={`/editor/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
+          {site.status !== "archived" && <Link className={item} href={`/app/edit/${site.id}`}><Pencil className="size-4" />Open editor</Link>}
           <a className={item} href={`/preview/${site.id}`} target="_blank" rel="noopener"><Eye className="size-4" />Preview draft</a>
           {site.status === "published" && <a className={item} href={siteHref(site.slug)} target="_blank" rel="noopener"><ExternalLink className="size-4" />View live site</a>}
           <div className="my-1 border-t border-line" />
@@ -66,7 +66,7 @@ export function SiteActions({ site, canManage, compact }: { site: SiteRow; canMa
             <button className={item} onClick={() => { if (confirm("Take this website offline? Visitors will no longer be able to see it.")) run(() => unpublishSite(site.id)); }}><CloudOff className="size-4" />Unpublish</button>
           </>}
           <button className={item} onClick={() => { const n = prompt("Rename website", site.name); if (n && n !== site.name) run(() => renameSite(site.id, n)); }}><Type className="size-4" />Rename</button>
-          <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/editor/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>
+          <button className={item} onClick={() => run(() => duplicateSite(site.id), (r) => router.push(`/app/edit/${r.siteId}`))}><Copy className="size-4" />Duplicate</button>
           <Link className={item} href={`/app/hosting/${site.id}`}><Globe className="size-4" />Server &amp; domain</Link>
           <Link className={item} href={`/app/analytics?site=${site.id}`}><BarChart3 className="size-4" />View analytics</Link>
           {canManage && site.status !== "archived" && <Link className={item} href={`/app/hosting/${site.id}?tab=handover`}><Handshake className="size-4" />Hand over to a client</Link>}

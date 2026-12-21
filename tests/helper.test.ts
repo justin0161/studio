@@ -35,14 +35,14 @@ describe("Work Office App's guide", () => {
 
   it("only links to pages that exist", () => {
     const hrefs = [...ARTICLES.flatMap((a) => a.links.map((l) => l.href)), ...HELP_PATHS];
-    for (const p of ["/app", "/app/create", "/app/apps", "/app/apps/bookings", "/app/hosting/x", "/editor/x"]) {
+    for (const p of ["/app", "/app/create", "/app/apps", "/app/apps/bookings", "/app/hosting/x", "/app/edit/x"]) {
       for (const t of pageHelp(p).tips) if (t.href) hrefs.push(t.href);
     }
     for (const h of new Set(hrefs)) expect(pageExists(h), h).toBe(true);
   });
 
   it("has something to say on every part of the app", () => {
-    for (const p of ["/app", "/app/create", "/app/templates", "/app/apps", "/app/apps/reviews/abc", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/team", "/app/billing", "/app/settings", "/editor/abc"]) {
+    for (const p of ["/app", "/app/create", "/app/templates", "/app/apps", "/app/apps/reviews/abc", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/team", "/app/billing", "/app/settings", "/app/edit/abc"]) {
       const h = pageHelp(p);
       expect(h.nudge.length, p).toBeGreaterThan(10);
       expect(h.where.length, p).toBeGreaterThan(3);

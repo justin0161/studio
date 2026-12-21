@@ -14,8 +14,8 @@ function boot(pathname: string, cookie: string, deviceDark = false): string | nu
 
 describe("dark mode", () => {
   it("themes the dashboard, account pages and admin only", () => {
-    for (const p of ["/app", "/app/templates", "/admin", "/login", "/signup", "/invite/abc"]) expect(THEMED_PATH.test(p), p).toBe(true);
-    for (const p of ["/", "/s/willow-bakery", "/preview/x", "/editor/x", "/application"]) expect(THEMED_PATH.test(p), p).toBe(false);
+    for (const p of ["/app", "/app/templates", "/app/edit/x", "/admin", "/login", "/signup", "/invite/abc"]) expect(THEMED_PATH.test(p), p).toBe(true);
+    for (const p of ["/", "/s/willow-bakery", "/preview/x", "/application"]) expect(THEMED_PATH.test(p), p).toBe(false);
   });
 
   it("applies the saved choice before the first paint", () => {

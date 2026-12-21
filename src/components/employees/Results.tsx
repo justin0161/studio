@@ -198,7 +198,7 @@ export function SeoOut({ e, data, siteId, canEdit, workId }: { e: Employee; data
             {state === "done" ? <Check className="size-4" /> : <Sparkles className="size-4" />}
             {state === "done" ? "Saved to your website" : state === "saving" ? "Saving…" : picked.size === 1 ? "Apply 1 page to my website" : `Apply ${picked.size} pages to my website`}
           </button>
-          {state === "done" && <span className="text-[13.5px] text-ink-2">Saved in your draft. <Link href={`/editor/${siteId}`} className="font-semibold text-accent hover:underline">Open the editor</Link> and publish to make it live.</span>}
+          {state === "done" && <span className="text-[13.5px] text-ink-2">Saved in your draft. <Link href={`/app/edit/${siteId}`} className="font-semibold text-accent hover:underline">Open the editor</Link> and publish to make it live.</span>}
           {state !== "idle" && state !== "saving" && state !== "done" && <span className="text-[13px] text-red-700">{state}</span>}
         </div>
       )}

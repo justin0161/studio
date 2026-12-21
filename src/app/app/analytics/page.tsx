@@ -155,7 +155,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               ? <a href={site.external ?? siteHref(site.slug)} target="_blank" rel="noopener" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open my website<ArrowUpRight className="size-4" /></a>
               : site.external
                 ? <Link href={`/app/connect/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Get the install code<ArrowRight className="size-4" /></Link>
-                : <Link href={`/editor/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open the editor to publish<ArrowRight className="size-4" /></Link>}
+                : <Link href={`/app/edit/${site.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Open the editor to publish<ArrowRight className="size-4" /></Link>}
             {live && days < 90 && <Link href="/app/analytics?days=90" className="inline-flex h-10 items-center rounded-xl px-4 text-[13.5px] font-medium text-ink-2 hover:bg-soft">Look at the last 90 days</Link>}
           </div>
         </div>

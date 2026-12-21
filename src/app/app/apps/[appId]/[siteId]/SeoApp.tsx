@@ -402,7 +402,7 @@ function StatusIcon({ status }: { status: CheckStatus }) {
 
 function FixLink({ fix, siteId, onTab }: { fix: NonNullable<SeoCheck["fix"]>; siteId: string; onTab: (t: Tab) => void }) {
   const cls = "inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] font-semibold text-accent hover:bg-accent-soft";
-  if (fix === "publish") return <Link href={`/editor/${siteId}`} className={cls}>Publish<ArrowRight className="size-3" /></Link>;
+  if (fix === "publish") return <Link href={`/app/edit/${siteId}`} className={cls}>Publish<ArrowRight className="size-3" /></Link>;
   if (fix === "domain") return <Link href={`/app/hosting/${siteId}?tab=domains`} className={cls}>Add domain<ArrowRight className="size-3" /></Link>;
   return <button type="button" onClick={() => onTab(fix)} className={cls}>Fix<ArrowRight className="size-3" /></button>;
 }

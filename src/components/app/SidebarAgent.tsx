@@ -14,7 +14,7 @@ export const teamInOrder = (fired: string[] = []) => {
 export { deskFor };
 
 /** Everything about your website is Maxxe's. */
-const WEBSITE_PATHS = ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates", "/app/apps", "/app/create"];
+const WEBSITE_PATHS = ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates", "/app/apps", "/app/create", "/app/edit"];
 
 /** The teammate whose work this page is, if any. */
 export const memberAt = (path: string): MemberId | null => {

@@ -61,7 +61,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     for (const a of ACTIONS) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
-      e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/editor/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
+      e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/app/edit/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
       e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} on your server`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting server domain publish backup files` });
     }
     for (const p of PAGES) e.push({ ...p, group: "Go to", words: p.label });

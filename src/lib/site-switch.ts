@@ -16,6 +16,8 @@ export function pathAfterSwitch(path: string): string {
   if (section === "workflows" && parts.length > 2 && parts[2] !== "new") return "/app/workflows";
   if (section === "hosting" && parts.length > 2) return "/app/hosting";
   if (section === "create" || section === "sites") return "/app";
+  // Editing one website and switching to another: open the new one's overview.
+  if (section === "edit") return "/app/website";
   if (!p.startsWith("/app")) return "/app";
   return p;
 }

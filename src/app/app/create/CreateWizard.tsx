@@ -207,7 +207,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", initialUrl
         if (r.ok) { router.push(`/app/apps/${app.id}/${json.siteId}?new=1`); return; }
       }
       if (mode === "url" || json.note) { setResult(json); setBusy(false); }
-      else router.push(`/editor/${json.siteId}?new=1`);
+      else router.push(`/app/edit/${json.siteId}?new=1`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setBusy(false);
@@ -264,7 +264,7 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", initialUrl
             </div>
           )}
           <div className="mt-8 flex flex-wrap gap-2">
-            <ButtonLink href={`/editor/${result.siteId}?new=1`} size="lg">See my new website <ArrowRight className="size-4" /></ButtonLink>
+            <ButtonLink href={`/app/edit/${result.siteId}?new=1`} size="lg">See my new website <ArrowRight className="size-4" /></ButtonLink>
           </div>
         </div>
       </div>

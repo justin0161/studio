@@ -85,7 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const plan: ManagerStep[] = [
     ext
       ? { id: "live", title: "Finish connecting your website", why: "Add the install code to your website so Work Office App can see your visitors and your messages arrive here.", minutes: 5, href: setup, cta: "Get the code", ask: "How do I connect my website?", done: live }
-      : { id: "live", title: "Put your website online", why: "People can only find you and send you messages once your website is live. Open the editor and press Publish.", minutes: 2, href: `/editor/${id}`, cta: "Open the editor", ask: "How do I put my website online?", done: live },
+      : { id: "live", title: "Put your website online", why: "People can only find you and send you messages once your website is live. Open the editor and press Publish.", minutes: 2, href: `/app/edit/${id}`, cta: "Open the editor", ask: "How do I put my website online?", done: live },
     { id: "brain", title: "Tell Morgan about your business", why: "Add your web address and Morgan reads your website for you: your services, prices, opening hours and contact details. Everything your team writes uses them.", minutes: 1, href: "/app/morgan?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Morgan about my business?", done: brainNotes > 0, scan: ext ? current.external ?? "" : "" },
     { id: "seo", title: "Get found on Google", why: "SEO Booster sets up every page for search in one click, so local customers can find you.", minutes: 2, href: appHref("seo"), cta: "Set up SEO Booster", ask: "How do I show up on Google?", done: appOn("seo") },
     { id: "reviews", title: "Add a reviews button to your website", why: "Reviews are what make new customers trust you. Happy customers can leave one straight from your website.", minutes: 3, href: appHref("reviews"), cta: "Add Reviews", ask: "How do I collect customer reviews?", done: appOn("reviews") },
@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       </a>
     ) : null)
     : (
-      <Link href={`/editor/${id}`} aria-label={`Edit ${current.name}`} className={frame}>
+      <Link href={`/app/edit/${id}`} aria-label={`Edit ${current.name}`} className={frame}>
         <Thumbnail aspect={0.625} scroll auto><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
         <ScanOverlay label={scanLabel} />
         <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/25 group-hover:opacity-100">

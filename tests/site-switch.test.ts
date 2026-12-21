@@ -17,7 +17,7 @@ describe("switching website", () => {
   it("opens the dashboard from the website list, the create screen and outside the app", () => {
     expect(pathAfterSwitch("/app/sites")).toBe("/app");
     expect(pathAfterSwitch("/app/create")).toBe("/app");
-    expect(pathAfterSwitch("/editor/x")).toBe("/app");
+    expect(pathAfterSwitch("/app/edit/x")).toBe("/app/website");
     expect(pathAfterSwitch("/app/leads/?filter=unread")).toBe("/app/leads");
   });
 

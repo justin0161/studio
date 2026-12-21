@@ -24,7 +24,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
       <div className="sticky top-0 z-[60] flex items-center justify-center gap-3 bg-ink px-4 py-1.5 text-xs text-white">
         <span className="rounded bg-white/15 px-1.5 py-0.5 font-medium">Draft preview</span>
         <span className="hidden sm:inline">Only people in your workspace can see this page.</span>
-        <a href={`/editor/${id}`} className="underline">Back to editor</a>
+        <a href={`/app/edit/${id}`} className="underline">Back to editor</a>
       </div>
       <SiteRenderer doc={doc} page={page} basePath={`/preview/${id}`} mode="preview" />
     </>

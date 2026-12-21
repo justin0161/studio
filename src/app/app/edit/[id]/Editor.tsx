@@ -1,6 +1,5 @@
 "use client";
 
-import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -159,7 +158,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   useEffect(() => {
     if (!ask || asked.current) return;
     asked.current = true;
-    window.history.replaceState(null, "", `/editor/${site.id}`);
+    window.history.replaceState(null, "", `/app/edit/${site.id}`);
     if (!canEdit) return;
     requestAnimationFrame(() => {
       setTab("ai"); setSheet(window.matchMedia("(max-width: 1023px)").matches);
@@ -168,7 +167,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   }, [ask, canEdit, chat, initialDoc, live, site.id]);
 
   // Drop ?new=1 so a refresh doesn't show the welcome again.
-  useEffect(() => { if (isNew) window.history.replaceState(null, "", `/editor/${site.id}`); }, [isNew, site.id]);
+  useEffect(() => { if (isNew) window.history.replaceState(null, "", `/app/edit/${site.id}`); }, [isNew, site.id]);
 
   const openTab = (t: Tab) => { setTab(t); setSheet(true); };
   /** Put the cursor in the AI chat, opening it first on smaller screens. */
@@ -449,10 +448,10 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   const iconBtn = "size-9 items-center justify-center rounded-xl text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
-    <div className="flex h-dvh flex-col overflow-clip bg-[#eeeef1]">
+    <div className="theme-light flex h-[calc(100dvh-var(--app-top))] flex-col overflow-clip bg-[#eeeef1] text-ink">
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
-        <Link href="/app" className={cn(iconBtn, "inline-flex")} title="Back to your websites" aria-label="Back to your websites"><ArrowLeft className="size-[18px]" /></Link>
+        <Link href="/app/website" className={cn(iconBtn, "inline-flex")} title="Back to My website" aria-label="Back to My website"><ArrowLeft className="size-[18px]" /></Link>
         <div className="min-w-0 ps-1">
           <p className="flex items-center gap-2 truncate text-[15px] font-semibold">
             <span className="truncate">{site.name}</span>
@@ -532,6 +531,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
+        {/* Tools and the AI chat on the left, next to the dashboard menu; the page you're editing on the right. */}
+        <aside className="hidden w-[360px] shrink-0 border-e border-line bg-panel lg:block 2xl:w-[400px]">{panel}</aside>
         <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
@@ -544,7 +545,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
           )}
           {canvas}
         </main>
-        <aside className="hidden w-[400px] shrink-0 border-s border-line bg-panel lg:block">{panel}</aside>
+
 
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
@@ -675,7 +676,6 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
           </div>
         </Modal>
       )}
-      <CaspaHelper aiLive={live} placement="editor" />
     </div>
   );
 }

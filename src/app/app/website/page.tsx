@@ -124,7 +124,7 @@ export default async function WebsiteHome() {
         </span>
       </a>
     )
-    : <SitePreview site={<SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" />} address={address} href={`/editor/${id}`} label={`Edit ${current.name}`} cta="Open editor" />;
+    : <SitePreview site={<SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" />} address={address} href={`/app/edit/${id}`} label={`Edit ${current.name}`} cta="Open editor" />;
 
   // What makes a website ready, ticked off from what has really happened.
   const anyVisits = all.length > 0;
@@ -132,8 +132,8 @@ export default async function WebsiteHome() {
     ...(ext
       ? [{ done: live, title: "Connect your website", text: "Add the install code", href: setup, icon: Code2 }]
       : [
-        { done: true, title: "Make your website", text: "Done", href: `/editor/${id}`, icon: Sparkles },
-        { done: live, title: "Put it online", text: "Open the editor and press Publish", href: `/editor/${id}`, icon: Rocket },
+        { done: true, title: "Make your website", text: "Done", href: `/app/edit/${id}`, icon: Sparkles },
+        { done: live, title: "Put it online", text: "Open the editor and press Publish", href: `/app/edit/${id}`, icon: Rocket },
         { done: !!domain, title: "Your own web address", text: "Like yourname.com", href: `/app/hosting/${id}`, icon: Globe },
       ]),
     { done: installs.length > 0, title: "Add an app", text: "Bookings, reviews, a shop window", href: "/app/apps", icon: Blocks },
@@ -156,7 +156,7 @@ export default async function WebsiteHome() {
       address: connected ? siteHost(connected) : (allDomains ?? []).find((x) => x.site_id === s.id)?.hostname ?? siteAddress(s.slug as string),
       status: connected ? (isLive ? "Connected" : "Not connected") : isLive ? "Live" : "Draft",
       live: isLive,
-      editHref: connected ? `/app/connect/${s.id}` : `/editor/${s.id}`,
+      editHref: connected ? `/app/connect/${s.id}` : `/app/edit/${s.id}`,
       preview: connected
         ? (photo
           // eslint-disable-next-line @next/next/no-img-element -- a picture from the owner's own website
@@ -169,7 +169,7 @@ export default async function WebsiteHome() {
   const tiles = [
     ext
       ? { href: setup, icon: Code2, title: "Install code", text: "Connect your website", color: "#0891b2", badge: 0 }
-      : { href: `/editor/${id}`, icon: Type, title: "Edit words and photos", text: "Click anything to change it", color: "#0891b2", badge: 0 },
+      : { href: `/app/edit/${id}`, icon: Type, title: "Edit words and photos", text: "Click anything to change it", color: "#0891b2", badge: 0 },
     { href: "/app/templates", icon: Palette, title: "Change the look", text: "Try a new theme in one click", color: "#7c3aed", badge: 0 },
     { href: "/app/apps", icon: Blocks, title: "Add an app", text: appsOn ? `${nf(appsOn)} switched on` : "Bookings, reviews and more", color: "#db2777", badge: 0 },
     ...(ext ? [] : [{ href: `/app/hosting/${id}`, icon: Globe, title: "Web address", text: domain ? domain.hostname : "Get your own .com", color: "#059669", badge: 0 }]),
@@ -214,7 +214,7 @@ export default async function WebsiteHome() {
                 <Link href={setup} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-ink px-4 text-[14px] font-semibold text-on-ink transition hover:bg-ink-hover"><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
                 <a href={ext} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-[14px] font-semibold ring-1 ring-inset ring-line transition hover:bg-soft"><ArrowUpRight className="size-4" />Visit</a>
               </> : <>
-                <Link href={`/editor/${id}`} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-ink px-4 text-[14px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-4" />Edit website</Link>
+                <Link href={`/app/edit/${id}`} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-ink px-4 text-[14px] font-semibold text-on-ink transition hover:bg-ink-hover"><Pencil className="size-4" />Edit website</Link>
                 {live
                   ? <a href={liveUrl} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-[14px] font-semibold ring-1 ring-inset ring-line transition hover:bg-soft"><ArrowUpRight className="size-4" />View live</a>
                   : <a href={`/preview/${id}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl px-4 text-[14px] font-semibold ring-1 ring-inset ring-line transition hover:bg-soft"><Eye className="size-4" />Preview</a>}
@@ -294,7 +294,7 @@ export default async function WebsiteHome() {
           </div>
           {live
             ? <span className="inline-flex h-10 items-center gap-1 rounded-xl px-2 text-[13px] font-medium ring-1 ring-inset ring-line"><span className="max-w-[12rem] truncate px-1">{address}</span><CopyLink url={liveUrl} /></span>
-            : !ext && <Link href={`/editor/${id}`} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Rocket className="size-4" />Publish it</Link>}
+            : !ext && <Link href={`/app/edit/${id}`} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Rocket className="size-4" />Publish it</Link>}
         </div>
       )}
 

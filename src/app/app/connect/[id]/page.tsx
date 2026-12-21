@@ -15,7 +15,7 @@ export default async function ConnectSitePage({ params }: { params: Promise<{ id
   const { id } = await params;
   const site = (await getWorkspaceSites()).find((s) => s.id === id);
   if (!site) notFound();
-  if (!site.external) redirect(`/editor/${id}`);
+  if (!site.external) redirect(`/app/edit/${id}`);
   const ctx = await getContext();
   const connected = Boolean(site.connected_at) && site.status === "published";
 

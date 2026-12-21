@@ -227,7 +227,7 @@ export type PageHelp = { where: string; nudge: string; tips: { text: string; hre
 /** What Morgan says on each part of the app. */
 export function pageHelp(path: string): PageHelp {
   const p = path.replace(/\/+$/, "");
-  if (p.startsWith("/editor/")) return {
+  if (p.startsWith("/app/edit/")) return {
     where: "the editor",
     nudge: "It looks like you're editing a website. Want a hand?",
     tips: [

@@ -101,7 +101,7 @@ type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavig
 function websiteEdit(props: Props): Group["items"] {
   const current = props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
   return current
-    ? [{ href: current.host ? `/app/connect/${current.id}` : `/editor/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
+    ? [{ href: current.host ? `/app/connect/${current.id}` : `/app/edit/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
     : props.canCreate ? [{ href: "/app/website/new", label: "Make my website", icon: Plus, match: ["/app/website/new", "/app/create"] }] : [];
 }
 
@@ -354,6 +354,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });
   else if (top === "create") crumbs.push({ label: "All websites", href: "/app/sites" }, { label: "New website" });
+  else if (top === "edit") crumbs.push({ label: "My website", href: "/app/website" }, { label: "Edit website" });
   else if (top === "templates") {
     crumbs.push({ label: "Themes Library", href: parts[2] ? "/app/templates" : undefined });
     const t = parts[2] && templates.find((x) => x.id === parts[2]);
@@ -537,10 +538,13 @@ export function AppShell(props: Props) {
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
           <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
-          <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
-            {props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
-            {props.children}
-          </main>
+          {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
+          {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
+            <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
+              {props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
+              {props.children}
+            </main>
+          )}
         </div>
       </div>
 
