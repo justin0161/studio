@@ -20,7 +20,7 @@ Never put them in code, in a `.env` file you commit, or in a chat. After you add
 
 1. Create a key at console.anthropic.com under API keys. Set a monthly spend limit under Billing.
 2. In Vercel, add `ANTHROPIC_API_KEY` for **Production** (and Preview if you test there). Redeploy.
-3. Check it: ask Ghozio something in the app. The answer should be about your business, not a sample.
+3. Check it: ask Morgan something in the app. The answer should be about your business, not a sample.
 
 ---
 

@@ -26,7 +26,7 @@ type Props = {
   preview: SocialPlan | null;
   work: WorkRow[];
   locked: boolean; guest: boolean; canEdit: boolean;
-  /** Whether live AI is switched on for Ghozio. */
+  /** Whether live AI is switched on for Work Office App. */
   live: boolean;
   siteId: string | null; workspaceId: string;
   /** Photos the owner added, in the order the brand kit uses. */
@@ -395,7 +395,7 @@ export function SocialStudio(props: Props) {
             {props.locked && kit && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <UpgradeLink e={e} plan={AI_TEAM_PLAN} />
-                {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2.5 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Ghozio Points</Link>}
+                {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex items-center gap-1.5 rounded-full bg-soft px-4 py-2.5 text-[14px] font-semibold text-ink hover:bg-black/[.06]">Upgrade with Work Office Points</Link>}
               </div>
             )}
           </div>
@@ -523,7 +523,7 @@ export function SocialStudio(props: Props) {
                   {busy === "trends" ? <Loader2 className="size-4 animate-spin" /> : <TrendingUp className="size-4" style={{ color: e.colors.rim }} />}{trends ? "Search trends again" : "What's trending?"}
                 </button>
               </div>
-              {!props.live && <p className="mt-2 px-1 text-[12px] text-ink-3">Trend search needs live AI, which isn&apos;t switched on for Ghozio yet.</p>}
+              {!props.live && <p className="mt-2 px-1 text-[12px] text-ink-3">Trend search needs live AI, which isn&apos;t switched on for Work Office App yet.</p>}
               {(ideas || trends) && (
                 <div className="mt-3 grid gap-4 lg:grid-cols-2">
                   {ideas && (

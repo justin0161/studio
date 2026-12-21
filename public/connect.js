@@ -1,6 +1,6 @@
-/* Ghozio install code for websites built elsewhere.
+/* Work Office App install code for websites built elsewhere.
  * Counts visits without cookies and, when switched on, adds a small "Message us" button whose
- * messages arrive in the owner's Ghozio enquiries. No personal data is stored in the browser. */
+ * messages arrive in the owner's Work Office App enquiries. No personal data is stored in the browser. */
 (function () {
   "use strict";
   var me = document.currentScript;

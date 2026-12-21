@@ -48,7 +48,7 @@ export function StudioHub({ mediaReady }: { mediaReady: boolean }) {
       {groups.length === 0 && (
         <div className="mt-8 rounded-2xl bg-panel px-5 py-10 text-center shadow-card">
           <p className="text-[15px] font-semibold">Nothing matches &quot;{q}&quot;</p>
-          <p className="mt-1 text-[13px] text-ink-3">Try another word, or ask Ghozio in the chat and the right teammate will help.</p>
+          <p className="mt-1 text-[13px] text-ink-3">Try another word, or ask Morgan in the chat and the right teammate will help.</p>
         </div>
       )}
 

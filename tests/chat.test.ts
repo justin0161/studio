@@ -12,7 +12,7 @@ describe("team chat: who does what", () => {
     expect(isChatMember("ziggy")).toBe(true);
     expect(isChatMember("bob")).toBe(false);
   });
-  it("lets Ghozio ask anyone, and teammates do their own jobs", () => {
+  it("lets Morgan ask anyone, and teammates do their own jobs", () => {
     expect(canDo("caspa", "social")).toBe(true);
     expect(canDo("ziggy", "social")).toBe(true);
     expect(canDo("ziggy", "email")).toBe(false);

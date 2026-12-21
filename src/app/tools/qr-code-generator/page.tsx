@@ -15,7 +15,7 @@ export const metadata: Metadata = articleMetadata(T, PATH, "website");
 export default function QrToolPage() {
   return (
     <ContentShell section={{ label: "Free tools", href: "/tools" }}>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Ghozio QR code generator", applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" }, description: T.description }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Work Office App QR code generator", applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" }, description: T.description }} />
       <section className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-8"><LaunchStepper slug={T.slug} /></section>
       <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10">
         <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#3a2fb4]">Free tool · No sign-up</p>
@@ -34,7 +34,7 @@ export default function QrToolPage() {
         path={PATH}
         crumbs={[{ label: "Free tools", href: "/tools" }]}
         ctaTitle="Need a website for that QR code to open?"
-        ctaText="Describe your business in a sentence and Ghozio builds the whole site, with a QR Codes app built in. Free to start."
+        ctaText="Describe your business in a sentence and Work Office App builds the whole site, with a QR Codes app built in. Free to start."
       />
     </ContentShell>
   );

@@ -51,7 +51,7 @@ type Props = {
   templates: PaletteTemplate[];
   /** How many themes there are in all. */
   templateTotal: number;
-  /** Hasn't seen the welcome intro yet, so Ghozio flies in and plays it. */
+  /** Hasn't seen the welcome intro yet, so Work Office App flies in and plays it. */
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
@@ -73,7 +73,7 @@ function useShortcutLabel() {
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 /**
- * One menu. The business comes first: Ghozio, the AI team and everything they look after.
+ * One menu. The business comes first: Work Office App, the AI team and everything they look after.
  * Your website is underneath, because it's one of the things the team runs for you.
  */
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
@@ -91,7 +91,7 @@ const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
   { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
 ];
-const POINTS: NavItem = { href: "/app/rewards", label: "Ghozio Points", icon: Ghost, match: ["/app/rewards"] };
+const POINTS: NavItem = { href: "/app/rewards", label: "Work Office Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
@@ -152,7 +152,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Ghozio home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Work Office App home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
@@ -268,7 +268,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Ghozio home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Work Office App home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -372,11 +372,11 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     crumbs.push({ label: "AI team", href: parts[2] ? "/app/employees" : undefined });
     const em = parts[2] ? employeeById(parts[2]) : undefined;
     if (em) crumbs.push({ label: em.name });
-  } else if (top === "ghozio") crumbs.push({ label: "Ghozio" });
+  } else if (top === "morgan") crumbs.push({ label: "Morgan" });
   else if (top === "notes") crumbs.push({ label: "My notes" });
   else if (top === "studio") crumbs.push({ label: "AI Studio", href: parts[2] ? "/app/studio" : undefined }, ...(parts[2] ? [{ label: studioTool(parts[2])?.name ?? "Tool" }] : []));
   else if (top === "leads") crumbs.push({ label: "Enquiries" });
-  else if (top === "rewards") crumbs.push({ label: "Ghozio Points" });
+  else if (top === "rewards") crumbs.push({ label: "Work Office Points" });
   else if (top === "learn") {
     crumbs.push({ label: "Learn", href: parts[2] ? "/app/learn" : undefined });
     const c = parts[2] && findCourse(parts[2]);
@@ -393,10 +393,10 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
 /** The business brain, always one click away: a little brain that thinks, with how much it knows. */
 function BrainButton({ count, compact }: { count: number; compact?: boolean }) {
   const path = usePathname();
-  const on = isActive(path, ["/app/ghozio?tab=brain"]);
+  const on = isActive(path, ["/app/morgan?tab=brain"]);
   const hint = count === 0 ? "Teach it about your business" : count === 1 ? "Knows 1 thing about your business" : `Knows ${count.toLocaleString("en-GB")} things about your business`;
   return (
-    <Link href="/app/ghozio?tab=brain" aria-label={`My business brain. ${hint}`} aria-current={on ? "page" : undefined}
+    <Link href="/app/morgan?tab=brain" aria-label={`My business brain. ${hint}`} aria-current={on ? "page" : undefined}
       data-tip={compact ? undefined : "My business brain"} data-tip-hint={compact ? undefined : hint} data-tip-side="bottom"
       className={cn("brain-btn relative flex items-center gap-1.5 rounded-lg transition", compact ? "p-1.5" : "h-9 pe-2.5 ps-1.5", on ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-soft hover:text-ink")}>
       <BrainArt className={compact ? "size-7" : "size-7"} />

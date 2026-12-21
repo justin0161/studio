@@ -3,7 +3,7 @@ import { ScanSearch } from "lucide-react";
 /**
  * Laid over a picture of the owner's website on Home: a faint grid, scanner corner marks and a glowing
  * line sweeping down it, so the website always looks like it's being looked after. The badge says only
- * what's true: when Ghozio last read the website, or that this is his view of it.
+ * what's true: when Morgan last read the website, or that this is his view of it.
  */
 export function ScanOverlay({ label }: { label: string }) {
   return (

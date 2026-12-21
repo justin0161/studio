@@ -42,7 +42,7 @@ export const GUIDES_FOUND: Article[] = [
         "Don't stuff pages with repeated keywords or create lots of near-identical pages for every town. Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies) call these out.",
         "Don't use a fake address on your Business Profile.",
       ] },
-      { cta: "Ghozio builds your site with a page per service, titles and descriptions for every page and a sitemap, so it's ready for Google from day one." },
+      { cta: "Work Office App builds your site with a page per service, titles and descriptions for every page and a sitemap, so it's ready for Google from day one." },
     ],
     faq: [
       { q: "Is it free to be on Google?", a: "Yes. Business Profiles, appearing in the normal search results and Search Console are all free. You only pay if you choose to run Google Ads." },
@@ -94,7 +94,7 @@ export const GUIDES_FOUND: Article[] = [
       ] },
       { h2: "Link it to your website" },
       { p: "Your profile's website link sends ready-to-buy visitors to you. Make sure your website shows the same name, address and phone number as your profile. This consistency helps both customers and search engines. See [local SEO for small businesses](/blog/local-seo-for-small-businesses)." },
-      { cta: "Need a website to link your profile to? Ghozio builds one from a sentence, with your contact details on every page." },
+      { cta: "Need a website to link your profile to? Work Office App builds one from a sentence, with your contact details on every page." },
     ],
     faq: [
       { q: "Is Google Business Profile free?", a: "Yes, completely free." },
@@ -140,7 +140,7 @@ export const GUIDES_FOUND: Article[] = [
       ] },
       { p: "See [getting links the honest way](/blog/backlinks-for-small-businesses)." },
       { tip: "Search for your main service and town on your phone. Who appears? What do their profiles and websites have that yours doesn't?" },
-      { cta: "Ghozio's SEO Booster app adds local business details for search engines, including your address, hours and (with the Reviews app) your rating." },
+      { cta: "Work Office App's SEO Booster app adds local business details for search engines, including your address, hours and (with the Reviews app) your rating." },
     ],
     faq: [
       { q: "Do I need an office to rank locally?", a: "No. Service-area businesses can appear in local results for the areas they serve, though being close to the searcher still matters." },
@@ -186,7 +186,7 @@ export const GUIDES_FOUND: Article[] = [
       ] } },
       { h2: "Preview before you publish" },
       { p: "Use our free [Google search preview tool](/tools/google-search-preview) to see how your title and description might look and whether they're likely to be cut off." },
-      { cta: "Ghozio's SEO Booster writes a title and description for every page from your own content, with a live Google preview so you can fine-tune them." },
+      { cta: "Work Office App's SEO Booster writes a title and description for every page from your own content, with a live Google preview so you can fine-tune them." },
     ],
     faq: [
       { q: "Do meta descriptions affect rankings?", a: "Google has said they aren't a direct ranking factor, but a good description can earn more clicks." },
@@ -234,7 +234,7 @@ export const GUIDES_FOUND: Article[] = [
         "Don't repeat keywords unnaturally. It reads badly and Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies) treat keyword stuffing as spam.",
       ] },
       { tip: "Focus on searches that show buying intent near you (\"emergency electrician Reading\") before broad ones (\"electricity\")." },
-      { cta: "Ghozio builds your website with a page for each service, named the way customers search, so you start in the right place." },
+      { cta: "Work Office App builds your website with a page for each service, named the way customers search, so you start in the right place." },
     ],
     faq: [
       { q: "Do I need a paid keyword tool?", a: "Not to start. Google's own suggestions and Search Console are free and enough for most small businesses." },
@@ -279,7 +279,7 @@ export const GUIDES_FOUND: Article[] = [
       { h2: "What about llms.txt and other tricks?" },
       { p: "You may see advice to add special files for AI tools. Some sites do, and it does no harm, but there's no evidence that any single file or trick guarantees AI mentions. Clear, helpful, accurate content is what matters." },
       { tip: "Ask an AI tool about your own business and your type of business in your area. What does it say? If details are wrong, check that your website and listings are clear and consistent." },
-      { cta: "Ghozio builds pages with clear headings, FAQs and business details that both people and search engines can read easily." },
+      { cta: "Work Office App builds pages with clear headings, FAQs and business details that both people and search engines can read easily." },
     ],
     faq: [
       { q: "Can I pay to appear in AI Overviews?", a: "Not in the AI-written answer itself. Google says AI Overviews draw on the same systems as normal search, so good, helpful content is the route." },
@@ -324,7 +324,7 @@ export const GUIDES_FOUND: Article[] = [
       { tip: "Only mark up what's actually visible on the page and true. Marking up fake reviews or hidden content is against Google's guidelines." },
       { h2: "What it won't do" },
       { p: "Structured data doesn't guarantee better rankings or special results. It's a helpful extra on top of a good website, not a replacement for one." },
-      { cta: "Ghozio's SEO Booster app adds structured data for your business automatically, including your address, hours and FAQs, and your rating if you use the Reviews app." },
+      { cta: "Work Office App's SEO Booster app adds structured data for your business automatically, including your address, hours and FAQs, and your rating if you use the Reviews app." },
     ],
     faq: [
       { q: "Is schema the same as structured data?", a: "People use the words interchangeably. Schema.org is the shared vocabulary most structured data uses." },
@@ -362,7 +362,7 @@ export const GUIDES_FOUND: Article[] = [
         "**Use good hosting.** Website builders host on fast networks. Cheap shared hosting can be slow.",
       ] },
       { tip: "Test the page your customers land on most, not just the homepage. Service pages and blog posts often matter more for search." },
-      { cta: "Ghozio websites are fast by design: images are optimised automatically and pages are served over a global network with HTTPS." },
+      { cta: "Work Office App websites are fast by design: images are optimised automatically and pages are served over a global network with HTTPS." },
     ],
     faq: [
       { q: "Does speed affect Google rankings?", a: "Page experience, including Core Web Vitals, is one of many things Google considers. Relevance and helpful content matter more, but a slow site loses visitors either way." },
@@ -402,7 +402,7 @@ export const GUIDES_FOUND: Article[] = [
         ["Tables overflow the screen", "Let them scroll sideways inside a box, or use lists instead."],
       ] } },
       { p: "A layout that adapts to any screen is called [responsive design](/glossary/responsive-design)." },
-      { cta: "Every Ghozio website is responsive: it adapts to phones, tablets and computers automatically, and you can preview each size in the editor." },
+      { cta: "Every Work Office App website is responsive: it adapts to phones, tablets and computers automatically, and you can preview each size in the editor." },
     ],
     related: ["/glossary/responsive-design", "/blog/how-to-make-your-website-faster", "/blog/website-accessibility-basics", "/blog/website-launch-checklist"],
   },
@@ -441,7 +441,7 @@ export const GUIDES_FOUND: Article[] = [
         "Pages not indexed: check they're useful, linked from other pages and not blocked.",
       ] },
       { tip: "Bing has a similar free tool, [Bing Webmaster Tools](https://www.bing.com/webmasters). You can import your site from Search Console." },
-      { cta: "Ghozio's SEO Booster lets you verify your site with Google and Bing by pasting one code, and keeps your sitemap up to date automatically." },
+      { cta: "Work Office App's SEO Booster lets you verify your site with Google and Bing by pasting one code, and keeps your sitemap up to date automatically." },
     ],
     faq: [
       { q: "Is Search Console the same as Google Analytics?", a: "No. Search Console is about Google Search: how people find you. Analytics tools measure what visitors do on your site." },
@@ -489,7 +489,7 @@ export const GUIDES_FOUND: Article[] = [
         "Publishing AI-written posts without checking and adding your own knowledge.",
         "Forgetting to link to your services.",
       ] },
-      { cta: "Ask Ghozio's AI to draft a post answering a customer question, then add your own experience and photos." },
+      { cta: "Ask Work Office App's AI to draft a post answering a customer question, then add your own experience and photos." },
     ],
     faq: [
       { q: "How often should I blog?", a: "Consistency matters more than frequency. One useful post a month is plenty for most small businesses." },
@@ -531,7 +531,7 @@ export const GUIDES_FOUND: Article[] = [
       { tip: "Ask: would this link make sense if search engines didn't exist? If it would send you real visitors, it's probably a good one." },
       { h2: "Link inside your own site too" },
       { p: "Internal links, from one page of your site to another, help visitors and search engines find your important pages. Link your homepage to services, services to each other and blog posts to the services they relate to. See Google's [link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable)." },
-      { cta: "Ghozio links your pages together automatically through menus and sections, so visitors and search engines can reach every page." },
+      { cta: "Work Office App links your pages together automatically through menus and sections, so visitors and search engines can reach every page." },
     ],
     related: ["/glossary/backlink", "/blog/local-seo-for-small-businesses", "/blog/how-to-get-your-business-on-google", "/blog/how-to-write-blog-posts-that-get-found"],
   },

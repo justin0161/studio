@@ -98,7 +98,7 @@ export function IndustryPicks({ current }: { current?: string }) {
           })}
           <li className="md:col-span-2">
             <a href={createHref(`A website for my ${industryPhrase(id)} business.`)} className="group flex items-center justify-between gap-3 rounded-2xl bg-[#151420] p-4 text-white transition hover:bg-[#2b2938]">
-              <span><span className="block text-[15px] font-semibold">{`Build a free website for your ${industryPhrase(id)} business`}</span><span className="block text-[13.5px] text-white/70">Describe it in a sentence and Ghozio builds it. Free plan, no card needed.</span></span>
+              <span><span className="block text-[15px] font-semibold">{`Build a free website for your ${industryPhrase(id)} business`}</span><span className="block text-[13.5px] text-white/70">Describe it in a sentence and Work Office App builds it. Free plan, no card needed.</span></span>
               <ArrowRight className="size-4 shrink-0 transition group-hover:translate-x-0.5" />
             </a>
           </li>

@@ -3,7 +3,7 @@ import { HIREABLE, firedFrom, isHireable } from "@/lib/employees/hires";
 import { TEAM } from "@/lib/employees/roster";
 
 describe("team hires", () => {
-  it("lets every teammate be hired or fired, but never Ghozio or Maxxe", () => {
+  it("lets every teammate be hired or fired, but never Work Office App or Maxxe", () => {
     expect(HIREABLE).toEqual(TEAM.map((m) => m.id).filter((id) => id !== "maxxe"));
     expect(isHireable("maxxe")).toBe(false);
     expect(isHireable("pip")).toBe(true);

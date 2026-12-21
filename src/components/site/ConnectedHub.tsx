@@ -4,7 +4,7 @@ import { contrastText } from "@/lib/site/theme";
 import { DOMAINS } from "@/lib/domains";
 
 /**
- * The Ghozio address of a connected website (one built elsewhere). The business's real pages live on
+ * The Work Office App address of a connected website (one built elsewhere). The business's real pages live on
  * its own website, so this is a short page pointing there. It also carries the apps the owner switched
  * on, so "Book now" or "Leave a review" links on their website can point here.
  */
@@ -21,7 +21,7 @@ export function ConnectedHub({ doc, name, url, host, showBranding }: { doc: Site
         {`Visit ${host}`}<ArrowUpRight className="size-4" />
       </a>
       {showBranding && (
-        <a href={DOMAINS ? DOMAINS.marketing.origin + "/" : "/"} className="mt-16 text-[12px] opacity-50 hover:opacity-80">Made with Ghozio</a>
+        <a href={DOMAINS ? DOMAINS.marketing.origin + "/" : "/"} className="mt-16 text-[12px] opacity-50 hover:opacity-80">Made with Work Office App</a>
       )}
     </main>
   );

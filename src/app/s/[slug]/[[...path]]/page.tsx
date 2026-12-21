@@ -106,7 +106,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
     );
   }
 
-  // Its Ghozio address is a small page pointing there, carrying the apps (bookings, reviews,
+  // Its Work Office App address is a small page pointing there, carrying the apps (bookings, reviews,
   // sign-ups) the owner switched on. Visits are only counted on the website itself.
   if (site.externalUrl) {
     return (

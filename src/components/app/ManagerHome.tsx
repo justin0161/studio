@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, Clock, Crown, Globe, Inbox, MessageCircle, PenLine, ScanSearch } from "lucide-react";
 import { askCaspa } from "@/components/helper/CaspaHelper";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { AskGhozioBar } from "@/components/helper/AskGhozioBar";
+import { AskMorganBar } from "@/components/helper/AskMorganBar";
 import { cn } from "@/lib/utils";
 
 /** One job in the marketing plan. `locked` names the plan it needs, when this account can't do it yet. */
@@ -17,11 +17,11 @@ export type ManagerStep = {
   minutes: number;
   href: string;
   cta: string;
-  /** What Ghozio is asked when someone wants him to explain this step. */
+  /** What Morgan is asked when someone wants him to explain this step. */
   ask: string;
   done: boolean;
   locked?: string;
-  /** For "Tell Ghozio about your business": ask for the web address right here (prefilled with this). */
+  /** For "Tell Morgan about your business": ask for the web address right here (prefilled with this). */
   scan?: string;
 };
 
@@ -31,14 +31,14 @@ type Props = {
   steps: ManagerStep[];
   unread: number;
   drafts: number;
-  /** Their website, being scanned, shown beside Ghozio on wide screens. */
+  /** Their website, being scanned, shown beside Morgan on wide screens. */
   preview?: ReactNode;
-  /** Shown between Ghozio and the plan: the team widgets. */
+  /** Shown between Morgan and the plan: the team widgets. */
   team?: ReactNode;
 };
 
 /**
- * Home: Ghozio says the one thing to do next, with a big button to do it and
+ * Home: Work Office App says the one thing to do next, with a big button to do it and
  * an offer to explain. Under him, the short plan he's working through with you.
  */
 export function ManagerHome({ firstName, siteName, steps, unread, drafts, preview, team }: Props) {
@@ -49,16 +49,16 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
 
   return (
     <div className="space-y-5">
-      {/* Ghozio and the one next step */}
+      {/* Morgan and the one next step */}
       <section className="relative isolate overflow-hidden rounded-[24px] bg-panel shadow-card">
         <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 -z-10 size-80 rounded-full bg-accent/[.07] blur-3xl" />
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-7 sm:p-8">
           <div className="flex items-center gap-3 sm:block">
             <EmployeeAvatar id="caspa" mood={next ? "happy" : "idle"} className="size-20 sm:size-32" />
-            <p className="text-[13px] font-medium text-ink-3 sm:hidden">Ghozio, your manager</p>
+            <p className="text-[13px] font-medium text-ink-3 sm:hidden">Morgan, your manager</p>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="hidden text-[13px] font-medium text-ink-3 sm:block">Ghozio, your manager</p>
+            <p className="hidden text-[13px] font-medium text-ink-3 sm:block">Morgan, your manager</p>
             {next ? (
               <>
                 {/* Where you are: one segment per step, so it's always clear how far there is to go */}
@@ -76,7 +76,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
                 {next.scan !== undefined && <ScanAsk initial={next.scan} />}
                 <div className={cn("mt-5 flex flex-wrap items-center gap-2", next.scan !== undefined && "mt-3")}>
                   {next.scan !== undefined ? (
-                    <Link href="/app/ghozio?tab=brain" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-1 text-[13.5px] font-medium text-ink-2 hover:text-ink">
+                    <Link href="/app/morgan?tab=brain" className="inline-flex h-9 items-center gap-1.5 rounded-xl px-1 text-[13.5px] font-medium text-ink-2 hover:text-ink">
                       <PenLine className="size-4" />No website? Add notes yourself
                     </Link>
                   ) : (
@@ -98,7 +98,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href="/app/employees/social" className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-[14.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><PenLine className="size-4" />Plan this week&apos;s posts</Link>
                   <button type="button" onClick={() => askCaspa("What should I do next to get more customers?")} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[14px] font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:text-ink">
-                    <MessageCircle className="size-4" />Ask Ghozio
+                    <MessageCircle className="size-4" />Ask Morgan
                   </button>
                 </div>
               </>
@@ -109,7 +109,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
 
         {/* Help is always one sentence away */}
         <div className="border-t border-line/80 px-5 py-4 sm:px-8">
-          <AskGhozioBar suggestions={next ? [next.ask, "What does each AI teammate do?", "How do I get more customers?"] : ["How do I get more customers?", "What should I post this week?", "How do I reply to an enquiry?"]} />
+          <AskMorganBar suggestions={next ? [next.ask, "What does each AI teammate do?", "How do I get more customers?"] : ["How do I get more customers?", "What should I post this week?", "How do I reply to an enquiry?"]} />
         </div>
 
         {/* Things waiting for you right now */}
@@ -162,7 +162,7 @@ export function ManagerHome({ firstName, siteName, steps, unread, drafts, previe
   );
 }
 
-/** The web address box on Home: Ghozio opens the business brain and starts reading straight away. */
+/** The web address box on Home: Morgan opens the business brain and starts reading straight away. */
 function ScanAsk({ initial }: { initial: string }) {
   const router = useRouter();
   const [url, setUrl] = useState(initial);
@@ -171,7 +171,7 @@ function ScanAsk({ initial }: { initial: string }) {
     <form className="mt-5 max-w-xl" onSubmit={(e) => {
       e.preventDefault();
       if (!url.trim()) { setError("Type your web address first, like yourbusiness.co.uk"); return; }
-      router.push(`/app/ghozio?tab=brain&scan=${encodeURIComponent(url.trim())}#scan`);
+      router.push(`/app/morgan?tab=brain&scan=${encodeURIComponent(url.trim())}#scan`);
     }}>
       <div className="flex flex-col gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line/70 focus-within:ring-2 focus-within:ring-accent sm:flex-row">
         <label className="relative flex-1">

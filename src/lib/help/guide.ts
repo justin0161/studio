@@ -1,4 +1,4 @@
-// Ghozio's help guide. Every answer describes something that exists in the app today,
+// Work Office App's help guide. Every answer describes something that exists in the app today,
 // and every link points at a real page. The same text grounds the AI helper when a
 // Claude API key is configured, so the two never disagree.
 import { LEARN_ON, POINTS_ON } from "@/lib/features";
@@ -10,7 +10,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "create", title: "Make a new website",
     words: "create new website build make start ai generate describe prompt business wizard first site",
-    answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Ghozio builds a full website in about a minute, and you can change anything afterwards.",
+    answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Work Office App builds a full website in about a minute, and you can change anything afterwards.",
     links: [{ label: "Make a website", href: "/app/create" }],
   },
   {
@@ -58,7 +58,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "domain", title: "Use your own domain",
     words: "domain custom domain own address www dns records registrar godaddy namecheap 123-reg cloudflare connect point",
-    answer: "Open **Domains** (custom domains need a paid plan). Type your domain, then log in where you bought it, open its DNS settings and copy in the records Ghozio shows you. Ghozio checks the records for you. If it says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct.",
+    answer: "Open **Domains** (custom domains need a paid plan). Type your domain, then log in where you bought it, open its DNS settings and copy in the records Work Office App shows you. Work Office App checks the records for you. If it says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct.",
     links: [{ label: "Domains", href: "/app/domains" }],
   },
   {
@@ -88,7 +88,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "bookings", title: "Let customers book appointments",
     words: "booking bookings appointment appointments calendar schedule book now slots hours services availability reservation",
-    answer: "Install **Bookings**. Add your services and opening hours, and a Book now button appears on your website. Visitors pick a service, day and time, and bookings show in the app where you confirm or cancel them. Two people can never book the same slot. Ghozio doesn't send confirmation emails yet, so contact customers yourself or use Automations.",
+    answer: "Install **Bookings**. Add your services and opening hours, and a Book now button appears on your website. Visitors pick a service, day and time, and bookings show in the app where you confirm or cancel them. Two people can never book the same slot. Work Office App doesn't send confirmation emails yet, so contact customers yourself or use Automations.",
     links: [{ label: "Bookings", href: "/app/apps/bookings" }],
   },
   {
@@ -117,10 +117,10 @@ const ALL_ARTICLES: Article[] = [
   },
 
   {
-    id: "brain", title: "Teach Ghozio your business",
+    id: "brain", title: "Teach Morgan your business",
     words: "brain business brain teach notes facts prices opening hours tone voice remember learn about my business knowledge",
     answer: "Open **My business brain** and press **Add a note**. Write down things like your prices, opening hours, what makes you different and how you like to talk to customers. You can also upload a text file, or tell me in chat: start with \"Remember that…\". Your AI team reads these notes before they write anything for you.",
-    links: [{ label: "My business brain", href: "/app/ghozio?tab=brain" }],
+    links: [{ label: "My business brain", href: "/app/morgan?tab=brain" }],
   },
   {
     id: "social", title: "Plan your social media posts",
@@ -155,7 +155,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "ai-limits", title: "AI generations and demo mode",
     words: "ai generations limit allowance demo mode api key claude usage quota how many credits",
-    answer: "Each plan includes a monthly number of AI generations and edits, shown on **Plan & billing**. Until the platform has a Claude API key, Ghozio runs in demo mode: websites and edits come from built-in designs and rules, which are free and don't count towards your allowance.",
+    answer: "Each plan includes a monthly number of AI generations and edits, shown on **Plan & billing**. Until the platform has a Claude API key, Work Office App runs in demo mode: websites and edits come from built-in designs and rules, which are free and don't count towards your allowance.",
     links: [{ label: "Plan & billing", href: "/app/billing" }],
   },
   {
@@ -177,10 +177,10 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Settings", href: "/app/settings" }],
   },
   {
-    id: "points", title: "Ghozio Points",
+    id: "points", title: "Work Office Points",
     words: "points caspa points rewards reward earn spend credits ghost credits referral refer friend invite link bonus feedback redeem unlock extra website slot",
-    answer: "You earn **Ghozio Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Ghozio Points** in the sidebar.",
-    links: [{ label: "Ghozio Points", href: "/app/rewards" }],
+    answer: "You earn **Work Office Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Work Office Points** in the sidebar.",
+    links: [{ label: "Work Office Points", href: "/app/rewards" }],
   },
   {
     id: "learn", title: "Lessons and courses",
@@ -224,7 +224,7 @@ export function searchGuide(question: string, limit = 2): Article[] {
 
 export type PageHelp = { where: string; nudge: string; tips: { text: string; href?: string; ask?: string }[] };
 
-/** What Ghozio says on each part of the app. */
+/** What Morgan says on each part of the app. */
 export function pageHelp(path: string): PageHelp {
   const p = path.replace(/\/+$/, "");
   if (p.startsWith("/editor/")) return {
@@ -289,8 +289,8 @@ export function pageHelp(path: string): PageHelp {
     tips: [{ text: "Get found on Google", href: "/app/apps/seo" }],
   };
   if (p === "/app/rewards") return {
-    where: "Ghozio Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
-    tips: [{ text: "How do I earn more points?", ask: "How do Ghozio Points work?" }, { text: "Make another website", href: "/app/create" }],
+    where: "Work Office Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
+    tips: [{ text: "How do I earn more points?", ask: "How do Work Office Points work?" }, { text: "Make another website", href: "/app/create" }],
   };
   if (p === "/app/learn") return {
     where: "Learn", nudge: "Pick a course and I'll teach you, step by step. New here? Start with Your first website.",
@@ -299,7 +299,7 @@ export function pageHelp(path: string): PageHelp {
   if (p === "/app/billing") return { where: "billing", nudge: "Questions about plans? Ask away.", tips: [{ text: "How do AI generations work?", ask: "How do AI generations and demo mode work?" }] };
   if (p === "/app/settings") return { where: "settings", nudge: "Need to change your password or name? It's all here.", tips: [] };
   return {
-    where: "your dashboard", nudge: "Hi, I'm Ghozio! Click me any time you need a hand.",
+    where: "your dashboard", nudge: "Hi, I'm Morgan! Click me any time you need a hand.",
     tips: [
       { text: "Make a new website", href: "/app/create" },
       { text: "Add bookings, reviews and more", href: "/app/apps" },

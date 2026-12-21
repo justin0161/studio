@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/ai-team/dex", destination: "/ai-team/ace", permanent: true },
       { source: "/ai-team/scout", destination: "/ai-team/ace", permanent: true },
+      // The manager was renamed Morgan.
+      { source: "/ai-team/ghozio", destination: "/ai-team/morgan", permanent: true },
     ];
   },
   async headers() {

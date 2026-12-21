@@ -41,7 +41,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
   if (list.length === 0) throw new Error("No workspace found for this account.");
   const current = list.find((m) => m.workspaces!.id === profile?.current_workspace_id) ?? list[0];
 
-  // A plan bought with Ghozio Points has run out: move the workspace back to Free before anything reads its plan.
+  // A plan bought with Work Office Points has run out: move the workspace back to Free before anything reads its plan.
   const until = current.workspaces!.points_plan_until;
   if (until && Date.parse(until) <= Date.now() && current.workspaces!.id === profile?.current_workspace_id) {
     const { data: planId } = await supabase.rpc("refresh_points_plan");
@@ -50,7 +50,7 @@ export const getContext = cache(async (): Promise<AppContext> => {
 
   const [{ data: plan }, { data: slots }] = await Promise.all([
     supabase.from("plans").select("*").eq("id", current.workspaces!.plan_id).single(),
-    // Extra website slots bought with Ghozio Points (the database limit counts them too).
+    // Extra website slots bought with Work Office Points (the database limit counts them too).
     supabase.from("workspace_rewards").select("amount").eq("workspace_id", current.workspaces!.id).eq("reward", "website_slot"),
   ]);
   const bonusSlots = (slots ?? []).reduce((n, r) => n + Number(r.amount || 0), 0);

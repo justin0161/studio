@@ -130,12 +130,12 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
 
   const push = useCallback((e: NewEntry) => setLog((l) => [...l, { ...e, id: ++ids.current } as Entry]), []);
 
-  // The reply or quiz Ghozio is waiting on, if any.
+  // The reply or quiz Morgan is waiting on, if any.
   let pending: number | null = null;
   for (const e of log) if (e.kind === "step" && interactive(steps[e.i]) && !answered[e.i]) pending = e.i;
   const typing = busy > 0 || (pending === null && !complete && pos < steps.length && steps[pos].t !== "reply");
 
-  // Reveal the lesson one message at a time, pausing whenever Ghozio asks something.
+  // Reveal the lesson one message at a time, pausing whenever Morgan asks something.
   useEffect(() => {
     if (pending !== null || complete || busy > 0) return;
     if (pos >= steps.length) {
@@ -166,7 +166,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
     return () => window.removeEventListener("keydown", onKey);
   }, [zoom]);
 
-  /** Ghozio answers after a short "typing" pause. */
+  /** Morgan answers after a short "typing" pause. */
   const caspaSays = useCallback((e: NewEntry, ms: number) => {
     setBusy((b) => b + 1);
     window.setTimeout(() => { push(e); setBusy((b) => b - 1); }, reduce ? 80 : ms);
@@ -214,8 +214,8 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
           <GhostCharacter mood={typing ? "think" : mood} look={{ x: 0.2, y: 0.1 }} className="size-8" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-semibold">Ghozio</p>
-          <p className="truncate text-[12.5px] text-ink-3" aria-live="polite">{typing ? "Ghozio is typing…" : "Your teacher"}</p>
+          <p className="text-[14.5px] font-semibold">Morgan</p>
+          <p className="truncate text-[12.5px] text-ink-3" aria-live="polite">{typing ? "Morgan is typing…" : "Your teacher"}</p>
         </div>
         <div className="min-w-0 shrink-0 text-end sm:shrink">
           <p className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-accent">{`Lesson ${index + 1} of ${total}`}</p>
@@ -272,7 +272,7 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
 
       <div className="border-t border-line/80 p-3 sm:px-5">
         {replyStep && pending !== null ? (
-          <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Reply to Ghozio">
+          <div className="flex flex-wrap justify-end gap-2" role="group" aria-label="Reply to Morgan">
             {replyStep.options.map((o) => (
               <button key={o} onClick={() => chooseReply(pending!, o)}
                 className="h-10 rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink transition hover:bg-ink-hover active:translate-y-px">{o}</button>
@@ -280,8 +280,8 @@ function LessonChat({ courseId, lesson, index, total, next, onDone, onOpen, onRe
           </div>
         ) : (
           <form onSubmit={ask} className="flex items-center gap-2">
-            <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} aria-label="Ask Ghozio a question"
-              placeholder="Ask Ghozio a question…" className="h-11 min-w-0 flex-1 rounded-xl bg-soft px-4 text-[14px] outline-none ring-1 ring-inset ring-line transition placeholder:text-ink-3 focus:bg-panel focus:ring-accent" />
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} aria-label="Ask Morgan a question"
+              placeholder="Ask Morgan a question…" className="h-11 min-w-0 flex-1 rounded-xl bg-soft px-4 text-[14px] outline-none ring-1 ring-inset ring-line transition placeholder:text-ink-3 focus:bg-panel focus:ring-accent" />
             <button type="submit" disabled={!question.trim()} aria-label="Send"
               className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink text-on-ink transition hover:bg-ink-hover disabled:opacity-40"><ArrowUp className="size-5" /></button>
           </form>

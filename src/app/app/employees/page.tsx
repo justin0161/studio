@@ -23,7 +23,7 @@ type Item = { key: string; e: Employee; title: string; detail: string; href: str
 export default async function EmployeesPage({ searchParams }: { searchParams: Promise<{ view?: string; with?: string }> }) {
   const sp = await searchParams;
   // The old team chat: each teammate's chat is now at the top of their own page.
-  if (sp.view === "chat") redirect(isChatMember(sp.with) ? chatFor(sp.with) : "/app/ghozio");
+  if (sp.view === "chat") redirect(isChatMember(sp.with) ? chatFor(sp.with) : "/app/morgan");
   const ctx = await getContext();
   const supabase = await createClient();
   const editor = canEdit(ctx.role);
@@ -113,13 +113,13 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             {!unlocked ? (
               <>
                 <p className="mt-3 max-w-md text-[15.5px] leading-relaxed text-white/75">
-                  {`Your AI team comes with the ${AI_TEAM_PLAN} plan. Meet them below, then upgrade to put them to work. Ghozio is here to help on every plan.`}
+                  {`Your AI team comes with the ${AI_TEAM_PLAN} plan. Meet them below, then upgrade to put them to work. Morgan is here to help on every plan.`}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href="/app/billing#plans" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-[#14082f] transition hover:bg-white/90">
                     {`Upgrade to ${AI_TEAM_PLAN}`}<ArrowRight className="size-4" />
                   </Link>
-                  {POINTS_ON && !ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Ghozio Points</Link>}
+                  {POINTS_ON && !ctx.isGuest && <Link href="/app/rewards" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/15">Use Work Office Points</Link>}
                 </div>
               </>
             ) : (<>
@@ -157,7 +157,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
               return (
                 <li key={m.id}>
                   {m.id === "caspa"
-                    ? <Link href="/app/ghozio" aria-label={`${m.name}, ${m.title}`} className={tile}>{inner}</Link>
+                    ? <Link href="/app/morgan" aria-label={`${m.name}, ${m.title}`} className={tile}>{inner}</Link>
                     : <Link href={deskOf(m)} aria-label={`${m.name}, ${m.title}: ${m.short}`} className={tile}>{inner}</Link>}
                 </li>
               );
@@ -226,7 +226,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
             return (
               <div key={m.id} className="group relative flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-pop">
                 {caspa
-                  ? <Link href="/app/ghozio" className="relative flex items-end gap-4 px-5 pb-4 pt-5">{head}</Link>
+                  ? <Link href="/app/morgan" className="relative flex items-end gap-4 px-5 pb-4 pt-5">{head}</Link>
                   : <Link href={deskOf(m)} className="relative flex items-end gap-4 px-5 pb-4 pt-5">{head}</Link>}
                 <p className="px-5 text-[14px] leading-snug text-ink-2">{m.about}</p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-5 pb-5 pt-5">
@@ -236,7 +236,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
                   <span className="flex flex-wrap gap-2">
                     <Link href={chatFor(m.id)} aria-label={`Chat with ${m.name}`} className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-black/[.06]"><MessageCircle className="size-3.5" />Chat</Link>
                     {caspa ? (
-                      <Link href="/app/ghozio" className={btn} style={grad}>Ask Ghozio<ArrowRight className="size-3.5" /></Link>
+                      <Link href="/app/morgan" className={btn} style={grad}>Ask Morgan<ArrowRight className="size-3.5" /></Link>
                     ) : m.jobs.length ? jobsOf(m).map((j) => (
                       <Link key={j.id} href={`/app/employees/${j.id}`} className={btn} style={grad}>{j.label}<ArrowRight className="size-3.5" /></Link>
                     )) : m.id === "maxxe" ? (

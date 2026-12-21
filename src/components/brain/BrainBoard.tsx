@@ -94,7 +94,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
 
   return (
     <div className="space-y-6">
-      {/* Ghozio reads the website */}
+      {/* Morgan reads the website */}
       {editable && <WebsiteScanner siteId={currentSiteId} defaultUrl={scanUrl} autoUrl={autoScan} onSaved={scanned} onSee={seeWebsite} />}
 
       {/* What it is, and how full it is */}
@@ -115,12 +115,12 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
               You can add as much as you like. For each job they read the notes that matter most for it, about 3,000 words at a time.{" "}
               Tip: in any chat, start a message with &quot;Remember that&quot; and it&apos;s saved here.
             </p>
-            {!teamUnlocked && <p className="mt-3 text-[13px] text-ink-3">Ghozio uses your business brain on every plan. The rest of the team comes with the Business plan.</p>}
+            {!teamUnlocked && <p className="mt-3 text-[13px] text-ink-3">Work Office App uses your business brain on every plan. The rest of the team comes with the Business plan.</p>}
             {editable && (
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button onClick={() => add()}><Plus className="size-4" />Add a note</Button>
                 <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={pending}><FileUp className="size-4" />Upload a text file</Button>
-                <Link href="/app/ghozio" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Tell Ghozio in chat</Link>
+                <Link href="/app/morgan" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Tell Morgan in chat</Link>
                 <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
               </div>
             )}

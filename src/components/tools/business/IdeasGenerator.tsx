@@ -77,7 +77,7 @@ export function IdeasGenerator() {
 
       <NextSteps
         title={top ? `Ready to test your idea? Get ${top.title.toLowerCase()} online this week.` : "Ready to test your idea? Put it online this week."}
-        text="A simple website is the quickest way to see if people want what you offer. Ghozio builds one from a sentence, free, with enquiry and booking forms built in. Already trading with a website? Connect it."
+        text="A simple website is the quickest way to see if people want what you offer. Work Office App builds one from a sentence, free, with enquiry and booking forms built in. Already trading with a website? Connect it."
         prompt={top ? `A website for a new ${top.title.toLowerCase()} business. ${top.site}` : "A website for my new business."}
       />
     </div>

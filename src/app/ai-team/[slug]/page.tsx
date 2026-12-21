@@ -21,14 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return {};
   const m = memberById(p.id)!;
   const path = `/ai-team/${p.slug}`;
-  const image = { url: `/og/ai-team-${p.slug}.png`, width: 1200, height: 630, alt: `${m.name}, ${p.role} from Ghozio` };
+  const image = { url: `/og/ai-team-${p.slug}.png`, width: 1200, height: 630, alt: `${m.name}, ${p.role} from Work Office App` };
   return {
-    title: { absolute: `${p.seoTitle} | Ghozio` },
+    title: { absolute: `${p.seoTitle} | Work Office App` },
     description: p.description,
-    keywords: [p.role, `${p.role} for small business`, `AI ${m.title.toLowerCase()}`, "AI employee", "AI team", "Ghozio", m.name],
+    keywords: [p.role, `${p.role} for small business`, `AI ${m.title.toLowerCase()}`, "AI employee", "AI team", "Work Office App", m.name],
     metadataBase: DOMAINS?.marketing,
     alternates: { canonical: path },
-    openGraph: { title: p.seoTitle, description: p.description, type: "website", url: path, siteName: "Ghozio", images: [image] },
+    openGraph: { title: p.seoTitle, description: p.description, type: "website", url: path, siteName: "Work Office App", images: [image] },
     twitter: { card: "summary_large_image", title: p.seoTitle, description: p.description, images: [image.url] },
     robots: { index: true, follow: true },
   };
@@ -61,13 +61,13 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
     {
       "@context": "https://schema.org", "@type": "WebPage", name: p.seoTitle, description: p.description, url: abs(self), dateModified: p.updated, inLanguage: "en-GB",
       primaryImageOfPage: abs(`/og/ai-team-${p.slug}.png`),
-      about: { "@type": "Service", name: `${m.name}, ${p.role}`, serviceType: p.role, description: p.lede, provider: { "@type": "Organization", name: "Ghozio", url: abs(home) }, audience: { "@type": "BusinessAudience", audienceType: "Small businesses" } },
+      about: { "@type": "Service", name: `${m.name}, ${p.role}`, serviceType: p.role, description: p.lede, provider: { "@type": "Organization", name: "Work Office App", url: abs(home) }, audience: { "@type": "BusinessAudience", audienceType: "Small businesses" } },
       speakable: { "@type": "SpeakableSpecification", cssSelector: ["#lede", "#glance"] },
     },
     { "@context": "https://schema.org", "@type": "HowTo", name: `How ${m.name} works`, description: p.lede, step: p.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.text })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Ghozio", item: abs(home) },
+      { "@type": "ListItem", position: 1, name: "Work Office App", item: abs(home) },
       { "@type": "ListItem", position: 2, name: "AI team", item: abs(hub) },
       { "@type": "ListItem", position: 3, name: m.name, item: abs(self) },
     ] },
@@ -87,7 +87,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[1.1fr_.9fr] lg:pb-24">
             <div>
               <nav aria-label="Breadcrumb" className="text-[13px] text-[#77748a]">
-                <a href={home} className="hover:text-[#151420]">Ghozio</a><span className="mx-2">/</span>
+                <a href={home} className="hover:text-[#151420]">Work Office App</a><span className="mx-2">/</span>
                 <a href={hub} className="hover:text-[#151420]">AI team</a><span className="mx-2">/</span>
                 <span className="text-[#4a4658]">{m.name}</span>
               </nav>
@@ -97,7 +97,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
               <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.045em] text-balance sm:text-[3.6rem]">{p.h1}</h1>
               <p id="lede" className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-[#4a4658]">{p.lede}</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{caspa ? "Start free with Ghozio" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
+                <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{caspa ? "Start free with Work Office App" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
                 <a href="#how" className="inline-flex h-12 items-center rounded-full bg-white px-5 text-[15px] font-semibold text-[#151420] ring-1 ring-black/10 transition hover:ring-black/20">{`How ${m.name} works`}</a>
               </div>
               <p className="mt-4 text-[13.5px] text-[#77748a]">{caspa ? "Free plan, no card needed." : `Comes with the ${AI_TEAM_PLAN} plan. Start with a free website, no card needed.`}</p>
@@ -130,8 +130,8 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
           <div aria-hidden className="pointer-events-none absolute -end-32 top-0 size-[28rem] rounded-full opacity-40 blur-3xl" style={{ background: c.from }} />
           <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live preview</p>
-            <h2 id="at-work" className="mt-4 text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{caspa ? "Ghozio runs the whole team" : `Watch ${m.name} at work`}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-white/70">{caspa ? "Every teammate has one job, and Ghozio keeps them all on track. Here's each of them doing theirs, for a made-up florist." : `This is the job ${m.name} does for you, shown for a made-up business. You check everything before it goes out.`}</p>
+            <h2 id="at-work" className="mt-4 text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{caspa ? "Work Office App runs the whole team" : `Watch ${m.name} at work`}</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-white/70">{caspa ? "Every teammate has one job, and Work Office App keeps them all on track. Here's each of them doing theirs, for a made-up florist." : `This is the job ${m.name} does for you, shown for a made-up business. You check everything before it goes out.`}</p>
             {caspa ? (
               <ul className="theme-light mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {TEAM.map((t) => (
@@ -303,8 +303,8 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
         </section>
 
         <StartCta
-          title={caspa ? "Start free. Ghozio's ready when you are." : `Put ${m.name} to work for your business.`}
-          text={caspa ? "Build your website from one sentence, and Ghozio learns your business from it." : `Build your free website first, so ${m.name} learns your business. The AI team comes with the ${AI_TEAM_PLAN} plan.`}
+          title={caspa ? "Start free. Work Office App's ready when you are." : `Put ${m.name} to work for your business.`}
+          text={caspa ? "Build your website from one sentence, and Morgan learns your business from it." : `Build your free website first, so ${m.name} learns your business. The AI team comes with the ${AI_TEAM_PLAN} plan.`}
           label={caspa ? "Start free" : "Build my free website"}
           href={start}
         />

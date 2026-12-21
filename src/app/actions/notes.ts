@@ -52,7 +52,7 @@ export async function orderNotes(ids: string[]): Promise<Result> {
 }
 
 /**
- * Ghozio's look through your own notes (this workspace only), for his chat on any page.
+ * Morgan's look through your own notes (this workspace only), for his chat on any page.
  * Only clear matches come back, since the question may be about something else entirely.
  */
 export async function askMyNotes(question: string): Promise<{ id: string; body: string; color: NoteColor; updated_at: string }[]> {

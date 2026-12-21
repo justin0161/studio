@@ -21,7 +21,7 @@ export const PRESS_ITEMS: PressItem[] = [
   ...SWITCH_GUIDES.map((g) => ({
   id: g.slug,
   kind: "Guide" as const,
-  title: g.closed ? `Ghozio publishes a guide for former ${g.service} users` : `Ghozio publishes a guide for ${g.service} users before the ${g.date} shutdown`,
+  title: g.closed ? `Work Office App publishes a guide for former ${g.service} users` : `Work Office App publishes a guide for ${g.service} users before the ${g.date} shutdown`,
   summary: g.description,
   published: g.published,
   href: marketingHref(`/alternatives/${g.slug}`),

@@ -11,7 +11,7 @@ import catalogList from "@/i18n/catalog.json";
 
 export const maxDuration = 60;
 
-// Only Ghozio's own interface text can be translated here: anything that isn't
+// Only Work Office App's own interface text can be translated here: anything that isn't
 // in the build-time catalog is ignored, so this can't be used as a general
 // translation service. Results are cached in memory and shared, since they are
 // produced on the server and not supplied by users.

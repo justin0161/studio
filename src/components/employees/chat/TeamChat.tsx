@@ -95,7 +95,7 @@ export function TeamChat(props: Props) {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Something went wrong. Please try again."); setMessages((m) => m.filter((x) => x.id !== temp.id)); setText(body); return; }
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...(j.user ? [j.user] : [temp]), ...(j.replies ?? [])]);
-      // What they did can change the page below the chat (a new draft, what Ghozio knows): keep it up to date.
+      // What they did can change the page below the chat (a new draft, what Morgan knows): keep it up to date.
       router.refresh();
     } catch {
       setError("You seem to be offline. Check your connection and try again.");
@@ -168,7 +168,7 @@ export function TeamChat(props: Props) {
           <p className="text-[14px] font-semibold">{`${m.name} works on the ${AI_TEAM_PLAN} plan.`}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold text-white" style={{ background: grad }}><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
-            <Link href="/app/ghozio" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Chat with Ghozio</Link>
+            <Link href="/app/morgan" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Chat with Morgan</Link>
           </div>
         </div>
       ) : (
@@ -232,7 +232,7 @@ function Card({ card, props }: { card: ChatCard; props: Props }) {
   if (card.type === "upgrade") return (
     <div className="flex flex-wrap gap-2">
       <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-white"><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
-      {POINTS_ON && !props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Ghozio Points</Link>}
+      {POINTS_ON && !props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Work Office Points</Link>}
     </div>
   );
   if (card.type === "links") return (

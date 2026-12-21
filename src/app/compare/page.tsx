@@ -5,15 +5,15 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { DOMAINS, marketingHref } from "@/lib/domains";
 import { COMPARISONS } from "@/lib/compare";
 
-const TITLE = "Compare Ghozio with other website builders";
-const DESCRIPTION = "Honest side-by-side comparisons of Ghozio and other ways to build a small business website, including where the others are the better choice.";
+const TITLE = "Compare Work Office App with other website builders";
+const DESCRIPTION = "Honest side-by-side comparisons of Work Office App and other ways to build a small business website, including where the others are the better choice.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   metadataBase: DOMAINS?.marketing,
   alternates: { canonical: "/compare" },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/compare", siteName: "Ghozio" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/compare", siteName: "Work Office App" },
   robots: { index: true, follow: true },
 };
 
@@ -25,8 +25,8 @@ export default function CompareIndex() {
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-24">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">Compare</p>
-          <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">How Ghozio compares</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Fair, side-by-side comparisons with other ways to build a website. We say where the others are the better choice, and what Ghozio can&apos;t do yet.</p>
+          <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">How Work Office App compares</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Fair, side-by-side comparisons with other ways to build a website. We say where the others are the better choice, and what Work Office App can&apos;t do yet.</p>
         </section>
         <section className="mx-auto grid max-w-6xl gap-4 px-5 pb-20 sm:px-8 md:grid-cols-2">
           {COMPARISONS.map((c) => (

@@ -1,4 +1,4 @@
-// The prospect report: Ghozio reads a business's public website and shows, honestly, what could be
+// The prospect report: Morgan reads a business's public website and shows, honestly, what could be
 // winning them more customers and which AI teammate would help. Pure functions only: the pages
 // have already been fetched safely, so everything here is easy to test. Page text is untrusted data.
 import { parse } from "node-html-parser";

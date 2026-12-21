@@ -4,7 +4,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root, .theme-light {
-  /* Ghozio: crisp zinc neutrals, near-black ink and one vivid violet. */
+  /* Work Office App: crisp zinc neutrals, near-black ink and one vivid violet. */
   --frame: #0c0c11;
   --bg: #f4f4f5;
   --canvas: #ffffff;
@@ -388,7 +388,7 @@ body {
 @keyframes a-down { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes a-pop { 0% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: none; } }
 
-/* ---------------------------------------------------------------- the Ghozio ghost */
+/* ---------------------------------------------------------------- the Morgan ghost */
 @keyframes gh-float { 0%, 100% { transform: translateY(.6px); } 50% { transform: translateY(-1.4px); } }
 @keyframes gh-blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.1); } }
 @keyframes gh-look { 0%, 30%, 100% { transform: translateX(0); } 38%, 60% { transform: translateX(-.9px); } 68%, 88% { transform: translateX(.9px); } }
@@ -477,7 +477,7 @@ body {
 @keyframes studio-drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes studio-orb { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.12); } }
 
-/* ---------------------------------------------------------------- Ghozio helper */
+/* ---------------------------------------------------------------- Morgan helper */
 @keyframes helper-pop { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes helper-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes helper-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
@@ -499,14 +499,14 @@ body {
   .caspa-helper .helper-z { animation: helper-z 2.4s ease-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .caspa-helper .helper-z { opacity: 1; } }
-/* The little Ghozio in the sidebar's "Ask Ghozio" item. */
+/* The little Morgan in the sidebar's "Ask Morgan" item. */
 @keyframes helper-float-sm { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-2.5px) rotate(3deg); } }
 .caspa-mini .helper-blink { transform-box: view-box; }
 @media (prefers-reduced-motion: no-preference) {
   .caspa-mini .helper-body { animation: helper-float-sm 3.6s ease-in-out infinite; }
   .caspa-mini .helper-blink { animation: helper-blink 5.2s ease-in-out infinite; }
 }
-/* Lift Ghozio above sticky save bars so it never covers a Save button. */
+/* Lift Morgan above sticky save bars so it never covers a Save button. */
 html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes points-pop { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(-26px); } }
 
@@ -518,7 +518,7 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 /* Right-to-left languages: directional icons point the other way. */
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right, .lucide-corner-down-left, .lucide-panel-left-close, .lucide-panel-left-open) { scale: -1 1; }
 
-/* Learn: Ghozio bobs gently, chat messages rise in, typing dots pulse. */
+/* Learn: Morgan bobs gently, chat messages rise in, typing dots pulse. */
 @keyframes caspa-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes learn-msg { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes learn-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
@@ -533,7 +533,7 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .theme-moon { opacity: 0; transform: rotate(90deg) scale(.4); }
 .theme-sun, .theme-moon { transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .25s ease; transform-origin: center; }
 
-/* Welcome intro: Ghozio's flight, the sparkle trail and the video card. */
+/* Welcome intro: Morgan's flight, the sparkle trail and the video card. */
 @keyframes intro-veil { from { opacity: 0; } to { opacity: 1; } }
 @keyframes intro-spark {
   0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
@@ -803,5 +803,5 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 @keyframes tw-hired { 0% { transform: scale(.4); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes tw-burst { 0% { transform: translate(0, 0) scale(.4); opacity: 1; } 100% { transform: translate(var(--bx), var(--by)) scale(1); opacity: 0; } }
 
-/* A note Ghozio found for you: lifted, straightened and glowing. */
+/* A note Morgan found for you: lifted, straightened and glowing. */
 .sticky-note.note-found { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #9b6bff, 0 18px 40px -14px rgba(90, 72, 224, .55); }

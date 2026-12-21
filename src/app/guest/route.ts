@@ -5,7 +5,7 @@ import { safeNext } from "@/lib/utils";
 import { requestOrigin } from "@/lib/domains";
 
 // Starts a private guest session (Supabase anonymous sign-in) so people can try
-// Ghozio without creating an account. Each guest gets their own workspace,
+// Work Office App without creating an account. Each guest gets their own workspace,
 // protected by the same Row Level Security as normal accounts.
 export async function GET(request: NextRequest) {
   const next = safeNext(request.nextUrl.searchParams.get("next"));

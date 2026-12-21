@@ -37,7 +37,7 @@ export default async function PressArticle({ params }: { params: Promise<{ slug:
         eyebrow="Announcement"
         schemaType="NewsArticle"
         ctaTitle="Try it for yourself"
-        ctaText="Describe your business in a sentence and Ghozio builds your website, then gives you the tools to run it. Free to start."
+        ctaText="Describe your business in a sentence and Work Office App builds your website, then gives you the tools to run it. Free to start."
       />
     </ContentShell>
   );

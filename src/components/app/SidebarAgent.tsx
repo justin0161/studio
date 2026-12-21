@@ -2,7 +2,7 @@
 import { TEAM, type Member, type MemberId } from "@/lib/employees/roster";
 import { DESK, deskFor } from "@/lib/employees/desks";
 
-/** The order the team sits in the sidebar, under Ghozio. */
+/** The order the team sits in the sidebar, under Work Office App. */
 export const SIDEBAR_ORDER: MemberId[] = ["dot", "pip", "ziggy", "penny", "millie", "bruno", "ace", "maxxe"];
 
 /** The team in the sidebar's order, without anyone who's been let go. */

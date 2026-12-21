@@ -24,7 +24,7 @@ import { siteHost } from "@/lib/connect";
 
 export const metadata: Metadata = { title: "Home" };
 
-/** Home: Ghozio's next step, the AI team at work and the plan. */
+/** Home: Work Office App's next step, the AI team at work and the plan. */
 export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view } = await searchParams;
   // The list of websites moved to its own page.
@@ -47,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
     // A saved week of social posts (trend reports are kept in the same table).
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("employee", "social").not("title", "like", "Trends for%"),
-    // When Ghozio last read this website (for the badge on its picture).
+    // When Morgan last read this website (for the badge on its picture).
     supabase.from("business_brain").select("updated_at").eq("workspace_id", ctx.workspace.id).eq("site_id", id).eq("kind", "website").order("updated_at", { ascending: false }).limit(1),
     // Drafts waiting, per job, for the team widgets.
     supabase.from("employee_work").select("employee").eq("site_id", id).eq("status", "ready").limit(1000),
@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   ]);
   const brain = await brainP;
   const lastRead = readQ.data?.[0]?.updated_at as string | undefined;
-  const scanLabel = lastRead ? `Read by Ghozio · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Ghozio's view";
+  const scanLabel = lastRead ? `Read by Work Office App · ${new Date(lastRead).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : "Work Office App's view";
 
   const doc = normalizeDoc(siteQ.data?.draft);
   const live = current.status === "published";
@@ -79,14 +79,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     if (who) readyBy[who] = (readyBy[who] ?? 0) + 1;
   }
 
-  // Ghozio's plan: the jobs that get the website live and win customers, in the order a beginner should do them.
+  // Work Office App's plan: the jobs that get the website live and win customers, in the order a beginner should do them.
   const appOn = (appId: string) => installs.some((a) => a.app!.id === appId && a.on);
   const appHref = (appId: string) => (installs.some((a) => a.app!.id === appId) ? `/app/apps/${appId}/${id}` : `/app/apps/${appId}`);
   const plan: ManagerStep[] = [
     ext
-      ? { id: "live", title: "Finish connecting your website", why: "Add the install code to your website so Ghozio can see your visitors and your messages arrive here.", minutes: 5, href: setup, cta: "Get the code", ask: "How do I connect my website?", done: live }
+      ? { id: "live", title: "Finish connecting your website", why: "Add the install code to your website so Work Office App can see your visitors and your messages arrive here.", minutes: 5, href: setup, cta: "Get the code", ask: "How do I connect my website?", done: live }
       : { id: "live", title: "Put your website online", why: "People can only find you and send you messages once your website is live. Open the editor and press Publish.", minutes: 2, href: `/editor/${id}`, cta: "Open the editor", ask: "How do I put my website online?", done: live },
-    { id: "brain", title: "Tell Ghozio about your business", why: "Add your web address and Ghozio reads your website for you: your services, prices, opening hours and contact details. Everything your team writes uses them.", minutes: 1, href: "/app/ghozio?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Ghozio about my business?", done: brainNotes > 0, scan: ext ? current.external ?? "" : "" },
+    { id: "brain", title: "Tell Morgan about your business", why: "Add your web address and Morgan reads your website for you: your services, prices, opening hours and contact details. Everything your team writes uses them.", minutes: 1, href: "/app/morgan?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Morgan about my business?", done: brainNotes > 0, scan: ext ? current.external ?? "" : "" },
     { id: "seo", title: "Get found on Google", why: "SEO Booster sets up every page for search in one click, so local customers can find you.", minutes: 2, href: appHref("seo"), cta: "Set up SEO Booster", ask: "How do I show up on Google?", done: appOn("seo") },
     { id: "reviews", title: "Add a reviews button to your website", why: "Reviews are what make new customers trust you. Happy customers can leave one straight from your website.", minutes: 3, href: appHref("reviews"), cta: "Add Reviews", ask: "How do I collect customer reviews?", done: appOn("reviews") },
     { id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN },
@@ -115,7 +115,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   return (
     <div className="animate-fade-up">
-      {/* Ghozio and the one thing to do next */}
+      {/* Morgan and the one thing to do next */}
       <ManagerHome firstName={firstName} siteName={current.name} steps={plan} unread={unread} drafts={team ? drafts : 0} preview={scanning}
         // The team, each acting out their job, with a switch to hire or fire them.
         team={<>

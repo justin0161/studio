@@ -14,7 +14,7 @@ const isHere = (path: string, m: Member) => memberAt(path) === m.id;
 
 /**
  * The whole team as little ghosts in the sidebar. Click one to go to their page, where
- * tabs along the top lead to every part of their work. Ghozio's page is his chat and
+ * tabs along the top lead to every part of their work. Morgan's page is his chat and
  * everything he knows about your business.
  */
 export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: string; variant: "panel" | "rail"; onNavigate?: () => void; fired?: string[] }) {
@@ -28,7 +28,7 @@ export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: s
       <>
         <li aria-hidden className="my-1 h-px w-6 bg-line" />
         <li className="flex flex-col items-center gap-1">
-          <Link href="/app/ghozio" aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} aria-current={path === "/app/ghozio" ? "page" : undefined} className={cls(path === "/app/ghozio")}>
+          <Link href="/app/morgan" aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={`${CASPA.name} · ${CASPA.title}`} data-tip-hint={CASPA.short} aria-current={path === "/app/morgan" ? "page" : undefined} className={cls(path === "/app/morgan")}>
             <EmployeeAvatar id="caspa" still className={face} />
           </Link>
           {team.map((m) => {
@@ -60,8 +60,8 @@ export function SidebarTeam({ path, variant, onNavigate, fired = [] }: { path: s
       </div>
       <ul className="space-y-0.5">
         <li>
-          <Link href="/app/ghozio" onClick={onNavigate} aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
-            aria-current={path === "/app/ghozio" ? "page" : undefined} className={cn(row, path === "/app/ghozio" ? "bg-soft" : "hover:bg-soft/70")}>
+          <Link href="/app/morgan" onClick={onNavigate} aria-label={`${CASPA.name}, ${CASPA.title}`} data-tip={CASPA.short} data-tip-side="right"
+            aria-current={path === "/app/morgan" ? "page" : undefined} className={cn(row, path === "/app/morgan" ? "bg-soft" : "hover:bg-soft/70")}>
             <EmployeeAvatar id="caspa" still className={face} />
             {label(CASPA.name, CASPA.title)}
           </Link>

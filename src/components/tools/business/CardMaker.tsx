@@ -142,7 +142,7 @@ export function CardMaker() {
 
       <NextSteps
         title="Your card needs a website to point to."
-        text="Most people check a business online after they get a card. Ghozio builds yours in about a minute, with a free web address you can print on the card today. Already have a site? Connect it."
+        text="Most people check a business online after they get a card. Work Office App builds yours in about a minute, with a free web address you can print on the card today. Already have a site? Connect it."
         prompt={`A website for ${c.business.trim() || "my business"}${c.tagline.trim() ? `, ${c.tagline.trim()}` : ""}${c.address.trim() ? `, based at ${c.address.trim()}` : ""}.`}
       />
     </div>

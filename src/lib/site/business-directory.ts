@@ -1,4 +1,4 @@
-// Every kind of business Ghozio has themes for, grouped the way people think about them.
+// Every kind of business Work Office App has themes for, grouped the way people think about them.
 // Each entry is [what people call it, the industry key that powers its themes].
 // Several entries can share an industry (e.g. "Cafés" and "Coffee shops").
 

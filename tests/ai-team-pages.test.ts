@@ -13,7 +13,7 @@ describe("AI team landing pages", () => {
     for (const p of [...TEAM_PAGES, { ...TEAM_HUB, seoTitle: TEAM_HUB.title, faq: [1, 2, 3, 4, 5], steps: [1, 2, 3], related: [] }]) {
       expect(p.description.length, p.description).toBeGreaterThanOrEqual(140);
       expect(p.description.length, p.description).toBeLessThanOrEqual(160);
-      expect(p.seoTitle.length + " | Ghozio".length, p.seoTitle).toBeLessThanOrEqual(70);
+      expect(p.seoTitle.length + " | Work Office App".length, p.seoTitle).toBeLessThanOrEqual(70);
       expect(p.faq.length).toBeGreaterThanOrEqual(5);
       expect(p.steps.length).toBe(3);
     }

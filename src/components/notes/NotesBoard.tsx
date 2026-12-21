@@ -29,7 +29,7 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
   const [adding, setAdding] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
-  // What Ghozio found for the last question: those notes light up on the board.
+  // What Morgan found for the last question: those notes light up on the board.
   const [found, setFound] = useState<string[] | null>(null);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const pending = useRef(new Map<string, string>());
@@ -164,10 +164,10 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-3"><Lock className="size-3.5" />Only you can see these. Ghozio reads them for you; the rest of your AI team never does.</p>
+        <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-3"><Lock className="size-3.5" />Only you can see these. Morgan reads them for you; the rest of your AI team never does.</p>
         <p className="text-[13px] tabular-nums text-ink-3">{notes.length === 1 ? "1 note" : `${notes.length} notes`}</p>
       </div>
-      <AskGhozio notes={notes} onFound={setFound} />
+      <AskMorgan notes={notes} onFound={setFound} />
       {error && <p role="alert" className="mb-4 rounded-xl bg-bad-soft px-3.5 py-2.5 text-[13.5px] text-bad">{error}</p>}
 
       <div className="notes-board rounded-[28px] p-4 ring-1 ring-inset ring-line sm:p-8">
@@ -253,11 +253,11 @@ export function NotesBoard({ initial, hand }: { initial: PersonalNote[]; hand: s
 }
 
 /**
- * Ghozio, at the top of the board: he has read every note, so you can ask him about
+ * Morgan, at the top of the board: he has read every note, so you can ask him about
  * them. Answers come straight from what you wrote (no AI needed); the notes he used
  * light up on the board. He can also be asked from his button anywhere in the app.
  */
-function AskGhozio({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: string[] | null) => void }) {
+function AskMorgan({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: string[] | null) => void }) {
   const [q, setQ] = useState("");
   const [answer, setAnswer] = useState<{ q: string; hits: NoteMatch[] } | null>(null);
   const written = notes.filter((n) => n.body.trim()).length;
@@ -279,15 +279,15 @@ function AskGhozio({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: s
   };
 
   return (
-    <section aria-label="Ask Ghozio about your notes" className="relative mb-5 overflow-hidden rounded-[22px] bg-panel p-4 shadow-card ring-1 ring-inset ring-accent/10 sm:p-5">
+    <section aria-label="Ask Morgan about your notes" className="relative mb-5 overflow-hidden rounded-[22px] bg-panel p-4 shadow-card ring-1 ring-inset ring-accent/10 sm:p-5">
       <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-56 rounded-full bg-[radial-gradient(circle,rgba(155,107,255,.16),transparent_65%)]" />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex items-center gap-3 sm:block">
           <EmployeeAvatar id="caspa" mood={answer?.hits.length ? "happy" : "idle"} className="size-14 shrink-0 sm:size-20" />
-          <p className="text-[12.5px] font-medium text-ink-3 sm:hidden">Ghozio, your manager</p>
+          <p className="text-[12.5px] font-medium text-ink-3 sm:hidden">Morgan, your manager</p>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="hidden text-[12.5px] font-medium text-ink-3 sm:block">Ghozio, your manager</p>
+          <p className="hidden text-[12.5px] font-medium text-ink-3 sm:block">Morgan, your manager</p>
           <p className="mt-0.5 text-[15.5px] font-semibold leading-snug tracking-[-0.01em]">
             {written === 0
               ? "Write anything on a note and I'll remember it. Later, just ask me."
@@ -295,7 +295,7 @@ function AskGhozio({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: s
           </p>
           <form onSubmit={ask} className="mt-3 flex items-center gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line transition focus-within:bg-panel focus-within:ring-2 focus-within:ring-accent">
             <MessageCircle className="ms-2 size-4 shrink-0 text-accent" />
-            <label htmlFor="ask-notes" className="sr-only">Ask Ghozio about your notes</label>
+            <label htmlFor="ask-notes" className="sr-only">Ask Morgan about your notes</label>
             <input id="ask-notes" value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} autoComplete="off" disabled={written === 0}
               placeholder={written === 0 ? "Add a note first" : "e.g. what was the supplier's number?"}
               className="min-w-0 flex-1 bg-transparent py-1.5 text-[14.5px] outline-none placeholder:text-ink-3 disabled:cursor-not-allowed" />
@@ -338,7 +338,7 @@ function AskGhozio({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: s
   );
 }
 
-/** The words Ghozio matched, marked in the note. */
+/** The words Work Office App matched, marked in the note. */
 function Highlight({ text, words }: { text: string; words: string[] }) {
   if (!words.length) return <>{text}</>;
   const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");

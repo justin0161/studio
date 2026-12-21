@@ -5,15 +5,15 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { DOMAINS, marketingHref, PRESS, pressHref } from "@/lib/domains";
 import { PRESS_ITEMS, pressDate } from "@/lib/press";
 
-const TITLE = "Ghozio Press: news, announcements and guides";
-const DESCRIPTION = "The latest news from Ghozio, the AI website builder for small businesses and agencies, plus guides for people whose website builder is closing down.";
+const TITLE = "Work Office App Press: news, announcements and guides";
+const DESCRIPTION = "The latest news from Work Office App, the AI website builder for small businesses and agencies, plus guides for people whose website builder is closing down.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   metadataBase: PRESS ?? DOMAINS?.marketing,
   alternates: { canonical: pressHref() },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: pressHref(), siteName: "Ghozio" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: pressHref(), siteName: "Work Office App" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
   robots: { index: true, follow: true },
 };
@@ -40,9 +40,9 @@ export default function PressPage() {
 
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-16 sm:px-8 sm:pt-24">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">Ghozio Press</p>
-          <h1 className="mt-4 max-w-3xl text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.045em] text-balance sm:text-[4rem]">News from Ghozio</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Announcements, product news and guides from the team building Ghozio, where small businesses build their website with AI and run their business from it.</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">Work Office App Press</p>
+          <h1 className="mt-4 max-w-3xl text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.045em] text-balance sm:text-[4rem]">News from Work Office App</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Announcements, product news and guides from the team building Work Office App, where small businesses build their website with AI and run their business from it.</p>
         </section>
 
         {lead && (
@@ -81,8 +81,8 @@ export default function PressPage() {
 
         <section className="mx-auto max-w-6xl px-5 pb-20 pt-4 sm:px-8">
           <div className="rounded-[28px] bg-[#f6f5f2] p-8 sm:p-12">
-            <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em]">About Ghozio</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#4a4658]">Ghozio is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
+            <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em]">About Work Office App</h2>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#4a4658]">Work Office App is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
             <a href={marketingHref("/about")} className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline">More about us<ArrowRight className="size-4" /></a>
           </div>
         </section>

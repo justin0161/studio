@@ -2,7 +2,7 @@
 // Pure functions (picking the notes that matter for a job, finding an answer, splitting big files), so they're easy to test.
 
 export const BRAIN_KINDS = [
-  { id: "website", label: "From your website", hint: "What Ghozio learned by reading your website.", ask: "What's your web address? Ghozio can read your website for you." },
+  { id: "website", label: "From your website", hint: "What Morgan learned by reading your website.", ask: "What's your web address? Morgan can read your website for you." },
   { id: "about", label: "About us", hint: "Your story, what makes you different, where you work.", ask: "What's your story, and why do customers choose you?" },
   { id: "products", label: "Products & prices", hint: "What you sell, what it costs, what's included.", ask: "What do you sell, and what does each thing cost?" },
   { id: "faq", label: "Customer questions", hint: "Questions customers ask, with your answers.", ask: "What do customers ask you most, and what do you tell them?" },
@@ -94,7 +94,7 @@ export function brainAnswer(entries: BrainEntry[], question: string): { entry: B
 
 /** "Remember that we're closed on Mondays" → "We're closed on Mondays". */
 export function rememberText(text: string): string | null {
-  const m = text.trim().match(/^(?:(?:please|hey ghozio|ghozio)[\s,]+)?(?:can you\s+)?(?:remember|note|make a note(?: of)?|note down|write down|don'?t forget|keep in mind|for (?:future )?reference|fyi|(?:save|store|keep) (?:this|that)(?: for later| in your (?:memory|brain))?|add (?:this )?to (?:my|your|the) (?:business )?brain)\b(?:\s+that)?[\s:,-]*([\s\S]{4,})$/i);
+  const m = text.trim().match(/^(?:(?:please|hey morgan|morgan|hey ghozio|ghozio)[\s,]+)?(?:can you\s+)?(?:remember|note|make a note(?: of)?|note down|write down|don'?t forget|keep in mind|for (?:future )?reference|fyi|(?:save|store|keep) (?:this|that)(?: for later| in your (?:memory|brain))?|add (?:this )?to (?:my|your|the) (?:business )?brain)\b(?:\s+that)?[\s:,-]*([\s\S]{4,})$/i);
   if (!m) return null;
   const t = m[1].trim().replace(/^that\s+/i, "");
   // "Don't forget to reply to my review" is a job, not a fact.

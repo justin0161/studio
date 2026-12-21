@@ -3,7 +3,7 @@ import { FEEDBACK_KINDS, REFERRAL_RE, fmtPoints } from "@/lib/points";
 import { ARTICLES, pageHelp, searchGuide } from "@/lib/help/guide";
 import { POINTS_ON } from "@/lib/features";
 
-describe("Ghozio Points", () => {
+describe("Work Office Points", () => {
   it("accepts only well-formed referral codes", () => {
     expect(REFERRAL_RE.test("abcdefgh")).toBe(true);
     expect(REFERRAL_RE.test("ab")).toBe(false);
@@ -19,7 +19,7 @@ describe("Ghozio Points", () => {
     expect(Object.keys(FEEDBACK_KINDS).sort()).toEqual(["idea", "love", "other", "problem"]);
   });
 
-  it("Ghozio explains points only while they're switched on", () => {
+  it("Morgan explains points only while they're switched on", () => {
     if (POINTS_ON) expect(searchGuide("how do caspa points work")[0]?.id).toBe("points");
     else expect(ARTICLES.some((x) => x.id === "points")).toBe(false);
     expect(pageHelp("/app/rewards")).toBeTruthy();

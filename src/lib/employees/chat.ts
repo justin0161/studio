@@ -37,7 +37,7 @@ export type WebsiteWant = (typeof WEBSITE_WANTS)[number];
 export const isWebsiteWant = (v: unknown): v is WebsiteWant => typeof v === "string" && (WEBSITE_WANTS as readonly string[]).includes(v);
 export type ActionKind = ChatAction["kind"];
 
-/** Whose job each thing is. Ghozio, the manager, can ask anyone. */
+/** Whose job each thing is. Morgan, the manager, can ask anyone. */
 export const OWNER: Record<ActionKind, MemberId> = {
   enquiry: "pip", review: "millie", social: "ziggy", email: "penny", seo: "ace", competitors: "ace", reception: "dot", ads: "ace", workflows: "bruno", website: "maxxe", status: "bruno",
 };
@@ -58,7 +58,7 @@ export const CHIPS: Record<MemberId, string[]> = {
 
 /** What each teammate says when you open their chat for the first time. */
 export const INTRO: Record<MemberId, string> = {
-  caspa: "Hi, I'm Ghozio, your manager. Ask me anything about Ghozio or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on.",
+  caspa: "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on.",
   pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
@@ -98,7 +98,7 @@ export function pasted(text: string): string | undefined {
   return rest.length >= 20 ? rest.slice(0, 3000) : undefined;
 }
 
-/** "What do you know about my business?": Ghozio answers from the business brain. */
+/** "What do you know about my business?": Morgan answers from the business brain. */
 export function isBrainQuestion(text: string) {
   return /\bwhat (do|did) you (know|remember)\b|\bwhat have you (learn(ed|t)|remembered)\b|\bwhat'?s in (my|your|the) (business )?brain\b/i.test(text);
 }
@@ -170,7 +170,7 @@ export function adTopic(text: string): string {
   return /^(my|our|the)?\s*(business|website|company|shop)$/i.test(topic) ? "" : topic.slice(0, 200);
 }
 
-/** A short "what's waiting" summary, said by Ghozio or Bruno. */
+/** A short "what's waiting" summary, said by Morgan or Bruno. */
 export function statusText(s: { enquiries: number; reviews: number; drafts: number; seoLeft: number | null }): string {
   const parts: string[] = [];
   if (s.drafts) parts.push(s.drafts === 1 ? "1 draft is ready for you to check" : `${s.drafts} drafts are ready for you to check`);

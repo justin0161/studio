@@ -66,7 +66,7 @@ export async function setOnDuty(employee: "enquiry" | "review", onDuty: boolean)
   return { ok: true };
 }
 
-/** Hire or fire a teammate for the whole workspace. Ghozio stays whatever happens. */
+/** Hire or fire a teammate for the whole workspace. Work Office App stays whatever happens. */
 export async function setHired(member: string, hired: boolean): Promise<ActionResult> {
   if (!isHireable(member)) return { ok: false, error: "Unknown team member." };
   const ctx = await getContext();

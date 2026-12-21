@@ -5,15 +5,15 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { DOMAINS, marketingHref } from "@/lib/domains";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 
-const TITLE = "Website builder alternatives: moving to Ghozio";
-const DESCRIPTION = "Is your website builder closing down? Step-by-step guides to move your business website to Ghozio, free to start.";
+const TITLE = "Website builder alternatives: moving to Work Office App";
+const DESCRIPTION = "Is your website builder closing down? Step-by-step guides to move your business website to Work Office App, free to start.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   metadataBase: DOMAINS?.marketing,
   alternates: { canonical: "/alternatives" },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/alternatives", siteName: "Ghozio" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/alternatives", siteName: "Work Office App" },
   robots: { index: true, follow: true },
 };
 
@@ -27,7 +27,7 @@ export default function AlternativesPage() {
         <section className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-24">
           <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">Alternatives</p>
           <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Is your website builder closing down?</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Step-by-step guides to get your business back online with Ghozio. Each one sets out what is happening to your current builder, what to save, and how to move.</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">Step-by-step guides to get your business back online with Work Office App. Each one sets out what is happening to your current builder, what to save, and how to move.</p>
         </section>
         <section className="mx-auto grid max-w-6xl gap-4 px-5 pb-20 sm:px-8 md:grid-cols-2">
           {SWITCH_GUIDES.map((g) => (
@@ -39,7 +39,7 @@ export default function AlternativesPage() {
             </a>
           ))}
         </section>
-        <StartCta title="Start your new website today." text="Describe your business in a sentence and Ghozio builds the site. Free to start, no card needed." />
+        <StartCta title="Start your new website today." text="Describe your business in a sentence and Work Office App builds the site. Free to start, no card needed." />
       </main>
       <MarketingFooter />
     </div>

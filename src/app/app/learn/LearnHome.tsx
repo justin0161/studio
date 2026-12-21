@@ -29,9 +29,9 @@ export function LearnHome({ done: doneList }: { done: string[] }) {
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
           <GhostCharacter mood="happy" look={{ x: 0.3, y: 0.1 }} className="size-24 shrink-0 animate-[caspa-float_4s_ease-in-out_infinite] motion-reduce:animate-none sm:size-28" />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/70">Learn with Ghozio</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/70">Learn with Morgan</p>
             <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.02em] sm:text-[30px]">Lessons, one friendly chat at a time</h1>
-            <p className="mt-2 max-w-[560px] text-[14.5px] leading-relaxed text-white/80">Pick a course and I&apos;ll teach you step by step, with real screenshots and short videos from Ghozio. Ask me anything along the way.</p>
+            <p className="mt-2 max-w-[560px] text-[14.5px] leading-relaxed text-white/80">Pick a course and I&apos;ll teach you step by step, with real screenshots and short videos from Work Office App. Ask me anything along the way.</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {nextCourse && nextLesson ? (
                 <Link href={`/app/learn/${nextCourse.id}?lesson=${nextLesson.id}`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-[14px] font-semibold text-[#33289e] shadow-card transition hover:bg-white/90">

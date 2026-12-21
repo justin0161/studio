@@ -31,7 +31,7 @@ describe("My notes", () => {
   });
 });
 
-describe("Ghozio searching your notes", () => {
+describe("Work Office App searching your notes", () => {
   const note = (id: string, body: string, updated = "2026-12-01T00:00:00Z") => ({ id, body, color: "yellow" as const, sort: 0, created_at: updated, updated_at: updated });
   const notes = [
     note("a", "Supplier Dave: 07700 900456, ring before 10am"),

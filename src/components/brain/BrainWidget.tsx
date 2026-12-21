@@ -24,18 +24,18 @@ export function BrainWidget({ entries }: { entries: BrainEntry[] }) {
       <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-8">
         {/* The brain and how much it knows */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Link href="/app/ghozio?tab=brain" aria-label="Open my business brain" className="mx-auto shrink-0 transition hover:scale-[1.03] sm:mx-0">
+          <Link href="/app/morgan?tab=brain" aria-label="Open my business brain" className="mx-auto shrink-0 transition hover:scale-[1.03] sm:mx-0">
             <BrainArt className="size-32 sm:size-36" />
           </Link>
           <div className="min-w-0 flex-1 text-center sm:text-start">
             <p className="text-[12.5px] font-medium text-accent">Your business brain</p>
             <h2 id="brain-widget" className="mt-0.5 text-[1.45rem] font-semibold tracking-[-0.025em]">
-              {empty ? "Teach Ghozio your business" : entries.length === 1 ? "Knows 1 thing" : `Knows ${entries.length.toLocaleString("en-GB")} things`}
+              {empty ? "Teach Morgan your business" : entries.length === 1 ? "Knows 1 thing" : `Knows ${entries.length.toLocaleString("en-GB")} things`}
             </h2>
             <p className="mt-1 text-[14px] leading-relaxed text-ink-3">
               {empty
-                ? "Ghozio and your AI team read it before they write anything, so every reply sounds like you."
-                : "Ghozio and your AI team read it before every job."}
+                ? "Morgan and your AI team read it before they write anything, so every reply sounds like you."
+                : "Morgan and your AI team read it before every job."}
             </p>
             {/* Topics covered */}
             <div className="mt-4">
@@ -65,8 +65,8 @@ export function BrainWidget({ entries }: { entries: BrainEntry[] }) {
           {empty ? (
             <div className="flex flex-1 flex-col justify-center rounded-2xl bg-panel/80 p-4 ring-1 ring-inset ring-line/70">
               <p className="text-[14px] font-semibold">Start with your website</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Ghozio reads it for you: your services, prices, opening hours and contact details.</p>
-              <Link href="/app/ghozio?tab=brain#scan" className="mt-3 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Morgan reads it for you: your services, prices, opening hours and contact details.</p>
+              <Link href="/app/morgan?tab=brain#scan" className="mt-3 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
                 <ScanSearch className="size-4" />Scan my website
               </Link>
             </div>
@@ -76,7 +76,7 @@ export function BrainWidget({ entries }: { entries: BrainEntry[] }) {
               <ul>
                 {latest.map((e) => (
                   <li key={e.id}>
-                    <Link href="/app/ghozio?tab=brain" className="flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-soft">
+                    <Link href="/app/morgan?tab=brain" className="flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-soft">
                       <span className="size-2 shrink-0 rounded-full bg-accent" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px] font-medium text-ink">{e.title}</span>
@@ -89,7 +89,7 @@ export function BrainWidget({ entries }: { entries: BrainEntry[] }) {
             </div>
           )}
           {!empty && gapInfo && (
-            <Link href={gapInfo.id === "website" ? "/app/ghozio?tab=brain#scan" : "/app/ghozio?tab=brain"}
+            <Link href={gapInfo.id === "website" ? "/app/morgan?tab=brain#scan" : "/app/morgan?tab=brain"}
               className="group flex items-center gap-3 rounded-2xl bg-panel/80 p-3.5 border border-dashed border-accent/40 transition hover:bg-panel">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent"><Plus className="size-4" /></span>
               <span className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ export function BrainWidget({ entries }: { entries: BrainEntry[] }) {
               <ArrowRight className="size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 rtl:rotate-180" />
             </Link>
           )}
-          <Link href="/app/ghozio?tab=brain" className="inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-full px-1 text-[13.5px] font-semibold text-ink-2 transition hover:text-ink">
+          <Link href="/app/morgan?tab=brain" className="inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-full px-1 text-[13.5px] font-semibold text-ink-2 transition hover:text-ink">
             Open my business brain<ArrowRight className="size-4 rtl:rotate-180" />
           </Link>
         </div>

@@ -30,20 +30,20 @@ import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
 import { InlineScript } from "@/i18n/InlineScript";
 import { pageThemeBootScript } from "@/lib/theme";
 
-// Every website preview on this page is rendered live by Ghozio's own generator, and every
+// Every website preview on this page is rendered live by Work Office App's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
 // Questions people ask (and search for) before choosing a website builder. Shown on the page and
 // given to search engines as FAQ structured data, so keep every answer true to the product today.
 const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   { title: "Getting started", items: [
-    ["What is Ghozio?", "Ghozio is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
-    ["Is Ghozio just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
-    ["What are AI employees, and which plan includes them?", "Your AI team is seven teammates who learn your business from your website: Pip replies to enquiries, Dot drafts text replies to missed calls and customer texts, Millie replies to reviews, Ziggy plans your social media, Penny writes your marketing emails and automatic email series, Ace looks after your marketing (Google, local search, competitors and ads), and Bruno runs your workflows. They come with the Business plan and up. They write drafts and you decide what gets sent. Ghozio, who answers your questions, and Maxxe, who builds and changes your website, help on every plan."],
-    ["How does the AI build my website?", "Tell Ghozio what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
-    ["Is Ghozio free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure web address like yourbusiness.caspa.website. Paid plans are coming soon."],
+    ["What is Work Office App?", "Work Office App is where small businesses and agencies build a website with AI and then run the business from it. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools you need to take bookings, collect reviews, manage customers and automate your workflows, all from one place."],
+    ["Is Work Office App just a website builder?", "No. The AI website builder is where you start, but the website is only part of it. Apps add bookings, events, reviews, a customer list, email sign-ups and automations, and everything they collect lands in one dashboard, so you don't need a separate tool for each job."],
+    ["What are AI employees, and which plan includes them?", "Your AI team is seven teammates who learn your business from your website: Pip replies to enquiries, Dot drafts text replies to missed calls and customer texts, Millie replies to reviews, Ziggy plans your social media, Penny writes your marketing emails and automatic email series, Ace looks after your marketing (Google, local search, competitors and ads), and Bruno runs your workflows. They come with the Business plan and up. They write drafts and you decide what gets sent. Morgan, who answers your questions, and Maxxe, who builds and changes your website, help on every plan."],
+    ["How does the AI build my website?", "Tell Morgan what you do and where, for example \"a dog groomer in Leeds\". It works out the pages you need, writes the words, picks suitable photos and designs the site. You can then change anything by clicking on it or by asking in plain English."],
+    ["Is Work Office App free?", "Yes. Everyone can start on the free plan today, with no card needed. It includes one website at a time on a free, secure web address like yourbusiness.caspa.website. Paid plans are coming soon."],
     ["Do I need any design or technical skills?", "No. There's no code and no design work. If you can describe your business, you can build your website."],
     ["Can I start from a theme instead?", "Yes. The Themes Library has thousands of ready-made websites for hundreds of kinds of business. Preview one, then make it yours."],
-    ["Can I bring my existing website?", "Yes. Paste its address and Ghozio reads your public pages, keeps your real business details, and gives you a fresh modern design."],
+    ["Can I bring my existing website?", "Yes. Paste its address and Morgan reads your public pages, keeps your real business details, and gives you a fresh modern design."],
     ...(LEARN_ON ? [["Are there lessons to help me?", "Yes. Free, short courses take you from your first website to getting found on Google, with real screens and quick checks. They're included on every plan."]] as [string, string][] : []),
   ] },
   { title: "Your website", items: [
@@ -56,14 +56,14 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   ] },
   { title: "Bookings and enquiries", items: [
     ["Can customers book appointments?", "Yes. The Bookings app lets customers request a time on your website, and the bookings arrive in your dashboard."],
-    ["Where do messages from my contact form go?", "Straight into the Enquiries inbox in your Ghozio dashboard, where you can reply, mark them as read or export them to a spreadsheet."],
+    ["Where do messages from my contact form go?", "Straight into the Enquiries inbox in your Work Office App dashboard, where you can reply, mark them as read or export them to a spreadsheet."],
     ["What other apps are there?", "Apps add features to your website in one click, including bookings, events, reviews, email sign-ups and a QR code creator. Every app is free to use on every plan for now."],
   ] },
   { title: "Plans and agencies", items: [
     ["Is the website limit per month?", "No. It's how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
-    ["Can I use Ghozio for client work?", "Yes. Build a website for each client from one dashboard. The Agency plan is for up to 25 client websites at a time. Team access, white-label branding and client handover tools are coming soon."],
-    ["Can I move from a website builder that's closing?", "Yes. If you're leaving Universe or Mozilla Solo, our step-by-step guides show you how to get your business back online with Ghozio."],
-    ["Where is Ghozio based?", "Ghozio is made in the UK."],
+    ["Can I use Work Office App for client work?", "Yes. Build a website for each client from one dashboard. The Agency plan is for up to 25 client websites at a time. Team access, white-label branding and client handover tools are coming soon."],
+    ["Can I move from a website builder that's closing?", "Yes. If you're leaving Universe or Mozilla Solo, our step-by-step guides show you how to get your business back online with Work Office App."],
+    ["Where is Work Office App based?", "Work Office App is made in the UK."],
   ] },
 ];
 
@@ -91,7 +91,7 @@ function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string
   );
 }
 
-/** The Ghozio ghost, drawn large and faint behind the hero, looking in at the headline from the left (mirrored, so its beak points inwards). */
+/** The Work Office App ghost, drawn large and faint behind the hero, looking in at the headline from the left (mirrored, so its beak points inwards). */
 function HeroGhost({ className }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
@@ -109,8 +109,8 @@ function HeroGhost({ className }: { className?: string }) {
 }
 
 export const metadata: Metadata = {
-  title: { absolute: "Ghozio: your AI team for small business" },
-  description: "Meet Ghozio and your AI team: they learn your business from your website, reply to enquiries and reviews, plan posts and check your Google listing. Start free.",
+  title: { absolute: "Work Office App: your AI team for small business" },
+  description: "Meet Morgan and your AI team: they learn your business from your website, reply to enquiries and reviews, plan posts and check your Google listing. Start free.",
 };
 
 const NAV: [string, string][] = [["Apps", "#apps"], ["For agencies", "#agencies"], ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
@@ -136,19 +136,19 @@ export default async function Home() {
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Ghozio home"><Logo className="text-[19px]" /></Link>
-          <nav className="hidden items-center gap-0.5 text-[14.5px] text-[#4a4658] lg:flex">
+          <Link href={marketingHref("/")} aria-label="Work Office App home"><Logo className="text-[17px] sm:text-[19px]" /></Link>
+          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#4a4658] xl:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#151420]">About</Link>
             <ResourcesMenu />
           </nav>
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
-            <ThemeToggle className="size-10 rounded-full text-[#4a4658] hover:bg-black/[.05] hover:text-[#151420]" />
+            <ThemeToggle className="hidden size-10 rounded-full sm:flex text-[#4a4658] hover:bg-black/[.05] hover:text-[#151420]" />
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
-            <details className="group relative lg:hidden">
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <details className="group relative xl:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 <TeamMenuList />
@@ -166,14 +166,14 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ hero: Ghozio and the AI team */}
+      {/* ------------------------------------------------------------ hero: Morgan and the AI team */}
       <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_75%)]">
         <div className="relative isolate overflow-hidden px-5 pb-16 pt-14 text-center text-[#151420] sm:px-8 sm:pb-24 sm:pt-20">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
           <HeroGhost className="-start-14 -top-10 w-[170px] opacity-[.14] sm:-start-28 sm:top-8 sm:w-[380px] sm:opacity-[.16] lg:-start-32 lg:top-20 lg:w-[520px] xl:-start-16" />
 
           <h1 className="mx-auto max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Employ AI staff to automate your work. Even while you sleep.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">{"You don't need hundreds of employees to run a modern business. Ghozio gives you a team of AI employees for the day-to-day work, so your business keeps moving. They're on hand around the clock, never burn out, and you check everything before it goes out."}</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">{"You don't need hundreds of employees to run a modern business. Work Office App gives you a team of AI employees for the day-to-day work, so your business keeps moving. They're on hand around the clock, never burn out, and you check everything before it goes out."}</p>
 
           <HeroTeam />
 
@@ -190,7 +190,7 @@ export default async function Home() {
           {/* How the team works, in three honest steps */}
           <ol className="mx-auto mt-10 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
-              { icon: Sparkles, step: "1. Build your website", text: "Describe your business in a sentence. Ghozio builds your website, free, and your team learns your business from it." },
+              { icon: Sparkles, step: "1. Build your website", text: "Describe your business in a sentence. Work Office App builds your website, free, and your team learns your business from it." },
               { icon: Inbox, step: "2. Your team gets to work", text: "Enquiries, reviews and ideas land in one place, with replies, posts and fixes already drafted." },
               { icon: Check, step: "3. You decide", text: "Read it, change it and send it. Nothing is sent or posted until you say so." },
             ].map(({ icon: Icon, step, text }) => (
@@ -262,9 +262,9 @@ export default async function Home() {
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-3">
             {[
-              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Ghozio what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: appHref("/app/create"), doc: showcase[3].doc },
-              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Ghozio keeps your real name, services and contact details, then gives them a modern design.", href: appHref("/app/create?mode=url"), doc: showcase[1].doc },
-              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Ghozio picks up its colours and mood and creates an original site inspired by it.", href: appHref("/app/create?mode=image"), doc: showcase[0].doc },
+              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Morgan what you do, where you are and the feel you want. It writes the copy, chooses colours and fonts and builds every page.", href: appHref("/app/create"), doc: showcase[3].doc },
+              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Work Office App keeps your real name, services and contact details, then gives them a modern design.", href: appHref("/app/create?mode=url"), doc: showcase[1].doc },
+              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Work Office App picks up its colours and mood and creates an original site inspired by it.", href: appHref("/app/create?mode=image"), doc: showcase[0].doc },
             ].map((c) => (
               <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(31,26,77,.35)]">
                 <div className="p-8 pb-6">
@@ -329,7 +329,7 @@ export default async function Home() {
               <div>
                 <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3a2fb4] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
-                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#4a4658]">{`${COURSES.length} short courses from Ghozio, our ghost teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
+                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#4a4658]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Explore the courses<ArrowRight className="size-4" /></Link>
                 </div>
@@ -395,7 +395,7 @@ export default async function Home() {
           <div className="max-w-2xl">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">FAQ</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>
-            <p className="mt-4 text-[17px] text-[#4a4658]">Everything people ask before they build their website with Ghozio.</p>
+            <p className="mt-4 text-[17px] text-[#4a4658]">Everything people ask before they build their website with Work Office App.</p>
           </div>
           <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
             {HOME_FAQ.map((g) => (
@@ -423,7 +423,7 @@ export default async function Home() {
       <section id="switch" aria-labelledby="switch-title" className="scroll-mt-24 border-t border-black/[.06] bg-[#f6f5f2]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Switching to Ghozio</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Switching to Work Office App</p>
             <h2 id="switch-title" className="mt-3 text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.3rem]">Is your website builder closing down?</h2>
             <p className="mt-3 max-w-md text-[16px] text-[#4a4658]">Step-by-step guides to get your business back online, fast.</p>
           </div>
@@ -448,13 +448,13 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Ghozio</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a><a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a><a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Work Office App</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
-        <p className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6 text-sm text-[#77748a]"><span>© {new Date().getFullYear()} Ghozio. All rights reserved.</span><Link href={marketingHref("/privacy")} className="hover:text-[#151420]">Privacy policy</Link></p>
+        <p className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6 text-sm text-[#77748a]"><span>© {new Date().getFullYear()} Work Office App. All rights reserved.</span><Link href={marketingHref("/privacy")} className="hover:text-[#151420]">Privacy policy</Link></p>
       </footer>
     </div>
   );

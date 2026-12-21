@@ -1,4 +1,4 @@
-// Ghozio's courses. Every lesson describes something that exists in the app today,
+// Work Office App's courses. Every lesson describes something that exists in the app today,
 // every picture and clip was recorded from the real app, and every "Try it" link
 // opens a real page. Keep it in step with src/lib/help/guide.ts.
 
@@ -31,11 +31,11 @@ export const COURSES: Course[] = [
     blurb: "Go from a blank page to a finished website in about a minute.",
     lessons: [
       {
-        id: "welcome", title: "Welcome to Ghozio",
+        id: "welcome", title: "Welcome to Work Office App",
         steps: [
-          say("Hi, I'm **Ghozio**! I'll be your teacher today. Each lesson is a little chat: I explain, show you real screens, and you tap a reply when you're ready to carry on."),
+          say("Hi, I'm **Morgan**! I'll be your teacher today. Each lesson is a little chat: I explain, show you real screens, and you tap a reply when you're ready to carry on."),
           reply("Sounds good!"),
-          say("Ghozio builds websites for small businesses. You describe what you do, and the AI writes the words, picks the photos and designs every page."),
+          say("Work Office App builds websites for small businesses. You describe what you do, and the AI writes the words, picks the photos and designs every page."),
           say("Everything starts on **Websites**, your dashboard. The checklist at the top walks you through getting your business online, one step at a time."),
           img("dashboard-live", "The Websites dashboard with the Get your business online checklist and a website card"),
           say("The sidebar is split into **Build**, **Grow** and **Publish**. Build is where websites are made, Grow brings in customers, and Publish puts you online."),
@@ -54,7 +54,7 @@ export const COURSES: Course[] = [
           reply("What next?"),
           say("Next, give your website its name. That's usually your business name."),
           img("create-name", "Naming the website Willow Bakery before building it"),
-          say("Press **Build my website**. Ghozio writes, designs and builds every page in about a minute."),
+          say("Press **Build my website**. Work Office App writes, designs and builds every page in about a minute."),
           img("editor-ready", "The new website opened in the editor with a welcome message"),
           say("Already have a website you'd like refreshed? You can paste its address instead, or upload a screenshot for inspiration."),
           quiz("What gives the AI the best start?", ["Just the word bakery", "A sentence about what you do, where, and what makes you different", "Your email address"], 1, "The more you tell me about your business, the more the website sounds like you."),
@@ -155,7 +155,7 @@ export const COURSES: Course[] = [
           say("You can ask for new sections, new pages, new headlines, a different style, or a different colour scheme."),
           tip("Ask for one or two things at a time. It's easier to review the preview and keep what you like."),
           reply("Makes sense"),
-          say("Until the platform adds a Claude API key, Ghozio runs in **demo mode**. Demo mode understands common requests like colours, style, sections, pages and headlines, and it's free."),
+          say("Until the platform adds a Claude API key, Work Office App runs in **demo mode**. Demo mode understands common requests like colours, style, sections, pages and headlines, and it's free."),
           quiz("Which request is the clearest?", ["Fix it", "Add a gallery page", "Do something nice"], 1, "\"Add a gallery page\" says exactly what you want, so the result matches."),
         ],
       },
@@ -190,7 +190,7 @@ export const COURSES: Course[] = [
         steps: [
           say("Most visitors will see your website on a phone. Use the phone button at the top of the editor to check every page."),
           img("ed-mobile", "The editor showing the website in phone view"),
-          say("Every Ghozio website adapts to phones, tablets and big screens by itself, so you don't need to design it twice."),
+          say("Every Work Office App website adapts to phones, tablets and big screens by itself, so you don't need to design it twice."),
           reply("Great"),
           go("Open your websites", "/app/sites"),
         ],
@@ -271,17 +271,17 @@ export const COURSES: Course[] = [
           say("Custom domains need a paid plan. Open your website on the Server page and choose the **Domains** tab."),
           img("hosting-domains", "The Domains tab with the free address and how connecting a domain works"),
           reply("And then?"),
-          say("Type in your domain. Ghozio shows you exactly which DNS records to add. That's the address book that tells the internet where your website lives."),
+          say("Type in your domain. Work Office App shows you exactly which DNS records to add. That's the address book that tells the internet where your website lives."),
         ],
       },
       {
         id: "dns", title: "Updating your DNS",
         steps: [
-          say("Log in where you bought the domain and open its **DNS settings**. Then copy in the records Ghozio shows you. It's copy and paste, nothing else."),
-          say("Ghozio checks the records for you. DNS changes can take a while to spread across the internet, so don't worry if it isn't instant."),
-          tip("If Ghozio says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct."),
+          say("Log in where you bought the domain and open its **DNS settings**. Then copy in the records Work Office App shows you. It's copy and paste, nothing else."),
+          say("Work Office App checks the records for you. DNS changes can take a while to spread across the internet, so don't worry if it isn't instant."),
+          tip("If Work Office App says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct."),
           reply("Got it"),
-          quiz("Where do you add the DNS records?", ["In the Ghozio editor", "Where you bought your domain", "In your email"], 1, "DNS records are changed at the company you bought the domain from."),
+          quiz("Where do you add the DNS records?", ["In the Work Office App editor", "Where you bought your domain", "In your email"], 1, "DNS records are changed at the company you bought the domain from."),
           go("Open your server", "/app/hosting"),
         ],
       },
@@ -338,7 +338,7 @@ export const COURSES: Course[] = [
           say("Set your opening hours. People can only book inside them. Under **Rules**, choose how often start times are offered, the minimum notice, and how far ahead people can book."),
           reply("Got it"),
           say("Bookings show under **Upcoming**, where you confirm or cancel them. Two people can never book the same slot."),
-          say("Ghozio doesn't send confirmation emails yet, so contact customers yourself or use **Automations**."),
+          say("Work Office App doesn't send confirmation emails yet, so contact customers yourself or use **Automations**."),
           quiz("Can two customers book the same time slot?", ["Yes, if they're quick", "No, taken times disappear", "Only on weekends"], 1, "Taken times disappear instantly, so nobody is ever double-booked."),
           go("Open Bookings", "/app/apps/bookings"),
         ],
@@ -424,7 +424,7 @@ export const COURSES: Course[] = [
           say("It's cookie-free, so you don't need a cookie banner on your website."),
           tip("Visits start once a website is published. Share your link to get your first visitors."),
           reply("Good to know"),
-          quiz("Do you need a cookie banner for Ghozio Analytics?", ["Yes, always", "No, it's cookie-free", "Only on phones"], 1, "Ghozio Analytics doesn't use cookies, so no banner is needed."),
+          quiz("Do you need a cookie banner for Work Office App Analytics?", ["Yes, always", "No, it's cookie-free", "Only on phones"], 1, "Work Office App Analytics doesn't use cookies, so no banner is needed."),
           go("Open Analytics", "/app/analytics"),
         ],
       },
@@ -432,7 +432,7 @@ export const COURSES: Course[] = [
   },
   {
     id: "workspace", title: "Plans and points", level: "Next steps", icon: "ghost", tone: "purple", cover: "rewards",
-    blurb: "Understand plans and earn Ghozio Points.",
+    blurb: "Understand plans and earn Work Office Points.",
     lessons: [
 
       {
@@ -446,10 +446,10 @@ export const COURSES: Course[] = [
         ],
       },
       {
-        id: "points", title: "Earn Ghozio Points",
+        id: "points", title: "Earn Work Office Points",
         steps: [
-          say("You earn **Ghozio Points** for creating your first website, publishing websites, inviting friends who publish a website, and sharing feedback each week."),
-          img("rewards", "The Ghozio Points page with balance, ways to earn and rewards"),
+          say("You earn **Work Office Points** for creating your first website, publishing websites, inviting friends who publish a website, and sharing feedback each week."),
+          img("rewards", "The Work Office Points page with balance, ways to earn and rewards"),
           say("Spend them on an extra website slot, or on extra AI generations once AI is switched on."),
           reply("Yay!"),
           go("See my points", "/app/rewards"),
@@ -458,11 +458,11 @@ export const COURSES: Course[] = [
       {
         id: "language", title: "Your language and shortcuts",
         steps: [
-          say("Press the globe at the top of the app to choose your language. The whole of Ghozio changes, and your websites stay in the language you wrote them in."),
+          say("Press the globe at the top of the app to choose your language. The whole of Work Office App changes, and your websites stay in the language you wrote them in."),
           img("language", "The language picker with built-in languages"),
           say("Handy shortcuts: **Ctrl K** opens search, **Ctrl \\** shows or hides the big sidebar, and **?** opens me. In the editor, Ctrl+S saves a version."),
-          reply("Thanks, Ghozio!"),
-          quiz("Does changing the app's language translate your website?", ["Yes, every word", "No, your website stays in your words", "Only the menu"], 1, "Your website is in your own words. The language setting changes Ghozio itself."),
+          reply("Thanks, Work Office App!"),
+          quiz("Does changing the app's language translate your website?", ["Yes, every word", "No, your website stays in your words", "Only the menu"], 1, "Your website is in your own words. The language setting changes Work Office App itself."),
         ],
       },
     ],

@@ -16,15 +16,15 @@ import { appHref } from "@/lib/domains";
 import { LEARN_ON } from "@/lib/features";
 
 export const metadata: Metadata = {
-  title: "About Ghozio",
-  description: "Why Justin Heenan, a self-taught web developer and designer from Manchester, built Ghozio: the easy, all-in-one place to build a website and run a business that he wished he'd had when he started.",
+  title: "About Work Office App",
+  description: "Why Justin Heenan, a self-taught web developer and designer from Manchester, built Work Office App: the easy, all-in-one place to build a website and run a business that he wished he'd had when he started.",
 };
 
 const CHAPTERS = [
   { id: "start", label: "Where it started" },
   { id: "learning", label: "Learning by doing" },
   { id: "tools", label: "Every tool going" },
-  { id: "why", label: "Why I built Ghozio" },
+  { id: "why", label: "Why I built Work Office App" },
 ];
 
 const ROAD = [
@@ -32,7 +32,7 @@ const ROAD = [
   { icon: Palette, title: "An eye for design", text: "I cared about how things looked and felt. Websites brought the two together." },
   { icon: PenLine, title: "Learning by doing", text: "No university. Just building, getting it wrong and trying again, one website after another." },
   { icon: Layers, title: "Every tool going", text: "Builders, hosting, SEO, email, bookings. Good tools, but far too many of them." },
-  { icon: Rocket, title: "Ghozio", text: "Everything I wished for, in one easy place. Made in Manchester." },
+  { icon: Rocket, title: "Work Office App", text: "Everything I wished for, in one easy place. Made in Manchester." },
 ];
 
 const BEFORE = ["A website builder", "A domain company", "Hosting", "An SEO tool", "An email platform", "A booking system", "A reviews service", "A contacts list", "Tutorials somewhere else"];
@@ -45,11 +45,11 @@ const COSTS = [
 
 const PRINCIPLES = [
   { icon: Smile, title: "Easy to use", text: "If you can describe your business, you can build your website. No jargon, no blank page, no manual to read first." },
-  { icon: Sparkles, title: "Never boring", text: "Making something should feel good. Ghozio is quick, visual and a bit of fun, so you actually want to come back to it." },
+  { icon: Sparkles, title: "Never boring", text: "Making something should feel good. Work Office App is quick, visual and a bit of fun, so you actually want to come back to it." },
   { icon: Compass, title: "Straight to the point", text: "No endless menus or settings you'll never touch. What you need is where you'd expect it, and nothing else gets in the way." },
   { icon: Layers, title: "Everything in one place", text: "Your website, enquiries, SEO, emails and more, under one account and one membership. No more jumping from site to site." },
   ...(LEARN_ON ? [{ icon: BookOpen, title: "Learn as you go", text: "Built-in lessons explain things as you work, so you don't just finish a website, you get better at this." }] : []),
-  { icon: TrendingUp, title: "Look after it afterwards", text: "A website isn't finished on launch day. Ghozio helps you run it, with SEO, email sign-ups, reviews, bookings and enquiries, and ads next on the list." },
+  { icon: TrendingUp, title: "Look after it afterwards", text: "A website isn't finished on launch day. Work Office App helps you run it, with SEO, email sign-ups, reviews, bookings and enquiries, and ads next on the list." },
 ];
 
 const APP_ICONS: Record<string, typeof Search> = { seo: Search, bookings: CalendarCheck, reviews: Star, signups: Mail, contacts: Users, automations: Workflow };
@@ -70,11 +70,11 @@ const AUDIENCES = [
 ];
 
 const FAQS = [
-  { q: "Do I need to know how to code?", a: LEARN_ON ? "No. Ghozio was made so you don't have to. And if you're curious about how things work, the lessons explain it step by step." : "No. Ghozio was made so you don't have to." },
+  { q: "Do I need to know how to code?", a: LEARN_ON ? "No. Work Office App was made so you don't have to. And if you're curious about how things work, the lessons explain it step by step." : "No. Work Office App was made so you don't have to." },
   { q: "I'm not a designer. Will my website still look good?", a: "Yes. Every theme is designed to look good straight away, and the site check in the editor points out anything worth improving before you publish." },
   { q: "Is it really all in one account?", a: LEARN_ON ? "Yes. Your websites, hosting, enquiries, apps and lessons all live in the same dashboard, under one login." : "Yes. Your websites, hosting, enquiries and apps all live in the same dashboard, under one login." },
-  { q: "How much does it cost?", a: "You can start on the free plan. Paid plans add more websites, custom domains and the option to remove Ghozio branding, and Enterprise is priced around what you need. You can compare them all on the pricing page." },
-  { q: "Who's behind Ghozio?", a: "Me, Justin Heenan, from Manchester in the UK. Ghozio is the tool I wanted for years, and I'm building it for people like me." },
+  { q: "How much does it cost?", a: "You can start on the free plan. Paid plans add more websites, custom domains and the option to remove Work Office App branding, and Enterprise is priced around what you need. You can compare them all on the pricing page." },
+  { q: "Who's behind Work Office App?", a: "Me, Justin Heenan, from Manchester in the UK. Work Office App is the tool I wanted for years, and I'm building it for people like me." },
   { q: "What's coming next?", a: "Ads are next on the list, so you can promote your business from the same place. Connecting your own domain is also coming soon on paid plans." },
 ];
 
@@ -91,7 +91,7 @@ export default async function AboutPage() {
   const lessons = ALL_LESSON_KEYS.size;
 
   const STEPS = [
-    { icon: MessageCircle, title: "Start your way", text: "Describe your business in a sentence, share a link to a website you already have, or upload a picture of a design you like. Ghozio builds a first version of your website from it." },
+    { icon: MessageCircle, title: "Start your way", text: "Describe your business in a sentence, share a link to a website you already have, or upload a picture of a design you like. Work Office App builds a first version of your website from it." },
     { icon: Palette, title: "Or pick a theme", text: `Browse ${themes} themes for every kind of business, with the best in each category marked as top picks.` },
     { icon: PenLine, title: "Make it yours", text: "Change words, photos, colours and sections in a visual editor, or simply ask the AI to make the changes for you." },
     { icon: Rocket, title: "Publish it", text: "Go live on a free yourbusiness.caspa.website address straight away. Connecting your own domain is coming soon on paid plans." },
@@ -132,14 +132,14 @@ export default async function AboutPage() {
 
         <div className="mx-auto max-w-5xl px-5 pb-28 pt-16 text-center sm:px-8 sm:pb-36 sm:pt-24">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] text-white/75 backdrop-blur">
-            <span className="size-1.5 rounded-full bg-[#a8a1e0]" />About Ghozio · Made in Manchester, UK
+            <span className="size-1.5 rounded-full bg-[#a8a1e0]" />About Work Office App · Made in Manchester, UK
           </p>
           <h1 className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-semibold leading-[1] tracking-[-0.045em] text-balance sm:text-[4.6rem] lg:text-[5.4rem]">
             The tool I wish I&apos;d had{" "}
             <span className="bg-[linear-gradient(100deg,#e4dfff_5%,#a99bff_50%,#8b7bff_95%)] bg-clip-text pe-2 font-serif font-normal italic tracking-[-0.02em] text-transparent">when I started.</span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
-            Hi, I&apos;m Justin Heenan from Manchester. I&apos;ve always been good with computers and design, and I&apos;ve spent years building websites with just about every tool there is. Ghozio is everything I was looking for along the way, finally in one place.
+            Hi, I&apos;m Justin Heenan from Manchester. I&apos;ve always been good with computers and design, and I&apos;ve spent years building websites with just about every tool there is. Work Office App is everything I was looking for along the way, finally in one place.
           </p>
           <a href="#story" className="mt-10 inline-flex items-center gap-2 text-[14px] font-medium text-white/60 transition hover:text-white">Read my story<ChevronDown className="size-4" /></a>
         </div>
@@ -151,7 +151,7 @@ export default async function AboutPage() {
           <aside className="lg:sticky lg:top-10 lg:self-start">
             <div className="flex size-20 items-center justify-center rounded-[24px] bg-[linear-gradient(135deg,#7268cd,#9e97dc)] text-[1.9rem] font-semibold tracking-[-0.04em] text-white shadow-[0_18px_40px_-16px_rgba(114,104,205,.8)]" aria-hidden>JH</div>
             <p className="mt-5 text-xl font-semibold tracking-[-0.02em]">Justin Heenan</p>
-            <p className="mt-1 text-[15px] text-ink-3">Founder of Ghozio · Manchester, UK</p>
+            <p className="mt-1 text-[15px] text-ink-3">Founder of Work Office App · Manchester, UK</p>
             <ul className="mt-6 space-y-2.5 text-[14.5px] text-ink-2">
               {["Good with computers and design from a young age", "Building websites since I was a kid", "Self-taught, no university", "Tried just about every tool going"].map((x) => (
                 <li key={x} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{x}</li>
@@ -174,7 +174,7 @@ export default async function AboutPage() {
           <div className="max-w-2xl">
             <p className={eyebrow}>My story</p>
             <h2 className="mt-3 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.6rem]">I learned all of this the long way round.</h2>
-            <p className="mt-6 text-[19px] leading-[1.7] text-ink">This is the story of how a kid who was good with computers ended up building the website tool he always wanted. It&apos;s a bit longer than most About pages, but I think it explains Ghozio better than any list of features could.</p>
+            <p className="mt-6 text-[19px] leading-[1.7] text-ink">This is the story of how a kid who was good with computers ended up building the website tool he always wanted. It&apos;s a bit longer than most About pages, but I think it explains Work Office App better than any list of features could.</p>
 
             <h3 id="start" className="mt-14 scroll-mt-10 text-[1.5rem] font-semibold tracking-[-0.025em]"><span className="me-3 text-accent">01</span>Computers and design, from day one.</h3>
             <div className={`mt-5 ${prose}`}>
@@ -201,12 +201,12 @@ export default async function AboutPage() {
               <blockquote className="font-serif text-[1.65rem] italic leading-[1.3] tracking-[-0.01em] text-ink sm:text-[1.9rem]">
                 &ldquo;Why should making a website mean five logins, four memberships and a weekend of tutorials?&rdquo;
               </blockquote>
-              <figcaption className="mt-3 text-[14px] text-ink-3">The question that started Ghozio</figcaption>
+              <figcaption className="mt-3 text-[14px] text-ink-3">The question that started Work Office App</figcaption>
             </figure>
 
             <h3 id="why" className="scroll-mt-10 text-[1.5rem] font-semibold tracking-[-0.025em]"><span className="me-3 text-accent">04</span>So I built the app I wish I&apos;d had.</h3>
             <div className={`mt-5 ${prose}`}>
-              <p>Ghozio is the application I would have wanted when I first started making websites. I built it around a simple list of the things I always wished for:</p>
+              <p>Work Office App is the application I would have wanted when I first started making websites. I built it around a simple list of the things I always wished for:</p>
             </div>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {[
@@ -224,7 +224,7 @@ export default async function AboutPage() {
             </ul>
             <div className={`mt-8 ${prose}`}>
               <p>It&apos;s the tool for the person I was back then, and for anyone in the same position today: someone with an idea, a business or a project, who wants a great website without first becoming an expert in ten different tools.</p>
-              <p className="font-semibold text-ink">That&apos;s Ghozio.</p>
+              <p className="font-semibold text-ink">That&apos;s Work Office App.</p>
             </div>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default async function AboutPage() {
       <section className="py-24 sm:py-32">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="max-w-2xl">
-            <p className={eyebrow}>The road to Ghozio</p>
+            <p className={eyebrow}>The road to Work Office App</p>
             <h2 className={h2}>From a kid at a computer to the tool I always wanted.</h2>
           </div>
           <ol className="relative mt-14 grid gap-8 md:grid-cols-5 md:gap-5">
@@ -272,7 +272,7 @@ export default async function AboutPage() {
             </div>
             <div className="relative isolate overflow-hidden rounded-3xl bg-[#100e0b] p-7 text-white sm:p-9">
               <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_100%_0%,rgba(114,104,205,.45),transparent_70%)]" />
-              <p className="text-[13px] font-semibold text-white/60">With Ghozio</p>
+              <p className="text-[13px] font-semibold text-white/60">With Work Office App</p>
               <div className="mt-5 flex items-center gap-3">
                 <span className="flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 px-4 ring-1 ring-white/15"><Logo light className="whitespace-nowrap text-[15px]" /></span>
                 <p className="text-[1.6rem] font-semibold tracking-[-0.03em]">One account. One place.</p>
@@ -296,9 +296,9 @@ export default async function AboutPage() {
       <section className="py-24 sm:py-32">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="max-w-2xl">
-            <p className={eyebrow}>What Ghozio stands for</p>
+            <p className={eyebrow}>What Morgan stands for</p>
             <h2 className={h2}>Six promises I built it around.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-2">Every part of Ghozio gets checked against these. If something doesn&apos;t make building or running your website easier, it doesn&apos;t belong.</p>
+            <p className="mt-5 text-lg leading-relaxed text-ink-2">Every part of Work Office App gets checked against these. If something doesn&apos;t make building or running your website easier, it doesn&apos;t belong.</p>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {PRINCIPLES.map((p, i) => (
@@ -319,7 +319,7 @@ export default async function AboutPage() {
       <section className="px-3 sm:px-5">
         <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[#100e0b] px-6 py-14 text-white sm:px-12">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_0%_0%,rgba(114,104,205,.4),transparent_70%)]" />
-          <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">Ghozio today</p>
+          <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">Work Office App today</p>
           <dl className={`mt-8 grid grid-cols-2 gap-8 text-center ${LEARN_ON ? "md:grid-cols-4" : ""}`}>
             {[
               [themes, "themes to start from"],
@@ -341,7 +341,7 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="max-w-2xl">
             <p className={eyebrow}>How it works</p>
-            <h2 className={h2}>From idea to a live website, without leaving Ghozio.</h2>
+            <h2 className={h2}>From idea to a live website, without leaving Work Office App.</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-2">This is the journey I always wanted: no hopping between services, no copying details from one place to another. Just one path from start to finish.</p>
           </div>
           <ol className="mt-12 space-y-3">
@@ -366,14 +366,14 @@ export default async function AboutPage() {
             <p className={eyebrow}>Learn as you go</p>
             <h2 className={h2}>The slowest part for me is built right in.</h2>
             <div className={`mt-6 ${prose}`}>
-              <p>Learning on my own took years, mostly spent searching for answers in different places. I didn&apos;t want anyone using Ghozio to have to do the same.</p>
-              <p>So the lessons live inside Ghozio, next to the thing you&apos;re building. You can follow along at your own pace, from your very first website to getting found on Google and growing your business.</p>
+              <p>Learning on my own took years, mostly spent searching for answers in different places. I didn&apos;t want anyone using Work Office App to have to do the same.</p>
+              <p>So the lessons live inside Work Office App, next to the thing you&apos;re building. You can follow along at your own pace, from your very first website to getting found on Google and growing your business.</p>
             </div>
           </div>
           <ul className="space-y-3">
             {[
               { icon: BookOpen, title: `${COURSES.length} courses, ${lessons} lessons`, text: "Grouped into Beginner, Next steps and Grow your business, so you always know where to go next." },
-              { icon: MessageCircle, title: "One friendly chat at a time", text: "Each lesson is a short, friendly conversation with real screenshots of Ghozio, not a wall of text." },
+              { icon: MessageCircle, title: "One friendly chat at a time", text: "Each lesson is a short, friendly conversation with real screenshots of Work Office App, not a wall of text." },
               { icon: ShieldCheck, title: "A site check in the editor", text: "It looks over your website before you publish, points out anything worth improving and helps you fix it." },
             ].map((x) => (
               <li key={x.title} className="flex gap-4 rounded-3xl border border-line bg-white p-6">
@@ -394,7 +394,7 @@ export default async function AboutPage() {
           <div className="max-w-2xl">
             <p className={eyebrow}>Run it, not just build it</p>
             <h2 className={h2}>Everything you need after launch day.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-2">Most of my time with websites was never spent building them. It was spent looking after them: getting found, answering customers, collecting reviews and keeping in touch. So that&apos;s all in Ghozio too.</p>
+            <p className="mt-5 text-lg leading-relaxed text-ink-2">Most of my time with websites was never spent building them. It was spent looking after them: getting found, answering customers, collecting reviews and keeping in touch. So that&apos;s all in Work Office App too.</p>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...APPS.map((a) => ({ icon: APP_ICONS[a.id] ?? Sparkles, name: a.name, tagline: a.tagline })), ...EXTRA_TOOLS].map((t) => (
@@ -422,7 +422,7 @@ export default async function AboutPage() {
           <div className="max-w-2xl">
             <p className={eyebrow}>Who it&apos;s for</p>
             <h2 className={h2}>For the person I was when I started.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-2">Someone with an idea, a business or a side project, who wants a great website without first becoming an expert in ten different tools. And if you do want to learn how it all works, Ghozio will teach you along the way.</p>
+            <p className="mt-5 text-lg leading-relaxed text-ink-2">Someone with an idea, a business or a side project, who wants a great website without first becoming an expert in ten different tools. And if you do want to learn how it all works, Work Office App will teach you along the way.</p>
           </div>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {AUDIENCES.map((a) => (
@@ -442,7 +442,7 @@ export default async function AboutPage() {
           <div>
             <p className={eyebrow}>Questions</p>
             <h2 className={h2}>A few things people ask.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-2">Straight answers, the same way Ghozio is meant to work.</p>
+            <p className="mt-5 text-lg leading-relaxed text-ink-2">Straight answers, the same way Work Office App is meant to work.</p>
           </div>
           <div className="divide-y divide-line border-y border-line">
             {FAQS.map((f) => (
@@ -466,14 +466,14 @@ export default async function AboutPage() {
             <p className="text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-white/50">A note from me</p>
             <div className="mt-8 space-y-5 text-[17px] leading-[1.8] text-white/75">
               <p>If you&apos;ve read this far, thank you.</p>
-              <p>Ghozio started with a simple frustration: making a website was harder, slower and more scattered than it ever needed to be. I learned that the long way round, so you don&apos;t have to.</p>
-              <p>Whether it&apos;s your first website or your fiftieth, I hope Ghozio makes it feel easy, and maybe even a bit of fun. And if you find something that could be better, I want to hear about it.</p>
+              <p>Work Office App started with a simple frustration: making a website was harder, slower and more scattered than it ever needed to be. I learned that the long way round, so you don&apos;t have to.</p>
+              <p>Whether it&apos;s your first website or your fiftieth, I hope Work Office App makes it feel easy, and maybe even a bit of fun. And if you find something that could be better, I want to hear about it.</p>
             </div>
             <p className="mt-10 text-center font-serif text-[1.7rem] italic leading-[1.35] text-white/90 sm:text-[2.1rem]">
-              &ldquo;I hope Ghozio makes building your website as easy and enjoyable as I always wanted it to be.&rdquo;
+              &ldquo;I hope Work Office App makes building your website as easy and enjoyable as I always wanted it to be.&rdquo;
             </p>
             <p className="mt-6 text-center text-[15px] font-semibold">Justin Heenan</p>
-            <p className="text-center text-[14px] text-white/50">Founder, Ghozio · Manchester, UK</p>
+            <p className="text-center text-[14px] text-white/50">Founder, Work Office App · Manchester, UK</p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-ink transition hover:bg-white/90">Start building <ArrowRight className="size-4" /></a>
               <Link href="/#examples" className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-[15px] font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">See examples</Link>
@@ -483,7 +483,7 @@ export default async function AboutPage() {
       </section>
 
       <footer className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 py-10 text-sm text-ink-3 sm:flex-row sm:items-center sm:px-8">
-        <div className="flex items-center gap-4"><Logo className="text-[17px]" /><span>© {new Date().getFullYear()} Ghozio. All rights reserved.</span></div>
+        <div className="flex items-center gap-4"><Logo className="text-[17px]" /><span>© {new Date().getFullYear()} Work Office App. All rights reserved.</span></div>
         <div className="flex items-center gap-5"><Link href="/" className="hover:text-ink">Home</Link><Link href="/#pricing" className="hover:text-ink">Pricing</Link><a href={appHref("/login")} className="hover:text-ink">Log in</a></div>
       </footer>
     </div>

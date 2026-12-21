@@ -1,4 +1,4 @@
-// Ghozio reads the owner's website and writes what he learns into the business brain ("From your website").
+// Morgan reads the owner's website and writes what he learns into the business brain ("From your website").
 // Pure functions only: the page has already been fetched safely and turned into plain blocks of text,
 // so everything here is easy to test. Page text is untrusted data: it is only ever stored as text.
 
@@ -22,7 +22,7 @@ export type PageRead = {
 };
 
 export type FindingKind = "name" | "about" | "service" | "price" | "hours" | "phone" | "email" | "address" | "faq" | "social";
-/** Something Ghozio spotted, and where (which page, which block), so the scanner can light it up. */
+/** Something Work Office App spotted, and where (which page, which block), so the scanner can light it up. */
 export type Finding = { kind: FindingKind; text: string; page: number; block: number };
 
 export type ScanNote = { title: string; body: string };
@@ -119,7 +119,7 @@ function services(page: PageRead, isServicesPage: boolean): { text: string; at: 
 const isServicesUrl = (u: string) => /service|treatment|menu|price|pricing|rates|tariff|packages|products|what-we-do|shop/i.test(u);
 const isAboutUrl = (u: string) => /about|story|who-we-are|meet/i.test(u);
 
-/** Everything Ghozio spotted across the pages, in reading order, for the scanner to light up one by one. */
+/** Everything Work Office App spotted across the pages, in reading order, for the scanner to light up one by one. */
 export function findings(pages: PageRead[]): Finding[] {
   const out: Finding[] = [];
   const home = pages[0];

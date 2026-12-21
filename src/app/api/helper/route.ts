@@ -9,7 +9,7 @@ import { sameOrigin } from "@/lib/http/origin";
 
 export const maxDuration = 60;
 
-/** Ghozio's AI answers. Only used when a Claude API key is configured; otherwise the helper answers from its built-in guide. */
+/** Work Office App's AI answers. Only used when a Claude API key is configured; otherwise the helper answers from its built-in guide. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   if (!aiLive()) return NextResponse.json({ error: "AI answers aren't switched on." }, { status: 503 });
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   catch (e) { if (e instanceof LimitError) return NextResponse.json({ error: e.message }, { status: 429 }); throw e; }
 
   const { model } = await getAiSettings(supabase);
-  // Ghozio knows what this person wrote in My notes (their own notes in this workspace only).
+  // Morgan knows what this person wrote in My notes (their own notes in this workspace only).
   const { data: mine } = await supabase.from("personal_notes").select("body")
     .eq("workspace_id", ctx.workspace.id).eq("user_id", ctx.userId).neq("body", "").order("updated_at", { ascending: false }).limit(60);
   try {

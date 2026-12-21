@@ -53,7 +53,7 @@ function LockScreen({ wrong, setup }: { wrong: boolean; setup: { password: boole
       {ADMIN_PAGE_OPEN && <div className="absolute end-4 top-4"><Link href="/admin/command/prospects" className="inline-flex items-center gap-1.5 rounded-lg border border-[#38e1ff]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#8fd9ee] hover:border-[#38e1ff]/70 hover:text-white"><FileText className="size-3.5" />Prospect reports</Link></div>}
       <div className="holo-panel relative w-full max-w-sm p-7 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#38e1ff]/10 text-[#38e1ff] ring-1 ring-[#38e1ff]/40"><Radar className="size-7" /></span>
-        <p className="holo-label mt-5">Ghozio</p>
+        <p className="holo-label mt-5">Work Office App</p>
         <h1 className="mt-1 text-[22px] font-semibold text-white">Admin page</h1>
         {ready ? (
           <form action={unlockAdminPage} className="mt-6 space-y-3 text-start">
@@ -105,7 +105,7 @@ export default async function AdminCommandPage({ searchParams }: { searchParams:
       <div className="relative mx-auto max-w-[1600px] px-4 pb-16 sm:px-6">
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-[#38e1ff]/15 py-4">
           {access.via !== "password" && <Link href="/admin" className="inline-flex items-center gap-1.5 text-[13px] text-[#8fd9ee] hover:text-white"><ArrowLeft className="size-4" />Admin</Link>}
-          <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Ghozio · Admin page</p>
+          <p className="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.3em] text-white"><Radar className="size-5 text-[#38e1ff]" />Work Office App · Admin page</p>
           <Link href="/admin/command/prospects" className="inline-flex items-center gap-1.5 rounded-lg border border-[#38e1ff]/25 px-3 py-1.5 text-[12.5px] font-semibold text-[#8fd9ee] hover:border-[#38e1ff]/70 hover:text-white"><FileText className="size-3.5" />Prospect reports</Link>
           <nav aria-label="Time range" className="ms-auto flex gap-1 rounded-lg border border-[#38e1ff]/20 p-1">
             {RANGES.map((r) => (

@@ -57,7 +57,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow n="1" label="Build it" />
           <h2 className="mt-5 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.04em] text-balance sm:text-[3.6rem]">A complete website from one sentence.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">No templates to wrestle with, no blank pages, no designer to brief. Tell Ghozio what you do and where, and in a few minutes you have a finished website you can show customers.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">No templates to wrestle with, no blank pages, no designer to brief. Tell Morgan what you do and where, and in a few minutes you have a finished website you can show customers.</p>
         </div>
 
         {/* Sentence in, website out */}
@@ -87,7 +87,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
             </span>
           </div>
         </div>
-        <p className="mt-10 text-center text-[12.5px] text-[#77748a]">This preview was made by Ghozio from the sentence on the left.</p>
+        <p className="mt-10 text-center text-[12.5px] text-[#77748a]">This preview was made by Work Office App from the sentence on the left.</p>
 
         {/* Then make it yours */}
         <div className="mt-20 grid gap-5 md:grid-cols-3">
@@ -128,9 +128,9 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
         <div id="demo" className="mt-20 scroll-mt-24">
           <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <h3 className="text-[1.7rem] font-semibold tracking-[-0.03em]">Watch a website get made</h3>
-            <p className="text-[14px] text-[#77748a]">Real recording of Ghozio, sped up to fit.</p>
+            <p className="text-[14px] text-[#77748a]">Real recording of Work Office App, sped up to fit.</p>
           </div>
-          <BrowserFrame url="Ghozio" dark><DemoVideo /></BrowserFrame>
+          <BrowserFrame url="Work Office App" dark><DemoVideo /></BrowserFrame>
         </div>
       </div>
     </section>

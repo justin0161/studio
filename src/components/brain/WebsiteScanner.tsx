@@ -1,5 +1,5 @@
 "use client";
-// Ghozio reads the owner's website. While he works, a browser window shows the real page rebuilt from
+// Morgan reads the owner's website. While he works, a browser window shows the real page rebuilt from
 // what he read (its headings, words and photos), a scan line sweeps down it, and everything he finds
 // lights up and drops into the list beside it. Then it's saved to the brain under "From your website".
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -121,11 +121,11 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
         <EmployeeAvatar id="caspa" mood={phase === "fetching" || phase === "reveal" ? "working" : phase === "done" ? "happy" : "idle"} className="size-16 sm:size-20" />
         <div className="min-w-0 flex-1">
-          <p className="text-[17px] font-semibold tracking-[-0.01em]">{phase === "done" ? "Ghozio has read your website" : "Let Ghozio read your website"}</p>
+          <p className="text-[17px] font-semibold tracking-[-0.01em]">{phase === "done" ? "Morgan has read your website" : "Let Morgan read your website"}</p>
           <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">
             {phase === "done"
               ? "Everything he found is saved in your business brain under From your website. Your team uses it in every reply, post and email."
-              : "Add your web address and Ghozio reads it for you: your services, prices, opening hours, contact details and customer questions. It takes about 20 seconds."}
+              : "Add your web address and Morgan reads it for you: your services, prices, opening hours, contact details and customer questions. It takes about 20 seconds."}
           </p>
           <form className="mt-4 flex max-w-xl flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); run(url); }}>
             <label className="relative flex-1">
@@ -140,7 +140,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
             </button>
           </form>
           {error && <p role="alert" className="mt-2 text-[13px] font-medium text-bad">{error}</p>}
-          {phase === "idle" && !error && <p className="mt-2 text-[12.5px] text-ink-3">Ghozio only reads public pages. Nothing on your website changes.</p>}
+          {phase === "idle" && !error && <p className="mt-2 text-[12.5px] text-ink-3">Work Office App only reads public pages. Nothing on your website changes.</p>}
         </div>
       </div>
 
@@ -215,10 +215,10 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
             </div>
           </div>
 
-          {/* What Ghozio found */}
+          {/* What Morgan found */}
           <div className="flex min-h-[260px] flex-col rounded-2xl bg-panel p-4 shadow-card lg:h-[466px]">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-semibold">What Ghozio found</p>
+              <p className="text-[14px] font-semibold">What Morgan found</p>
               <span className="rounded-full bg-soft px-2 py-0.5 text-[12px] font-semibold tabular-nums text-ink-2">{shown.length}</span>
             </div>
             {phase === "fetching" ? (
@@ -242,13 +242,13 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
                     </li>
                   );
                 })}
-                {phase === "done" && !shown.length && <li className="py-6 text-center text-[13px] text-ink-3">Ghozio read your pages and saved them, but didn&apos;t spot prices, hours or contact details. Add them as notes below.</li>}
+                {phase === "done" && !shown.length && <li className="py-6 text-center text-[13px] text-ink-3">Work Office App read your pages and saved them, but didn&apos;t spot prices, hours or contact details. Add them as notes below.</li>}
               </ol>
             )}
             {phase === "done" && result && (
               <div className="scan-found mt-3 rounded-xl bg-good-soft p-3">
                 <p className="flex items-center gap-2 text-[13.5px] font-semibold text-good"><Check className="size-4" strokeWidth={3} />{result.saved === 1 ? "Added 1 note to your brain" : `Added ${result.saved} notes to your brain`}</p>
-                <button type="button" onClick={onSee} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink hover:underline">See what Ghozio learned<ArrowRight className="size-3.5" /></button>
+                <button type="button" onClick={onSee} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink hover:underline">See what Morgan learned<ArrowRight className="size-3.5" /></button>
               </div>
             )}
           </div>

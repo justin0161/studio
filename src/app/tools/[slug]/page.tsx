@@ -50,7 +50,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         crumbs={[{ label: "Free tools", href: "/tools" }]}
         schemaType="Article"
         ctaTitle={t.ctaTitle ?? "Want a website that gets this right for you?"}
-        ctaText={t.ctaText ?? "Ghozio builds your website from a sentence, with titles, descriptions and search basics already done. Free to start."}
+        ctaText={t.ctaText ?? "Work Office App builds your website from a sentence, with titles, descriptions and search basics already done. Free to start."}
       />
     </ContentShell>
   );

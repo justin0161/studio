@@ -13,21 +13,21 @@ import { guestAccess } from "@/lib/config";
 const PATH = "/ai-team";
 
 export const metadata: Metadata = {
-  title: { absolute: `${TEAM_HUB.title} | Ghozio` },
+  title: { absolute: `${TEAM_HUB.title} | Work Office App` },
   description: TEAM_HUB.description,
-  keywords: ["AI employees", "AI team for small business", "AI staff", "AI receptionist", "AI social media assistant", "AI SEO assistant", "AI email marketing", "Ghozio"],
+  keywords: ["AI employees", "AI team for small business", "AI staff", "AI receptionist", "AI social media assistant", "AI SEO assistant", "AI email marketing", "Work Office App"],
   metadataBase: DOMAINS?.marketing,
   alternates: { canonical: PATH },
-  openGraph: { title: TEAM_HUB.title, description: TEAM_HUB.description, type: "website", url: PATH, siteName: "Ghozio", images: [{ url: "/og/ai-team.png", width: 1200, height: 630, alt: "Ghozio and the AI team" }] },
+  openGraph: { title: TEAM_HUB.title, description: TEAM_HUB.description, type: "website", url: PATH, siteName: "Work Office App", images: [{ url: "/og/ai-team.png", width: 1200, height: 630, alt: "Morgan and the AI team" }] },
   twitter: { card: "summary_large_image", title: TEAM_HUB.title, description: TEAM_HUB.description, images: ["/og/ai-team.png"] },
   robots: { index: true, follow: true },
 };
 
 const FAQ = [
-  { q: "What is an AI employee?", a: "An AI employee is an AI assistant with one clear job, like replying to enquiries or writing social media posts. On Ghozio each one learns your business from your website and drafts the work for you to check." },
+  { q: "What is an AI employee?", a: "An AI employee is an AI assistant with one clear job, like replying to enquiries or writing social media posts. On Work Office App each one learns your business from your website and drafts the work for you to check." },
   { q: "Do they send or post anything on their own?", a: "No. Every reply, post, ad and email waits for you. You read it, change it if you like, and send it yourself." },
-  { q: "Which plan includes the AI team?", a: `Ghozio, the manager, and Maxxe, the web designer, help on every plan, including free. The other seven teammates come with the ${AI_TEAM_PLAN} plan.` },
-  { q: "How do they learn about my business?", a: "From your website and your business notes. Give Ghozio your web address and he reads it for the whole team. You can add or change notes at any time." },
+  { q: "Which plan includes the AI team?", a: `Morgan, the manager, and Maxxe, the web designer, help on every plan, including free. The other seven teammates come with the ${AI_TEAM_PLAN} plan.` },
+  { q: "How do they learn about my business?", a: "From your website and your business notes. Give Morgan your web address and he reads it for the whole team. You can add or change notes at any time." },
   { q: "Will they replace my staff?", a: "They take on the repetitive writing and admin, like replies, posts and follow-ups, so you and your people have more time for customers." },
   { q: "Can AI make mistakes?", a: "Yes, so you always check before anything goes out. The team only uses facts from your business notes and won't make up prices or times." },
 ];
@@ -45,7 +45,7 @@ export default function AiTeamPage() {
     },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Ghozio", item: abs(home) },
+      { "@type": "ListItem", position: 1, name: "Work Office App", item: abs(home) },
       { "@type": "ListItem", position: 2, name: "AI team", item: abs(marketingHref(PATH)) },
     ] },
   ];
@@ -62,10 +62,10 @@ export default function AiTeamPage() {
           <div aria-hidden className="pointer-events-none absolute -end-32 top-10 -z-10 size-[28rem] rounded-full bg-[#7428ea]/35 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -start-24 bottom-0 -z-10 size-96 rounded-full bg-[#db2777]/20 blur-3xl" />
           <div className="mx-auto max-w-6xl px-5 pb-16 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-16">
-            <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Ghozio</a><span className="mx-2">/</span><span className="text-white/70">AI team</span></nav>
+            <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Work Office App</a><span className="mx-2">/</span><span className="text-white/70">AI team</span></nav>
             <p className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 rounded-full bg-emerald-400" />Nine AI employees, one for every job</p>
             <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4rem]">Meet your AI team: AI employees for small businesses</h1>
-            <p id="lede" className="mx-auto mt-5 max-w-2xl text-[17.5px] leading-relaxed text-white/75">Ghozio and eight AI teammates learn your business from your website, then build your website, reply to enquiries and reviews, write your posts, ads and emails, text back missed calls and get you found on Google. You check everything before it goes out.</p>
+            <p id="lede" className="mx-auto mt-5 max-w-2xl text-[17.5px] leading-relaxed text-white/75">Morgan and eight AI teammates learn your business from your website, then build your website, reply to enquiries and reviews, write your posts, ads and emails, text back missed calls and get you found on Google. You check everything before it goes out.</p>
 
             <ul className="emp-many mx-auto mt-12 flex max-w-5xl items-end justify-center gap-0.5 sm:gap-3">
               {lineUp.map((m) => {
@@ -85,7 +85,7 @@ export default function AiTeamPage() {
               <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">Build my free website<ArrowRight className="size-4" /></a>
               <a href="#team" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/85 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Who does what</a>
             </div>
-            <p className="mt-4 text-[13px] text-white/50">{`Ghozio helps on every plan. The AI team comes with the ${AI_TEAM_PLAN} plan.`}</p>
+            <p className="mt-4 text-[13px] text-white/50">{`Morgan helps on every plan. The AI team comes with the ${AI_TEAM_PLAN} plan.`}</p>
           </div>
         </section>
 
@@ -122,7 +122,7 @@ export default function AiTeamPage() {
             <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">How your AI team works</h2>
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
               {[
-                { icon: Sparkles, title: "They learn your business", text: "Build a free website or give Ghozio your web address. He reads it and saves your services, prices, hours and common questions for the whole team." },
+                { icon: Sparkles, title: "They learn your business", text: "Build a free website or give Work Office App your web address. He reads it and saves your services, prices, hours and common questions for the whole team." },
                 { icon: Inbox, title: "They draft the work", text: "Replies, reviews, posts, ads, emails and fixes land in one place, already written in your voice." },
                 { icon: Check, title: "You decide", text: "Read it, change it and send it. Nothing is sent, posted or published until you say so." },
               ].map(({ icon: Icon, title, text }) => (

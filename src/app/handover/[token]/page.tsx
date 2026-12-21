@@ -78,7 +78,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ token
         {`${h.fromName} is handing ${h.site.name} over to you`}
       </h1>
       <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-2">
-        {`Once you accept, the website is yours: it moves into your own Ghozio account and ${h.fromName} no longer has access to it.`}
+        {`Once you accept, the website is yours: it moves into your own Work Office App account and ${h.fromName} no longer has access to it.`}
       </p>
 
       {h.message && (

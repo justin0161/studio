@@ -7,7 +7,7 @@
 //   under "notYet", in plain words.
 // - Examples are labelled as examples, for a made-up business. No invented customers,
 //   quotes, reviews or statistics.
-// - Pronouns: Ghozio, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else
+// - Pronouns: Morgan, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else
 //   (Maxxe included) is called by name.
 import { CASPA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
 import type { Faq } from "./types";
@@ -48,42 +48,42 @@ const UPDATED = "2026-12-16";
 
 const PAGES: Omit<TeamPage, "updated">[] = [
   {
-    id: "caspa", slug: "ghozio", role: "AI business manager",
-    seoTitle: "Ghozio: your AI business manager for small businesses",
-    description: "Ghozio is the AI manager for your small business. He reads your website, plans your next steps, answers any question and hands jobs to your AI team.",
-    h1: "Meet Ghozio, the AI manager for your small business",
-    lede: "Ghozio is an AI business manager. He learns your business from your website, tells you the next most useful thing to do, answers your questions any time and hands work to the right teammate on your AI team.",
+    id: "caspa", slug: "morgan", role: "AI business manager",
+    seoTitle: "Morgan: your AI business manager for small business",
+    description: "Morgan is the AI manager for your small business. He reads your website, plans your next steps, answers any question and hands jobs to your AI team.",
+    h1: "Meet Morgan, the AI manager for your small business",
+    lede: "Morgan is an AI business manager. He learns your business from your website, tells you the next most useful thing to do, answers your questions any time and hands work to the right teammate on your AI team.",
     without: ["You work out on your own what to do next for your business", "Questions wait until someone has time to answer them", "What you know about your business lives only in your head"],
     with: ["A short plan on your home page, one step at a time", "Answers in plain English, whenever you ask", "Your business facts saved in one place, so every teammate uses them"],
     steps: [
-      { title: "Give him your web address", text: "Ghozio reads your website and saves what he finds: your services, prices, opening hours, contact details and common questions." },
+      { title: "Give him your web address", text: "Morgan reads your website and saves what he finds: your services, prices, opening hours, contact details and common questions." },
       { title: "Follow his plan", text: "Your home page shows the next step that will help most, how long it takes and a button that takes you straight there." },
-      { title: "Ask him anything", text: "Open Ask Ghozio from any page. On the Business plan he also passes jobs to the teammate who does them best." },
+      { title: "Ask him anything", text: "Open Ask Morgan from any page. On the Business plan he also passes jobs to the teammate who does them best." },
     ],
     gets: ["A step-by-step plan for your business on your home page", "Your website read and turned into business notes", "Answers about your website and business, any time", "Jobs handed to the right AI teammate (Business plan)", "One place to keep facts every teammate uses"],
     example: {
       business: "Happy Paws, a dog groomer",
       askLabel: "You ask",
       ask: "How do I get more people booking online?",
-      answerLabel: "Ghozio replies",
+      answerLabel: "Morgan replies",
       answer: ["Two quick wins: put a \"Book a groom\" button at the top of your home page, and add your prices so people don't have to ask first.", "Want me to ask Ziggy for a week of posts that point people to your booking page?"],
     },
     goodFor: ["Owners doing everything themselves", "New businesses getting started", "Busy teams who want one place to start"],
     notYet: ["He doesn't change your website or send anything without you", "He can only read websites that aren't behind a password", "Like any AI, he can get things wrong, so check anything important"],
     faq: [
-      { q: "What is Ghozio?", a: "Ghozio is the AI manager in the Ghozio app. He learns your business from your website, plans your next steps, answers questions and hands jobs to the AI teammates who do them." },
-      { q: "Is Ghozio free?", a: "Yes. Ghozio helps on every plan, including the free plan. The rest of the AI team comes with the Business plan." },
-      { q: "How does Ghozio learn about my business?", a: "Give him your web address and he reads up to five pages of your website, then saves what he finds as business notes. You can add or change notes yourself at any time." },
-      { q: "Can Ghozio make changes without asking me?", a: "No. Ghozio suggests and explains. You decide what happens, and nothing is published or sent until you say so." },
-      { q: "Do I need a website to use Ghozio?", a: "No. Ghozio can build you a free website from one sentence, or you can add notes about your business yourself." },
+      { q: "What is Morgan?", a: "Morgan is the AI manager in the Work Office App app. He learns your business from your website, plans your next steps, answers questions and hands jobs to the AI teammates who do them." },
+      { q: "Is Morgan free?", a: "Yes. Morgan helps on every plan, including the free plan. The rest of the AI team comes with the Business plan." },
+      { q: "How does Morgan learn about my business?", a: "Give him your web address and he reads up to five pages of your website, then saves what he finds as business notes. You can add or change notes yourself at any time." },
+      { q: "Can Morgan make changes without asking me?", a: "No. Morgan suggests and explains. You decide what happens, and nothing is published or sent until you say so." },
+      { q: "Do I need a website to use Morgan?", a: "No. Morgan can build you a free website from one sentence, or you can add notes about your business yourself." },
     ],
     today: "Reads your website, plans your next steps, answers your questions and hands jobs to the right teammate.",
-    where: "Your home page and the Ask Ghozio chat",
+    where: "Your home page and the Ask Morgan chat",
     related: ["pip", "ziggy", "ace"],
   },
   {
     id: "pip", slug: "pip", role: "AI enquiry assistant",
-    seoTitle: "Pip: AI enquiry assistant that replies to every customer",
+    seoTitle: "Pip: AI enquiry assistant that replies to customers",
     description: "Pip is an AI enquiry assistant for small businesses. Pip writes a friendly reply to every website enquiry in your voice, ready for you to check and send.",
     h1: "Meet Pip, the AI assistant who replies to every enquiry",
     lede: "Pip is an AI enquiry assistant. When someone gets in touch through your website, Pip writes a friendly reply in your voice, using only facts about your business, ready for you to check and send.",
@@ -116,7 +116,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
   },
   {
     id: "bruno", slug: "bruno", role: "AI operations assistant",
-    seoTitle: "Bruno: AI operations assistant that runs your follow-ups",
+    seoTitle: "Bruno: AI operations assistant that runs follow-ups",
     description: "Bruno is an AI operations assistant for small businesses. Bruno runs your workflows, so follow-ups, tags and confirmations happen on their own, every time.",
     h1: "Meet Bruno, the AI teammate who keeps everything running",
     lede: "Bruno is an AI operations assistant. Bruno runs your workflows: simple when-this-then-that rules that confirm bookings, tag customers, publish reviews and send updates to the tools you already use, every time, without you lifting a finger.",
@@ -136,7 +136,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       answer: ["1. Confirms the booking", "2. Tags them \"Table booking\"", "3. Posts the details in your team's Slack channel"],
     },
     goodFor: ["Businesses that take bookings", "Owners juggling several tools", "Teams who want fewer manual steps"],
-    notYet: ["Bruno doesn't add bookings to Google or Outlook calendars yet", "Workflows start from things that happen on your Ghozio website"],
+    notYet: ["Bruno doesn't add bookings to Google or Outlook calendars yet", "Workflows start from things that happen on your Work Office App website"],
     faq: [
       { q: "What does Bruno do?", a: "Bruno runs your workflows: rules that do something every time something happens on your website, like confirming a booking or tagging a new customer." },
       { q: "Do I need to know how to code?", a: "No. You pick what starts the workflow and what should happen from simple lists." },
@@ -149,7 +149,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
   },
   {
     id: "millie", slug: "millie", role: "AI review reply assistant",
-    seoTitle: "Millie: AI review reply assistant for small businesses",
+    seoTitle: "Millie: AI review reply assistant for small business",
     description: "Millie is an AI review reply assistant. Millie writes a caring public reply to every customer review, good or bad, ready for you to post in one click.",
     h1: "Meet Millie, the AI teammate who replies to every review",
     lede: "Millie is an AI review reply assistant. For every review your customers leave on your website, Millie writes a caring, personal public reply, including the tricky ones, ready for you to check and post.",
@@ -173,7 +173,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     faq: [
       { q: "What does Millie do?", a: "Millie writes public replies to the reviews customers leave on your website, in a caring, personal tone, ready for you to post." },
       { q: "Can Millie reply to bad reviews?", a: "Yes. Millie apologises without arguing, never admits legal fault and invites the customer to get in touch directly, so you can put things right." },
-      { q: "Does Millie reply to Google reviews?", a: "Not directly yet. Millie works with the reviews on your Ghozio website today." },
+      { q: "Does Millie reply to Google reviews?", a: "Not directly yet. Millie works with the reviews on your Work Office App website today." },
       { q: "Will replies sound like a robot?", a: "Millie uses the customer's first name and something specific they said, and keeps replies short, so each one feels personal." },
       { q: "Which plan includes Millie?", a: "Millie is part of the AI team, which comes with the Business plan." },
     ],
@@ -274,7 +274,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     faq: [
       { q: "What does Ace do?", a: "Ace looks after your marketing: he compares you with competitors, improves what Google sees, checks your local search basics, helps you get more reviews and writes your Google ads." },
       { q: "Does Ace spend my money?", a: "No. Ace writes the ads and the plan. You copy them into Google Ads and decide what to spend." },
-      { q: "Can Ace update my Google Business Profile?", a: "Not yet. Ace shows you how to set it up and what to add. Connecting it to Ghozio is coming soon." },
+      { q: "Can Ace update my Google Business Profile?", a: "Not yet. Ace shows you how to set it up and what to add. Connecting it to Work Office App is coming soon." },
       { q: "How does Ace get me more reviews?", a: "He writes a friendly message, with a link to leave a review on your website, that you can send to happy customers by text, WhatsApp or email." },
       { q: "Which plan includes Ace?", a: "Ace is part of the AI team, which comes with the Business plan." },
     ],
@@ -283,7 +283,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
   },
   {
     id: "penny", slug: "penny", role: "AI email marketing assistant",
-    seoTitle: "Penny: AI email marketing assistant for small businesses",
+    seoTitle: "Penny: AI email marketing assistant for businesses",
     description: "Penny is an AI email marketing assistant. She writes newsletters, offers and automatic email series people open, with subject lines and a spam check.",
     h1: "Meet Penny, the AI teammate who writes your emails",
     lede: "Penny is an AI email marketing assistant. She writes newsletters, offers and invites people actually open, and sets up automatic emails that welcome new subscribers, thank customers and win back the ones you haven't seen for a while.",
@@ -316,7 +316,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
   },
   {
     id: "maxxe", slug: "maxxe", role: "AI web designer",
-    seoTitle: "Maxxe: AI web designer that builds and updates your website",
+    seoTitle: "Maxxe: AI web designer that builds your website",
     description: "Maxxe is the AI web designer for small businesses. Makes your website from one sentence, then changes anything you ask, with a preview before it goes live.",
     h1: "Meet Maxxe, the AI web designer who looks after your website",
     lede: "Maxxe is an AI web designer. Describe your business in a sentence and Maxxe builds your website, then changes anything you ask in plain words, like a new headline, your prices or a whole new look, and shows you a preview before anything changes.",
@@ -336,7 +336,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       answer: ["On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep."],
     },
     goodFor: ["Businesses without a website yet", "Owners who want to keep their website up to date", "Anyone who'd rather say what they want than learn an editor"],
-    notYet: ["Maxxe can only change websites made with Ghozio: a website connected from somewhere else is changed where it was made", "Maxxe doesn't publish for you: you press Publish when you're happy", "Like any AI, Maxxe can get things wrong, so check the preview before you keep it"],
+    notYet: ["Maxxe can only change websites made with Work Office App: a website connected from somewhere else is changed where it was made", "Maxxe doesn't publish for you: you press Publish when you're happy", "Like any AI, Maxxe can get things wrong, so check the preview before you keep it"],
     faq: [
       { q: "What does Maxxe do?", a: "Maxxe builds and looks after your website: makes a new one from a sentence, changes anything you ask in plain words, helps you try new looks, add apps and set up your web address." },
       { q: "Will Maxxe change my website without asking?", a: "No. Every change shows as a preview first. Nothing changes until you press Keep, and nothing goes live until you press Publish." },
@@ -355,10 +355,10 @@ export const teamPage = (slug: string) => TEAM_PAGES.find((p) => p.slug === slug
 export const teamPageFor = (id: MemberId) => TEAM_PAGES.find((p) => p.id === id)!;
 export const teamPath = (id: MemberId) => `/ai-team/${teamPageFor(id).slug}`;
 
-/** Ghozio first, then the team in their usual order. */
+/** Work Office App first, then the team in their usual order. */
 export const TEAM_ORDER: Member[] = [CASPA, ...TEAM];
 
 export const TEAM_HUB = {
   title: "Your AI team: AI employees for small businesses",
-  description: "Meet Ghozio and eight AI employees who build your website, answer enquiries and reviews, write posts, ads and emails and get you found on Google.",
+  description: "Meet Morgan and eight AI employees who build your website, answer enquiries and reviews, write posts, ads and emails and get you found on Google.",
 };

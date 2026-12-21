@@ -41,9 +41,9 @@ export function moveId(ids: string[], from: string, to: string): string[] {
   return out;
 }
 
-// Ghozio reads your notes so you can ask him about them. This is the search he uses:
+// Morgan reads your notes so you can ask him about them. This is the search he uses:
 // it works with or without AI, so it always finds what you actually wrote.
-const STOP = new Set("a an and are at be can could did do does for from had has have how i in is it its me my of on or our so that the their them then there this to was we what when where which who why will with you your about any find tell show note notes wrote write written ghozio please again".split(" "));
+const STOP = new Set("a an and are at be can could did do does for from had has have how i in is it its me my of on or our so that the their them then there this to was we what when where which who why will with you your about any find tell show note notes wrote write written ghozio morgan please again".split(" "));
 
 /** The words worth matching in a question or a note, lower case, without the little ones. */
 export function noteWords(text: string): string[] {

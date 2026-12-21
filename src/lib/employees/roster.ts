@@ -1,4 +1,4 @@
-// The AI team: Ghozio the manager and his teammates, each with their own personality,
+// The AI team: Morgan the manager and his teammates, each with their own personality,
 // and the jobs they can do for you today. Shared by the server (prompts) and the browser
 // (cards and desks), so nothing secret lives here.
 
@@ -21,7 +21,7 @@ export type Member = {
   about: string;
   catchphrase: string;
   colors: Colors;
-  /** The jobs they can do for you today (Ghozio answers questions in the chat instead). */
+  /** The jobs they can do for you today (Morgan answers questions in the chat instead). */
   jobs: EmployeeId[];
   /** What they really do for you today, in one sentence (for the website). */
   today: string;
@@ -30,14 +30,14 @@ export type Member = {
 };
 
 export const CASPA: Member = {
-  id: "caspa", name: "Ghozio", title: "The Manager", nickname: "The heart of the business",
+  id: "caspa", name: "Morgan", title: "The Manager", nickname: "The heart of the business",
   traits: "Clever, warm, confident, reassuring and resourceful.",
-  about: "Ghozio knows the business inside out. He understands what the owner wants, makes suggestions, delegates to the right team members and keeps everything moving.",
+  about: "Morgan knows the business inside out. He understands what the owner wants, makes suggestions, delegates to the right team members and keeps everything moving.",
   catchphrase: "Leave it with me!",
   colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
   jobs: [],
   short: "Your manager, here to help",
-    today: "Answers any question about Ghozio, any time, in the Ask Ghozio chat.",
+    today: "Answers any question about Work Office App, any time, in the Ask Morgan chat.",
 };
 
 /** The teammates, in the order they stand on the team page. */
@@ -124,7 +124,7 @@ export const TEAM: Member[] = [
   },
 ];
 
-/** Teammates who help on every plan, because they look after the basics: Ghozio and the website. */
+/** Teammates who help on every plan, because they look after the basics: Work Office App and the website. */
 export const ALWAYS_ON: MemberId[] = ["caspa", "maxxe"];
 export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
 

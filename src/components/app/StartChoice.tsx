@@ -19,7 +19,7 @@ const IDEAS = [
 ];
 
 const HOW = [
-  { icon: MessageCircle, title: "Tell Ghozio about your business", text: "One sentence is plenty." },
+  { icon: MessageCircle, title: "Tell Morgan about your business", text: "One sentence is plenty." },
   { icon: Sparkles, title: "Your website is ready", text: "He builds one in under a minute, or connects the one you have." },
   { icon: Rocket, title: "Your AI team gets to work", text: "They learn your business and draft replies, posts and more for you to check." },
 ];
@@ -31,7 +31,7 @@ type Reply =
   | null;
 
 /**
- * The start of everything: one box. Ghozio works out what you typed. A description builds the
+ * The start of everything: one box. Work Office App works out what you typed. A description builds the
  * website, a web address offers to connect or rebuild it, and a question opens his chat.
  */
 export function StartChoice({ firstName }: { firstName: string }) {
@@ -75,10 +75,10 @@ export function StartChoice({ firstName }: { firstName: string }) {
       <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f6f5ff_0%,var(--color-panel)_70%)] px-5 pb-8 pt-10 shadow-card ring-1 ring-inset ring-accent/10 sm:px-10 sm:pb-10 sm:pt-12 dark:bg-[linear-gradient(180deg,rgba(90,72,224,.14)_0%,var(--color-panel)_70%)]">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(130,121,210,.22),transparent),radial-gradient(30%_40%_at_88%_12%,rgba(125,211,252,.14),transparent)]" />
 
-        {/* Ghozio asks */}
+        {/* Morgan asks */}
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <EmployeeAvatar id="caspa" mood={reply ? "happy" : "idle"} className="size-24 sm:size-32" />
-          <p className="mt-1 text-[12.5px] font-medium text-ink-3">Ghozio, your manager</p>
+          <p className="mt-1 text-[12.5px] font-medium text-ink-3">Morgan, your manager</p>
           <div className="relative mt-3 rounded-2xl bg-panel px-5 py-3.5 shadow-card ring-1 ring-inset ring-line/60">
             <span aria-hidden className="absolute -top-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-panel ring-1 ring-line/60 [clip-path:polygon(0_0,100%_0,0_100%)] rtl:translate-x-1/2" />
             <p className="text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em]">
@@ -92,7 +92,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
         <form onSubmit={submit} className="mx-auto mt-7 max-w-2xl">
           <div className="flex items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_16px_40px_-18px_rgba(90,72,224,.45)] transition focus-within:shadow-[0_0_0_2px_rgba(90,72,224,.6),0_0_0_6px_rgba(90,72,224,.12),0_16px_40px_-18px_rgba(90,72,224,.5)]">
             <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
-            <label htmlFor="start-box" className="sr-only">Tell Ghozio about your business, or type your web address</label>
+            <label htmlFor="start-box" className="sr-only">Tell Morgan about your business, or type your web address</label>
             <input id="start-box" ref={input} autoFocus value={text} maxLength={4000} autoComplete="off"
               onChange={(e) => { setText(e.target.value); if (reply?.kind === "short") setReply(null); }}
               placeholder="e.g. A florist in Bath, or yourbusiness.co.uk"
@@ -103,7 +103,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
           </div>
         </form>
 
-        {/* What Ghozio says back */}
+        {/* What Morgan says back */}
         <div aria-live="polite" className="mx-auto max-w-2xl">
           {reply?.kind === "short" && (
             <p className="mt-3 animate-fade-up text-center text-[14px] text-ink-2">{"Tell me a little more, like “a florist in Bath that does weddings”."}</p>
@@ -123,7 +123,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
                 <Link href={`/app/create?mode=url&url=${encodeURIComponent(reply.url)}`}
                   className="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-inset ring-line transition hover:bg-soft">
                   <Wand2 className="mt-0.5 size-5 shrink-0 text-accent" />
-                  <span><span className="block text-[14.5px] font-semibold">Build me a better one</span><span className="block text-[12.5px] text-ink-3">Ghozio rebuilds it, modern and fast.</span></span>
+                  <span><span className="block text-[14.5px] font-semibold">Build me a better one</span><span className="block text-[12.5px] text-ink-3">Work Office App rebuilds it, modern and fast.</span></span>
                 </Link>
               </div>
               {error && <p role="alert" className="mt-2 text-[13px] text-bad">{error}</p>}
@@ -172,7 +172,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
           <span>Rather pick a design?</span>
           <Link href="/app/templates" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><LayoutTemplate className="size-4" />Browse templates</Link>
           <Link href="/app/create?mode=image" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><ImageIcon className="size-4" />Match a look I like</Link>
-          <button type="button" onClick={() => askCaspa("How does Ghozio work?")} className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Ask Ghozio a question</button>
+          <button type="button" onClick={() => askCaspa("How does Work Office App work?")} className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Ask Morgan a question</button>
         </p>
       </section>
     </div>

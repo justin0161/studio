@@ -7,11 +7,11 @@ import { AREA_LABEL, quickWins, scoreWord, type Helper, type ProspectArea, type 
 export type PdfAssets = {
   regular: ArrayBuffer | Uint8Array;
   bold: ArrayBuffer | Uint8Array;
-  /** PNG bytes for "caspa" (Ghozio) and each teammate, by member id. Missing ones get a coloured circle. */
+  /** PNG bytes for "caspa" (Morgan) and each teammate, by member id. Missing ones get a coloured circle. */
   avatars?: Partial<Record<string, Uint8Array>>;
 };
 export type PdfOptions = {
-  /** Who is sending it, e.g. "Justin at Ghozio". Optional. */
+  /** Who is sending it, e.g. "Justin at Work Office App". Optional. */
   preparedBy?: string;
   /** Where to sign up, e.g. https://app.example.com/signup */
   signupUrl: string;
@@ -108,7 +108,7 @@ function footer(c: Ctx, r: ProspectReport, o: PdfOptions) {
   const n = c.pages.length;
   c.pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: 38 }, end: { x: W - M, y: 38 }, thickness: 0.6, color: C.line });
-    text(p, `Ghozio  ·  Website and growth report for ${r.name}`, M, 24, c.reg, 8, C.ink3);
+    text(p, `Work Office App  ·  Website and growth report for ${r.name}`, M, 24, c.reg, 8, C.ink3);
     const right = `${i + 1} of ${n}`;
     text(p, right, W - M - c.reg.widthOfTextAtSize(right, 8), 24, c.reg, 8, C.ink3);
     void o;
@@ -123,7 +123,7 @@ function cover(c: Ctx, r: ProspectReport, o: PdfOptions) {
   const band = 330;
   p.drawRectangle({ x: 0, y: H - band, width: W, height: band, color: C.deep });
   p.drawCircle({ x: W - 40, y: H - 30, size: 190, color: C.brand, opacity: 0.55 });
-  text(p, "Ghozio", M, H - 70, c.bold, 22, C.white);
+  text(p, "Work Office App", M, H - 70, c.bold, 22, C.white);
   text(p, "WEBSITE AND GROWTH REPORT", M, H - 92, c.bold, 8.5, C.lilac);
   avatar(c, p, "caspa", W - M - 150, H - 250, 150, C.brand, "G");
   const nameSize = r.name.length > 26 ? 26 : 32;
@@ -207,7 +207,7 @@ function team(c: Ctx, r: ProspectReport, o: PdfOptions) {
   let y = H - M - 10;
   text(p, `How your AI team would help`, M, y, c.bold, 24, C.ink);
   y -= 22;
-  y = para(p, `Ghozio gives ${r.name} a team of AI employees who learn your business from your website, then get on with the jobs that eat your day. They draft, you decide: nothing is sent or posted until you say so.`, M, y, W - 2 * M, c.reg, 10.5) - 14;
+  y = para(p, `Work Office App gives ${r.name} a team of AI employees who learn your business from your website, then get on with the jobs that eat your day. They draft, you decide: nothing is sent or posted until you say so.`, M, y, W - 2 * M, c.reg, 10.5) - 14;
   const cols = 2, gap = 14, cw = (W - 2 * M - gap) / cols;
   const list = r.helpers.slice(0, 6);
   const rows: { id: Helper; points: string[] }[][] = [];
@@ -246,8 +246,8 @@ function next(c: Ctx, r: ProspectReport, o: PdfOptions) {
   text(p, "What happens next", M, y, c.bold, 24, C.ink);
   y -= 34;
   const steps = [
-    ["Start free", "Create a free Ghozio account. It takes about a minute."],
-    ["Ghozio learns your business", `Give Ghozio your web address and he reads ${r.host}, so your team knows your services, hours and tone of voice.`],
+    ["Start free", "Create a free Work Office App account. It takes about a minute."],
+    ["Morgan learns your business", `Give Morgan your web address and he reads ${r.host}, so your team knows your services, hours and tone of voice.`],
     ["Put your AI team to work", `Upgrade to the ${o.teamPlan} plan when you're ready, and your teammates start drafting replies, posts, emails and fixes for you to approve.`],
   ];
   steps.forEach(([t, d], i) => {
@@ -265,7 +265,7 @@ function next(c: Ctx, r: ProspectReport, o: PdfOptions) {
   p.drawCircle({ x: W - M - 60, y: y - bh / 2, size: 44, color: C.brand, opacity: 0.5 });
   avatar(c, p, "caspa", W - M - 104, y - bh + 16, 88, C.brand, "G");
   text(p, "Ready when you are", M + 22, y - 34, c.bold, 18, C.white);
-  para(p, "Start free today. Ghozio, your manager, helps on every plan.", M + 22, y - 54, W - 2 * M - 180, c.reg, 10.5, C.lilac);
+  para(p, "Start free today. Morgan, your manager, helps on every plan.", M + 22, y - 54, W - 2 * M - 180, c.reg, 10.5, C.lilac);
   const label = "Start free";
   const lw = c.bold.widthOfTextAtSize(label, 12) + 36;
   p.drawRectangle({ x: M + 22, y: y - bh + 20, width: lw, height: 30, color: C.white });
@@ -290,9 +290,9 @@ export async function makeProspectPdf(r: ProspectReport, assets: PdfAssets, o: P
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(pdfSafe(`Website and growth report for ${r.name}`));
-  pdf.setAuthor("Ghozio");
+  pdf.setAuthor("Work Office App");
   pdf.setSubject(pdfSafe(r.host));
-  pdf.setCreator("Ghozio");
+  pdf.setCreator("Work Office App");
   const reg = await pdf.embedFont(assets.regular, { subset: true });
   const bold = await pdf.embedFont(assets.bold, { subset: true });
   const avatars = new Map<string, PDFImage>();
@@ -308,5 +308,5 @@ export async function makeProspectPdf(r: ProspectReport, assets: PdfAssets, o: P
   return pdf.save();
 }
 
-export const pdfFileName = (r: ProspectReport) => `${r.host.replace(/[^a-z0-9.-]+/gi, "-")}-ghozio-report.pdf`;
+export const pdfFileName = (r: ProspectReport) => `${r.host.replace(/[^a-z0-9.-]+/gi, "-")}-work-office-report.pdf`;
 export type { ProspectCheck };

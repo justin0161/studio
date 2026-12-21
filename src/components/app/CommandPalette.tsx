@@ -17,7 +17,7 @@ export type PaletteTemplate = { id: string; name: string; kind: string };
 type Entry = { id: string; group: string; label: string; hint?: string; href: string; icon: ComponentType<{ className?: string }>; words: string };
 
 const PAGES: Omit<Entry, "group" | "words">[] = [
-  { id: "p-home", label: "Home", hint: "Ghozio and your AI team", href: "/app", icon: Home },
+  { id: "p-home", label: "Home", hint: "Morgan and your AI team", href: "/app", icon: Home },
   { id: "p-website", label: "My website", hint: "Your websites at a glance", href: "/app/website", icon: Globe },
   { id: "p-sites", label: "All websites", href: "/app/sites", icon: LayoutGrid },
   { id: "p-templates", label: "Themes Library", href: "/app/templates", icon: LayoutTemplate },
@@ -29,7 +29,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-calendar", label: "Calendar", hint: "Days off, special hours and appointments", href: "/app/calendar", icon: CalendarDays },
   { id: "p-studio", label: "AI Studio", hint: "Designs, writing, plans and more", href: "/app/studio", icon: WandSparkles },
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },
-  { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/ghozio?tab=brain", icon: Brain },
+  { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/morgan?tab=brain", icon: Brain },
   { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },
   { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },

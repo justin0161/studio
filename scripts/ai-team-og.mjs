@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const PEOPLE = [
-  ["caspa", "ghozio", "Ghozio", "AI business manager", "Plans your next steps and hands jobs to your AI team", "#9b6bff", "#7428ea", "#f3edff", "#4c1d95"],
+  ["caspa", "morgan", "Morgan", "AI business manager", "Plans your next steps and hands jobs to your AI team", "#9b6bff", "#7428ea", "#f3edff", "#4c1d95"],
   ["pip", "pip", "Pip", "AI enquiry assistant", "Replies to every enquiry from your website", "#34d399", "#059669", "#ecfdf5", "#0b6b4b"],
   ["bruno", "bruno", "Bruno", "AI operations assistant", "Runs your follow-ups and workflows on their own", "#fbbf24", "#d97706", "#fffbeb", "#92400e"],
   ["millie", "millie", "Millie", "AI review reply assistant", "Writes a caring reply to every customer review", "#fb923c", "#ea580c", "#fff7ed", "#9a3412"],
@@ -32,7 +32,7 @@ async function card([id, slug, name, role, line, from, to, soft, face]) {
     <text x="62" y="250" font-family="Inter Display, Inter" font-weight="700" font-size="128" letter-spacing="-5" fill="#151420">${esc(name)}</text>
     <text x="66" y="330" font-family="Inter" font-weight="500" font-size="34" fill="#4a4658">${esc(line.length > 34 ? line.slice(0, line.lastIndexOf(" ", 34)) : line)}</text>
     ${line.length > 34 ? `<text x="66" y="376" font-family="Inter" font-weight="500" font-size="34" fill="#4a4658">${esc(line.slice(line.lastIndexOf(" ", 34) + 1))}</text>` : ""}
-    <text x="66" y="560" font-family="Inter Display, Inter" font-weight="700" font-size="40" letter-spacing="-1" fill="#151420">Ghozio</text>
+    <text x="66" y="560" font-family="Inter Display, Inter" font-weight="700" font-size="40" letter-spacing="-1" fill="#151420">Work Office App</text>
     <text x="200" y="558" font-family="Inter" font-weight="500" font-size="24" fill="#77748a">· Your AI team for small business</text>
     <rect x="0" y="${H - 10}" width="${W}" height="10" fill="${to}"/>
   </svg>`;
@@ -45,7 +45,7 @@ async function hub() {
     <defs><radialGradient id="bg" cx="0.5" cy="0" r="1.1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#14082f"/><stop offset="1" stop-color="#0b0618"/></radialGradient></defs>
     <rect width="100%" height="100%" fill="url(#bg)"/>
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#ffffff">Meet your AI team</text>
-    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Ghozio</text>
+    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Work Office App</text>
   </svg>`;
   const order = ["pip", "bruno", "millie", "maxxe", "caspa", "ziggy", "dot", "ace", "penny"];
   const comps = [];

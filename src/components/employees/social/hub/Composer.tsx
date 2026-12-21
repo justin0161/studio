@@ -366,7 +366,7 @@ export function Composer(props: Props) {
               })}
             </div>
           ) : (
-            <p className="mt-1.5 text-[13.5px] text-ink-2">No accounts connected yet. Write it here and copy or download it, or <button type="button" onClick={props.onOpenAccounts} className="font-semibold text-[#db2777] underline-offset-2 hover:underline">connect your accounts</button> to post straight from Ghozio.</p>
+            <p className="mt-1.5 text-[13.5px] text-ink-2">No accounts connected yet. Write it here and copy or download it, or <button type="button" onClick={props.onOpenAccounts} className="font-semibold text-[#db2777] underline-offset-2 hover:underline">connect your accounts</button> to post straight from Work Office App.</p>
           )}
         </div>
 

@@ -30,7 +30,7 @@ describe("pricing", () => {
     const soon = new Set(Object.values(PLAN_FEATURES).flat().filter((f) => f.soon).map((f) => f.text));
     // Custom domains, teams, white-label and per-site add-ons aren't built yet.
     for (const t of soon) expect(t).toMatch(/domain|team|White-label|handover|Extra websites/i);
-    for (const f of Object.values(PLAN_FEATURES).flat()) if (/domain|team member|White-label/i.test(f.text) && !/Ghozio address/.test(f.text)) expect(f.soon, f.text).toBe(true);
+    for (const f of Object.values(PLAN_FEATURES).flat()) if (/domain|team member|White-label/i.test(f.text) && !/Work Office App address/.test(f.text)) expect(f.soon, f.text).toBe(true);
   });
 
   it("falls back to the database list for unknown plans", () => {

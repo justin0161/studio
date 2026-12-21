@@ -58,7 +58,7 @@ export async function saveBrainNote(input: NoteInput): Promise<ActionResult<{ no
       : await supabase.from("business_brain").insert({ ...row, workspace_id: ctx.workspace.id }).select(BRAIN_COLS).maybeSingle();
   if (!res) return { ok: false, error: `Your business brain holds up to ${BRAIN_MAX_ENTRIES} notes. Join or remove a few first.` };
   if (res.error || !res.data) return { ok: false, error: "Couldn't save that. Try again." };
-  revalidatePath("/app/ghozio");
+  revalidatePath("/app/morgan");
   return { ok: true, note: res.data as BrainEntry };
 }
 
@@ -68,7 +68,7 @@ export async function deleteBrainNote(id: string): Promise<ActionResult> {
   if (!UUID.test(String(id))) return { ok: false, error: "Not found." };
   const { error } = await s.supabase.from("business_brain").delete().eq("id", id).eq("workspace_id", s.ctx.workspace.id);
   if (error) return { ok: false, error: "Couldn't delete that. Try again." };
-  revalidatePath("/app/ghozio");
+  revalidatePath("/app/morgan");
   return { ok: true };
 }
 
@@ -90,14 +90,14 @@ export async function importBrainFile(input: { name: string; text: string; kind:
   const rows = parts.map((body, i) => ({ workspace_id: ctx.workspace.id, site_id: site, kind, title: (parts.length > 1 ? `${name} (part ${i + 1})` : name).slice(0, BRAIN_TITLE_MAX), body }));
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
   if (error) return { ok: false, error: "Couldn't add that file. Try again." };
-  revalidatePath("/app/ghozio");
+  revalidatePath("/app/morgan");
   return { ok: true, notes: (data ?? []) as BrainEntry[] };
 }
 
 export type ScanPreview = { url: string; title: string; image: string; blocks: Block[] };
 
 /**
- * Ghozio reads the owner's website: the home page and up to four key pages (about, services and
+ * Morgan reads the owner's website: the home page and up to four key pages (about, services and
  * prices, questions, contact). Every fetch goes through the SSRF-safe fetcher. What he learns goes
  * into "From your website", replacing what he learned last time for this website.
  */
@@ -115,9 +115,9 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
     const page = await safeFetchHtml(url, { maxBytes: 1_500_000 });
     home = readPage(page.html, page.url);
   } catch (e) {
-    return { ok: false, error: e instanceof ImportError ? e.message : "Ghozio couldn't open that website. Check the address and that it's online, then try again." };
+    return { ok: false, error: e instanceof ImportError ? e.message : "Work Office App couldn't open that website. Check the address and that it's online, then try again." };
   }
-  if (home.locked) return { ok: false, error: "That website asks for a password, so Ghozio can't read it. Try again once it's public, or add a few notes yourself." };
+  if (home.locked) return { ok: false, error: "That website asks for a password, so Morgan can't read it. Try again once it's public, or add a few notes yourself." };
   const more = await Promise.allSettled(pickPages(home.url, home.links).map(async (u) => {
     const page = await safeFetchHtml(u, { maxBytes: 1_000_000, maxRedirects: 3 });
     return readPage(page.html, page.url);
@@ -125,7 +125,7 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
   const pages = [home, ...more.flatMap((r) => (r.status === "fulfilled" && r.value.blocks.length && !r.value.locked ? [r.value] : []))];
   const notes = scanNotes(pages);
   if (!notes.length || pages.every((p) => p.blocks.length < 2)) {
-    return { ok: false, error: "Ghozio opened your website but found almost no words to read. It may be built in a way that only shows text after it loads. Add a few notes yourself instead." };
+    return { ok: false, error: "Work Office App opened your website but found almost no words to read. It may be built in a way that only shows text after it loads. Add a few notes yourself instead." };
   }
 
   // Replace last time's notes for this website.
@@ -136,9 +136,9 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
   if (notes.length > left) return { ok: false, error: `Your business brain holds up to ${BRAIN_MAX_ENTRIES} notes. Remove a few first.` };
   const rows = notes.map((n) => ({ workspace_id: ctx.workspace.id, site_id: site, kind: "website" as const, title: n.title.slice(0, BRAIN_TITLE_MAX), body: n.body.slice(0, BRAIN_BODY_MAX) }));
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
-  if (error) return { ok: false, error: "Couldn't save what Ghozio found. Try again." };
+  if (error) return { ok: false, error: "Couldn't save what Work Office App found. Try again." };
   if (replaced.length) await supabase.from("business_brain").delete().in("id", replaced).eq("workspace_id", ctx.workspace.id);
-  revalidatePath("/app/ghozio");
+  revalidatePath("/app/morgan");
   revalidatePath("/app");
 
   return {

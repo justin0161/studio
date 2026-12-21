@@ -87,10 +87,10 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
     <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <a href={marketingHref("/")} aria-label="Ghozio home" className="shrink-0"><Logo className="text-[18px]" /></a>
+          <a href={marketingHref("/")} aria-label="Work Office App home" className="shrink-0"><Logo className="text-[18px]" /></a>
           {section && <a href={section.href} className="hidden truncate border-s border-black/10 ps-3 text-[15px] font-semibold text-[#151420] sm:block">{section.label}</a>}
         </div>
-        <nav className="hidden items-center text-[14.5px] text-[#4a4658] md:flex">
+        <nav className="hidden items-center whitespace-nowrap text-[14.5px] text-[#4a4658] lg:flex">
           <TeamMenu />
           <ResourcesMenu />
           <a href={marketingHref("/#pricing")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#151420]">Pricing</a>
@@ -99,7 +99,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
           <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
           <a href={appHref("/login")} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
           <a href={appHref("/app/create")} className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#151420] px-4 text-sm font-semibold text-white transition hover:bg-[#2b2938] sm:px-5">Start free<ArrowRight className="size-3.5" /></a>
-          <details className="group relative md:hidden">
+          <details className="group relative lg:hidden">
             <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
             <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
               <TeamMenuList />
@@ -134,7 +134,7 @@ export function MarketingFooter() {
             <a href={marketingHref("/privacy")} className="text-[#4a4658] hover:text-[#151420]">Privacy policy</a>
           </div>
         </div>
-        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Ghozio. All rights reserved.</p>
+        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Work Office App. All rights reserved.</p>
       </div>
     </footer>
   );

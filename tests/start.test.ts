@@ -7,7 +7,7 @@ describe("routeStart", () => {
     expect(routeStart("https://www.bloom.com/about")).toMatchObject({ kind: "website", host: "bloom.com" });
     expect(routeStart("  WWW.Bloom.com ")).toMatchObject({ kind: "website", url: "https://WWW.Bloom.com" });
   });
-  it("treats questions as questions for Ghozio", () => {
+  it("treats questions as questions for Work Office App", () => {
     expect(routeStart("How much does it cost?")).toEqual({ kind: "question", text: "How much does it cost?" });
     expect(routeStart("can I use my own domain")).toMatchObject({ kind: "question" });
   });
