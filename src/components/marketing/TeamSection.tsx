@@ -13,7 +13,7 @@ export const DEMO = { name: "Bloom Florist", host: "bloomflorist.co.uk" };
 const LINE_UP: Member[] = [...TEAM.slice(0, 4), CASPA, ...TEAM.slice(4)];
 const LIFT = [12, -2, 4, -6, -14, -6, 4, -2, 6, 12];
 
-/** The team standing together in the hero, Work Office App in the middle. Links down to the full introduction. */
+/** The team standing together in the hero, Maxxe in the middle. Links down to the full introduction. */
 export function HeroTeam() {
   return (
     <a href="#team" className="group emp-many mx-auto mt-12 block max-w-5xl sm:mt-24" aria-label="Meet your AI team">
@@ -79,7 +79,7 @@ export function TeamSection() {
           </p>
           <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Meet your AI team.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-            Work Office App and eight teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
+            Maxxe and eight teammates who learn your business from your website and get on with the jobs that eat your day. Nothing is sent or posted until you say so.
           </p>
         </div>
 

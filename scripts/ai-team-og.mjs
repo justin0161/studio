@@ -32,7 +32,7 @@ async function card([id, slug, name, role, line, from, to, soft, face]) {
     <text x="62" y="250" font-family="Inter Display, Inter" font-weight="700" font-size="128" letter-spacing="-5" fill="#151420">${esc(name)}</text>
     <text x="66" y="330" font-family="Inter" font-weight="500" font-size="34" fill="#4a4658">${esc(line.length > 34 ? line.slice(0, line.lastIndexOf(" ", 34)) : line)}</text>
     ${line.length > 34 ? `<text x="66" y="376" font-family="Inter" font-weight="500" font-size="34" fill="#4a4658">${esc(line.slice(line.lastIndexOf(" ", 34) + 1))}</text>` : ""}
-    <text x="66" y="560" font-family="Inter Display, Inter" font-weight="700" font-size="40" letter-spacing="-1" fill="#151420">Work Office App</text>
+    <text x="66" y="560" font-family="Inter Display, Inter" font-weight="700" font-size="40" letter-spacing="-1" fill="#151420">Maxxe</text>
     <text x="200" y="558" font-family="Inter" font-weight="500" font-size="24" fill="#77748a">· Your AI team for small business</text>
     <rect x="0" y="${H - 10}" width="${W}" height="10" fill="${to}"/>
   </svg>`;
@@ -45,7 +45,7 @@ async function hub() {
     <defs><radialGradient id="bg" cx="0.5" cy="0" r="1.1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#14082f"/><stop offset="1" stop-color="#0b0618"/></radialGradient></defs>
     <rect width="100%" height="100%" fill="url(#bg)"/>
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#ffffff">Meet your AI team</text>
-    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Work Office App</text>
+    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Maxxe</text>
   </svg>`;
   const order = ["pip", "bruno", "millie", "maxxe", "caspa", "ziggy", "dot", "ace", "penny"];
   const comps = [];

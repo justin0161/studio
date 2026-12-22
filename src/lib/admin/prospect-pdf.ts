@@ -11,7 +11,7 @@ export type PdfAssets = {
   avatars?: Partial<Record<string, Uint8Array>>;
 };
 export type PdfOptions = {
-  /** Who is sending it, e.g. "Justin at Work Office App". Optional. */
+  /** Who is sending it, e.g. "Justin at Maxxe". Optional. */
   preparedBy?: string;
   /** Where to sign up, e.g. https://app.example.com/signup */
   signupUrl: string;
@@ -108,7 +108,7 @@ function footer(c: Ctx, r: ProspectReport, o: PdfOptions) {
   const n = c.pages.length;
   c.pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: 38 }, end: { x: W - M, y: 38 }, thickness: 0.6, color: C.line });
-    text(p, `Work Office App  ·  Website and growth report for ${r.name}`, M, 24, c.reg, 8, C.ink3);
+    text(p, `Maxxe  ·  Website and growth report for ${r.name}`, M, 24, c.reg, 8, C.ink3);
     const right = `${i + 1} of ${n}`;
     text(p, right, W - M - c.reg.widthOfTextAtSize(right, 8), 24, c.reg, 8, C.ink3);
     void o;
@@ -123,7 +123,7 @@ function cover(c: Ctx, r: ProspectReport, o: PdfOptions) {
   const band = 330;
   p.drawRectangle({ x: 0, y: H - band, width: W, height: band, color: C.deep });
   p.drawCircle({ x: W - 40, y: H - 30, size: 190, color: C.brand, opacity: 0.55 });
-  text(p, "Work Office App", M, H - 70, c.bold, 22, C.white);
+  text(p, "Maxxe", M, H - 70, c.bold, 22, C.white);
   text(p, "WEBSITE AND GROWTH REPORT", M, H - 92, c.bold, 8.5, C.lilac);
   avatar(c, p, "caspa", W - M - 150, H - 250, 150, C.brand, "G");
   const nameSize = r.name.length > 26 ? 26 : 32;
@@ -207,7 +207,7 @@ function team(c: Ctx, r: ProspectReport, o: PdfOptions) {
   let y = H - M - 10;
   text(p, `How your AI team would help`, M, y, c.bold, 24, C.ink);
   y -= 22;
-  y = para(p, `Work Office App gives ${r.name} a team of AI employees who learn your business from your website, then get on with the jobs that eat your day. They draft, you decide: nothing is sent or posted until you say so.`, M, y, W - 2 * M, c.reg, 10.5) - 14;
+  y = para(p, `Maxxe gives ${r.name} a team of AI employees who learn your business from your website, then get on with the jobs that eat your day. They draft, you decide: nothing is sent or posted until you say so.`, M, y, W - 2 * M, c.reg, 10.5) - 14;
   const cols = 2, gap = 14, cw = (W - 2 * M - gap) / cols;
   const list = r.helpers.slice(0, 6);
   const rows: { id: Helper; points: string[] }[][] = [];
@@ -246,7 +246,7 @@ function next(c: Ctx, r: ProspectReport, o: PdfOptions) {
   text(p, "What happens next", M, y, c.bold, 24, C.ink);
   y -= 34;
   const steps = [
-    ["Start free", "Create a free Work Office App account. It takes about a minute."],
+    ["Start free", "Create a free Maxxe account. It takes about a minute."],
     ["Morgan learns your business", `Give Morgan your web address and he reads ${r.host}, so your team knows your services, hours and tone of voice.`],
     ["Put your AI team to work", `Upgrade to the ${o.teamPlan} plan when you're ready, and your teammates start drafting replies, posts, emails and fixes for you to approve.`],
   ];
@@ -290,9 +290,9 @@ export async function makeProspectPdf(r: ProspectReport, assets: PdfAssets, o: P
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle(pdfSafe(`Website and growth report for ${r.name}`));
-  pdf.setAuthor("Work Office App");
+  pdf.setAuthor("Maxxe");
   pdf.setSubject(pdfSafe(r.host));
-  pdf.setCreator("Work Office App");
+  pdf.setCreator("Maxxe");
   const reg = await pdf.embedFont(assets.regular, { subset: true });
   const bold = await pdf.embedFont(assets.bold, { subset: true });
   const avatars = new Map<string, PDFImage>();

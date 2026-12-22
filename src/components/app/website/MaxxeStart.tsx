@@ -68,7 +68,7 @@ export function MaxxeStart({ firstName, canCreate }: { firstName: string; canCre
 
       <p className="mt-8 text-center text-[14px] text-ink-2">
         Already have a website?{" "}
-        <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><Link2 className="size-3.5" />Use it with Work Office App</Link>
+        <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><Link2 className="size-3.5" />Use it with Maxxe</Link>
       </p>
     </div>
   );

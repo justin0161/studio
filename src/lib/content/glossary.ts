@@ -24,7 +24,7 @@ const TERMS: Term[] = [
     body: [
       { p: "The main domain owner can create any number of subdomains. Businesses use them for separate sections (shop., help.) and website builders use them to give every customer a free address." },
       { h2: "Free subdomains from website builders" },
-      { p: "On Work Office App every website gets a free address such as **yourbusiness.caspa.website**, secured with HTTPS. You choose the first part when you publish and see straight away if it's available." },
+      { p: "On Maxxe every website gets a free address such as **yourbusiness.caspa.website**, secured with HTTPS. You choose the first part when you publish and see straight away if it's available." },
       { h2: "Are subdomains bad for SEO?" },
       { p: "No. Search engines can index and rank pages on subdomains. What matters is the quality of your pages." },
     ],
@@ -49,7 +49,7 @@ const TERMS: Term[] = [
       { p: "HTTPS uses a certificate (often still called an SSL certificate, though the technology is now TLS) to prove the website is genuine and keep data private." },
       { h2: "Why it matters" },
       { list: ["Browsers warn visitors about sites without it.", "It protects contact forms, logins and payments.", "Google uses HTTPS as a signal in page experience."] },
-      { p: "Website builders, including Work Office App, include HTTPS automatically on every website at no extra cost." },
+      { p: "Website builders, including Maxxe, include HTTPS automatically on every website at no extra cost." },
     ],
     related: ["/glossary/web-hosting", "/glossary/subdomain", "/blog/website-launch-checklist"],
   },
@@ -134,7 +134,7 @@ const TERMS: Term[] = [
     short: "A sitemap is a file that lists the pages on your website, so search engines can find them all.",
     body: [
       { p: "It's usually at yoursite/sitemap.xml. Search engines can find pages by following links, but a sitemap makes sure nothing is missed and shows when pages last changed." },
-      { p: "Submit it in [Google Search Console](/glossary/google-search-console). Google explains more in its [sitemaps overview](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview). Work Office App websites have a sitemap that updates automatically." },
+      { p: "Submit it in [Google Search Console](/glossary/google-search-console). Google explains more in its [sitemaps overview](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview). Maxxe websites have a sitemap that updates automatically." },
     ],
     related: ["/glossary/google-search-console", "/blog/google-search-console-for-beginners", "/glossary/seo"],
   },
@@ -216,7 +216,7 @@ const TERMS: Term[] = [
     short: "A CRM (customer relationship management) system is one organised place for your customers' details, conversations and history.",
     body: [
       { p: "Even a simple CRM helps you reply faster, follow up quotes and remember who your customers are." },
-      { p: "Work Office App's free Contacts app gathers everyone who enquires, books, reviews or signs up on your website into one list. See [following up enquiries](/blog/how-to-follow-up-enquiries)." },
+      { p: "Maxxe's free Contacts app gathers everyone who enquires, books, reviews or signs up on your website into one list. See [following up enquiries](/blog/how-to-follow-up-enquiries)." },
     ],
     related: ["/blog/how-to-follow-up-enquiries", "/blog/automating-small-business-admin", "/blog/building-an-email-list"],
   },
@@ -263,7 +263,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const GLOSSARY: Article[] = TERMS.map((t) => ({
   slug: t.slug,
   title: `What is ${t.term}?`,
-  seoTitle: `What is ${t.term}? Plain-English definition | Work Office App`,
+  seoTitle: `What is ${t.term}? Plain-English definition | Maxxe`,
   description: t.short.length > 158 ? t.short.slice(0, t.short.lastIndexOf(" ", 155)) + "…" : t.short,
   published: D,
   summary: [t.short],

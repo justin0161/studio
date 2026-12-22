@@ -1,7 +1,7 @@
-// Work Office App's help guide. Every answer describes something that exists in the app today,
+// Maxxe's help guide. Every answer describes something that exists in the app today,
 // and every link points at a real page. The same text grounds the AI helper when a
 // Claude API key is configured, so the two never disagree.
-import { BRAIN_ON, LEARN_ON, POINTS_ON } from "@/lib/features";
+import { BRAIN_ON, LEARN_ON, POINTS_ON, teamOff } from "@/lib/features";
 
 export type HelpLink = { label: string; href: string };
 export type Article = { id: string; title: string; words: string; answer: string; links: HelpLink[] };
@@ -10,8 +10,14 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "create", title: "Make a new website",
     words: "create new website build make start ai generate describe prompt business wizard first site",
-    answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Work Office App builds a full website in about a minute, and you can change anything afterwards.",
+    answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Maxxe builds a full website in about a minute, and you can change anything afterwards.",
     links: [{ label: "Make a website", href: "/app/website/new" }],
+  },
+  {
+    id: "blog", title: "Add a blog and write posts",
+    words: "blog blogs post posts article articles write writing news journal publish rss feed seo google menu",
+    answer: "Open **Blog** in the menu and press **Start my blog**. A Blog page is added to your website and its menu, and your first post opens. Give it a title, write it like an email (the buttons add headings, lists, links and photos), add a cover photo, then press **Publish**. Every post gets its own page with a title and description for Google, and it's added to your sitemap and RSS feed. You can rename the Blog page or take it off the menu under the blog's **Settings**.",
+    links: [{ label: "Open Blog", href: "/app/blog" }],
   },
   {
     id: "templates", title: "Start from a template",
@@ -58,7 +64,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "domain", title: "Use your own domain",
     words: "domain custom domain own address www dns records registrar godaddy namecheap 123-reg cloudflare connect point",
-    answer: "Open **Domains** (custom domains need a paid plan). Type your domain, then log in where you bought it, open its DNS settings and copy in the records Work Office App shows you. Work Office App checks the records for you. If it says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct.",
+    answer: "Open **Domains** (custom domains need a paid plan). Type your domain, then log in where you bought it, open its DNS settings and copy in the records Maxxe shows you. Maxxe checks the records for you. If it says the final step isn't switched on yet, the platform hasn't finished setting up custom domains, so your domain can't go live yet even when DNS is correct.",
     links: [{ label: "Domains", href: "/app/domains" }],
   },
   {
@@ -88,7 +94,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "bookings", title: "Let customers book appointments",
     words: "booking bookings appointment appointments calendar schedule book now slots hours services availability reservation",
-    answer: "Install **Bookings**. Add your services and opening hours, and a Book now button appears on your website. Visitors pick a service, day and time, and bookings show in the app where you confirm or cancel them. Two people can never book the same slot. Work Office App doesn't send confirmation emails yet, so contact customers yourself or use Automations.",
+    answer: "Install **Bookings**. Add your services and opening hours, and a Book now button appears on your website. Visitors pick a service, day and time, and bookings show in the app where you confirm or cancel them. Two people can never book the same slot. Maxxe doesn't send confirmation emails yet, so contact customers yourself or use Automations.",
     links: [{ label: "Bookings", href: "/app/apps/bookings" }],
   },
   {
@@ -155,7 +161,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "ai-limits", title: "AI generations and demo mode",
     words: "ai generations limit allowance demo mode api key claude usage quota how many credits",
-    answer: "Each plan includes a monthly number of AI generations and edits, shown on **Plan & billing**. Until the platform has a Claude API key, Work Office App runs in demo mode: websites and edits come from built-in designs and rules, which are free and don't count towards your allowance.",
+    answer: "Each plan includes a monthly number of AI generations and edits, shown on **Plan & billing**. Until the platform has a Claude API key, Maxxe runs in demo mode: websites and edits come from built-in designs and rules, which are free and don't count towards your allowance.",
     links: [{ label: "Plan & billing", href: "/app/billing" }],
   },
   {
@@ -177,10 +183,10 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Settings", href: "/app/settings" }],
   },
   {
-    id: "points", title: "Work Office Points",
+    id: "points", title: "Maxxe Points",
     words: "points caspa points rewards reward earn spend credits ghost credits referral refer friend invite link bonus feedback redeem unlock extra website slot",
-    answer: "You earn **Work Office Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Work Office Points** in the sidebar.",
-    links: [{ label: "Work Office Points", href: "/app/rewards" }],
+    answer: "You earn **Maxxe Points** for creating your first website, publishing websites, inviting friends who go on to publish a website, and sharing feedback each week. Spend them on an extra website slot, or extra AI generations once AI is switched on. Find your balance, invite link and history under **Maxxe Points** in the sidebar.",
+    links: [{ label: "Maxxe Points", href: "/app/rewards" }],
   },
   {
     id: "learn", title: "Lessons and courses",
@@ -197,7 +203,7 @@ const ALL_ARTICLES: Article[] = [
 ];
 
 /** Articles for features that are switched off (see lib/features) stay out of help. */
-export const ARTICLES: Article[] = ALL_ARTICLES.filter((a) => (POINTS_ON || a.id !== "points") && (LEARN_ON || a.id !== "learn") && (BRAIN_ON || a.id !== "brain"));
+export const ARTICLES: Article[] = ALL_ARTICLES.filter((a) => (POINTS_ON || a.id !== "points") && (LEARN_ON || a.id !== "learn") && (BRAIN_ON || a.id !== "brain") && !a.links.some((l) => teamOff(l.href)));
 
 const STOP = new Set("a an and are be can do does for from get have how i in is it me my of on or the to what where why with you your yourself i'm im want need please help would like could should there this that new some any".split(" "));
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
@@ -224,8 +230,13 @@ export function searchGuide(question: string, limit = 2): Article[] {
 
 export type PageHelp = { where: string; nudge: string; tips: { text: string; href?: string; ask?: string }[] };
 
-/** What Morgan says on each part of the app. */
+/** What the helper says on each part of the app (without links to anything switched off). */
 export function pageHelp(path: string): PageHelp {
+  const h = pageHelpFor(path);
+  return { ...h, tips: h.tips.filter((t) => !t.href || !teamOff(t.href)) };
+}
+
+function pageHelpFor(path: string): PageHelp {
   const p = path.replace(/\/+$/, "");
   if (p.startsWith("/app/edit/")) return {
     where: "the editor",
@@ -289,8 +300,8 @@ export function pageHelp(path: string): PageHelp {
     tips: [{ text: "Get found on Google", href: "/app/apps/seo" }],
   };
   if (p === "/app/rewards") return {
-    where: "Work Office Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
-    tips: [{ text: "How do I earn more points?", ask: "How do Work Office Points work?" }, { text: "Make another website", href: "/app/create" }],
+    where: "Maxxe Points", nudge: "Invite a friend with your link. When they publish a website, you both get points!",
+    tips: [{ text: "How do I earn more points?", ask: "How do Maxxe Points work?" }, { text: "Make another website", href: "/app/create" }],
   };
   if (p === "/app/learn") return {
     where: "Learn", nudge: "Pick a course and I'll teach you, step by step. New here? Start with Your first website.",
@@ -299,7 +310,7 @@ export function pageHelp(path: string): PageHelp {
   if (p === "/app/billing") return { where: "billing", nudge: "Questions about plans? Ask away.", tips: [{ text: "How do AI generations work?", ask: "How do AI generations and demo mode work?" }] };
   if (p === "/app/settings") return { where: "settings", nudge: "Need to change your password or name? It's all here.", tips: [] };
   return {
-    where: "your dashboard", nudge: "Hi, I'm Morgan! Click me any time you need a hand.",
+    where: "your dashboard", nudge: "Hi, I'm Maxxe! Click me any time you need a hand.",
     tips: [
       { text: "Make a new website", href: "/app/website/new" },
       { text: "Add bookings, reviews and more", href: "/app/apps" },

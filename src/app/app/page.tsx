@@ -1,4 +1,4 @@
-import { BRAIN_ON } from "@/lib/features";
+import { BRAIN_ON, TEAM_ON } from "@/lib/features";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -65,7 +65,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   const unread = unreadQ.count ?? 0;
   const team = hasAiTeam(ctx.plan);
-  const drafts = team ? draftsQ.count ?? 0 : 0;
+  const drafts = team && TEAM_ON ? draftsQ.count ?? 0 : 0;
   const installs = (appsQ.data ?? []).map((a) => ({ app: appById(a.app_id as string), on: a.enabled !== false, settings: a.settings })).filter((a) => a.app);
   const automations = installs.find((a) => a.app!.id === "automations");
   const activeWorkflows = automations?.on ? normalizeAutomations(automations.settings).rules.filter((r) => r.enabled).length : 0;
@@ -81,9 +81,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const steps: HomeStep[] = [
     ...(BRAIN_ON ? [{ id: "brain", title: "Tell Morgan about your business", why: "Morgan reads your website for your services, prices, opening hours and contact details, so everything the team writes sounds like you.", minutes: 1, href: "/app/morgan?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Morgan about my business?", done: (brainQ.count ?? 0) > 0 }] : []),
     { id: "seo", title: "Get found on Google", why: "SEO Booster sets up every page for search in one click, so local customers can find you.", minutes: 2, href: appHref("seo"), cta: "Set up SEO Booster", ask: "How do I show up on Google?", done: appOn("seo") },
+    { id: "blog", title: "Start a blog", why: "Posts about your work, tips and news give customers a reason to come back, and give Google more to show.", minutes: 2, href: "/app/blog", cta: "Start my blog", ask: "How do I add a blog?", done: appOn("blog") },
     { id: "reviews", title: "Add a reviews button to your website", why: "Reviews make new customers trust you. Happy customers can leave one straight from your website.", minutes: 3, href: appHref("reviews"), cta: "Add Reviews", ask: "How do I collect customer reviews?", done: appOn("reviews") },
-    { id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN },
-    { id: "follow", title: "Never miss a follow-up", why: "Make a workflow that thanks people for their message and reminds you to reply.", minutes: 3, href: "/app/workflows/new", cta: "Create a workflow", ask: "How do I automate the follow-up?", done: activeWorkflows > 0 },
+    ...(TEAM_ON ? [{ id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN }] : []),
+    ...(TEAM_ON ? [{ id: "follow", title: "Never miss a follow-up", why: "Make a workflow that thanks people for their message and reminds you to reply.", minutes: 3, href: "/app/workflows/new", cta: "Create a workflow", ask: "How do I automate the follow-up?", done: activeWorkflows > 0 }] : []),
   ];
 
   // Morgan first, then everyone else who helps grow the website (Maxxe is the website itself).
@@ -156,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <NextStep steps={steps} />
 
       {/* The team that helps grow it: one row, one click to each */}
-      <section aria-labelledby="grow" className="rounded-[24px] bg-panel p-5 shadow-card sm:p-6">
+      {TEAM_ON && <section aria-labelledby="grow" className="rounded-[24px] bg-panel p-5 shadow-card sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="grow" className="text-[16px] font-semibold tracking-[-0.015em]">Grow it with your AI team</h2>
@@ -184,7 +185,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             );
           })}
         </ul>
-      </section>
+      </section>}
     </div>
   );
 }

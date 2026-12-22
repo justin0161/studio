@@ -1,6 +1,6 @@
 import {
   ArrowRight, BarChart3, CalendarCheck, Check, CircleCheck, Globe, History, Inbox, Mail, MessageSquareText, MousePointerClick,
-  Search, Smartphone, Ticket, Sparkles, Star, Tag, Users, Workflow, Zap,
+  Search, Smartphone, Ticket, Sparkles, Star, Tag, Users, Workflow, Zap, PenLine, Rss, Menu,
 } from "lucide-react";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -57,7 +57,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
         <div className="mx-auto max-w-3xl text-center">
           <Eyebrow n="1" label="Build it" />
           <h2 className="mt-5 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.04em] text-balance sm:text-[3.6rem]">A complete website from one sentence.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">No templates to wrestle with, no blank pages, no designer to brief. Tell Morgan what you do and where, and in a few minutes you have a finished website you can show customers.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">No templates to wrestle with, no blank pages, no designer to brief. Tell Maxxe what you do and where, and in a few minutes you have a finished website you can show customers.</p>
         </div>
 
         {/* Sentence in, website out */}
@@ -87,7 +87,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
             </span>
           </div>
         </div>
-        <p className="mt-10 text-center text-[12.5px] text-[#77748a]">This preview was made by Work Office App from the sentence on the left.</p>
+        <p className="mt-10 text-center text-[12.5px] text-[#77748a]">This preview was made by Maxxe from the sentence on the left.</p>
 
         {/* Then make it yours */}
         <div className="mt-20 grid gap-5 md:grid-cols-3">
@@ -128,9 +128,9 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
         <div id="demo" className="mt-20 scroll-mt-24">
           <div className="mb-6 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <h3 className="text-[1.7rem] font-semibold tracking-[-0.03em]">Watch a website get made</h3>
-            <p className="text-[14px] text-[#77748a]">Real recording of Work Office App, sped up to fit.</p>
+            <p className="text-[14px] text-[#77748a]">Real recording of Maxxe, sped up to fit.</p>
           </div>
-          <BrowserFrame url="Work Office App" dark><DemoVideo /></BrowserFrame>
+          <BrowserFrame url="Maxxe" dark><DemoVideo /></BrowserFrame>
         </div>
       </div>
     </section>
@@ -367,5 +367,95 @@ export function FinalCta({ children }: { children: React.ReactNode }) {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** The blog, on the homepage: what it does, shown as a post being written next to the page it makes. */
+export function BlogSection() {
+  const points = [
+    { icon: PenLine, t: "Write it like an email", d: "A title, your words and a photo. Bold, lists and links with one click. No code, no layout to fight." },
+    { icon: Menu, t: "On your menu by itself", d: "Start your blog and a Blog page is added to your website and its menu, ready for your first post." },
+    { icon: Search, t: "Ready for Google", d: "Every post gets its own address, title and description, and goes into your sitemap so search engines find it." },
+    { icon: Rss, t: "Readers can follow along", d: "An RSS feed is made for you, and each post shows its date, reading time and photo." },
+  ];
+  return (
+    <section id="blog" className="scroll-mt-24 bg-[#f7f6ff] py-24 sm:py-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr]">
+        <div>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Blog</p>
+          <h2 className="mt-4 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.04em] text-balance sm:text-[3.4rem]">A blog in one click. Posts as easy as an email.</h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#4a4658]">Share news, tips and offers so customers keep coming back, and give Google more reasons to show your website.</p>
+          <ul className="mt-9 grid gap-5 sm:grid-cols-2">
+            {points.map((p) => (
+              <li key={p.t} className="flex gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#3a2fb4] shadow-sm ring-1 ring-black/[.05]"><p.icon className="size-[18px]" /></span>
+                <span><span className="block text-[15.5px] font-semibold">{p.t}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#4a4658]">{p.d}</span></span>
+              </li>
+            ))}
+          </ul>
+          <a href={appHref("/app/blog")} className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Start my blog<ArrowRight className="size-4" /></a>
+        </div>
+
+        {/* A drawn example of the post editor: labelled, so it never looks like a real customer's post */}
+        <div aria-hidden className="relative">
+          <div className="rounded-[26px] bg-white p-6 shadow-[0_40px_90px_-40px_rgba(57,48,144,.55)] ring-1 ring-black/[.05] sm:p-8">
+            <div className="flex items-center justify-between">
+              <span className="rounded-full bg-[#efedff] px-2.5 py-1 text-[12px] font-semibold text-[#3a2fb4]">New post</span>
+              <span className="text-[12px] text-[#77748a]">Example</span>
+            </div>
+            <p className="mt-6 text-[1.7rem] font-semibold leading-tight tracking-[-0.03em]">5 ways to keep your dog calm at the groomer</p>
+            <div className="mt-5 flex gap-1.5 border-y border-black/[.06] py-2 text-[13px] font-semibold text-[#4a4658]">
+              {["B", "I", "H2", "List", "Link", "Photo"].map((b) => <span key={b} className="rounded-md px-2 py-1 ring-1 ring-black/[.06]">{b}</span>)}
+            </div>
+            <div className="mt-5 space-y-2.5">
+              {[100, 94, 97, 62].map((w, i) => <div key={i} className="h-2.5 rounded-full bg-[#ecebf3]" style={{ width: `${w}%` }} />)}
+            </div>
+            <div className="mt-6 h-36 rounded-2xl bg-[linear-gradient(135deg,#ffe8d6,#ffd1e0)]" />
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <span className="text-[13px] text-[#77748a]">3 min read · Saved</span>
+              <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-5 text-[14px] font-semibold text-white"><Check className="size-4" />Publish</span>
+            </div>
+          </div>
+          <div className="absolute -bottom-6 end-4 rounded-2xl bg-white px-4 py-3 text-[13px] shadow-[0_20px_50px_-24px_rgba(57,48,144,.6)] ring-1 ring-black/[.05] sm:-end-6">
+            <span className="block font-semibold text-[#151420]">yourbusiness.caspa.website/blog</span>
+            <span className="block text-[#77748a]">Added to your menu and sitemap</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The hero picture: a website Maxxe made, large in a browser window, with two more tilted
+ * behind it and the same kind of site on a phone. Every one is rendered live by the real
+ * generator, so the picture is exactly what the product makes.
+ */
+export function HeroShowcase({ main, left, right, phone, address }: { main: SiteDoc; left: SiteDoc; right: SiteDoc; phone: SiteDoc; address: string }) {
+  return (
+    <div aria-hidden className="relative mx-auto mt-14 max-w-6xl">
+      <div className="pointer-events-none absolute inset-x-[8%] -bottom-10 top-16 -z-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(116,40,234,.28),transparent)] blur-2xl" />
+      <div className={`absolute top-10 hidden w-[42%] overflow-hidden rounded-[14px] bg-white shadow-[0_30px_80px_-30px_rgba(31,26,77,.45)] ring-1 ring-black/[.06] lg:block -start-2 origin-bottom-right -rotate-[5deg] opacity-90 rtl:rotate-[5deg]`}>
+        <Thumbnail aspect={0.66}><SiteRenderer doc={left} page={left.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+      </div>
+      <div className={`absolute top-10 hidden w-[42%] overflow-hidden rounded-[14px] bg-white shadow-[0_30px_80px_-30px_rgba(31,26,77,.45)] ring-1 ring-black/[.06] lg:block -end-2 origin-bottom-left rotate-[5deg] opacity-90 rtl:-rotate-[5deg]`}>
+        <Thumbnail aspect={0.66}><SiteRenderer doc={right} page={right.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+      </div>
+      <div className="relative mx-auto w-full max-w-[820px] text-start">
+        <BrowserFrame url={address}>
+          <Thumbnail aspect={0.6}><SiteRenderer doc={main} page={main.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+        </BrowserFrame>
+        {/* The same kind of website on a phone */}
+        <div className="absolute -bottom-8 -end-3 w-[26%] max-w-[170px] overflow-hidden rounded-[26px] bg-[#151420] p-1.5 shadow-[0_30px_60px_-20px_rgba(20,16,50,.6)] sm:-end-10">
+          <div className="overflow-hidden rounded-[20px] bg-white">
+            <Thumbnail aspect={2} width={390}><SiteRenderer doc={phone} page={phone.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+          </div>
+        </div>
+        {/* What just happened, in one line */}
+        <div className="absolute -start-3 top-[38%] hidden items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-[13px] font-semibold text-[#151420] shadow-[0_20px_50px_-20px_rgba(57,48,144,.55)] ring-1 ring-black/[.05] sm:flex sm:-start-8">
+          <span className="flex size-6 items-center justify-center rounded-full bg-[#28c840] text-white"><Check className="size-3.5" strokeWidth={3} /></span>Published in one click
+        </div>
+      </div>
+    </div>
   );
 }

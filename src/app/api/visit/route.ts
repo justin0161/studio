@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { clientIp, sameOrigin } from "@/lib/http/origin";
 import { isMarketingPath } from "@/lib/domains";
 
-// Visits to Work Office App's own pages, for the admin page. Cookie-free: a visitor is a daily
+// Visits to Maxxe's own pages, for the admin page. Cookie-free: a visitor is a daily
 // rotating hash of IP + browser, so nobody can be followed from one day to the next.
 function device(ua: string) {
   if (/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(ua)) return "bot";

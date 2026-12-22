@@ -3,16 +3,17 @@
  * (editable from the admin area); the feature lists live here so they can be translated.
  * `soon` marks a feature that isn't built yet, so the card says so instead of over-promising.
  */
+import { ONE_WEBSITE, TEAM_ON } from "@/lib/features";
 export type PlanFeature = { text: string; soon?: boolean };
 
 export const PLAN_FEATURES: Record<string, PlanFeature[]> = {
-  free: [{ text: "1 website at a time" }, { text: "Free yourname.caspa.website address" }, { text: "3 AI generations a month" }, { text: "Every app, including workflows" }, { text: "2,000 visits a month" }, { text: "Work Office App branding" }],
-  starter: [{ text: "1 website at a time" }, { text: "Your own domain", soon: true }, { text: "No Work Office App branding" }, { text: "20 AI generations a month" }, { text: "Every app, including workflows" }, { text: "25,000 visits a month" }, { text: "Email support" }],
+  free: [{ text: "1 website at a time" }, { text: "Free yourname.caspa.website address" }, { text: "3 AI generations a month" }, { text: "Every app, including workflows" }, { text: "2,000 visits a month" }, { text: "Maxxe branding" }],
+  starter: [{ text: "1 website at a time" }, { text: "Your own domain", soon: true }, { text: "No Maxxe branding" }, { text: "20 AI generations a month" }, { text: "Every app, including workflows" }, { text: "25,000 visits a month" }, { text: "Email support" }],
   business: [{ text: "Your AI team: 7 AI employees" }, { text: "3 websites at a time" }, { text: "Your own domains", soon: true }, { text: "Every app: bookings, events and more" }, { text: "60 AI generations a month" }, { text: "100,000 visits a month" }, { text: "3 team members", soon: true }, { text: "Priority email support" }],
   agency: [{ text: "Your AI team: 7 AI employees" }, { text: "25 client websites at a time" }, { text: "Extra websites $5 each", soon: true }, { text: "White-label branding", soon: true }, { text: "Client handover tools", soon: true }, { text: "300 AI generations a month, shared" }, { text: "500,000 visits a month, shared" }, { text: "10 team members", soon: true }],
   enterprise: [{ text: "Custom website and visit limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom contract and invoicing" }],
   // Retired, but still shown to workspaces that are on it.
-  pro: [{ text: "5 websites at a time" }, { text: "Custom domains", soon: true }, { text: "Every app" }, { text: "Remove Work Office App branding" }],
+  pro: [{ text: "5 websites at a time" }, { text: "Custom domains", soon: true }, { text: "Every app" }, { text: "Remove Maxxe branding" }],
 };
 
 /** The plan highlighted on the pricing cards. */
@@ -24,7 +25,11 @@ export const ENTERPRISE_HREF = "/enterprise";
 export type PricedPlan = { id: string; price_pennies: number; price_yearly_pennies?: number | null; custom_pricing?: boolean | null; features?: string[] | null };
 
 export function planFeatures(p: PricedPlan): PlanFeature[] {
-  return PLAN_FEATURES[p.id] ?? (p.features ?? []).map((text) => ({ text }));
+  const list = PLAN_FEATURES[p.id] ?? (p.features ?? []).map((text) => ({ text }));
+  return list
+    .filter((f) => TEAM_ON || !f.text.startsWith("Your AI team"))
+    // With one website per account, no plan promises more than one.
+    .map((f) => (ONE_WEBSITE && /^\d+ (client )?websites at a time$/.test(f.text) ? { text: "1 website at a time" } : f));
 }
 
 /** Plan prices are stored in cents and shown in US dollars. */

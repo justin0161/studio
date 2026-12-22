@@ -145,7 +145,7 @@ export function PlanGenerator() {
 
       <NextSteps
         title={p.name.trim() ? `Make ${p.name.trim()} real: get it online.` : "Make your plan real: get your business online."}
-        text={"The first goal in most plans is getting found. Work Office App builds your website from your plan in about a minute, with enquiries and bookings ready to go. Already have a website? Connect it to track visitors and messages."}
+        text={"The first goal in most plans is getting found. Maxxe builds your website from your plan in about a minute, with enquiries and bookings ready to go. Already have a website? Connect it to track visitors and messages."}
         prompt={`A website for ${p.name.trim() || "my new business"}${p.offer.trim() ? `: ${p.offer.trim()}` : ""}${p.place.trim() ? ` in ${p.place.trim()}` : ""}${p.customers.trim() ? `, for ${p.customers.trim()}` : ""}.`}
       />
     </div>

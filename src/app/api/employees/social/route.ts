@@ -105,7 +105,7 @@ export async function POST(req: Request) {
 
   /* -------- trends: only on request, and only with live AI (no made-up trends) */
   if (action === "trends") {
-    if (!live) return err(503, "Trend search needs live AI, which isn't switched on for Work Office App yet. Ziggy's ideas still work.");
+    if (!live) return err(503, "Trend search needs live AI, which isn't switched on for Maxxe yet. Ziggy's ideas still work.");
     const p = trendsPrompt(f, ps, today);
     try {
       const r = await claudeResearch({ model, ...p, maxSearches: MAX_SEARCHES });

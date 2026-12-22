@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!g) return {};
   const path = `/alternatives/${g.slug}`;
   return {
-    title: { absolute: `${g.title} | Work Office App` },
+    title: { absolute: `${g.title} | Maxxe` },
     description: g.description,
     metadataBase: DOMAINS?.marketing,
     alternates: { canonical: path },
-    openGraph: { title: g.title, description: g.description, type: "article", url: path, siteName: "Work Office App", publishedTime: g.published },
+    openGraph: { title: g.title, description: g.description, type: "article", url: path, siteName: "Maxxe", publishedTime: g.published },
     twitter: { card: "summary_large_image", title: g.title, description: g.description },
     robots: { index: true, follow: true },
   };
@@ -35,7 +35,7 @@ const GETS = [
   "Bookings, events, reviews and enquiry forms built in",
   "Free, secure address, with your own domain coming soon",
   "Messages, bookings and sign-ups in one dashboard",
-  LEARN_ON ? "Free step-by-step courses, and help whenever you need it" : "Help from Work Office App whenever you need it",
+  LEARN_ON ? "Free step-by-step courses, and help whenever you need it" : "Help from Maxxe whenever you need it",
 ];
 
 export default async function AlternativePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -50,9 +50,9 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
   const ld = [
     { "@context": "https://schema.org", "@type": "HowTo", name: g.h1, description: g.description, step: g.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.text })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.published, dateModified: g.published, mainEntityOfPage: abs(marketingHref(`/alternatives/${g.slug}`)), author: { "@type": "Organization", name: "Work Office App" }, publisher: { "@type": "Organization", name: "Work Office App", url: abs(home) } },
+    { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: g.published, dateModified: g.published, mainEntityOfPage: abs(marketingHref(`/alternatives/${g.slug}`)), author: { "@type": "Organization", name: "Maxxe" }, publisher: { "@type": "Organization", name: "Maxxe", url: abs(home) } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Work Office App", item: abs(home) },
+      { "@type": "ListItem", position: 1, name: "Maxxe", item: abs(home) },
       { "@type": "ListItem", position: 2, name: "Alternatives", item: abs(marketingHref("/alternatives")) },
       { "@type": "ListItem", position: 3, name: `${g.service} alternative`, item: abs(marketingHref(`/alternatives/${g.slug}`)) },
     ] },
@@ -69,7 +69,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
         {/* Hero */}
         <section className="bg-[#100e0b] text-white">
           <div className="mx-auto max-w-4xl px-5 pb-20 pt-14 text-center sm:px-8 sm:pt-20">
-            <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Work Office App</a><span className="mx-2">/</span><a href={marketingHref("/alternatives")} className="hover:text-white">Alternatives</a><span className="mx-2">/</span><span className="text-white/70">{`${g.service} alternative`}</span></nav>
+            <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Maxxe</a><span className="mx-2">/</span><a href={marketingHref("/alternatives")} className="hover:text-white">Alternatives</a><span className="mx-2">/</span><span className="text-white/70">{`${g.service} alternative`}</span></nav>
             <p className={`mx-auto mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium ring-1 ${g.closed ? "bg-red-500/10 text-red-200 ring-red-400/25" : "bg-amber-400/10 text-amber-200 ring-amber-300/25"}`}>
               {g.closed ? <AlertTriangle className="size-3.5" /> : <CalendarClock className="size-3.5" />}
               {g.closed ? `${g.service} closed on ${g.date}` : `${g.service} sites go offline after ${g.date}`}
@@ -102,7 +102,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
         {/* Steps */}
         <section id="steps" className="scroll-mt-10 bg-[#f6f5f2]">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`How to move from ${g.service} to Work Office App`}</h2>
+            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`How to move from ${g.service} to Maxxe`}</h2>
             <p className="mt-3 max-w-2xl text-[16px] text-[#4a4658]">Four simple steps, and you can start right now.</p>
             <ol className="mt-10 grid gap-4 lg:grid-cols-2">
               {g.steps.map((s, i) => (
@@ -123,7 +123,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
         <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
-              <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">What you get with Work Office App</h2>
+              <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">What you get with Maxxe</h2>
               <p className="mt-3 text-[16px] text-[#4a4658]">Everything a small business website needs, in one place, made in the UK. Start free today, with no card needed.</p>
               <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{primary.label}<ArrowRight className="size-4" /></a>
             </div>

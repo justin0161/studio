@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pause, Play } from "lucide-react";
 
 /**
- * The product demo: a real screen recording of Work Office App building, editing and publishing
+ * The product demo: a real screen recording of Maxxe building, editing and publishing
  * a website. Plays silently on a loop, can be paused, and stays still for people who prefer
  * reduced motion until they press play.
  */

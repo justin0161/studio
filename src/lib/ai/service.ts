@@ -30,7 +30,7 @@ export async function getUsage(supabase: SupabaseClient, ctx: AppContext): Promi
     // Helper answers and translations share the cost cap but are not website generations.
     liveUsed: rows.filter((r) => !r.demo && r.success && !["help", "translate", "employee"].includes(r.kind)).length,
     demoUsed: rows.filter((r) => r.demo && !["help", "translate", "employee"].includes(r.kind)).length,
-    limit: ctx.plan.ai_generations_per_month + bonus, // includes AI boosts bought with Work Office Points
+    limit: ctx.plan.ai_generations_per_month + bonus, // includes AI boosts bought with Maxxe Points
     costUsd: rows.reduce((s, r) => s + Number(r.cost_usd || 0), 0),
     costCap: Number(ctx.plan.ai_cost_cap_usd),
   };

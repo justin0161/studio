@@ -378,7 +378,7 @@ function Connect({ ready, platforms, accounts, canEdit, locked, empty }: { ready
           <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">{others.map(card)}</ul>
         </details>
       )}
-      <p className="mt-4 text-[12.5px] text-ink-3">You sign in on the platform itself; Work Office App never sees your password. You can disconnect at any time.</p>
+      <p className="mt-4 text-[12.5px] text-ink-3">You sign in on the platform itself; Maxxe never sees your password. You can disconnect at any time.</p>
     </section>
   );
 }

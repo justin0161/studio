@@ -1,7 +1,8 @@
 "use client";
 
 // The Blog app's dashboard: the list of posts with the writing screen, and the blog's settings.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FileText, Newspaper, Rss, Settings2 } from "lucide-react";
 import { Input, Label, Textarea } from "@/components/ui";
 import type { BlogSettings, Item } from "@/lib/apps/collections";
@@ -19,6 +20,11 @@ export function BlogApp(props: {
   const [items, setItemsState] = useState(props.items);
   const setItems = (fn: (x: Item[]) => Item[]) => setItemsState(fn);
   const [tab, setTab] = useState<Tab>("posts");
+  // Just started the blog (?new=1): open on the first post, then tidy the address so a reload doesn't.
+  const startNew = useSearchParams().get("new") === "1";
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => { if (startNew) router.replace(pathname, { scroll: false }); }, [startNew, router, pathname]);
   const [notice, setNotice] = useState<Notice>(null);
   const st = s.settings;
   const ctx: ItemsCtx = { siteId: props.siteId, workspaceId: props.workspaceId, editable: props.editable, liveBase: props.liveUrl, published: props.published };
@@ -38,7 +44,7 @@ export function BlogApp(props: {
       {tab === "posts" && (
         <>
           {items.length > 0 && live === 0 && <p className="mb-4 rounded-xl bg-soft px-4 py-3 text-[13px] text-ink-2">None of your posts are live yet. Open a post and press <strong>Publish</strong> to put it on your website.</p>}
-          <ItemsManager kind="post" ctx={ctx} items={items} setItems={setItems} onNotice={setNotice} addLabel="Write a post"
+          <ItemsManager kind="post" startNew={startNew && items.length === 0} ctx={ctx} items={items} setItems={setItems} onNotice={setNotice} addLabel="Write a post"
             renderEditor={({ item, onClose, onSaved }) => <PostEditor ctx={ctx} item={item} categories={categories} defaultAuthor={st.author} ai={props.ai} onClose={onClose} onSaved={onSaved} />} />
         </>
       )}
@@ -80,3 +86,4 @@ export function BlogApp(props: {
     </InstalledApp>
   );
 }
+

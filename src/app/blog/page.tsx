@@ -5,7 +5,7 @@ import { ALL_BLOG, HUB_TOPICS } from "@/lib/content/registry";
 import { indexMetadata } from "@/lib/content/meta";
 import { TOPICS, type TopicId } from "@/lib/content/types";
 
-const TITLE = "Small business website guides | Work Office App blog";
+const TITLE = "Small business website guides | Maxxe blog";
 const DESCRIPTION = "Free, plain-English guides for small businesses: plan and build your website, get found on Google and in AI search, win customers and follow the rules.";
 
 export const metadata = indexMetadata(TITLE, DESCRIPTION, "/blog");
@@ -14,7 +14,7 @@ export default function BlogIndex() {
   const ids = Object.keys(TOPICS) as TopicId[];
   return (
     <ContentShell section={{ label: "Blog", href: "/blog" }}>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Blog", name: "Work Office App blog", description: DESCRIPTION, url: pageHref("/blog") }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Blog", name: "Maxxe blog", description: DESCRIPTION, url: pageHref("/blog") }} />
       <IndexHero eyebrow="Blog" title="Guides for small business websites" text="Plain-English advice on building your website, getting found and turning visitors into customers. Every guide is free, with no sign-up needed to read it.">
         <nav aria-label="Topics" className="mt-7 flex flex-wrap gap-2 text-[14px]">
           {HUB_TOPICS.map((k) => <a key={k} href={pageHref(`/blog/topic/${k}`)} className="rounded-full border border-black/10 px-3.5 py-1.5 hover:border-black/25">{TOPICS[k].title}</a>)}
@@ -46,7 +46,7 @@ export default function BlogIndex() {
         );
       })}
       <div className="h-20" />
-      <StartCta title="Skip the blank page." text="Describe your business in a sentence and Work Office App builds the whole website, then gives you the tools to run it. Free to start." />
+      <StartCta title="Skip the blank page." text="Describe your business in a sentence and Maxxe builds the whole website, then gives you the tools to run it. Free to start." />
     </ContentShell>
   );
 }

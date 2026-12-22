@@ -5,9 +5,11 @@ import { TEAM_ORDER, teamPageFor, teamPath } from "@/lib/content/ai-team";
 import { LanguageButton } from "@/i18n/LanguagePicker";
 import { appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
+import { TEAM_ON } from "@/lib/features";
 
 /** The AI team dropdown: every teammate, with a link to their own page. Works without JavaScript (a native <details>). */
 export function TeamMenu({ className = "", align = "center" }: { className?: string; align?: "center" | "start" }) {
+  if (!TEAM_ON) return null;
   const [boss, ...team] = TEAM_ORDER;
   return (
     <details name="mk-nav" className={`group relative ${className}`}>
@@ -45,6 +47,7 @@ export function TeamMenu({ className = "", align = "center" }: { className?: str
 
 /** The AI team as a compact list, for phone menus. */
 export function TeamMenuList() {
+  if (!TEAM_ON) return null;
   return (
     <>
       <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">AI team</p>
@@ -87,7 +90,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
     <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white">
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <a href={marketingHref("/")} aria-label="Work Office App home" className="shrink-0"><Logo className="text-[18px]" /></a>
+          <a href={marketingHref("/")} aria-label="Maxxe home" className="shrink-0"><Logo className="text-[18px]" /></a>
           {section && <a href={section.href} className="hidden truncate border-s border-black/10 ps-3 text-[15px] font-semibold text-[#151420] sm:block">{section.label}</a>}
         </div>
         <nav className="hidden items-center whitespace-nowrap text-[14.5px] text-[#4a4658] lg:flex">
@@ -123,10 +126,10 @@ export function MarketingFooter() {
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
             <Logo className="text-[17px]" />
-            <p className="mt-3 max-w-xs text-sm text-[#77748a]">Build your website with AI, then run your business from it. Made in the UK.</p>
+            <p className="mt-3 max-w-xs text-sm text-[#77748a]">Maxxe builds your website for you. Made in the UK.</p>
           </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-2.5 text-sm sm:grid-cols-3">
-            <a href={marketingHref("/ai-team")} className="text-[#4a4658] hover:text-[#151420]">AI team</a>
+            {TEAM_ON && <a href={marketingHref("/ai-team")} className="text-[#4a4658] hover:text-[#151420]">AI team</a>}
             {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}
             <a href={marketingHref("/")} className="text-[#4a4658] hover:text-[#151420]">Home</a>
             <a href={marketingHref("/#pricing")} className="text-[#4a4658] hover:text-[#151420]">Pricing</a>
@@ -134,7 +137,7 @@ export function MarketingFooter() {
             <a href={marketingHref("/privacy")} className="text-[#4a4658] hover:text-[#151420]">Privacy policy</a>
           </div>
         </div>
-        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Work Office App. All rights reserved.</p>
+        <p className="mt-10 border-t border-black/[.06] pt-6 text-sm text-[#77748a]">© {new Date().getFullYear()} Maxxe. All rights reserved.</p>
       </div>
     </footer>
   );

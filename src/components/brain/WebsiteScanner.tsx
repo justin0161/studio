@@ -140,7 +140,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
             </button>
           </form>
           {error && <p role="alert" className="mt-2 text-[13px] font-medium text-bad">{error}</p>}
-          {phase === "idle" && !error && <p className="mt-2 text-[12.5px] text-ink-3">Work Office App only reads public pages. Nothing on your website changes.</p>}
+          {phase === "idle" && !error && <p className="mt-2 text-[12.5px] text-ink-3">Maxxe only reads public pages. Nothing on your website changes.</p>}
         </div>
       </div>
 
@@ -242,7 +242,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
                     </li>
                   );
                 })}
-                {phase === "done" && !shown.length && <li className="py-6 text-center text-[13px] text-ink-3">Work Office App read your pages and saved them, but didn&apos;t spot prices, hours or contact details. Add them as notes below.</li>}
+                {phase === "done" && !shown.length && <li className="py-6 text-center text-[13px] text-ink-3">Maxxe read your pages and saved them, but didn&apos;t spot prices, hours or contact details. Add them as notes below.</li>}
               </ol>
             )}
             {phase === "done" && result && (

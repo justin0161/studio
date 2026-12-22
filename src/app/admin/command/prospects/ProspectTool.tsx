@@ -114,7 +114,7 @@ export function ProspectTool({ signupUrl, teamPlan, team }: Props) {
             <img src="/employees/caspa.webp" alt="" className="size-16 sm:size-20" />
             <div>
               <h1 className="text-[1.8rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.2rem]">Prospect reports</h1>
-              <p className="mt-1 max-w-2xl text-[14.5px] text-[#c9c2ff]">Type a business&apos;s web address and Work Office App checks their website, then makes a branded PDF showing what could win them more customers and how the AI team would help.</p>
+              <p className="mt-1 max-w-2xl text-[14.5px] text-[#c9c2ff]">Type a business&apos;s web address and Maxxe checks their website, then makes a branded PDF showing what could win them more customers and how the AI team would help.</p>
             </div>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function ProspectTool({ signupUrl, teamPlan, team }: Props) {
               <input className={`${field} mt-1.5`} value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="facebook.com/theirbusiness" inputMode="url" autoComplete="off" maxLength={300} />
             </label>
             <label className="block text-[13.5px] font-semibold sm:col-span-2">Your name on the report <span className="font-normal text-[#7c7889]">(optional)</span>
-              <input className={`${field} mt-1.5 sm:max-w-sm`} value={sender} onChange={(e) => setSender(e.target.value)} placeholder="e.g. Sam at Work Office App" maxLength={60} />
+              <input className={`${field} mt-1.5 sm:max-w-sm`} value={sender} onChange={(e) => setSender(e.target.value)} placeholder="e.g. Sam at Maxxe" maxLength={60} />
             </label>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">

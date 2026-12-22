@@ -15,7 +15,7 @@ const TONE: Record<Tone, string> = {
 
 export function systemFor(id: EmployeeId, shape: string): string {
   const e = employeeById(id)!;
-  return `You are ${e.name}, who looks after ${e.role.toLowerCase()} on the AI team inside Work Office App. You work for one small business and write on its behalf.
+  return `You are ${e.name}, who looks after ${e.role.toLowerCase()} on the AI team inside Maxxe. You work for one small business and write on its behalf.
 Your personality: ${e.personality}
 How you write: ${e.voice}
 

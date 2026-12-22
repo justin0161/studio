@@ -338,7 +338,7 @@ function AskMorgan({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: s
   );
 }
 
-/** The words Work Office App matched, marked in the note. */
+/** The words Maxxe matched, marked in the note. */
 function Highlight({ text, words }: { text: string; words: string[] }) {
   if (!words.length) return <>{text}</>;
   const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");

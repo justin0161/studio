@@ -78,7 +78,7 @@ describe("the PDF", () => {
     const team = Object.fromEntries(["pip", "dot", "millie", "ziggy", "penny", "ace", "bruno"].map((id) => [id, { name: id[0].toUpperCase() + id.slice(1), title: "Teammate", color: "#db2777" }]));
     const bytes = await makeProspectPdf(r, {
       regular: readFileSync("public/fonts/logo/inter-500.woff"), bold: readFileSync("public/fonts/logo/inter-800.woff"), avatars,
-    }, { signupUrl: "https://app.example.com/signup", teamPlan: "Business", team, preparedBy: "The Work Office App team" });
+    }, { signupUrl: "https://app.example.com/signup", teamPlan: "Business", team, preparedBy: "The Maxxe team" });
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
     expect(bytes.length).toBeGreaterThan(10_000);
     if (process.env.PROSPECT_PDF_OUT) writeFileSync(process.env.PROSPECT_PDF_OUT, bytes);

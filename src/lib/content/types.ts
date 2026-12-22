@@ -5,7 +5,7 @@
  * - Written for people first: answer the question in the first lines, then explain.
  * - Plain English, short sentences, one idea per paragraph.
  * - No made-up statistics, quotes, reviews or customers. If a fact needs a source, link to it.
- * - Only say Work Office App does something if it really does today. Paid plans and your own domain
+ * - Only say Maxxe does something if it really does today. Paid plans and your own domain
  *   are "coming soon"; card payments aren't taken on websites yet.
  * - Link to other pages on this site where it genuinely helps, and to official sources
  *   (GOV.UK, the ICO, Google's own documentation) for rules and facts.

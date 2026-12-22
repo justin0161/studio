@@ -3,7 +3,7 @@ import { FEEDBACK_KINDS, REFERRAL_RE, fmtPoints } from "@/lib/points";
 import { ARTICLES, pageHelp, searchGuide } from "@/lib/help/guide";
 import { POINTS_ON } from "@/lib/features";
 
-describe("Work Office Points", () => {
+describe("Maxxe Points", () => {
   it("accepts only well-formed referral codes", () => {
     expect(REFERRAL_RE.test("abcdefgh")).toBe(true);
     expect(REFERRAL_RE.test("ab")).toBe(false);

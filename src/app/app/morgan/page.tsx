@@ -51,8 +51,8 @@ export default async function MorganPage({ searchParams }: { searchParams: Promi
             <p className="text-[12.5px] font-semibold text-accent">{`${CASPA.name} · ${CASPA.title}`}</p>
             <h1 className="mt-0.5 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.035em]">Ask me anything</h1>
             {BRAIN_ON
-              ? <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Work Office App and your business, get the right teammate on a job, and remember whatever you tell me. Start a message with &ldquo;Remember that&rdquo; and I&apos;ll keep it for the whole team.</p>
-              : <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Work Office App and your business, and get the right teammate on a job.</p>}
+              ? <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Maxxe and your business, get the right teammate on a job, and remember whatever you tell me. Start a message with &ldquo;Remember that&rdquo; and I&apos;ll keep it for the whole team.</p>
+              : <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Maxxe and your business, and get the right teammate on a job.</p>}
           </div>
           {BRAIN_ON && <Link href="/app/morgan?tab=brain" className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-panel px-3 py-1.5 text-[12.5px] font-medium text-ink-2 shadow-card transition hover:text-ink sm:self-center">
             <Brain className="size-4 text-accent" />{known === 0 ? "I don't know anything yet" : known === 1 ? "I know 1 thing" : `I know ${known.toLocaleString("en-GB")} things`}

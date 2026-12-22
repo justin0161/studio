@@ -2,7 +2,7 @@
  * Features that are built but switched off for now. Flip one to true to bring it back:
  * its pages, menu items and links all follow these switches.
  */
-/** Work Office Points: earning, the points page, and upgrading with points. */
+/** Maxxe Points: earning, the points page, and upgrading with points. */
 export const POINTS_ON = false;
 /** Learn: the courses in the app and the public course pages. */
 export const LEARN_ON = false;
@@ -19,3 +19,15 @@ export const ONE_WEBSITE = true;
  * notes already saved are kept and the team still reads them.
  */
 export const BRAIN_ON = false;
+/**
+ * The AI team (Morgan, Dot, Pip, Ziggy, Penny, Millie, Bruno and Ace), the AI Studio and the
+ * team's tools (workflows, calendar). While off, the product is a website builder with Maxxe
+ * as its only helper: those pages redirect and nothing links to them.
+ */
+export const TEAM_ON = false;
+
+/** The pages that belong to the AI team (see TEAM_ON). */
+export const TEAM_PATHS = ["/app/employees", "/app/morgan", "/app/ghozio", "/app/workflows", "/app/calendar", "/app/studio", "/app/brain"];
+
+/** Is this link one of the AI team's pages, while the team is switched off? */
+export const teamOff = (href: string) => !TEAM_ON && TEAM_PATHS.some((p) => href === p || href.startsWith(p + "/") || href.startsWith(p + "?") || href.startsWith(p + "#"));

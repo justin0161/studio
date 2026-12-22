@@ -9,7 +9,8 @@ import { ARTICLES, pageHelp, searchGuide, type HelpLink } from "@/lib/help/guide
 import { GHOST_FACE, GHOST_PATH, GHOST_RIM, GHOST_VIOLET } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/ui/RichText";
-import { POINTS_ON } from "@/lib/features";
+import { POINTS_ON, TEAM_ON } from "@/lib/features";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { askMyNotes } from "@/app/actions/notes";
 
 /* ---------------------------------------------------------------- character */
@@ -21,6 +22,8 @@ const EYES = [{ x: 20.5, y: 11.7, rx: 1.55, ry: 2, r: 0 }, { x: 26.2, y: 11, rx:
 
 /** The Morgan ghost with expressions. Eyes follow `look` (-1..1 on each axis). Plain eyes and an easy smile: friendly, not cutesy. */
 export function GhostCharacter({ mood, look, className }: { mood: Mood; look: { x: number; y: number }; className?: string }) {
+  // While the AI team is switched off, the helper is Maxxe.
+  if (!TEAM_ON) return <EmployeeAvatar id="maxxe" mood={mood === "happy" || mood === "surprised" ? "happy" : mood === "think" ? "working" : "idle"} still={mood === "sleep"} className={className} />;
   const lx = mood === "think" ? -0.5 : mood === "sleep" ? 0 : look.x * 0.75;
   const ly = mood === "think" ? -0.7 : mood === "sleep" ? 0 : look.y * 0.6;
   const squint = mood === "happy" ? 0.82 : mood === "surprised" ? 1.12 : 1;
@@ -160,8 +163,8 @@ export function AskCaspaButton({ onClick, className }: { onClick?: () => void; c
   );
 
   return (
-      <button ref={ref} onClick={go} aria-label={s.alert ? "Ask Morgan (has a tip for you)" : "Ask Morgan"} aria-expanded={s.open} aria-haspopup="dialog"
-        data-tip={s.open ? undefined : s.alert ? "Ask Morgan · has a tip" : "Ask Morgan"} data-tip-hint="Help with anything · press ?" data-tip-side="bottom"
+      <button ref={ref} onClick={go} aria-label={s.alert ? "Ask Maxxe (has a tip for you)" : "Ask Maxxe"} aria-expanded={s.open} aria-haspopup="dialog"
+        data-tip={s.open ? undefined : s.alert ? "Ask Maxxe · has a tip" : "Ask Maxxe"} data-tip-hint="Help with anything · press ?" data-tip-side="bottom"
         onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}
         className={cn("group relative flex size-9 items-center justify-center rounded-full transition", s.open ? "bg-accent-soft ring-1 ring-inset ring-accent/25" : "hover:bg-soft", className)}>
         {ghost("size-[26px]")}
@@ -239,7 +242,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("keydown", wake); if (raf) cancelAnimationFrame(raf); if (idle.current) clearTimeout(idle.current); };
   }, []);
 
-  // Celebrate new Work Office Points (once per award, remembered in this browser).
+  // Celebrate new Maxxe Points (once per award, remembered in this browser).
   const latestId = points?.latest?.id;
   useEffect(() => {
     if (!POINTS_ON || !ready || hidden || quiet || !latestId || !points?.latest || path === "/app/rewards") return;
@@ -251,8 +254,8 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       try { localStorage.setItem(POINTS_SEEN, latestId); } catch { /* ignore */ }
       setNudge(null);
       setCheer(last === null
-        ? `You've got ${points.balance.toLocaleString("en-GB")} Work Office Points! Spend them on extra websites and AI.`
-        : `+${n} Work Office Points! ${note ?? ""}`.trim());
+        ? `You've got ${points.balance.toLocaleString("en-GB")} Maxxe Points! Spend them on extra websites and AI.`
+        : `+${n} Maxxe Points! ${note ?? ""}`.trim());
       setMood("happy");
     }, 1200);
     return () => clearTimeout(t);
@@ -282,7 +285,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
   const greet = useCallback((): Msg => ({
     id: nextId.current++, from: "caspa",
-    text: `Hi${name ? ` ${name.split(" ")[0]}` : ""}! I'm Morgan. You're in ${help.where}. What can I help with?`,
+    text: `Hi${name ? ` ${name.split(" ")[0]}` : ""}! I'm Maxxe. You're in ${help.where}. What can I help with?`,
   }), [name, help.where]);
 
   const openPanel = useCallback(() => {
@@ -447,7 +450,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
   if (hidden) {
     return (
-      <button onClick={() => { save({ ...prefs, hidden: false }); openPanel(); }} aria-label="Bring Morgan back"
+      <button onClick={() => { save({ ...prefs, hidden: false }); openPanel(); }} aria-label="Bring Maxxe back"
         className="caspa-helper group fixed bottom-24 end-0 z-[45] flex h-11 w-9 items-center justify-start overflow-hidden rounded-s-2xl bg-panel ps-1.5 shadow-lift ring-1 ring-line transition-[width] hover:w-12 print:hidden">
         <GhostCharacter mood="idle" look={{ x: -0.6, y: 0 }} className="size-8 -scale-x-100 transition group-hover:rotate-[-8deg]" />
       </button>
@@ -457,12 +460,12 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
   return (
     <div className={cn("caspa-helper fixed z-[45] flex flex-col print:hidden", inApp && "caspa-docked", pos)} style={place}>
       {open && (
-        <section role="dialog" aria-label="Morgan, your helper"
+        <section role="dialog" aria-label="Maxxe, your helper"
           className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? (below ? "max-h-[min(580px,calc(100dvh-5.5rem))]" : "max-h-[min(580px,calc(100dvh-1.5rem))]") : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", grow, "overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#7428ea,#9b4dff)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold leading-tight">Morgan</p>
+              <p className="text-[15px] font-semibold leading-tight">Maxxe</p>
               <p className="truncate text-[12px] text-white/75">{busy ? "Thinking…" : "Always here to help"}</p>
             </div>
             {inApp && (
@@ -472,7 +475,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
             <button onClick={() => save({ ...prefs, quiet: !prefs.quiet })} aria-label={prefs.quiet ? "Turn pop-up tips on" : "Turn pop-up tips off"} title={prefs.quiet ? "Pop-up tips are off" : "Pop-up tips are on"}
               className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white">{prefs.quiet ? <BellOff className="size-4" /> : <BellRing className="size-4" />}</button>
             {!inApp && (
-              <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Morgan" title="Hide Morgan (press ? to bring me back)"
+              <button onClick={() => { setOpen(false); save({ ...prefs, hidden: true }); }} aria-label="Hide Maxxe" title="Hide Maxxe (press ? to bring me back)"
                 className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><EyeOff className="size-4" /></button>
             )}
             <button onClick={() => { setOpen(false); setMood("idle"); opener.current?.focus({ preventScroll: true }); }} aria-label="Close" className="rounded-lg p-2 text-white/80 transition hover:bg-white/15 hover:text-white"><X className="size-4" /></button>
@@ -490,7 +493,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
                           {m.links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-full bg-panel px-3 py-1 text-[12.5px] font-semibold text-accent ring-1 ring-line transition hover:ring-accent">{l.label} →</Link>)}
                         </div>
                       )}
-                      {m.source === "guide" && i > 0 && <p className="mt-2 text-[11px] text-ink-3">From Morgan&apos;s guide</p>}
+                      {m.source === "guide" && i > 0 && <p className="mt-2 text-[11px] text-ink-3">From Maxxe&apos;s guide</p>}
                       {m.source === "notes" && <p className="mt-2 text-[11px] text-ink-3">From your notes, only you can see them</p>}
                     </div>
                   ) : m.text}
@@ -515,7 +518,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               </div>
             )}
             {busy && (
-              <div className="flex"><div className="flex gap-1 rounded-2xl rounded-tl-md bg-soft px-3.5 py-3" aria-label="Morgan is thinking">
+              <div className="flex"><div className="flex gap-1 rounded-2xl rounded-tl-md bg-soft px-3.5 py-3" aria-label="Maxxe is thinking">
                 {[0, 1, 2].map((d) => <span key={d} className="size-1.5 rounded-full bg-ink-3 animate-[helper-dot_1s_ease-in-out_infinite]" style={{ animationDelay: `${d * 150}ms` }} />)}
               </div></div>
             )}
@@ -523,7 +526,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
           <form onSubmit={submit} className="border-t border-line p-3">
             <div className="flex items-center gap-2 rounded-full bg-soft py-1 ps-4 pe-1 ring-1 ring-transparent transition focus-within:bg-panel focus-within:ring-accent">
-              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} placeholder="Ask me anything about Work Office App…" aria-label="Ask Morgan a question"
+              <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={600} placeholder="Ask me anything about Maxxe…" aria-label="Ask Maxxe a question"
                 className="h-9 min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-ink-3" />
               <button disabled={!draft.trim() || busy} aria-label="Send" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition disabled:opacity-30"><ArrowUp className="size-4" /></button>
             </div>
@@ -564,7 +567,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
         </div>
       )}
 
-      {!inApp && <button ref={ghost} onClick={poke} aria-label={open ? "Close Morgan" : "Ask Morgan for help"} aria-expanded={open}
+      {!inApp && <button ref={ghost} onClick={poke} aria-label={open ? "Close Maxxe" : "Ask Maxxe for help"} aria-expanded={open}
         onPointerEnter={() => setMood((m) => (m === "idle" || m === "sleep" ? "happy" : m))}
         onPointerLeave={() => setMood((m) => (m === "happy" && !nudge && !cheer ? "idle" : m))}
         className="group relative size-16 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 sm:size-[72px]">

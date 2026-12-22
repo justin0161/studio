@@ -232,7 +232,7 @@ function Card({ card, props }: { card: ChatCard; props: Props }) {
   if (card.type === "upgrade") return (
     <div className="flex flex-wrap gap-2">
       <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-white"><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
-      {POINTS_ON && !props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Work Office Points</Link>}
+      {POINTS_ON && !props.guest && <Link href="/app/rewards" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Upgrade with Maxxe Points</Link>}
     </div>
   );
   if (card.type === "links") return (

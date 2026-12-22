@@ -60,8 +60,8 @@ export const CHIPS: Record<MemberId, string[]> = {
 /** What each teammate says when you open their chat for the first time. */
 export const INTRO: Record<MemberId, string> = {
   caspa: BRAIN_ON
-    ? "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on."
-    : "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it.",
+    ? "Hi, I'm Morgan, your manager. Ask me anything about Maxxe or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on."
+    : "Hi, I'm Morgan, your manager. Ask me anything about Maxxe or your business, or tell me what you need and I'll get the right person on it.",
   pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",

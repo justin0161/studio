@@ -6,7 +6,7 @@ import { requestOrigin } from "@/lib/apps/public";
 import type { Rewards } from "@/lib/points";
 import { RewardsView } from "./RewardsView";
 
-export const metadata: Metadata = { title: "Work Office Points" };
+export const metadata: Metadata = { title: "Maxxe Points" };
 
 export default async function RewardsPage() {
   const ctx = await getContext();
@@ -15,7 +15,7 @@ export default async function RewardsPage() {
     supabase.rpc("get_rewards"),
     supabase.from("sites").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).neq("status", "archived"),
   ]);
-  if (error || !data) throw new Error("Couldn't load your Work Office Points.");
+  if (error || !data) throw new Error("Couldn't load your Maxxe Points.");
   return (
     <RewardsView
       data={data as Rewards}

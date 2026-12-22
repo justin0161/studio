@@ -12,21 +12,21 @@ const SEO_TITLE = "Free AI Business Launch Centre: tools to start a business";
 const DESCRIPTION = "Start your business step by step with free tools: ideas, a business plan, names, logo, slogan, domain, descriptions, search basics and QR codes. No sign-up.";
 
 export const metadata: Metadata = {
-  title: { absolute: `${SEO_TITLE} | Work Office App` },
+  title: { absolute: `${SEO_TITLE} | Maxxe` },
   description: DESCRIPTION,
   metadataBase: DOMAINS?.marketing,
   alternates: { canonical: "/tools" },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/tools", siteName: "Work Office App" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "/tools", siteName: "Maxxe" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
   robots: { index: true, follow: true },
 };
 
 const FAQ = [
-  { q: "Is the Business Launch Centre free?", a: "Yes. Every tool is free with no sign-up and no limits. You only need an account if you want Work Office App to build and host your website." },
+  { q: "Is the Business Launch Centre free?", a: "Yes. Every tool is free with no sign-up and no limits. You only need an account if you want Maxxe to build and host your website." },
   { q: "Where does the AI come in?", a: "The AI business name generator, and the AI buttons in the slogan and description generators, write suggestions based on what you tell them. When AI isn't available, the built-in generators still give you results straight away." },
   { q: "Do I have to follow the steps in order?", a: "No. The order is a sensible path from idea to launch, but every tool works on its own. Jump to whatever you need." },
   { q: "Is my progress saved?", a: "Your ticks, favourites and type of business are saved in this browser only. Nothing is sent to us, so clearing your browser data clears them too." },
-  { q: "What happens after the last step?", a: "You'll have a name, a look, the words and the search basics for your business. The natural next step is a website: Work Office App can build one from a sentence, free to start." },
+  { q: "What happens after the last step?", a: "You'll have a name, a look, the words and the search basics for your business. The natural next step is a website: Maxxe can build one from a sentence, free to start." },
 ];
 
 export default function ToolsIndex() {
@@ -71,7 +71,7 @@ export default function ToolsIndex() {
           </div>
         </section>
 
-        <StartCta title="The last step: a website that brings it all together." text="Describe your business in a sentence and Work Office App builds it, with your name, words and contact details in place. Free to start, no card needed." />
+        <StartCta title="The last step: a website that brings it all together." text="Describe your business in a sentence and Maxxe builds it, with your name, words and contact details in place. Free to start, no card needed." />
       </main>
       <MarketingFooter />
     </div>

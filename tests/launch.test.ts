@@ -62,7 +62,7 @@ describe("free tool pages", () => {
   });
 
   it("have search titles and descriptions that fit in results", () => {
-    expect(ALL.filter((a) => (a.seoTitle ?? "").replace(/ \| Work Office App$/, "").length > 62).map((a) => a.slug)).toEqual([]);
+    expect(ALL.filter((a) => (a.seoTitle ?? "").replace(/ \| Maxxe$/, "").length > 62).map((a) => a.slug)).toEqual([]);
     expect(ALL.filter((a) => a.description.length < 120 || a.description.length > 160).map((a) => `${a.slug} (${a.description.length})`)).toEqual([]);
   });
 

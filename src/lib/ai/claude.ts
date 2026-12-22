@@ -1,4 +1,5 @@
 import "server-only";
+import { TEAM_ON } from "@/lib/features";
 import Anthropic from "@anthropic-ai/sdk";
 import { normalizeDoc, type SiteDoc } from "@/lib/site/schema";
 import type { ImportedFacts } from "@/lib/site/demo-generator";
@@ -53,7 +54,7 @@ type SiteDoc = {
   pages: { id: string; slug: string; title: string; seo: { title: string; description: string }; sections: Section[] }[]; // first page is home with slug ""
 }`;
 
-const SYSTEM = `You are the website design engine inside Work Office App, an AI website builder for small businesses.
+const SYSTEM = `You are the website design engine inside Maxxe, an AI website builder for small businesses.
 You produce websites as JSON documents that match this TypeScript type exactly:
 
 ${SCHEMA}
@@ -165,18 +166,18 @@ export async function claudeEdit(opts: {
   return { doc, summary, inputTokens: r.input, outputTokens: r.output, model: r.model };
 }
 
-/** Morgan, the in-app helper: short answers about using Work Office App, grounded in the help guide. */
+/** Morgan, the in-app helper: short answers about using Maxxe, grounded in the help guide. */
 export async function claudeHelp(opts: {
   model: string; guide: string; paths: string[]; where: string;
   history: { role: "user" | "assistant"; text: string }[]; question: string;
-  /** The person's own sticky notes (My notes), so Work Office App can answer questions about them. */
+  /** The person's own sticky notes (My notes), so Maxxe can answer questions about them. */
   notes?: string[];
 }): Promise<{ answer: string; links: { label: string; href: string }[]; input: number; output: number; model: string }> {
   const notes = (opts.notes ?? []).map((n) => n.trim()).filter(Boolean);
   const notesBlock = notes.length
     ? `\n\nTHEIR NOTES\nThe person's own private sticky notes from My notes, newest first. When they ask about something they wrote down, answer from these, quote the useful part and link to /app/notes. Never mention notes that aren't relevant.\n${notes.map((n, i) => `[${i + 1}] ${n.slice(0, 600)}`).join("\n").slice(0, 12000)}`
     : "";
-  const system = `You are Morgan, the friendly manager who helps people use Work Office App, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations).
+  const system = `${TEAM_ON ? "You are Morgan, the friendly manager who helps people use Maxxe, a platform where small businesses build their website with AI and then run their business from it (bookings, events, reviews, customers and automations)." : "You are Maxxe, the friendly web designer who helps people use Maxxe, a website builder where small businesses make their website with AI or a theme, then add apps like bookings, reviews, a blog and email sign-ups."}
 The person is currently on ${opts.where}.
 
 Answer using ONLY the guide below. If the guide doesn't cover something, say plainly that you're not sure and suggest the closest thing it does cover. Never invent features, prices, settings or steps, and never say a service is connected or working unless the guide says so. You can also give short, general advice about websites for small businesses (wording, photos, what pages to include), clearly as advice.
@@ -200,7 +201,7 @@ ${opts.guide}${notesBlock}`;
     output_config: { effort: "low" },
     messages,
   });
-  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Work Office App.");
+  if (msg.stop_reason === "refusal") throw new Error("I can't help with that one. Try asking about using Maxxe.");
   const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   let answer = text.trim();
   let links: { label: string; href: string }[] = [];
@@ -220,17 +221,17 @@ ${opts.guide}${notesBlock}`;
 export const TRANSLATE_MODEL = process.env.AI_TRANSLATE_MODEL || "claude-sonnet-5-5";
 
 /**
- * Translates Work Office App's own interface text (only strings from the app's catalog
+ * Translates Maxxe's own interface text (only strings from the app's catalog
  * are ever sent here) into another language. Returns index → translation.
  */
 export async function claudeTranslate(opts: { language: string; code: string; texts: string[] }): Promise<{ out: Record<number, string>; input: number; output: number; model: string }> {
-  const system = `You translate the interface of Work Office App, a friendly website builder for small businesses, from British English into ${opts.language} (language code ${opts.code}).
+  const system = `You translate the interface of Maxxe, a friendly website builder for small businesses, from British English into ${opts.language} (language code ${opts.code}).
 
 Rules:
 - Translate the meaning naturally, the way a native speaker would see it in a polished app. Keep it short; buttons and labels stay short.
 - Use the friendly, informal register common in modern apps for this language.
 - Keep every placeholder like {0} or {1} exactly as it is. Keep **bold** markers around the matching words.
-- Keep these names untranslated: Work Office App, Morgan, Work Office Points, Claude, Supabase, Vercel, Stripe, Google, WhatsApp, Slack, Zapier, DNS, SEO, URL, CSV, AI (you may use the local abbreviation for AI).
+- Keep these names untranslated: Maxxe, Morgan, Maxxe Points, Claude, Supabase, Vercel, Stripe, Google, WhatsApp, Slack, Zapier, DNS, SEO, URL, CSV, AI (you may use the local abbreviation for AI).
 - Some items are fragments of a longer sentence; translate them so they still read well.
 - Never add explanations.
 

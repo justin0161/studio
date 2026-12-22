@@ -104,7 +104,7 @@ export function NextSteps({ title, text, prompt }: { title: string; text: string
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <a href={createHref(prompt)} className="group rounded-2xl bg-white p-4 text-[#151420] transition hover:bg-white/90">
           <span className="flex items-center justify-between text-[15.5px] font-semibold">Build a new website<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
-          <span className="mt-1 block text-[13.5px] leading-snug text-[#4a4658]">Describe your business and Work Office App builds the site. Free plan and free .caspa.website address.</span>
+          <span className="mt-1 block text-[13.5px] leading-snug text-[#4a4658]">Describe your business and Maxxe builds the site. Free plan and free .caspa.website address.</span>
         </a>
         <a href={connectHref()} className="group rounded-2xl border border-white/20 p-4 transition hover:border-white/50">
           <span className="flex items-center justify-between text-[15.5px] font-semibold"><span className="inline-flex items-center gap-2"><Globe2 className="size-4" />Already have a website?</span><ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>

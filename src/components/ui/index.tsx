@@ -152,14 +152,14 @@ export function Meter({ value, max }: { value: number; max: number }) {
 }
 
 /**
- * The Work Office App mark: a friendly ghost on a violet tile. It floats, its hem ripples and it blinks now and then;
+ * The Maxxe mark: a friendly ghost on a violet tile. It floats, its hem ripples and it blinks now and then;
  * hovering the logo makes it do a little "boo". Every movement is CSS, and stops for reduced-motion visitors.
  */
-/** The Work Office App ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
+/** The Maxxe ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
-/** The Work Office App logo: a white ghost with a bright purple outline and purple eyes. */
+/** The Maxxe logo: a white ghost with a bright purple outline and purple eyes. */
 export const LOGO_PURPLE = "#7428ea";
-/** Work Office App the mascot matches the logo: a white body, the logo purple for the outline and the face. */
+/** Maxxe the mascot matches the logo: a white body, the logo purple for the outline and the face. */
 export const GHOST_VIOLET = "#ffffff";
 export const GHOST_RIM = LOGO_PURPLE;
 export const GHOST_FACE = LOGO_PURPLE;
@@ -188,7 +188,7 @@ export function LogoMark({ className }: { className?: string; light?: boolean })
   );
 }
 
-/** The brand tile: a solid rounded square with Work Office App's ghost cut out of it. */
+/** The brand tile: a solid rounded square with Maxxe's ghost cut out of it. */
 export function BrandTile({ className }: { className?: string; light?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-[1.5em] shrink-0 overflow-visible", className)} aria-hidden>
@@ -205,7 +205,7 @@ export function Logo({ className, light, stacked, noIcon }: { className?: string
   // Narrow spaces (the app's icon rail): just the tile.
   if (stacked) return (
     <span dir="ltr" className={cn("caspa-logo inline-flex items-center", tone, className)}>
-      <span className="sr-only">Work Office App</span>
+      <span className="sr-only">Maxxe</span>
       <BrandTile light={light} className="size-[1.6em]" />
     </span>
   );
@@ -213,7 +213,7 @@ export function Logo({ className, light, stacked, noIcon }: { className?: string
     <span dir="ltr" className={cn("caspa-logo inline-flex items-center gap-[0.45em] whitespace-nowrap", tone, className)}>
       {!noIcon && <BrandTile light={light} />}
       <span className="caspa-word text-[1.12em] leading-none tracking-[-0.03em]">
-        <span className="font-semibold">Work Office App</span>
+        <span className="font-semibold">Maxxe</span>
       </span>
     </span>
   );

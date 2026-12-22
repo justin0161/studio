@@ -115,7 +115,7 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
     const page = await safeFetchHtml(url, { maxBytes: 1_500_000 });
     home = readPage(page.html, page.url);
   } catch (e) {
-    return { ok: false, error: e instanceof ImportError ? e.message : "Work Office App couldn't open that website. Check the address and that it's online, then try again." };
+    return { ok: false, error: e instanceof ImportError ? e.message : "Maxxe couldn't open that website. Check the address and that it's online, then try again." };
   }
   if (home.locked) return { ok: false, error: "That website asks for a password, so Morgan can't read it. Try again once it's public, or add a few notes yourself." };
   const more = await Promise.allSettled(pickPages(home.url, home.links).map(async (u) => {
@@ -125,7 +125,7 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
   const pages = [home, ...more.flatMap((r) => (r.status === "fulfilled" && r.value.blocks.length && !r.value.locked ? [r.value] : []))];
   const notes = scanNotes(pages);
   if (!notes.length || pages.every((p) => p.blocks.length < 2)) {
-    return { ok: false, error: "Work Office App opened your website but found almost no words to read. It may be built in a way that only shows text after it loads. Add a few notes yourself instead." };
+    return { ok: false, error: "Maxxe opened your website but found almost no words to read. It may be built in a way that only shows text after it loads. Add a few notes yourself instead." };
   }
 
   // Replace last time's notes for this website.
@@ -136,7 +136,7 @@ export async function scanWebsite(input: { url: string; siteId: string | null })
   if (notes.length > left) return { ok: false, error: `Your business brain holds up to ${BRAIN_MAX_ENTRIES} notes. Remove a few first.` };
   const rows = notes.map((n) => ({ workspace_id: ctx.workspace.id, site_id: site, kind: "website" as const, title: n.title.slice(0, BRAIN_TITLE_MAX), body: n.body.slice(0, BRAIN_BODY_MAX) }));
   const { data, error } = await supabase.from("business_brain").insert(rows).select(BRAIN_COLS);
-  if (error) return { ok: false, error: "Couldn't save what Work Office App found. Try again." };
+  if (error) return { ok: false, error: "Couldn't save what Maxxe found. Try again." };
   if (replaced.length) await supabase.from("business_brain").delete().in("id", replaced).eq("workspace_id", ctx.workspace.id);
   revalidatePath("/app/morgan");
   revalidatePath("/app");

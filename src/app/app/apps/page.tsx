@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TEAM_ON } from "@/lib/features";
 import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
 import { ArrowRight, Blocks, ShieldCheck, Zap } from "lucide-react";
@@ -46,7 +47,9 @@ export default async function AppStorePage() {
 
       {/* "Today"-style editorial cards */}
       <div className="mb-12 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
+        {TEAM_ON
+  ? <StoryCard app={app("automations")} eyebrow="Featured" title="Let the follow-ups run themselves." text="When someone books, reviews or signs up, workflows do the next step for you." href="/app/workflows" open={installedOn("automations") > 0} big />
+          : <StoryCard app={app("blog")} eyebrow="Featured" title="Start a blog in one click." text="Write posts as easily as an email. Each one gets its own page that Google can find." href={open("blog")} open={installedOn("blog") > 0} />}
         <StoryCard app={app("bookings")} eyebrow="Most useful" title="Take bookings while you sleep." text={app("bookings").tagline} href={open("bookings")} open={installedOn("bookings") > 0} />
       </div>
 

@@ -31,7 +31,7 @@ export function LearnHome({ done: doneList }: { done: string[] }) {
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/70">Learn with Morgan</p>
             <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.02em] sm:text-[30px]">Lessons, one friendly chat at a time</h1>
-            <p className="mt-2 max-w-[560px] text-[14.5px] leading-relaxed text-white/80">Pick a course and I&apos;ll teach you step by step, with real screenshots and short videos from Work Office App. Ask me anything along the way.</p>
+            <p className="mt-2 max-w-[560px] text-[14.5px] leading-relaxed text-white/80">Pick a course and I&apos;ll teach you step by step, with real screenshots and short videos from Maxxe. Ask me anything along the way.</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {nextCourse && nextLesson ? (
                 <Link href={`/app/learn/${nextCourse.id}?lesson=${nextLesson.id}`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-[14px] font-semibold text-[#33289e] shadow-card transition hover:bg-white/90">

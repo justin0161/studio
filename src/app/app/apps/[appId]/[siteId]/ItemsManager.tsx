@@ -63,13 +63,15 @@ function toForm(item: Item | null, kind: Kind, tz?: string): Record<string, unkn
   return out;
 }
 
-export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel, renderEditor }: {
+export function ItemsManager({ kind, ctx, items, setItems, onNotice, addLabel, renderEditor, startNew }: {
   kind: Kind; ctx: ItemsCtx; items: Item[]; setItems: (fn: (x: Item[]) => Item[]) => void; onNotice: (n: Notice) => void; addLabel?: string;
+  /** Open straight on a new item (the first post, right after starting a blog). */
+  startNew?: boolean;
   /** A kind's own editor in place of the standard form (the Blog's writing screen). */
   renderEditor?: (p: { item: Item | null; onClose: () => void; onSaved: (i: Item) => void }) => ReactNode;
 }) {
   const def = KINDS[kind];
-  const [editing, setEditing] = useState<Item | "new" | null>(null);
+  const [editing, setEditing] = useState<Item | "new" | null>(startNew && ctx.editable ? "new" : null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | ItemStatus>("all");
   const [busy, setBusy] = useState<string | null>(null);

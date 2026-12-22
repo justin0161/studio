@@ -1,5 +1,6 @@
 "use client";
 
+import { TEAM_ON } from "@/lib/features";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -31,7 +32,7 @@ type Reply =
   | null;
 
 /**
- * The start of everything: one box. Work Office App works out what you typed. A description builds the
+ * The start of everything: one box. Maxxe works out what you typed. A description builds the
  * website, a web address offers to connect or rebuild it, and a question opens his chat.
  */
 export function StartChoice({ firstName }: { firstName: string }) {
@@ -123,7 +124,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
                 <Link href={`/app/create?mode=url&url=${encodeURIComponent(reply.url)}`}
                   className="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-inset ring-line transition hover:bg-soft">
                   <Wand2 className="mt-0.5 size-5 shrink-0 text-accent" />
-                  <span><span className="block text-[14.5px] font-semibold">Build me a better one</span><span className="block text-[12.5px] text-ink-3">Work Office App rebuilds it, modern and fast.</span></span>
+                  <span><span className="block text-[14.5px] font-semibold">Build me a better one</span><span className="block text-[12.5px] text-ink-3">Maxxe rebuilds it, modern and fast.</span></span>
                 </Link>
               </div>
               {error && <p role="alert" className="mt-2 text-[13px] text-bad">{error}</p>}
@@ -159,20 +160,20 @@ export function StartChoice({ firstName }: { firstName: string }) {
         </ol>
 
         {/* The team that's waiting to start */}
-        <Link href="/app/employees" className="group mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-3 rounded-2xl bg-panel/70 px-4 py-2.5 ring-1 ring-inset ring-line/50 transition hover:ring-accent/40">
+        {TEAM_ON && <Link href="/app/employees" className="group mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-3 rounded-2xl bg-panel/70 px-4 py-2.5 ring-1 ring-inset ring-line/50 transition hover:ring-accent/40">
           <span className="flex -space-x-2">
             {TEAM.map((m) => <EmployeeAvatar key={m.id} id={m.id} still className="size-9 rounded-full bg-panel ring-2 ring-panel" />)}
           </span>
           <span className="text-[13px] font-medium text-ink-2 group-hover:text-ink">Meet your AI team</span>
           <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-accent" />
-        </Link>
+        </Link>}
 
         {/* For people who'd rather browse */}
         <p className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] text-ink-3">
           <span>Rather pick a design?</span>
           <Link href="/app/templates" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><LayoutTemplate className="size-4" />Browse templates</Link>
           <Link href="/app/create?mode=image" className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><ImageIcon className="size-4" />Match a look I like</Link>
-          <button type="button" onClick={() => askCaspa("How does Work Office App work?")} className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Ask Morgan a question</button>
+          <button type="button" onClick={() => askCaspa("How does Maxxe work?")} className="inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><MessageCircle className="size-4" />Ask Morgan a question</button>
         </p>
       </section>
     </div>

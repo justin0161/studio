@@ -37,7 +37,7 @@ export const CASPA: Member = {
   colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
   jobs: [],
   short: "Your manager, here to help",
-    today: "Answers any question about Work Office App, any time, in the Ask Morgan chat.",
+    today: "Answers any question about Maxxe, any time, in the Ask Morgan chat.",
 };
 
 /** The teammates, in the order they stand on the team page. */
@@ -124,7 +124,7 @@ export const TEAM: Member[] = [
   },
 ];
 
-/** Teammates who help on every plan, because they look after the basics: Work Office App and the website. */
+/** Teammates who help on every plan, because they look after the basics: Maxxe and the website. */
 export const ALWAYS_ON: MemberId[] = ["caspa", "maxxe"];
 export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
 

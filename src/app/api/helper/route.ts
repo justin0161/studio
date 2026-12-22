@@ -9,7 +9,7 @@ import { sameOrigin } from "@/lib/http/origin";
 
 export const maxDuration = 60;
 
-/** Work Office App's AI answers. Only used when a Claude API key is configured; otherwise the helper answers from its built-in guide. */
+/** Maxxe's AI answers. Only used when a Claude API key is configured; otherwise the helper answers from its built-in guide. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Bad origin" }, { status: 403 });
   if (!aiLive()) return NextResponse.json({ error: "AI answers aren't switched on." }, { status: 503 });

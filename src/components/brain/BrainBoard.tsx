@@ -115,7 +115,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
               You can add as much as you like. For each job they read the notes that matter most for it, about 3,000 words at a time.{" "}
               Tip: in any chat, start a message with &quot;Remember that&quot; and it&apos;s saved here.
             </p>
-            {!teamUnlocked && <p className="mt-3 text-[13px] text-ink-3">Work Office App uses your business brain on every plan. The rest of the team comes with the Business plan.</p>}
+            {!teamUnlocked && <p className="mt-3 text-[13px] text-ink-3">Maxxe uses your business brain on every plan. The rest of the team comes with the Business plan.</p>}
             {editable && (
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button onClick={() => add()}><Plus className="size-4" />Add a note</Button>

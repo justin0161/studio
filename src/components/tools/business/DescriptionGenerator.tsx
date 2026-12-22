@@ -80,7 +80,7 @@ export function DescriptionGenerator() {
 
       <NextSteps
         title={`Now give ${v.name.trim() || "your business"} a website that says it this well.`}
-        text="Work Office App turns a description like this into a complete website in about a minute: homepage, about page, services and contact form. Already have a website? Connect it."
+        text="Maxxe turns a description like this into a complete website in about a minute: homepage, about page, services and contact form. Already have a website? Connect it."
         prompt={out.find((d) => d.id === "about")?.text ?? "A website for my business."}
       />
     </div>

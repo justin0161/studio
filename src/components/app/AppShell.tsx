@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { Bell, Blocks, ChevronDown, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { Bell, Blocks, ChevronDown, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ import { AccountMenu } from "./AccountMenu";
 import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
-import { BRAIN_ON, LEARN_ON, POINTS_ON } from "@/lib/features";
+import { BRAIN_ON, LEARN_ON, POINTS_ON, TEAM_ON } from "@/lib/features";
 
 type Props = {
   children: ReactNode;
@@ -51,7 +51,7 @@ type Props = {
   templates: PaletteTemplate[];
   /** How many themes there are in all. */
   templateTotal: number;
-  /** Hasn't seen the welcome intro yet, so Work Office App flies in and plays it. */
+  /** Hasn't seen the welcome intro yet, so Maxxe flies in and plays it. */
   firstVisit: boolean;
   /** App installs on this workspace's websites. */
   apps: SidebarInstall[];
@@ -73,27 +73,31 @@ function useShortcutLabel() {
 
 type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
 /**
- * One menu. The business comes first: Work Office App, the AI team and everything they look after.
+ * One menu. The business comes first: Maxxe, the AI team and everything they look after.
  * Your website is underneath, because it's one of the things the team runs for you.
  */
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
 const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
 const WEBSITE_ITEMS: Group["items"] = [
   { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"], exclude: ["/app/website/new"] },
-  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"] },
+  // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
+  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
 ];
 /** The whole team sits behind one menu item; each teammate's page is a click from there. */
 const TEAM_ITEMS: Group["items"] = [
   { href: "/app/employees", label: "AI team", icon: Users, match: ["/app/employees", "/app/morgan", "/app/leads", "/app/calendar", "/app/workflows", "/app/brain"] },
   { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
 ];
+/** The blog and the enquiries inbox get their own items while there's no AI team to hold them. */
+const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: Newspaper, match: ["/app/blog", "/app/apps/blog"] };
+const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
   { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
 ];
-const POINTS: NavItem = { href: "/app/rewards", label: "Work Office Points", icon: Ghost, match: ["/app/rewards"] };
+const POINTS: NavItem = { href: "/app/rewards", label: "Maxxe Points", icon: Ghost, match: ["/app/rewards"] };
 const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
 const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
 
@@ -111,14 +115,14 @@ function useNav(props: Props) {
   // Website first: your website and its tools, then the team that helps you grow it.
   const groups: Group[] = [
     // With no website yet, "Make my website" stands in for "My website" (they'd open the same page).
-    { title: "", items: [HOME, ...(ONE_WEBSITE && !props.sites.length ? [] : [WEBSITE_ITEMS[0]]), ...websiteEdit(props), WEBSITE_ITEMS[1]] },
-    { title: "Grow", items: TEAM_ITEMS },
+    { title: "", items: [HOME, ...(ONE_WEBSITE && !props.sites.length ? [] : [WEBSITE_ITEMS[0]]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] },
+    ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
   ];
   return groups.map((g) => ({
     ...g,
     items: g.items.map((n): NavItem => ({
       ...n,
-      badge: n.href === "/app/employees" ? props.unreadLeads : undefined,
+      badge: n.href === "/app/employees" || n.href === "/app/leads" ? props.unreadLeads : undefined,
     })),
   }));
 }
@@ -140,7 +144,7 @@ function Rail(props: SidebarProps) {
   const settings = useSettings(props);
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
   // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => TEAM_ON || a.app.id !== "blog").filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -157,7 +161,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Work Office App home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
         <Search className="size-[18px]" />
@@ -226,7 +230,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const path = usePathname();
   const groups = useNav(props);
   const settings = useSettings(props);
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []);
+  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => TEAM_ON || a.app.id !== "blog");
   const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
   const inSettings = settings.some((n) => isActive(path, n.match, n.exclude));
   const [settingsOpen, setSettingsOpen] = useState(inSettings);
@@ -271,7 +275,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Work Office App home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -379,7 +383,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   else if (top === "notes") crumbs.push({ label: "My notes" });
   else if (top === "studio") crumbs.push({ label: "AI Studio", href: parts[2] ? "/app/studio" : undefined }, ...(parts[2] ? [{ label: studioTool(parts[2])?.name ?? "Tool" }] : []));
   else if (top === "leads") crumbs.push({ label: "Enquiries" });
-  else if (top === "rewards") crumbs.push({ label: "Work Office Points" });
+  else if (top === "rewards") crumbs.push({ label: "Maxxe Points" });
   else if (top === "learn") {
     crumbs.push({ label: "Learn", href: parts[2] ? "/app/learn" : undefined });
     const c = parts[2] && findCourse(parts[2]);
@@ -475,6 +479,8 @@ export function AppShell(props: Props) {
   const [palette, setPalette] = useState(false);
   const shortcut = useShortcutLabel();
   const path = usePathname();
+  // The editor and the create screen use the whole height: no breadcrumb bar on top (the phone bar stays, for the menu).
+  const bare = path.startsWith("/app/edit/") || path === "/app/create";
   const toggleRail = useCallback(() => setRail((r) => !r), []);
   // Remember the choice so the next page load renders the same width straight away.
   useEffect(() => {
@@ -505,7 +511,7 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className="relative isolate min-h-dvh bg-canvas [--app-top:3.5rem] lg:[--app-top:4rem]" style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div className={cn("relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-panel")}>
@@ -540,7 +546,7 @@ export function AppShell(props: Props) {
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
-          <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />
+          {!bare && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
             <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">

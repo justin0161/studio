@@ -102,7 +102,7 @@ export function MarketingHub(props: Props) {
           <p className="mx-auto mt-1 max-w-md text-[14px] text-ink-3">Upgrade and Ace looks after your competitors, Google, local search, reviews and Google ads, all from what your website says.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link href="/app/billing#plans" className="inline-flex rounded-full px-4 py-2 text-[14px] font-semibold text-white" style={{ background: grad }}>{`See the ${AI_TEAM_PLAN} plan`}</Link>
-            {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex rounded-full bg-soft px-4 py-2 text-[14px] font-semibold">Upgrade with Work Office Points</Link>}
+            {POINTS_ON && !props.guest && <Link href="/app/rewards" className="inline-flex rounded-full bg-soft px-4 py-2 text-[14px] font-semibold">Upgrade with Maxxe Points</Link>}
           </div>
         </div>
       ) : !props.site ? (
@@ -201,7 +201,7 @@ function LocalPanel({ e, siteId, checks, business, onReviews }: { e: Employee; s
         <a href="https://www.google.com/business/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold shadow-card" style={{ color: e.colors.face }}>
           Open Google Business Profile<ExternalLink className="size-3.5" />
         </a>
-        <p className="mt-3 text-[12.5px] text-ink-3"><span className="font-semibold">Coming soon:</span> connect it to Work Office App, so I can keep it up to date for you.</p>
+        <p className="mt-3 text-[12.5px] text-ink-3"><span className="font-semibold">Coming soon:</span> connect it to Maxxe, so I can keep it up to date for you.</p>
         <h3 className="mt-5 text-[14px] font-semibold">Other free listings worth having</h3>
         <p className="mt-0.5 text-[12.5px] text-ink-3">Use exactly the same name, address and phone on each one.</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">

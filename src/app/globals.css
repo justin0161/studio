@@ -4,7 +4,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root, .theme-light {
-  /* Work Office App: crisp zinc neutrals, near-black ink and one vivid violet. */
+  /* Maxxe: crisp zinc neutrals, near-black ink and one vivid violet. */
   --frame: #0c0c11;
   --bg: #f4f4f5;
   --canvas: #ffffff;

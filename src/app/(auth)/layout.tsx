@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span className="flex items-center gap-1"><ThemeToggle /><LanguageButton /></span>
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
-        <p className="text-xs text-ink-3">© {new Date().getFullYear()} Work Office App</p>
+        <p className="text-xs text-ink-3">© {new Date().getFullYear()} Maxxe</p>
       </div>
       <div className="relative m-3 hidden overflow-hidden rounded-[28px] bg-[#0d0c16] text-white lg:block">
         <div aria-hidden className="absolute -end-32 -top-40 size-[620px] rounded-full bg-[radial-gradient(circle,rgba(114,104,205,.55),transparent_62%)]" />

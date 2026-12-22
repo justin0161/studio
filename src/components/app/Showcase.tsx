@@ -4,7 +4,7 @@ import { showcaseSites } from "@/lib/site/showcase";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 
-/** "Made with Work Office App": real generated sites, each a one-click starting point. */
+/** "Made with Maxxe": real generated sites, each a one-click starting point. */
 export function Showcase() {
   const sites = showcaseSites();
   return (
@@ -12,7 +12,7 @@ export function Showcase() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="text-[1.15rem] font-semibold tracking-[-0.02em]">Inspiration</h2>
-          <p className="mt-0.5 text-[13.5px] text-ink-3">Real websites built by Work Office App from a single sentence.</p>
+          <p className="mt-0.5 text-[13.5px] text-ink-3">Real websites built by Maxxe from a single sentence.</p>
         </div>
         <p className="hidden text-[12.5px] text-ink-3 md:block">Hover a design to scroll through it</p>
       </div>

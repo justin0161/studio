@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { ONE_WEBSITE } from "@/lib/features";
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -55,7 +57,8 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
   const nf = (n: number) => n.toLocaleString("en-GB");
 
   // First run: one clear thing to do.
-  if (sites.length === 0) return <FirstRun firstName={firstName} />;
+  // With one website per account, Home is where the first one is made.
+  if (sites.length === 0) { if (ONE_WEBSITE) redirect("/app"); return <FirstRun firstName={firstName} />; }
 
   const firstDraft = sites.find((s) => s.status === "draft") ?? sites[0];
   const tabs: { key: Filter; label: string }[] = [{ key: "all", label: "All" }, { key: "live", label: "Live" }, { key: "draft", label: "Drafts" }, { key: "archived", label: "Archived" }];
@@ -123,7 +126,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                   ? <div className="flex aspect-[1/0.56] flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#f6f5ff,#fff)] px-4 text-center dark:bg-none">
                       <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
                       <span className="max-w-full truncate text-[14px] font-semibold">{siteHost(ext)}</span>
-                      <span className="text-[12px] text-ink-3">Your own website, connected to Work Office App</span>
+                      <span className="text-[12px] text-ink-3">Your own website, connected to Maxxe</span>
                     </div>
                   : <Thumbnail aspect={0.56} scroll={!archived}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>}
                 {!archived && (

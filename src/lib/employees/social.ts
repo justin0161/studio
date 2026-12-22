@@ -103,7 +103,7 @@ export type SocialPiece = {
   /** The owner's version of the caption for particular platforms (Instagram, X…). */
   versions?: Partial<Record<string, string>>;
 };
-/** A picture the owner uploaded to Work Office App (public storage URL in site-assets). */
+/** A picture the owner uploaded to Maxxe (public storage URL in site-assets). */
 export const OWNER_IMAGE = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/site-assets\/[\w/.-]{10,300}$/;
 export type PieceStatus = "draft" | "approved" | "posted";
 export type PieceResults = { likes: number; comments: number; shares: number; views: number };
@@ -119,7 +119,7 @@ export type BrandKit = {
   name: string; tagline: string; url: string;
   primary: string; background: string; surface: string; text: string;
   headingFont: string; bodyFont: string; logoUrl: string;
-  /** Photos from the website (https, or Work Office App's own images), then the owner's own photos. */
+  /** Photos from the website (https, or Maxxe's own images), then the owner's own photos. */
   photos: string[];
   /** The owner's description of each photo ("" for website photos), in the same order. */
   notes?: string[];
@@ -152,7 +152,7 @@ export function cleanReviews(rows: { name?: unknown; rating?: unknown; body?: un
 }
 
 const HTTPS = /^https:\/\/[^\s"'<>]+$/i;
-/** Website photos: https addresses, or Work Office App's own images (same site). */
+/** Website photos: https addresses, or Maxxe's own images (same site). */
 const PHOTO = /^(https:\/\/|\/(?!\/))[^\s"'<>]+$/i;
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -305,7 +305,7 @@ const SHAPE = `{"title": string /* a name for this plan, e.g. "Spring week for B
 
 export function socialSystem(extra = ""): string {
   const e = employeeById("social")!;
-  return `You are ${e.name}, the social media manager on the AI team inside Work Office App. You work for one small business and plan and write its social media.
+  return `You are ${e.name}, the social media manager on the AI team inside Maxxe. You work for one small business and plan and write its social media.
 Your personality: ${e.personality}
 How you write: ${e.voice}
 

@@ -1,4 +1,4 @@
-// The first screen has one box. Whatever a new user types, Work Office App works out what they meant:
+// The first screen has one box. Whatever a new user types, Maxxe works out what they meant:
 // a web address (connect it, or rebuild it), a question (he answers in the chat),
 // or a description of their business (he builds the website).
 

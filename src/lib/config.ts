@@ -13,7 +13,7 @@ export const SUPABASE_PUBLISHABLE_KEY =
   // Only fall back to the built-in key when it belongs to the same project.
   (SUPABASE_URL === DEFAULT_URL ? DEFAULT_KEY : "");
 
-export const PRODUCT_NAME = "Work Office App";
+export const PRODUCT_NAME = "Maxxe";
 
 /**
  * Guest access: visitors get a private guest account automatically, with no

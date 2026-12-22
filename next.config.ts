@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { TEAM_ON, TEAM_PATHS } from "./src/lib/features";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -40,6 +41,12 @@ const nextConfig: NextConfig = {
       { source: "/ai-team/scout", destination: "/ai-team/ace", permanent: true },
       // The manager was renamed Morgan.
       { source: "/ai-team/ghozio", destination: "/ai-team/morgan", permanent: true },
+      // While the AI team is switched off (TEAM_ON), its pages lead back to the website builder.
+      ...(TEAM_ON ? [] : [
+        ...TEAM_PATHS.flatMap((p) => [p, `${p}/:path*`]).map((source) => ({ source, destination: "/app", permanent: false })),
+        { source: "/ai-team", destination: "/", permanent: false },
+        { source: "/ai-team/:slug*", destination: "/", permanent: false },
+      ]),
     ];
   },
   async headers() {

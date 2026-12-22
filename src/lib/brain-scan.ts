@@ -22,7 +22,7 @@ export type PageRead = {
 };
 
 export type FindingKind = "name" | "about" | "service" | "price" | "hours" | "phone" | "email" | "address" | "faq" | "social";
-/** Something Work Office App spotted, and where (which page, which block), so the scanner can light it up. */
+/** Something Maxxe spotted, and where (which page, which block), so the scanner can light it up. */
 export type Finding = { kind: FindingKind; text: string; page: number; block: number };
 
 export type ScanNote = { title: string; body: string };
@@ -119,7 +119,7 @@ function services(page: PageRead, isServicesPage: boolean): { text: string; at: 
 const isServicesUrl = (u: string) => /service|treatment|menu|price|pricing|rates|tariff|packages|products|what-we-do|shop/i.test(u);
 const isAboutUrl = (u: string) => /about|story|who-we-are|meet/i.test(u);
 
-/** Everything Work Office App spotted across the pages, in reading order, for the scanner to light up one by one. */
+/** Everything Maxxe spotted across the pages, in reading order, for the scanner to light up one by one. */
 export function findings(pages: PageRead[]): Finding[] {
   const out: Finding[] = [];
   const home = pages[0];

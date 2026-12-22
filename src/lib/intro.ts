@@ -19,7 +19,7 @@ export const INTRO_CUES: IntroCue[] = [
   { t: 0.22, end: 7.52, text: "Your dashboard: everything lives here" },
   { t: 7.52, end: 12.35, text: "Describe your business in a sentence" },
   { t: 12.35, end: 16.67, text: "Give it a name" },
-  { t: 16.67, end: 21.82, text: "Work Office App designs every page for you" },
+  { t: 16.67, end: 21.82, text: "Maxxe designs every page for you" },
   { t: 21.82, end: 27.36, text: "Change anything, just by asking" },
   { t: 27.36, end: 39.57, text: "Check it, then publish in one click" },
   { t: 40.18, end: 45.44, text: "Live on the web, on phones and computers" },

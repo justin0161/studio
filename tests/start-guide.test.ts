@@ -3,7 +3,7 @@ import { searchGuide } from "@/lib/help/guide";
 
 // The questions the app suggests to new users must have an answer even when the AI isn't switched on.
 const SUGGESTED = [
-  "How does Work Office App work?",
+  "How does Maxxe work?",
   "What does each AI teammate do?",
   "How do I get more customers?",
   "What should I post this week?",

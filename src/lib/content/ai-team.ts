@@ -71,7 +71,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     goodFor: ["Owners doing everything themselves", "New businesses getting started", "Busy teams who want one place to start"],
     notYet: ["He doesn't change your website or send anything without you", "He can only read websites that aren't behind a password", "Like any AI, he can get things wrong, so check anything important"],
     faq: [
-      { q: "What is Morgan?", a: "Morgan is the AI manager in the Work Office App app. He learns your business from your website, plans your next steps, answers questions and hands jobs to the AI teammates who do them." },
+      { q: "What is Morgan?", a: "Morgan is the AI manager in the Maxxe app. He learns your business from your website, plans your next steps, answers questions and hands jobs to the AI teammates who do them." },
       { q: "Is Morgan free?", a: "Yes. Morgan helps on every plan, including the free plan. The rest of the AI team comes with the Business plan." },
       { q: "How does Morgan learn about my business?", a: "Give him your web address and he reads up to five pages of your website, then saves what he finds as business notes. You can add or change notes yourself at any time." },
       { q: "Can Morgan make changes without asking me?", a: "No. Morgan suggests and explains. You decide what happens, and nothing is published or sent until you say so." },
@@ -136,7 +136,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       answer: ["1. Confirms the booking", "2. Tags them \"Table booking\"", "3. Posts the details in your team's Slack channel"],
     },
     goodFor: ["Businesses that take bookings", "Owners juggling several tools", "Teams who want fewer manual steps"],
-    notYet: ["Bruno doesn't add bookings to Google or Outlook calendars yet", "Workflows start from things that happen on your Work Office App website"],
+    notYet: ["Bruno doesn't add bookings to Google or Outlook calendars yet", "Workflows start from things that happen on your Maxxe website"],
     faq: [
       { q: "What does Bruno do?", a: "Bruno runs your workflows: rules that do something every time something happens on your website, like confirming a booking or tagging a new customer." },
       { q: "Do I need to know how to code?", a: "No. You pick what starts the workflow and what should happen from simple lists." },
@@ -173,7 +173,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     faq: [
       { q: "What does Millie do?", a: "Millie writes public replies to the reviews customers leave on your website, in a caring, personal tone, ready for you to post." },
       { q: "Can Millie reply to bad reviews?", a: "Yes. Millie apologises without arguing, never admits legal fault and invites the customer to get in touch directly, so you can put things right." },
-      { q: "Does Millie reply to Google reviews?", a: "Not directly yet. Millie works with the reviews on your Work Office App website today." },
+      { q: "Does Millie reply to Google reviews?", a: "Not directly yet. Millie works with the reviews on your Maxxe website today." },
       { q: "Will replies sound like a robot?", a: "Millie uses the customer's first name and something specific they said, and keeps replies short, so each one feels personal." },
       { q: "Which plan includes Millie?", a: "Millie is part of the AI team, which comes with the Business plan." },
     ],
@@ -274,7 +274,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     faq: [
       { q: "What does Ace do?", a: "Ace looks after your marketing: he compares you with competitors, improves what Google sees, checks your local search basics, helps you get more reviews and writes your Google ads." },
       { q: "Does Ace spend my money?", a: "No. Ace writes the ads and the plan. You copy them into Google Ads and decide what to spend." },
-      { q: "Can Ace update my Google Business Profile?", a: "Not yet. Ace shows you how to set it up and what to add. Connecting it to Work Office App is coming soon." },
+      { q: "Can Ace update my Google Business Profile?", a: "Not yet. Ace shows you how to set it up and what to add. Connecting it to Maxxe is coming soon." },
       { q: "How does Ace get me more reviews?", a: "He writes a friendly message, with a link to leave a review on your website, that you can send to happy customers by text, WhatsApp or email." },
       { q: "Which plan includes Ace?", a: "Ace is part of the AI team, which comes with the Business plan." },
     ],
@@ -336,7 +336,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       answer: ["On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep."],
     },
     goodFor: ["Businesses without a website yet", "Owners who want to keep their website up to date", "Anyone who'd rather say what they want than learn an editor"],
-    notYet: ["Maxxe can only change websites made with Work Office App: a website connected from somewhere else is changed where it was made", "Maxxe doesn't publish for you: you press Publish when you're happy", "Like any AI, Maxxe can get things wrong, so check the preview before you keep it"],
+    notYet: ["Maxxe can only change websites made with Maxxe: a website connected from somewhere else is changed where it was made", "Maxxe doesn't publish for you: you press Publish when you're happy", "Like any AI, Maxxe can get things wrong, so check the preview before you keep it"],
     faq: [
       { q: "What does Maxxe do?", a: "Maxxe builds and looks after your website: makes a new one from a sentence, changes anything you ask in plain words, helps you try new looks, add apps and set up your web address." },
       { q: "Will Maxxe change my website without asking?", a: "No. Every change shows as a preview first. Nothing changes until you press Keep, and nothing goes live until you press Publish." },
@@ -355,7 +355,7 @@ export const teamPage = (slug: string) => TEAM_PAGES.find((p) => p.slug === slug
 export const teamPageFor = (id: MemberId) => TEAM_PAGES.find((p) => p.id === id)!;
 export const teamPath = (id: MemberId) => `/ai-team/${teamPageFor(id).slug}`;
 
-/** Work Office App first, then the team in their usual order. */
+/** Maxxe first, then the team in their usual order. */
 export const TEAM_ORDER: Member[] = [CASPA, ...TEAM];
 
 export const TEAM_HUB = {

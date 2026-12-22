@@ -60,11 +60,11 @@ export default async function BillingPage() {
       {onFree && !FREE_UPGRADES && (
         <section className="mb-6 rounded-2xl bg-panel p-6 shadow-card sm:p-7">
           <h2 className="text-[1.25rem] font-semibold tracking-[-0.02em]">How to upgrade</h2>
-          <p className="mt-1 text-[14px] text-ink-3">{`${upgradePlan} gives you more websites, every app and no Work Office App branding on your published sites.`}</p>
+          <p className="mt-1 text-[14px] text-ink-3">{`${upgradePlan} gives you more websites, every app and no Maxxe branding on your published sites.`}</p>
           <ol className={cn("mt-5 grid gap-3", POINTS_ON && "md:grid-cols-2")}>
             {POINTS_ON && (
             <li className="flex flex-col rounded-xl border border-line p-5">
-              <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><Crown className="size-4" />Use Work Office Points<span className="rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good">Available now</span></p>
+              <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold"><Crown className="size-4" />Use Maxxe Points<span className="rounded-full bg-good-soft px-2 py-0.5 text-[11.5px] font-semibold text-good">Available now</span></p>
               {ctx.isGuest ? (
                 <>
                   <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-3">Create a free account first. Then you earn points by making and publishing websites and inviting friends, and spend them on an upgrade. No card needed.</p>
@@ -102,7 +102,7 @@ export default async function BillingPage() {
             <p className="text-2xl font-semibold">{ctx.plan.name}</p>
             <Badge tone={sub?.status === "past_due" ? "bad" : "good"} dot>{sub ? sub.status.replace("_", " ") : "Active"}</Badge>
           </div>
-          <p className="mt-1 text-ink-2">{FREE_UPGRADES && !sub && ctx.plan.id === "business" ? "Free while we're testing" : ctx.workspace.points_plan_until ? "Paid for with Work Office Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
+          <p className="mt-1 text-ink-2">{FREE_UPGRADES && !sub && ctx.plan.id === "business" ? "Free while we're testing" : ctx.workspace.points_plan_until ? "Paid for with Maxxe Points" : ctx.plan.custom_pricing ? "Custom pricing" : ctx.plan.price_pennies ? `${planPrice(ctx.plan)} per month` : "Free forever"}</p>
           {ctx.workspace.points_plan_until && <p className="mt-1 text-sm text-ink-3">Until {new Date(ctx.workspace.points_plan_until).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, then back to Free.{POINTS_ON && <>{" "}<Link href="/app/rewards" className="font-medium text-accent hover:underline">Add more time</Link></>}</p>}
           {sub?.current_period_end && <p className="mt-1 text-sm text-ink-3">{sub.cancel_at_period_end ? "Cancels" : "Renews"} on {new Date(sub.current_period_end).toLocaleDateString("en-GB")}</p>}
           {sub?.status === "past_due" && <Alert tone="bad" className="mt-4">Your last payment failed. Please update your payment method to avoid interruption.</Alert>}
@@ -126,7 +126,7 @@ export default async function BillingPage() {
       <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="plans" className="mb-1 scroll-mt-24 text-lg font-semibold">Plans</h2>
-          <p className="text-[13.5px] text-ink-3">{FREE_UPGRADES ? `${AI_TEAM_PLAN} is free while we're testing. Paying by card is coming soon.` : stripeReady ? "Pick the plan that fits." : POINTS_ON ? "Paying by card is coming soon. Until then, Work Office Points is the way to upgrade." : "Paying by card is coming soon."}</p>
+          <p className="text-[13.5px] text-ink-3">{FREE_UPGRADES ? `${AI_TEAM_PLAN} is free while we're testing. Paying by card is coming soon.` : stripeReady ? "Pick the plan that fits." : POINTS_ON ? "Paying by card is coming soon. Until then, Maxxe Points is the way to upgrade." : "Paying by card is coming soon."}</p>
         </div>
         <BillingPeriodSwitch id="billing" bestSaving={Math.max(0, ...((plans ?? []) as Plan[]).map(freeMonths))} />
       </div>

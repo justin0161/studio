@@ -13,7 +13,7 @@ import { LEARN_ON } from "@/lib/features";
 type Phase = "idle" | "flight" | "open";
 
 /**
- * The first thing a new person sees: Work Office App flies across the screen, leaving a trail of sparkles,
+ * The first thing a new person sees: Maxxe flies across the screen, leaving a trail of sparkles,
  * then opens the intro video. Plays by itself once, the first time someone signs in to a real account; Learn and the help menu replay it.
  */
 export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
@@ -48,7 +48,7 @@ export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
 
   if (phase === "idle") return null;
   return (
-    <div className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Welcome to Work Office App">
+    <div className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Welcome to Maxxe">
       <div aria-hidden className={cn("absolute inset-0 bg-[#090715]/60 backdrop-blur-[6px] transition-opacity duration-700", phase === "open" ? "opacity-100" : "opacity-90")}
         style={{ animation: "intro-veil .8s ease both" }} />
       {phase === "flight" && <Flight onDone={() => setPhase("open")} onSkip={() => setPhase("open")} />}
@@ -59,7 +59,7 @@ export function WelcomeIntro({ firstVisit }: { firstVisit: boolean }) {
 
 // ---------------------------------------------------------------- the flight
 
-/** Where Work Office App flies, as fractions of the screen: in from the bottom left, up and over, a loop, a swing out and back to the middle. */
+/** Where Maxxe flies, as fractions of the screen: in from the bottom left, up and over, a loop, a swing out and back to the middle. */
 const ROUTE: [number, number][] = [
   [-0.12, 0.92], [0.1, 0.66], [0.28, 0.38], [0.46, 0.2], [0.64, 0.2], [0.74, 0.36], [0.66, 0.52], [0.52, 0.48],
   [0.5, 0.32], [0.62, 0.2], [0.82, 0.24], [0.9, 0.44], [0.8, 0.62], [0.62, 0.62], [0.5, 0.5],
@@ -139,7 +139,7 @@ function Flight({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) 
       </div>
       {landed && <div aria-hidden className="intro-ring pointer-events-none absolute left-1/2 top-1/2" />}
       <p className="pointer-events-none absolute inset-x-0 bottom-[14vh] text-center text-[clamp(1.3rem,3vw,2rem)] font-semibold tracking-[-0.02em] text-white [text-shadow:0_4px_30px_rgba(86,73,194,.6)]" style={{ animation: "intro-title 3.4s ease both" }}>
-        Hello! I&apos;m Work Office App.
+        Hello! I&apos;m Maxxe.
       </p>
       <button onClick={onSkip} className="absolute end-5 top-5 rounded-full bg-white/10 px-4 py-2 text-[13px] font-medium text-white/85 ring-1 ring-inset ring-white/15 backdrop-blur transition hover:bg-white/20">Skip</button>
     </>
@@ -208,7 +208,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
         <header className="relative flex items-center gap-3 px-5 pb-3 pt-4 sm:px-7 sm:pt-6">
           <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.2 }} className="size-10 shrink-0 motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite] sm:size-12" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-[clamp(1.1rem,2.2vw,1.45rem)] font-semibold leading-tight tracking-[-0.02em]">{replay ? "Your tour of Work Office App" : "Welcome to Work Office App!"}</h2>
+            <h2 className="text-[clamp(1.1rem,2.2vw,1.45rem)] font-semibold leading-tight tracking-[-0.02em]">{replay ? "Your tour of Maxxe" : "Welcome to Maxxe!"}</h2>
             <p className="mt-0.5 text-[13px] text-white/60">A quick tour, about a minute long, so you know exactly where everything is.</p>
           </div>
           <button ref={closeBtn} onClick={onClose} aria-label="Close the intro" className="rounded-full p-2 text-white/60 transition hover:bg-white/10 hover:text-white"><X className="size-5" /></button>
@@ -217,7 +217,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
         <div className="relative grid gap-4 px-3 pb-3 sm:px-7 sm:pb-6 lg:grid-cols-[1fr_250px]">
           <div ref={box} className={cn("group relative overflow-hidden bg-black", full ? "flex items-center" : "rounded-2xl ring-1 ring-white/10")}>
             <video ref={video} className="block aspect-[16/10] w-full bg-black object-contain" poster={INTRO_VIDEO.poster} playsInline muted preload="auto"
-              aria-label="Work Office App intro video" onClick={toggle}
+              aria-label="Maxxe intro video" onClick={toggle}
               onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration || INTRO_DURATION)}
               onPlay={() => { setPlaying(true); setEnded(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }}>
               <source src={INTRO_VIDEO.webm} type="video/webm" />

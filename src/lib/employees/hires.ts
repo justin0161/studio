@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { TEAM, isAlwaysOn, type MemberId } from "@/lib/employees/roster";
 
 export type HireableId = Exclude<MemberId, "caspa" | "maxxe">;
-/** The teammates that can be hired and fired (Work Office App and Maxxe, who looks after your website, always stay). */
+/** The teammates that can be hired and fired (Morgan and Maxxe, who looks after your website, always stay). */
 export const HIREABLE = TEAM.map((m) => m.id).filter((id) => !isAlwaysOn(id)) as HireableId[];
 export const isHireable = (v: unknown): v is HireableId => typeof v === "string" && (HIREABLE as string[]).includes(v);
 
