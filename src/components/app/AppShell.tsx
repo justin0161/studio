@@ -19,7 +19,7 @@ import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
-import { SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
+import { SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
 import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
@@ -71,7 +71,7 @@ function useShortcutLabel() {
   return useSyncExternalStore(noop, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"), () => "⌘K");
 }
 
-type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
+type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[]; /** Shows the website dropdown above the items. */ picker?: boolean };
 /**
  * One menu. The business comes first: Maxxe, the AI team and everything they look after.
  * Your website is underneath, because it's one of the things the team runs for you.
@@ -127,7 +127,7 @@ function useNav(props: Props) {
       : [
         { title: "", items: [HOME, MY_WEBSITES] },
         ...(current(props)
-          ? [{ title: current(props)!.name, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+          ? [{ title: "", picker: true, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
           : []),
       ]),
     ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
@@ -182,8 +182,9 @@ function Rail(props: SidebarProps) {
       </button>
       <ul className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {groups.map((g, i) => (
-          <Fragment key={g.title || "main"}>
+          <Fragment key={i}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
+            {g.picker && <li><SitePicker compact sites={props.sites} currentId={props.currentSiteId} /></li>}
             {g.items.map((n) => n.href === "/app/apps" ? (
               <Fragment key={n.href}>
                 {icon(n)}
@@ -305,9 +306,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
-        {groups.map((g) => (
-          <div key={g.title || "main"}>
-            {g.title && heading(g.title)}
+        {groups.map((g, gi) => (
+          <div key={gi}>
+            {g.picker ? <div className="pb-1.5 pt-4"><SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} /></div> : g.title && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}

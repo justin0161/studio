@@ -359,3 +359,100 @@ function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, v
     </div>
   );
 }
+
+/**
+ * The website you're working on, as a dropdown: pick another one to switch to it, or make a new one.
+ * Everything under it in the menu (overview, editor, blog, enquiries, apps) is for the one chosen.
+ */
+export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: SwitcherSite[]; currentId: string | null; compact?: boolean; onNavigate?: () => void }) {
+  const router = useRouter();
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const current = sites.find((s) => s.id === (pending && chosen ? chosen : currentId)) ?? sites[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", down); document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
+
+  const pick = (id: string) => {
+    setOpen(false);
+    if (id === currentId) return;
+    setChosen(id); setError("");
+    onNavigate?.();
+    start(async () => {
+      const r = await switchSite(id);
+      if (!r.ok) { setError(r.error); return; }
+      const next = pathAfterSwitch(path);
+      if (next !== path) router.push(next);
+      router.refresh();
+    });
+  };
+
+  if (!current) return null;
+  return (
+    <div ref={wrap} className="relative">
+      <button type="button" aria-haspopup="listbox"
+        onClick={(e) => {
+          // The icon rail scrolls and clips, so its menu is placed on the screen beside the button.
+          if (compact) { const r = e.currentTarget.getBoundingClientRect(); setAt({ top: r.top, left: r.right + 8 }); }
+          setOpen((o) => !o);
+        }} aria-expanded={open} aria-controls={listId}
+        aria-label={`Website: ${current.name}. Choose another website`} data-tip={compact ? current.name : undefined}
+        className={cn("group flex items-center text-start transition",
+          compact ? "size-10 justify-center rounded-xl hover:bg-soft" : "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft")}>
+        <SiteMark site={current} size={compact ? 30 : 32} />
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] font-semibold leading-tight">{current.name}</span>
+              <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3">
+                <Status live={current.status === "published"} connected={Boolean(current.host)} />
+                <span className="truncate">{current.host ?? siteAddress(current.slug)}</span>
+              </span>
+            </span>
+            {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />}
+          </>
+        )}
+      </button>
+      {error && <p role="alert" className="mt-1 px-1 text-[12px] text-bad">{error}</p>}
+      {open && (
+        <div style={compact && at ? { top: at.top, left: at.left } : undefined}
+          className={cn("z-50 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-lift ring-1 ring-line animate-fade-in", compact ? "fixed w-[17rem]" : "absolute inset-x-0 mt-1.5")}>
+          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-ink-3">Your websites</p>
+          <ul id={listId} role="listbox" aria-label="Your websites" className="max-h-72 overflow-y-auto">
+            {sites.map((s) => (
+              <li key={s.id} role="option" aria-selected={s.id === current.id}>
+                <button type="button" onClick={() => pick(s.id)} className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-start transition hover:bg-soft", s.id === current.id && "bg-soft")}>
+                  <SiteMark site={s} size={30} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-medium">{s.name}</span>
+                    <span className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3"><Status live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
+                  </span>
+                  {s.id === current.id && <Check className="size-4 shrink-0 text-accent" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1 border-t border-line pt-1">
+            <Link href="/app/website/new" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl p-1.5 text-[13.5px] font-semibold text-accent transition hover:bg-soft">
+              <span className="flex size-[30px] items-center justify-center rounded-[9px] bg-accent-soft"><Plus className="size-4" strokeWidth={2.5} /></span>Create a new website
+            </Link>
+            <Link href="/app/sites" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl p-1.5 text-[13px] font-medium text-ink-2 transition hover:bg-soft">
+              <span className="flex size-[30px] items-center justify-center"><Settings2 className="size-4" /></span>Manage websites
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
