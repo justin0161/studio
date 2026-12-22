@@ -26,7 +26,7 @@ export default function GlossaryIndex() {
           {terms.map((a) => (
             <div key={a.slug} className="border-b border-black/[.08] py-5">
               <dt><a href={pageHref(`/glossary/${a.slug}`)} className="text-[17px] font-semibold hover:underline hover:underline-offset-4">{glossaryTermName(a)}</a></dt>
-              <dd className="mt-1.5 text-[15px] leading-relaxed text-[#44524e]">{a.description}</dd>
+              <dd className="mt-1.5 text-[15px] leading-relaxed text-[#475569]">{a.description}</dd>
             </div>
           ))}
         </dl>

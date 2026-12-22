@@ -102,7 +102,7 @@ export function BrainBoard({ initial, sites, currentSiteId, editable, teamUnlock
         <div className="grid gap-6 p-6 md:grid-cols-[1.3fr_1fr] md:p-7">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-fuchsia-500 text-white shadow-sm"><Brain className="size-6" /></span>
+              <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-blue-500 to-fuchsia-500 text-white shadow-sm"><Brain className="size-6" /></span>
               <div>
                 <p className="text-[17px] font-semibold">Teach your team your business</p>
                 <p className="text-[13px] text-ink-3">{notes.length} notes · {words.toLocaleString("en-GB")} words</p>

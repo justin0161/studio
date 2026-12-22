@@ -19,22 +19,22 @@ export const metadata: Metadata = {
 
 export default function AlternativesPage() {
   return (
-    <div className="min-h-dvh bg-white text-[#12201d]">
+    <div className="min-h-dvh bg-white text-[#0f172a]">
       <VisitBeacon />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: TITLE, description: DESCRIPTION, hasPart: SWITCH_GUIDES.map((g) => ({ "@type": "Article", headline: g.title, url: marketingHref(`/alternatives/${g.slug}`) })) }} />
       <MarketingHeader section={{ label: "Alternatives", href: marketingHref("/alternatives") }} />
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-24">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#6b7875]">Alternatives</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">Alternatives</p>
           <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Is your website builder closing down?</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#44524e]">Step-by-step guides to get your business back online with Maxxe. Each one sets out what is happening to your current builder, what to save, and how to move.</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#475569]">Step-by-step guides to get your business back online with Maxxe. Each one sets out what is happening to your current builder, what to save, and how to move.</p>
         </section>
         <section className="mx-auto grid max-w-6xl gap-4 px-5 pb-20 sm:px-8 md:grid-cols-2">
           {SWITCH_GUIDES.map((g) => (
             <a key={g.slug} href={marketingHref(`/alternatives/${g.slug}`)} className="group flex flex-col rounded-[24px] bg-[#f6f5f2] p-7 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
               <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
               <h2 className="mt-5 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">{`${g.service} alternative`}</h2>
-              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#44524e]">{g.description}</p>
+              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[#475569]">{g.description}</p>
               <span className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
             </a>
           ))}

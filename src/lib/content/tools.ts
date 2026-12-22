@@ -55,7 +55,7 @@ export const TOOL_PAGES: (Article & { tool: ToolKind; name: string; blurb: strin
     summary: ["Pick a text colour and a background colour to see their contrast ratio.", "WCAG AA asks for at least 4.5:1 for normal text and 3:1 for large text.", "Higher contrast is easier for everyone to read, especially outdoors on phones."],
     body: [
       { h2: "How to check your colours" },
-      { steps: ["Type or pick your text colour as a hex code, such as #44524e.", "Type or pick the background colour behind it.", "Read the preview on your phone as well as your computer.", "Check the pass or fail result for normal and large text, and download it if you need a record."] },
+      { steps: ["Type or pick your text colour as a hex code, such as #475569.", "Type or pick the background colour behind it.", "Read the preview on your phone as well as your computer.", "Check the pass or fail result for normal and large text, and download it if you need a record."] },
       { h2: "What the results mean" },
       { table: { head: ["Level", "Normal text", "Large text"], rows: [["AA (the usual target)", "4.5:1", "3:1"], ["AAA (enhanced)", "7:1", "4.5:1"]] } },
       { p: "The ratio compares how light the two colours are, from 1:1 (the same colour) to 21:1 (black on white). Large text means about 24px regular or 18.5px bold and above. These levels come from the [WCAG contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), the international standard for web accessibility." },

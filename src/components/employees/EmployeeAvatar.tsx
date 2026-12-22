@@ -36,6 +36,8 @@ export function EmployeeAvatar({ id, mood = "idle", className, still }: { id: Av
     <span aria-hidden data-emp={id} className={cn("emp-av relative inline-block aspect-square shrink-0", !still && "emp-live", `emp-${mood}`, className)}>
       <span className="emp-shadow pointer-events-none absolute inset-x-[24%] bottom-[1%] h-[7%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,10,40,.28),transparent)]" />
       <span className="emp-bob absolute inset-0">
+        {/* Maxxe's colours drift slowly (see .emp-hue in globals.css). */}
+        <span className="emp-hue absolute inset-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- small static renders, already optimised */}
         <img src={`/employees/${id}.webp`} alt="" width={480} height={480} decoding="async" draggable={false} className="emp-rest size-full select-none object-contain" />
         <span className="emp-act absolute inset-0">
@@ -50,6 +52,7 @@ export function EmployeeAvatar({ id, mood = "idle", className, still }: { id: Av
           <img src={`/employees/${id}-blink.webp`} alt="" width={480} height={480} decoding="async" draggable={false}
             className="emp-blink absolute inset-0 size-full select-none object-contain opacity-0" style={{ animationDelay: BLINK_DELAY[id] }} />
         )}
+        </span>
       </span>
     </span>
   );

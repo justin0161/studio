@@ -67,23 +67,23 @@ export default function FreeWebsiteAddressPage() {
   const create = appHref("/app/create");
 
   return (
-    <div className="min-h-dvh bg-white text-[#12201d]">
+    <div className="min-h-dvh bg-white text-[#0f172a]">
       <VisitBeacon />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
       <MarketingHeader />
 
       {/* ------------------------------------------------------------ hero */}
       <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#f5f0ff_0%,#ffffff_75%)] px-5 pb-20 pt-16 text-center sm:px-8 sm:pt-24">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_45%_at_50%_0%,rgba(15,123,108,.16),transparent_70%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_45%_at_50%_0%,rgba(37,99,235,.16),transparent_70%)]" />
         <GhostCharacter mood="happy" look={{ x: 0.3, y: 0.4 }} className="absolute -start-6 top-24 -z-10 hidden size-40 opacity-90 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] lg:block xl:start-[6%]" />
-        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#0a5247] ring-1 ring-[#0f7b6c]/15"><Globe className="size-4" />Free with every plan</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#1e40af] ring-1 ring-[#2563eb]/15"><Globe className="size-4" />Free with every plan</p>
         <h1 className="mx-auto mt-6 max-w-4xl text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.2rem]">
-          Your business, online at <span className="bg-[linear-gradient(90deg,#0f7b6c,#c026d3)] bg-clip-text text-transparent">yourname</span>.{SITES_LABEL}
+          Your business, online at <span className="bg-[linear-gradient(90deg,#2563eb,#c026d3)] bg-clip-text text-transparent">yourname</span>.{SITES_LABEL}
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#44524e]">A free, secure web address for your website, with hosting included. No domain to buy, nothing technical to set up. Pick your name and be live in minutes.</p>
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-[#475569]">A free, secure web address for your website, with hosting included. No domain to buy, nothing technical to set up. Pick your name and be live in minutes.</p>
         <div className="mt-10"><AddressPicker domain={SITES_LABEL} createHref={create} /></div>
         <p className="mx-auto mt-5 flex max-w-2xl flex-wrap justify-center gap-x-5 gap-y-1.5 text-[13.5px] text-[#5d596b]">
-          {["Free on every plan", "HTTPS included", "Hosting included", "No card needed"].map((t) => <span key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#0f7b6c]" strokeWidth={3} />{t}</span>)}
+          {["Free on every plan", "HTTPS included", "Hosting included", "No card needed"].map((t) => <span key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#2563eb]" strokeWidth={3} />{t}</span>)}
         </p>
       </section>
 
@@ -92,17 +92,17 @@ export default function FreeWebsiteAddressPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance sm:text-[3.2rem]">A real website, at a name that&apos;s yours.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-[17px] text-[#44524e]">Themes from our Themes Library, shown at the kind of address they&apos;d have. Yours could be next.</p>
+            <p className="mx-auto mt-4 max-w-xl text-[17px] text-[#475569]">Themes from our Themes Library, shown at the kind of address they&apos;d have. Yours could be next.</p>
           </div>
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {examples.map(({ t, doc, kind }, i) => (
               <figure key={t.id} className={`overflow-hidden rounded-[22px] bg-white shadow-[0_30px_70px_-34px_rgba(31,26,77,.45)] ring-1 ring-black/[.06] transition duration-500 hover:-translate-y-1 ${i === 1 ? "md:-translate-y-4 md:hover:-translate-y-5" : ""}`}>
                 <div className="flex items-center gap-1.5 border-b border-black/5 bg-[#f6f5f8] px-3 py-2">
                   <span className="size-2 rounded-full bg-[#ff5f57]" /><span className="size-2 rounded-full bg-[#febc2e]" /><span className="size-2 rounded-full bg-[#28c840]" />
-                  <span className="ms-2 flex min-w-0 flex-1 items-center gap-1 rounded-md bg-white px-2 py-1 text-[11.5px]" dir="ltr"><Lock className="size-3 shrink-0 text-[#1f7a4d]" /><span className="truncate"><span className="font-semibold text-[#0f7b6c]">{slug(doc.brand.name)}</span>.{SITES_LABEL}</span></span>
+                  <span className="ms-2 flex min-w-0 flex-1 items-center gap-1 rounded-md bg-white px-2 py-1 text-[11.5px]" dir="ltr"><Lock className="size-3 shrink-0 text-[#1f7a4d]" /><span className="truncate"><span className="font-semibold text-[#2563eb]">{slug(doc.brand.name)}</span>.{SITES_LABEL}</span></span>
                 </div>
                 <Thumbnail aspect={0.72}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                <figcaption className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]"><span className="font-semibold">{doc.brand.name}</span><span className="text-[#6b7875]">{kind}</span></figcaption>
+                <figcaption className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]"><span className="font-semibold">{doc.brand.name}</span><span className="text-[#64748b]">{kind}</span></figcaption>
               </figure>
             ))}
           </div>
@@ -113,15 +113,15 @@ export default function FreeWebsiteAddressPage() {
       <section className="bg-[#f7f5ff] px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-6xl">
           <div className="max-w-3xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#0f7b6c]">What you get, free</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#2563eb]">What you get, free</p>
             <h2 className="mt-4 text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance sm:text-[3.2rem]">Everything a web address should come with.</h2>
           </div>
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map((f) => (
               <div key={f.title} className="rounded-[24px] bg-white p-7 shadow-[0_20px_44px_-30px_rgba(31,26,77,.4)] ring-1 ring-black/[.04]">
-                <span className="flex size-11 items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#14a088,#0f7b6c)] text-white shadow-[0_8px_18px_-8px_rgba(15,123,108,.7)]"><f.icon className="size-5" /></span>
+                <span className="flex size-11 items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#3b82f6,#2563eb)] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.7)]"><f.icon className="size-5" /></span>
                 <h3 className="mt-5 text-[1.2rem] font-semibold tracking-[-0.02em]">{f.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#44524e]">{f.text}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{f.text}</p>
               </div>
             ))}
           </div>
@@ -133,19 +133,19 @@ export default function FreeWebsiteAddressPage() {
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance sm:text-[3.2rem]">Start free. Add your own domain when you&apos;re ready.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-[17px] text-[#44524e]">A free address gets you online today. Connecting your own domain is coming soon on paid plans.</p>
+            <p className="mx-auto mt-4 max-w-xl text-[17px] text-[#475569]">A free address gets you online today. Connecting your own domain is coming soon on paid plans.</p>
           </div>
           <div className="mt-12 overflow-hidden rounded-[24px] ring-1 ring-black/[.07]">
             <div className="grid grid-cols-[1fr_1.2fr_1.2fr] bg-[#faf9fc] text-[13px] font-semibold sm:text-[14px]">
               <span className="px-4 py-4 sm:px-6" />
-              <span className="flex items-center gap-2 bg-[#f1eaff] px-4 py-4 text-[#0a5247] sm:px-6"><Sparkles className="hidden size-4 sm:block" />Free caspa.website address</span>
-              <span className="px-4 py-4 text-[#44524e] sm:px-6">Buying your own domain</span>
+              <span className="flex items-center gap-2 bg-[#f1eaff] px-4 py-4 text-[#1e40af] sm:px-6"><Sparkles className="hidden size-4 sm:block" />Free caspa.website address</span>
+              <span className="px-4 py-4 text-[#475569] sm:px-6">Buying your own domain</span>
             </div>
             {COMPARE.map((r) => (
               <div key={r.topic} className="grid grid-cols-[1fr_1.2fr_1.2fr] border-t border-black/[.06] text-[13.5px] sm:text-[15px]">
                 <span className="px-4 py-4 font-semibold sm:px-6">{r.topic}</span>
-                <span className="flex items-start gap-2 bg-[#faf7ff] px-4 py-4 sm:px-6"><Check className="mt-0.5 hidden size-4 shrink-0 text-[#0f7b6c] sm:block" strokeWidth={3} /><span dir="auto">{r.free}</span></span>
-                <span className="px-4 py-4 text-[#44524e] sm:px-6" dir="auto">{r.own}</span>
+                <span className="flex items-start gap-2 bg-[#faf7ff] px-4 py-4 sm:px-6"><Check className="mt-0.5 hidden size-4 shrink-0 text-[#2563eb] sm:block" strokeWidth={3} /><span dir="auto">{r.free}</span></span>
+                <span className="px-4 py-4 text-[#475569] sm:px-6" dir="auto">{r.own}</span>
               </div>
             ))}
           </div>
@@ -154,7 +154,7 @@ export default function FreeWebsiteAddressPage() {
 
       {/* ------------------------------------------------------------ how */}
       <section className="px-5 pb-20 sm:px-8 sm:pb-28">
-        <div className="mx-auto max-w-6xl rounded-[32px] bg-[#12201d] px-6 py-14 text-white sm:px-12 sm:py-16">
+        <div className="mx-auto max-w-6xl rounded-[32px] bg-[#0f172a] px-6 py-14 text-white sm:px-12 sm:py-16">
           <h2 className="max-w-2xl text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[2.8rem]">Three steps to your free address.</h2>
           <ol className="mt-12 grid gap-8 md:grid-cols-3">
             {STEPS.map((s, i) => (
@@ -168,7 +168,7 @@ export default function FreeWebsiteAddressPage() {
               </li>
             ))}
           </ol>
-          <a href={create} className="mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#12201d] transition hover:bg-white/90">Get my free address<ArrowRight className="size-4" /></a>
+          <a href={create} className="mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#0f172a] transition hover:bg-white/90">Get my free address<ArrowRight className="size-4" /></a>
         </div>
       </section>
 
@@ -179,8 +179,8 @@ export default function FreeWebsiteAddressPage() {
           <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {PERFECT_FOR.map((p) => (
               <div key={p.title} className="border-t border-black/[.08] pt-6">
-                <h3 className="flex items-center gap-2 text-[1.1rem] font-semibold tracking-[-0.015em]"><MousePointerClick className="size-4 text-[#0f7b6c]" />{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#44524e]">{p.text}</p>
+                <h3 className="flex items-center gap-2 text-[1.1rem] font-semibold tracking-[-0.015em]"><MousePointerClick className="size-4 text-[#2563eb]" />{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{p.text}</p>
               </div>
             ))}
           </div>
@@ -192,7 +192,7 @@ export default function FreeWebsiteAddressPage() {
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.5fr]">
           <div>
             <h2 className="text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[3rem]">Questions, answered.</h2>
-            <p className="mt-4 max-w-sm text-[16px] text-[#44524e]">Everything people ask about their free caspa.website address.</p>
+            <p className="mt-4 max-w-sm text-[16px] text-[#475569]">Everything people ask about their free caspa.website address.</p>
             <p className="mt-6 inline-flex items-center gap-2 text-[14px] text-[#5d596b]"><Share2 className="size-4" />Share your address anywhere: cards, flyers, social media.</p>
           </div>
           <div className="divide-y divide-black/[.07] border-y border-black/[.07]">
@@ -201,7 +201,7 @@ export default function FreeWebsiteAddressPage() {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16.5px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
                   {q}<span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-lg ring-1 ring-black/[.06] transition group-open:rotate-45"><X className="size-3.5 rotate-45" /></span>
                 </summary>
-                <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#44524e]">{a}</p>
+                <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#475569]">{a}</p>
               </details>
             ))}
           </div>

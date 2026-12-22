@@ -51,7 +51,7 @@ export default function AiTeamPage() {
   ];
 
   return (
-    <div className="min-h-dvh bg-white text-[#12201d]">
+    <div className="min-h-dvh bg-white text-[#0f172a]">
       <VisitBeacon />
       {ld.map((x, i) => <JsonLd key={i} data={x} />)}
       <MarketingHeader section={{ label: "AI team", href: marketingHref(PATH) }} />
@@ -59,7 +59,7 @@ export default function AiTeamPage() {
       <main>
         {/* ---------------------------------------------------------------- hero */}
         <section className="relative isolate overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] text-white">
-          <div aria-hidden className="pointer-events-none absolute -end-32 top-10 -z-10 size-[28rem] rounded-full bg-[#0f7b6c]/35 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -end-32 top-10 -z-10 size-[28rem] rounded-full bg-[#2563eb]/35 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -start-24 bottom-0 -z-10 size-96 rounded-full bg-[#db2777]/20 blur-3xl" />
           <div className="mx-auto max-w-6xl px-5 pb-16 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-16">
             <nav aria-label="Breadcrumb" className="text-[13px] text-white/45"><a href={home} className="hover:text-white">Maxxe</a><span className="mx-2">/</span><span className="text-white/70">AI team</span></nav>
@@ -82,7 +82,7 @@ export default function AiTeamPage() {
             </ul>
 
             <div className="mt-12 flex flex-wrap justify-center gap-3">
-              <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#12201d] transition hover:bg-white/90">Build my free website<ArrowRight className="size-4" /></a>
+              <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#0f172a] transition hover:bg-white/90">Build my free website<ArrowRight className="size-4" /></a>
               <a href="#team" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/85 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Who does what</a>
             </div>
             <p className="mt-4 text-[13px] text-white/50">{`Morgan helps on every plan. The AI team comes with the ${AI_TEAM_PLAN} plan.`}</p>
@@ -92,7 +92,7 @@ export default function AiTeamPage() {
         {/* ---------------------------------------------------------------- every teammate */}
         <section id="team" className="scroll-mt-20 mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
           <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">Who does what</h2>
-          <p className="mt-3 max-w-2xl text-[16px] text-[#44524e]">Each teammate has one job and does it well. Click anyone to see exactly how they work.</p>
+          <p className="mt-3 max-w-2xl text-[16px] text-[#475569]">Each teammate has one job and does it well. Click anyone to see exactly how they work.</p>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {TEAM_ORDER.map((m) => {
               const pg = teamPageFor(m.id);
@@ -106,8 +106,8 @@ export default function AiTeamPage() {
                     <div className={`relative ${m.id === "caspa" ? "text-center sm:text-start" : "mt-2 text-center"}`}>
                       <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: m.colors.rim }}>{pg.role}</p>
                       <h3 className="mt-1 text-[22px] font-semibold tracking-tight">{m.name}</h3>
-                      <p className="mt-2 text-[14.5px] leading-snug text-[#44524e]">{pg.today ?? m.today}</p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#12201d]">{`Meet ${m.name}`}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" /></span>
+                      <p className="mt-2 text-[14.5px] leading-snug text-[#475569]">{pg.today ?? m.today}</p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0f172a]">{`Meet ${m.name}`}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" /></span>
                     </div>
                   </a>
                 </li>
@@ -127,13 +127,13 @@ export default function AiTeamPage() {
                 { icon: Check, title: "You decide", text: "Read it, change it and send it. Nothing is sent, posted or published until you say so." },
               ].map(({ icon: Icon, title, text }) => (
                 <li key={title} className="rounded-3xl bg-white p-6 ring-1 ring-black/[.05] sm:p-7">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-[#eaf6f3] text-[#0d6b5e]"><Icon className="size-5" /></span>
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-[#eef3ff] text-[#1d4ed8]"><Icon className="size-5" /></span>
                   <h3 className="mt-5 text-[17.5px] font-semibold">{title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#44524e]">{text}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{text}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-8 flex items-start gap-3 text-[14.5px] leading-relaxed text-[#44524e]"><ShieldCheck className="mt-0.5 size-5 shrink-0" />AI can make mistakes, so you always check before anything goes out. Your team only uses facts from your business notes.</p>
+            <p className="mt-8 flex items-start gap-3 text-[14.5px] leading-relaxed text-[#475569]"><ShieldCheck className="mt-0.5 size-5 shrink-0" />AI can make mistakes, so you always check before anything goes out. Your team only uses facts from your business notes.</p>
           </div>
         </section>
 
@@ -144,8 +144,8 @@ export default function AiTeamPage() {
             <div className="mt-8 divide-y divide-black/[.07] border-y border-black/[.07]">
               {FAQ.map((f, i) => (
                 <details key={f.q} className="group py-5" open={i === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#6b7875] transition group-open:rotate-180" /></summary>
-                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#44524e]">{f.a}</p>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#64748b] transition group-open:rotate-180" /></summary>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#475569]">{f.a}</p>
                 </details>
               ))}
             </div>

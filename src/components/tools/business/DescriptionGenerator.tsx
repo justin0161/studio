@@ -49,9 +49,9 @@ export function DescriptionGenerator() {
       </div>
 
       {ai.items && ai.items.length > 0 && (
-        <section className="mt-6 rounded-2xl border border-[#0d6b5e]/20 bg-[#f5f4ff] p-4 sm:p-5" aria-label="AI descriptions">
+        <section className="mt-6 rounded-2xl border border-[#1d4ed8]/20 bg-[#f5f4ff] p-4 sm:p-5" aria-label="AI descriptions">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[1.05rem] font-semibold">Written by AI from your answers</h2><button type="button" className={ghostBtn} onClick={ai.clear}>Hide</button></div>
-          <p className="mt-1 text-[12.5px] text-[#6b7875]">The AI is told to use only the facts you typed. Read it through and check it before you use it.</p>
+          <p className="mt-1 text-[12.5px] text-[#64748b]">The AI is told to use only the facts you typed. Read it through and check it before you use it.</p>
           <div className="mt-3 grid gap-3">{ai.items.map((d) => (
             <div key={d.label} className="rounded-xl bg-white p-4">
               <div className="flex items-start justify-between gap-3"><h3 className="text-[1rem] font-semibold">{d.label}</h3><CopyButton text={d.text} /></div>
@@ -67,16 +67,16 @@ export function DescriptionGenerator() {
           return (
             <section key={d.id} className={`rounded-2xl border border-black/[.08] bg-white p-5 ${d.id === "about" || d.id === "google" ? "lg:col-span-2" : ""}`} aria-label={d.label}>
               <div className="flex items-start justify-between gap-3">
-                <div><h3 className="text-[1.05rem] font-semibold">{d.label}</h3><p className="text-[13px] text-[#6b7875]">{d.hint}</p></div>
+                <div><h3 className="text-[1.05rem] font-semibold">{d.label}</h3><p className="text-[13px] text-[#64748b]">{d.hint}</p></div>
                 <CopyButton text={d.text} />
               </div>
               <p className="mt-3 whitespace-pre-line text-[15.5px] leading-relaxed text-[#2b2938]">{d.text}</p>
-              <p className={`mt-2 text-[12.5px] ${over ? "text-[#b91c1c]" : "text-[#6b7875]"}`}>{d.limit ? `${d.text.length} of ${d.limit} characters` : `${d.text.split(/\s+/).filter(Boolean).length} words`}</p>
+              <p className={`mt-2 text-[12.5px] ${over ? "text-[#b91c1c]" : "text-[#64748b]"}`}>{d.limit ? `${d.text.length} of ${d.limit} characters` : `${d.text.split(/\s+/).filter(Boolean).length} words`}</p>
             </section>
           );
         })}
       </div>
-      <p className="mt-3 text-[13px] text-[#6b7875]">Read it through and make it yours: change any words so it sounds like you. Only the facts you typed are used.</p>
+      <p className="mt-3 text-[13px] text-[#64748b]">Read it through and make it yours: change any words so it sounds like you. Only the facts you typed are used.</p>
 
       <NextSteps
         title={`Now give ${v.name.trim() || "your business"} a website that says it this well.`}

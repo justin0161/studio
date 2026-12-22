@@ -46,11 +46,11 @@ export default async function BillingPage() {
       <PageHeader sub title="Upgrade & plan" description="Your plan, what you've used, and how to get more." />
 
       {FREE_UPGRADES && ctx.plan.id !== "business" && canSwitch && (
-        <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0a2a25] to-[#0f7b6c] p-6 text-white shadow-card sm:p-7">
+        <section className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f1e45] to-[#2563eb] p-6 text-white shadow-card sm:p-7">
           <p className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-[12px] font-semibold">Free while we&apos;re testing</p>
           <h2 className="mt-2 text-[1.4rem] font-semibold tracking-[-0.02em]">{`Try ${AI_TEAM_PLAN} for free`}</h2>
           <p className="mt-1 max-w-2xl text-[14.5px] text-white/80">{`Switch to ${AI_TEAM_PLAN} and put your whole AI team to work. No card and no payment: nothing will ever be charged for this. You can switch back to Free any time.`}</p>
-          <div className="mt-4"><FreePlanButton plan="business" label={`Switch to ${AI_TEAM_PLAN} for free`} className="h-11 rounded-full bg-white px-5 text-[14.5px] font-semibold text-[#0a2a25] hover:bg-white/90" /></div>
+          <div className="mt-4"><FreePlanButton plan="business" label={`Switch to ${AI_TEAM_PLAN} for free`} className="h-11 rounded-full bg-white px-5 text-[14.5px] font-semibold text-[#0f1e45] hover:bg-white/90" /></div>
         </section>
       )}
       {FREE_UPGRADES && ctx.plan.id === "business" && !sub && (

@@ -73,8 +73,8 @@ export function StartChoice({ firstName }: { firstName: string }) {
 
   return (
     <div className="animate-fade-up">
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f6f5ff_0%,var(--color-panel)_70%)] px-5 pb-8 pt-10 shadow-card ring-1 ring-inset ring-accent/10 sm:px-10 sm:pb-10 sm:pt-12 dark:bg-[linear-gradient(180deg,rgba(15,123,108,.14)_0%,var(--color-panel)_70%)]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(43,179,155,.22),transparent),radial-gradient(30%_40%_at_88%_12%,rgba(125,211,252,.14),transparent)]" />
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f6f5ff_0%,var(--color-panel)_70%)] px-5 pb-8 pt-10 shadow-card ring-1 ring-inset ring-accent/10 sm:px-10 sm:pb-10 sm:pt-12 dark:bg-[linear-gradient(180deg,rgba(37,99,235,.14)_0%,var(--color-panel)_70%)]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_50%_at_50%_0%,rgba(96,165,250,.22),transparent),radial-gradient(30%_40%_at_88%_12%,rgba(125,211,252,.14),transparent)]" />
 
         {/* Morgan asks */}
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
@@ -91,7 +91,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
 
         {/* The one box */}
         <form onSubmit={submit} className="mx-auto mt-7 max-w-2xl">
-          <div className="flex items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_16px_40px_-18px_rgba(15,123,108,.45)] transition focus-within:shadow-[0_0_0_2px_rgba(15,123,108,.6),0_0_0_6px_rgba(15,123,108,.12),0_16px_40px_-18px_rgba(15,123,108,.5)]">
+          <div className="flex items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_16px_40px_-18px_rgba(37,99,235,.45)] transition focus-within:shadow-[0_0_0_2px_rgba(37,99,235,.6),0_0_0_6px_rgba(37,99,235,.12),0_16px_40px_-18px_rgba(37,99,235,.5)]">
             <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
             <label htmlFor="start-box" className="sr-only">Tell Morgan about your business, or type your web address</label>
             <input id="start-box" ref={input} autoFocus value={text} maxLength={4000} autoComplete="off"

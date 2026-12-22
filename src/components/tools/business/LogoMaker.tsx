@@ -93,7 +93,7 @@ export function LogoMaker() {
               <div className="mt-2 grid max-h-44 grid-cols-8 gap-1.5 overflow-y-auto rounded-xl border border-black/[.08] bg-white p-2 sm:grid-cols-10">
                 {Object.keys(LOGO_ICONS).map((id) => (
                   <button key={id} type="button" title={id.replace(/-/g, " ")} aria-label={`Icon: ${id.replace(/-/g, " ")}`} aria-pressed={c.icon === id} onClick={() => set({ icon: id })}
-                    className={`flex aspect-square items-center justify-center rounded-lg transition ${c.icon === id ? "bg-[#12201d] text-white" : "text-[#2b2938] hover:bg-black/[.06]"}`}>
+                    className={`flex aspect-square items-center justify-center rounded-lg transition ${c.icon === id ? "bg-[#0f172a] text-white" : "text-[#2b2938] hover:bg-black/[.06]"}`}>
                     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: LOGO_ICONS[id] }} />
                   </button>
                 ))}
@@ -119,7 +119,7 @@ export function LogoMaker() {
             <div className="mt-2 flex flex-wrap gap-2">
               {LOGO_PALETTES.map((p) => (
                 <button key={p.id} type="button" title={p.label} aria-label={`Colours: ${p.label}`} onClick={() => set({ text: p.text, accent: p.accent, bg: p.bg })}
-                  className={`flex h-9 items-center gap-0.5 rounded-full border px-1.5 transition ${c.accent === p.accent && c.bg === p.bg ? "border-[#12201d] ring-2 ring-[#12201d]/15" : "border-black/[.12] hover:border-black/30"}`} style={{ background: p.bg }}>
+                  className={`flex h-9 items-center gap-0.5 rounded-full border px-1.5 transition ${c.accent === p.accent && c.bg === p.bg ? "border-[#0f172a] ring-2 ring-[#0f172a]/15" : "border-black/[.12] hover:border-black/30"}`} style={{ background: p.bg }}>
                   <span className="size-5 rounded-full" style={{ background: p.accent }} /><span className="size-5 rounded-full" style={{ background: p.text }} />
                 </button>
               ))}
@@ -141,20 +141,20 @@ export function LogoMaker() {
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className={`flex min-h-[320px] items-center justify-center overflow-hidden rounded-[24px] border border-black/[.08] p-6 ${c.transparent ? "bg-[length:20px_20px] [background-image:linear-gradient(45deg,#eee_25%,transparent_25%),linear-gradient(-45deg,#eee_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#eee_75%),linear-gradient(-45deg,transparent_75%,#eee_75%)] [background-position:0_0,0_10px,10px_-10px,-10px_0]" : ""}`} style={c.transparent ? undefined : { background: c.bg }}>
-            {logo?.svg ? <Svg svg={logo.svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"')} className="w-full max-w-[520px] [&>svg]:h-auto [&>svg]:max-h-[360px]" /> : <Loader2 className="size-6 animate-spin text-[#6b7875]" aria-label="Loading fonts" />}
+            {logo?.svg ? <Svg svg={logo.svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"')} className="w-full max-w-[520px] [&>svg]:h-auto [&>svg]:max-h-[360px]" /> : <Loader2 className="size-6 animate-spin text-[#64748b]" aria-label="Loading fonts" />}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className={primaryBtn} disabled={!logo?.svg || !!busy} onClick={() => png(3)}>{busy === "png" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PNG</button>
             <button type="button" className={ghostBtn} disabled={!logo?.svg} onClick={() => logo && download(`${file}-logo.svg`, logo.svg, "image/svg+xml")}><Download className="size-4" />SVG (for print)</button>
             {c.layout !== "wordmark" && <button type="button" className={ghostBtn} disabled={!fonts || !!busy} onClick={iconPng}><Download className="size-4" />Square icon</button>}
           </div>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-[#6b7875]">PNG is high resolution, for websites and social media. SVG scales to any size for printing. The square icon suits profile pictures. Free to use for your business, no watermark.</p>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-[#64748b]">PNG is high resolution, for websites and social media. SVG scales to any size for printing. The square icon suits profile pictures. Free to use for your business, no watermark.</p>
 
           {ideas.length > 0 && (
             <div className="mt-6">
               <div className="flex items-center justify-between">
                 <p className="text-[14px] font-semibold">Other looks for your logo</p>
-                <button type="button" className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0d6b5e] hover:underline" onClick={() => setSeed((s) => s + 1)}><Shuffle className="size-3.5" />Shuffle</button>
+                <button type="button" className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1d4ed8] hover:underline" onClick={() => setSeed((s) => s + 1)}><Shuffle className="size-3.5" />Shuffle</button>
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {ideas.map((i, n) => (

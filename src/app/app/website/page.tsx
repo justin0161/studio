@@ -104,7 +104,7 @@ export default async function WebsiteHome() {
     ? (
       <a href={ext} target="_blank" rel="noopener" aria-label={`Visit ${current.name}`} className="group flex h-full flex-col">
         <p className="mb-3 text-[12.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Your website</p>
-        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#ddf1eb,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#073b34,transparent_60%)] sm:p-6">
+        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#dbe8fe,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#172554,transparent_60%)] sm:p-6">
           <span className="block w-full overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,.4)] ring-1 ring-black/[.08]">
             <span className="flex h-8 items-center gap-1.5 border-b border-black/[.06] bg-zinc-50 px-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
@@ -172,7 +172,7 @@ export default async function WebsiteHome() {
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat id="visitors" label="Visitors" icon={Eye} color="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
           foot={visitors ? "People who visited in 30 days" : live ? "Share your link to get some" : "Shows once it's online"} />
-        <Stat id="views" label="Page views" icon={BarChart3} color="#0f7b6c" value={nf(views.length)} delta={delta(views.length, prev.length)} points={live30.map((d) => d.views)} href="/app/analytics"
+        <Stat id="views" label="Page views" icon={BarChart3} color="#2563eb" value={nf(views.length)} delta={delta(views.length, prev.length)} points={live30.map((d) => d.views)} href="/app/analytics"
           foot={views.length ? "Pages looked at in 30 days" : "No pages viewed yet"} />
         <Stat id="leads" label="Enquiries" icon={Inbox} color="#ea580c" value={nf(unread)} href="/app/leads"
           foot={unread ? (unread === 1 ? "New message waiting" : "New messages waiting") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your website"} />

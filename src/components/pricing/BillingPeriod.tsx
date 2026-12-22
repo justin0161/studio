@@ -5,7 +5,7 @@ import { freeMonths, planPrice, yearlyPrice, type PricedPlan } from "@/lib/prici
 
 export function BillingPeriodSwitch({ id, dark, bestSaving }: { id: string; dark?: boolean; bestSaving: number }) {
   const opt = cn("cursor-pointer rounded-full px-4 py-2 text-[14px] font-semibold transition",
-    dark ? "text-white/70 has-[:checked]:bg-white has-[:checked]:text-[#12201d]" : "text-ink-3 has-[:checked]:bg-white has-[:checked]:text-ink has-[:checked]:shadow-card");
+    dark ? "text-white/70 has-[:checked]:bg-white has-[:checked]:text-[#0f172a]" : "text-ink-3 has-[:checked]:bg-white has-[:checked]:text-ink has-[:checked]:shadow-card");
   return (
     <fieldset className={cn("inline-flex items-center gap-1 rounded-full p-1", dark ? "bg-white/10" : "bg-black/[.05]")}>
       <legend className="sr-only">Billing period</legend>

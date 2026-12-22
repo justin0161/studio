@@ -33,9 +33,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         <LaunchStepper slug={t.slug} />
       </section>
       <section className="mx-auto max-w-5xl px-5 pt-8 sm:px-8 sm:pt-10">
-        <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#0d6b5e]">Free tool · No sign-up</p>
+        <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#1d4ed8]">Free tool · No sign-up</p>
         <h1 className="mt-3 text-[2.2rem] font-semibold leading-[1.07] tracking-[-0.04em] text-balance sm:text-[2.9rem]">{t.title}</h1>
-        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#44524e]">{t.blurb}</p>
+        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#475569]">{t.blurb}</p>
         <div className="mt-8"><FreeTool tool={t.tool} /></div>
       </section>
       <ToolExamples slug={t.slug} name={t.name} />

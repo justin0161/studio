@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="mx-auto w-full max-w-3xl animate-fade-up">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <TeamChat member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current.id}
-          className="h-[calc(100dvh-8.5rem)] min-h-[520px] shadow-[0_40px_90px_-50px_rgba(91,33,182,.55)]" />
+          className="h-[calc(100dvh-8.5rem)] min-h-[520px]" />
       </div>
     );
   }

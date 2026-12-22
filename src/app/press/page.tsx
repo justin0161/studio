@@ -32,7 +32,7 @@ export default function PressPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-white text-[#12201d]">
+    <div className="min-h-dvh bg-white text-[#0f172a]">
       <VisitBeacon />
       <JsonLd data={ld} />
 
@@ -40,9 +40,9 @@ export default function PressPage() {
 
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-16 sm:px-8 sm:pt-24">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#6b7875]">Maxxe Press</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">Maxxe Press</p>
           <h1 className="mt-4 max-w-3xl text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.045em] text-balance sm:text-[4rem]">News from Maxxe</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#44524e]">Announcements, product news and guides from the team building Maxxe, where small businesses build their website with AI and run their business from it.</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#475569]">Announcements, product news and guides from the team building Maxxe, where small businesses build their website with AI and run their business from it.</p>
         </section>
 
         {lead && (
@@ -61,17 +61,17 @@ export default function PressPage() {
 
         {rest.length > 0 && (
           <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#6b7875]">More from the press room</h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">More from the press room</h2>
             <ul className="mt-6 divide-y divide-black/[.07] border-y border-black/[.07]">
               {rest.map((a) => (
                 <li key={a.id}>
                   <a href={a.href} className="group grid gap-2 py-7 sm:grid-cols-[180px_1fr_auto] sm:items-baseline sm:gap-8">
-                    <p className="text-[13px] text-[#6b7875]">{`${a.kind} · ${pressDate(a.published)}`}</p>
+                    <p className="text-[13px] text-[#64748b]">{`${a.kind} · ${pressDate(a.published)}`}</p>
                     <div>
                       <h3 className="text-[1.25rem] font-semibold leading-snug tracking-[-0.02em] group-hover:underline group-hover:underline-offset-4">{a.title}</h3>
-                      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#44524e]">{a.summary}</p>
+                      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#475569]">{a.summary}</p>
                     </div>
-                    <ArrowUpRight className="hidden size-5 text-[#6b7875] transition group-hover:text-[#12201d] sm:block" />
+                    <ArrowUpRight className="hidden size-5 text-[#64748b] transition group-hover:text-[#0f172a] sm:block" />
                   </a>
                 </li>
               ))}
@@ -82,7 +82,7 @@ export default function PressPage() {
         <section className="mx-auto max-w-6xl px-5 pb-20 pt-4 sm:px-8">
           <div className="rounded-[28px] bg-[#f6f5f2] p-8 sm:p-12">
             <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em]">About Maxxe</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#44524e]">Maxxe is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#475569]">Maxxe is made in the UK. Describe your business in a sentence and it builds a complete website, with pages, words and photos. Then add the tools to take bookings, collect reviews, manage customers and automate workflows, all from one place. Everyone can start free.</p>
             <a href={marketingHref("/about")} className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline">More about us<ArrowRight className="size-4" /></a>
           </div>
         </section>

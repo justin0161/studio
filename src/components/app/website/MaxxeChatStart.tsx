@@ -70,9 +70,9 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
   const toggle = (x: string) => setPicked((p) => (p.includes(x) ? p.filter((y) => y !== x) : [...p, x]));
 
   return (
-    <section aria-label="Chat with Maxxe" className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-panel shadow-[0_40px_90px_-40px_rgba(91,33,182,.55)] ring-1 ring-line">
+    <section aria-label="Chat with Maxxe" className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-panel shadow-[0_40px_90px_-40px_rgba(30,64,175,.55)] ring-1 ring-line">
       {/* Who you're talking to */}
-      <header className="flex items-center gap-3 border-b border-line bg-[linear-gradient(180deg,#eef8f5,transparent)] px-5 py-3.5 dark:bg-[linear-gradient(180deg,rgba(15,123,108,.18),transparent)]">
+      <header className="flex items-center gap-3 border-b border-line bg-[linear-gradient(180deg,#eff5ff,transparent)] px-5 py-3.5 dark:bg-[linear-gradient(180deg,rgba(37,99,235,.18),transparent)]">
         <EmployeeAvatar id="maxxe" mood="happy" className="size-12 shrink-0" />
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-tight">Maxxe</p>
@@ -90,7 +90,7 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
               <p className="max-w-[85%] rounded-[20px] rounded-bl-md bg-soft px-4 py-2.5 text-[14.5px] leading-relaxed text-ink">{m.text}</p>
             </div>
           ) : (
-            <p key={i} className="ms-auto max-w-[85%] animate-fade-up rounded-[20px] rounded-br-md bg-[linear-gradient(135deg,#14a088,#0f7b6c)] px-4 py-2.5 text-[14.5px] leading-relaxed text-white">{m.text}</p>
+            <p key={i} className="ms-auto max-w-[85%] animate-fade-up rounded-[20px] rounded-br-md bg-[linear-gradient(135deg,#3b82f6,#2563eb)] px-4 py-2.5 text-[14.5px] leading-relaxed text-white">{m.text}</p>
           );
         })}
         {typing && (
@@ -107,7 +107,7 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
           <div className="ms-9 mt-1 flex flex-wrap gap-1.5">
             {IDEAS.map((x) => (
               <button key={x} type="button" disabled={disabled} onClick={() => { setText(`${x} `); box.current?.focus(); }}
-                className="rounded-full bg-panel px-3 py-1.5 text-[13px] font-medium text-[#0a5247] ring-1 ring-inset ring-[#0f7b6c]/25 transition hover:bg-[#eef8f5] dark:text-[#a7e3d6]">{x}</button>
+                className="rounded-full bg-panel px-3 py-1.5 text-[13px] font-medium text-[#1e40af] ring-1 ring-inset ring-[#2563eb]/25 transition hover:bg-[#eff5ff] dark:text-[#bdd3fd]">{x}</button>
             ))}
           </div>
         )}
@@ -116,7 +116,7 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
             {EXTRAS.map((x) => (
               <button key={x} type="button" aria-pressed={picked.includes(x)} onClick={() => toggle(x)}
                 className={cn("rounded-full px-3 py-1.5 text-[13px] font-medium ring-1 ring-inset transition",
-                  picked.includes(x) ? "bg-[#0f7b6c] text-white ring-[#0f7b6c]" : "bg-panel text-[#0a5247] ring-[#0f7b6c]/25 hover:bg-[#eef8f5] dark:text-[#a7e3d6]")}>{x}</button>
+                  picked.includes(x) ? "bg-[#2563eb] text-white ring-[#2563eb]" : "bg-panel text-[#1e40af] ring-[#2563eb]/25 hover:bg-[#eff5ff] dark:text-[#bdd3fd]")}>{x}</button>
             ))}
             <button type="button" onClick={() => { setMsgs((m) => [...m, { from: "you", text: picked.length ? picked.join(", ") : "That's it" }]); finish(picked); }}
               className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover">{picked.length ? "Done" : "That's it"}</button>
@@ -128,14 +128,14 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
       {/* Your reply */}
       <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t border-line p-3">
         <label htmlFor="maxxe-reply" className="sr-only">Reply to Maxxe</label>
-        <div className="flex items-end gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line focus-within:ring-[#0f7b6c]/50">
+        <div className="flex items-end gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line focus-within:ring-[#2563eb]/50">
           <textarea id="maxxe-reply" ref={box} value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={2000}
             disabled={disabled || step === "done"} autoFocus
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
             placeholder={step === "what" ? "e.g. A family-run Italian restaurant in Manchester" : step === "extras" ? "Type anything else, or \"that's it\"" : "Starting your website…"}
             className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-3 py-2 text-[15px] leading-relaxed outline-none placeholder:text-ink-3 [field-sizing:content]" />
           <button type="submit" aria-label="Send" disabled={disabled || typing || step === "done" || !text.trim()}
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#0f7b6c] text-white transition hover:bg-[#0a5247] disabled:opacity-40">
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2563eb] text-white transition hover:bg-[#1e40af] disabled:opacity-40">
             <ArrowUp className="size-5" strokeWidth={2.5} />
           </button>
         </div>

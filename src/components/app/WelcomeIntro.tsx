@@ -75,7 +75,7 @@ function catmull(p: [number, number][], t: number): [number, number] {
   return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
 }
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.35 + t * 0.65;
-const SPARK_COLORS = ["#9fe3d5", "#a9e5d9", "#ffffff", "#7fcbbb", "#b0e0d5", "#fde68a"];
+const SPARK_COLORS = ["#bfd6fe", "#bfd4fd", "#ffffff", "#93b6f9", "#c0d5fb", "#fde68a"];
 
 function Flight({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const ghost = useRef<HTMLDivElement>(null);
@@ -203,7 +203,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center overflow-y-auto p-3 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="intro-card relative w-full max-w-[1180px] overflow-hidden rounded-[26px] bg-[#0e0c23] text-white shadow-[0_40px_120px_-20px_rgba(86,73,194,.55),0_0_0_1px_rgba(255,255,255,.08)]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_0%_0%,rgba(86,73,194,.35),transparent_60%),radial-gradient(50%_40%_at_100%_100%,rgba(43,179,155,.18),transparent_60%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_0%_0%,rgba(86,73,194,.35),transparent_60%),radial-gradient(50%_40%_at_100%_100%,rgba(96,165,250,.18),transparent_60%)]" />
 
         <header className="relative flex items-center gap-3 px-5 pb-3 pt-4 sm:px-7 sm:pt-6">
           <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.2 }} className="size-10 shrink-0 motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite] sm:size-12" />
@@ -231,7 +231,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
             )}
 
             {!playing && !ended && (
-              <button onClick={toggle} aria-label="Play the intro" className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-white/95 text-[#0b2f2a] shadow-2xl transition hover:scale-105">
+              <button onClick={toggle} aria-label="Play the intro" className="absolute inset-0 m-auto flex size-20 items-center justify-center rounded-full bg-white/95 text-[#172554] shadow-2xl transition hover:scale-105">
                 <Play className="ms-1 size-8" fill="currentColor" />
               </button>
             )}
@@ -243,7 +243,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                 <p className="mt-1.5 max-w-md text-[13.5px] text-white/65">Watch it again any time from Learn, or just ask me when you&apos;re stuck.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   <button onClick={() => seek(0)} className="inline-flex h-11 items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-medium ring-1 ring-inset ring-white/15 hover:bg-white/15"><RotateCcw className="size-4" />Watch again</button>
-                  <Link href="/app/website/new" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#0b2f2a] shadow-lg hover:bg-[#eef7f4]">Create my first website<ArrowRight className="size-4" /></Link>
+                  <Link href="/app/website/new" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#172554] shadow-lg hover:bg-[#f0f5ff]">Create my first website<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
             )}
@@ -260,7 +260,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                     const fill = Math.min(1, Math.max(0, (t - c.t) / (end - c.t)));
                     return (
                       <div key={c.t} className={cn("relative h-full overflow-hidden rounded-full bg-white/25 transition-transform", hover?.i === i && "scale-y-150")} style={{ width: `${((end - c.t) / total) * 100}%` }}>
-                        <div className="absolute inset-y-0 start-0 bg-gradient-to-r from-[#9fe3d5] to-[#a9e5d9]" style={{ width: `${fill * 100}%` }} />
+                        <div className="absolute inset-y-0 start-0 bg-gradient-to-r from-[#bfd6fe] to-[#bfd4fd]" style={{ width: `${fill * 100}%` }} />
                       </div>
                     );
                   })}
@@ -292,7 +292,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
                     className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[13px] transition",
                       i === chapter ? "bg-white/[.12] font-semibold text-white ring-1 ring-inset ring-white/15" : "text-white/65 hover:bg-white/[.06] hover:text-white")}>
                     <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums",
-                      i < chapter ? "bg-[#9fe3d5] text-[#0b2f2a]" : i === chapter ? "bg-white text-[#0b2f2a]" : "bg-white/10 text-white/70")}>{i + 1}</span>
+                      i < chapter ? "bg-[#bfd6fe] text-[#172554]" : i === chapter ? "bg-white text-[#172554]" : "bg-white/10 text-white/70")}>{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate">{c.title}</span>
                     <span className="hidden text-[11px] tabular-nums text-white/40 lg:inline">{fmt(c.t)}</span>
                   </button>
@@ -306,7 +306,7 @@ function Player({ replay, onClose }: { replay: boolean; onClose: () => void }) {
           {LEARN_ON ? <p className="text-[12.5px] text-white/50">You can watch this again any time from <Link href="/app/learn" onClick={onClose} className="font-medium text-white/80 underline-offset-2 hover:underline">Learn</Link>.</p> : <span />}
           <div className="flex gap-2">
             <button onClick={onClose} className="h-10 rounded-full px-4 text-[13.5px] font-medium text-white/75 hover:bg-white/10 hover:text-white">{replay ? "Close" : "Skip for now"}</button>
-            <Link href="/app/website/new" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#0b2f2a] hover:bg-[#eef7f4]">Create my first website<ArrowRight className="size-4" /></Link>
+            <Link href="/app/website/new" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#172554] hover:bg-[#f0f5ff]">Create my first website<ArrowRight className="size-4" /></Link>
           </div>
         </footer>
       </div>

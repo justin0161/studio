@@ -52,7 +52,7 @@ export const defaultStyle = (fg = "#111111"): QrStyle => ({
 export const PRESETS: { name: string; style: Partial<QrStyle> }[] = [
   { name: "Classic", style: { fg: "#111111", fg2: "", eye: "#111111", bg: "#ffffff", dots: "square", eyes: "square" } },
   { name: "Soft", style: { fg: "#1f2937", fg2: "", eye: "#1f2937", bg: "#ffffff", dots: "rounded", eyes: "rounded" } },
-  { name: "Violet", style: { fg: "#0a5247", fg2: "#db2777", eye: "#073b34", bg: "#ffffff", dots: "dots", eyes: "circle" } },
+  { name: "Violet", style: { fg: "#1e40af", fg2: "#db2777", eye: "#172554", bg: "#ffffff", dots: "dots", eyes: "circle" } },
   { name: "Ocean", style: { fg: "#0c4a6e", fg2: "#0891b2", eye: "#0c4a6e", bg: "#f0f9ff", dots: "soft", eyes: "rounded" } },
   { name: "Forest", style: { fg: "#14532d", fg2: "#15803d", eye: "#14532d", bg: "#f7fee7", dots: "rounded", eyes: "rounded" } },
   { name: "Sunset", style: { fg: "#9a3412", fg2: "#be123c", eye: "#7c2d12", bg: "#fff7ed", dots: "dots", eyes: "rounded" } },

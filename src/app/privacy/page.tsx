@@ -124,30 +124,30 @@ const SECTIONS: Section[] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-dvh bg-[#fbfaf7] text-[#12201d]">
+    <div className="min-h-dvh bg-[#fbfaf7] text-[#0f172a]">
       <VisitBeacon />
       <MarketingHeader section={{ label: "Privacy policy", href: marketingHref("/privacy") }} />
       <main className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[220px_1fr]">
           <nav aria-label="On this page" className="hidden lg:block">
             <div className="sticky top-24">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b7875]">On this page</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">On this page</p>
               <ul className="mt-3 space-y-2 text-[14px]">
-                {SECTIONS.map((s) => <li key={s.id}><a href={`#${s.id}`} className="text-[#44524e] hover:text-[#12201d]">{s.title}</a></li>)}
+                {SECTIONS.map((s) => <li key={s.id}><a href={`#${s.id}`} className="text-[#475569] hover:text-[#0f172a]">{s.title}</a></li>)}
               </ul>
             </div>
           </nav>
           <article className="max-w-2xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0f7b6c]">Legal</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#2563eb]">Legal</p>
             <h1 className="mt-3 text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3rem]">Privacy policy</h1>
-            <p className="mt-4 text-[15px] text-[#6b7875]">Last updated: {UPDATED}</p>
-            <p className="mt-6 text-[17px] leading-relaxed text-[#44524e]">
+            <p className="mt-4 text-[15px] text-[#64748b]">Last updated: {UPDATED}</p>
+            <p className="mt-6 text-[17px] leading-relaxed text-[#475569]">
               Your privacy matters to us. This page explains, in plain English, what information Maxxe handles and how we look after it.
             </p>
             {SECTIONS.map((s) => (
               <section key={s.id} id={s.id} className="scroll-mt-24 border-t border-black/[.07] pt-8 mt-10">
                 <h2 className="text-[1.35rem] font-semibold tracking-tight">{s.title}</h2>
-                <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-[#44524e]">
+                <div className="mt-3 space-y-3 text-[15.5px] leading-relaxed text-[#475569]">
                   {s.body.map((b, i) =>
                     Array.isArray(b)
                       ? <ul key={i} className="list-disc space-y-1.5 ps-5 marker:text-[#b9b5c6]">{b.map((li) => <li key={li}>{li}</li>)}</ul>

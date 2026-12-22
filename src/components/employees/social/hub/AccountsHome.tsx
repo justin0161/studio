@@ -77,7 +77,7 @@ export function AccountsHome(props: Props) {
           {/* Your accounts, like stories at the top of a feed */}
           <div className="-mx-1 flex items-start gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Your accounts">
             <button type="button" role="tab" aria-selected={sel === "all"} onClick={() => setSel("all")} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
-              <span className={cn("flex size-16 items-center justify-center rounded-full p-[3px] transition", sel === "all" ? "bg-[conic-gradient(from_200deg,#db2777,#f59e0b,#14a088,#db2777)]" : "bg-line")}>
+              <span className={cn("flex size-16 items-center justify-center rounded-full p-[3px] transition", sel === "all" ? "bg-[conic-gradient(from_200deg,#db2777,#f59e0b,#3b82f6,#db2777)]" : "bg-line")}>
                 <span className="flex size-full items-center justify-center rounded-full bg-panel"><Users className="size-6 text-ink-2" /></span>
               </span>
               <span className={cn("w-full truncate text-center text-[12px]", sel === "all" ? "font-semibold" : "text-ink-3")}>All</span>

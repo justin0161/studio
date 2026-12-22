@@ -7,7 +7,7 @@ import { Check, Copy, Download } from "lucide-react";
 import { SCHEMA_TYPE } from "@/lib/tools/launch";
 import { useQueryParam } from "./business/ui";
 
-const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#12201d] focus:ring-4 focus:ring-black/[.06]";
+const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#0f172a] focus:ring-4 focus:ring-black/[.06]";
 const label = "text-[13.5px] font-semibold text-[#2b2938]";
 const card = "rounded-[24px] border border-black/[.08] bg-[#faf9f6] p-5 sm:p-7";
 
@@ -15,7 +15,7 @@ function CopyButton({ text, what = "Copy" }: { text: string; what?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1800); } catch { setDone(false); } }}
-      className="inline-flex h-10 items-center gap-2 rounded-full bg-[#12201d] px-4 text-[14px] font-semibold text-white hover:bg-[#2b2938]">
+      className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0f172a] px-4 text-[14px] font-semibold text-white hover:bg-[#2b2938]">
       {done ? <Check className="size-4" /> : <Copy className="size-4" />}{done ? "Copied" : what}
     </button>
   );
@@ -28,7 +28,7 @@ function DownloadButton({ name, text, type = "text/plain;charset=utf-8" }: { nam
       const url = URL.createObjectURL(new Blob([text], { type }));
       const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }} className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[.12] bg-white px-4 text-[14px] font-semibold text-[#12201d] hover:border-black/30">
+    }} className="inline-flex h-10 items-center gap-2 rounded-full border border-black/[.12] bg-white px-4 text-[14px] font-semibold text-[#0f172a] hover:border-black/30">
       <Download className="size-4" />Download
     </button>
   );
@@ -38,7 +38,7 @@ function Meter({ n, good, max }: { n: number; good: number; max: number }) {
   const tone = n === 0 ? "bg-black/10" : n <= good ? "bg-[#16a34a]" : n <= max ? "bg-[#d97706]" : "bg-[#dc2626]";
   const msg = n === 0 ? "" : n <= good ? "Good length" : n <= max ? "May be cut off" : "Likely to be cut off";
   return (
-    <div className="mt-1.5 flex items-center gap-3 text-[12.5px] text-[#6b7875]">
+    <div className="mt-1.5 flex items-center gap-3 text-[12.5px] text-[#64748b]">
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[.06]"><div className={`h-full ${tone}`} style={{ width: `${Math.min(100, (n / max) * 100)}%` }} /></div>
       <span className="w-40 text-end">{`${n} characters${msg ? " · " + msg : ""}`}</span>
     </div>
@@ -60,7 +60,7 @@ function SerpPreview() {
         <label className="grid gap-1.5"><span className={label}>Title</span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} /><Meter n={title.length} good={60} max={70} /></label>
         <label className="grid gap-1.5"><span className={label}>Description</span><textarea className={`${field} h-24 py-2.5`} value={desc} onChange={(e) => setDesc(e.target.value)} /><Meter n={desc.length} good={160} max={180} /></label>
       </div>
-      <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#6b7875]">Preview</p>
+      <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">Preview</p>
       <div className="mt-2 rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.08)]" style={{ fontFamily: "Arial, sans-serif" }}>
         <div className="flex items-center gap-2.5">
           <span className="flex size-7 items-center justify-center rounded-full bg-[#f1f3f4] text-[12px] font-bold text-[#4d5156]">{(host[0] ?? "?").toUpperCase()}</span>
@@ -70,7 +70,7 @@ function SerpPreview() {
         <p className="mt-1 text-[14px] leading-[1.58] text-[#4d5156]">{cut(desc || "Your page description appears here.", 158)}</p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2"><CopyButton text={`${title}\n${desc}`} what="Copy title and description" /><DownloadButton name="search-result.txt" text={`Page: ${url}\nTitle (${title.length} characters): ${title}\nDescription (${desc.length} characters): ${desc}\n`} /></div>
-      <p className="mt-3 text-[12.5px] text-[#6b7875]">An approximation. Google chooses what to show and may rewrite titles and descriptions.</p>
+      <p className="mt-3 text-[12.5px] text-[#64748b]">An approximation. Google chooses what to show and may rewrite titles and descriptions.</p>
     </div>
   );
 }
@@ -167,10 +167,10 @@ function Schema() {
         {inp("closes", "Closes", "", "time")}
       </div>
       <fieldset className="mt-4"><legend className={label}>Open on</legend>
-        <div className="mt-2 flex flex-wrap gap-2">{DAYS.map((day) => { const on = d.days.includes(day); return <button key={day} type="button" aria-pressed={on} onClick={() => setD({ ...d, days: on ? d.days.filter((x) => x !== day) : DAYS.filter((x) => x === day || d.days.includes(x)) })} className={`h-9 rounded-full px-3.5 text-[13.5px] font-medium ring-1 ${on ? "bg-[#12201d] text-white ring-[#12201d]" : "bg-white text-[#44524e] ring-black/[.12]"}`}>{day.slice(0, 3)}</button>; })}</div>
+        <div className="mt-2 flex flex-wrap gap-2">{DAYS.map((day) => { const on = d.days.includes(day); return <button key={day} type="button" aria-pressed={on} onClick={() => setD({ ...d, days: on ? d.days.filter((x) => x !== day) : DAYS.filter((x) => x === day || d.days.includes(x)) })} className={`h-9 rounded-full px-3.5 text-[13.5px] font-medium ring-1 ${on ? "bg-[#0f172a] text-white ring-[#0f172a]" : "bg-white text-[#475569] ring-black/[.12]"}`}>{day.slice(0, 3)}</button>; })}</div>
       </fieldset>
-      <div className="mt-6 flex items-center justify-between gap-3"><p className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#6b7875]">Your code</p><div className="flex flex-wrap gap-2"><CopyButton text={code} what="Copy code" /><DownloadButton name="local-business-schema.html" text={code} type="text/html;charset=utf-8" /></div></div>
-      <pre className="mt-3 max-h-80 overflow-auto rounded-2xl bg-[#12201d] p-5 text-[13px] leading-relaxed text-[#e1ebe8]"><code>{code}</code></pre>
+      <div className="mt-6 flex items-center justify-between gap-3"><p className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">Your code</p><div className="flex flex-wrap gap-2"><CopyButton text={code} what="Copy code" /><DownloadButton name="local-business-schema.html" text={code} type="text/html;charset=utf-8" /></div></div>
+      <pre className="mt-3 max-h-80 overflow-auto rounded-2xl bg-[#0f172a] p-5 text-[13px] leading-relaxed text-[#e2e8f2]"><code>{code}</code></pre>
     </div>
   );
 }
@@ -191,7 +191,7 @@ function Plain() {
     const avg = sentences.length ? Math.round(words.length / sentences.length) : 0;
     return { sentences, words: words.length, long, found, passive, avg, minutes: Math.max(1, Math.round(words.length / 220)) };
   }, [text]);
-  const stat = (n: string | number, l: string) => <div className="rounded-2xl bg-white p-4 text-center"><p className="text-[24px] font-semibold">{n}</p><p className="text-[12.5px] text-[#6b7875]">{l}</p></div>;
+  const stat = (n: string | number, l: string) => <div className="rounded-2xl bg-white p-4 text-center"><p className="text-[24px] font-semibold">{n}</p><p className="text-[12.5px] text-[#64748b]">{l}</p></div>;
   return (
     <div className={card}>
       <label className="grid gap-1.5"><span className={label}>Your text</span><textarea className={`${field} h-48 py-3 leading-relaxed`} value={text} onChange={(e) => setText(e.target.value)} /></label>
@@ -199,11 +199,11 @@ function Plain() {
       <div className="mt-6 grid gap-5">
         {r.long.length > 0 && <div><p className="text-[15px] font-semibold">Sentences over 25 words: try splitting them</p><ul className="mt-2 space-y-2">{r.long.map((s) => <li key={s} className="rounded-xl bg-[#fff7ed] px-4 py-3 text-[14.5px] leading-relaxed text-[#7c2d12]">{s}</li>)}</ul></div>}
         {r.found.length > 0 && <div><p className="text-[15px] font-semibold">Words with simpler alternatives</p><ul className="mt-2 flex flex-wrap gap-2">{r.found.map(([w, s]) => <li key={w} className="rounded-full bg-white px-3.5 py-1.5 text-[14px] ring-1 ring-black/[.08]"><span className="text-[#b91c1c] line-through decoration-1">{w}</span> → <strong>{s}</strong></li>)}</ul></div>}
-        {r.passive > 0 && <p className="text-[14.5px] text-[#44524e]">{`Possible passive phrases: ${r.passive}. Active sentences (\"we clean\", not \"cleaning is carried out\") are usually clearer.`}</p>}
+        {r.passive > 0 && <p className="text-[14.5px] text-[#475569]">{`Possible passive phrases: ${r.passive}. Active sentences (\"we clean\", not \"cleaning is carried out\") are usually clearer.`}</p>}
         {!r.long.length && !r.found.length && r.words > 0 && <p className="rounded-xl bg-[#ecfdf5] px-4 py-3 text-[14.5px] text-[#047857]">Looking clear. Read it aloud once more to be sure.</p>}
       </div>
       <div className="mt-5"><DownloadButton name="plain-english-report.txt" text={[`Words: ${r.words}`, `Words per sentence: ${r.avg}`, `Reading time: ${r.minutes} min`, "", r.long.length ? "Sentences over 25 words:" : "No sentences over 25 words.", ...r.long.map((x) => `- ${x}`), "", r.found.length ? "Simpler words to try:" : "", ...r.found.map(([w, x]) => `- ${w} → ${x}`), "", "Your text:", text].join("\n")} /></div>
-      <p className="mt-5 text-[12.5px] text-[#6b7875]">Your text is checked in your browser. Nothing is sent or saved.</p>
+      <p className="mt-5 text-[12.5px] text-[#64748b]">Your text is checked in your browser. Nothing is sent or saved.</p>
     </div>
   );
 }
@@ -230,7 +230,7 @@ function Utm() {
         {inp("campaign", "Campaign (why)", "spring-offer")}
         {inp("content", "Content (optional)", "header-button")}
       </div>
-      <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#6b7875]">Your link</p>
+      <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">Your link</p>
       {out ? <><p className="mt-2 break-all rounded-2xl bg-white p-4 font-mono text-[13.5px] text-[#2b2938]">{out}</p><div className="mt-3 flex flex-wrap gap-2"><CopyButton text={out} what="Copy link" /><DownloadButton name="campaign-link.txt" text={`${out}\n\nSource: ${d.source}\nMedium: ${d.medium}\nCampaign: ${d.campaign}${d.content ? `\nContent: ${d.content}` : ""}\n`} /></div></> : <p className="mt-2 text-[14px] text-[#b91c1c]">Enter a full page address starting with https://</p>}
     </div>
   );

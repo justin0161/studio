@@ -28,7 +28,7 @@ export default function BlogIndex() {
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-black/[.08] pb-4">
               <div>
                 <h2 className="text-[1.5rem] font-semibold tracking-[-0.02em]">{TOPICS[k].title}</h2>
-                <p className="mt-1 max-w-2xl text-[15px] text-[#44524e]">{TOPICS[k].intro}</p>
+                <p className="mt-1 max-w-2xl text-[15px] text-[#475569]">{TOPICS[k].intro}</p>
               </div>
               {HUB_TOPICS.includes(k) && <a href={pageHref(`/blog/topic/${k}`)} className="text-[14.5px] font-semibold underline underline-offset-4">{`All ${posts.length} guides`}</a>}
             </div>
@@ -37,7 +37,7 @@ export default function BlogIndex() {
                 <li key={a.slug}>
                   <a href={pageHref(`/blog/${a.slug}`)} className="group block py-4">
                     <span className="text-[16.5px] font-semibold group-hover:underline group-hover:underline-offset-4">{a.title}</span>
-                    <span className="mt-1 block text-[14.5px] text-[#44524e]">{a.description}</span>
+                    <span className="mt-1 block text-[14.5px] text-[#475569]">{a.description}</span>
                   </a>
                 </li>
               ))}

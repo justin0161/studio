@@ -102,19 +102,19 @@ export function ProspectTool({ signupUrl, teamPlan, team }: Props) {
     finally { setMaking(false); }
   }
 
-  const field = "w-full rounded-xl border border-[#e7e5ee] bg-white px-3.5 py-2.5 text-[15px] text-[#12201d] outline-none transition placeholder:text-[#9a96a8] focus:border-[#0f7b6c] focus:ring-4 focus:ring-[#0f7b6c]/10";
+  const field = "w-full rounded-xl border border-[#e7e5ee] bg-white px-3.5 py-2.5 text-[15px] text-[#0f172a] outline-none transition placeholder:text-[#9a96a8] focus:border-[#2563eb] focus:ring-4 focus:ring-[#2563eb]/10";
 
   return (
-    <div className="min-h-dvh bg-[#f7f6fb] text-[#12201d]">
-      <header className="bg-[#0a2a25] text-white">
+    <div className="min-h-dvh bg-[#f7f6fb] text-[#0f172a]">
+      <header className="bg-[#0f1e45] text-white">
         <div className="mx-auto max-w-5xl px-4 pb-10 pt-6 sm:px-8">
-          <a href="/admin/command" className="inline-flex items-center gap-1.5 text-[13px] text-[#afeadd] hover:text-white"><ArrowLeft className="size-4" />Admin page</a>
+          <a href="/admin/command" className="inline-flex items-center gap-1.5 text-[13px] text-[#c2d7ff] hover:text-white"><ArrowLeft className="size-4" />Admin page</a>
           <div className="mt-5 flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/employees/caspa.webp" alt="" className="size-16 sm:size-20" />
             <div>
               <h1 className="text-[1.8rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.2rem]">Prospect reports</h1>
-              <p className="mt-1 max-w-2xl text-[14.5px] text-[#afeadd]">Type a business&apos;s web address and Maxxe checks their website, then makes a branded PDF showing what could win them more customers and how the AI team would help.</p>
+              <p className="mt-1 max-w-2xl text-[14.5px] text-[#c2d7ff]">Type a business&apos;s web address and Maxxe checks their website, then makes a branded PDF showing what could win them more customers and how the AI team would help.</p>
             </div>
           </div>
         </div>
@@ -134,10 +134,10 @@ export function ProspectTool({ signupUrl, teamPlan, team }: Props) {
             </label>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-[#0f7b6c] px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-[#0f7b6c]/25 transition hover:brightness-110 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-[#2563eb] px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-[#2563eb]/25 transition hover:brightness-110 disabled:opacity-60">
               {busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}{busy ? "Checking…" : "Check this business"}
             </button>
-            {busy && <span role="status" className="text-[14px] text-[#44524e]">{STEPS[step]}</span>}
+            {busy && <span role="status" className="text-[14px] text-[#475569]">{STEPS[step]}</span>}
           </div>
           <p className="mt-3 text-[12.5px] text-[#7c7889]">We read up to 5 public pages, the way a visitor would. Facebook blocks automated reading, so for Facebook we only check that their website links to the page you give.</p>
           {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13.5px] text-red-800 ring-1 ring-red-200">{error}</p>}
@@ -152,13 +152,13 @@ export function ProspectTool({ signupUrl, teamPlan, team }: Props) {
             <ul className="mt-3 divide-y divide-[#efedf4]">
               {saved.map((s) => (
                 <li key={s.report.host} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eef8f5] text-[14px] font-bold text-[#0f7b6c]">{s.report.score}</span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eff5ff] text-[14px] font-bold text-[#2563eb]">{s.report.score}</span>
                   <button type="button" onClick={() => setReport(s.report)} className="min-w-0 flex-1 text-start">
                     <span className="block truncate text-[14.5px] font-semibold hover:underline">{s.report.name}</span>
                     <span className="block text-[12.5px] text-[#7c7889]">{`${s.report.host} · ${new Date(s.savedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}</span>
                   </button>
-                  <button type="button" onClick={() => download(s.report)} disabled={making} className="inline-flex items-center gap-1.5 rounded-full bg-[#eef8f5] px-3.5 py-2 text-[13px] font-semibold text-[#3b2db0] hover:bg-[#ece8ff] disabled:opacity-60"><Download className="size-4" />PDF</button>
-                  <button type="button" onClick={() => writeSaved(saved.filter((x) => x.report.host !== s.report.host))} aria-label={`Remove ${s.report.name}`} title="Remove" className="flex size-9 items-center justify-center rounded-full text-[#7c7889] hover:bg-[#eef8f5] hover:text-red-600"><Trash2 className="size-4" /></button>
+                  <button type="button" onClick={() => download(s.report)} disabled={making} className="inline-flex items-center gap-1.5 rounded-full bg-[#eff5ff] px-3.5 py-2 text-[13px] font-semibold text-[#3b2db0] hover:bg-[#ece8ff] disabled:opacity-60"><Download className="size-4" />PDF</button>
+                  <button type="button" onClick={() => writeSaved(saved.filter((x) => x.report.host !== s.report.host))} aria-label={`Remove ${s.report.name}`} title="Remove" className="flex size-9 items-center justify-center rounded-full text-[#7c7889] hover:bg-[#eff5ff] hover:text-red-600"><Trash2 className="size-4" /></button>
                 </li>
               ))}
             </ul>
@@ -178,12 +178,12 @@ function ReportView({ r, making, onDownload }: { r: ProspectReport; making: bool
       <div className="flex flex-wrap items-center gap-5 border-b border-[#efedf4] p-5 sm:p-6">
         <Ring score={r.score} />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#0f7b6c]">{scoreWord(r.score)}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#2563eb]">{scoreWord(r.score)}</p>
           <h2 className="truncate text-[1.5rem] font-semibold tracking-[-0.02em]">{r.name}</h2>
-          <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] text-[#7c7889] hover:text-[#12201d]"><Globe className="size-3.5" />{r.host}</a>
-          <p className="mt-1 text-[13.5px] text-[#44524e]">{`${passed} of ${r.checks.length} checks passed · ${r.pagesRead === 1 ? "1 page read" : `${r.pagesRead} pages read`}`}{r.facebook ? ` · Facebook ${r.facebookLinked ? "linked from the website" : "not linked from the website"}` : ""}</p>
+          <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] text-[#7c7889] hover:text-[#0f172a]"><Globe className="size-3.5" />{r.host}</a>
+          <p className="mt-1 text-[13.5px] text-[#475569]">{`${passed} of ${r.checks.length} checks passed · ${r.pagesRead === 1 ? "1 page read" : `${r.pagesRead} pages read`}`}{r.facebook ? ` · Facebook ${r.facebookLinked ? "linked from the website" : "not linked from the website"}` : ""}</p>
         </div>
-        <button type="button" onClick={onDownload} disabled={making} className="inline-flex items-center gap-2 rounded-full bg-[#0a2a25] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#2b2170] disabled:opacity-60">
+        <button type="button" onClick={onDownload} disabled={making} className="inline-flex items-center gap-2 rounded-full bg-[#0f1e45] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#2b2170] disabled:opacity-60">
           {making ? <Loader2 className="size-5 animate-spin" /> : <FileText className="size-5" />}{making ? "Making the PDF…" : "Download PDF report"}
         </button>
       </div>
@@ -193,9 +193,9 @@ function ReportView({ r, making, onDownload }: { r: ProspectReport; making: bool
           <ol className="mt-3 grid gap-3 md:grid-cols-3">
             {wins.map((w, i) => (
               <li key={w.id} className="rounded-2xl bg-white p-4 ring-1 ring-[#e7e5ee]">
-                <span className="flex size-7 items-center justify-center rounded-full bg-[#0f7b6c] text-[13px] font-bold text-white">{i + 1}</span>
+                <span className="flex size-7 items-center justify-center rounded-full bg-[#2563eb] text-[13px] font-bold text-white">{i + 1}</span>
                 <p className="mt-2 text-[14px] font-semibold">{w.title}</p>
-                <p className="mt-1 text-[13px] text-[#44524e]">{w.found}</p>
+                <p className="mt-1 text-[13px] text-[#475569]">{w.found}</p>
               </li>
             ))}
           </ol>
@@ -223,7 +223,7 @@ function ReportView({ r, making, onDownload }: { r: ProspectReport; making: bool
 
 function Ring({ score }: { score: number }) {
   const r = 34, len = 2 * Math.PI * r;
-  const color = score >= 65 ? "#15803d" : score >= 45 ? "#0f7b6c" : "#c2410c";
+  const color = score >= 65 ? "#15803d" : score >= 45 ? "#2563eb" : "#c2410c";
   return (
     <div className="relative size-24 shrink-0" role="img" aria-label={`Score ${score} out of 100`}>
       <svg viewBox="0 0 84 84" className="size-full -rotate-90">

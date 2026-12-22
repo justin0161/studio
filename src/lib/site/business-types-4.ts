@@ -20,7 +20,7 @@ export const EDUCATION = [
       "Courses for school leavers and adults, from A levels and T levels to vocational training and apprenticeships.",
       [["book", "Courses", "Academic and vocational courses."], ["briefcase", "Apprenticeships", "Earn while you learn."], ["users", "Adult learning", "Part-time and evening courses."], ["calendar", "Open events", "Visit and meet our tutors."]],
       "We support students to find the right course and the right path for them."],
-    ["university", "University", "University", "edu", "#0a4a41", "university, degrees, undergraduate, postgraduate, campus, open day, higher education", "University", "Discover what you could become|Study, research and grow|Your future, your university",
+    ["university", "University", "University", "edu", "#1e3a8a", "university, degrees, undergraduate, postgraduate, campus, open day, higher education", "University", "Discover what you could become|Study, research and grow|Your future, your university",
       "Undergraduate and postgraduate study, research and a welcoming campus community.",
       [["book", "Undergraduate", "Degrees across many subjects."], ["award", "Postgraduate", "Masters and research degrees."], ["map", "Campus life", "Accommodation, clubs and support."], ["calendar", "Open days", "Come and see us."]],
       "We're a community of students and staff who love learning and discovery."],

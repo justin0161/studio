@@ -35,11 +35,11 @@ export function Rich({ text }: { text: string }) {
       const href = m[2];
       const external = /^https?:/.test(href);
       parts.push(
-        <a key={i++} href={contentHref(href)} className="font-medium text-[#0d6b5e] underline decoration-[#0d6b5e]/30 underline-offset-[3px] hover:decoration-[#0d6b5e]" {...(external ? { rel: "noopener" } : {})}>
+        <a key={i++} href={contentHref(href)} className="font-medium text-[#1d4ed8] underline decoration-[#1d4ed8]/30 underline-offset-[3px] hover:decoration-[#1d4ed8]" {...(external ? { rel: "noopener" } : {})}>
           {m[1]}
         </a>,
       );
-    } else parts.push(<strong key={i++} className="font-semibold text-[#12201d]">{m[3]}</strong>);
+    } else parts.push(<strong key={i++} className="font-semibold text-[#0f172a]">{m[3]}</strong>);
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));
@@ -57,12 +57,12 @@ function BlockView({ b, ctaHref }: { b: Block; ctaHref: string }) {
   if ("p" in b) return <p className={P}><Rich text={b.p} /></p>;
   if ("h2" in b) return <h2 id={slugify(b.h2, 60)} className="mt-12 scroll-mt-24 text-[1.5rem] font-semibold leading-snug tracking-[-0.02em]">{b.h2}</h2>;
   if ("h3" in b) return <h3 className="mt-8 text-[1.18rem] font-semibold leading-snug tracking-[-0.01em]">{b.h3}</h3>;
-  if ("list" in b) return <ul className="mt-4 list-disc space-y-2 ps-6 text-[17px] leading-[1.65] text-[#2b2938] marker:text-[#6b7875]">{b.list.map((t) => <li key={t}><Rich text={t} /></li>)}</ul>;
+  if ("list" in b) return <ul className="mt-4 list-disc space-y-2 ps-6 text-[17px] leading-[1.65] text-[#2b2938] marker:text-[#64748b]">{b.list.map((t) => <li key={t}><Rich text={t} /></li>)}</ul>;
   if ("steps" in b) return (
     <ol className="mt-5 space-y-3">
       {b.steps.map((t, n) => (
         <li key={t} className="flex gap-3.5 text-[17px] leading-[1.65] text-[#2b2938]">
-          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eaf6f3] text-[13px] font-semibold text-[#0d6b5e]">{n + 1}</span>
+          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[13px] font-semibold text-[#1d4ed8]">{n + 1}</span>
           <span><Rich text={t} /></span>
         </li>
       ))}
@@ -79,7 +79,7 @@ function BlockView({ b, ctaHref }: { b: Block; ctaHref: string }) {
       <table className="w-full min-w-[520px] text-start text-[15px]">
         <thead className="bg-[#f7f5f0]"><tr>{b.table.head.map((h) => <th key={h} scope="col" className="px-4 py-3 text-start font-semibold">{h}</th>)}</tr></thead>
         <tbody className="divide-y divide-black/[.06]">
-          {b.table.rows.map((r) => <tr key={r.join("|")}>{r.map((c, n) => n === 0 ? <th key={n} scope="row" className="px-4 py-3 text-start align-top font-medium">{c}</th> : <td key={n} className="px-4 py-3 align-top text-[#44524e]"><Rich text={c} /></td>)}</tr>)}
+          {b.table.rows.map((r) => <tr key={r.join("|")}>{r.map((c, n) => n === 0 ? <th key={n} scope="row" className="px-4 py-3 text-start align-top font-medium">{c}</th> : <td key={n} className="px-4 py-3 align-top text-[#475569]"><Rich text={c} /></td>)}</tr>)}
         </tbody>
       </table>
     </div>
@@ -87,7 +87,7 @@ function BlockView({ b, ctaHref }: { b: Block; ctaHref: string }) {
   return (
     <aside className="mt-8 rounded-2xl bg-[#100e0b] p-6 text-white">
       <p className="text-[16.5px] leading-relaxed text-white/80"><Rich text={b.cta} /></p>
-      <a href={ctaHref} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-[#12201d] hover:bg-white/90">Try it free<ArrowRight className="size-4" /></a>
+      <a href={ctaHref} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14.5px] font-semibold text-[#0f172a] hover:bg-white/90">Try it free<ArrowRight className="size-4" /></a>
     </aside>
   );
 }
@@ -131,33 +131,33 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
       {ld.map((d, n) => <JsonLd key={n} data={d} />)}
       <article className="mx-auto max-w-[740px] px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
         {!secondary && (
-          <nav aria-label="Breadcrumb" className="text-[13px] text-[#6b7875]">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-[#64748b]">
             <ol className="flex flex-wrap items-center gap-1.5">
-              {crumbs.map((c) => <Fragment key={c.href}><li><a href={pageHref(c.href)} className="hover:text-[#12201d]">{c.label}</a></li><li aria-hidden>/</li></Fragment>)}
-              <li aria-current="page" className="truncate text-[#44524e]">{a.title}</li>
+              {crumbs.map((c) => <Fragment key={c.href}><li><a href={pageHref(c.href)} className="hover:text-[#0f172a]">{c.label}</a></li><li aria-hidden>/</li></Fragment>)}
+              <li aria-current="page" className="truncate text-[#475569]">{a.title}</li>
             </ol>
           </nav>
         )}
-        {eyebrow && <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#0d6b5e]">{eyebrow}</p>}
+        {eyebrow && <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#1d4ed8]">{eyebrow}</p>}
         {secondary
           ? <h2 className="text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance">{secondary}</h2>
           : <h1 className="mt-3 text-[2.2rem] font-semibold leading-[1.07] tracking-[-0.04em] text-balance sm:text-[2.9rem]">{a.title}</h1>}
-        <p className="mt-4 text-[14px] text-[#6b7875]">{`${a.updated ? "Updated" : "Published"} ${pressDate(updated)} · ${readMinutes(a)} minute read · By the Maxxe team`}</p>
+        <p className="mt-4 text-[14px] text-[#64748b]">{`${a.updated ? "Updated" : "Published"} ${pressDate(updated)} · ${readMinutes(a)} minute read · By the Maxxe team`}</p>
 
         {a.summary && (
-          <section aria-label="In short" className="mt-8 rounded-2xl border border-[#0d6b5e]/15 bg-[#f6f5ff] p-5 sm:p-6">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0d6b5e]">In short</h2>
+          <section aria-label="In short" className="mt-8 rounded-2xl border border-[#1d4ed8]/15 bg-[#f6f5ff] p-5 sm:p-6">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1d4ed8]">In short</h2>
             <ul className="mt-3 space-y-2 text-[16.5px] leading-[1.6] text-[#2b2938]">
-              {a.summary.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#0d6b5e]" /><span><Rich text={s} /></span></li>)}
+              {a.summary.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#1d4ed8]" /><span><Rich text={s} /></span></li>)}
             </ul>
           </section>
         )}
 
         {toc.length >= 4 && (
           <nav aria-label="On this page" className="mt-8 border-s-2 border-black/[.08] ps-5">
-            <p className="text-[13px] font-semibold text-[#6b7875]">On this page</p>
+            <p className="text-[13px] font-semibold text-[#64748b]">On this page</p>
             <ol className="mt-2 space-y-1.5 text-[15px]">
-              {toc.map((h) => <li key={h}><a href={`#${slugify(h, 60)}`} className="text-[#44524e] hover:text-[#12201d] hover:underline">{h}</a></li>)}
+              {toc.map((h) => <li key={h}><a href={`#${slugify(h, 60)}`} className="text-[#475569] hover:text-[#0f172a] hover:underline">{h}</a></li>)}
             </ol>
           </nav>
         )}
@@ -172,7 +172,7 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
               {a.faq.map((f) => (
                 <details key={f.q} className="group py-4">
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-[17px] font-semibold">
-                    <h3>{f.q}</h3><span aria-hidden className="mt-1 text-[#6b7875] transition group-open:rotate-45">+</span>
+                    <h3>{f.q}</h3><span aria-hidden className="mt-1 text-[#64748b] transition group-open:rotate-45">+</span>
                   </summary>
                   <p className="mt-3 text-[16.5px] leading-[1.7] text-[#2b2938]"><Rich text={f.a} /></p>
                 </details>
@@ -188,7 +188,7 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
               {related.map(({ path: p, info }) => (
                 <li key={p}>
                   <a href={pageHref(p)} className="group block h-full rounded-2xl border border-black/[.08] p-5 transition hover:border-black/20 hover:bg-[#faf9f6]">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#6b7875]">{info!.kind}</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">{info!.kind}</p>
                     <p className="mt-1.5 text-[16px] font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">{info!.title}</p>
                   </a>
                 </li>

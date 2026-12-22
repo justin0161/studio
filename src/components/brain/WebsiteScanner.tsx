@@ -11,7 +11,7 @@ import type { Finding, FindingKind } from "@/lib/brain-scan";
 import { cn } from "@/lib/utils";
 
 const KIND: Record<FindingKind, { label: string; icon: typeof Tag; tone: string }> = {
-  name: { label: "Business name", icon: Building2, tone: "text-teal-600 bg-teal-500/10 dark:text-teal-300" },
+  name: { label: "Business name", icon: Building2, tone: "text-blue-600 bg-blue-500/10 dark:text-blue-300" },
   about: { label: "About you", icon: Sparkles, tone: "text-fuchsia-600 bg-fuchsia-500/10 dark:text-fuchsia-300" },
   service: { label: "Service", icon: Wrench, tone: "text-sky-600 bg-sky-500/10 dark:text-sky-300" },
   price: { label: "Price", icon: Tag, tone: "text-emerald-600 bg-emerald-500/10 dark:text-emerald-300" },
@@ -19,7 +19,7 @@ const KIND: Record<FindingKind, { label: string; icon: typeof Tag; tone: string 
   phone: { label: "Phone", icon: Phone, tone: "text-teal-600 bg-teal-500/10 dark:text-teal-300" },
   email: { label: "Email", icon: AtSign, tone: "text-teal-600 bg-teal-500/10 dark:text-teal-300" },
   address: { label: "Address", icon: MapPin, tone: "text-rose-600 bg-rose-500/10 dark:text-rose-300" },
-  faq: { label: "Customer question", icon: CircleHelp, tone: "text-teal-600 bg-teal-500/10 dark:text-teal-300" },
+  faq: { label: "Customer question", icon: CircleHelp, tone: "text-blue-600 bg-blue-500/10 dark:text-blue-300" },
   social: { label: "Social media", icon: Share2, tone: "text-pink-600 bg-pink-500/10 dark:text-pink-300" },
 };
 
@@ -159,7 +159,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
             {result && result.pages.length > 1 && (
               <div className="flex gap-1 overflow-x-auto border-b border-zinc-100 px-3 py-1.5 [scrollbar-width:none]">
                 {result.pages.map((p, i) => (
-                  <span key={p.url} className={cn("shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium capitalize transition", i === pageIdx ? "bg-teal-600 text-white" : i < pageIdx || phase === "done" ? "bg-zinc-100 text-zinc-600" : "text-zinc-400")}>
+                  <span key={p.url} className={cn("shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium capitalize transition", i === pageIdx ? "bg-blue-600 text-white" : i < pageIdx || phase === "done" ? "bg-zinc-100 text-zinc-600" : "text-zinc-400")}>
                     {i === 0 ? "Home" : path(p.url).split("/").pop()?.replace(/[-_]/g, " ")}
                   </span>
                 ))}
@@ -167,9 +167,9 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
             )}
             <div ref={stage} className="relative h-[340px] overflow-hidden sm:h-[400px]">
               {/* Grid and corner marks: it's a scanner */}
-              <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(rgba(124,58,237,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,.05)_1px,transparent_1px)] bg-[size:24px_24px]" />
+              <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(rgba(37,99,235,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,.05)_1px,transparent_1px)] bg-[size:24px_24px]" />
               {["start-2 top-2 border-s-2 border-t-2", "end-2 top-2 border-e-2 border-t-2", "start-2 bottom-2 border-s-2 border-b-2", "end-2 bottom-2 border-e-2 border-b-2"].map((c) => (
-                <span key={c} aria-hidden className={cn("pointer-events-none absolute z-20 size-5 rounded-[3px] border-teal-500/70", c)} />
+                <span key={c} aria-hidden className={cn("pointer-events-none absolute z-20 size-5 rounded-[3px] border-blue-500/70", c)} />
               ))}
 
               {phase === "fetching" || !page ? (
@@ -186,7 +186,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
                     const on = lit.has(i), here = now?.block === i && now.page === pageIdx && phase === "reveal";
                     const f = here ? now : null;
                     return (
-                      <div key={i} data-block={i} className={cn("relative -mx-2 rounded-lg px-2 py-1 transition duration-300", on && "bg-teal-500/[.07] ring-1 ring-teal-500/30", here && "bg-teal-500/[.12] ring-2 ring-teal-500/70")}>
+                      <div key={i} data-block={i} className={cn("relative -mx-2 rounded-lg px-2 py-1 transition duration-300", on && "bg-blue-500/[.07] ring-1 ring-blue-500/30", here && "bg-blue-500/[.12] ring-2 ring-blue-500/70")}>
                         {b.t === "img" ? (
                           // eslint-disable-next-line @next/next/no-img-element -- the owner's own photo, shown as it is on their website
                           <img src={b.text} alt="" loading="lazy" referrerPolicy="no-referrer" className="my-1 h-32 w-full rounded-lg bg-zinc-100 object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
@@ -196,7 +196,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
                           : b.t === "li" ? <p className="flex gap-2 text-[13px] text-zinc-600"><span className="mt-[7px] size-1 shrink-0 rounded-full bg-zinc-400" />{b.text}</p>
                           : <p className="line-clamp-3 text-[13px] leading-relaxed text-zinc-500">{b.text}</p>}
                         {f && (
-                          <span className="scan-tag absolute -top-3 end-1 z-10 inline-flex items-center gap-1 rounded-full bg-teal-600 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-md">
+                          <span className="scan-tag absolute -top-3 end-1 z-10 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-md">
                             {(() => { const I = KIND[f.kind].icon; return <I className="size-3" />; })()}{KIND[f.kind].label}
                           </span>
                         )}
@@ -208,8 +208,8 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
 
               {/* The scan line */}
               <div ref={beam} aria-hidden className={cn("pointer-events-none absolute inset-x-0 z-10", phase === "fetching" || !page ? "scan-sweep" : "transition-[top] duration-500 ease-out", phase === "done" && "opacity-0 transition-opacity")}>
-                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-teal-500/[.14]" />
-                <div className="relative h-[2px] bg-gradient-to-r from-transparent via-teal-500 to-transparent shadow-[0_0_14px_3px_rgba(139,92,246,.55)]" />
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-blue-500/[.14]" />
+                <div className="relative h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent shadow-[0_0_14px_3px_rgba(59,130,246,.55)]" />
               </div>
               <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-12 bg-gradient-to-t from-white to-transparent" />
             </div>

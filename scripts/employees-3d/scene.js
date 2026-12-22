@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
-const BRAND = "#7428ea";
+const BRAND = "#2563eb";
 
 /* Each character: build, colours, face and pose. Sizes are in head radii.
    H = body height below the head, flare = how much the hem widens, lean/sweep = how the hem drifts,
@@ -14,7 +14,7 @@ const BRAND = "#7428ea";
 export const CAST = {
   caspa: {
     R: 1, H: 1.45, sx: 1, flare: 0.02, lean: -0.12, sweep: -0.14, lobes: 7, amp: 0.2, rotY: 0.18, tilt: 0.04,
-    body: "#f6f4fb", sheen: "#d9ccff", iris: "#8a4dff", deep: "#7c4ddb", line: BRAND,
+    body: "#f6f4fb", sheen: "#d6e4ff", iris: "#3b82f6", deep: "#1d4ed8", line: BRAND,
     eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
     brows: [[-0.02, 0.06], [0.06, 0.12]], mouth: "smirk", arms: [[-0.25, -1, 0.9], [1, -0.2]],
   },
@@ -227,7 +227,7 @@ function siteTexture() {
   x.fillStyle = "#ffffff"; x.beginPath(); x.roundRect(84, 8, 230, 18, 9); x.fill();
   x.fillStyle = "#0e7490"; x.beginPath(); x.roundRect(20, 48, 54, 14, 7); x.fill();
   x.fillStyle = "#cbd5e1"; for (const cx of [230, 280, 330]) { x.beginPath(); x.roundRect(cx, 51, 36, 9, 4.5); x.fill(); }
-  const g = x.createLinearGradient(0, 74, W, 170); g.addColorStop(0, "#22d3ee"); g.addColorStop(1, "#7428ea");
+  const g = x.createLinearGradient(0, 74, W, 170); g.addColorStop(0, "#22d3ee"); g.addColorStop(1, "#2563eb");
   x.fillStyle = g; x.beginPath(); x.roundRect(18, 74, W - 36, 106, 14); x.fill();
   x.fillStyle = "rgba(255,255,255,.95)"; x.beginPath(); x.roundRect(40, 100, 190, 18, 9); x.fill(); x.beginPath(); x.roundRect(40, 126, 130, 12, 6); x.fill();
   x.fillStyle = "#fde047"; x.beginPath(); x.roundRect(40, 148, 76, 20, 10); x.fill();
@@ -372,7 +372,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
   /* cheeks */
-  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture(id === "caspa" ? "rgba(200,160,255,.45)" : "rgba(255,110,140,.4)"), transparent: true, depthWrite: false });
+  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture(id === "caspa" ? "rgba(150,190,255,.45)" : "rgba(255,110,140,.4)"), transparent: true, depthWrite: false });
   for (const side of id === "caspa" ? [] : [-1, 1]) {
     const geo = new THREE.PlaneGeometry(0.34, 0.2, 8, 6);
     group.add(new THREE.Mesh(conform(geo, side * (E.th + 0.25), (E.y - 0.24) * c.R, 0.004), blushMat));
@@ -457,7 +457,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     // a megaphone, ready to make some noise
     const mp = new THREE.Group(); put(mp, hands[1], [0.02, 0.06, 0.1], [0.25, -0.5, -0.75]); mp.scale.setScalar(1.35);
     const shell = new THREE.MeshPhysicalMaterial({ color: "#ffd23f", roughness: 0.3, clearcoat: 0.8, side: THREE.DoubleSide });
-    const inner = new THREE.MeshPhysicalMaterial({ color: "#7428ea", roughness: 0.5, side: THREE.BackSide });
+    const inner = new THREE.MeshPhysicalMaterial({ color: "#2563eb", roughness: 0.5, side: THREE.BackSide });
     const cone = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.1, 0.55, 40, 1, true), shell)); cone.position.y = 0.28; mp.add(cone);
     const coneIn = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.095, 0.54, 40, 1, true), inner); coneIn.position.y = 0.28; mp.add(coneIn);
     const lip = shadowy(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 12, 48), new THREE.MeshPhysicalMaterial({ color: "#ff4fa3", roughness: 0.3, clearcoat: 0.8 })));
@@ -679,7 +679,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     const pen = new THREE.Group();
     const barrel = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 16), new THREE.MeshPhysicalMaterial({ color: "#22d3ee", roughness: 0.25, clearcoat: 0.9 })));
     pen.add(barrel);
-    const nib = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 16), new THREE.MeshPhysicalMaterial({ color: "#7428ea", roughness: 0.3, clearcoat: 0.6 }))); nib.position.y = 0.295; pen.add(nib);
+    const nib = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 16), new THREE.MeshPhysicalMaterial({ color: "#2563eb", roughness: 0.3, clearcoat: 0.6 }))); nib.position.y = 0.295; pen.add(nib);
     const cap = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.031, 16, 10), new THREE.MeshPhysicalMaterial({ color: "#f1f5f9", roughness: 0.3 }))); cap.position.y = -0.25; pen.add(cap);
     pen.position.copy(hands[0]).add(V(-0.02, 0.12, 0.05)); pen.rotation.set(0.1, 0, 0.45);
     if (A?.sketch) {

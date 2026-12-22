@@ -173,10 +173,10 @@ export function brandKit(doc: SiteDoc, url = ""): BrandKit {
   const t = doc.theme;
   return {
     name: doc.brand.name, tagline: doc.brand.tagline, url,
-    primary: HEX.test(t.primary) ? t.primary : "#0f7b6c",
+    primary: HEX.test(t.primary) ? t.primary : "#2563eb",
     background: HEX.test(t.background) ? t.background : "#ffffff",
     surface: HEX.test(t.surface) ? t.surface : "#f4f4f5",
-    text: HEX.test(t.text) ? t.text : "#12201d",
+    text: HEX.test(t.text) ? t.text : "#0f172a",
     headingFont: t.headingFont, bodyFont: t.bodyFont,
     logoUrl: HTTPS.test(doc.brand.logoUrl) ? doc.brand.logoUrl : "",
     photos: photos.slice(0, 24),

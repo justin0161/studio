@@ -4,19 +4,19 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type R
 import { ArrowRight, Check, Copy, Globe2, Heart, Sparkles } from "lucide-react";
 import { appHref, marketingHref } from "@/lib/domains";
 
-export const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#12201d] focus:ring-4 focus:ring-black/[.06]";
-export const area = "w-full rounded-xl border border-black/[.12] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed outline-none transition focus:border-[#12201d] focus:ring-4 focus:ring-black/[.06]";
+export const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#0f172a] focus:ring-4 focus:ring-black/[.06]";
+export const area = "w-full rounded-xl border border-black/[.12] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed outline-none transition focus:border-[#0f172a] focus:ring-4 focus:ring-black/[.06]";
 export const labelCls = "text-[13.5px] font-semibold text-[#2b2938]";
 export const card = "rounded-[24px] border border-black/[.08] bg-[#faf9f6] p-5 sm:p-7";
-export const primaryBtn = "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#12201d] px-5 text-[14.5px] font-semibold text-white transition hover:bg-[#2b2938] disabled:opacity-50";
-export const ghostBtn = "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-black/[.12] bg-white px-4 text-[14px] font-semibold text-[#12201d] transition hover:border-black/30 disabled:opacity-50";
+export const primaryBtn = "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0f172a] px-5 text-[14.5px] font-semibold text-white transition hover:bg-[#2b2938] disabled:opacity-50";
+export const ghostBtn = "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-black/[.12] bg-white px-4 text-[14px] font-semibold text-[#0f172a] transition hover:border-black/30 disabled:opacity-50";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="grid gap-1.5">
       <span className={labelCls}>{label}</span>
       {children}
-      {hint && <span className="text-[12.5px] text-[#6b7875]">{hint}</span>}
+      {hint && <span className="text-[12.5px] text-[#64748b]">{hint}</span>}
     </label>
   );
 }
@@ -26,7 +26,7 @@ export function CopyButton({ text, what = "Copy", small }: { text: string; what?
   return (
     <button type="button" aria-label={small ? `${what}: ${text.slice(0, 40)}` : undefined}
       onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1600); } catch { setDone(false); } }}
-      className={small ? "inline-flex size-8 items-center justify-center rounded-full text-[#6b7875] transition hover:bg-black/[.06] hover:text-[#12201d]" : ghostBtn}>
+      className={small ? "inline-flex size-8 items-center justify-center rounded-full text-[#64748b] transition hover:bg-black/[.06] hover:text-[#0f172a]" : ghostBtn}>
       {done ? <Check className="size-4 text-[#16a34a]" /> : <Copy className="size-4" />}{!small && (done ? "Copied" : what)}
     </button>
   );
@@ -35,7 +35,7 @@ export function CopyButton({ text, what = "Copy", small }: { text: string; what?
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={`inline-flex h-9 items-center rounded-full border px-3.5 text-[13.5px] font-medium transition ${on ? "border-[#12201d] bg-[#12201d] text-white" : "border-black/[.12] bg-white text-[#2b2938] hover:border-black/30"}`}>
+      className={`inline-flex h-9 items-center rounded-full border px-3.5 text-[13.5px] font-medium transition ${on ? "border-[#0f172a] bg-[#0f172a] text-white" : "border-black/[.12] bg-white text-[#2b2938] hover:border-black/30"}`}>
       {children}
     </button>
   );
@@ -83,7 +83,7 @@ export function useSaved(key: string) {
 export function HeartButton({ on, onClick, name }: { on: boolean; onClick: () => void; name: string }) {
   return (
     <button type="button" aria-pressed={on} aria-label={on ? `Remove ${name} from favourites` : `Save ${name} to favourites`} onClick={onClick}
-      className={`inline-flex size-8 items-center justify-center rounded-full transition hover:bg-black/[.06] ${on ? "text-[#e11d48]" : "text-[#6b7875] hover:text-[#12201d]"}`}>
+      className={`inline-flex size-8 items-center justify-center rounded-full transition hover:bg-black/[.06] ${on ? "text-[#e11d48]" : "text-[#64748b] hover:text-[#0f172a]"}`}>
       <Heart className={`size-4 ${on ? "fill-current" : ""}`} />
     </button>
   );
@@ -97,14 +97,14 @@ export const toolHref = (slug: string, q?: Record<string, string>) => marketingH
 /** The two next steps every tool ends with: build a new website, or connect the one you have. */
 export function NextSteps({ title, text, prompt }: { title: string; text: string; prompt: string }) {
   return (
-    <div className="mt-6 overflow-hidden rounded-[24px] bg-[#12201d] p-6 text-white sm:p-8">
+    <div className="mt-6 overflow-hidden rounded-[24px] bg-[#0f172a] p-6 text-white sm:p-8">
       <div className="flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-white/55"><Sparkles className="size-3.5" />Next step</div>
       <h2 className="mt-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-[1.8rem]">{title}</h2>
       <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-white/75">{text}</p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <a href={createHref(prompt)} className="group rounded-2xl bg-white p-4 text-[#12201d] transition hover:bg-white/90">
+        <a href={createHref(prompt)} className="group rounded-2xl bg-white p-4 text-[#0f172a] transition hover:bg-white/90">
           <span className="flex items-center justify-between text-[15.5px] font-semibold">Build a new website<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
-          <span className="mt-1 block text-[13.5px] leading-snug text-[#44524e]">Describe your business and Maxxe builds the site. Free plan and free .caspa.website address.</span>
+          <span className="mt-1 block text-[13.5px] leading-snug text-[#475569]">Describe your business and Maxxe builds the site. Free plan and free .caspa.website address.</span>
         </a>
         <a href={connectHref()} className="group rounded-2xl border border-white/20 p-4 transition hover:border-white/50">
           <span className="flex items-center justify-between text-[15.5px] font-semibold"><span className="inline-flex items-center gap-2"><Globe2 className="size-4" />Already have a website?</span><ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
@@ -159,7 +159,7 @@ export function useAiWriter<T>(kind: "slogans" | "describe") {
 export function AiButton({ busy, onClick, label = "Write with AI" }: { busy: boolean; onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} disabled={busy} className={ghostBtn}>
-      <Sparkles className={`size-4 text-[#0d6b5e] ${busy ? "animate-pulse" : ""}`} />{busy ? "Writing…" : label}
+      <Sparkles className={`size-4 text-[#1d4ed8] ${busy ? "animate-pulse" : ""}`} />{busy ? "Writing…" : label}
     </button>
   );
 }

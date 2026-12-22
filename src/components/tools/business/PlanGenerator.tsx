@@ -13,7 +13,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <fieldset className="grid gap-4 border-t border-black/[.08] pt-6 first:border-t-0 first:pt-0">
-      <legend className="mb-4 flex items-center gap-2.5 text-[1.05rem] font-semibold"><span className="flex size-7 items-center justify-center rounded-full bg-[#12201d] text-[13px] text-white">{n}</span>{title}</legend>
+      <legend className="mb-4 flex items-center gap-2.5 text-[1.05rem] font-semibold"><span className="flex size-7 items-center justify-center rounded-full bg-[#0f172a] text-[13px] text-white">{n}</span>{title}</legend>
       {children}
     </fieldset>
   );
@@ -26,11 +26,11 @@ function Rows({ rows, onChange, currency, label }: { rows: Money[]; onChange: (r
       {rows.map((r, i) => (
         <div key={i} className="flex gap-2">
           <input aria-label="Item" className={field} value={r.item} placeholder="e.g. Equipment" onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} maxLength={60} />
-          <div className="relative w-36 shrink-0"><span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#6b7875]">{currency}</span><input aria-label="Amount" className={`${field} ps-7`} value={r.amount} inputMode="decimal" placeholder="0" onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value.replace(/[^0-9.]/g, "") } : x)))} /></div>
-          <button type="button" aria-label="Remove this row" className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[#6b7875] hover:bg-black/[.06]" onClick={() => onChange(rows.length > 1 ? rows.filter((_, j) => j !== i) : [{ item: "", amount: "" }])}><Trash2 className="size-4" /></button>
+          <div className="relative w-36 shrink-0"><span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#64748b]">{currency}</span><input aria-label="Amount" className={`${field} ps-7`} value={r.amount} inputMode="decimal" placeholder="0" onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, amount: e.target.value.replace(/[^0-9.]/g, "") } : x)))} /></div>
+          <button type="button" aria-label="Remove this row" className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-[#64748b] hover:bg-black/[.06]" onClick={() => onChange(rows.length > 1 ? rows.filter((_, j) => j !== i) : [{ item: "", amount: "" }])}><Trash2 className="size-4" /></button>
         </div>
       ))}
-      {rows.length < 15 && <button type="button" className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-[#0d6b5e] hover:underline" onClick={() => onChange([...rows, { item: "", amount: "" }])}><Plus className="size-3.5" />Add a cost</button>}
+      {rows.length < 15 && <button type="button" className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-[#1d4ed8] hover:underline" onClick={() => onChange([...rows, { item: "", amount: "" }])}><Plus className="size-3.5" />Add a cost</button>}
     </div>
   );
 }
@@ -54,7 +54,7 @@ export function PlanGenerator() {
     const w = window.open("", "_blank");
     if (!w) return;
     const html = plan.map((s) => `<h2>${esc(s.title)}</h2>${s.lines.length > 1 ? `<ul>${s.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p>${esc(s.lines[0])}</p>`}`).join("");
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name || "Business")} plan</title><style>body{font:15px/1.6 Georgia,serif;max-width:720px;margin:48px auto;padding:0 24px;color:#12201d}h1{font:700 30px/1.2 system-ui,sans-serif}h2{font:600 18px system-ui,sans-serif;margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}small{color:#666}</style></head><body><h1>${esc(p.name || "Business")} plan</h1>${html}<p><small>The figures are estimates from the business owner, not forecasts.</small></p><script>window.onload=function(){window.print()}</script></body></html>`);
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name || "Business")} plan</title><style>body{font:15px/1.6 Georgia,serif;max-width:720px;margin:48px auto;padding:0 24px;color:#0f172a}h1{font:700 30px/1.2 system-ui,sans-serif}h2{font:600 18px system-ui,sans-serif;margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}small{color:#666}</style></head><body><h1>${esc(p.name || "Business")} plan</h1>${html}<p><small>The figures are estimates from the business owner, not forecasts.</small></p><script>window.onload=function(){window.print()}</script></body></html>`);
     w.document.close();
   }
 
@@ -62,7 +62,7 @@ export function PlanGenerator() {
     <div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div className={`${card} grid gap-6`}>
-          <div className="flex items-center gap-3 text-[13px] text-[#6b7875]">
+          <div className="flex items-center gap-3 text-[13px] text-[#64748b]">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[.08]"><div className="h-full rounded-full bg-[#16a34a] transition-all" style={{ width: `${(filled / 8) * 100}%` }} /></div>
             {`${filled} of 8 key answers`}
           </div>
@@ -114,7 +114,7 @@ export function PlanGenerator() {
             {txt("goal6", "In 6 months", "e.g. Hire a part-time cleaner")}
             {txt("goal12", "In 12 months", "e.g. 60 regular customers and a second area")}
           </Step>
-          <p className="text-[12.5px] text-[#6b7875]">Your answers are saved in this browser only, so you can come back later. Nothing is sent to us.</p>
+          <p className="text-[12.5px] text-[#64748b]">Your answers are saved in this browser only, so you can come back later. Nothing is sent to us.</p>
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
@@ -124,16 +124,16 @@ export function PlanGenerator() {
               ["Monthly costs", nums.monthly ? money(nums.monthly, p.currency) : "–"],
               ["Break-even", nums.breakEven !== null && nums.monthly ? `${nums.breakEven} sales/mo` : "–"],
               ["Monthly profit", nums.profit !== null ? money(nums.profit, p.currency) : "–"],
-            ].map(([k, val]) => <div key={k} className="rounded-2xl bg-[#f6f5f2] p-3.5"><p className="text-[12px] font-medium text-[#6b7875]">{k}</p><p className={`mt-0.5 text-[1.15rem] font-semibold tracking-[-0.02em] ${k === "Monthly profit" && nums.profit !== null && nums.profit < 0 ? "text-[#b91c1c]" : ""}`}>{val}</p></div>)}
+            ].map(([k, val]) => <div key={k} className="rounded-2xl bg-[#f6f5f2] p-3.5"><p className="text-[12px] font-medium text-[#64748b]">{k}</p><p className={`mt-0.5 text-[1.15rem] font-semibold tracking-[-0.02em] ${k === "Monthly profit" && nums.profit !== null && nums.profit < 0 ? "text-[#b91c1c]" : ""}`}>{val}</p></div>)}
           </div>
           <article className="mt-3 max-h-[70vh] overflow-y-auto rounded-[24px] border border-black/[.08] bg-white p-6 sm:p-8" aria-label="Your plan">
             <h2 className="font-serif text-[1.6rem] font-semibold leading-tight">{`${p.name.trim() || "Your business"} plan`}</h2>
             {plan.length ? plan.map((s) => (
               <section key={s.title} className="mt-5">
-                <h3 className="border-b border-black/[.08] pb-1 text-[14px] font-semibold uppercase tracking-[0.08em] text-[#44524e]">{s.title}</h3>
+                <h3 className="border-b border-black/[.08] pb-1 text-[14px] font-semibold uppercase tracking-[0.08em] text-[#475569]">{s.title}</h3>
                 {s.lines.length > 1 ? <ul className="mt-2 list-disc space-y-1 ps-5 font-serif text-[15px] leading-relaxed">{s.lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p className="mt-2 font-serif text-[15px] leading-relaxed">{s.lines[0]}</p>}
               </section>
-            )) : <p className="mt-4 text-[15px] text-[#6b7875]">Answer the questions and your plan appears here as you type.</p>}
+            )) : <p className="mt-4 text-[15px] text-[#64748b]">Answer the questions and your plan appears here as you type.</p>}
           </article>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className={primaryBtn} disabled={!plan.length} onClick={print}><Printer className="size-4" />Print or save as PDF</button>

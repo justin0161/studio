@@ -220,7 +220,7 @@ function FacebookPreview({ ad, brand, image, e }: { ad: MetaAd; brand: AdsResult
         {text}{long && !more && <>… <button type="button" onClick={() => setMore(true)} className="font-semibold text-[#65676b] hover:underline">See more</button></>}
       </p>
       <div className="relative flex aspect-[1.91/1] items-end bg-[linear-gradient(135deg,#e7f9fc,#c9eef6_50%,#a5e3f0)] p-4">
-        <p className="max-w-[85%] rounded-lg bg-white/80 px-2.5 py-1.5 text-[12px] leading-snug text-[#0a4a41] backdrop-blur">{image || "Your photo goes here."}</p>
+        <p className="max-w-[85%] rounded-lg bg-white/80 px-2.5 py-1.5 text-[12px] leading-snug text-[#1e3a8a] backdrop-blur">{image || "Your photo goes here."}</p>
       </div>
       <div className="flex items-center gap-3 bg-[#f0f2f5] px-3 py-2.5">
         <div className="min-w-0 flex-1 leading-tight">

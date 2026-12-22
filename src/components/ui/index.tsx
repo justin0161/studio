@@ -6,12 +6,12 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(15,123,108,.7)]",
+  primary: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(37,99,235,.7)]",
   secondary: "bg-panel text-ink shadow-card hover:bg-soft",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-on-ink hover:bg-ink-hover",
-  accent: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(15,123,108,.7)]",
+  accent: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(37,99,235,.7)]",
 };
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3.5 text-[13px] gap-1.5 rounded-full",
@@ -104,7 +104,7 @@ export function PageHeader({ title, description, actions, sub, icon, eyebrow }: 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="relative flex flex-col items-center overflow-hidden px-6 py-16 text-center">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(15,123,108,.09),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(37,99,235,.09),transparent)]" />
       {icon && (
         <div className="relative mb-5">
           <span aria-hidden className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/20" />
@@ -146,7 +146,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.07]">
-      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#2bb39b]")} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#60a5fa]")} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
 /** The Maxxe ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
 /** The Maxxe logo: a white ghost with a bright purple outline and purple eyes. */
-export const LOGO_PURPLE = "#0f7b6c";
+export const LOGO_PURPLE = "#2563eb";
 /** Maxxe the mascot matches the logo: a white body, the logo purple for the outline and the face. */
 export const GHOST_VIOLET = "#ffffff";
 export const GHOST_RIM = LOGO_PURPLE;

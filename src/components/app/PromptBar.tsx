@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function PromptBar({ hero, autoFocus }: { hero?: boolean; autoFocus?: boolean }) {
   return (
     <form action="/app/create" method="get"
-      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(15,123,108,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(15,123,108,.55),0_0_0_4px_rgba(15,123,108,.12),0_12px_32px_-16px_rgba(15,123,108,.45)]")}>
+      className={cn("group relative flex w-full items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_12px_32px_-16px_rgba(37,99,235,.35)] transition focus-within:shadow-[0_0_0_1px_rgba(37,99,235,.55),0_0_0_4px_rgba(37,99,235,.12),0_12px_32px_-16px_rgba(37,99,235,.45)]")}>
       <Sparkles className={cn("ms-2.5 shrink-0 text-accent", hero ? "size-5" : "size-[18px]")} />
       <label htmlFor="home-prompt" className="sr-only">Describe the website you want</label>
       <input id="home-prompt" name="prompt" autoFocus={autoFocus} required minLength={8} maxLength={4000} autoComplete="off"

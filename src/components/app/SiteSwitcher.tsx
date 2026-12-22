@@ -15,7 +15,7 @@ export type SwitcherSite = { id: string; name: string; slug: string; status: str
 
 /** A steady colour for each website, so they're easy to tell apart at a glance. */
 const TINTS = [
-  ["#ddf1eb", "#0a5247"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
+  ["#dbe8fe", "#1e40af"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
   ["#fce7f3", "#9d174d"], ["#ffedd5", "#9a3412"], ["#e0e7ff", "#3730a3"], ["#ccfbf1", "#115e59"],
 ];
 function tint(id: string) {

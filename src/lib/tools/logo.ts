@@ -27,7 +27,7 @@ export const LOGO_FONTS = [
 export type LogoFontId = (typeof LOGO_FONTS)[number]["id"];
 
 export const LOGO_PALETTES = [
-  { id: "ink", label: "Ink", text: "#12201d", accent: "#0d6b5e", bg: "#ffffff" },
+  { id: "ink", label: "Ink", text: "#0f172a", accent: "#1d4ed8", bg: "#ffffff" },
   { id: "forest", label: "Forest", text: "#1f3b2c", accent: "#2f855a", bg: "#f6f3ea" },
   { id: "ocean", label: "Ocean", text: "#0b2545", accent: "#1d7fd1", bg: "#ffffff" },
   { id: "terracotta", label: "Terracotta", text: "#3d2418", accent: "#c8553d", bg: "#fbf5ef" },
@@ -60,7 +60,7 @@ export type LogoConfig = {
 
 export const DEFAULT_LOGO: LogoConfig = {
   name: "Hazel & Oak", tagline: "Coffee house", icon: "coffee", layout: "side", shape: "circle",
-  font: "poppins-700", tagFont: "inter-500", text: "#12201d", accent: "#0d6b5e", bg: "#ffffff", transparent: false, upper: false, spacing: 0,
+  font: "poppins-700", tagFont: "inter-500", text: "#0f172a", accent: "#1d4ed8", bg: "#ffffff", transparent: false, upper: false, spacing: 0,
 };
 
 export type FontSet = (id: LogoFontId) => Font | undefined;
@@ -129,8 +129,8 @@ export function renderLogo(c: LogoConfig, fonts: FontSet): { svg: string; width:
   const nf = fonts(c.font);
   const tf = fonts(c.tagFont) ?? nf;
   if (!nf || !tf) return { svg: "", width: 0, height: 0 };
-  const text = safeColour(c.text, "#12201d");
-  const accent = safeColour(c.accent, "#0d6b5e");
+  const text = safeColour(c.text, "#0f172a");
+  const accent = safeColour(c.accent, "#1d4ed8");
   const bg = safeColour(c.bg, "#ffffff");
   const name = (c.upper ? c.name.toUpperCase() : c.name).trim() || "Your business";
   const tag = c.tagline.trim();
@@ -208,7 +208,7 @@ export function renderLogo(c: LogoConfig, fonts: FontSet): { svg: string; width:
 
 /** Just the symbol (icon or initials) on a solid shape, as a square: for profile pictures and favicons. */
 export function renderMark(c: LogoConfig, fonts: FontSet, size = 512) {
-  const accent = safeColour(c.accent, "#0d6b5e");
+  const accent = safeColour(c.accent, "#1d4ed8");
   const bg = safeColour(c.bg, "#ffffff");
   const cfg: LogoConfig = { ...c, shape: c.shape === "none" ? "rounded" : c.shape, layout: c.layout === "monogram" ? "monogram" : "side" };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${mark(cfg, fonts, 0, 0, size, accent, bg)}</svg>`;

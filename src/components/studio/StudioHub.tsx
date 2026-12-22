@@ -21,7 +21,7 @@ export function StudioHub({ mediaReady }: { mediaReady: boolean }) {
   return (
     <div className="animate-fade-up">
       <section className="relative overflow-hidden rounded-[28px] bg-[#0b0a1a] px-5 py-8 text-white shadow-card sm:px-10 sm:py-12">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_10%_0%,rgba(236,72,153,.45),transparent_60%),radial-gradient(50%_70%_at_95%_10%,rgba(34,211,238,.35),transparent_60%),radial-gradient(60%_60%_at_60%_120%,rgba(124,58,237,.55),transparent_60%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_10%_0%,rgba(236,72,153,.45),transparent_60%),radial-gradient(50%_70%_at_95%_10%,rgba(34,211,238,.35),transparent_60%),radial-gradient(60%_60%_at_60%_120%,rgba(37,99,235,.55),transparent_60%)]" />
         <div className="relative max-w-2xl">
           <p className="text-[12.5px] font-semibold uppercase tracking-[.14em] text-white/70">AI Studio</p>
           <h1 className="mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[2.6rem]">Make anything your business needs</h1>

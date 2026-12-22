@@ -13,21 +13,21 @@ function IdeaCard({ idea, saved, onSave }: { idea: Idea; saved: boolean; onSave:
         <h3 className="text-[1.15rem] font-semibold leading-snug tracking-[-0.02em]">{idea.title}</h3>
         <HeartButton on={saved} onClick={onSave} name={idea.title} />
       </div>
-      <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#44524e]">{idea.what}</p>
-      <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-medium text-[#44524e]">
+      <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#475569]">{idea.what}</p>
+      <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-medium text-[#475569]">
         <span className="inline-flex items-center gap-1 rounded-full bg-[#f3f1ec] px-2.5 py-1"><PoundSterling className="size-3" />{BUDGET_LABEL[idea.budget]}</span>
         {idea.where.map((w) => <span key={w} className="inline-flex items-center gap-1 rounded-full bg-[#f3f1ec] px-2.5 py-1"><MapPin className="size-3" />{WHERE_LABEL[w]}</span>)}
         {idea.sideHustle && <span className="inline-flex items-center gap-1 rounded-full bg-[#f3f1ec] px-2.5 py-1"><Clock className="size-3" />Can start part-time</span>}
       </div>
       <details className="group mt-3">
-        <summary className="cursor-pointer list-none text-[13.5px] font-semibold text-[#0d6b5e] marker:hidden">How to start <span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></summary>
+        <summary className="cursor-pointer list-none text-[13.5px] font-semibold text-[#1d4ed8] marker:hidden">How to start <span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></summary>
         <ol className="mt-2 list-decimal space-y-1 ps-5 text-[14px] leading-relaxed text-[#2b2938]">{idea.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-        <p className="mt-2 flex gap-2 text-[13.5px] leading-relaxed text-[#44524e]"><Globe className="mt-0.5 size-4 shrink-0" /><span><b>Your website needs:</b> {idea.site}</span></p>
+        <p className="mt-2 flex gap-2 text-[13.5px] leading-relaxed text-[#475569]"><Globe className="mt-0.5 size-4 shrink-0" /><span><b>Your website needs:</b> {idea.site}</span></p>
         {idea.note && <p className="mt-2 flex gap-2 rounded-xl bg-[#fff7e6] p-2.5 text-[13px] leading-relaxed text-[#7a4b00]"><AlertCircle className="mt-0.5 size-4 shrink-0" />{idea.note}</p>}
       </details>
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-[13px] font-semibold">
-        <a className="inline-flex items-center gap-1 text-[#12201d] hover:underline" href={createHref(`A website for a new ${idea.title.toLowerCase()} business. ${idea.site}`)}>Build a website for this<ArrowRight className="size-3.5" /></a>
-        <a className="text-[#0d6b5e] hover:underline" href={toolHref("business-name-generator", { q: idea.title.toLowerCase() })}>Name ideas</a>
+        <a className="inline-flex items-center gap-1 text-[#0f172a] hover:underline" href={createHref(`A website for a new ${idea.title.toLowerCase()} business. ${idea.site}`)}>Build a website for this<ArrowRight className="size-3.5" /></a>
+        <a className="text-[#1d4ed8] hover:underline" href={toolHref("business-name-generator", { q: idea.title.toLowerCase() })}>Name ideas</a>
       </div>
     </article>
   );
@@ -51,7 +51,7 @@ export function IdeasGenerator() {
   return (
     <div>
       <div className={card}>
-        <p className="text-[13.5px] font-semibold text-[#2b2938]">What are you interested in? <span className="font-normal text-[#6b7875]">(pick any)</span></p>
+        <p className="text-[13.5px] font-semibold text-[#2b2938]">What are you interested in? <span className="font-normal text-[#64748b]">(pick any)</span></p>
         <div className="mt-2 flex flex-wrap gap-2">{IDEA_INTERESTS.map((x) => <Chip key={x.id} on={interests.includes(x.id)} onClick={() => setInterests((v) => (v.includes(x.id) ? v.filter((y) => y !== x.id) : [...v, x.id]))}>{x.label}</Chip>)}</div>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1.5"><span className="text-[13.5px] font-semibold text-[#2b2938]">Budget to start</span>
@@ -64,16 +64,16 @@ export function IdeasGenerator() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" className={primaryBtn} onClick={() => setSeed(Math.floor(Math.random() * 1e9) + 1)}><Dices className="size-4" />Shuffle ideas</button>
-          <span className="text-[13.5px] text-[#6b7875]" aria-live="polite">{`${list.length} ideas match`}</span>
+          <span className="text-[13.5px] text-[#64748b]" aria-live="polite">{`${list.length} ideas match`}</span>
         </div>
       </div>
 
-      {fav.length > 0 && <p className="mt-5 text-[13.5px] text-[#6b7875]">{`${saved.items.length} saved in this browser. Saved ideas are shown first.`}</p>}
+      {fav.length > 0 && <p className="mt-5 text-[13.5px] text-[#64748b]">{`${saved.items.length} saved in this browser. Saved ideas are shown first.`}</p>}
       {list.length ? (
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[...fav, ...list.filter((x) => !saved.has(x.id))].map((x) => <IdeaCard key={x.id} idea={x} saved={saved.has(x.id)} onSave={() => saved.toggle(x.id)} />)}
         </div>
-      ) : <p className="mt-5 rounded-2xl bg-[#f6f5f2] p-5 text-[15px] text-[#44524e]">No ideas match all of those. Try removing a filter.</p>}
+      ) : <p className="mt-5 rounded-2xl bg-[#f6f5f2] p-5 text-[15px] text-[#475569]">No ideas match all of those. Try removing a filter.</p>}
 
       <NextSteps
         title={top ? `Ready to test your idea? Get ${top.title.toLowerCase()} online this week.` : "Ready to test your idea? Put it online this week."}

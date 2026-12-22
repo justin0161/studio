@@ -20,7 +20,7 @@ export default async function GatePage({ searchParams }: { searchParams: Promise
           <label htmlFor="gate-password" className="sr-only">Password</label>
           <input
             id="gate-password" name="password" type="password" required autoFocus autoComplete="current-password"
-            className="h-12 w-full rounded-xl bg-white px-4 text-[16px] text-[#12201d] outline-none ring-2 ring-transparent focus:ring-[#8076d1]"
+            className="h-12 w-full rounded-xl bg-white px-4 text-[16px] text-[#0f172a] outline-none ring-2 ring-transparent focus:ring-[#8076d1]"
             placeholder="Password"
           />
           {sp.error ? <p role="alert" className="text-sm text-[#fca5a5]">That password isn&apos;t right. Try again.</p> : null}

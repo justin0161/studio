@@ -114,12 +114,19 @@ export function TeamChat(props: Props) {
   const m = memberOf(open);
   const grad = `linear-gradient(135deg, ${m.colors.from}, ${m.colors.to})`;
   const iconBtn = "flex size-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-soft hover:text-ink";
+  // With the team off, the full-page chat is just you and Maxxe: a big mascot, bubbles and one box.
+  const simple = !desk && !TEAM_ON;
 
   return (
     <section aria-label={`Chat with ${m.name}`} id="chat"
-      className={cn("flex scroll-mt-20 flex-col overflow-hidden rounded-[24px] bg-panel shadow-card ring-1 ring-line", desk ? "mb-6" : "", props.className ?? (desk ? "" : "h-[calc(100dvh-13.5rem)] min-h-[480px]"))}
+      className={cn("flex scroll-mt-20 flex-col overflow-hidden", simple ? "" : "rounded-[24px] bg-panel shadow-card ring-1 ring-line", desk ? "mb-6" : "", props.className ?? (desk ? "" : "h-[calc(100dvh-13.5rem)] min-h-[480px]"))}
       style={desk ? { background: `linear-gradient(180deg, ${m.colors.soft}, var(--color-panel, #fff) 120px)` } : undefined}>
       {/* Header */}
+      {simple ? (thread.length > 0 && props.canEdit && (
+        <div className="flex justify-end px-1">
+          <button type="button" onClick={clear} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-ink-3 transition hover:bg-soft hover:text-ink"><Trash2 className="size-3.5" />New chat</button>
+        </div>
+      )) : (
       <header className={cn("flex items-center gap-3 px-3 py-2.5 sm:px-4", !folded && "border-b border-line")}>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full p-[2.5px]" style={{ background: grad }}>
           <span className="flex size-full items-center justify-center overflow-hidden rounded-full" style={{ background: m.colors.soft }}>
@@ -138,20 +145,34 @@ export function TeamChat(props: Props) {
           </button>
         )}
       </header>
+      )}
 
       {/* Messages */}
       {!folded && (
         <div id={`chat-log-${open}`} ref={scroller} aria-live="polite"
           className={cn("min-h-0 overflow-y-auto px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : "flex-1")}>
-          {!desk && (
+          {simple ? (
+            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2" : "pt-[8vh]")}>
+              <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-48 sm:size-56")} />
+              {!thread.length && <>
+                <h2 className="mt-2 text-[1.75rem] font-bold tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}`}</h2>
+                <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">Tell me what you&apos;d like on your website, or ask me anything. I&apos;ll do the rest.</p>
+              </>}
+            </div>
+          ) : !desk && (
             <div className="flex flex-col items-center pb-4 pt-2 text-center">
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-24" />
               <p className="mt-1 text-[15px] font-bold">{m.name}</p>
               <p className="text-[12.5px] text-ink-3">{TEAM_ON ? `${m.title} · ${m.nickname}` : "Your website helper. Ask me anything."}</p>
             </div>
           )}
-          <Runs member={open} items={[{ id: "intro", member: open, role: "employee", body: INTRO[open], card: null, created_at: thread[0]?.created_at ?? new Date().toISOString() }, ...thread]} props={props} />
-          {busy && (
+          {simple ? <Bubbles member={open} items={thread} props={props} /> : <Runs member={open} items={[{ id: "intro", member: open, role: "employee", body: INTRO[open], card: null, created_at: thread[0]?.created_at ?? new Date().toISOString() }, ...thread]} props={props} />}
+          {busy && simple && (
+            <div className="mt-3 flex items-end gap-2">
+              <span className="inline-flex gap-1 rounded-[20px] rounded-bl-md bg-soft px-4 py-3.5">{[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
+            </div>
+          )}
+          {busy && !simple && (
             <div className="mt-4">
               <p className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: m.colors.rim }}>{m.name}</p>
               <div className="mt-1 flex items-center gap-2 border-s-[3px] ps-3" style={{ borderColor: m.colors.rim }}>
@@ -173,22 +194,22 @@ export function TeamChat(props: Props) {
           </div>
         </div>
       ) : (
-        <div className={cn("px-3 pb-3 pt-2 sm:px-4", !folded && "border-t border-line")}>
+        <div className={cn("px-3 pb-3 pt-2 sm:px-4", !folded && !simple && "border-t border-line")}>
           {error && <p role="alert" className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-800 ring-1 ring-red-200">{error}</p>}
-          <div className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-            {CHIPS[open].map((c) => (
+          {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
+            {(simple ? CHIPS[open].slice(0, 6) : CHIPS[open]).map((c) => (
               <button key={c} type="button" onClick={() => send(c)} disabled={busy || !props.canEdit}
-                className="shrink-0 rounded-full bg-soft px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 ring-1 ring-inset ring-line/60 transition hover:text-ink disabled:opacity-50">{c}</button>
+                className={cn("shrink-0 rounded-full font-semibold transition disabled:opacity-50", simple ? "bg-panel px-3.5 py-2 text-[13.5px] text-ink-2 shadow-card hover:text-accent" : "bg-soft px-3 py-1.5 text-[12.5px] text-ink-2 ring-1 ring-inset ring-line/60 hover:text-ink")}>{c}</button>
             ))}
-          </div>
-          <form onSubmit={(ev) => { ev.preventDefault(); send(text); }} className="flex items-end gap-2">
+          </div>}
+          <form onSubmit={(ev) => { ev.preventDefault(); send(text); }} className={cn("flex items-end gap-2", simple && "rounded-[28px] bg-panel p-1.5 shadow-lift ring-1 ring-line focus-within:ring-accent/40")}>
             <label htmlFor={`chat-text-${open}`} className="sr-only">{`Message ${m.name}`}</label>
             <textarea id={`chat-text-${open}`} ref={input} value={text} onChange={(ev) => setText(ev.target.value)} rows={1} maxLength={4000}
               onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); send(text); } }}
               disabled={!props.canEdit} placeholder={props.canEdit ? `Message ${m.name}` : "You have view-only access"}
-              className="max-h-36 min-h-11 flex-1 resize-none rounded-[22px] bg-soft px-4 py-2.5 text-[15px] outline-none transition placeholder:text-ink-3 focus:ring-2 focus:ring-accent/30" />
+              className={cn("max-h-36 min-h-11 flex-1 resize-none px-4 py-2.5 text-[15px] outline-none transition placeholder:text-ink-3", simple ? "bg-transparent" : "rounded-[22px] bg-soft focus:ring-2 focus:ring-accent/30")} />
             <button type="submit" disabled={!text.trim() || busy || !props.canEdit} aria-label="Send"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow transition disabled:opacity-40" style={{ background: grad }}>
+              className={cn("flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow transition disabled:opacity-40", simple && "bg-accent hover:bg-accent-strong")} style={simple ? undefined : { background: grad }}>
               <ArrowUp className="size-5" />
             </button>
           </form>
@@ -199,6 +220,29 @@ export function TeamChat(props: Props) {
 }
 
 /* ------------------------------------------------------------------ messages, Snapchat style: a name, a coloured line */
+
+/** Simple chat bubbles: yours on the right in the brand colour, Maxxe's on the left. */
+function Bubbles({ items, props }: { member: MemberId; items: ChatMessage[]; props: Props }) {
+  return (
+    <div className="space-y-2.5">
+      {items.map((msg) => {
+        const mine = msg.role === "user";
+        return (
+          <div key={msg.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+            <div className={cn("max-w-[85%]", mine ? "items-end" : "items-start")}>
+              {msg.body && (
+                <p className={cn("whitespace-pre-line break-words px-4 py-2.5 text-[15px] leading-relaxed", mine ? "rounded-[20px] rounded-br-md bg-accent text-white" : "rounded-[20px] rounded-bl-md bg-soft text-ink")}>
+                  <Rich text={msg.body} />
+                </p>
+              )}
+              {msg.card && <div className="mt-2"><Card card={msg.card} props={props} /></div>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function Runs({ member, items, props }: { member: MemberId; items: ChatMessage[]; props: Props }) {
   const m = memberOf(member);

@@ -32,23 +32,23 @@ const FAQ = [
 export default function ToolsIndex() {
   const first = LAUNCH_TOOLS[0];
   return (
-    <div className="min-h-dvh bg-white text-[#12201d]">
+    <div className="min-h-dvh bg-white text-[#0f172a]">
       <VisitBeacon />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: TITLE, itemListElement: LAUNCH_TOOLS.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: TOOL_INFOS.find((x) => x.slug === t.slug)?.name ?? t.name, url: marketingHref(`/tools/${t.slug}`) })) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       <MarketingHeader section={{ label: "Free tools", href: marketingHref("/tools") }} />
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
-          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0d6b5e]"><Rocket className="size-4" />Free tools · No sign-up</p>
+          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1d4ed8]"><Rocket className="size-4" />Free tools · No sign-up</p>
           <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Free AI Business Launch Centre</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#44524e]">Everything you need to start a business, in order: find an idea, name it, build a brand, get online and get found. Every tool is free, works on your phone and links to the next step.</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#475569]">Everything you need to start a business, in order: find an idea, name it, build a brand, get online and get found. Every tool is free, works on your phone and links to the next step.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={marketingHref(`/tools/${first.slug}`)} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#12201d] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Start with step 1<ArrowRight className="size-4" /></a>
+            <a href={marketingHref(`/tools/${first.slug}`)} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0f172a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Start with step 1<ArrowRight className="size-4" /></a>
             <a href={appHref("/app/create")} className="inline-flex h-12 items-center gap-2 rounded-full border border-black/[.12] px-6 text-[15px] font-semibold transition hover:border-black/30">Build a free website</a>
           </div>
           <ol className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {LAUNCH_STAGES.map((s) => (
-              <li key={s.id}><a href={`#stage-${s.id}`} className="block h-full rounded-2xl bg-[#f6f5f2] px-4 py-3 transition hover:bg-[#efede8]"><span className="text-[12px] font-semibold text-[#6b7875]">{`Stage ${s.step}`}</span><span className="block text-[15px] font-semibold">{s.title}</span></a></li>
+              <li key={s.id}><a href={`#stage-${s.id}`} className="block h-full rounded-2xl bg-[#f6f5f2] px-4 py-3 transition hover:bg-[#efede8]"><span className="text-[12px] font-semibold text-[#64748b]">{`Stage ${s.step}`}</span><span className="block text-[15px] font-semibold">{s.title}</span></a></li>
             ))}
           </ol>
         </section>
@@ -63,8 +63,8 @@ export default function ToolsIndex() {
             <div className="mt-6 divide-y divide-black/[.07] border-y border-black/[.07]">
               {FAQ.map((f) => (
                 <details key={f.q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#6b7875] transition group-open:rotate-180" /></summary>
-                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#44524e]">{f.a}</p>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#64748b] transition group-open:rotate-180" /></summary>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#475569]">{f.a}</p>
                 </details>
               ))}
             </div>

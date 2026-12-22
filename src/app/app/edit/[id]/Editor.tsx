@@ -77,7 +77,7 @@ function useHistoryState(initial: SiteDoc) {
 
 /** A little burst of colour for big moments (deterministic, so it renders the same on every pass). */
 function Confetti() {
-  const colours = ["#0b6357", "#2bb39b", "#16140f", "#f5b041", "#0f8a5f", "#e8e4da"];
+  const colours = ["#1d4ed8", "#60a5fa", "#16140f", "#f5b041", "#0f8a5f", "#e8e4da"];
   return (
     <div aria-hidden className="pointer-events-none absolute left-1/2 top-16 z-10">
       {Array.from({ length: 36 }, (_, i) => {
@@ -377,13 +377,13 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
                   </span>
                   <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}
                     style={{ ...unzoom, top: i === 0 ? firstOffset : 12 }}>
-                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#2bb39b] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
+                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#60a5fa] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
                     <span className="mx-0.5 h-4 w-px bg-white/15" />
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 hover:text-red-300" onClick={() => removeSection(s.id)} title="Delete" aria-label="Delete section"><Trash2 className="size-3.5" /></button>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} style={unzoom} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(11,99,87,.7)] group-hover/sec:flex">
+                  <button onClick={(e) => { e.stopPropagation(); setAdding(i + 1); }} style={unzoom} className="absolute -bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(29,78,216,.7)] group-hover/sec:flex">
                     <Plus className="size-3.5" /> Add section
                   </button>
                 </>
@@ -538,7 +538,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
         <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#2bb39b]"><Sparkles className="size-4" /></span>
+              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#60a5fa]"><Sparkles className="size-4" /></span>
               <span className="min-w-0 flex-1 font-medium">{compare ? "This is your page before" : "This is a preview"}</span>
               <button onClick={() => setCompare((c) => !c)} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">{compare ? "Show the change" : "Show before"}</button>
               <button onClick={discardProposal} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
@@ -552,7 +552,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#2bb39b] text-white" : "text-white/75")}>
+            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#60a5fa] text-white" : "text-white/75")}>
               <t.icon className="size-4" />{t.label}
             </button>
           ))}
@@ -576,7 +576,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {SECTION_TYPES.map((t) => (
-              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-start transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(11,99,87,.4)]">
+              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-start transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(29,78,216,.4)]">
                 {(() => { const m = SECTION_ICON[t]; return <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>; })()}
                 <span>
                   <span className="block text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</span>
@@ -621,7 +621,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
         <Modal onClose={() => setWelcome(false)} className="max-w-lg overflow-visible p-0">
           <Confetti />
           <div className="overflow-hidden rounded-[24px]">
-            <div className="relative bg-gradient-to-br from-[#14120e] via-accent to-[#2bb39b] px-7 pb-7 pt-9 text-white">
+            <div className="relative bg-gradient-to-br from-[#14120e] via-accent to-[#60a5fa] px-7 pb-7 pt-9 text-white">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15 animate-pop"><PartyPopper className="size-6" /></span>
               <p className="mt-5 text-[1.7rem] font-semibold leading-tight tracking-[-0.02em]">{doc.brand.name} is ready</p>
               <p className="mt-1.5 text-[15px] text-white/75">We built {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}: {doc.pages.map((p) => p.title).join(", ")}.</p>

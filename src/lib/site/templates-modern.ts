@@ -319,7 +319,7 @@ export const MODERN_TEMPLATES: Template[] = [
     "Advice that moves your business forward", "Corporate finance, transactions and growth advice for ambitious mid-sized companies across the UK."),
   m("cornerstone-surveyors", "Cornerstone Surveyors", "professional", "Trustworthy soft", "soft", "split", "lively", ["#475569", "#f7f8fa", "#141a22"], ["plus-jakarta", "inter"], "md", [], "Oxford", ["one page", "surveyors", "property"],
     "Know exactly what you're buying", "RICS home surveys, valuations and party wall advice, with clear reports written for people, not just lenders."),
-  m("nova-general", "Nova & Co.", "general", "Fresh gradient", "bold", "gradient", "lively", ["#14a088", "#0f0d16", "#f0edf8"], ["bricolage", "inter"], "lg", ["services", "about", "contact"], "Birmingham", ["small business", "services"],
+  m("nova-general", "Nova & Co.", "general", "Fresh gradient", "bold", "gradient", "lively", ["#3b82f6", "#0f0d16", "#f0edf8"], ["bricolage", "inter"], "lg", ["services", "about", "contact"], "Birmingham", ["small business", "services"],
     "A small business with big ambitions", "Friendly, reliable service from a local team who care about getting the details right and keeping you happy."),
   m("harbour-and-hill", "Harbour & Hill", "general", "Calm editorial", "editorial", "editorial", "cinematic", ["#2f5d62", "#f7f8f5", "#152224"], ["fraunces", "manrope"], "sm", [], "Bristol", ["one page", "local business"],
     "Local, independent and proud of it", "A small independent business serving Bristol for over a decade, with the kind of service you only get from people who know you."),
