@@ -414,7 +414,7 @@ body {
 
 /* In the dark the team glows: each ghost takes a deeper, richer tint of their own colour and a
    soft halo in it, so the colour still says who's who. Previews inside .theme-light stay as they are. */
-.emp-av[data-emp="caspa"] { --emp-glow: #9b6bff; }
+.emp-av:is([data-emp="caspa"], [data-emp="maxxe"]) { --emp-glow: #9b6bff; }
 .emp-av[data-emp="pip"] { --emp-glow: #34d399; }
 .emp-av[data-emp="bruno"] { --emp-glow: #fbbf24; }
 .emp-av[data-emp="millie"] { --emp-glow: #fb923c; }
@@ -456,7 +456,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   :is(a, button, .group, .emp-host):not(.emp-many):hover .emp-av .emp-act2, .emp-av:hover .emp-act2 { animation: emp-wave2 .6s steps(1) infinite; transition: none; }
   :is(a, button, .group, .emp-host):not(.emp-many):hover .emp-av .emp-bob, .emp-av:hover .emp-bob { animation: var(--emp-act) !important; }
-  .emp-av[data-emp="caspa"] { --emp-act: emp-sway 1.2s ease-in-out infinite; }
+  .emp-av:is([data-emp="caspa"], [data-emp="maxxe"]) { --emp-act: emp-sway 1.2s ease-in-out infinite; }
   .emp-av[data-emp="pip"] { --emp-act: emp-talk .9s ease-in-out infinite; }
   .emp-av[data-emp="bruno"] { --emp-act: emp-tick 1.4s ease-in-out infinite; }
   .emp-av[data-emp="millie"] { --emp-act: emp-send 1.1s cubic-bezier(.3,1.3,.5,1) infinite; }

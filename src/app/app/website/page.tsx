@@ -111,7 +111,7 @@ export default async function WebsiteHome() {
     ? (
       <a href={ext} target="_blank" rel="noopener" aria-label={`Visit ${current.name}`} className="group flex h-full flex-col">
         <p className="mb-3 text-[12.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Your website</p>
-        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#cffafe,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#164e63,transparent_60%)] sm:p-6">
+        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#ede9fe,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#3b0764,transparent_60%)] sm:p-6">
           <span className="block w-full overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,.4)] ring-1 ring-black/[.08]">
             <span className="flex h-8 items-center gap-1.5 border-b border-black/[.06] bg-zinc-50 px-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
@@ -169,8 +169,8 @@ export default async function WebsiteHome() {
 
   const tiles = [
     ext
-      ? { href: setup, icon: Code2, title: "Install code", text: "Connect your website", color: "#0891b2", badge: 0 }
-      : { href: `/app/edit/${id}`, icon: Type, title: "Edit words and photos", text: "Click anything to change it", color: "#0891b2", badge: 0 },
+      ? { href: setup, icon: Code2, title: "Install code", text: "Connect your website", color: "#7428ea", badge: 0 }
+      : { href: `/app/edit/${id}`, icon: Type, title: "Edit words and photos", text: "Click anything to change it", color: "#7428ea", badge: 0 },
     ...(ext ? [] : [ONE_WEBSITE
       ? { href: `/app/edit/${id}?tab=design`, icon: Palette, title: "Change the look", text: "Colours, fonts and style", color: "#7c3aed", badge: 0 }
       : { href: "/app/templates", icon: Palette, title: "Change the look", text: "Try a new theme in one click", color: "#7c3aed", badge: 0 }]),
@@ -186,14 +186,14 @@ export default async function WebsiteHome() {
 
       {/* The website and Maxxe, side by side */}
       <section className="relative overflow-hidden rounded-[28px] bg-panel shadow-card ring-1 ring-line">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,#ecfeff,transparent)] dark:bg-[linear-gradient(180deg,rgba(8,145,178,.14),transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(180deg,#f5f3ff,transparent)] dark:bg-[linear-gradient(180deg,rgba(8,145,178,.14),transparent)]" />
         <div className="relative grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
           <div className="min-w-0">{preview}</div>
           <div className="flex min-w-0 flex-col">
             <div className="flex items-center gap-3">
               <EmployeeAvatar id="maxxe" className="size-16 shrink-0 sm:size-[72px]" />
               <div className="min-w-0">
-                <p className="text-[12.5px] font-semibold text-[#0e7490] dark:text-[#67e8f9]">Maxxe · your web designer</p>
+                <p className="text-[12.5px] font-semibold text-[#5b21b6] dark:text-[#c4b5fd]">Maxxe · your web designer</p>
                 <p className="mt-0.5 text-[15px] leading-snug text-ink-2">{firstName ? `Hi ${firstName}! ` : "Hi! "}{nextStep ? "Here's your website, and what to do next." : "Your website is all set. Ask me for any change."}</p>
               </div>
             </div>
@@ -231,7 +231,7 @@ export default async function WebsiteHome() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[14.5px] font-semibold">{nextStep ? "Getting your website ready" : "Everything's done"}</p>
                   {nextStep
-                    ? <Link href={nextStep.href} className="group mt-0.5 inline-flex max-w-full items-center gap-1 text-[13px] font-medium text-[#0e7490] dark:text-[#67e8f9]"><span className="truncate">Next: {nextStep.title}</span><ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5 rtl:rotate-180" /></Link>
+                    ? <Link href={nextStep.href} className="group mt-0.5 inline-flex max-w-full items-center gap-1 text-[13px] font-medium text-[#5b21b6] dark:text-[#c4b5fd]"><span className="truncate">Next: {nextStep.title}</span><ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5 rtl:rotate-180" /></Link>
                     : <p className="mt-0.5 text-[13px] text-ink-3">Your website is online and working for you.</p>}
                 </div>
               </div>

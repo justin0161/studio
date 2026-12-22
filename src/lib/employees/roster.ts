@@ -117,7 +117,8 @@ export const TEAM: Member[] = [
     traits: "Creative, precise, patient, tidy-minded and happiest when a page looks just right.",
     about: "Maxxe builds and looks after your website. Makes you a new one from a sentence, changes anything you ask in the editor, tries new looks, adds apps like bookings and reviews, and sorts out your web address. Just say what you want.",
     catchphrase: "Leave the pixels to me!",
-    colors: { body: "#dcf6fb", rim: "#0891b2", face: "#155e75", from: "#22d3ee", to: "#0891b2", soft: "#ecfeff" },
+    // The white ghost with the purple rim (the Maxxe logo character).
+    colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
     jobs: [],
     short: "Builds and updates your website",
     today: "Makes your website from a sentence, then changes anything you ask in the editor, with a preview to keep or discard.",

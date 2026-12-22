@@ -16,7 +16,7 @@ export function MaxxeStart({ firstName, canCreate }: { firstName: string; canCre
     <div className="mx-auto max-w-6xl animate-fade-up">
       <header className="flex flex-col items-center text-center">
         <EmployeeAvatar id="maxxe" mood="happy" className="size-20 sm:size-24" />
-        <p className="mt-2 text-[13px] font-semibold text-[#0891b2]">Maxxe, your web designer</p>
+        <p className="mt-2 text-[13px] font-semibold text-[#7428ea]">Maxxe, your web designer</p>
         <h1 className="mt-1.5 max-w-2xl text-[1.9rem] font-semibold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[2.6rem]">
           {firstName ? `Hi ${firstName}! How would you like to start your website?` : "How would you like to start your website?"}
         </h1>
@@ -27,7 +27,7 @@ export function MaxxeStart({ firstName, canCreate }: { firstName: string; canCre
 
       <div className="mt-9 grid gap-4 lg:grid-cols-[1.25fr_1fr_1fr]">
         {/* 1. Maxxe makes it */}
-        <section aria-labelledby="start-ai" className="relative flex flex-col overflow-hidden rounded-[26px] bg-[linear-gradient(150deg,#0e7490_0%,#0891b2_45%,#22d3ee_100%)] p-6 text-white shadow-[0_30px_70px_-30px_rgba(8,145,178,.7)] sm:p-7">
+        <section aria-labelledby="start-ai" className="relative flex flex-col overflow-hidden rounded-[26px] bg-[linear-gradient(150deg,#5b21b6_0%,#7428ea_45%,#9b6bff_100%)] p-6 text-white shadow-[0_30px_70px_-30px_rgba(8,145,178,.7)] sm:p-7">
           <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-white/10 blur-2xl" />
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold ring-1 ring-inset ring-white/25"><Sparkles className="size-3.5" />Easiest · about a minute</span>
           <h2 id="start-ai" className="mt-4 text-[1.45rem] font-semibold leading-tight tracking-[-0.02em]">Ask Maxxe to make it</h2>

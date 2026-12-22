@@ -105,7 +105,7 @@ const PAGE_IDEAS: { text: string; icon: typeof Sparkles }[] = [
 function Avatar({ busy, size = "md" }: { busy?: boolean; size?: "sm" | "md" }) {
   return (
     // Maxxe, the web designer, makes the changes.
-    <span className={cn("relative flex shrink-0 items-center justify-center bg-gradient-to-br from-[#ecfeff] to-[#cffafe] ring-1 ring-inset ring-[#0891b2]/20", size === "md" ? "size-12 rounded-[16px]" : "size-7 rounded-[10px]")}>
+    <span className={cn("relative flex shrink-0 items-center justify-center bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] ring-1 ring-inset ring-[#7428ea]/20", size === "md" ? "size-12 rounded-[16px]" : "size-7 rounded-[10px]")}>
       <EmployeeAvatar id="maxxe" mood={busy ? "happy" : "idle"} still={size === "sm"} className={size === "md" ? "size-11" : "size-[24px]"} />
     </span>
   );
@@ -156,7 +156,7 @@ export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget
           <div className="animate-fade-up">
             <div className="flex flex-col items-center px-2 pt-4 text-center">
               <Avatar busy={busy} />
-              <p className="mt-2 text-[12px] font-semibold text-[#0891b2]">Maxxe, your web designer</p>
+              <p className="mt-2 text-[12px] font-semibold text-[#7428ea]">Maxxe, your web designer</p>
               <p className="mt-1 text-[18px] font-semibold tracking-tight">{target ? `Change the ${target.label} section` : "What would you like to change?"}</p>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-3">Type it below in your own words. You&apos;ll see it first, and nothing changes until you press Keep.</p>
             </div>
