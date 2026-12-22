@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 // Calm, distinct colour pairs for people without a photo, picked from their name so it never changes.
 const TONES: [string, string][] = [
-  ["#6366f1", "#4338ca"], ["#0ea5e9", "#0369a1"], ["#14b8a6", "#0f766e"], ["#22c55e", "#15803d"], ["#f59e0b", "#b45309"],
-  ["#f97316", "#c2410c"], ["#ef4444", "#b91c1c"], ["#8b5cf6", "#6d28d9"], ["#64748b", "#334155"], ["#06b6d4", "#0e7490"],
+  ["#10b981", "#047857"], ["#0ea5e9", "#0369a1"], ["#14b8a6", "#0f766e"], ["#22c55e", "#15803d"], ["#f59e0b", "#b45309"],
+  ["#f97316", "#c2410c"], ["#ef4444", "#b91c1c"], ["#2bb39b", "#0b6357"], ["#64748b", "#334155"], ["#06b6d4", "#0e7490"],
 ];
 
 export function initials(name: string) {

@@ -67,8 +67,8 @@ export function CardMaker() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className={`${card} grid content-start gap-5`}>
           {logo && (
-            <button type="button" onClick={useLogo} className="flex items-center gap-3 rounded-2xl border border-[#3a2fb4]/25 bg-[#f4f2ff] p-3 text-start text-[14px] transition hover:border-[#3a2fb4]/50">
-              <Wand2 className="size-5 shrink-0 text-[#3a2fb4]" /><span><b>{`Use your ${logo.name} logo`}</b><br /><span className="text-[#4a4658]">From the free logo maker, saved in this browser.</span></span>
+            <button type="button" onClick={useLogo} className="flex items-center gap-3 rounded-2xl border border-[#0d6b5e]/25 bg-[#f4f2ff] p-3 text-start text-[14px] transition hover:border-[#0d6b5e]/50">
+              <Wand2 className="size-5 shrink-0 text-[#0d6b5e]" /><span><b>{`Use your ${logo.name} logo`}</b><br /><span className="text-[#44524e]">From the free logo maker, saved in this browser.</span></span>
             </button>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -90,7 +90,7 @@ export function CardMaker() {
             <div className="mt-2 flex flex-wrap gap-2">
               {LOGO_PALETTES.map((p) => (
                 <button key={p.id} type="button" title={p.label} aria-label={`Colours: ${p.label}`} onClick={() => set({ text: p.text, accent: p.accent, bg: p.bg })}
-                  className={`flex h-9 items-center gap-0.5 rounded-full border px-1.5 ${c.accent === p.accent && c.bg === p.bg ? "border-[#151420] ring-2 ring-[#151420]/15" : "border-black/[.12]"}`} style={{ background: p.bg }}>
+                  className={`flex h-9 items-center gap-0.5 rounded-full border px-1.5 ${c.accent === p.accent && c.bg === p.bg ? "border-[#12201d] ring-2 ring-[#12201d]/15" : "border-black/[.12]"}`} style={{ background: p.bg }}>
                   <span className="size-5 rounded-full" style={{ background: p.accent }} /><span className="size-5 rounded-full" style={{ background: p.text }} />
                 </button>
               ))}
@@ -111,7 +111,7 @@ export function CardMaker() {
             {!c.monogram && (
               <div className="mt-2 grid max-h-32 grid-cols-8 gap-1.5 overflow-y-auto rounded-xl border border-black/[.08] bg-white p-2 sm:grid-cols-10">
                 {Object.keys(LOGO_ICONS).map((id) => (
-                  <button key={id} type="button" aria-label={`Icon: ${id.replace(/-/g, " ")}`} aria-pressed={c.icon === id} onClick={() => set({ icon: id })} className={`flex aspect-square items-center justify-center rounded-lg ${c.icon === id ? "bg-[#151420] text-white" : "text-[#2b2938] hover:bg-black/[.06]"}`}>
+                  <button key={id} type="button" aria-label={`Icon: ${id.replace(/-/g, " ")}`} aria-pressed={c.icon === id} onClick={() => set({ icon: id })} className={`flex aspect-square items-center justify-center rounded-lg ${c.icon === id ? "bg-[#12201d] text-white" : "text-[#2b2938] hover:bg-black/[.06]"}`}>
                     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: LOGO_ICONS[id] }} />
                   </button>
                 ))}
@@ -127,8 +127,8 @@ export function CardMaker() {
                 <div className={`overflow-hidden rounded-[10px] shadow-[0_24px_50px_-24px_rgba(17,17,24,.45)] ${flip ? "hidden sm:block" : ""}`}><Svg svg={front.svg} className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" /></div>
                 <div className={`overflow-hidden rounded-[10px] shadow-[0_24px_50px_-24px_rgba(17,17,24,.45)] ${flip ? "" : "hidden sm:block"}`}><Svg svg={back.svg} className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" /></div>
               </div>
-            ) : <div className="flex h-60 items-center justify-center"><Loader2 className="size-6 animate-spin text-[#77748a]" aria-label="Loading fonts" /></div>}
-            <button type="button" onClick={() => setFlip((v) => !v)} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#3a2fb4] sm:hidden"><RotateCw className="size-3.5" />{flip ? "Show the front" : "Show the back"}</button>
+            ) : <div className="flex h-60 items-center justify-center"><Loader2 className="size-6 animate-spin text-[#6b7875]" aria-label="Loading fonts" /></div>}
+            <button type="button" onClick={() => setFlip((v) => !v)} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0d6b5e] sm:hidden"><RotateCw className="size-3.5" />{flip ? "Show the front" : "Show the back"}</button>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className={primaryBtn} disabled={!fonts || !!busy} onClick={() => png("front")}>{busy === "front" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Front (PNG)</button>
@@ -136,7 +136,7 @@ export function CardMaker() {
             <button type="button" className={ghostBtn} disabled={!fonts || !!busy} onClick={sheet}>{busy === "sheet" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}A4 sheet of 10</button>
           </div>
           <label className="mt-3 inline-flex items-center gap-2 text-[14px]"><input type="checkbox" checked={bleed} onChange={(e) => setBleed(e.target.checked)} className="size-4" />Add 3 mm bleed (most print shops ask for this)</label>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-[#77748a]">Files are 300 dpi, print quality. Keep important text away from the edges. The A4 sheet has crop marks for cutting at home. Everything is made in your browser; nothing is uploaded.</p>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-[#6b7875]">Files are 300 dpi, print quality. Keep important text away from the edges. The A4 sheet has crop marks for cutting at home. Everything is made in your browser; nothing is uploaded.</p>
         </div>
       </div>
 

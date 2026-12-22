@@ -59,7 +59,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
   ];
 
   return (
-    <div className="min-h-dvh bg-white text-[#151420]">
+    <div className="min-h-dvh bg-white text-[#12201d]">
       <VisitBeacon />
       {ld.map((x, i) => <JsonLd key={i} data={x} />)}
 
@@ -77,7 +77,7 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
             <h1 className="mx-auto mt-6 max-w-3xl text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.04em] text-balance sm:text-[3.6rem]">{g.h1}</h1>
             <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-white/65">{g.intro}</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <a href={start(primary.path)} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">{primary.label}<ArrowRight className="size-4" /></a>
+              <a href={start(primary.path)} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#12201d] transition hover:bg-white/90">{primary.label}<ArrowRight className="size-4" /></a>
               <a href="#steps" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/80 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">See the steps</a>
             </div>
             <p className="mt-5 text-[13px] text-white/45">Free plan, no card needed</p>
@@ -87,31 +87,31 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
         {/* What's happening */}
         <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`What's happening to ${g.service}`}</h2>
-          <p className="mt-3 max-w-2xl text-[16px] text-[#4a4658]">{g.status}</p>
+          <p className="mt-3 max-w-2xl text-[16px] text-[#44524e]">{g.status}</p>
           <dl className="mt-10 grid gap-4 sm:grid-cols-2">
             {g.facts.map((f) => (
               <div key={f.label} className="rounded-2xl bg-[#f6f5f2] p-6">
-                <dt className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">{f.label}</dt>
+                <dt className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#6b7875]">{f.label}</dt>
                 <dd className="mt-2 text-[15.5px] leading-relaxed text-[#2b2938]">{f.text}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-5 text-[12.5px] text-[#77748a]">{`Based on ${g.service}'s shutdown notice as widely reported. Last checked ${CHECKED}. Check ${g.service}'s own notice for anything that affects your account.`}</p>
+          <p className="mt-5 text-[12.5px] text-[#6b7875]">{`Based on ${g.service}'s shutdown notice as widely reported. Last checked ${CHECKED}. Check ${g.service}'s own notice for anything that affects your account.`}</p>
         </section>
 
         {/* Steps */}
         <section id="steps" className="scroll-mt-10 bg-[#f6f5f2]">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
             <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`How to move from ${g.service} to Maxxe`}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] text-[#4a4658]">Four simple steps, and you can start right now.</p>
+            <p className="mt-3 max-w-2xl text-[16px] text-[#44524e]">Four simple steps, and you can start right now.</p>
             <ol className="mt-10 grid gap-4 lg:grid-cols-2">
               {g.steps.map((s, i) => (
                 <li key={s.title} className="flex gap-5 rounded-2xl bg-white p-6 ring-1 ring-black/[.05] sm:p-7">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#151420] text-[14px] font-semibold text-white">{i + 1}</span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#12201d] text-[14px] font-semibold text-white">{i + 1}</span>
                   <div>
                     <h3 className="text-[17px] font-semibold">{s.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-[#4a4658]">{s.text}</p>
-                    {s.cta && <a href={start(s.cta.path)} className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#151420] underline-offset-4 hover:underline">{s.cta.label}<ArrowRight className="size-4" /></a>}
+                    <p className="mt-2 text-[15px] leading-relaxed text-[#44524e]">{s.text}</p>
+                    {s.cta && <a href={start(s.cta.path)} className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#12201d] underline-offset-4 hover:underline">{s.cta.label}<ArrowRight className="size-4" /></a>}
                   </div>
                 </li>
               ))}
@@ -124,8 +124,8 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
           <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
               <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">What you get with Maxxe</h2>
-              <p className="mt-3 text-[16px] text-[#4a4658]">Everything a small business website needs, in one place, made in the UK. Start free today, with no card needed.</p>
-              <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{primary.label}<ArrowRight className="size-4" /></a>
+              <p className="mt-3 text-[16px] text-[#44524e]">Everything a small business website needs, in one place, made in the UK. Start free today, with no card needed.</p>
+              <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#12201d] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{primary.label}<ArrowRight className="size-4" /></a>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {GETS.map((t) => <li key={t} className="flex gap-3 rounded-2xl p-4 ring-1 ring-black/[.06]"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" strokeWidth={3} /><span className="text-[15px] leading-snug">{t}</span></li>)}
@@ -140,8 +140,8 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
             <div className="mt-8 divide-y divide-black/[.07] border-y border-black/[.07]">
               {g.faq.map((f) => (
                 <details key={f.q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#77748a] transition group-open:rotate-180" /></summary>
-                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#4a4658]">{f.a}</p>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16.5px] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown className="size-5 shrink-0 text-[#6b7875] transition group-open:rotate-180" /></summary>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-[#44524e]">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -153,11 +153,11 @@ export default async function AlternativePage({ params }: { params: Promise<{ sl
           <div className="mx-auto max-w-6xl rounded-[28px] bg-[#100e0b] px-6 py-16 text-center text-white sm:px-12">
             <h2 className="mx-auto max-w-2xl text-[2rem] font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-[2.6rem]">{g.closed ? "Get your business back online today." : `Don't wait for ${g.date}.`}</h2>
             <p className="mx-auto mt-4 max-w-lg text-[16px] text-white/60">Your new website takes minutes. Free to start, no card needed.</p>
-            <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">{primary.label}<ArrowRight className="size-4" /></a>
+            <a href={start(primary.path)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#12201d] transition hover:bg-white/90">{primary.label}<ArrowRight className="size-4" /></a>
           </div>
           {others.length > 0 && (
-            <p className="mx-auto mt-8 max-w-6xl text-center text-[14px] text-[#77748a]">
-              Also moving? {others.map((o) => <Link key={o.slug} href={marketingHref(`/alternatives/${o.slug}`)} className="font-medium text-[#151420] underline-offset-4 hover:underline">{o.service} alternative</Link>)}
+            <p className="mx-auto mt-8 max-w-6xl text-center text-[14px] text-[#6b7875]">
+              Also moving? {others.map((o) => <Link key={o.slug} href={marketingHref(`/alternatives/${o.slug}`)} className="font-medium text-[#12201d] underline-offset-4 hover:underline">{o.service} alternative</Link>)}
             </p>
           )}
         </section>

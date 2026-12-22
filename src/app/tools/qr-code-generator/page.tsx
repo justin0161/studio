@@ -18,9 +18,9 @@ export default function QrToolPage() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Maxxe QR code generator", applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" }, description: T.description }} />
       <section className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-8"><LaunchStepper slug={T.slug} /></section>
       <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10">
-        <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#3a2fb4]">Free tool · No sign-up</p>
+        <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#0d6b5e]">Free tool · No sign-up</p>
         <h1 className="mt-3 max-w-3xl text-[2.2rem] font-semibold leading-[1.07] tracking-[-0.04em] text-balance sm:text-[2.9rem]">{T.title}</h1>
-        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#4a4658]">{T.blurb}</p>
+        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#44524e]">{T.blurb}</p>
         <div className="mt-8"><QrTool /></div>
       </section>
       <ToolExamples slug={T.slug} name={T.name} />

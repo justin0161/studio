@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Blocks, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -92,7 +92,6 @@ const TEAM_ITEMS: Group["items"] = [
 ];
 /** The blog and the enquiries inbox get their own items while there's no AI team to hold them. */
 /** The website on its own, as big as it gets, the way it looks online. */
-const VIEW: Group["items"][number] = { href: "/app/view", label: "Website", icon: Monitor, match: ["/app/view"] };
 const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: Newspaper, match: ["/app/blog", "/app/apps/blog"] };
 const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
 const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: BarChart3, match: ["/app/analytics"] };
@@ -126,14 +125,15 @@ function useNav(props: Props) {
       ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
-        { title: "", items: [HOME, MY_WEBSITES] },
+        { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: Ghost }] },
         // The website you're working on: pick it, then look after it, then grow it.
         ...(current(props)
           ? [
-            { title: "Website", picker: true, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props)] },
+            // The website itself: its home page in the dashboard, the editor, and every website you have.
+            { title: "Website", picker: true, items: [{ ...WEBSITE_ITEMS[0], label: "Home", icon: Home, match: [...WEBSITE_ITEMS[0].match, "/app/view"] }, ...websiteEdit(props), { ...MY_WEBSITES, label: "All websites" }] },
             { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG]), WEBSITE_ITEMS[1]] },
           ]
-          : []),
+          : [{ title: "Website", items: [{ ...MY_WEBSITES, label: "All websites" }] }]),
       ]),
     ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
   ];
@@ -305,6 +305,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="space-y-2 px-3">
+        {/* The website you're working on, then a new one. */}
+        {!ONE_WEBSITE && props.sites.length > 0 && <SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
         <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
       </div>
       </div>
@@ -314,7 +316,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         {groups.map((g, gi) => (
           <div key={gi}>
             {g.title && heading(g.title)}
-            {g.picker && <div className="pb-1.5"><SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} /></div>}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
@@ -376,10 +377,10 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
   if (!top) crumbs.push({ label: "Home" });
-  else if (top === "website") crumbs.push({ label: ONE_WEBSITE ? "My website" : "Overview" });
+  else if (top === "website") crumbs.push({ label: ONE_WEBSITE ? "My website" : "Home" });
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
-  else if (top === "sites") crumbs.push({ label: "My websites" });
+  else if (top === "sites") crumbs.push({ label: "All websites" });
   else if (top === "view") crumbs.push({ label: "Website" });
   else if (top === "create") crumbs.push(ONE_WEBSITE ? { label: "My website", href: "/app/website" } : { label: "My websites", href: "/app/sites" }, { label: "New website" });
   else if (top === "edit") crumbs.push({ label: "My website", href: "/app/website" }, { label: "Edit website" });
@@ -437,7 +438,7 @@ function BrainButton({ count, compact }: { count: number; compact?: boolean }) {
   );
 }
 
-function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "brainCount" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
+function ContentHeader({ sites, templates, brainCount, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "brainCount" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
@@ -561,7 +562,7 @@ export function AppShell(props: Props) {
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
             <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
-              {props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
+              {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>
           )}
@@ -570,7 +571,8 @@ export function AppShell(props: Props) {
 
       <FloatingTips />
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
-      <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />
+      {/* Home is already the Maxxe chat, so the floating helper waits elsewhere. */}
+      {path !== "/app" && <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />}
       <WelcomeIntro firstVisit={props.firstVisit} />
     </div>
   );

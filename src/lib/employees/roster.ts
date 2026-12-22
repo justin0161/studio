@@ -34,7 +34,7 @@ export const CASPA: Member = {
   traits: "Clever, warm, confident, reassuring and resourceful.",
   about: "Morgan knows the business inside out. He understands what the owner wants, makes suggestions, delegates to the right team members and keeps everything moving.",
   catchphrase: "Leave it with me!",
-  colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
+  colors: { body: "#f4f8f6", rim: "#0f7b6c", face: "#073b34", from: "#2bb39b", to: "#0f7b6c", soft: "#e6f4f1" },
   jobs: [],
   short: "Your manager, here to help",
     today: "Answers any question about Maxxe, any time, in the Ask Morgan chat.",
@@ -118,7 +118,7 @@ export const TEAM: Member[] = [
     about: "Maxxe builds and looks after your website. Makes you a new one from a sentence, changes anything you ask in the editor, tries new looks, adds apps like bookings and reviews, and sorts out your web address. Just say what you want.",
     catchphrase: "Leave the pixels to me!",
     // The white ghost with the purple rim (the Maxxe logo character).
-    colors: { body: "#f6f4fb", rim: "#7428ea", face: "#4c1d95", from: "#9b6bff", to: "#7428ea", soft: "#f3edff" },
+    colors: { body: "#f4f8f6", rim: "#0f7b6c", face: "#073b34", from: "#2bb39b", to: "#0f7b6c", soft: "#e6f4f1" },
     jobs: [],
     short: "Builds and updates your website",
     today: "Makes your website from a sentence, then changes anything you ask in the editor, with a preview to keep or discard.",

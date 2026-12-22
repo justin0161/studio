@@ -43,7 +43,7 @@ export type CardConfig = {
 export const DEFAULT_CARD: CardConfig = {
   template: "classic", size: "uk", person: "Alex Morgan", role: "Founder", business: "Hazel & Oak", tagline: "Coffee house",
   phone: "07700 900123", email: "alex@example.com", website: "hazelandoak.caspa.website", address: "12 Market Street, Leeds",
-  icon: "coffee", shape: "circle", monogram: false, font: "poppins-700", bodyFont: "inter-500", text: "#151420", accent: "#3a2fb4", bg: "#ffffff",
+  icon: "coffee", shape: "circle", monogram: false, font: "poppins-700", bodyFont: "inter-500", text: "#12201d", accent: "#0d6b5e", bg: "#ffffff",
 };
 
 /** 3 mm of extra background around the edge for professional printing. */
@@ -59,7 +59,7 @@ function fit(font: Font, text: string, max: number, width: number, spacing = 0) 
 function contrast(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#151420" : "#ffffff";
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#12201d" : "#ffffff";
 }
 
 type Side = { svg: string; width: number; height: number };
@@ -71,9 +71,9 @@ export function renderCard(c: CardConfig, fonts: FontSet, side: "front" | "back"
   const b = bleed ? BLEED : 0;
   if (!hf || !bf) return { svg: "", width: 0, height: 0 };
   const dark = c.template === "dark";
-  const accent = safeColour(c.accent, "#3a2fb4");
+  const accent = safeColour(c.accent, "#0d6b5e");
   const bg = dark ? "#151418" : safeColour(c.bg, "#ffffff");
-  const ink = dark ? "#f4f1ea" : safeColour(c.text, "#151420");
+  const ink = dark ? "#f4f1ea" : safeColour(c.text, "#12201d");
   const soft = dark ? "#b9b4a9" : ink;
   const onAccent = contrast(accent);
   // Rectangles that touch the card's edge grow into the bleed area.

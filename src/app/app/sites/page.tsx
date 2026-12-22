@@ -12,13 +12,13 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { ButtonLink } from "@/components/ui";
-import { FirstRun, PromptBar, START } from "@/components/app/FirstRun";
+import { FirstRun } from "@/components/app/FirstRun";
 import { OpenDashboard } from "@/components/app/OpenDashboard";
 import { getCurrentSite } from "@/lib/current-site";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
-export const metadata: Metadata = { title: "My websites" };
+export const metadata: Metadata = { title: "All websites" };
 
 type Filter = "all" | "live" | "draft" | "archived";
 
@@ -67,7 +67,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
     <div className="animate-fade-up">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">My websites</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">All websites</h1>
           <p className="mt-1 max-w-xl text-[14.5px] text-ink-3">
             {liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."}{" "}
             Each website has its own dashboard, blog, enquiries and apps. Open one to work on it.
@@ -75,7 +75,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
         </div>
         <div className="flex gap-2">
           <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>
-          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />Create New</ButtonLink>
+          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
         </div>
       </div>
 
@@ -182,26 +182,6 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
             {filter === "live" && <Link href={`/app/edit/${firstDraft.id}`} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent hover:underline">Open {firstDraft.name}<ArrowRight className="size-3.5" /></Link>}
           </div>
         )}
-      </div>
-
-      {/* Build another */}
-      <div className="relative mt-12 overflow-hidden rounded-2xl bg-panel p-6 shadow-card sm:p-7">
-        <div aria-hidden className="pointer-events-none absolute -end-24 -top-28 size-[340px] rounded-full bg-[radial-gradient(circle,rgba(130,121,210,.16),transparent_65%)]" />
-        <div className="relative grid items-end gap-5 lg:grid-cols-[1fr_minmax(0,1.3fr)]">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent"><Sparkles className="size-3.5" />Build with AI</p>
-            <h2 className="mt-2 text-[1.3rem] font-semibold tracking-[-0.025em]">Build another website in seconds</h2>
-            <p className="mt-1 max-w-md text-[14px] text-ink-3">Describe the business in a sentence. We design the pages, write the words and choose the photos.</p>
-          </div>
-          <div>
-            <PromptBar />
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-              {START.map((o) => (
-                <Link key={o.href} href={o.href} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 transition hover:text-ink"><o.icon className="size-4" />{o.title}</Link>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
 
     </div>

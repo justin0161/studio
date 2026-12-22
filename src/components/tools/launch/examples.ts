@@ -176,7 +176,7 @@ const EXAMPLES: Record<string, () => ToolExample[]> = {
   },
   "colour-contrast-checker": () => [
     { business: "Pale grey text on white", input: [{ label: "Text", value: "#9a9aa6" }, { label: "Background", value: "#ffffff" }], output: ratio("#9a9aa6", "#ffffff"), note: "A very common problem. Hard to read on a phone outdoors." },
-    { business: "Dark grey text on white", input: [{ label: "Text", value: "#4a4658" }, { label: "Background", value: "#ffffff" }], output: ratio("#4a4658", "#ffffff") },
+    { business: "Dark grey text on white", input: [{ label: "Text", value: "#44524e" }, { label: "Background", value: "#ffffff" }], output: ratio("#44524e", "#ffffff") },
     { business: "White text on a brand orange button", input: [{ label: "Text", value: "#ffffff" }, { label: "Background", value: "#f2a516" }], output: ratio("#ffffff", "#f2a516"), note: "Try dark text on light brand colours instead." },
   ],
   "local-business-schema-generator": () => [

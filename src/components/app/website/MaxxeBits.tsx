@@ -30,7 +30,7 @@ export function SitePreview({ site, address, href, label, cta }: { site: ReactNo
           ))}
         </div>
       </div>
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#ede9fe,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#e0e7ff,transparent_55%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#3b0764,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#312e81,transparent_55%)] sm:p-6">
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#ddf1eb,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#e0e7ff,transparent_55%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#073b34,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#0a4a41,transparent_55%)] sm:p-6">
         {phone ? (
           <Link href={href} aria-label={label} className="group relative block w-[min(58vw,232px)] rounded-[34px] bg-zinc-950 p-[7px] shadow-[0_30px_60px_-20px_rgba(15,23,42,.45)] ring-1 ring-white/10">
             <span className="absolute left-1/2 top-[13px] z-20 h-[18px] w-[64px] -translate-x-1/2 rounded-full bg-black" />
@@ -70,7 +70,7 @@ export function CopyLink({ url }: { url: string }) {
 }
 
 /** A ring that fills as the steps get done. */
-export function ProgressRing({ done, total, color = "#7428ea", size = 64 }: { done: number; total: number; color?: string; size?: number }) {
+export function ProgressRing({ done, total, color = "#0f7b6c", size = 64 }: { done: number; total: number; color?: string; size?: number }) {
   const r = 26, c = 2 * Math.PI * r, part = total ? done / total : 0;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }} role="img" aria-label={`${done} of ${total} done`}>

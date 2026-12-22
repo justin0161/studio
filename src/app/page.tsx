@@ -92,15 +92,15 @@ function UkFlag() {
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
-    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(90,72,224,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(57,48,144,.45)] focus-within:shadow-[0_0_0_2px_#5a48e0,0_24px_60px_-24px_rgba(57,48,144,.45)]"}`}>
+    <form action={appHref("/app/create")} method="get" className={`group relative flex w-full max-w-xl items-center gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(15,123,108,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(9,70,62,.45)] focus-within:shadow-[0_0_0_2px_#0f7b6c,0_24px_60px_-24px_rgba(9,70,62,.45)]"}`}>
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
       <input
         id={id} name="prompt" required minLength={8} maxLength={4000} autoComplete="off"
         placeholder="Describe your business, e.g. a bakery in Brighton…"
-        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#151420] outline-none placeholder:text-[#8a8796]"
+        className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#12201d] outline-none placeholder:text-[#8a8796]"
       />
-      <button aria-label={cta ?? "Build my website"} className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#151420] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938] ${cta ? "w-full sm:w-auto" : ""}`}>
+      <button aria-label={cta ?? "Build my website"} className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#12201d] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938] ${cta ? "w-full sm:w-auto" : ""}`}>
         <span className={cta ? "" : "hidden sm:inline"}>{cta ?? "Build my website"}</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -112,7 +112,7 @@ function HeroGhost({ className }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
       <div className="hero-ghost relative">
-        <div className="absolute inset-[18%] rounded-full bg-[#7428ea] opacity-20 blur-[80px]" />
+        <div className="absolute inset-[18%] rounded-full bg-[#0f7b6c] opacity-20 blur-[80px]" />
         <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
           <path d={GHOST_PATH} fill="#ffffff" stroke={LOGO_PURPLE} strokeWidth="44" strokeLinejoin="round" strokeLinecap="round" />
           <g className="hero-ghost-eyes" fill={LOGO_PURPLE}>
@@ -144,7 +144,7 @@ export default async function Home() {
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
   return (
-    <div className="mk-page min-h-dvh bg-white text-[#151420]">
+    <div className="mk-page min-h-dvh bg-white text-[#12201d]">
       {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
       <InlineScript html={pageThemeBootScript()} />
       <ThemeScope />
@@ -153,25 +153,25 @@ export default async function Home() {
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo className="text-[17px] sm:text-[19px]" /></Link>
-          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#4a4658] xl:flex">
+          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#44524e] xl:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#151420]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#151420]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#12201d]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#12201d]">About</Link>
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
-            <ThemeToggle className="hidden size-10 rounded-full sm:flex text-[#4a4658] hover:bg-black/[.05] hover:text-[#151420]" />
-            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#4a4658] hover:text-[#151420] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#151420] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <ThemeToggle className="hidden size-10 rounded-full sm:flex text-[#44524e] hover:bg-black/[.05] hover:text-[#12201d]" />
+            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#44524e] hover:text-[#12201d] sm:inline-flex">Log in</a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#12201d] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
-              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#151420] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#12201d] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 <TeamMenuList />
                 <div className="my-1 border-t border-black/[.06]" />
                 {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
                 <Link href={marketingHref("/about")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">About</Link>
-                <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#77748a]">Resources</p>
+                <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#6b7875]">Resources</p>
                 {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block rounded-xl px-4 py-2.5 text-[15px] font-medium hover:bg-[#f4f2ee]">{r.label}</a>)}
                 <div className="my-1 border-t border-black/[.06]" />
                 <a href={loginHref} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
@@ -183,30 +183,30 @@ export default async function Home() {
       </header>
 
       {/* ------------------------------------------------------------ hero: Maxxe */}
-      <section className="bg-[linear-gradient(180deg,#f7f6ff_0%,#ffffff_75%)]">
-        <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#151420] sm:px-8 sm:pb-24 sm:pt-16">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
+      <section className="bg-[linear-gradient(180deg,#f3f8f6_0%,#ffffff_75%)]">
+        <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#12201d] sm:px-8 sm:pb-24 sm:pt-16">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(15,123,108,.14),transparent_70%)]" />
 
           {/* British-made: said plainly, with nothing claimed beyond what's true */}
-          <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2b2938] shadow-[0_6px_20px_-12px_rgba(57,48,144,.5)] ring-1 ring-black/[.06]">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2b2938] shadow-[0_6px_20px_-12px_rgba(9,70,62,.5)] ring-1 ring-black/[.06]">
             <UkFlag />Made in the UK, for UK businesses
           </p>
           <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Describe your business in one sentence. Maxxe writes the words, picks the photos and designs every page. Then change anything by clicking on it, or just ask.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#44524e]">Describe your business in one sentence. Maxxe writes the words, picks the photos and designs every page. Then change anything by clicking on it, or just ask.</p>
 
           {/* Maxxe leans on the box and says hello, right where you type */}
           <div className="relative mx-auto mt-24 w-full max-w-xl sm:mt-28">
             <div className="emp-host pointer-events-none absolute bottom-[calc(100%-14px)] start-2 z-10 flex items-end gap-2 sm:start-4">
               <EmployeeAvatar id="maxxe" mood="happy" className="size-24 sm:size-28" />
-              <p className="mb-9 rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-start text-[14px] font-medium text-[#2b2938] shadow-[0_14px_34px_-20px_rgba(57,48,144,.55)] ring-1 ring-black/[.05] sm:text-[14.5px] rtl:rounded-bl-2xl rtl:rounded-br-md">{"Hi, I'm Maxxe. Tell me about your business."}</p>
+              <p className="mb-9 rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-start text-[14px] font-medium text-[#2b2938] shadow-[0_14px_34px_-20px_rgba(9,70,62,.55)] ring-1 ring-black/[.05] sm:text-[14.5px] rtl:rounded-bl-2xl rtl:rounded-br-md">{"Hi, I'm Maxxe. Tell me about your business."}</p>
             </div>
             <div className="relative flex justify-center"><PromptBox id="hero-prompt" cta="Build my free website" /></div>
           </div>
-          <p className="mt-3 text-[15px] text-[#4a4658]">
+          <p className="mt-3 text-[15px] text-[#44524e]">
             {"Already have a website? "}
-            <a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4 hover:decoration-[#7428ea]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a>
+            <a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#0d6b5e] underline decoration-[#0f7b6c]/30 underline-offset-4 hover:decoration-[#0f7b6c]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a>
           </p>
-          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#77748a]"><span className="whitespace-nowrap">Free to start · No coding · No card needed</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#7428ea]/40 underline-offset-4 hover:text-[#151420]">Free yourbusiness.caspa.website address</a></p>
+          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#6b7875]"><span className="whitespace-nowrap">Free to start · No coding · No card needed</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#0f7b6c]/40 underline-offset-4 hover:text-[#12201d]">Free yourbusiness.caspa.website address</a></p>
 
           {/* Real websites Maxxe made, rendered live by the same generator customers use */}
           <HeroShowcase main={showcase[4].doc} left={showcase[0].doc} right={showcase[2].doc} phone={showcase[5].doc} address={`${slug(showcase[4].doc.brand.name)}.${SITES_LABEL}`} />
@@ -218,9 +218,9 @@ export default async function Home() {
               { icon: Sparkles, step: "2. Maxxe builds it", text: "Pages, words, photos, colours and a menu, ready to look at in about a minute." },
               { icon: Globe, step: "3. Put it online", text: "Change anything you like, then publish it free on your own web address." },
             ].map(({ icon: Icon, step, text }) => (
-              <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(57,48,144,.35)]">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#efedff] text-[#3a2fb4]"><Icon className="size-5" /></span>
-                <span><span className="block text-[15.5px] font-semibold">{step}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#4a4658]">{text}</span></span>
+              <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(9,70,62,.35)]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6f3] text-[#0d6b5e]"><Icon className="size-5" /></span>
+                <span><span className="block text-[15.5px] font-semibold">{step}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#44524e]">{text}</span></span>
               </li>
             ))}
           </ol>
@@ -235,7 +235,7 @@ export default async function Home() {
       {!NO_WORKSPACES && <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Who it&apos;s for</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">Who it&apos;s for</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">For the business owner. And the agency behind them.</h2>
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-2">
@@ -250,11 +250,11 @@ export default async function Home() {
                   "Change anything by clicking on it or by asking in plain English",
                 ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
               </ul>
-              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Build my website<ArrowRight className="size-4" /></a>
+              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#12201d] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Build my website<ArrowRight className="size-4" /></a>
             </div>
-            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#151420] p-8 text-white sm:p-11">
+            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#12201d] p-8 text-white sm:p-11">
               <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#c8c4eb]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
+              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#bfe4db]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
               <h3 className="relative mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Launch client websites faster, and run them all in one place.</h3>
               <ul className="relative mt-8 flex-1 space-y-4 text-[16px] text-white/80">
                 {[
@@ -264,11 +264,11 @@ export default async function Home() {
                   { t: "Version history on every website, with one-click rollback" },
                   { t: "White-label branding and client management", soon: true },
                 ].map((f) => (
-                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#a8a1e0]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
+                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#93d6c8]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
                 ))}
               </ul>
               <div className="relative mt-10 flex flex-wrap gap-3">
-                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#151420] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
+                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#12201d] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
                 <Link href={marketingHref(ENTERPRISE_HREF)} className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/80 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Talk to our team</Link>
               </div>
             </div>
@@ -280,7 +280,7 @@ export default async function Home() {
       <section id="how" className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-3xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Three ways to start</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">Three ways to start</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">From idea to live website, however you like to work.</h2>
           </div>
           <div className="mt-16 grid gap-5 lg:grid-cols-3">
@@ -297,7 +297,7 @@ export default async function Home() {
                   </div>
                   <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{c.title}</h3>
                   <p className="mt-3 leading-relaxed text-ink-2">{c.text}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#151420]">Try it <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#12201d]">Try it <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
                 </div>
                 <div className="mt-auto px-8">
                   <div className="overflow-hidden rounded-t-2xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,.25)] ring-1 ring-black/5">
@@ -316,12 +316,12 @@ export default async function Home() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Themes Library</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">Themes Library</p>
               <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Start from a website that already looks finished.</h2>
             </div>
             <div className="max-w-sm">
-              <p className="text-[#4a4658]">A few of our favourite themes. Every one comes with real words, photos and pages for its kind of business, ready to make your own.</p>
-              <a href={appHref("/app/templates")} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#151420] underline-offset-4 hover:underline">Browse the Themes Library<ArrowRight className="size-4" /></a>
+              <p className="text-[#44524e]">A few of our favourite themes. Every one comes with real words, photos and pages for its kind of business, ready to make your own.</p>
+              <a href={appHref("/app/templates")} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#12201d] underline-offset-4 hover:underline">Browse the Themes Library<ArrowRight className="size-4" /></a>
             </div>
           </div>
           <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -333,9 +333,9 @@ export default async function Home() {
                 <div className="mt-4 flex items-center justify-between gap-4 px-1">
                   <span>
                     <span className="block text-[16px] font-semibold">{t.name}</span>
-                    <span className="mt-0.5 block text-[14px] text-[#77748a]">{kind}</span>
+                    <span className="mt-0.5 block text-[14px] text-[#6b7875]">{kind}</span>
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#151420] opacity-0 transition group-hover:opacity-100">Preview<ArrowRight className="size-3.5" /></span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#12201d] opacity-0 transition group-hover:opacity-100">Preview<ArrowRight className="size-3.5" /></span>
                 </div>
               </a>
             ))}
@@ -346,24 +346,24 @@ export default async function Home() {
       {/* ------------------------------------------------------------ learn */}
       {LEARN_ON && <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#151420] ring-1 ring-[#3a2fb4]/10 sm:p-12 lg:p-14">
-            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#7428ea]/10 blur-3xl" />
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#12201d] ring-1 ring-[#0d6b5e]/10 sm:p-12 lg:p-14">
+            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#0f7b6c]/10 blur-3xl" />
             <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
               <div>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3a2fb4] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#0d6b5e] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
-                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#4a4658]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
+                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#44524e]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#151420] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Explore the courses<ArrowRight className="size-4" /></Link>
+                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#12201d] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Explore the courses<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
               <div className="flex items-center gap-6">
                 <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.1 }} className="hidden size-24 shrink-0 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] sm:block" />
                 <ul className="flex-1 space-y-2.5">
                   {COURSES.filter((c) => c.level === "Beginner").slice(0, 2).concat(COURSES.filter((c) => c.level === "Grow your business").slice(0, 2)).map((c) => (
-                    <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_10px_24px_-18px_rgba(57,48,144,.5)] ring-1 ring-inset ring-black/5">
+                    <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_10px_24px_-18px_rgba(9,70,62,.5)] ring-1 ring-inset ring-black/5">
                       <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{c.title}</span><span className="block truncate text-[13px] text-[#5d596b]">{c.blurb}</span></span>
-                      <span className="shrink-0 text-[12.5px] text-[#77748a]">{`${c.lessons.length} lessons`}</span>
+                      <span className="shrink-0 text-[12.5px] text-[#6b7875]">{`${c.lessons.length} lessons`}</span>
                     </li>
                   ))}
                 </ul>
@@ -377,7 +377,7 @@ export default async function Home() {
       <section id="pricing" className="group/bill bg-[#f0f0f4] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Pricing</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">Pricing</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
             <div className="mt-8 flex justify-center"><BillingPeriodSwitch id="home" bestSaving={Math.max(0, ...(plans ?? []).map(freeMonths))} /></div>
           </div>
@@ -386,8 +386,8 @@ export default async function Home() {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(90,72,224,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
-                  {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#151420]">Best for most businesses</span>}
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(15,123,108,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                  {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#12201d]">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
                   <PlanPrice plan={p} className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]"
                     unitClass={hot ? "text-white/50" : "text-ink-3"} noteClass={hot ? "text-white/55" : "text-ink-3"} />
@@ -395,7 +395,7 @@ export default async function Home() {
                   <ul className={`mt-7 flex-1 space-y-3 border-t pt-7 text-[14px] ${hot ? "border-white/10 text-white/80" : "border-line text-ink-2"}`}>
                     {planFeatures(p).map((f) => (
                       <li key={f.text} className="flex gap-2.5">
-                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#c4bef5]" : "text-[#151420]"}`} />
+                        <Check className={`mt-0.5 size-4 shrink-0 ${hot ? "text-[#a9e5d9]" : "text-[#12201d]"}`} />
                         <span>{f.text}{f.soon && <span className={`ms-2 inline-block rounded-full px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wide ${hot ? "bg-white/10 text-white/60" : "bg-[#f0f0f4] text-ink-3"}`}>Soon</span>}</span>
                       </li>
                     ))}
@@ -416,21 +416,21 @@ export default async function Home() {
       <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">FAQ</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">FAQ</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>
-            <p className="mt-4 text-[17px] text-[#4a4658]">Everything people ask before they build their website with Maxxe.</p>
+            <p className="mt-4 text-[17px] text-[#44524e]">Everything people ask before they build their website with Maxxe.</p>
           </div>
           <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
             {HOME_FAQ.map((g) => (
               <div key={g.title}>
-                <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#77748a]">{g.title}</h3>
+                <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#6b7875]">{g.title}</h3>
                 <div className="mt-3 divide-y divide-black/[.07] border-y border-black/[.07]">
                   {g.items.map(([q, a]) => (
                     <details key={q} className="group py-5">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16.5px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
-                        {q}<span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f4f2ee] text-lg text-[#151420] transition group-open:rotate-45">+</span>
+                        {q}<span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f4f2ee] text-lg text-[#12201d] transition group-open:rotate-45">+</span>
                       </summary>
-                      <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#4a4658]">{a}</p>
+                      <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#44524e]">{a}</p>
                     </details>
                   ))}
                 </div>
@@ -446,16 +446,16 @@ export default async function Home() {
       <section id="switch" aria-labelledby="switch-title" className="scroll-mt-24 border-t border-black/[.06] bg-[#f6f5f2]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Switching to Maxxe</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#6b7875]">Switching to Maxxe</p>
             <h2 id="switch-title" className="mt-3 text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.3rem]">Is your website builder closing down?</h2>
-            <p className="mt-3 max-w-md text-[16px] text-[#4a4658]">Step-by-step guides to get your business back online, fast.</p>
+            <p className="mt-3 max-w-md text-[16px] text-[#44524e]">Step-by-step guides to get your business back online, fast.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {SWITCH_GUIDES.map((g) => (
               <Link key={g.slug} href={marketingHref(`/alternatives/${g.slug}`)} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
                 <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
                 <span className="mt-4 text-[18px] font-semibold">{`Moving from ${g.service}`}</span>
-                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#4a4658]">{g.closed ? "Rebuild your site from one sentence, free to start." : "Rebuild your site from its current address before it goes offline."}</span>
+                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#44524e]">{g.closed ? "Rebuild your site from one sentence, free to start." : "Rebuild your site from its current address before it goes offline."}</span>
                 <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </Link>
             ))}
@@ -467,17 +467,17 @@ export default async function Home() {
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div>
             <Logo className="text-[19px]" />
-            <p className="mt-3 max-w-xs text-sm text-[#77748a]">Maxxe builds your website for you. Made in the UK.</p>
+            <p className="mt-3 max-w-xs text-sm text-[#6b7875]">Maxxe builds your website for you. Made in the UK.</p>
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a>{NO_WORKSPACES ? <a href="#blog" className="block text-[#4a4658] hover:text-[#151420]">Blog</a> : <a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a>}<a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
-            <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}</div>
-            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#44524e] hover:text-[#12201d]">Apps</a>{NO_WORKSPACES ? <a href="#blog" className="block text-[#44524e] hover:text-[#12201d]">Blog</a> : <a href="#agencies" className="block text-[#44524e] hover:text-[#12201d]">For agencies</a>}<a href="#build" className="block text-[#44524e] hover:text-[#12201d]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#44524e] hover:text-[#12201d]">Free courses</Link>}<a href="#pricing" className="block text-[#44524e] hover:text-[#12201d]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#44524e] hover:text-[#12201d]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#44524e] hover:text-[#12201d]">Privacy policy</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#44524e] hover:text-[#12201d]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#44524e] hover:text-[#12201d]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#44524e] hover:text-[#12201d]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#44524e] hover:text-[#12201d]">Enterprise</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#44524e] hover:text-[#12201d]">{r.label}</a>)}</div>
+            <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#44524e] hover:text-[#12201d]">Log in</a><a href="/admin/command" className="block text-[#44524e] hover:text-[#12201d]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#44524e] hover:text-[#12201d]">Create account <ArrowUpRight className="size-3.5" /></a></div>
           </div>
         </div>
-        <p className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6 text-sm text-[#77748a]"><span>© {new Date().getFullYear()} Maxxe. All rights reserved.</span><Link href={marketingHref("/privacy")} className="hover:text-[#151420]">Privacy policy</Link></p>
+        <p className="mt-14 flex flex-wrap justify-between gap-3 border-t border-line pt-6 text-sm text-[#6b7875]"><span>© {new Date().getFullYear()} Maxxe. All rights reserved.</span><Link href={marketingHref("/privacy")} className="hover:text-[#12201d]">Privacy policy</Link></p>
       </footer>
     </div>
   );

@@ -6,22 +6,22 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-on-ink hover:bg-ink-hover shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
+  primary: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(15,123,108,.7)]",
   secondary: "bg-panel text-ink shadow-card hover:bg-soft",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
   dark: "bg-ink text-on-ink hover:bg-ink-hover",
-  accent: "bg-ink text-on-ink hover:bg-ink-hover shadow-[0_1px_0_rgba(255,255,255,.12)_inset,0_1px_2px_rgba(17,17,24,.3)]",
+  accent: "bg-accent text-white hover:bg-accent-strong shadow-[0_1px_0_rgba(255,255,255,.16)_inset,0_6px_14px_-8px_rgba(15,123,108,.7)]",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-lg",
-  md: "h-10 px-4 text-sm gap-2 rounded-[10px]",
-  lg: "h-12 px-6 text-[15px] gap-2 rounded-xl",
+  sm: "h-8 px-3.5 text-[13px] gap-1.5 rounded-full",
+  md: "h-10 px-5 text-sm gap-2 rounded-full",
+  lg: "h-12 px-7 text-[15px] gap-2 rounded-full",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+    "inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
     variants[variant], sizes[size], className,
   );
 }
@@ -35,7 +35,7 @@ export function ButtonLink({ variant, size, className, ...props }: ComponentProp
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-[18px] bg-panel shadow-card", className)} {...props} />;
+  return <div className={cn("rounded-[22px] bg-panel shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
@@ -67,7 +67,7 @@ export function Badge({ tone = "neutral", className, children, dot }: { tone?: k
 }
 
 const fieldBase =
-  "w-full rounded-[10px] border border-line-2 bg-panel px-3 text-sm text-ink placeholder:text-ink-3 outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-soft";
+  "w-full rounded-xl border border-line-2 bg-panel px-3.5 text-sm text-ink placeholder:text-ink-3 outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15 disabled:bg-soft";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(fieldBase, "h-10", className)} {...props} />;
@@ -88,12 +88,12 @@ export function PageHeader({ title, description, actions, sub, icon, eyebrow }: 
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", sub ? "mb-6" : "mb-8")}>
       <div className="flex items-center gap-4">
         {icon && !sub && (
-          <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-panel text-ink-2 shadow-card sm:flex [&>svg]:size-5">{icon}</span>
+          <span className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent sm:flex [&>svg]:size-[22px]">{icon}</span>
         )}
         <div>
           {eyebrow && !sub && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>}
-          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[1.75rem]"}>{title}</H>
-          {description && <p className={cn("max-w-2xl text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1 text-[14.5px]")}>{description}</p>}
+          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.65rem] font-bold leading-tight tracking-[-0.025em] sm:text-[1.85rem]"}>{title}</H>
+          {description && <p className={cn("max-w-2xl text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1.5 text-[15px] leading-relaxed")}>{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -104,7 +104,7 @@ export function PageHeader({ title, description, actions, sub, icon, eyebrow }: 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="relative flex flex-col items-center overflow-hidden px-6 py-16 text-center">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(114,104,205,.09),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(50%_70%_at_50%_0%,rgba(15,123,108,.09),transparent)]" />
       {icon && (
         <div className="relative mb-5">
           <span aria-hidden className="absolute -inset-3 rounded-[22px] border border-dashed border-accent/20" />
@@ -146,7 +146,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.07]">
-      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#8478ea]")} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-[#f59e0b]" : "bg-gradient-to-r from-accent to-[#2bb39b]")} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -158,7 +158,7 @@ export function Meter({ value, max }: { value: number; max: number }) {
 /** The Maxxe ghost, traced from the brand artwork. Drawn in source units and scaled into a 32-unit box so the CSS motion stays subtle. */
 export const GHOST_PATH = "M895 142C1060 142 1195 270 1195 460C1195 640 1050 823 860 823C800 823 765 808 728 808C650 808 590 832 534 862C540 795 600 755 645 720C680 692 708 676 726 648C690 672 640 695 590 695C520 695 480 640 430 605C390 580 360 575 318 588C330 515 410 495 470 482C540 468 575 440 610 360C660 245 740 142 895 142Z";
 /** The Maxxe logo: a white ghost with a bright purple outline and purple eyes. */
-export const LOGO_PURPLE = "#7428ea";
+export const LOGO_PURPLE = "#0f7b6c";
 /** Maxxe the mascot matches the logo: a white body, the logo purple for the outline and the face. */
 export const GHOST_VIOLET = "#ffffff";
 export const GHOST_RIM = LOGO_PURPLE;

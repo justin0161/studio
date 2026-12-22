@@ -106,7 +106,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
           )}
           {!ai && (
             <div className="md:col-span-2">
-              <span className="text-[13.5px] font-semibold text-[#2b2938]">Styles <span className="font-normal text-[#77748a]">(pick any, or leave for a mix)</span></span>
+              <span className="text-[13.5px] font-semibold text-[#2b2938]">Styles <span className="font-normal text-[#6b7875]">(pick any, or leave for a mix)</span></span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {NAME_STYLES.filter((s) => s.id !== "local" || place.trim()).map((s) => (
                   <Chip key={s.id} on={styles.includes(s.id)} onClick={() => setStyles((v) => (v.includes(s.id) ? v.filter((x) => x !== s.id) : [...v, s.id]))}>
@@ -122,7 +122,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
             {ai ? <Bot className="size-4" /> : <RefreshCw className="size-4" />}
             {ai ? (busy ? "Thinking of names…" : results ? "Get more AI names" : "Generate names with AI") : "Show more names"}
           </button>
-          {!ai && <span className="text-[13px] text-[#77748a]">Ideas update as you type. Free, unlimited, nothing to sign up for.</span>}
+          {!ai && <span className="text-[13px] text-[#6b7875]">Ideas update as you type. Free, unlimited, nothing to sign up for.</span>}
         </div>
       </form>
 
@@ -132,7 +132,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
         <section aria-label="Name ideas" className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-[1.25rem] font-semibold tracking-[-0.02em]">{`${shown.length} name ideas`}</h2>
-            {engine && <p className="inline-flex items-center gap-1.5 text-[13px] text-[#77748a]">{engine === "ai" ? <><Sparkles className="size-3.5" />Suggested by AI (Claude). Check every name before you use it.</> : <><Wand2 className="size-3.5" />From our built-in generator</>}</p>}
+            {engine && <p className="inline-flex items-center gap-1.5 text-[13px] text-[#6b7875]">{engine === "ai" ? <><Sparkles className="size-3.5" />Suggested by AI (Claude). Check every name before you use it.</> : <><Wand2 className="size-3.5" />From our built-in generator</>}</p>}
           </div>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((n) => {
@@ -140,15 +140,15 @@ export function NameGenerator({ variant }: { variant: Variant }) {
               return (
                 <li key={n.name} className="group flex flex-col rounded-2xl border border-black/[.08] bg-white p-4 transition hover:border-black/20 hover:shadow-[0_12px_30px_-20px_rgba(17,17,24,.35)]">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-[#151420]">{n.name}</p>
+                    <p className="text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-[#12201d]">{n.name}</p>
                     <div className="-me-1 -mt-1 flex shrink-0"><HeartButton on={saved.has(n.name)} onClick={() => saved.toggle(n.name)} name={n.name} /><CopyButton text={n.name} small /></div>
                   </div>
-                  {n.why && <p className="mt-1.5 text-[13.5px] leading-snug text-[#4a4658]">{n.why}</p>}
-                  <p className="mt-2 text-[12.5px] text-[#77748a]">{n.tag}{label && <> · <span className="font-mono">{label}.com</span></>}</p>
+                  {n.why && <p className="mt-1.5 text-[13.5px] leading-snug text-[#44524e]">{n.why}</p>}
+                  <p className="mt-2 text-[12.5px] text-[#6b7875]">{n.tag}{label && <> · <span className="font-mono">{label}.com</span></>}</p>
                   <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-semibold">
-                    {label && <a className="inline-flex items-center gap-1 text-[#3a2fb4] hover:underline" href={toolHref("domain-name-checker", { q: label })}><Globe2 className="size-3.5" />Check domains</a>}
-                    <a className="inline-flex items-center gap-1 text-[#3a2fb4] hover:underline" href={toolHref("logo-maker", { name: n.name })}><PenTool className="size-3.5" />Make a logo</a>
-                    <a className="inline-flex items-center gap-1 text-[#3a2fb4] hover:underline" href={createHref(prompt(n.name))}><Hammer className="size-3.5" />Build the website</a>
+                    {label && <a className="inline-flex items-center gap-1 text-[#0d6b5e] hover:underline" href={toolHref("domain-name-checker", { q: label })}><Globe2 className="size-3.5" />Check domains</a>}
+                    <a className="inline-flex items-center gap-1 text-[#0d6b5e] hover:underline" href={toolHref("logo-maker", { name: n.name })}><PenTool className="size-3.5" />Make a logo</a>
+                    <a className="inline-flex items-center gap-1 text-[#0d6b5e] hover:underline" href={createHref(prompt(n.name))}><Hammer className="size-3.5" />Build the website</a>
                   </div>
                 </li>
               );
@@ -163,7 +163,7 @@ export function NameGenerator({ variant }: { variant: Variant }) {
             <h2 className="text-[1.05rem] font-semibold">{`Your favourites (${saved.items.length})`}</h2>
             <div className="flex gap-2"><CopyButton text={saved.items.join("\n")} what="Copy all" /><button type="button" className={ghostBtn} onClick={saved.clear}>Clear</button></div>
           </div>
-          <p className="mt-1 text-[13px] text-[#77748a]">Saved in this browser only.</p>
+          <p className="mt-1 text-[13px] text-[#6b7875]">Saved in this browser only.</p>
           <ul className="mt-3 flex flex-wrap gap-2">{saved.items.map((s) => <li key={s} className="inline-flex items-center gap-1 rounded-full bg-white py-1 pe-1 ps-3 text-[14px] font-medium shadow-[0_1px_2px_rgba(0,0,0,.06)]">{s}<HeartButton on onClick={() => saved.toggle(s)} name={s} /></li>)}</ul>
         </section>
       )}

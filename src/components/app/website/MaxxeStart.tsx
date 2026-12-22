@@ -24,7 +24,7 @@ export function MaxxeStart({ firstName, canCreate }: { firstName: string; canCre
       <div className="mx-auto mt-4 grid max-w-4xl gap-4 md:grid-cols-2">
         {/* 2. Themes library */}
         <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-6 shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-7">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"><LayoutTemplate className="size-5" /></span>
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-300"><LayoutTemplate className="size-5" /></span>
           <h2 id="start-theme" className="mt-4 text-[1.3rem] font-semibold tracking-[-0.02em]">Pick a theme</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{`Browse ${TEMPLATES.length.toLocaleString("en-GB")} ready-made designs for every kind of business. Preview any of them, then make it yours.`}</p>
           <div aria-hidden className="mt-5 grid flex-1 grid-cols-3 items-end gap-2">

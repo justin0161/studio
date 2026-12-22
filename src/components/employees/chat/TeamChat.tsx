@@ -1,4 +1,5 @@
 "use client";
+import { TEAM_ON } from "@/lib/features";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
@@ -127,7 +128,7 @@ export function TeamChat(props: Props) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-bold">{desk ? `Chat with ${m.name}` : m.name}</span>
-          <span className="block truncate text-[12.5px]" style={{ color: busy ? m.colors.rim : undefined }}>{busy ? "Typing…" : <span className="text-ink-3">{desk ? `${m.title} · ask anything, or give ${m.name} a job` : m.title}</span>}</span>
+          <span className="block truncate text-[12.5px]" style={{ color: busy ? m.colors.rim : undefined }}>{busy ? "Typing…" : <span className="text-ink-3">{desk ? `${m.title} · ask anything, or give ${m.name} a job` : TEAM_ON ? m.title : "Online · here to help"}</span>}</span>
         </span>
         {thread.length > 0 && props.canEdit && !folded && <button type="button" onClick={clear} title="Clear chat" aria-label="Clear chat" className={cn(iconBtn, "hover:text-red-600")}><Trash2 className="size-[18px]" /></button>}
         {desk && (
@@ -146,7 +147,7 @@ export function TeamChat(props: Props) {
             <div className="flex flex-col items-center pb-4 pt-2 text-center">
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-24" />
               <p className="mt-1 text-[15px] font-bold">{m.name}</p>
-              <p className="text-[12.5px] text-ink-3">{m.title} · {m.nickname}</p>
+              <p className="text-[12.5px] text-ink-3">{TEAM_ON ? `${m.title} · ${m.nickname}` : "Your website helper. Ask me anything."}</p>
             </div>
           )}
           <Runs member={open} items={[{ id: "intro", member: open, role: "employee", body: INTRO[open], card: null, created_at: thread[0]?.created_at ?? new Date().toISOString() }, ...thread]} props={props} />

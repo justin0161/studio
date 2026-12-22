@@ -11,7 +11,7 @@ function Face({ who, className }: { who: PreviewWho; className?: string }) {
   return who.avatar
     // eslint-disable-next-line @next/next/no-img-element -- the account's own picture
     ? <img src={who.avatar} alt="" referrerPolicy="no-referrer" className={cn("shrink-0 rounded-full bg-soft object-cover", className)} />
-    : <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-violet-500 text-[12px] font-bold text-white", className)}>{(who.name || "?").charAt(0).toUpperCase()}</span>;
+    : <span className={cn("flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-400 to-teal-500 text-[12px] font-bold text-white", className)}>{(who.name || "?").charAt(0).toUpperCase()}</span>;
 }
 
 /** Text with #hashtags and links coloured the way the platform does. */

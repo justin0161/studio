@@ -341,7 +341,7 @@ export const EXTRA_NICHES: [string, NicheDef, TemplateCategory][] = [
   d({
     base: "agency", category: "tech", key: "webdesign", label: "Web designer & developer", noun: "Digital", photos: "design",
     keywords: ["web designer", "web design", "website designer", "web developer", "wordpress", "shopify", "ux", "ui design", "seo"],
-    palette: ["#5b3df5", "#f7f6ff", "#ebe8fd", "#14122a"], fonts: ["geist", "geist"],
+    palette: ["#5b3df5", "#f3f8f6", "#ebe8fd", "#14122a"], fonts: ["geist", "geist"],
     eyebrow: "Websites for small businesses", headlines: ["Websites that work as hard as you do", "Fast, clear websites that win customers", "Design and build, without the jargon"],
     intro: "Design, build and care plans for small business websites, from a one-page launch to a full online shop. Fast, accessible and easy to update.",
     services: [["palette", "Web design", "A clean, modern design built around your customers and goals."], ["code", "Development", "Fast, accessible sites that are easy for you to update."], ["chart", "SEO & analytics", "Get found on search and see what's working."], ["shield", "Care plans", "Updates, backups and small changes each month."]],

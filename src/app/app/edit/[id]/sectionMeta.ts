@@ -5,14 +5,14 @@ import type { Section, SectionType } from "@/lib/site/schema";
 
 /** An icon and a colour for each kind of section, so the outline reads at a glance. */
 export const SECTION_ICON: Record<SectionType, { icon: LucideIcon; tint: string }> = {
-  hero: { icon: PanelTop, tint: "bg-[#efedff] text-[#5b4cff]" },
+  hero: { icon: PanelTop, tint: "bg-[#eaf6f3] text-[#5b4cff]" },
   features: { icon: LayoutGrid, tint: "bg-[#e0f2fe] text-[#0369a1]" },
   textImage: { icon: Columns2, tint: "bg-[#ecfdf5] text-[#047857]" },
   stats: { icon: BarChart3, tint: "bg-[#fff7ed] text-[#c2410c]" },
   gallery: { icon: Images, tint: "bg-[#fdf2f8] text-[#be185d]" },
   testimonials: { icon: Quote, tint: "bg-[#fefce8] text-[#a16207]" },
   pricing: { icon: Tag, tint: "bg-[#f0fdf4] text-[#15803d]" },
-  team: { icon: Users, tint: "bg-[#f5f3ff] text-[#6d28d9]" },
+  team: { icon: Users, tint: "bg-[#eef8f5] text-[#6d28d9]" },
   faq: { icon: CircleHelp, tint: "bg-[#eff6ff] text-[#1d4ed8]" },
   cta: { icon: Megaphone, tint: "bg-[#fff1f2] text-[#be123c]" },
   contact: { icon: Mail, tint: "bg-[#f0f9ff] text-[#0e7490]" },

@@ -39,7 +39,7 @@ export function LiveView({ name, live, external, address, frame, open, editHref,
       </div>
 
       {/* The website */}
-      <div className={cn("flex min-h-0 flex-1 justify-center overflow-hidden rounded-[22px] bg-[radial-gradient(120%_90%_at_20%_0%,#ede9fe,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#e0e7ff,transparent_55%)] dark:bg-soft", phone ? "p-4 sm:p-6" : "p-0 sm:p-3")}>
+      <div className={cn("flex min-h-0 flex-1 justify-center overflow-hidden rounded-[22px] bg-[radial-gradient(120%_90%_at_20%_0%,#ddf1eb,transparent_60%),radial-gradient(90%_80%_at_100%_100%,#e0e7ff,transparent_55%)] dark:bg-soft", phone ? "p-4 sm:p-6" : "p-0 sm:p-3")}>
         <div className={cn("flex min-h-0 flex-col overflow-hidden bg-white shadow-[0_30px_70px_-30px_rgba(15,23,42,.45)] ring-1 ring-black/[.08] transition-all duration-300",
           phone ? "aspect-[390/844] h-full max-w-full rounded-[38px] border-[8px] border-zinc-950" : "w-full rounded-none sm:rounded-2xl")}>
           {!phone && (

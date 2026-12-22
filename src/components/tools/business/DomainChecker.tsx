@@ -10,10 +10,10 @@ type Row = { domain: string; status: DomainStatus | "checking" };
 const SITES_DOMAIN = process.env.NEXT_PUBLIC_SITES_DOMAIN || "caspa.website";
 
 function StatusBadge({ s }: { s: Row["status"] }) {
-  if (s === "checking") return <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[#77748a]"><Loader2 className="size-4 animate-spin" />Checking</span>;
+  if (s === "checking") return <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[#6b7875]"><Loader2 className="size-4 animate-spin" />Checking</span>;
   if (s === "available") return <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#15803d]"><CheckCircle2 className="size-4" />Looks available</span>;
   if (s === "taken") return <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#b91c1c]"><XCircle className="size-4" />Taken</span>;
-  return <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[#77748a]"><CircleHelp className="size-4" />Couldn&apos;t check</span>;
+  return <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[#6b7875]"><CircleHelp className="size-4" />Couldn&apos;t check</span>;
 }
 
 export function DomainChecker() {
@@ -76,17 +76,17 @@ export function DomainChecker() {
           <input id="domain-q" className={`${field} h-12 text-[16px]`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. brightclean or brightclean.co.uk" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={70} />
           <button type="submit" className={`${primaryBtn} h-12 shrink-0 px-6`} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}Check availability</button>
         </div>
-        <p className="mt-2 text-[12.5px] text-[#77748a]">{`We check ${CHECK_TLDS.length} popular endings at once, straight from each registry's public records.`}</p>
+        <p className="mt-2 text-[12.5px] text-[#6b7875]">{`We check ${CHECK_TLDS.length} popular endings at once, straight from each registry's public records.`}</p>
       </form>
 
       {error && <p role="alert" className="mt-4 rounded-2xl bg-[#fef2f2] px-4 py-3 text-[14px] text-[#991b1b]">{error}</p>}
 
       {caspa && (
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#3a2fb4]/20 bg-[#f4f2ff] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#0d6b5e]/20 bg-[#f4f2ff] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#3a2fb4]">Free with Maxxe</p>
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#0d6b5e]">Free with Maxxe</p>
             <p className="mt-1 font-mono text-[1.05rem] font-semibold">{`${caspa.name}.${SITES_DOMAIN}`}</p>
-            <p className="mt-0.5 text-[13.5px] text-[#4a4658]">{caspa.free === true ? "Free to claim right now, at no cost. Your website can be live on it today." : caspa.free === false ? "Already in use or reserved. Try a variation when you build your site." : "Every Maxxe website gets a free address like this."}</p>
+            <p className="mt-0.5 text-[13.5px] text-[#44524e]">{caspa.free === true ? "Free to claim right now, at no cost. Your website can be live on it today." : caspa.free === false ? "Already in use or reserved. Try a variation when you build your site." : "Every Maxxe website gets a free address like this."}</p>
           </div>
           {caspa.free !== false && <a href={createHref(`A website for ${caspa.name}.`)} className={`${primaryBtn} shrink-0`}>Claim it free</a>}
         </div>
@@ -99,7 +99,7 @@ export function DomainChecker() {
               const tld = CHECK_TLDS.find((t) => r.domain.endsWith(t)) ?? "";
               return (
                 <li key={r.domain} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                  <div className="min-w-0"><p className="truncate font-mono text-[15px] font-semibold">{r.domain}</p><p className="text-[12.5px] text-[#77748a]">{TLD_NOTES[tld]}</p></div>
+                  <div className="min-w-0"><p className="truncate font-mono text-[15px] font-semibold">{r.domain}</p><p className="text-[12.5px] text-[#6b7875]">{TLD_NOTES[tld]}</p></div>
                   <StatusBadge s={r.status} />
                 </li>
               );
@@ -118,7 +118,7 @@ export function DomainChecker() {
       )}
 
       {rows.length > 0 && !busy && (
-        <p className="mt-4 text-[13px] leading-relaxed text-[#77748a]">
+        <p className="mt-4 text-[13px] leading-relaxed text-[#6b7875]">
           {available.length ? "\"Looks available\" means the registry has no record of it right now. Register it soon at any domain registrar; some names cost more as premium domains. " : ""}
           &quot;Couldn&apos;t check&quot; means the registry didn&apos;t answer or doesn&apos;t offer public lookups. A registrar can tell you for sure.
         </p>

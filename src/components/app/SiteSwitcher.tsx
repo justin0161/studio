@@ -15,7 +15,7 @@ export type SwitcherSite = { id: string; name: string; slug: string; status: str
 
 /** A steady colour for each website, so they're easy to tell apart at a glance. */
 const TINTS = [
-  ["#ede9fe", "#5b21b6"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
+  ["#ddf1eb", "#0a5247"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
   ["#fce7f3", "#9d174d"], ["#ffedd5", "#9a3412"], ["#e0e7ff", "#3730a3"], ["#ccfbf1", "#115e59"],
 ];
 function tint(id: string) {
@@ -123,14 +123,14 @@ export function SiteSwitcher(props: Props) {
 /** One bold button to start a new website. Your websites live under My websites. */
 function CreateNew({ variant, onNavigate }: Props) {
   return (
-    <Link href="/app/website/new" onClick={onNavigate} aria-label="Create New" data-tip={variant === "rail" ? "Create New" : undefined}
+    <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
       className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold text-white transition",
         "bg-accent shadow-[0_1px_2px_rgba(0,0,0,.12),inset_0_1px_0_rgba(255,255,255,.18)] hover:bg-accent-strong active:scale-[.98]",
         variant === "rail" && "size-9 rounded-lg",
         variant === "panel" && "h-9 w-full rounded-lg px-3 text-[13px]",
         variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]")}>
       <Plus className="size-4" strokeWidth={2.5} aria-hidden />
-      {variant !== "rail" && <span>Create New</span>}
+      {variant !== "rail" && <span>New website</span>}
     </Link>
   );
 }

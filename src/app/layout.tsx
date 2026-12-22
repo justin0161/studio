@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Translator } from "@/i18n/Translator";
 import { InlineScript } from "@/i18n/InlineScript";
 import { bootScript } from "@/i18n/languages";
 import { themeBootScript } from "@/lib/theme";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// A rounder, friendlier sans for everything people read and click.
+const geistSans = Plus_Jakarta_Sans({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 

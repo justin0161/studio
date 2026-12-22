@@ -31,7 +31,7 @@ export function SloganGenerator() {
           <Field label="What customers get (optional)" hint="e.g. &quot;a spotless home&quot;, &quot;stress-free tax&quot;"><input className={field} value={benefit} onChange={(e) => setBenefit(e.target.value)} maxLength={40} /></Field>
           <Field label="Town or area (optional)"><input className={field} value={place} onChange={(e) => setPlace(e.target.value)} maxLength={30} placeholder="e.g. Brighton" /></Field>
         </div>
-        <p className="mt-4 text-[13.5px] font-semibold text-[#2b2938]">Tone <span className="font-normal text-[#77748a]">(pick any, or leave for a mix)</span></p>
+        <p className="mt-4 text-[13.5px] font-semibold text-[#2b2938]">Tone <span className="font-normal text-[#6b7875]">(pick any, or leave for a mix)</span></p>
         <div className="mt-2 flex flex-wrap gap-2">
           {SLOGAN_TONES.filter((t) => t.id !== "local" || place.trim()).map((t) => <Chip key={t.id} on={tones.includes(t.id)} onClick={() => setTones((v) => (v.includes(t.id) ? v.filter((x) => x !== t.id) : [...v, t.id]))}>{t.label}</Chip>)}
         </div>
@@ -43,9 +43,9 @@ export function SloganGenerator() {
       </div>
 
       {ai.items && ai.items.length > 0 && (
-        <section className="mt-6 rounded-2xl border border-[#3a2fb4]/20 bg-[#f5f4ff] p-4 sm:p-5" aria-label="AI slogans">
+        <section className="mt-6 rounded-2xl border border-[#0d6b5e]/20 bg-[#f5f4ff] p-4 sm:p-5" aria-label="AI slogans">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[1.05rem] font-semibold">Written by AI for your business</h2><button type="button" className={ghostBtn} onClick={ai.clear}>Hide</button></div>
-          <p className="mt-1 text-[12.5px] text-[#77748a]">Check every line is true for your business before you use it.</p>
+          <p className="mt-1 text-[12.5px] text-[#6b7875]">Check every line is true for your business before you use it.</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">{ai.items.map((s) => <li key={s} className="flex items-start justify-between gap-2 rounded-xl bg-white p-3 text-[15px] font-semibold">{s}<span className="-me-1 flex shrink-0"><HeartButton on={saved.has(s)} onClick={() => saved.toggle(s)} name={s} /><CopyButton text={s} small /></span></li>)}</ul>
         </section>
       )}
@@ -53,7 +53,7 @@ export function SloganGenerator() {
       <ul className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="Slogan ideas">
         {list.slice(0, limit).map((s) => (
           <li key={s.text} className="flex items-start justify-between gap-3 rounded-2xl border border-black/[.08] bg-white p-4">
-            <div><p className="text-[1.1rem] font-semibold leading-snug tracking-[-0.015em]">{s.text}</p><p className="mt-1 text-[12.5px] text-[#77748a]">{SLOGAN_TONES.find((t) => t.id === s.tone)?.label}</p></div>
+            <div><p className="text-[1.1rem] font-semibold leading-snug tracking-[-0.015em]">{s.text}</p><p className="mt-1 text-[12.5px] text-[#6b7875]">{SLOGAN_TONES.find((t) => t.id === s.tone)?.label}</p></div>
             <div className="-me-1 flex shrink-0"><HeartButton on={saved.has(s.text)} onClick={() => saved.toggle(s.text)} name={s.text} /><CopyButton text={s.text} small /></div>
           </li>
         ))}
