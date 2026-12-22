@@ -172,16 +172,17 @@ export default async function Home() {
         <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#151420] sm:px-8 sm:pb-24 sm:pt-16">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
 
-          {/* Maxxe says hello */}
-          <div className="emp-host mx-auto flex w-fit items-end gap-3">
-            <EmployeeAvatar id="maxxe" mood="happy" className="size-24 sm:size-32" />
-            <p className="mb-6 rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-start text-[14.5px] font-medium text-[#2b2938] shadow-[0_14px_34px_-20px_rgba(57,48,144,.55)] ring-1 ring-black/[.05] rtl:rounded-bl-2xl rtl:rounded-br-md">{"Hi, I'm Maxxe. Tell me about your business."}</p>
-          </div>
-
-          <h1 className="mx-auto mt-6 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
+          <h1 className="mx-auto mt-2 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Describe your business in one sentence. Maxxe writes the words, picks the photos and designs every page. Then change anything by clicking on it, or just ask.</p>
 
-          <div className="mt-8 flex justify-center"><PromptBox id="hero-prompt" cta="Build my free website" /></div>
+          {/* Maxxe leans on the box and says hello, right where you type */}
+          <div className="relative mx-auto mt-24 w-full max-w-xl sm:mt-28">
+            <div className="emp-host pointer-events-none absolute bottom-[calc(100%-14px)] start-2 z-10 flex items-end gap-2 sm:start-4">
+              <EmployeeAvatar id="maxxe" mood="happy" className="size-24 sm:size-28" />
+              <p className="mb-9 rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-start text-[14px] font-medium text-[#2b2938] shadow-[0_14px_34px_-20px_rgba(57,48,144,.55)] ring-1 ring-black/[.05] sm:text-[14.5px] rtl:rounded-bl-2xl rtl:rounded-br-md">{"Hi, I'm Maxxe. Tell me about your business."}</p>
+            </div>
+            <div className="relative flex justify-center"><PromptBox id="hero-prompt" cta="Build my free website" /></div>
+          </div>
           <p className="mt-3 text-[15px] text-[#4a4658]">
             {"Already have a website? "}
             <a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#3a2fb4] underline decoration-[#7428ea]/30 underline-offset-4 hover:decoration-[#7428ea]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a>
