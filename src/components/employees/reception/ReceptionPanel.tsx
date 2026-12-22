@@ -2,6 +2,7 @@
 
 // Dot's desk: try a missed call or a customer's text, set her hours and rules, and see what she'll
 // connect to. Nothing here sends anything to a customer: Dot drafts, the owner approves.
+import { BRAIN_ON } from "@/lib/features";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -97,7 +98,7 @@ export function ReceptionPreview({ e }: { e: Employee }) {
 function HowItWorks({ e }: { e: Employee }) {
   const steps: { icon: ReactNode; title: string; text: string }[] = [
     { icon: <BellRing />, title: "Catches it", text: "A missed call or a new text comes in, day or night." },
-    { icon: <Sparkles />, title: "Drafts a reply", text: "Using your website and business brain, in your tone." },
+    { icon: <Sparkles />, title: "Drafts a reply", text: BRAIN_ON ? "Using your website and business brain, in your tone." : "Using your website, in your tone." },
     { icon: <UserCheck />, title: "Asks the right questions", text: "Their name, postcode and what they need, two or three at most." },
     { icon: <CalendarDays />, title: "Hands it to Bruno", text: "A one-line lead summary, ready for a time to be booked." },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { ONE_WEBSITE } from "@/lib/features";
+import { BRAIN_ON, ONE_WEBSITE } from "@/lib/features";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { CalendarDays,
@@ -68,7 +68,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
       e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/app/edit/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });
       e.push({ id: `s-h-${s.id}`, group: "Your websites", label: `${s.name} on your server`, hint: "Domain, files and backups", href: `/app/hosting/${s.id}`, icon: Server, words: `${s.name} ${s.slug} hosting server domain publish backup files` });
     }
-    for (const p of PAGES) if (!(ONE_WEBSITE && (p.id === "p-sites" || (sites.length && p.id === "p-templates")))) e.push({ ...p, group: "Go to", words: p.label });
+    for (const p of PAGES) if (!(ONE_WEBSITE && (p.id === "p-sites" || (sites.length && p.id === "p-templates"))) && (BRAIN_ON || p.id !== "p-brain")) e.push({ ...p, group: "Go to", words: p.label });
     if (isAdmin) e.push({ id: "p-admin", group: "Go to", label: "Platform admin", href: "/admin", icon: Shield, words: "admin platform users" });
     for (const t of templates) e.push({ id: `t-${t.id}`, group: "Themes", label: t.name, hint: t.kind, href: `/app/templates/${t.id}`, icon: LayoutTemplate, words: `${t.name} ${t.kind} template` });
     return e;

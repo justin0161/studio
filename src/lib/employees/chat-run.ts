@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAIN_ON } from "@/lib/features";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -48,7 +49,7 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
   const unlocked = hasAiTeam(ctx.plan);
 
   const replies: Reply[] = [];
-  const fact = rememberText(text);
+  const fact = BRAIN_ON ? rememberText(text) : null;
   if (fact && (member === "caspa" || unlocked)) {
     // "Remember that…" goes straight into the business brain, so the whole team knows it from now on.
     const r = await remember(supabase, ctx, fact);
@@ -257,7 +258,7 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
 
 async function simpleTurn(supabase: SupabaseClient, ctx: AppContext, member: MemberId, unlocked: boolean, text: string, c: Ctx, origin: string): Promise<Reply[]> {
   // "What do you know about my business?": what's in the business brain.
-  if (member === "caspa" && isBrainQuestion(text)) {
+  if (BRAIN_ON && member === "caspa" && isBrainQuestion(text)) {
     const brainLink: ChatCard = { type: "links", links: [{ label: "See everything I know", href: "/app/morgan?tab=brain" }] };
     if (!c.brain.length) return [{ body: "Nothing yet! Tell me something with \"Remember that\", or give me your web address on the What I know tab and I'll read your website.", card: brainLink }];
     const titles = c.brain.slice(0, 6).map((e) => `• ${e.title}`).join("\n");
@@ -266,7 +267,7 @@ async function simpleTurn(supabase: SupabaseClient, ctx: AppContext, member: Mem
   const intent = detectIntent(text);
   if (!intent) {
     // A question about the business: answer from the business brain when a note matches well.
-    if ((member === "caspa" || unlocked) && /\?\s*$|^(what|when|where|who|how|do|does|did|is|are|can|which|why)\b/i.test(text.trim())) {
+    if (BRAIN_ON && (member === "caspa" || unlocked) && /\?\s*$|^(what|when|where|who|how|do|does|did|is|are|can|which|why)\b/i.test(text.trim())) {
       const hit = brainAnswer(c.brain, text);
       if (hit) return [{ body: `Here's what your business brain says (${hit.entry.title}):\n\n${hit.snippet}`, card: { type: "links", links: [{ label: "Open your business brain", href: "/app/morgan?tab=brain" }] } }];
     }
@@ -323,7 +324,7 @@ function toAction(kind: ActionKind, i: Record<string, unknown>): ChatAction {
 async function aiTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, member: MemberId, unlocked: boolean, c: Ctx, history: { role: "user" | "assistant"; text: string }[], origin: string): Promise<Reply[] | null> {
   const m = memberOf(member);
   const tools = TOOLS.filter((t) => canDo(member, t.kind) && (unlocked || t.kind === "status" || t.kind === "workflows" || t.kind === "website"));
-  const learn = member === "caspa" || unlocked;
+  const learn = BRAIN_ON && (member === "caspa" || unlocked);
   const team = "Pip (replies to enquiries), Millie (replies to reviews), Ziggy (social media), Penny (marketing emails and automatic email series), Dot (texts back missed calls and customer messages), Ace (marketing: Google and search, competitor research, Facebook, Instagram and Google ads), Bruno (workflows and organisation), Maxxe (builds and changes the website)";
   const system = `You are ${m.name}, ${m.title} on the AI team inside Work Office App. You're chatting with the owner of ${c.name || "a small business"} in a chat app.
 Who you are: ${m.traits} ${m.about}

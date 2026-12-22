@@ -1,6 +1,7 @@
 // Chatting with the AI team: who can do what, the quick replies shown under each chat, and
 // how a plain message is understood when live AI isn't available. Pure, shared by the
 // server and the browser.
+import { BRAIN_ON } from "@/lib/features";
 import { CASPA, TEAM, type AdChannel, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
 
 export type ChatRole = "user" | "employee";
@@ -45,7 +46,7 @@ export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" 
 
 /** The quick replies under each chat: things that work with one tap. */
 export const CHIPS: Record<MemberId, string[]> = {
-  caspa: ["What do you know about my business?", "What needs me today?", "How do I publish my website?", "Make my social media week"],
+  caspa: [...(BRAIN_ON ? ["What do you know about my business?"] : []), "What needs me today?", "How do I publish my website?", "Make my social media week"],
   pip: ["Reply to my latest enquiry", "What can you do?"],
   bruno: ["What needs me today?", "Set up a workflow"],
   millie: ["Reply to my latest review", "What can you do?"],
@@ -58,7 +59,9 @@ export const CHIPS: Record<MemberId, string[]> = {
 
 /** What each teammate says when you open their chat for the first time. */
 export const INTRO: Record<MemberId, string> = {
-  caspa: "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on.",
+  caspa: BRAIN_ON
+    ? "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it. I'm also your business brain: start a message with \"Remember that\" and I'll keep it, so the whole team knows it from now on."
+    : "Hi, I'm Morgan, your manager. Ask me anything about Work Office App or your business, or tell me what you need and I'll get the right person on it.",
   pip: "Hi! I'm Pip. I write replies to the enquiries that come in through your website. Ask me to reply to your latest one, or paste a customer's message.",
   bruno: "Hello, Bruno here. I keep things organised: your workflows, follow-ups and reminders. Ask me what needs you today.",
   millie: "Hello, I'm Millie. I write thoughtful replies to your reviews. Ask me to reply to your latest one, or paste a review.",
@@ -71,7 +74,9 @@ export const INTRO: Record<MemberId, string> = {
 
 /** What each teammate can do, said in their own words. */
 export const CAN_DO: Record<MemberId, string> = {
-  caspa: "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads, and Maxxe to build and change your website. Just tell me what you need. To teach the team something, start with \"Remember that\".",
+  caspa: BRAIN_ON
+    ? "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads, and Maxxe to build and change your website. Just tell me what you need. To teach the team something, start with \"Remember that\"."
+    : "I can get Pip to reply to enquiries, Millie to answer reviews, Ziggy to make your social media, Penny to write your emails, Dot to text back missed calls, Ace to look after your marketing: checking your website in Google, looking at your competitors and writing your Facebook and Google ads, and Maxxe to build and change your website. Just tell me what you need.",
   pip: "I reply to enquiries. Say \"reply to my latest enquiry\", or write \"reply to this:\" and paste the customer's message.",
   bruno: "I can tell you what needs you today and help you set up workflows, so follow-ups and reminders happen on their own.",
   millie: "I reply to reviews. Say \"reply to my latest review\", or write \"reply to this:\" and paste the review.",

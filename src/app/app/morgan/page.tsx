@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { BRAIN_ON } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brain, MessageCircle, Users } from "lucide-react";
@@ -22,14 +24,16 @@ export const metadata: Metadata = { title: "Morgan" };
  */
 export default async function MorganPage({ searchParams }: { searchParams: Promise<{ tab?: string; scan?: string | string[] }> }) {
   const q = await searchParams;
-  const brainTab = q.tab === "brain";
+  // With the business brain switched off, Morgan's page is just his chat.
+  if (!BRAIN_ON && (q.tab || q.scan)) redirect("/app/morgan");
+  const brainTab = BRAIN_ON && q.tab === "brain";
   const autoScan = typeof q.scan === "string" ? q.scan.slice(0, 300) : undefined;
   const ctx = await getContext();
   const supabase = await createClient();
   const [sites, site, res] = await Promise.all([
     getWorkspaceSites(),
     getCurrentSite(),
-    supabase.from("business_brain").select(BRAIN_COLS).eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }).limit(BRAIN_MAX_ENTRIES),
+    BRAIN_ON ? supabase.from("business_brain").select(BRAIN_COLS).eq("workspace_id", ctx.workspace.id).order("updated_at", { ascending: false }).limit(BRAIN_MAX_ENTRIES) : Promise.resolve({ data: [], error: null }),
   ]);
   const known = res.data?.length ?? 0;
   const editor = canEdit(ctx.role);
@@ -46,17 +50,19 @@ export default async function MorganPage({ searchParams }: { searchParams: Promi
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold text-accent">{`${CASPA.name} · ${CASPA.title}`}</p>
             <h1 className="mt-0.5 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.035em]">Ask me anything</h1>
-            <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Work Office App and your business, get the right teammate on a job, and remember whatever you tell me. Start a message with &ldquo;Remember that&rdquo; and I&apos;ll keep it for the whole team.</p>
+            {BRAIN_ON
+              ? <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Work Office App and your business, get the right teammate on a job, and remember whatever you tell me. Start a message with &ldquo;Remember that&rdquo; and I&apos;ll keep it for the whole team.</p>
+              : <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">I explain anything about Work Office App and your business, and get the right teammate on a job.</p>}
           </div>
-          <Link href="/app/morgan?tab=brain" className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-panel px-3 py-1.5 text-[12.5px] font-medium text-ink-2 shadow-card transition hover:text-ink sm:self-center">
+          {BRAIN_ON && <Link href="/app/morgan?tab=brain" className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-panel px-3 py-1.5 text-[12.5px] font-medium text-ink-2 shadow-card transition hover:text-ink sm:self-center">
             <Brain className="size-4 text-accent" />{known === 0 ? "I don't know anything yet" : known === 1 ? "I know 1 thing" : `I know ${known.toLocaleString("en-GB")} things`}
-          </Link>
+          </Link>}
         </div>
       </header>
 
       <nav aria-label="Morgan" className="mb-4 flex flex-wrap gap-1.5">
         <Link href="/app/morgan" aria-current={!brainTab ? "page" : undefined} className={tab(!brainTab)}><MessageCircle className="size-4" />Chat</Link>
-        <Link href="/app/morgan?tab=brain" aria-current={brainTab ? "page" : undefined} className={tab(brainTab)}><Brain className="size-4" />What I know</Link>
+        {BRAIN_ON && <Link href="/app/morgan?tab=brain" aria-current={brainTab ? "page" : undefined} className={tab(brainTab)}><Brain className="size-4" />What I know</Link>}
         <Link href="/app/employees" className={tab(false)}><Users className="size-4" />Everyone on the team</Link>
       </nav>
 

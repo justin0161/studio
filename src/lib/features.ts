@@ -13,3 +13,9 @@ export const FREE_UPGRADES = true;
  * makes or connects one website and everything (the team, apps, enquiries) works on that one.
  */
 export const ONE_WEBSITE = true;
+/**
+ * The business brain: Morgan's "What I know" notes, the Brain button, website scanning and
+ * "Remember that…" in chat. While off, nothing about it shows and chats don't save notes;
+ * notes already saved are kept and the team still reads them.
+ */
+export const BRAIN_ON = false;

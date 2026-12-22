@@ -1,3 +1,4 @@
+import { BRAIN_ON } from "@/lib/features";
 import { siteHost } from "@/lib/connect";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/app/AppShell";
@@ -22,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     cookies(),
     supabase.from("point_events").select("id,points,note").eq("user_id", ctx.userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("site_apps").select("app_id,site_id,enabled").eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).order("installed_at"),
-    supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
+    BRAIN_ON ? supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id) : Promise.resolve({ count: 0 }),
     loadFired(supabase, ctx.workspace.id),
     supabase.rpc("team_portraits"),
   ]);

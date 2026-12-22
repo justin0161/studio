@@ -1,3 +1,4 @@
+import { BRAIN_ON } from "@/lib/features";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -44,7 +45,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     supabase.from("domains").select("hostname,status").eq("site_id", id),
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("status", "ready"),
-    supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id),
+    BRAIN_ON ? supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id) : Promise.resolve({ count: 0 }),
     // A saved week of social posts (trend reports are kept in the same table).
     supabase.from("employee_work").select("id", { count: "exact", head: true }).eq("site_id", id).eq("employee", "social").not("title", "like", "Trends for%"),
     // Drafts waiting, per teammate.
@@ -78,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
 
   // Growing the website, one step at a time (putting it online is the Publish button above).
   const steps: HomeStep[] = [
-    { id: "brain", title: "Tell Morgan about your business", why: "Morgan reads your website for your services, prices, opening hours and contact details, so everything the team writes sounds like you.", minutes: 1, href: "/app/morgan?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Morgan about my business?", done: (brainQ.count ?? 0) > 0 },
+    ...(BRAIN_ON ? [{ id: "brain", title: "Tell Morgan about your business", why: "Morgan reads your website for your services, prices, opening hours and contact details, so everything the team writes sounds like you.", minutes: 1, href: "/app/morgan?tab=brain#scan", cta: "Scan my website", ask: "How do I teach Morgan about my business?", done: (brainQ.count ?? 0) > 0 }] : []),
     { id: "seo", title: "Get found on Google", why: "SEO Booster sets up every page for search in one click, so local customers can find you.", minutes: 2, href: appHref("seo"), cta: "Set up SEO Booster", ask: "How do I show up on Google?", done: appOn("seo") },
     { id: "reviews", title: "Add a reviews button to your website", why: "Reviews make new customers trust you. Happy customers can leave one straight from your website.", minutes: 3, href: appHref("reviews"), cta: "Add Reviews", ask: "How do I collect customer reviews?", done: appOn("reviews") },
     { id: "social", title: "Plan this week's social posts", why: "Get a week of posts, carousels and short videos for your business, ready to download and post.", minutes: 5, href: "/app/employees/social", cta: "Make my week", ask: "How do I plan my social media posts?", done: (socialQ.count ?? 0) > 0, locked: team ? undefined : AI_TEAM_PLAN },

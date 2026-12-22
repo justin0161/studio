@@ -24,7 +24,7 @@ import { AccountMenu } from "./AccountMenu";
 import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
-import { LEARN_ON, POINTS_ON } from "@/lib/features";
+import { BRAIN_ON, LEARN_ON, POINTS_ON } from "@/lib/features";
 
 type Props = {
   children: ReactNode;
@@ -455,7 +455,7 @@ function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, 
         {!user.isGuest && workspace.planId === "free" && (
           <Link href="/app/billing" className="me-1 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
-        <BrainButton count={brainCount} />
+        {BRAIN_ON && <BrainButton count={brainCount} />}
         <AskCaspaButton />
         <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} data-tip="Enquiries" data-tip-hint={unreadLeads ? (unreadLeads === 1 ? "1 new message" : `${unreadLeads} new messages`) : "No new messages"} data-tip-side="bottom"
           className="relative flex size-9 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -519,7 +519,7 @@ export function AppShell(props: Props) {
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
-          <BrainButton count={props.brainCount} compact />
+          {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
           <AskCaspaButton onClick={() => setDrawer(false)} />
           <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
             <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
