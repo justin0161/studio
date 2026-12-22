@@ -9,7 +9,7 @@ import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
 import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
-import { ONE_WEBSITE } from "@/lib/features";
+import { NO_WORKSPACES } from "@/lib/features";
 
 export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null; look?: Look };
 
@@ -115,36 +115,25 @@ type Props = {
   onNavigate?: () => void;
 };
 
-/** The top of the sidebar: your website (one per account for now), or the workspace switcher. */
+/** The top of the sidebar: a Create New button (no workspaces for now), or the workspace switcher. */
 export function SiteSwitcher(props: Props) {
-  return ONE_WEBSITE ? <YourWebsite {...props} /> : <WorkspaceSwitcher {...props} />;
+  return NO_WORKSPACES ? <CreateNew {...props} /> : <WorkspaceSwitcher {...props} />;
 }
 
-/** Your website, at the top of the menu: its picture, name and whether it's live. One click opens it. */
-function YourWebsite({ sites, currentId, variant, onNavigate }: Props) {
-  const site = sites.find((s) => s.id === currentId) ?? sites[0];
-  const href = site ? "/app/website" : "/app/website/new";
-  const name = site?.name ?? "Make your website";
+/** One bold button to start a new website. Your websites live under My websites. */
+function CreateNew({ variant, onNavigate }: Props) {
   return (
-    <Link href={href} onClick={onNavigate} aria-label={site ? `${site.name}: your website` : name}
-      data-tip={variant === "rail" ? name : undefined}
-      className={cn("group relative flex items-center text-start transition",
-        variant === "rail" && "size-10 justify-center rounded-xl hover:bg-soft",
-        variant === "panel" && "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft",
-        variant === "bar" && "h-10 min-w-0 max-w-full gap-2 rounded-xl px-1.5 hover:bg-soft")}>
-      {site
-        ? <SiteMark site={site} size={variant === "rail" ? 30 : variant === "bar" ? 28 : 34} />
-        : <span className={cn("flex shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent", variant === "panel" ? "size-[34px]" : "size-[28px]")}><Plus className="size-4" strokeWidth={2.5} /></span>}
-      {variant !== "rail" && (
-        <span className="min-w-0 flex-1">
-          <span className={cn("block truncate font-semibold leading-tight text-ink", variant === "bar" ? "text-[14px]" : "text-[13.5px]")}>{name}</span>
-          {variant === "panel" && (
-            <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3">
-              {site ? <><Status live={site.status === "published"} connected={Boolean(site.host)} /><span className="truncate">{site.host ?? siteAddress(site.slug)}</span></> : "Make one or connect yours"}
-            </span>
-          )}
-        </span>
-      )}
+    <Link href="/app/website/new" onClick={onNavigate} aria-label="Create New" data-tip={variant === "rail" ? "Create New" : undefined}
+      className={cn("group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden font-semibold text-white transition duration-300",
+        "bg-[linear-gradient(135deg,#9b6bff,#7428ea_55%,#5b21b6)] shadow-[0_10px_24px_-12px_rgba(116,40,234,.8),inset_0_1px_0_rgba(255,255,255,.25)] hover:-translate-y-px hover:shadow-[0_14px_28px_-12px_rgba(116,40,234,.9),inset_0_1px_0_rgba(255,255,255,.3)]",
+        variant === "rail" && "size-10 rounded-xl",
+        variant === "panel" && "h-11 w-full rounded-xl px-4 text-[14px]",
+        variant === "bar" && "h-9 rounded-xl px-3 text-[13px]")}>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -start-1/2 w-1/3 skew-x-[-20deg] bg-white/25 opacity-0 transition-all duration-700 group-hover:start-[120%] group-hover:opacity-100" />
+      <span className={cn("flex items-center justify-center rounded-lg bg-white/20", variant === "rail" ? "size-7" : "size-6")}>
+        <Plus className="size-4" strokeWidth={2.75} />
+      </span>
+      {variant !== "rail" && <span>Create New</span>}
     </Link>
   );
 }

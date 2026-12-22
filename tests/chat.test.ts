@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrls, isBrainQuestion, isChatMember, pasted, socialTopic, statusText } from "@/lib/employees/chat";
+import { TEAM_ON } from "@/lib/features";
+import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrls, isBrainQuestion, isChatMember, maxxeShortcut, pasted, socialTopic, statusText } from "@/lib/employees/chat";
 
 describe("team chat: who does what", () => {
   it("has a chat, intro, chips and abilities for everyone", () => {
@@ -23,6 +24,8 @@ describe("team chat: who does what", () => {
   it("every chip is understood by the person it's shown for", () => {
     for (const m of CHAT_MEMBERS) for (const c of CHIPS[m]) {
       if (m === "caspa" && isBrainQuestion(c)) continue;
+      // With the team off, Maxxe answers dashboard questions ("Show my enquiries") with a link.
+      if (m === "maxxe" && !TEAM_ON && maxxeShortcut(c, null)) continue;
       const i = detectIntent(c);
       expect(i, `${m}: ${c}`).not.toBeNull();
       if (i && "kind" in i && i.kind !== "hello" && i.kind !== "help") expect(canDo(m, i.kind), `${m}: ${c}`).toBe(true);
@@ -88,5 +91,16 @@ describe("what's waiting", () => {
   it("summarises plainly", () => {
     expect(statusText({ enquiries: 0, reviews: 0, drafts: 0, seoLeft: 0 })).toMatch(/all caught up/);
     expect(statusText({ enquiries: 2, reviews: 1, drafts: 1, seoLeft: null })).toBe("Here's what's waiting: 1 draft is ready for you to check, 2 enquiries are waiting for a reply, 1 review needs an answer.");
+  });
+});
+
+describe("Maxxe, the one place to ask", () => {
+  it("sends dashboard questions to the right page and leaves website changes alone", () => {
+    expect(maxxeShortcut("Show my enquiries", null)?.card).toEqual({ type: "links", links: [{ label: "Open Enquiries", href: "/app/leads" }] });
+    expect(maxxeShortcut("Write a blog post", null)?.card).toEqual({ type: "links", links: [{ label: "Open the blog", href: "/app/blog" }] });
+    expect(maxxeShortcut("change my password", null)?.card).toEqual({ type: "links", links: [{ label: "Account settings", href: "/app/settings" }] });
+    expect(maxxeShortcut("Add a booking form", null)).toBeNull();
+    expect(maxxeShortcut("Change my website's headline", null)).toBeNull();
+    expect(maxxeShortcut("post on instagram", null)?.body).toMatch(/coming soon/);
   });
 });

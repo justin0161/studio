@@ -1,5 +1,5 @@
 import "server-only";
-import { BRAIN_ON } from "@/lib/features";
+import { BRAIN_ON, TEAM_ON } from "@/lib/features";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -18,7 +18,7 @@ import { briefText, factsFromDoc } from "./work";
 import { loadLeads, loadReviews, loadWork, siteScores } from "./briefing";
 import { AI_TEAM_PLAN, EMAIL_GOALS, hasAiTeam, isAlwaysOn, isEmailGoal, type EmailGoal, type MemberId } from "./roster";
 import {
-  CAN_DO, OWNER, WEBSITE_WANTS, canDo, detectIntent, isBrainQuestion, isWebsiteWant, memberOf, statusText,
+  CAN_DO, OWNER, WEBSITE_WANTS, canDo, detectIntent, isBrainQuestion, isWebsiteWant, memberOf, statusText, maxxeShortcut,
   type ActionKind, type ChatAction, type ChatCard, type ChatLink, type ChatMessage,
 } from "./chat";
 
@@ -60,7 +60,10 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
     const ctxData = await gather(supabase, ctx, site, origin, text);
     const history = await loadHistory(supabase, ctx, site, member);
     let done = false;
-    if (aiLive()) {
+    // With no AI team, Maxxe is the one place to ask: everything else gets a link to where it lives.
+    const shortcut = !TEAM_ON && member === "maxxe" ? maxxeShortcut(text, site) : null;
+    if (shortcut) { replies.push(shortcut); done = true; }
+    if (!done && aiLive()) {
       try {
         await checkAiAllowed(supabase, ctx, { costOnly: true });
         const r = await aiTurn(supabase, ctx, site, member, unlocked, ctxData, history, origin);

@@ -1,6 +1,6 @@
 "use server";
 
-import { ONE_WEBSITE } from "@/lib/features";
+import { NO_WORKSPACES } from "@/lib/features";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { canManage, getContext } from "@/lib/data";
@@ -56,8 +56,8 @@ const dbMessage = (msg: string | undefined, fallback: string) => {
 /** Creates a new workspace (a separate business, on the Free plan) and opens it. */
 export async function createWorkspace(name: string): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   await getContext();
-  // Workspaces are switched off for now: each account has one website.
-  if (ONE_WEBSITE) return { ok: false, error: "Each account has one website for now, so new workspaces are switched off." };
+  // Workspaces are switched off for now: every website lives in the one account.
+  if (NO_WORKSPACES) return { ok: false, error: "Workspaces are switched off for now. Add more websites under My websites instead." };
   const clean = typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 80) : "";
   if (!clean) return { ok: false, error: "Please enter a name." };
   const supabase = await createClient();

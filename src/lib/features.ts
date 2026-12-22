@@ -9,10 +9,12 @@ export const LEARN_ON = false;
 /** Testing: anyone can switch their workspace to Business (or back to Free) for free, no card. */
 export const FREE_UPGRADES = true;
 /**
- * One account, one website: no workspaces to switch between and no second website. Each account
- * makes or connects one website and everything (the team, apps, enquiries) works on that one.
+ * One account, one website. Off now: an account can make or connect as many websites as it likes
+ * (see My websites). Turning it back on limits each account to one website again.
  */
-export const ONE_WEBSITE = true;
+export const ONE_WEBSITE = false;
+/** No workspaces to switch between: each account is one business, with all its websites in one place. */
+export const NO_WORKSPACES = true;
 /**
  * The business brain: Morgan's "What I know" notes, the Brain button, website scanning and
  * "Remember that…" in chat. While off, nothing about it shows and chats don't save notes;

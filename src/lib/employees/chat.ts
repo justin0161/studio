@@ -1,7 +1,7 @@
 // Chatting with the AI team: who can do what, the quick replies shown under each chat, and
 // how a plain message is understood when live AI isn't available. Pure, shared by the
 // server and the browser.
-import { BRAIN_ON } from "@/lib/features";
+import { BRAIN_ON, TEAM_ON } from "@/lib/features";
 import { CASPA, TEAM, type AdChannel, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
 
 export type ChatRole = "user" | "employee";
@@ -54,7 +54,10 @@ export const CHIPS: Record<MemberId, string[]> = {
   dot: ["Draft my missed-call text", "What can you do?"],
   ace: ["Check my website in Google", "Compare me with a competitor", "Make a Google ad", "Make Facebook and Google ads"],
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
-  maxxe: ["Change my website's headline", "Try a new look", "Add a booking form", "Make me a new website"],
+  // Without the team, Maxxe's chat is Home, so its quick replies cover the whole dashboard.
+  maxxe: TEAM_ON
+    ? ["Change my website's headline", "Try a new look", "Add a booking form", "Make me a new website"]
+    : ["Change my website's headline", "Try a new look", "Add a booking form", "Write a blog post", "Show my enquiries", "How many visitors?", "Put my website online", "Make me a new website"],
 };
 
 /** What each teammate says when you open their chat for the first time. */
@@ -69,7 +72,7 @@ export const INTRO: Record<MemberId, string> = {
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
   ace: "Ace here, your marketing guy! I check how your website looks in Google, compare you with your competitors and write your Google, Facebook and Instagram ads. Tell me what you want more of and I'll get you found.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
-  maxxe: "Hi, I'm Maxxe, your web designer! Tell me what you'd like on your website, like \"change the headline to Fresh bread every morning\" or \"make it look more premium\", and I'll do it in the editor for you to check. I can make you a brand new website too.",
+  maxxe: "Hi, I'm Maxxe, your web designer! Tell me what you'd like on your website, like \"change the headline to Fresh bread every morning\" or \"make it look more premium\", and I'll do it in the editor for you to check. I can make you a brand new website too." + (TEAM_ON ? "" : " Ask me about anything else as well, like your blog, enquiries or visitors, and I'll take you straight there."),
 };
 
 /** What each teammate can do, said in their own words. */
@@ -184,4 +187,30 @@ export function statusText(s: { enquiries: number; reviews: number; drafts: numb
   if (s.seoLeft) parts.push(s.seoLeft === 1 ? "Ace found 1 thing to improve for Google" : `Ace found ${s.seoLeft} things to improve for Google`);
   if (!parts.length) return "You're all caught up. Nothing is waiting for you. Want Ziggy to make this week's social media?";
   return `Here's what's waiting: ${parts.join(", ")}.`;
+}
+
+/* ------------------------------------------------------------------ Maxxe, the one place to ask */
+
+const go = (label: string, href: string): ChatCard => ({ type: "links", links: [{ label, href }] });
+
+/**
+ * Questions about the rest of the dashboard, answered with a link to the right page. Website changes
+ * ("add a booking form", "change the headline") are left for Maxxe's website work.
+ */
+export function maxxeShortcut(raw: string, site: { id: string } | null): { body: string; card: ChatCard | null } | null {
+  const t = raw.trim().toLowerCase();
+  if (!t) return null;
+  if (/\bblog\b/.test(t)) return { body: "Your blog lives under Blog. Write a post there and it goes straight onto your website, set up for Google.", card: go("Open the blog", "/app/blog") };
+  if (/\b(my websites|all (my )?websites|other websites?|switch (web ?site|site)|another website i (made|have))\b/.test(t)) return { body: "Here are all your websites. Open one to work on it.", card: go("My websites", "/app/sites") };
+  if (websiteWant(t)) return null;
+  if (/\b(enquir\w*|inquir\w*|messages?|leads?|contact form)\b/.test(t)) return { body: "Messages from your website's contact form are in Enquiries.", card: go("Open Enquiries", "/app/leads") };
+  if (/\b(visitors?|visits|traffic|stats|statistics|analytics|how many people)\b/.test(t)) return { body: "Here's who visits your website and how they found it.", card: go("See visitors", "/app/analytics") };
+  if (/\b(domain|web address|\.com|\.co\.uk|url)\b/.test(t)) return { body: "You can get your own web address, like yourname.com, or use one you already have.", card: go("Web address", site ? `/app/hosting/${site.id}` : "/app/sites") };
+  if (/\b(plan|upgrade|billing|subscription|invoice|pay(ment)?)\b/.test(t)) return { body: "Your plan and billing are here.", card: go("Upgrade & plan", "/app/billing") };
+  if (/\b(settings|account|password|profile|my email)\b/.test(t)) return { body: "Your account settings are here.", card: go("Account settings", "/app/settings") };
+  if (/\b(notes?)\b/.test(t)) return { body: "Your notes are here.", card: go("My notes", "/app/notes") };
+  if (/\b(reviews?)\b/.test(t)) return { body: "Add the Reviews app to show reviews on your website and collect new ones.", card: go("Open Apps", "/app/apps") };
+  if (/\b(social|instagram|facebook|tiktok|linkedin|newsletter|emails?|ads?|adverts?|seo|google)\b/.test(t))
+    return { body: "I can't do social media, email or ads yet. That's coming soon. For now I build and look after your websites: ask me for any change.", card: null };
+  return null;
 }

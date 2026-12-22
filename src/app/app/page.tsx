@@ -20,6 +20,8 @@ import { loadFired } from "@/lib/employees/hires";
 import { deskFor, teamInOrder } from "@/components/app/SidebarAgent";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
+import { loadChats } from "@/lib/employees/chat-run";
+import { TeamChat } from "@/components/employees/chat/TeamChat";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -36,6 +38,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
   // No website yet: the first thing is making one.
   if (!current) return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} />;
+  // With no AI team, Home is one big chat with Maxxe: ask for anything from here.
+  if (!TEAM_ON) {
+    const sb = await createClient();
+    const chats = await loadChats(sb, ctx, current.id, "maxxe");
+    return (
+      <div className="mx-auto w-full max-w-3xl animate-fade-up">
+        <h1 className="sr-only">Chat with Maxxe</h1>
+        <TeamChat member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current.id}
+          className="h-[calc(100dvh-8.5rem)] min-h-[520px] shadow-[0_40px_90px_-50px_rgba(91,33,182,.55)]" />
+      </div>
+    );
+  }
 
   const supabase = await createClient();
   const id = current.id;

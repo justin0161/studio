@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { Bell, Blocks, ChevronDown, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { Bell, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -78,8 +78,10 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[] };
  */
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
 const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
+/** Every website you've made or connected, to open, edit or start another. */
+const MY_WEBSITES: NavItem = { href: "/app/sites", label: "My websites", icon: LayoutGrid, match: ["/app/sites", "/app/website/new", "/app/create"] };
 const WEBSITE_ITEMS: Group["items"] = [
-  { href: "/app/website", label: "My website", icon: Globe, match: ["/app/website", "/app/sites", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"], exclude: ["/app/website/new"] },
+  { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
   { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
 ];
@@ -89,6 +91,8 @@ const TEAM_ITEMS: Group["items"] = [
   { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
 ];
 /** The blog and the enquiries inbox get their own items while there's no AI team to hold them. */
+/** The website on its own, as big as it gets, the way it looks online. */
+const VIEW: Group["items"][number] = { href: "/app/view", label: "Website", icon: Monitor, match: ["/app/view"] };
 const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: Newspaper, match: ["/app/blog", "/app/apps/blog"] };
 const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
@@ -103,11 +107,13 @@ const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, 
 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
+const current = (props: Props) => props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
+
 /** Editing the website you're on is one click; with no website yet, making one is. */
 function websiteEdit(props: Props): Group["items"] {
-  const current = props.sites.find((x) => x.id === props.currentSiteId) as (PaletteSite & { host?: string | null }) | undefined;
-  return current
-    ? [{ href: current.host ? `/app/connect/${current.id}` : `/app/edit/${current.id}`, label: current.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
+  const site = current(props);
+  return site
+    ? [{ href: site.host ? `/app/connect/${site.id}` : `/app/edit/${site.id}`, label: site.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
     : props.canCreate ? [{ href: "/app/website/new", label: "Make my website", icon: Plus, match: ["/app/website/new", "/app/create"] }] : [];
 }
 
@@ -115,7 +121,15 @@ function useNav(props: Props) {
   // Website first: your website and its tools, then the team that helps you grow it.
   const groups: Group[] = [
     // With no website yet, "Make my website" stands in for "My website" (they'd open the same page).
-    { title: "", items: [HOME, ...(ONE_WEBSITE && !props.sites.length ? [] : [WEBSITE_ITEMS[0]]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] },
+    ...(ONE_WEBSITE
+      ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+      // Several websites: the list first, then the website you're working on, under its own name.
+      : [
+        { title: "", items: [HOME, MY_WEBSITES] },
+        ...(current(props)
+          ? [{ title: current(props)!.name, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+          : []),
+      ]),
     ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
   ];
   return groups.map((g) => ({
@@ -358,8 +372,9 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   else if (top === "website") crumbs.push({ label: "My website" });
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
-  else if (top === "sites") crumbs.push({ label: "All websites" });
-  else if (top === "create") crumbs.push(ONE_WEBSITE ? { label: "My website", href: "/app/website" } : { label: "All websites", href: "/app/sites" }, { label: "New website" });
+  else if (top === "sites") crumbs.push({ label: "My websites" });
+  else if (top === "view") crumbs.push({ label: "Website" });
+  else if (top === "create") crumbs.push(ONE_WEBSITE ? { label: "My website", href: "/app/website" } : { label: "My websites", href: "/app/sites" }, { label: "New website" });
   else if (top === "edit") crumbs.push({ label: "My website", href: "/app/website" }, { label: "Edit website" });
   else if (top === "templates") {
     crumbs.push({ label: "Themes Library", href: parts[2] ? "/app/templates" : undefined });

@@ -25,7 +25,7 @@ import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BlogSection, BuildSection, FinalCta, HeroShowcase, RunSection } from "@/components/marketing/HomeSections";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { LEARN_ON, ONE_WEBSITE } from "@/lib/features";
+import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
 import { InlineScript } from "@/i18n/InlineScript";
 import { pageThemeBootScript } from "@/lib/theme";
@@ -60,9 +60,9 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["What other apps are there?", "Apps add features to your website in one click, including bookings, events, reviews, email sign-ups and a QR code creator. Every app is free to use on every plan for now."],
   ] },
   { title: "Plans", items: [
-    ...(ONE_WEBSITE ? [["How many websites can I have?", "One website per account. Make a new one or bring the one you have, and everything in your dashboard is about that website."]] as [string, string][] : []),
-    ...(ONE_WEBSITE ? [] : [["Is the website limit per month?", "No. It's how many websites you can have at the same time, not how many you can make each month. Archive one you no longer need and you can start another."],
-    ["Can I use Maxxe for client work?", "Yes. Build a website for each client from one dashboard. The Agency plan is for up to 25 client websites at a time. Team access, white-label branding and client handover tools are coming soon."]] as [string, string][]),
+    ...(ONE_WEBSITE
+      ? [["How many websites can I have?", "One website per account. Make a new one or bring the one you have, and everything in your dashboard is about that website."]]
+      : [["How many websites can I have?", "More than one. Each plan shows how many websites you can have at the same time. Make new ones or connect ones you already have, and find them all under My websites."]]) as [string, string][],
     ["Can I move from a website builder that's closing?", "Yes. If you're leaving Universe or Mozilla Solo, our step-by-step guides show you how to get your business back online with Maxxe."],
     ["Where is Maxxe based?", "Maxxe is made in the UK."],
   ] },
@@ -114,7 +114,7 @@ export const metadata: Metadata = {
   description: "Tell Maxxe about your business in a sentence and get a complete website, with pages, words and photos. Add a blog, bookings and reviews in one click. Start free.",
 };
 
-const NAV: [string, string][] = [["Blog", "#blog"], ["Apps", "#apps"], ...(ONE_WEBSITE ? [] : [["For agencies", "#agencies"]] as [string, string][]), ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+const NAV: [string, string][] = [["Blog", "#blog"], ["Apps", "#apps"], ...(NO_WORKSPACES ? [] : [["For agencies", "#agencies"]] as [string, string][]), ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
 
 export default async function Home() {
   const supabase = await createClient();
@@ -213,7 +213,7 @@ export default async function Home() {
       <RunSection apps={apps} isNew={NEW_APPS} />
 
       {/* ------------------------------------------------------------ who it's for */}
-      {!ONE_WEBSITE && <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">
+      {!NO_WORKSPACES && <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#77748a]">Who it&apos;s for</p>
@@ -452,7 +452,7 @@ export default async function Home() {
             <LanguageButton variant="pill" className="mt-5" />
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a>{ONE_WEBSITE ? <a href="#blog" className="block text-[#4a4658] hover:text-[#151420]">Blog</a> : <a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a>}<a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#4a4658] hover:text-[#151420]">Apps</a>{NO_WORKSPACES ? <a href="#blog" className="block text-[#4a4658] hover:text-[#151420]">Blog</a> : <a href="#agencies" className="block text-[#4a4658] hover:text-[#151420]">For agencies</a>}<a href="#build" className="block text-[#4a4658] hover:text-[#151420]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#4a4658] hover:text-[#151420]">Free courses</Link>}<a href="#pricing" className="block text-[#4a4658] hover:text-[#151420]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#4a4658] hover:text-[#151420]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#4a4658] hover:text-[#151420]">Privacy policy</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#4a4658] hover:text-[#151420]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#4a4658] hover:text-[#151420]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#4a4658] hover:text-[#151420]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#4a4658] hover:text-[#151420]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#4a4658] hover:text-[#151420]">{r.label}</a>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#4a4658] hover:text-[#151420]">Log in</a><a href="/admin/command" className="block text-[#4a4658] hover:text-[#151420]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#4a4658] hover:text-[#151420]">Create account <ArrowUpRight className="size-3.5" /></a></div>

@@ -3,7 +3,7 @@ import { ONE_WEBSITE } from "@/lib/features";
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, LayoutTemplate, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
 import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
 import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ import { getCurrentSite } from "@/lib/current-site";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 
-export const metadata: Metadata = { title: "All websites" };
+export const metadata: Metadata = { title: "My websites" };
 
 type Filter = "all" | "live" | "draft" | "archived";
 
@@ -67,15 +67,15 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
     <div className="animate-fade-up">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">All websites</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">My websites</h1>
           <p className="mt-1 max-w-xl text-[14.5px] text-ink-3">
             {liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."}{" "}
-            Each website has its own dashboard, apps, workflows and AI team. Open one to work on it.
+            Each website has its own dashboard, blog, enquiries and apps. Open one to work on it.
           </p>
         </div>
         <div className="flex gap-2">
-          <ButtonLink href="/app/templates" variant="secondary" size="sm" className="h-9 px-3.5"><LayoutTemplate className="size-4" />Themes Library</ButtonLink>
-          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
+          <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>
+          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />Create New</ButtonLink>
         </div>
       </div>
 

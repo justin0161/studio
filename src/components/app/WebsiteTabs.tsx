@@ -1,6 +1,6 @@
 "use client";
 
-import { ONE_WEBSITE } from "@/lib/features";
+import { NO_WORKSPACES } from "@/lib/features";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { BarChart3, Blocks, ChevronDown, Globe, LayoutList, LayoutTemplate, Link2, Plus, Server } from "lucide-react";
@@ -16,11 +16,11 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
     ...(edit && edit.href !== "/app/create" ? [{ label: edit.label, href: edit.href, icon: edit.icon }] : []),
     { label: "Visitors", href: "/app/analytics", icon: BarChart3 },
     { label: "Apps", href: "/app/apps", icon: Blocks, under: true },
-    // One website per account: themes start a new website, so they're for before you have one.
-    ...(ONE_WEBSITE ? [] : [{ label: "Themes", href: "/app/templates", icon: LayoutTemplate, under: true }]),
+    // Kept simple for now: no themes library (Maxxe designs each website for you).
+    ...(NO_WORKSPACES ? [] : [{ label: "Themes", href: "/app/templates", icon: LayoutTemplate, under: true }]),
     { label: "Web address", href: "/app/hosting", icon: Server, under: true },
   ];
-  const more: Tab[] = ONE_WEBSITE ? [] : [
+  const more: Tab[] = NO_WORKSPACES ? [] : [
     { label: "All websites", href: "/app/sites", icon: LayoutList, under: true },
     { label: "New website", href: "/app/website/new", icon: Plus, under: true },
     { label: "Connect a website", href: "/app/connect", icon: Link2, under: true },
