@@ -7,6 +7,7 @@ import type { SignupSettings } from "@/lib/apps/signups";
 import { toCsv } from "@/lib/apps/contacts";
 import { deleteSubscriber } from "@/app/actions/app-data";
 import { cn } from "@/lib/utils";
+import { appById } from "@/lib/apps/catalog";
 import { contrastText } from "@/lib/site/theme";
 import { downloadCsv, Empty, fmtDate, Hint, InstalledApp, SaveBar, Switch, useAppSettings, type TabDef } from "./InstalledApp";
 
@@ -62,7 +63,7 @@ export function SignupsApp(props: {
               </label>
               {s.settings.offer && <p className="mt-4 rounded-xl bg-warn-soft px-3.5 py-2.5 text-[12.5px] text-warn">The reward code is shown to everyone who signs up. Make sure it&apos;s set up wherever customers will use it.</p>}
             </Card>
-            {!props.installed.includes("automations") && <Hint href="/app/apps/automations">Send every new subscriber to Mailchimp, Klaviyo or Google Sheets with <strong>Automations</strong> and Zapier.</Hint>}
+            {appById("automations") && !props.installed.includes("automations") && <Hint href="/app/apps/automations">Send every new subscriber to Mailchimp, Klaviyo or Google Sheets with <strong>Automations</strong> and Zapier.</Hint>}
           </fieldset>
           <Preview s={s.settings} primary={props.primary} />
           <div className="lg:col-span-2"><SaveBar dirty={s.dirty} saving={s.saving} onSave={() => s.save()} onReset={s.reset} /></div>

@@ -7,6 +7,8 @@ import { appLinks, matchAppRoute, type AppRoute } from "@/lib/apps/site-pages";
 import type { Page } from "@/lib/site/schema";
 import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
+import { AnnouncementBar, WhatsAppButton } from "@/components/site/apps/SiteExtras";
+import { announcementShowing } from "@/lib/apps/announcement";
 import { loadAppItems, loadPublicSite, requestOrigin, requestTime, siteBaseUrl, sitePathBase } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
 import { ConnectedHub } from "@/components/site/ConnectedHub";
@@ -85,9 +87,18 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
   const base = await sitePathBase(site.slug);
   const extraLinks = appLinks(site.apps, site.doc.pages.map((p) => p.slug));
   const basket = site.apps.store ? <ShopBasket slug={site.slug} base={base} store={site.apps.store} /> : null;
-  const apps = (pagePath: string) => (site.bookings || site.reviews || site.signups) && (
-    <SiteApps slug={site.slug} path={pagePath} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
+  const wa = site.whatsapp?.number ? site.whatsapp : null;
+  const apps = (pagePath: string) => (
+    <>
+      {(site.bookings || site.reviews || site.signups) && (
+        <SiteApps slug={site.slug} path={pagePath} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
+      )}
+      {wa && <WhatsAppButton s={wa} stacked={Boolean(site.bookings && (site.bookings.position ?? "right") === wa.side)} />}
+    </>
   );
+  // The announcement bar sits above the website, on every page, until its last day.
+  const bar = site.announcement && announcementShowing(site.announcement, new Date(requestTime()).toISOString().slice(0, 10))
+    ? <AnnouncementBar s={site.announcement} primary={site.doc.theme.primary} /> : null;
 
   if (found.route) {
     const route = found.route;
@@ -97,6 +108,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
     const shell: Page = { id: `app:${first}`, slug: first, title: extraLinks.find((l) => l.slug === first)?.title ?? first, seo: { title: "", description: "" }, sections: [] };
     return (
       <>
+        {bar}
         <SiteShell doc={site.doc} page={shell} ctx={{ basePath: base, mode: "public", siteId: site.id, pagePath }} showBranding={site.showBranding} extraLinks={extraLinks} after={<>{basket}<AutoSubmit /></>}>
           <AppView route={route} ctx={{ slug: site.slug, base, apps: site.apps, items, sp, brand: site.doc.brand.name, origin, now: requestTime() }} />
         </SiteShell>
@@ -122,6 +134,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
     <>
       {/* Structured data is built from validated settings and escaped for a <script> tag. */}
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />}
+      {bar}
       <SiteRenderer doc={site.doc} page={page} basePath={base} mode="public" siteId={site.id} showBranding={site.showBranding} alts={site.seo?.images} extraLinks={extraLinks} after={basket} />
       <Tracker siteId={site.id} path={"/" + page.slug} />
       {apps("/" + page.slug)}

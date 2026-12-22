@@ -132,7 +132,7 @@ function WebsiteTypes({ installedOn, open }: { installedOn: (id: string) => numb
   );
 }
 
-/** How the apps feed each other: visitors act on the website, Contacts files them, Automations does the next step. */
+/** How the apps feed each other: visitors act on the website, Contacts files them, and you stay in touch. */
 function BetterTogether() {
   const app = (id: string) => APPS.find((a) => a.id === id)!;
   const node = (id: string, note: string) => (
@@ -146,7 +146,7 @@ function BetterTogether() {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_0%_0%,rgba(116,106,205,.35),transparent_60%),radial-gradient(40%_70%_at_100%_100%,rgba(135,126,212,.25),transparent_60%)]" />
       <div className="relative">
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#bfb9f4]">Better together</p>
-        <h2 className="mt-2 max-w-2xl text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">Every app feeds the next. Set it up once and your website runs the follow-up for you.</h2>
+        <h2 className="mt-2 max-w-2xl text-[1.5rem] font-semibold leading-tight tracking-[-0.02em]">Every app feeds the next. Set them up once and your website keeps customers coming back.</h2>
         <div className="mt-7 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
           <div className="space-y-2">
             {node("bookings", "Someone books a visit")}
@@ -160,12 +160,8 @@ function BetterTogether() {
           </div>
           <ArrowRight aria-hidden className="mx-auto size-5 rotate-90 text-white/40 lg:rotate-0" />
           <div className="space-y-2">
-            {node("automations", "Does the next step")}
-            <div className="flex flex-wrap gap-1.5 px-1">
-              {["Confirm bookings", "Publish 5★ reviews", "Tag & stage contacts", "Slack · Discord · Teams", "Zapier · Make · n8n"].map((t) => (
-                <span key={t} className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-medium text-white/80">{t}</span>
-              ))}
-            </div>
+            {node("whatsapp", "Customers message you in one tap")}
+            {node("announcement", "Everyone sees your news")}
           </div>
         </div>
       </div>

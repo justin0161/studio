@@ -64,7 +64,8 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
       ? [["How many websites can I have?", "One website per account. Make a new one or bring the one you have, and everything in your dashboard is about that website."]]
       : [["How many websites can I have?", "More than one. Each plan shows how many websites you can have at the same time. Make new ones or connect ones you already have, and find them all under My websites."]]) as [string, string][],
     ["Can I move from a website builder that's closing?", "Yes. If you're leaving Universe or Mozilla Solo, our step-by-step guides show you how to get your business back online with Maxxe."],
-    ["Where is Maxxe based?", "Maxxe is made in the UK."],
+    ["Where is Maxxe based?", "Maxxe is made in the UK, for UK businesses."],
+    ["Where is my data stored?", "Your account and websites are stored in Europe, in Dublin, Ireland."],
   ] },
 ];
 
@@ -72,8 +73,22 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
 const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-coffee", "cornerstone-build", "waggle-pet-care"];
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
 // Apps that turn a website into a kind of site, shipped most recently.
-const NEW_APPS = new Set(["directory", "properties", "saas", "events", "jobs", "blog"]);
-const APP_ORDER = ["bookings", "events", "reviews", "contacts", "seo", "blog", "properties", "directory", "jobs", "saas", "signups", "automations", "qr"];
+const NEW_APPS = new Set(["whatsapp", "announcement", "events", "jobs", "blog"]);
+const APP_ORDER = ["bookings", "whatsapp", "reviews", "blog", "contacts", "seo", "announcement", "events", "signups", "properties", "directory", "jobs", "qr"];
+
+/** The Union Flag, drawn small for the "Made in the UK" badge. */
+function UkFlag() {
+  return (
+    <svg viewBox="0 0 60 30" className="h-3.5 w-7 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/10" aria-hidden>
+      <clipPath id="uk-t"><path d="M30 15h30v15zv15H0zH0V0zV0h30z" /></clipPath>
+      <path d="M0 0v30h60V0z" fill="#012169" />
+      <path d="M0 0l60 30m0-30L0 30" stroke="#fff" strokeWidth="6" />
+      <path d="M0 0l60 30m0-30L0 30" clipPath="url(#uk-t)" stroke="#C8102E" strokeWidth="4" />
+      <path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" />
+      <path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" />
+    </svg>
+  );
+}
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
@@ -172,7 +187,11 @@ export default async function Home() {
         <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#151420] sm:px-8 sm:pb-24 sm:pt-16">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(90,72,224,.14),transparent_70%)]" />
 
-          <h1 className="mx-auto mt-2 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
+          {/* British-made: said plainly, with nothing claimed beyond what's true */}
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2b2938] shadow-[0_6px_20px_-12px_rgba(57,48,144,.5)] ring-1 ring-black/[.06]">
+            <UkFlag />Made in the UK, for UK businesses
+          </p>
+          <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#4a4658]">Describe your business in one sentence. Maxxe writes the words, picks the photos and designs every page. Then change anything by clicking on it, or just ask.</p>
 
           {/* Maxxe leans on the box and says hello, right where you type */}

@@ -1,3 +1,7 @@
+import { WhatsAppApp } from "./WhatsAppApp";
+import { AnnouncementApp } from "./AnnouncementApp";
+import { normalizeWhatsApp } from "@/lib/apps/whatsapp";
+import { normalizeAnnouncement } from "@/lib/apps/announcement";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -110,6 +114,11 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     const { data: domain } = await supabase.from("domains").select("hostname").eq("site_id", siteId).eq("status", "active").order("created_at").limit(1).maybeSingle();
     const siteBase = site.status === "published" ? (domain?.hostname ? `https://${domain.hostname}` : liveUrl) : "";
     return <QrApp {...common} initial={normalizeQr(install.settings)} siteBase={siteBase} primary={doc.theme.primary}
+      pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} />;
+  }
+  if (app.id === "whatsapp") return <WhatsAppApp {...common} liveUrl={liveUrl} initial={normalizeWhatsApp(install.settings)} />;
+  if (app.id === "announcement") {
+    return <AnnouncementApp {...common} liveUrl={liveUrl} initial={normalizeAnnouncement(install.settings)} primary={doc.theme.primary}
       pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} />;
   }
   if (isCollectionApp(app.id)) {

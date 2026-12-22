@@ -12,7 +12,7 @@ export type AppDef = {
   category: AppCategory;
   /** Gradient used for the app's icon tile. */
   colors: [string, string];
-  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase" | "pen";
+  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase" | "pen" | "chat" | "megaphone";
   price: string;
   developer: string;
   features: { title: string; text: string }[];
@@ -47,7 +47,7 @@ export const appPlanName = (appId: string) => ["Free", "Starter", "Business"][ap
 export const appPrice = (appId: string) => ["Free", "From Starter", "From Business"][appLevel(appId)] ?? "Not available";
 export const appIncluded = (plan: { app_level?: number | null }, appId: string) => (plan.app_level ?? 0) >= appLevel(appId);
 
-export const APPS: AppDef[] = [
+const LISTED: AppDef[] = [
   {
     id: "seo",
     name: "SEO Booster",
@@ -178,33 +178,6 @@ export const APPS: AppDef[] = [
     ],
   },
   {
-    id: "automations",
-    name: "Automations",
-    tagline: "Link your apps together: when something happens, do the next step for you.",
-    description:
-      "Automations connects everything. Pick what happens (a new enquiry, booking, review or subscriber), add a condition if you like, and choose what should happen next: confirm the booking, publish the review, tag the person, move them to a stage, or send the details to Slack, Discord, Zapier, Make, Google Chat or Teams. Start from a ready-made recipe in one click and watch every run in the activity log.",
-    category: "operations",
-    colors: ["#818cf8", "#4338ca"],
-    icon: "workflow",
-    price: "Free",
-    developer: "Maxxe",
-    features: [
-      { title: "When this, do that", text: "Simple rules anyone can set up, with no code." },
-      { title: "Ready-made recipes", text: "Add proven workflows, like auto-publishing 5 star reviews, in one click." },
-      { title: "Conditions", text: "Only act on low reviews, high reviews or a particular service." },
-      { title: "Team alerts", text: "Post to Slack, Discord, Google Chat or Microsoft Teams instantly." },
-      { title: "Thousands of tools", text: "Send data to Zapier, Make, Pipedream or n8n to reach Google Sheets, Mailchimp, HubSpot and more." },
-      { title: "Activity log", text: "See every automation that ran, what it did and anything that went wrong." },
-    ],
-    permissions: ["Doesn't change your website", "Sends the details of enquiries, bookings, reviews or signups only to the addresses you add"],
-    connects: [
-      { app: "bookings", text: "Confirm bookings and alert your team." },
-      { app: "reviews", text: "Publish great reviews and flag unhappy ones." },
-      { app: "contacts", text: "Tag people and move them between stages." },
-      { app: "signups", text: "Pass new subscribers to your email tool." },
-    ],
-  },
-  {
     id: "qr",
     name: "QR Codes",
     tagline: "Design QR codes for your website, menus, Wi-Fi and more, ready to print.",
@@ -278,34 +251,6 @@ export const APPS: AppDef[] = [
       { app: "qr", text: "Put a QR code on window cards that opens the property." },
     ],
     starter: { label: "Create a new real estate website", prompt: "An estate agent in " },
-  },
-  {
-    id: "saas",
-    name: "SaaS Kit",
-    tagline: "Launch your software: pricing plans, an early-access waitlist, a public roadmap and a changelog.",
-    description:
-      "SaaS Kit gives a software product's website the pages every launch needs. A pricing page with up to four plans and a monthly or yearly switch, each button going to your sign-up or payment link, or to the waitlist. A waitlist that gives everyone a place in the queue and a link to share; each friend who joins moves them up. A public roadmap where customers vote and suggest ideas, and a changelog with a page for every update.",
-    category: "build",
-    colors: ["#e879f9", "#a21caf"],
-    icon: "rocket",
-    price: "Free",
-    developer: "Maxxe",
-    features: [
-      { title: "Pricing page", text: "Up to four plans, monthly and yearly prices, a highlighted plan and feature lists." },
-      { title: "Waitlist with referrals", text: "Everyone gets a place and a share link. Friends who join move them up the list." },
-      { title: "Public roadmap", text: "Ideas, Planned, In progress and Shipped columns, with voting." },
-      { title: "Customer ideas", text: "Visitors suggest features. You decide what goes on the roadmap." },
-      { title: "Changelog", text: "Post updates tagged New, Improved or Fixed, each with its own page." },
-      { title: "Your links", text: "Plan buttons go to your app's sign-up, a Stripe or Paddle payment link, or the waitlist." },
-    ],
-    permissions: ["Adds Pricing, Roadmap, Changelog and Early access pages to your website", "Stores waitlist emails and ideas visitors send"],
-    notes: ["SaaS Kit builds the website for your software. It doesn't build or host the software itself, and payments are taken wherever your plan buttons link to."],
-    connects: [
-      { app: "contacts", text: "Waitlist signups are added to Contacts." },
-      { app: "automations", text: "Send every waitlist signup to your email tool through Zapier or Make." },
-      { app: "seo", text: "Changelog posts are added to your sitemap." },
-    ],
-    starter: { label: "Create a new SaaS website", prompt: "A software company that makes " },
   },
   {
     id: "events",
@@ -383,14 +328,110 @@ export const APPS: AppDef[] = [
       { app: "automations", text: "Send new applications to Slack or your hiring tool." },
     ],
   },
+  {
+    id: "whatsapp",
+    name: "WhatsApp Chat",
+    tagline: "A WhatsApp button on every page, so customers can message you in one tap.",
+    description:
+      "WhatsApp Chat adds a friendly button to the corner of your website. Visitors tap it and a WhatsApp chat with you opens on their phone or computer, with a first message already typed in for them. Messages come straight to your WhatsApp, like any other chat, so there's nothing new to check and nothing to connect.",
+    category: "customers",
+    colors: ["#4ade80", "#16a34a"],
+    icon: "chat",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "One tap to chat", text: "Opens WhatsApp on phones and WhatsApp Web on computers." },
+      { title: "A first message ready", text: "Write the opening line so customers don't have to think what to say." },
+      { title: "Your words on the button", text: "\"Chat on WhatsApp\", \"Ask us anything\" or whatever suits you." },
+      { title: "Left or right", text: "Put it in the corner that suits your website." },
+    ],
+    permissions: ["Adds a WhatsApp button to every page of your website", "Shows your WhatsApp number to visitors who tap it"],
+    notes: ["You need WhatsApp (or WhatsApp Business) on the number you add. Messages go to your WhatsApp, not to Maxxe."],
+  },
+  {
+    id: "announcement",
+    name: "Announcement Bar",
+    tagline: "A bar across the top of your website for news, offers and changes to your hours.",
+    description:
+      "Announcement Bar puts one short message across the top of every page: a sale, a new service, holiday opening hours or anything you want every visitor to see. Add a button that goes to a page, choose the colour, and set a last day so it disappears on its own when the offer ends.",
+    category: "marketing",
+    colors: ["#fbbf24", "#ea580c"],
+    icon: "megaphone",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "Seen on every page", text: "One line at the very top, on phones and computers." },
+      { title: "A button if you want one", text: "Send people to your booking page, a menu or any link." },
+      { title: "Ends on its own", text: "Pick a last day and the bar takes itself down." },
+      { title: "Your colours", text: "Your website's main colour, dark or a soft tint." },
+    ],
+    permissions: ["Adds a bar to the top of every page of your website"],
+  },
 ];
 
 /**
  * Apps that are built but parked: not offered, listed or mentioned anywhere, and switched off on
- * live websites (see STORE_ENABLED). Kept here so they can come back later.
+ * live websites (see STORE_ENABLED). Kept here so they can come back later. Automations is parked
+ * while its builder (Workflows) is off with the AI team; SaaS Kit while Maxxe is for local businesses.
  */
 export const STORE_ENABLED = false;
+export const SAAS_ENABLED = false;
 export const PARKED_APPS: AppDef[] = [
+  {
+    id: "automations",
+    name: "Automations",
+    tagline: "Link your apps together: when something happens, do the next step for you.",
+    description:
+      "Automations connects everything. Pick what happens (a new enquiry, booking, review or subscriber), add a condition if you like, and choose what should happen next: confirm the booking, publish the review, tag the person, move them to a stage, or send the details to Slack, Discord, Zapier, Make, Google Chat or Teams. Start from a ready-made recipe in one click and watch every run in the activity log.",
+    category: "operations",
+    colors: ["#818cf8", "#4338ca"],
+    icon: "workflow",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "When this, do that", text: "Simple rules anyone can set up, with no code." },
+      { title: "Ready-made recipes", text: "Add proven workflows, like auto-publishing 5 star reviews, in one click." },
+      { title: "Conditions", text: "Only act on low reviews, high reviews or a particular service." },
+      { title: "Team alerts", text: "Post to Slack, Discord, Google Chat or Microsoft Teams instantly." },
+      { title: "Thousands of tools", text: "Send data to Zapier, Make, Pipedream or n8n to reach Google Sheets, Mailchimp, HubSpot and more." },
+      { title: "Activity log", text: "See every automation that ran, what it did and anything that went wrong." },
+    ],
+    permissions: ["Doesn't change your website", "Sends the details of enquiries, bookings, reviews or signups only to the addresses you add"],
+    connects: [
+      { app: "bookings", text: "Confirm bookings and alert your team." },
+      { app: "reviews", text: "Publish great reviews and flag unhappy ones." },
+      { app: "contacts", text: "Tag people and move them between stages." },
+      { app: "signups", text: "Pass new subscribers to your email tool." },
+    ],
+  },
+  {
+    id: "saas",
+    name: "SaaS Kit",
+    tagline: "Launch your software: pricing plans, an early-access waitlist, a public roadmap and a changelog.",
+    description:
+      "SaaS Kit gives a software product's website the pages every launch needs. A pricing page with up to four plans and a monthly or yearly switch, each button going to your sign-up or payment link, or to the waitlist. A waitlist that gives everyone a place in the queue and a link to share; each friend who joins moves them up. A public roadmap where customers vote and suggest ideas, and a changelog with a page for every update.",
+    category: "build",
+    colors: ["#e879f9", "#a21caf"],
+    icon: "rocket",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "Pricing page", text: "Up to four plans, monthly and yearly prices, a highlighted plan and feature lists." },
+      { title: "Waitlist with referrals", text: "Everyone gets a place and a share link. Friends who join move them up the list." },
+      { title: "Public roadmap", text: "Ideas, Planned, In progress and Shipped columns, with voting." },
+      { title: "Customer ideas", text: "Visitors suggest features. You decide what goes on the roadmap." },
+      { title: "Changelog", text: "Post updates tagged New, Improved or Fixed, each with its own page." },
+      { title: "Your links", text: "Plan buttons go to your app's sign-up, a Stripe or Paddle payment link, or the waitlist." },
+    ],
+    permissions: ["Adds Pricing, Roadmap, Changelog and Early access pages to your website", "Stores waitlist emails and ideas visitors send"],
+    notes: ["SaaS Kit builds the website for your software. It doesn't build or host the software itself, and payments are taken wherever your plan buttons link to."],
+    connects: [
+      { app: "contacts", text: "Waitlist signups are added to Contacts." },
+      { app: "automations", text: "Send every waitlist signup to your email tool through Zapier or Make." },
+      { app: "seo", text: "Changelog posts are added to your sitemap." },
+    ],
+    starter: { label: "Create a new SaaS website", prompt: "A software company that makes " },
+  },
   {
     id: "store",
     name: "Online Store",
@@ -421,4 +462,6 @@ export const PARKED_APPS: AppDef[] = [
   },
 ];
 
+/** The apps on offer, each only mentioning apps that are on offer too. */
+export const APPS: AppDef[] = LISTED.map((a) => ({ ...a, connects: a.connects?.filter((c) => LISTED.some((x) => x.id === c.app)) }));
 export const appById = (id: string) => APPS.find((a) => a.id === id);

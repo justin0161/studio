@@ -8,6 +8,7 @@ import { Button, buttonClass, Card, Input, Label, Select, Textarea } from "@/com
 import { REVIEW_STATUS, type ReviewSettings, type ReviewStatus } from "@/lib/apps/reviews";
 import { deleteReview, replyToReview, setReviewStatus } from "@/app/actions/app-data";
 import { cn } from "@/lib/utils";
+import { appById } from "@/lib/apps/catalog";
 import { Empty, fmtDate, Hint, InstalledApp, SaveBar, Switch, useAppSettings, type TabDef } from "./InstalledApp";
 
 export type ReviewRow = { id: string; rating: number; name: string; email: string | null; body: string; reply: string | null; status: ReviewStatus; created_at: string };
@@ -107,7 +108,7 @@ export function ReviewsApp(props: {
             </div>
           </div>
           <div className="mb-5 grid gap-2">
-            {!props.installed.includes("automations") && <Hint href="/app/apps/automations">Use <strong>Automations</strong> to publish great reviews automatically and flag unhappy customers for a follow-up.</Hint>}
+            {appById("automations") && !props.installed.includes("automations") && <Hint href="/app/apps/automations">Use <strong>Automations</strong> to publish great reviews automatically and flag unhappy customers for a follow-up.</Hint>}
             {!props.installed.includes("seo") && <Hint href="/app/apps/seo">Add <strong>SEO Booster</strong> and your average rating is included in your business details for search engines.</Hint>}
           </div>
           {list.length === 0 ? (

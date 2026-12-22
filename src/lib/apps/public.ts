@@ -11,7 +11,9 @@ import { normalizeReviews, normalizeSummary } from "./reviews";
 import { normalizeSignups } from "./signups";
 import { normalizeBlog, normalizeDirectory, normalizeEvents, normalizeItems, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore, type CollectionApp } from "./collections";
 import type { PublicApps } from "./site-pages";
-import { STORE_ENABLED } from "./catalog";
+import { SAAS_ENABLED, STORE_ENABLED } from "./catalog";
+import { normalizeWhatsApp } from "./whatsapp";
+import { normalizeAnnouncement } from "./announcement";
 
 /** A published site plus the settings of its switched-on apps, loaded once per request. */
 export const loadPublicSite = cache(async (slug: string) => {
@@ -41,12 +43,14 @@ export const loadPublicSite = cache(async (slug: string) => {
     showBranding: Boolean(row.show_branding), doc: normalizeDoc(row.document), seo,
     bookings,
     signups: a.signups ? normalizeSignups(a.signups) : null,
+    whatsapp: a.whatsapp ? normalizeWhatsApp(a.whatsapp) : null,
+    announcement: a.announcement ? normalizeAnnouncement(a.announcement) : null,
     reviews,
     apps: {
       store: STORE_ENABLED && a.store ? normalizeStore(a.store) : null,
       directory: a.directory ? normalizeDirectory(a.directory) : null,
       properties: a.properties ? normalizeProperties(a.properties) : null,
-      saas: a.saas ? normalizeSaas(a.saas) : null,
+      saas: SAAS_ENABLED && a.saas ? normalizeSaas(a.saas) : null,
       events: a.events ? normalizeEvents(a.events) : null,
       jobs: a.jobs ? normalizeJobs(a.jobs) : null,
       blog: a.blog ? normalizeBlog(a.blog) : null,

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { Bell, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Bell, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -81,7 +81,7 @@ const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"]
 /** Every website you've made or connected, to open, edit or start another. */
 const MY_WEBSITES: NavItem = { href: "/app/sites", label: "My websites", icon: LayoutGrid, match: ["/app/sites", "/app/website/new", "/app/create"] };
 const WEBSITE_ITEMS: Group["items"] = [
-  { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/analytics", "/app/templates"], exclude: ["/app/website/new"] },
+  { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
   { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
 ];
@@ -95,6 +95,7 @@ const TEAM_ITEMS: Group["items"] = [
 const VIEW: Group["items"][number] = { href: "/app/view", label: "Website", icon: Monitor, match: ["/app/view"] };
 const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: Newspaper, match: ["/app/blog", "/app/apps/blog"] };
 const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
+const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: BarChart3, match: ["/app/analytics"] };
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
@@ -126,8 +127,12 @@ function useNav(props: Props) {
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
         { title: "", items: [HOME, MY_WEBSITES] },
+        // The website you're working on: pick it, then look after it, then grow it.
         ...(current(props)
-          ? [{ title: "", picker: true, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+          ? [
+            { title: "Website", picker: true, items: [WEBSITE_ITEMS[0], VIEW, ...websiteEdit(props)] },
+            { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG]), WEBSITE_ITEMS[1]] },
+          ]
           : []),
       ]),
     ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
@@ -279,7 +284,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
     );
   };
 
-  const heading = (title: string) => <p className="px-2.5 pb-1 pt-5 text-[11px] font-medium text-ink-3">{title}</p>;
+  const heading = (title: string) => <p className="px-2.5 pb-1.5 pt-5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">{title}</p>;
 
   const used = sites.length;
   const full = websiteLimitReached(used, workspace.maxWebsites);
@@ -308,7 +313,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
         {groups.map((g, gi) => (
           <div key={gi}>
-            {g.picker ? <div className="pb-1.5 pt-4"><SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} /></div> : g.title && heading(g.title)}
+            {g.title && heading(g.title)}
+            {g.picker && <div className="pb-1.5"><SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} /></div>}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
               <li key={n.href}>
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
@@ -405,7 +411,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     const c = parts[2] && findCourse(parts[2]);
     if (c) crumbs.push({ label: c.title });
   }
-  else if (top === "analytics") crumbs.push({ label: "Analytics" });
+  else if (top === "analytics") crumbs.push({ label: "Visitors" });
   else if (top === "settings" || top === "billing") {
     crumbs.push({ label: "Settings", href: top === "settings" ? undefined : "/app/settings" });
     crumbs.push({ label: top === "settings" ? "Account" : "Upgrade & plan" });

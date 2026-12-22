@@ -124,15 +124,12 @@ export function SiteSwitcher(props: Props) {
 function CreateNew({ variant, onNavigate }: Props) {
   return (
     <Link href="/app/website/new" onClick={onNavigate} aria-label="Create New" data-tip={variant === "rail" ? "Create New" : undefined}
-      className={cn("group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden font-semibold text-white transition duration-300",
-        "bg-[linear-gradient(135deg,#9b6bff,#7428ea_55%,#5b21b6)] shadow-[0_10px_24px_-12px_rgba(116,40,234,.8),inset_0_1px_0_rgba(255,255,255,.25)] hover:-translate-y-px hover:shadow-[0_14px_28px_-12px_rgba(116,40,234,.9),inset_0_1px_0_rgba(255,255,255,.3)]",
-        variant === "rail" && "size-10 rounded-xl",
-        variant === "panel" && "h-11 w-full rounded-xl px-4 text-[14px]",
-        variant === "bar" && "h-9 rounded-xl px-3 text-[13px]")}>
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 -start-1/2 w-1/3 skew-x-[-20deg] bg-white/25 opacity-0 transition-all duration-700 group-hover:start-[120%] group-hover:opacity-100" />
-      <span className={cn("flex items-center justify-center rounded-lg bg-white/20", variant === "rail" ? "size-7" : "size-6")}>
-        <Plus className="size-4" strokeWidth={2.75} />
-      </span>
+      className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold text-white transition",
+        "bg-accent shadow-[0_1px_2px_rgba(0,0,0,.12),inset_0_1px_0_rgba(255,255,255,.18)] hover:bg-accent-strong active:scale-[.98]",
+        variant === "rail" && "size-9 rounded-lg",
+        variant === "panel" && "h-9 w-full rounded-lg px-3 text-[13px]",
+        variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]")}>
+      <Plus className="size-4" strokeWidth={2.5} aria-hidden />
       {variant !== "rail" && <span>Create New</span>}
     </Link>
   );
