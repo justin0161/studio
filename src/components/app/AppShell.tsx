@@ -1,12 +1,12 @@
 "use client";
 
-import { ONE_WEBSITE } from "@/lib/features";
+import { NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Bell, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Blocks, ChevronDown, LayoutGrid, Monitor, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps"
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
-import { AskCaspaButton, CaspaHelper } from "@/components/helper/CaspaHelper";
+import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
 import { SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
@@ -376,7 +376,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
   if (!top) crumbs.push({ label: "Home" });
-  else if (top === "website") crumbs.push({ label: "My website" });
+  else if (top === "website") crumbs.push({ label: ONE_WEBSITE ? "My website" : "Overview" });
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "My websites" });
@@ -449,7 +449,7 @@ function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, 
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           {/* The website (or, with workspaces on, the workspace) this page belongs to. */}
-          {(site || !ONE_WEBSITE) && <li className="hidden min-w-0 items-center gap-1 xl:flex">
+          {(site || (!ONE_WEBSITE && !NO_WORKSPACES)) && <li className="hidden min-w-0 items-center gap-1 xl:flex">
             <span className={cn("truncate", site ? "font-medium text-ink-2" : "text-ink-3")}>{site ? site.name : workspace.name}</span>
             <span className="px-0.5 text-line-2">/</span>
           </li>}
@@ -482,13 +482,6 @@ function ContentHeader({ sites, templates, unreadLeads, brainCount, demo, user, 
           <Link href="/app/billing" className="me-1 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}
         {BRAIN_ON && <BrainButton count={brainCount} />}
-        <AskCaspaButton />
-        <Link href="/app/leads" aria-label={unreadLeads ? `${unreadLeads} new enquiries` : "Enquiries"} data-tip="Enquiries" data-tip-hint={unreadLeads ? (unreadLeads === 1 ? "1 new message" : `${unreadLeads} new messages`) : "No new messages"} data-tip-side="bottom"
-          className="relative flex size-9 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
-          <Bell className="size-[17px]" />
-          {unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
-        </Link>
-        <span aria-hidden className="mx-1 h-5 w-px bg-line" />
         <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} />
       </div>
     </header>
@@ -548,10 +541,6 @@ export function AppShell(props: Props) {
         <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
-          <AskCaspaButton onClick={() => setDrawer(false)} />
-          <Link href="/app/leads" className="relative rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label={props.unreadLeads ? `${props.unreadLeads} new enquiries` : "Enquiries"}>
-            <Bell className="size-5" />{props.unreadLeads > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
-          </Link>
           <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
       </header>
