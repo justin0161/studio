@@ -15,7 +15,9 @@ describe("AI employees", () => {
     expect(TEAM).toHaveLength(8);
     const all = [CASPA, ...TEAM];
     for (const key of ["id", "name", "title", "nickname", "catchphrase"] as const) expect(new Set(all.map((m) => m[key])).size).toBe(9);
-    expect(new Set(all.map((m) => m.colors.rim)).size).toBe(9);
+    // Maxxe wears the white ghost (the logo character), the same look as Morgan; everyone else has their own colour.
+    expect(new Set(all.filter((m) => m.id !== "maxxe").map((m) => m.colors.rim)).size).toBe(8);
+    expect(all.find((m) => m.id === "maxxe")?.colors.rim).toBe(CASPA.colors.rim);
     for (const m of all) expect(m.catchphrase.length).toBeLessThan(50);
     for (const e of EMPLOYEES) expect(memberById(e.member)?.jobs).toContain(e.id);
     expect(TEAM.flatMap((m) => m.jobs).sort()).toEqual(EMPLOYEES.map((e) => e.id).sort());

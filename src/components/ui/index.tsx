@@ -202,19 +202,14 @@ export function BrandTile({ className }: { className?: string; light?: boolean }
 
 export function Logo({ className, light, stacked, noIcon }: { className?: string; light?: boolean; stacked?: boolean; noIcon?: boolean }) {
   const tone = light ? "text-white" : "text-black dark:text-white";
-  // Narrow spaces (the app's icon rail): just the tile.
+  // The logo is the name alone. Narrow spaces (the app's icon rail) get its first letter.
+  void noIcon;
   if (stacked) return (
-    <span dir="ltr" className={cn("caspa-logo inline-flex items-center", tone, className)}>
-      <span className="sr-only">Maxxe</span>
-      <BrandTile light={light} className="size-[1.6em]" />
-    </span>
+    <span dir="ltr" aria-label="Maxxe" className={cn("caspa-logo inline-flex size-[1.6em] items-center justify-center text-[1.12em] font-bold leading-none tracking-[-0.04em]", tone, className)}>M</span>
   );
   return (
-    <span dir="ltr" className={cn("caspa-logo inline-flex items-center gap-[0.45em] whitespace-nowrap", tone, className)}>
-      {!noIcon && <BrandTile light={light} />}
-      <span className="caspa-word text-[1.12em] leading-none tracking-[-0.03em]">
-        <span className="font-semibold">Maxxe</span>
-      </span>
+    <span dir="ltr" className={cn("caspa-logo inline-flex items-center whitespace-nowrap", tone, className)}>
+      <span className="caspa-word text-[1.18em] font-bold leading-none tracking-[-0.04em]">Maxxe</span>
     </span>
   );
 }
