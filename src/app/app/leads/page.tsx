@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { TEAM_ON } from "@/lib/features";
 import Link from "next/link";
 import { Download, Inbox, Sparkles } from "lucide-react";
-import { Alert, Card, EmptyState, PageHeader, buttonClass } from "@/components/ui";
-import { canManage, getContext } from "@/lib/data";
+import { Card, EmptyState, PageHeader, buttonClass } from "@/components/ui";
+import { canEdit, canManage, getContext } from "@/lib/data";
+import { LeadDelivery } from "./LeadDelivery";
+import { isDelivery } from "@/lib/mail/lead-email";
+import { leadEmailReady } from "@/lib/mail/deliver-lead";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatDateTime } from "@/lib/utils";
 import { LeadActions } from "./LeadActions";
@@ -19,13 +22,20 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const site = await getCurrentSite();
   let q = supabase.from("leads").select("id,site_id,name,email,phone,message,page_path,read_at,created_at").eq("workspace_id", ctx.workspace.id).eq("site_id", site?.id ?? "00000000-0000-0000-0000-000000000000").order("created_at", { ascending: false }).limit(500);
   if (sp.filter === "unread") q = q.is("read_at", null);
-  const { data: leads } = await q;
+  const [{ data: leads }, { data: delivery }] = await Promise.all([
+    q,
+    site ? supabase.from("lead_settings").select("delivery,email").eq("site_id", site.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
   const qs = (o: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries({ filter: sp.filter, ...o }).filter(([, v]) => v) as [string, string][]).toString();
 
   return (
     <div className="animate-fade-up">
       <PageHeader icon={<Inbox />} title="Enquiries" description={site ? `Messages people send through the contact form on ${site.name}.` : "Messages people send through the contact form on your website."}
         actions={<a href={`/app/leads/export${qs({})}`} className={buttonClass("secondary")}><Download className="size-4" />Export CSV</a>} />
+      {site && (
+        <LeadDelivery siteId={site.id} initial={isDelivery(delivery?.delivery) ? delivery.delivery : "dashboard"} initialEmail={delivery?.email ?? ctx.email}
+          ready={leadEmailReady()} canEdit={canEdit(ctx.role)} />
+      )}
       <div className="mb-5 flex flex-wrap gap-2 text-[13px]">
         <div className="flex gap-1 rounded-full bg-soft p-1">
           <Link href={qs({ filter: undefined })} className={cn("rounded-full px-3.5 py-1.5", !sp.filter ? "bg-panel font-medium shadow-sm" : "text-ink-2")}>All</Link>
@@ -57,7 +67,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           ))}
         </div>
       )}
-      <Alert tone="warn" className="mt-6">Email notifications for new enquiries are not switched on yet. They need an email service (such as Resend) to be connected. For now, new enquiries show here and as a badge in the sidebar.</Alert>
     </div>
   );
 }

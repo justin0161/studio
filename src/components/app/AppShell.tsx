@@ -80,7 +80,6 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[]; /** Show
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
 const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
 /** Every website you've made or connected, to open, edit or start another. */
-const MY_WEBSITES: NavItem = { href: "/app/sites", label: "My websites", icon: LayoutGrid, match: ["/app/sites", "/app/website/new", "/app/create"] };
 const WEBSITE_ITEMS: Group["items"] = [
   { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
@@ -131,10 +130,10 @@ function useNav(props: Props) {
         ...(current(props)
           ? [
             // The website itself: its home page in the dashboard, the editor, and every website you have.
-            { title: "Website", picker: true, items: [{ ...WEBSITE_ITEMS[0], label: "Home", icon: Home, match: [...WEBSITE_ITEMS[0].match, "/app/view"] }, ...websiteEdit(props), { ...MY_WEBSITES, label: "All websites" }] },
+            { title: "Website", picker: true, items: [{ ...WEBSITE_ITEMS[0], label: "Home", icon: Home, match: [...WEBSITE_ITEMS[0].match, "/app/view"] }, ...websiteEdit(props)] },
             { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG]), WEBSITE_ITEMS[1]] },
           ]
-          : [{ title: "Website", items: [{ ...MY_WEBSITES, label: "All websites" }] }]),
+          : []),
       ]),
     ...(TEAM_ON ? [{ title: "Grow", items: TEAM_ITEMS }] : []),
   ];
@@ -246,6 +245,18 @@ function Rail(props: SidebarProps) {
 }
 
 /** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
+/** The app's name at the top: the M, "Maxxe", and a small "Web Studio" tag. */
+function StudioLockup({ mark = true }: { mark?: boolean }) {
+  return (
+    <span dir="ltr" className="inline-flex items-center gap-2 whitespace-nowrap">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
+      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-7 select-none object-contain" />}
+      <span className="text-[17px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>
+      <span className="rounded-md bg-accent-soft px-1.5 py-[3px] text-[10.5px] font-bold uppercase leading-none tracking-[.06em] text-accent">Web Studio</span>
+    </span>
+  );
+}
+
 /** The sidebar's main button: chat with Maxxe, the one place to ask for anything. */
 function ChatButton({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
   return (
@@ -270,9 +281,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
   const groups = useNav(props);
+  const chat = groups.flatMap((g) => g.items).find((n) => n.feature);
   const settings = useSettings(props);
   const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => TEAM_ON || a.app.id !== "blog");
-  const [appsOpen, setAppsOpen] = useState(() => path.startsWith("/app/apps/"));
+  const [appsOpen, setAppsOpen] = useState(() => path === "/app/apps" || path.startsWith("/app/apps/"));
   const inSettings = settings.some((n) => isActive(path, n.match, n.exclude));
   const [settingsOpen, setSettingsOpen] = useState(inSettings);
   // Opening a page that lives in Settings (from search or a link) opens Settings to show where you are.
@@ -316,7 +328,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><Logo noIcon className="text-[17px]" /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Maxxe Web Studio home" className="rounded-lg"><StudioLockup /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -334,7 +346,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-color:rgba(9,9,11,.12)_transparent] [scrollbar-width:thin]">
       <nav aria-label="Main" className="flex-1 px-3 pb-4 pt-2">
-        {groups.map((g, gi) => (
+        {groups.filter((g) => g.items.some((n) => !n.feature)).map((g, gi) => (
           <div key={gi}>
             {g.title && heading(g.title)}
             <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
@@ -342,7 +354,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
                 {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
               </li>
-            ) : <li key={n.href}>{n.feature ? <ChatButton item={n} active={isActive(path, n.match, n.exclude)} onNavigate={onNavigate} /> : row(n)}</li>)}
+            ) : n.feature ? null : <li key={n.href}>{row(n)}</li>)}
             </ul>
           </div>
         ))}
@@ -374,6 +386,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             })}
           </ul>
         )}
+        {/* Chat with Maxxe sits at the bottom, always in reach, just above the plan. */}
+        {chat && <div className="mt-2"><ChatButton item={chat} active={isActive(path, chat.match, chat.exclude)} onNavigate={onNavigate} /></div>}
         <Link href="/app/billing" onClick={onNavigate} className="group mt-1.5 block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
@@ -561,7 +575,7 @@ export function AppShell(props: Props) {
       <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
-        <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><Logo stacked className="text-[11px]" /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
+        <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe Web Studio home" className="inline-flex rounded-lg"><StudioLockup mark={false} /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
           <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />

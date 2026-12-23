@@ -1,6 +1,6 @@
 "use client";
 
-import { NO_WORKSPACES } from "@/lib/features";
+import { CONNECT_ON, NO_WORKSPACES } from "@/lib/features";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { BarChart3, Blocks, ChevronDown, Globe, LayoutList, LayoutTemplate, Link2, Plus, Server } from "lucide-react";
@@ -23,7 +23,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
   const more: Tab[] = NO_WORKSPACES ? [] : [
     { label: "All websites", href: "/app/sites", icon: LayoutList, under: true },
     { label: "New website", href: "/app/website/new", icon: Plus, under: true },
-    { label: "Connect a website", href: "/app/connect", icon: Link2, under: true },
+    ...(CONNECT_ON ? [{ label: "Connect a website", href: "/app/connect", icon: Link2, under: true }] : []),
   ];
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);

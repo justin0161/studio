@@ -1,6 +1,6 @@
 "use client";
 
-import { TEAM_ON } from "@/lib/features";
+import { CONNECT_ON, TEAM_ON } from "@/lib/features";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -21,7 +21,7 @@ const IDEAS = [
 
 const HOW = [
   { icon: MessageCircle, title: "Tell Morgan about your business", text: "One sentence is plenty." },
-  { icon: Sparkles, title: "Your website is ready", text: "He builds one in under a minute, or connects the one you have." },
+  { icon: Sparkles, title: "Your website is ready", text: "Maxxe builds one in under a minute." },
   { icon: Rocket, title: "Your AI team gets to work", text: "They learn your business and draft replies, posts and more for you to check." },
 ];
 
@@ -115,12 +115,12 @@ export function StartChoice({ firstName }: { firstName: string }) {
           {reply?.kind === "website" && (
             <div className="mt-4 animate-fade-up rounded-2xl bg-panel p-4 shadow-card ring-1 ring-inset ring-accent/30 sm:p-5">
               <p className="flex items-center gap-2 text-[15px] font-semibold"><Globe className="size-4 text-accent" />{`Is ${reply.host} your website? What would you like?`}</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <button type="button" onClick={() => connect(reply.url)} disabled={connecting}
+              <div className={cn("mt-3 grid gap-2", CONNECT_ON && "sm:grid-cols-2")}>
+                {CONNECT_ON && <button type="button" onClick={() => connect(reply.url)} disabled={connecting}
                   className="flex items-start gap-3 rounded-xl bg-ink p-3.5 text-start text-on-ink transition hover:bg-ink-hover disabled:opacity-70">
                   {connecting ? <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin" /> : <Link2 className="mt-0.5 size-5 shrink-0" />}
                   <span><span className="block text-[14.5px] font-semibold">{connecting ? "Reading your website…" : "Keep it and connect it"}</span><span className="block text-[12.5px] opacity-75">See visitors and get enquiries here.</span></span>
-                </button>
+                </button>}
                 <Link href={`/app/create?mode=url&url=${encodeURIComponent(reply.url)}`}
                   className="flex items-start gap-3 rounded-xl p-3.5 ring-1 ring-inset ring-line transition hover:bg-soft">
                   <Wand2 className="mt-0.5 size-5 shrink-0 text-accent" />

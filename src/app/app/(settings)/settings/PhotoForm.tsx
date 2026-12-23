@@ -8,21 +8,43 @@ import { UserAvatar } from "@/components/app/UserAvatar";
 import { createClient } from "@/lib/supabase/client";
 import { setProfilePhoto } from "@/app/actions/workspace";
 
+/** Opens a photo, even where createImageBitmap can't (some phones and HEIC photos): an <img> decodes what the browser can show. */
+async function open(file: File): Promise<{ src: CanvasImageSource; w: number; h: number; done: () => void }> {
+  try {
+    const bmp = await createImageBitmap(file);
+    return { src: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close() };
+  } catch {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    try { await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error("decode"); }
+    return { src: img, w: img.naturalWidth, h: img.naturalHeight, done: () => URL.revokeObjectURL(url) };
+  }
+}
+
 /** Crops the middle square of a photo and shrinks it to 320px, so uploads are small and always look right. */
-async function squareWebp(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height);
+async function squarePhoto(file: File): Promise<Blob> {
+  const pic = await open(file);
+  const side = Math.min(pic.w, pic.h);
   const out = 320;
   const canvas = document.createElement("canvas");
   canvas.width = out; canvas.height = out;
   const g = canvas.getContext("2d")!;
   g.imageSmoothingQuality = "high";
-  g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, out, out);
-  bmp.close();
-  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/webp", 0.9));
+  g.drawImage(pic.src, (pic.w - side) / 2, (pic.h - side) / 2, side, side, 0, 0, out, out);
+  pic.done();
+  // Older Safari can't make WebP and quietly makes PNG instead; JPEG works everywhere and stays small.
+  const as = (type: string) => new Promise<Blob | null>((res) => canvas.toBlob(res, type, 0.9));
+  const webp = await as("image/webp");
+  const blob = webp?.type === "image/webp" ? webp : await as("image/jpeg");
+  if (!blob) throw new Error("encode");
+  return blob;
 }
 
-export function PhotoForm({ userId, name, photo, guest }: { userId: string; name: string; photo: string | null; guest: boolean }) {
+const PHOTO = /\.(jpe?g|png|webp|heic|heif|gif|avif)$/i;
+
+export function PhotoForm({ userId, name, photo }: { userId: string; name: string; photo: string | null; guest?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -30,14 +52,14 @@ export function PhotoForm({ userId, name, photo, guest }: { userId: string; name
 
   async function choose(file: File) {
     setMsg(null);
-    if (!/^image\/(jpeg|png|webp|heic|heif|gif|avif)$/.test(file.type)) return setMsg({ tone: "bad", text: "Please choose a photo (JPG, PNG or WebP)." });
+    if (!(file.type.startsWith("image/") || (!file.type && PHOTO.test(file.name)))) return setMsg({ tone: "bad", text: "Please choose a photo (JPG, PNG or WebP)." });
     if (file.size > 15 * 1024 * 1024) return setMsg({ tone: "bad", text: "That photo is over 15 MB. Please choose a smaller one." });
     setBusy(true);
     try {
-      const blob = await squareWebp(file);
+      const blob = await squarePhoto(file);
       const supabase = createClient();
-      const path = `${userId}/${Date.now()}.webp`;
-      const { error } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+      const path = `${userId}/${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+      const { error } = await supabase.storage.from("avatars").upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
       if (error) throw error;
       const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
       const r = await setProfilePhoto(url);
@@ -45,7 +67,7 @@ export function PhotoForm({ userId, name, photo, guest }: { userId: string; name
       setMsg({ tone: "good", text: "Photo updated." });
       router.refresh();
     } catch (e) {
-      setMsg({ tone: "bad", text: e instanceof Error && e.message && !/encode|fetch/i.test(e.message) ? e.message : "Couldn't use that photo. Please try another." });
+      setMsg({ tone: "bad", text: e instanceof Error && e.message && !/encode|decode|fetch|mime|bucket|policy|security/i.test(e.message) ? e.message : "Couldn't use that photo. Please try another, like a JPG or PNG." });
     } finally {
       setBusy(false);
     }
@@ -61,15 +83,13 @@ export function PhotoForm({ userId, name, photo, guest }: { userId: string; name
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center gap-5">
-        <button type="button" onClick={() => !guest && input.current?.click()} disabled={guest || busy} aria-label={photo ? "Change photo" : "Add a photo"}
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={photo ? "Change photo" : "Add a photo"}
           className="group relative rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 disabled:cursor-default">
           <UserAvatar name={name} photo={photo} size={88} />
-          {!guest && <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition group-hover:opacity-100">{busy ? <Loader2 className="size-6 animate-spin" /> : <Camera className="size-6" />}</span>}
+          {<span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition group-hover:opacity-100">{busy ? <Loader2 className="size-6 animate-spin" /> : <Camera className="size-6" />}</span>}
         </button>
         <div className="min-w-0 flex-1">
-          {guest ? (
-            <p className="text-sm text-ink-3">Create a free account to add your photo.</p>
-          ) : (
+          {(
             <>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" disabled={busy} onClick={() => input.current?.click()}>{busy ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}{photo ? "Change photo" : "Upload a photo"}</Button>

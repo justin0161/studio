@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Link2, Pencil, Rocket, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -16,19 +17,19 @@ import { siteHost } from "@/lib/connect";
 import { canEdit } from "@/lib/data";
 import { SitePreview, CopyLink, ProgressRing } from "@/components/app/website/MaxxeBits";
 
-export const metadata: Metadata = { title: "My website" };
+export const metadata: Metadata = { title: "Home" };
 
-/** One number about the website, in a friendly card: what it is, how many, and a word on what it means. */
-function Stat({ label, value, icon: Icon, color, foot, delta, points, href, id }: { label: string; value: string; icon: typeof Inbox; color: string; foot: string; delta?: number | null; points?: number[]; href: string; id: string }) {
+/** One number about the website, big and calm: what it is, how many, and a word on what it means. */
+function Stat({ label, value, icon: Icon, tint, foot, delta, points, href, id }: { label: string; value: string; icon: typeof Inbox; tint: string; foot: string; delta?: number | null; points?: number[]; href: string; id: string }) {
   return (
-    <Link href={href} className="group relative flex min-w-0 flex-col rounded-[20px] bg-panel p-4 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-5">
+    <Link href={href} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-panel p-5 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
       <span className="flex items-center gap-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ background: `${color}1a`, color }}><Icon className="size-[18px]" /></span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${tint} 14%, transparent)`, color: tint }}><Icon className="size-[18px]" /></span>
         <span className="truncate text-[13.5px] font-medium text-ink-2">{label}</span>
-        <ArrowUpRight className="ms-auto size-4 shrink-0 text-ink-3 opacity-0 transition group-hover:opacity-100" />
+        <ArrowUpRight className="ms-auto size-4 shrink-0 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
       </span>
       <span className="mt-4 flex items-baseline gap-2">
-        <span className="text-[30px] font-bold leading-none tracking-[-0.04em] tabular-nums">{value}</span>
+        <span className="text-[34px] font-bold leading-none tracking-[-0.04em] tabular-nums">{value}</span>
         {typeof delta === "number" && (
           <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11.5px] font-semibold", delta >= 0 ? "bg-good-soft text-good" : "bg-bad/10 text-bad")}>
             {delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}{delta >= 0 ? "+" : ""}{delta}%
@@ -36,14 +37,25 @@ function Stat({ label, value, icon: Icon, color, foot, delta, points, href, id }
         )}
       </span>
       <span className="mt-1.5 truncate text-[12.5px] text-ink-3">{foot}</span>
-      {points && points.some((x) => x > 0) && <Sparkline id={id} points={points} className="mt-3 hidden h-8 w-full sm:block" />}
+      {points && points.some((x) => x > 0) && <Sparkline id={id} points={points} className="mt-3 h-9 w-full" />}
     </Link>
   );
 }
 
+/** A small, useful tip that changes each day. */
+const TIPS = [
+  { text: "Add your opening hours so customers know when to call.", cta: "Open the editor", href: "edit" },
+  { text: "A friendly photo of you or your team builds trust. Swap one in with a click.", cta: "Open the editor", href: "edit" },
+  { text: "Put your website link on your Google Business Profile and social pages.", cta: "Copy your link", href: "visit" },
+  { text: "Reply to new enquiries within a day. Quick replies win more work.", cta: "See enquiries", href: "/app/leads" },
+  { text: "Ask happy customers for a review, then show them off with the Reviews app.", cta: "See apps", href: "/app/apps" },
+  { text: "Write a short blog post answering a question customers often ask.", cta: "Write a post", href: "/app/blog" },
+  { text: "Check your website on your phone. Most visitors will see it there first.", cta: "Preview it", href: "visit" },
+] as const;
+
 function Panel({ title, icon: Icon, href, cta, children }: { title: string; icon: typeof Inbox; href: string; cta: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col rounded-2xl bg-panel shadow-card">
+    <section className="flex flex-col rounded-[22px] bg-panel shadow-card ring-1 ring-line">
       <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
         <h2 className="flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.01em]"><Icon className="size-4 text-ink-3" />{title}</h2>
         <Link href={href} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-3 transition hover:text-ink">{cta}<ArrowRight className="size-3.5" /></Link>
@@ -96,7 +108,6 @@ export default async function WebsiteHome() {
   const unread = unreadQ.count ?? 0;
   const totalLeads = totalQ.count ?? 0;
   const installs = (appsQ.data ?? []).map((a) => ({ app: appById(a.app_id as string), on: a.enabled !== false, settings: a.settings })).filter((a) => a.app);
-  const appsOn = installs.filter((a) => a.on).length;
   const nf = (n: number) => n.toLocaleString("en-GB");
 
   // The website as visitors see it, on a computer or a phone.
@@ -140,72 +151,115 @@ export default async function WebsiteHome() {
   const live30 = [...days.values()];
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
+  // A greeting for the time of day in the UK, and a line about what's new.
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/London" }).format(new Date()));
+  const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const today = daysAgo(0).toISOString().slice(0, 10);
+  const todayVisitors = days.get(today)?.visitors.size ?? 0;
+  const summary = unread
+    ? (unread === 1 ? "You have a new enquiry waiting." : `You have ${nf(unread)} new enquiries waiting.`)
+    : todayVisitors
+      ? (todayVisitors === 1 ? "1 person has visited your website today." : `${nf(todayVisitors)} people have visited your website today.`)
+      : ext ? (live ? "Here's how your website is doing." : "Finish connecting your website to see how it's doing.")
+      : live ? "All quiet so far today. Here's how your website is doing." : "Your website is a draft. Publish it when you're ready.";
+  const now = new Date();
+  const dayOfYear = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5);
+  const tip = TIPS[dayOfYear % TIPS.length];
+  const tipHref = tip.href === "edit" ? (ext ? setup : `/app/edit/${id}`) : tip.href === "visit" ? (live || ext ? liveUrl : `/preview/${id}`) : tip.href;
+  const quick = [
+    ext ? { label: "Install code", href: setup, icon: Code2 } : { label: "Edit website", href: `/app/edit/${id}`, icon: Pencil },
+    { label: "Write a blog post", href: "/app/blog", icon: Newspaper },
+    { label: "Add an app", href: "/app/apps", icon: Blocks },
+    { label: "Ask Maxxe", href: "/app", icon: MessageCircle },
+  ];
+
   return (
-    <div className="animate-fade-up">
-      {/* The website: name, whether it's online, its address, and the two things you do most */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <SiteMark site={current} size={48} />
-          <div className="min-w-0">
-            <h1 className="truncate text-[24px] font-bold leading-tight tracking-[-0.03em]">{current.name}</h1>
-            <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[13px] text-ink-3">
-              <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-                <span className={cn("size-1.5 rounded-full", live ? "bg-good animate-pulse" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-              </span>
-              {live ? <a href={liveUrl} target="_blank" rel="noopener" className="truncate hover:text-ink hover:underline">{address}</a> : <span className="truncate">{address}</span>}
-              {live && <CopyLink url={liveUrl} />}
-            </p>
-          </div>
+    <div className="mx-auto max-w-[1080px] animate-fade-up">
+      {/* Hello, and what's new */}
+      <header className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px]">{firstName ? `${hello}, ${firstName}` : hello}</h1>
+          <p className="mt-1.5 text-[15px] text-ink-3">{summary}</p>
         </div>
-        <div className="flex shrink-0 gap-2">
-          {ext
-            ? <Link href={setup} className={cn(btn, "bg-ink text-on-ink hover:bg-ink-hover")}><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
-            : <Link href={`/app/edit/${id}`} className={cn(btn, "bg-ink text-on-ink hover:bg-ink-hover")}><Pencil className="size-4" />Edit website</Link>}
-          {live || ext
-            ? <a href={liveUrl} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><ArrowUpRight className="size-4" />Visit</a>
-            : <a href={`/preview/${id}`} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><Eye className="size-4" />Preview</a>}
-        </div>
+        <Link href="/app" className="group emp-host hidden shrink-0 items-center gap-2 rounded-full bg-panel py-1.5 ps-1.5 pe-4 shadow-card ring-1 ring-line transition hover:-translate-y-px hover:ring-accent/35 sm:flex">
+          <EmployeeAvatar id="maxxe" className="size-10" />
+          <span className="text-[13.5px] font-semibold">Need a change? <span className="text-accent">Ask Maxxe</span></span>
+        </Link>
       </header>
 
-      {/* How it's doing, in four friendly numbers (last 30 days) */}
-      <h2 className="sr-only">Last 30 days</h2>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat id="visitors" label="Visitors" icon={Eye} color="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
-          foot={visitors ? "People who visited in 30 days" : live ? "Share your link to get some" : "Shows once it's online"} />
-        <Stat id="views" label="Page views" icon={BarChart3} color="#2563eb" value={nf(views.length)} delta={delta(views.length, prev.length)} points={live30.map((d) => d.views)} href="/app/analytics"
-          foot={views.length ? "Pages looked at in 30 days" : "No pages viewed yet"} />
-        <Stat id="leads" label="Enquiries" icon={Inbox} color="#ea580c" value={nf(unread)} href="/app/leads"
-          foot={unread ? (unread === 1 ? "New message waiting" : "New messages waiting") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your website"} />
-        <Stat id="apps" label="Apps" icon={Blocks} color="#059669" value={nf(appsOn)} href="/app/apps"
-          foot={appsOn ? "Switched on" : "Add bookings, a blog and more"} />
-      </div>
-
-      {/* The website itself, big */}
-      <section className="mt-6 rounded-[28px] bg-panel p-3 shadow-card ring-1 ring-line sm:p-5">
-        {preview}
-        {/* One next step, not a checklist */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-soft/70 px-4 py-3 ring-1 ring-inset ring-line/70">
-          <ProgressRing done={doneCount} total={steps.length} size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-semibold">{nextStep ? `${doneCount} of ${steps.length} done` : "Everything's done"}</p>
-            <p className="truncate text-[12.5px] text-ink-3">{nextStep ? `Next: ${nextStep.title} · ${nextStep.text}` : "Your website is online and working for you."}</p>
+      {/* The website itself, big, with what you do most beside it */}
+      <section className="mt-6 grid gap-5 rounded-[28px] bg-panel p-3 shadow-card ring-1 ring-line sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
+        <div className="min-w-0">{preview}</div>
+        <div className="flex min-w-0 flex-col gap-4 px-1 pb-1 lg:py-1">
+          <div className="flex items-center gap-3">
+            <SiteMark site={current} size={44} />
+            <div className="min-w-0">
+              <h2 className="truncate text-[19px] font-bold tracking-[-0.02em]">{current.name}</h2>
+              <span className={cn("mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
+                <span className={cn("size-1.5 rounded-full", live ? "bg-good animate-pulse" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
+              </span>
+            </div>
           </div>
-          {nextStep && <Link href={nextStep.href} className={cn(btn, "h-9 bg-panel shadow-sm ring-1 ring-inset ring-line hover:bg-soft")}>{nextStep.title}<ArrowRight className="size-3.5 rtl:rotate-180" /></Link>}
+          <div className="flex min-w-0 items-center gap-2 rounded-xl bg-soft px-3 py-2.5 text-[13px]">
+            <Globe className="size-4 shrink-0 text-ink-3" />
+            {live ? <a href={liveUrl} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate font-medium hover:underline">{address}</a> : <span className="min-w-0 flex-1 truncate text-ink-2">{address}</span>}
+            {live && <CopyLink url={liveUrl} />}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {ext
+              ? <Link href={setup} className={cn(btn, "bg-accent text-white hover:bg-accent-strong")}><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
+              : <Link href={`/app/edit/${id}`} className={cn(btn, "bg-accent text-white hover:bg-accent-strong")}><Pencil className="size-4" />Edit website</Link>}
+            {live || ext
+              ? <a href={liveUrl} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><ArrowUpRight className="size-4" />Visit</a>
+              : <a href={`/preview/${id}`} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><Eye className="size-4" />Preview</a>}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {quick.slice(1).map((q) => (
+              <Link key={q.label} href={q.href} className="group flex items-center gap-2.5 rounded-xl bg-soft/70 px-3 py-2.5 transition hover:bg-accent-soft">
+                <q.icon className="size-4 shrink-0 text-ink-3 transition group-hover:text-accent" />
+                <span className="truncate text-[13px] font-semibold">{q.label}</span>
+              </Link>
+            ))}
+            <Link href="/app/analytics" className="group flex items-center gap-2.5 rounded-xl bg-soft/70 px-3 py-2.5 transition hover:bg-accent-soft">
+              <BarChart3 className="size-4 shrink-0 text-ink-3 transition group-hover:text-accent" />
+              <span className="truncate text-[13px] font-semibold">See visitors</span>
+            </Link>
+          </div>
+          {/* One next step, not a checklist */}
+          <div className="mt-auto flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,var(--accent-soft),transparent)] p-3.5 ring-1 ring-inset ring-accent/15">
+            <ProgressRing done={doneCount} total={steps.length} size={42} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-semibold">{nextStep ? `Next: ${nextStep.title}` : "Everything's done"}</p>
+              <p className="truncate text-[12.5px] text-ink-3">{nextStep ? nextStep.text : "Your website is online and working for you."}</p>
+            </div>
+            {nextStep && <Link href={nextStep.href} aria-label={nextStep.title} className="grid size-9 shrink-0 place-items-center rounded-full bg-panel text-accent shadow-sm ring-1 ring-line transition hover:bg-accent hover:text-white"><ArrowRight className="size-4 rtl:rotate-180" /></Link>}
+          </div>
         </div>
       </section>
 
-      {/* The latest enquiries, once there are some */}
-      {(latestQ.data ?? []).length > 0 && (
-        <div className="mt-6">
-          <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
+      {/* How it's doing, in three numbers */}
+      <h2 className="sr-only">How your website is doing</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        <Stat id="today" label="Visitors today" icon={Sparkles} tint="#8b5cf6" value={nf(todayVisitors)} href="/app/analytics"
+          foot={todayVisitors ? "People on your website today" : live ? "Share your link to bring people in" : "Shows once it's online"} />
+        <Stat id="visitors" label="Visitors this month" icon={Eye} tint="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
+          foot={visitors ? "In the last 30 days" : "No visitors yet"} />
+        <Stat id="leads" label="New enquiries" icon={Inbox} tint="#ea580c" value={nf(unread)} href="/app/leads"
+          foot={unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your contact form"} />
+      </div>
+
+      {/* Latest enquiries, quick shortcuts and today's tip */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
+        <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
+          {(latestQ.data ?? []).length > 0 ? (
             <ul>
               {(latestQ.data ?? []).map((l) => (
                 <li key={l.id}>
                   <Link href="/app/leads" className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-soft">
-                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", l.read_at ? "bg-transparent" : "bg-accent")} aria-label={l.read_at ? undefined : "New"} />
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold uppercase text-accent">{(l.name || l.email || "?").trim().charAt(0)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className={cn("truncate text-[13.5px]", l.read_at ? "font-medium" : "font-semibold")}>{l.name || l.email || "Visitor"}</span>
+                        <span className={cn("truncate text-[13.5px]", l.read_at ? "font-medium" : "font-semibold")}>{l.name || l.email || "Visitor"}{!l.read_at && <span className="ms-2 inline-block size-2 rounded-full bg-accent align-middle" aria-label="New" />}</span>
                         <span className="shrink-0 text-[11.5px] text-ink-3">{timeAgo(l.created_at)}</span>
                       </span>
                       <span className="mt-0.5 line-clamp-1 block text-[13px] text-ink-3">{l.message}</span>
@@ -214,10 +268,24 @@ export default async function WebsiteHome() {
                 </li>
               ))}
             </ul>
-          </Panel>
-        </div>
-      )}
+          ) : (
+            <div className="flex flex-col items-center px-6 pb-8 pt-4 text-center">
+              <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent"><Inbox className="size-5" /></span>
+              <p className="mt-3 text-[14px] font-semibold">No enquiries yet</p>
+              <p className="mt-1 max-w-xs text-[13px] text-ink-3">When someone fills in your contact form, their message lands here.</p>
+            </div>
+          )}
+        </Panel>
 
+        <div className="flex flex-col gap-5">
+          <section className="relative flex-1 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1d4ed8,#3b82f6_60%,#60a5fa)] p-5 text-white shadow-card">
+            <span className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-white/10" />
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[.08em] text-white/75"><Lightbulb className="size-3.5" />Tip of the day</p>
+            <p className="relative mt-2 text-[15px] font-medium leading-snug">{tip.text}</p>
+            <a href={tipHref} className="relative mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-white/90 underline-offset-4 hover:underline">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

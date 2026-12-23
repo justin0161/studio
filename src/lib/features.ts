@@ -28,6 +28,9 @@ export const BRAIN_ON = false;
  */
 export const TEAM_ON = false;
 
+/** Connecting a website built elsewhere. Off for now; websites already connected keep working. */
+export const CONNECT_ON = false;
+
 /** The pages that belong to the AI team (see TEAM_ON). */
 export const TEAM_PATHS = ["/app/employees", "/app/morgan", "/app/ghozio", "/app/workflows", "/app/calendar", "/app/studio", "/app/brain"];
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowRight, Check, ChevronsUpDown, Loader2, Plus, Search, Settings2, X } from "lucide-react";
+import { ArrowRight, Check, ChevronsUpDown, LayoutGrid, Loader2, Plus, Search, Settings2, X } from "lucide-react";
 import { switchSite } from "@/app/actions/current-site";
 import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
 import { pathAfterSwitch } from "@/lib/site-switch";
@@ -73,6 +73,15 @@ export function SiteMark({ site, size = 32 }: { site: { id: string; name: string
 function Status({ live, connected }: { live: boolean; connected?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-1 text-[11px] font-medium", live ? "text-good" : "text-ink-3")}>
+      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{connected ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
+    </span>
+  );
+}
+
+/** Live / Draft as a small pill. */
+function StatusPill({ live, connected }: { live: boolean; connected?: boolean }) {
+  return (
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[10.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
       <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{connected ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
     </span>
   );
@@ -369,6 +378,7 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
   const [pending, start] = useTransition();
   const [chosen, setChosen] = useState<string | null>(null);
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
+  const [q, setQ] = useState("");
   const wrap = useRef<HTMLDivElement>(null);
   const listId = useId();
   const current = sites.find((s) => s.id === (pending && chosen ? chosen : currentId)) ?? sites[0];
@@ -381,8 +391,9 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
     return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
   }, [open]);
 
+  const shown = q.trim() ? sites.filter((s) => `${s.name} ${s.host ?? s.slug}`.toLowerCase().includes(q.trim().toLowerCase())) : sites;
   const pick = (id: string) => {
-    setOpen(false);
+    setOpen(false); setQ("");
     if (id === currentId) return;
     setChosen(id); setError("");
     onNavigate?.();
@@ -406,18 +417,20 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
         }} aria-expanded={open} aria-controls={listId}
         aria-label={`Website: ${current.name}. Choose another website`} data-tip={compact ? current.name : undefined}
         className={cn("group flex items-center text-start transition",
-          compact ? "size-10 justify-center rounded-xl hover:bg-soft" : "w-full gap-2.5 rounded-xl bg-panel p-1.5 pe-2 ring-1 ring-inset ring-line hover:bg-soft")}>
-        <SiteMark site={current} size={compact ? 30 : 32} />
+          compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-2.5 shadow-card ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45"))}>
+        <SiteMark site={current} size={compact ? 30 : 38} />
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13.5px] font-semibold leading-tight">{current.name}</span>
-              <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-ink-3">
-                <Status live={current.status === "published"} connected={Boolean(current.host)} />
+              <span className="block truncate text-[14px] font-semibold leading-tight">{current.name}</span>
+              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] leading-tight text-ink-3">
+                <StatusPill live={current.status === "published"} connected={Boolean(current.host)} />
                 <span className="truncate">{current.host ?? siteAddress(current.slug)}</span>
               </span>
             </span>
-            {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />}
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-soft text-ink-3 transition group-hover:text-ink">
+              {pending ? <Loader2 className="size-4 animate-spin" /> : <ChevronsUpDown className="size-4" />}
+            </span>
           </>
         )}
       </button>
@@ -425,27 +438,34 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
       {open && (
         <div style={compact && at ? { top: at.top, left: at.left } : undefined}
           className={cn("z-50 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-lift ring-1 ring-line animate-fade-in", compact ? "fixed w-[17rem]" : "absolute inset-x-0 mt-1.5")}>
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-ink-3">Your websites</p>
-          <ul id={listId} role="listbox" aria-label="Your websites" className="max-h-72 overflow-y-auto">
-            {sites.map((s) => (
+          <p className="flex items-center justify-between px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">Your websites<span className="font-medium normal-case tracking-normal">{sites.length}</span></p>
+          {sites.length > 5 && (
+            <label className="mx-1 mb-1.5 flex items-center gap-2 rounded-xl bg-soft px-2.5 py-2 text-[13px]">
+              <Search className="size-3.5 shrink-0 text-ink-3" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a website" aria-label="Find a website" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
+            </label>
+          )}
+          <ul id={listId} role="listbox" aria-label="Your websites" className="max-h-80 space-y-0.5 overflow-y-auto">
+            {shown.map((s) => (
               <li key={s.id} role="option" aria-selected={s.id === current.id}>
-                <button type="button" onClick={() => pick(s.id)} className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-start transition hover:bg-soft", s.id === current.id && "bg-soft")}>
-                  <SiteMark site={s} size={30} />
+                <button type="button" onClick={() => pick(s.id)} className={cn("flex w-full items-center gap-3 rounded-xl p-2 text-start transition hover:bg-soft", s.id === current.id && "bg-accent-soft/60 hover:bg-accent-soft")}>
+                  <SiteMark site={s} size={36} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-medium">{s.name}</span>
-                    <span className="flex items-center gap-1.5 truncate text-[11.5px] text-ink-3"><Status live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
+                    <span className="block truncate text-[13.5px] font-semibold">{s.name}</span>
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-ink-3"><StatusPill live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
                   </span>
-                  {s.id === current.id && <Check className="size-4 shrink-0 text-accent" />}
+                  {s.id === current.id && <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-white"><Check className="size-3" strokeWidth={3} /></span>}
                 </button>
               </li>
             ))}
+            {!shown.length && <li className="px-3 py-4 text-center text-[13px] text-ink-3">No websites match</li>}
           </ul>
-          <div className="mt-1 border-t border-line pt-1">
-            <Link href="/app/website/new" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl p-1.5 text-[13.5px] font-semibold text-accent transition hover:bg-soft">
-              <span className="flex size-[30px] items-center justify-center rounded-[9px] bg-accent-soft"><Plus className="size-4" strokeWidth={2.5} /></span>Create a new website
+          <div className="mt-1.5 space-y-1 border-t border-line pt-1.5">
+            <Link href="/app/sites" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-ink-2 transition hover:bg-soft hover:text-ink">
+              <LayoutGrid className="size-4 text-ink-3" />All websites
             </Link>
-            <Link href="/app/sites" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl p-1.5 text-[13px] font-medium text-ink-2 transition hover:bg-soft">
-              <span className="flex size-[30px] items-center justify-center"><Settings2 className="size-4" /></span>Manage websites
+            <Link href="/app/website/new" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-accent transition hover:bg-accent-soft">
+              <Plus className="size-4" strokeWidth={2.5} />New website
             </Link>
           </div>
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Blocks } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
+import { AppThumb } from "@/components/app/AppThumb";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { APPS, type AppDef } from "@/lib/apps/catalog";
@@ -63,13 +64,16 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 /** One app: its icon, name and what it does, with Get (or Open when it's on). */
 function AppCard({ app, href, open }: { app: AppDef; href: string; open: boolean }) {
   return (
-    <Link href={href} className="group flex flex-col rounded-[22px] bg-panel p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="flex items-start justify-between gap-3">
-        <AppIcon app={app} size={48} />
-        <GetPill open={open} />
+    <Link href={href} className="group flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+      <AppThumb app={app} className="aspect-[16/9]" />
+      <div className="flex flex-1 items-start gap-3 p-4">
+        <AppIcon app={app} size={38} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold tracking-[-0.01em]">{app.name}</p>
+          <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-ink-3">{app.tagline}</p>
+        </div>
+        <GetPill open={open} className="mt-0.5 shrink-0" />
       </div>
-      <p className="mt-4 text-[15.5px] font-semibold tracking-[-0.01em]">{app.name}</p>
-      <p className="mt-1 line-clamp-2 text-[13.5px] leading-relaxed text-ink-3">{app.tagline}</p>
     </Link>
   );
 }

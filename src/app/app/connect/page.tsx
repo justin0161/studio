@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Bot, Inbox, LayoutGrid, Link2, Sparkles } from "lucide-react";
 import { SITES_LABEL } from "@/lib/domains";
 import { ConnectForm } from "./ConnectForm";
+import { redirect } from "next/navigation";
+import { CONNECT_ON } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Connect your website" };
 
@@ -15,6 +17,7 @@ const GETS = [
 ];
 
 export default async function ConnectPage({ searchParams }: { searchParams: Promise<{ url?: string }> }) {
+  if (!CONNECT_ON) redirect("/app/website/new");
   await leaveIfHasWebsite();
   const { url } = await searchParams;
   return (

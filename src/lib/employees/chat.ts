@@ -45,6 +45,10 @@ export const OWNER: Record<ActionKind, MemberId> = {
 export const canDo = (member: MemberId, kind: ActionKind) => member === "caspa" || OWNER[kind] === member;
 
 /** The quick replies under each chat: things that work with one tap. */
+/** The first quick reply in Maxxe's chat: it starts the request in the box for the owner to finish. */
+export const NEW_SITE_CHIP = "Create a new website";
+export const NEW_SITE_START = "Make me a new website for ";
+
 export const CHIPS: Record<MemberId, string[]> = {
   caspa: [...(BRAIN_ON ? ["What do you know about my business?"] : []), "What needs me today?", "How do I publish my website?", "Make my social media week"],
   pip: ["Reply to my latest enquiry", "What can you do?"],
@@ -56,8 +60,8 @@ export const CHIPS: Record<MemberId, string[]> = {
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
   // Without the team, Maxxe's chat is Home, so its quick replies cover the whole dashboard.
   maxxe: TEAM_ON
-    ? ["Change my website's headline", "Try a new look", "Add a booking form", "Make me a new website"]
-    : ["Change my website's headline", "Try a new look", "Add a booking form", "Write a blog post", "Show my enquiries", "How many visitors?", "Put my website online", "Make me a new website"],
+    ? [NEW_SITE_CHIP, "Change my website's headline", "Try a new look", "Add a booking form"]
+    : [NEW_SITE_CHIP, "Change my website's headline", "Try a new look", "Write a blog post", "Show my enquiries", "How many visitors?", "Add a booking form", "Put my website online"],
 };
 
 /** What each teammate says when you open their chat for the first time. */

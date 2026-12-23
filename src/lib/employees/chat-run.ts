@@ -1,5 +1,5 @@
 import "server-only";
-import { BRAIN_ON, TEAM_ON } from "@/lib/features";
+import { BRAIN_ON, CONNECT_ON, TEAM_ON } from "@/lib/features";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -239,6 +239,7 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
       : "Let's make it! Tell me about your business in a sentence on the next page, or start from one of my themes.",
     [link(about.length >= 12 ? "Build my website" : "Make a website", href), link("Browse themes", "/app/templates")], "Shown the owner where to make a new website.");
   }
+  if (a.want === "connect" && !CONNECT_ON) return reply("Connecting a website made somewhere else is coming soon. For now I can rebuild it here for you, modern and fast: paste its address on the next page.", [link("Rebuild my website", "/app/create?mode=url")], "Told the owner connecting is coming soon and offered a rebuild.");
   if (a.want === "connect") return reply("If your website was made somewhere else, connect it and the team can still look after your enquiries, visitors and reviews.", [link("Connect my website", "/app/connect")], "Shown the owner how to connect a website they already have.");
   if (!site) return reply("You don't have a website yet. Let's make one first: it only takes a minute.", [link("Make a website", "/app/create")], "The owner has no website yet.");
   const { data: row } = await supabase.from("sites").select("status,source_type").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();

@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAIN_ON, ONE_WEBSITE, teamOff } from "@/lib/features";
+import { BRAIN_ON, CONNECT_ON, ONE_WEBSITE, TEAM_ON, teamOff } from "@/lib/features";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { CalendarDays,
@@ -62,7 +62,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
   const all = useMemo<Entry[]>(() => {
     const e: Entry[] = [];
     // One website per account: once it exists, there's no new website to start.
-    for (const a of ACTIONS) if (!(ONE_WEBSITE && sites.length && STARTS.has(a.id))) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
+    for (const a of ACTIONS) if (!(ONE_WEBSITE && sites.length && STARTS.has(a.id)) && (CONNECT_ON || a.id !== "a-connect") && (TEAM_ON || (a.id !== "a-url" && a.id !== "a-shot"))) e.push({ ...a, group: "Actions", words: `${a.label} ${a.hint ?? ""} new add build` });
     for (const s of sites) {
       e.push({ id: `s-s-${s.id}`, group: "Switch website", label: `Switch to ${s.name}`, hint: "Show this website's dashboard", href: `switch:${s.id}`, icon: ArrowLeftRight, words: `${s.name} ${s.slug} switch change website dashboard` });
       e.push({ id: `s-e-${s.id}`, group: "Your websites", label: s.name, hint: s.status === "published" ? "Live · open editor" : "Draft · open editor", href: `/app/edit/${s.id}`, icon: Pencil, words: `${s.name} ${s.slug} edit editor website` });

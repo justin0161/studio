@@ -8,6 +8,7 @@ import { BrandFields, type BrandDraft } from "@/components/app/BrandFields";
 import { Alert, ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { installApp } from "@/app/actions/apps";
+import { CONNECT_ON } from "@/lib/features";
 
 type Mode = "prompt" | "url" | "image";
 
@@ -380,12 +381,12 @@ export function CreateWizard({ initialMode, live, initialPrompt = "", initialUrl
           </div>
         </form>
 
-        <p className="mt-4 text-center text-[14px] text-ink-2">
+        {CONNECT_ON && <p className="mt-4 text-center text-[14px] text-ink-2">
           {mode === "url" ? "Happy with your website as it is? " : "Already have a website? "}
           <Link href={mode === "url" && url.trim() ? `/app/connect?url=${encodeURIComponent(url.trim())}` : "/app/connect"} className="inline-flex items-center gap-1 font-semibold text-accent underline-offset-4 hover:underline">
             {mode === "url" ? "Connect it instead" : "Use your existing website"}<ArrowRight className="size-3.5" />
           </Link>
-        </p>
+        </p>}
 
         {error && <Alert tone="bad" className="mt-4">{error}{error.includes("plan") && <> <Link href="/app/billing" className="font-medium underline">See plans</Link></>}</Alert>}
 

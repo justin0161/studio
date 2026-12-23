@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, LayoutTemplate, Link2, MessageCircle, PenLine } from "lucide-react";
+import { ArrowRight, LayoutTemplate, Link2, MessageCircle, PenLine, Sparkles } from "lucide-react";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { TEMPLATES, buildTemplate } from "@/lib/site/templates";
 import { ScratchBox } from "./MaxxeStartBits";
 import { MaxxeChatStart } from "./MaxxeChatStart";
+import { CONNECT_ON } from "@/lib/features";
 
 /**
  * How a new website starts, chosen with Maxxe: Maxxe makes it from a sentence, the owner picks a
@@ -18,7 +20,7 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
       {manual ? (
         <header className="mx-auto max-w-2xl pt-2 text-center">
           <h1 className="text-[1.9rem] font-bold tracking-[-0.03em] sm:text-[2.3rem]">Make a new website</h1>
-          <p className="mt-2 text-[15.5px] leading-relaxed text-ink-3">Pick a ready-made theme, or start from a blank website and build it your way.</p>
+          <p className="mt-2 text-[15.5px] leading-relaxed text-ink-3">Ask Maxxe to make it for you, pick a ready-made theme, or start from a blank website.</p>
         </header>
       ) : <h1 className="sr-only">New website</h1>}
       {!canCreate && <p className="mx-auto mb-6 max-w-xl rounded-xl bg-soft px-4 py-3 text-center text-[13.5px] text-ink-2">You have view-only access, so you can&apos;t create websites in this workspace.</p>}
@@ -28,7 +30,27 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
         <MaxxeChatStart firstName={firstName} disabled={!canCreate} />
         <h2 className="mt-14 text-center text-[13px] font-semibold uppercase tracking-[.08em] text-ink-3">Or start another way</h2>
       </>}
-      <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2">
+      {/* 1. Ask Maxxe: the easiest way, first and biggest */}
+      {manual && (
+        <Link href="/app?new=1" aria-labelledby="start-maxxe"
+          className="emp-host group relative mx-auto mt-8 flex max-w-4xl items-center gap-5 overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1d4ed8,#2563eb_45%,#60a5fa)] p-6 text-white shadow-lift transition duration-300 hover:-translate-y-0.5 sm:gap-7 sm:p-8">
+          <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full bg-white/10" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-20 right-24 size-40 rounded-full bg-white/[.07]" />
+          <span className="relative grid size-20 shrink-0 place-items-center rounded-[24px] bg-white/95 shadow-[0_12px_30px_-10px_rgba(15,23,42,.5)] sm:size-24">
+            <EmployeeAvatar id="maxxe" className="size-16 sm:size-20" />
+          </span>
+          <span className="relative min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-[.08em]"><Sparkles className="size-3.5" />Easiest</span>
+            <h2 id="start-maxxe" className="mt-2 text-[1.45rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.7rem]">Ask Maxxe to make it</h2>
+            <span className="mt-1.5 block max-w-xl text-[14.5px] leading-relaxed text-white/85">Tell Maxxe about your business in a sentence. Your website is ready in about a minute, and you can change anything after.</span>
+          </span>
+          <span className="relative hidden shrink-0 items-center gap-1.5 rounded-full bg-white px-5 py-3 text-[14.5px] font-semibold text-accent shadow-sm transition group-hover:gap-2.5 sm:inline-flex">
+            <MessageCircle className="size-4" />Chat with Maxxe<ArrowRight className="size-4 rtl:rotate-180" />
+          </span>
+        </Link>
+      )}
+
+      <div className={`mx-auto grid max-w-4xl gap-4 md:grid-cols-2 ${manual ? "mt-4" : "mt-8"}`}>
         {/* 2. Themes library */}
         <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-6 shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-7">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><LayoutTemplate className="size-5" /></span>
@@ -57,9 +79,8 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
       </div>
 
       <p className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-[14px] text-ink-2">
-        {manual && <Link href="/app?new=1" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><MessageCircle className="size-3.5" />Or ask Maxxe to make it for you</Link>}
-        <span>Already have a website?{" "}
-        <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><Link2 className="size-3.5" />Use it with Maxxe</Link></span>
+        {CONNECT_ON && <span>Already have a website?{" "}
+        <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><Link2 className="size-3.5" />Use it with Maxxe</Link></span>}
       </p>
     </div>
   );

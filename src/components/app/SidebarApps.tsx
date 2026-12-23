@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Store } from "lucide-react";
 import { APPS, type AppDef } from "@/lib/apps/catalog";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./AppIcon";
@@ -32,8 +31,6 @@ export function sidebarApps(installs: SidebarInstall[], siteIds: string[]): Side
   });
 }
 
-/** How many apps show before "Show all" when none is switched on yet. */
-const STARTER = 4;
 
 /**
  * The apps listed under Apps in the sidebar. Switched-on apps come first and always show,
@@ -41,27 +38,27 @@ const STARTER = 4;
  */
 export function SidebarAppList({ apps, path, onNavigate }: { apps: SidebarApp[]; path: string; onNavigate?: () => void }) {
   const viewing = (a: SidebarApp) => path.startsWith(`/app/apps/${a.app.id}`);
-  const on = apps.filter((a) => a.on);
-  // An app that's open but not switched on yet joins the top of the list while it's open.
-  const open = apps.filter((a) => !a.on && viewing(a));
-  const rest = apps.filter((a) => !a.on && !viewing(a));
-  const sorted = [...on, ...open, ...rest];
-  const [all, setAll] = useState(false);
-  const count = all ? sorted.length : on.length + open.length || STARTER;
-  const hidden = sorted.length - count;
+  // Installed apps, plus one that's open but not switched on yet, while it's open.
+  const mine = [...apps.filter((a) => a.on), ...apps.filter((a) => !a.on && viewing(a))];
+  const store = path === "/app/apps";
   return (
-    <ul aria-label="Your apps" className="relative ms-[17px] mt-0.5 space-y-0.5 border-s border-line ps-2 animate-fade-in">
-      {sorted.slice(0, count).map((a) => <AppRow key={a.app.id} a={a} active={viewing(a)} onNavigate={onNavigate} />)}
-      {(hidden > 0 || all) && (
-        <li>
-          <button onClick={() => setAll((v) => !v)} aria-expanded={all}
-            className="flex h-7 w-full items-center gap-1.5 rounded-lg ps-2 text-[12px] font-medium text-ink-3 transition hover:bg-soft hover:text-ink">
-            <ChevronDown className={cn("size-3.5 transition-transform duration-200", all && "rotate-180")} />
-            {all ? "Show fewer" : `Show all apps (${hidden} more)`}
-          </button>
-        </li>
+    <div className="relative ms-[17px] mt-0.5 border-s border-line ps-2 animate-fade-in">
+      <Link href="/app/apps" onClick={onNavigate} aria-current={store ? "page" : undefined}
+        className={cn("group relative flex h-8 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px] transition-all",
+          store ? "bg-soft font-semibold text-ink before:absolute before:-start-[9px] before:top-2 before:h-4 before:w-px before:bg-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+        <span className="grid size-5 place-items-center rounded-md bg-accent-soft text-accent"><Store className="size-3" strokeWidth={2.4} /></span>
+        <span className="flex-1 truncate">App Store</span>
+        <span className="text-[11px] tabular-nums text-ink-3">{apps.length}</span>
+      </Link>
+      <p className="mt-2 flex items-center justify-between px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Installed<span className="font-medium tabular-nums tracking-normal">{apps.filter((a) => a.on).length}</span></p>
+      {mine.length ? (
+        <ul aria-label="Installed apps" className="space-y-0.5">
+          {mine.map((a) => <AppRow key={a.app.id} a={a} active={viewing(a)} onNavigate={onNavigate} />)}
+        </ul>
+      ) : (
+        <p className="px-2 pb-1 text-[12px] leading-snug text-ink-3">No apps yet. Add one from the App Store.</p>
       )}
-    </ul>
+    </div>
   );
 }
 

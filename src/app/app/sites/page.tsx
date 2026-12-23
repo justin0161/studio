@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ONE_WEBSITE } from "@/lib/features";
+import { CONNECT_ON, ONE_WEBSITE } from "@/lib/features";
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -74,7 +74,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
           </p>
         </div>
         <div className="flex gap-2">
-          <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>
+          {CONNECT_ON && <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>}
           <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
         </div>
       </div>

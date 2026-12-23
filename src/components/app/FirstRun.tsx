@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Globe, ImageIcon, LayoutTemplate, Link2 } from "lucide-react";
 import { Showcase } from "@/components/app/Showcase";
 import { StartChoice } from "@/components/app/StartChoice";
+import { CONNECT_ON } from "@/lib/features";
 export { PromptBar } from "@/components/app/PromptBar";
 
 export const START = [
-  { href: "/app/connect", icon: Link2, title: "Use my existing website", text: "Keep the website you have and add our tools to it." },
+  ...(CONNECT_ON ? [{ href: "/app/connect", icon: Link2, title: "Use my existing website", text: "Keep the website you have and add our tools to it." }] : []),
   { href: "/app/create?mode=url", icon: Globe, title: "Redesign my website", text: "Paste your current address and we rebuild it, modern and fast." },
   { href: "/app/create?mode=image", icon: ImageIcon, title: "Match a look I like", text: "Upload a screenshot and we match its colours and feel." },
   { href: "/app/templates", icon: LayoutTemplate, title: "Start from a template", text: "Pick a finished design made for your kind of business." },

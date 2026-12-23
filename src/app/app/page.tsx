@@ -37,20 +37,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const current = await getCurrentSite();
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
   // No website yet: the first thing is making one.
-  if (!current) return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} />;
+  // No website yet: the first thing is the New website page.
+  if (!current && !TEAM_ON && !fresh) redirect("/app/website/new");
   // With no AI team, Home is one big chat with Maxxe: ask for anything from here.
   if (!TEAM_ON) {
     const sb = await createClient();
-    const chats = await loadChats(sb, ctx, current.id, "maxxe");
+    const chats = await loadChats(sb, ctx, current?.id ?? null, "maxxe");
     return (
       // Sized to the screen exactly (minus the top bar and the page's padding, which -mb-24 cancels at the bottom), so only the chat scrolls.
       <div className="mx-auto -mb-24 w-full max-w-3xl animate-fade-up">
         <h1 className="sr-only">Chat with Maxxe</h1>
-        <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current.id}
+        <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
           className="h-[calc(100dvh-6rem)] min-h-[400px] lg:h-[calc(100dvh-7.5rem)]" />
       </div>
     );
   }
+  if (!current) return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} />;
 
   const supabase = await createClient();
   const id = current.id;

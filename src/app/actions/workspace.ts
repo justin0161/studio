@@ -33,7 +33,6 @@ export async function updateProfile(fullName: string): Promise<ActionResult> {
 /** Sets (or clears) the signed-in person's profile photo. The photo must be in their own avatars folder. */
 export async function setProfilePhoto(url: string | null): Promise<ActionResult> {
   const ctx = await getContext();
-  if (ctx.isGuest) return { ok: false, error: "Create a free account to add a photo." };
   const folder = `${SUPABASE_URL}/storage/v1/object/public/avatars/${ctx.userId}/`;
   if (url !== null && (!url.startsWith(folder) || url.length > 480 || !/^[\w./:-]+$/.test(url))) return { ok: false, error: "That photo couldn't be used." };
   const supabase = await createClient();

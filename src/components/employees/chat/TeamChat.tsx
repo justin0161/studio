@@ -10,7 +10,7 @@ import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { CompetitorsOut, ReceptionOut, EnquiryOut, ReviewOut, SeoOut } from "@/components/employees/Results";
 import { AI_TEAM_PLAN, employeeById, isAlwaysOn, type AdsResult, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
-import { CHIPS, INTRO, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
+import { CHIPS, INTRO, NEW_SITE_CHIP, NEW_SITE_START, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { cn } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
@@ -206,7 +206,11 @@ export function TeamChat(props: Props) {
           {error && <p role="alert" className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-800 ring-1 ring-red-200">{error}</p>}
           {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
             {(simple ? CHIPS[open].slice(0, 6) : CHIPS[open]).map((c) => (
-              <button key={c} type="button" onClick={() => send(c)} disabled={busy || !props.canEdit}
+              <button key={c} type="button" onClick={() => {
+                // "Create a new website" starts the sentence; the owner adds what the business is.
+                if (c === NEW_SITE_CHIP) { setText(NEW_SITE_START); requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }); return; }
+                send(c);
+              }} disabled={busy || !props.canEdit}
                 className={cn("shrink-0 rounded-full font-semibold transition disabled:opacity-50", simple ? "bg-panel px-3.5 py-2 text-[13.5px] text-ink-2 shadow-card hover:text-accent" : "bg-soft px-3 py-1.5 text-[12.5px] text-ink-2 ring-1 ring-inset ring-line/60 hover:text-ink")}>{c}</button>
             ))}
           </div>}

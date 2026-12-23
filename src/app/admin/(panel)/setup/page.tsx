@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { mailReady } from "@/lib/mail/send";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { CheckCircle2, CircleDashed } from "lucide-react";
@@ -70,6 +71,13 @@ export default async function SetupPage() {
           <p className="px-5 pb-5 text-sm text-ink-2">
             The database also needs two Vault secrets, <code className="font-mono text-xs">ziggy_cron_url</code> (set it to <code className="break-all font-mono text-xs">{origin || "https://your-app-domain"}/api/social/cron</code>) and <code className="font-mono text-xs">ziggy_cron_secret</code>. This page can&apos;t check those; until both exist, nothing is posted.
           </p>
+        </Card>
+        <Card>
+          <CardHeader title="Contact-form emails" />
+          <ul className="px-5 pb-2">
+            <Row ok={mailReady()} name="Resend key and sender" envs={["RESEND_API_KEY", "RESEND_FROM"]}>Emails contact-form messages to owners who choose that in Enquiries. Create a key at resend.com, verify your sending domain there, and set RESEND_FROM to an address on it, like Maxxe &lt;messages@yourdomain&gt;.</Row>
+            <Row ok={hasAdminKey()} name="Server key" envs={["SUPABASE_SECRET_KEY"]}>Lets the form look up the owner&apos;s email privately. Visitors never see it.</Row>
+          </ul>
         </Card>
         <Card>
           <CardHeader title="Pictures, videos and team photos" />

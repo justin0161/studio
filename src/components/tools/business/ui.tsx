@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Check, Copy, Globe2, Heart, Sparkles } from "lucide-react";
 import { appHref, marketingHref } from "@/lib/domains";
+import { CONNECT_ON } from "@/lib/features";
 
 export const field = "h-11 w-full rounded-xl border border-black/[.12] bg-white px-3.5 text-[15px] outline-none transition focus:border-[#0f172a] focus:ring-4 focus:ring-black/[.06]";
 export const area = "w-full rounded-xl border border-black/[.12] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed outline-none transition focus:border-[#0f172a] focus:ring-4 focus:ring-black/[.06]";
@@ -101,15 +102,15 @@ export function NextSteps({ title, text, prompt }: { title: string; text: string
       <div className="flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-white/55"><Sparkles className="size-3.5" />Next step</div>
       <h2 className="mt-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-[1.8rem]">{title}</h2>
       <p className="mt-2 max-w-2xl text-[15.5px] leading-relaxed text-white/75">{text}</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className={`mt-6 grid gap-3 ${CONNECT_ON ? "sm:grid-cols-2" : ""}`}>
         <a href={createHref(prompt)} className="group rounded-2xl bg-white p-4 text-[#0f172a] transition hover:bg-white/90">
           <span className="flex items-center justify-between text-[15.5px] font-semibold">Build a new website<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
           <span className="mt-1 block text-[13.5px] leading-snug text-[#475569]">Describe your business and Maxxe builds the site. Free plan and free .caspa.website address.</span>
         </a>
-        <a href={connectHref()} className="group rounded-2xl border border-white/20 p-4 transition hover:border-white/50">
+        {CONNECT_ON && <a href={connectHref()} className="group rounded-2xl border border-white/20 p-4 transition hover:border-white/50">
           <span className="flex items-center justify-between text-[15.5px] font-semibold"><span className="inline-flex items-center gap-2"><Globe2 className="size-4" />Already have a website?</span><ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
           <span className="mt-1 block text-[13.5px] leading-snug text-white/70">Connect it to see visitors and get messages, bookings and reviews, wherever it&apos;s hosted.</span>
-        </a>
+        </a>}
       </div>
     </div>
   );
