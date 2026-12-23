@@ -173,6 +173,20 @@ export function applyDemoEdit(input: SiteDoc, instruction: string, pageId: strin
     }
   }
 
+  // ---- exact words: "change the headline to Fresh bread every morning"
+  const said = instruction.match(/\b(headline|heading|main title|title|tagline|subheading|sub-heading|intro(?:duction)?|button)\b[^"'“]*?\b(?:to|say|says|read|reads)\s*[:"'“]?\s*(.+?)["'”]?\s*\.?$/i);
+  if (said) {
+    const hero = page.sections.find((s) => s.type === "hero");
+    const words = said[2].trim().slice(0, 160);
+    if (hero && words) {
+      const p = hero.props as { heading: string; subheading: string; primaryCta?: { label: string } };
+      const what = said[1].toLowerCase();
+      if (/sub|intro|tagline/.test(what)) { p.subheading = words; changes.push(`Changed the introduction to "${words}"`); }
+      else if (what === "button" && p.primaryCta) { p.primaryCta.label = words.slice(0, 40); changes.push(`Changed the main button to "${words.slice(0, 40)}"`); }
+      else { p.heading = words; changes.push(`Changed the headline to "${words}"`); }
+    }
+  }
+
   // ---- copy rewrite
   if (/rewrite|improve the (copy|text|headline)|new headline|better headline|punchier|copy/.test(t)) {
     const hero = page.sections.find((s) => s.type === "hero");

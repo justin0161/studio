@@ -829,3 +829,20 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
   [data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation: none; }
   [data-emp="maxxe"] .emp-hue-next, [data-emp="caspa"] .emp-hue-next, [data-emp="maxxe"] .emp-hue-third, [data-emp="caspa"] .emp-hue-third { display: none; }
 }
+
+/* Maxxe building and changing websites in the chat */
+@keyframes chat-burst { 0% { transform: translate(-50%, -50%) scale(.4) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1) rotate(var(--br)); opacity: 0; } }
+.chat-burst { animation: chat-burst 1.1s cubic-bezier(.15,.8,.3,1) both; }
+@keyframes chat-reveal { 0% { opacity: 0; transform: translateY(18px) scale(.94); filter: blur(6px); } 100% { opacity: 1; transform: none; filter: none; } }
+.chat-reveal { animation: chat-reveal .7s cubic-bezier(.2,.9,.25,1.1) both; }
+@keyframes chat-rise { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+.chat-rise { animation: chat-rise .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes chat-sweep { 0% { transform: translateX(-100%); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
+.chat-sweep { background: linear-gradient(100deg, transparent 20%, rgba(96,165,250,.28) 45%, rgba(255,255,255,.55) 50%, rgba(168,85,247,.22) 55%, transparent 80%); animation: chat-sweep 1.4s .2s ease-in-out both; }
+.chat-shimmer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: chat-sweep 1.6s ease-in-out infinite; }
+.chat-bar { background-size: 200% 100%; animation: chat-bar-move 2s linear infinite; }
+@keyframes chat-bar-move { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-burst, .chat-sweep, .chat-shimmer::after { display: none; }
+  .chat-reveal, .chat-rise, .chat-bar { animation: none; }
+}

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/data";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
+import { PreviewBar } from "@/components/site/PreviewBar";
 
 export const metadata: Metadata = { title: "Preview", robots: { index: false } };
 
@@ -21,11 +22,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   if (!page) notFound();
   return (
     <>
-      <div className="sticky top-0 z-[60] flex items-center justify-center gap-3 bg-ink px-4 py-1.5 text-xs text-white">
-        <span className="rounded bg-white/15 px-1.5 py-0.5 font-medium">Draft preview</span>
-        <span className="hidden sm:inline">Only people in your workspace can see this page.</span>
-        <a href={`/app/edit/${id}`} className="underline">Back to editor</a>
-      </div>
+      <PreviewBar id={id} />
       <SiteRenderer doc={doc} page={page} basePath={`/preview/${id}`} mode="preview" />
     </>
   );

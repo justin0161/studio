@@ -29,6 +29,15 @@ describe("demo editor", () => {
     expect(doc.theme.primary).not.toBe(base.theme.primary);
     expect(changes.length).toBeGreaterThan(0);
   });
+  it("puts the owner's exact words in the headline, introduction or button", () => {
+    const h = applyDemoEdit(base, "Change the headline to Fresh bread every morning", base.pages[0].id);
+    expect((h.doc.pages[0].sections.find((x) => x.type === "hero")!.props as { heading: string }).heading).toBe("Fresh bread every morning");
+    expect(h.changes[0]).toContain("Fresh bread every morning");
+    const i = applyDemoEdit(base, 'change the intro to "Baked in Bristol since 1987"', base.pages[0].id);
+    expect((i.doc.pages[0].sections.find((x) => x.type === "hero")!.props as { subheading: string }).subheading).toBe("Baked in Bristol since 1987");
+    const b = applyDemoEdit(base, "make the button say Book now", base.pages[0].id);
+    expect((b.doc.pages[0].sections.find((x) => x.type === "hero")!.props as { primaryCta: { label: string } }).primaryCta.label).toBe("Book now");
+  });
   it("adds a section", () => {
     const before = base.pages[0].sections.length;
     const { doc } = applyDemoEdit(base, "add an faq section", base.pages[0].id);

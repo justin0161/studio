@@ -104,3 +104,17 @@ describe("Maxxe, the one place to ask", () => {
     expect(maxxeShortcut("post on instagram", null)?.body).toMatch(/coming soon/);
   });
 });
+
+describe("Maxxe's website work in the chat", () => {
+  it("knows when to show the website, themes, a change or a new build", async () => {
+    const { websiteWant } = await import("@/lib/employees/chat");
+    expect(websiteWant("show me my website")).toBe("show");
+    expect(websiteWant("can i see my site")).toBe("show");
+    expect(websiteWant("show me some themes")).toBe("look");
+    expect(websiteWant("make it look more premium")).toBe("edit");
+    expect(websiteWant("change the headline to fresh bread every morning")).toBe("edit");
+    expect(websiteWant("make me a new website for a dog groomer in leeds")).toBe("create");
+    expect(websiteWant("put my website online")).toBe("publish");
+    expect(websiteWant("how many visitors did my website get")).toBe("visits");
+  });
+});

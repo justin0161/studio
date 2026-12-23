@@ -1,7 +1,7 @@
 "use client";
 import { TEAM_ON } from "@/lib/features";
 
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUp, CalendarRange, ChevronDown, ChevronUp, Crown, Trash2 } from "lucide-react";
@@ -10,7 +10,8 @@ import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
 import { CompetitorsOut, ReceptionOut, EnquiryOut, ReviewOut, SeoOut } from "@/components/employees/Results";
 import { AI_TEAM_PLAN, employeeById, isAlwaysOn, type AdsResult, type CompetitorsResult, type ReceptionResult, type EmailResult, type EnquiryResult, type MemberId, type ReviewResult, type SeoResult } from "@/lib/employees/roster";
-import { CHIPS, INTRO, NEW_SITE_CHIP, NEW_SITE_START, memberOf, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
+import { CHIPS, INTRO, NEW_SITE_CHIP, NEW_SITE_START, memberOf, websiteWant, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
+import { BuildCard, SiteCard, ThemesCard, WorkingCard, type ChatAct } from "./SiteCards";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { cn } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
@@ -118,6 +119,33 @@ export function TeamChat(props: Props) {
     if (res.ok) setMessages([]);
   }
 
+  // Maxxe's card buttons (build, try a theme, undo, publish): the answer goes straight into the chat.
+  const act: ChatAct = useCallback(async (action, body) => {
+    setError("");
+    const started = Date.now();
+    try {
+      const res = await fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: open, action, ...body }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(j.error || "Something went wrong. Please try again."); return false; }
+      const update = (ms: ChatMessage[]) => ms.map((x) => (j.message && x.id === j.message.id ? { ...x, card: j.message.card } : x));
+      const add = (ms: ChatMessage[]) => [...ms, ...((j.replies ?? []) as ChatMessage[]).filter((r) => !ms.some((x) => x.id === r.id))];
+      if (action === "build") {
+        // Let the build play out (at least a few seconds, even when it's instant), then reveal it, then say so.
+        await new Promise((r) => setTimeout(r, Math.max(0, started + 6500 - Date.now())));
+        setMessages(update);
+        setTimeout(() => setMessages(add), 2300);
+      } else setMessages((ms) => add(update(ms)));
+      // A new website, a new look or going live changes the rest of the dashboard too.
+      router.refresh();
+      return true;
+    } catch {
+      setError("You seem to be offline. Check your connection and try again.");
+      return false;
+    }
+  }, [open, router]);
+  const lastMine = [...thread].reverse().find((x) => x.role === "user");
+  const working = busy && open === "maxxe" && lastMine ? websiteWant(lastMine.body.toLowerCase()) : null;
+
   const lockedChat = !isAlwaysOn(open) && !props.unlocked;
   const m = memberOf(open);
   const grad = `linear-gradient(135deg, ${m.colors.from}, ${m.colors.to})`;
@@ -174,13 +202,13 @@ export function TeamChat(props: Props) {
               <p className="text-[12.5px] text-ink-3">{TEAM_ON ? `${m.title} · ${m.nickname}` : "Your website helper. Ask me anything."}</p>
             </div>
           )}
-          {simple ? <Bubbles member={open} items={thread} props={props} /> : <Runs member={open} items={[{ id: "intro", member: open, role: "employee", body: INTRO[open], card: null, created_at: thread[0]?.created_at ?? new Date().toISOString() }, ...thread]} props={props} />}
-          {busy && simple && (
+          {simple ? <Bubbles member={open} items={thread} props={props} act={act} /> : <Runs act={act} member={open} items={[{ id: "intro", member: open, role: "employee", body: INTRO[open], card: null, created_at: thread[0]?.created_at ?? new Date().toISOString() }, ...thread]} props={props} />}
+          {working && (working === "edit" || working === "look" || working === "show" || working === "create") ? <WorkingCard what={working} /> : busy && simple && (
             <div className="mt-3 flex items-end gap-2">
               <span className="inline-flex gap-1 rounded-[20px] rounded-bl-md bg-soft px-4 py-3.5">{[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
             </div>
           )}
-          {busy && !simple && (
+          {busy && !simple && !working && (
             <div className="mt-4">
               <p className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: m.colors.rim }}>{m.name}</p>
               <div className="mt-1 flex items-center gap-2 border-s-[3px] ps-3" style={{ borderColor: m.colors.rim }}>
@@ -234,21 +262,24 @@ export function TeamChat(props: Props) {
 /* ------------------------------------------------------------------ messages, Snapchat style: a name, a coloured line */
 
 /** Simple chat bubbles: yours on the right in the brand colour, Maxxe's on the left. */
-function Bubbles({ items, props }: { member: MemberId; items: ChatMessage[]; props: Props }) {
+const WIDE = new Set(["build", "site", "themes"]);
+
+function Bubbles({ items, props, act }: { member: MemberId; items: ChatMessage[]; props: Props; act: ChatAct }) {
   return (
     <div className="space-y-2.5">
       {items.map((msg) => {
         const mine = msg.role === "user";
         return (
-          <div key={msg.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+          <div key={msg.id} className={cn("flex flex-wrap", mine ? "justify-end" : "justify-start")}>
             <div className={cn("max-w-[85%]", mine ? "items-end" : "items-start")}>
               {msg.body && (
                 <p className={cn("whitespace-pre-line break-words px-4 py-2.5 text-[15px] leading-relaxed", mine ? "rounded-[20px] rounded-br-md bg-accent text-white" : "rounded-[20px] rounded-bl-md bg-soft text-ink")}>
                   <Rich text={msg.body} />
                 </p>
               )}
-              {msg.card && <div className="mt-2"><Card card={msg.card} props={props} /></div>}
+              {msg.card && !WIDE.has(msg.card.type) && <div className="mt-2"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
             </div>
+            {msg.card && WIDE.has(msg.card.type) && <div className="mt-2 w-full"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
           </div>
         );
       })}
@@ -256,7 +287,7 @@ function Bubbles({ items, props }: { member: MemberId; items: ChatMessage[]; pro
   );
 }
 
-function Runs({ member, items, props }: { member: MemberId; items: ChatMessage[]; props: Props }) {
+function Runs({ member, items, props, act }: { member: MemberId; items: ChatMessage[]; props: Props; act: ChatAct }) {
   const m = memberOf(member);
   const out: ReactNode[] = [];
   let lastDay = "", lastRole = "";
@@ -277,7 +308,7 @@ function Runs({ member, items, props }: { member: MemberId; items: ChatMessage[]
         {head && <p className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color }}>{mine ? "Me" : m.name}</p>}
         <div className="border-s-[3px] ps-3" style={{ borderColor: color }}>
           {msg.body && <p className="whitespace-pre-line break-words text-[15px] leading-relaxed"><Rich text={msg.body} /></p>}
-          {msg.card && <div className="mt-2 max-w-2xl"><Card card={msg.card} props={props} /></div>}
+          {msg.card && <div className="mt-2 max-w-2xl"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
         </div>
       </div>,
     );
@@ -285,7 +316,10 @@ function Runs({ member, items, props }: { member: MemberId; items: ChatMessage[]
   return <>{out}</>;
 }
 
-function Card({ card, props }: { card: ChatCard; props: Props }) {
+function Card({ card, msgId, props, act }: { card: ChatCard; msgId: string; props: Props; act: ChatAct }) {
+  if (card.type === "build") return <BuildCard card={card} msgId={msgId} act={act} />;
+  if (card.type === "site") return <SiteCard card={card} msgId={msgId} act={act} />;
+  if (card.type === "themes") return <ThemesCard card={card} act={act} />;
   if (card.type === "upgrade") return (
     <div className="flex flex-wrap gap-2">
       <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-white"><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
@@ -321,6 +355,7 @@ function Card({ card, props }: { card: ChatCard; props: Props }) {
     );
   }
   // A draft or a check from one of the team
+  if (card.type !== "work") return null;
   const e = employeeById(card.employee);
   if (!e) return null;
   const data = card.result;

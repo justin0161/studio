@@ -11,6 +11,7 @@ import { searchGuide } from "@/lib/help/guide";
 import { BRAIN_MAX_ENTRIES, brainAnswer, brainText, guessKind, isBrainKind, rememberText, titleFrom, type BrainKind } from "@/lib/brain";
 import { loadBrain } from "@/lib/brain-load";
 import { runEmployeeJob } from "./run";
+import { editInChat, themePicks } from "@/lib/site/chat-site";
 import { chatFor } from "./desks";
 import { makeSocialPlan } from "./social-run";
 import { brandKit } from "./social";
@@ -23,6 +24,7 @@ import {
 } from "./chat";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CARD_WORDS: Record<string, string> = { plan: "a social media plan", work: "a draft", build: "a website being built", site: "a live preview of the website", themes: "some themes to try" };
 const COLS = "id,member,role,body,card,created_at";
 type Site = { id: string; name: string } | null;
 type Reply = { body: string; card: ChatCard | null };
@@ -117,7 +119,7 @@ async function loadHistory(supabase: SupabaseClient, ctx: AppContext, site: Site
   const { data } = await q;
   return ((data ?? []) as { role: string; body: string; card: ChatCard | null }[]).reverse().map((r) => ({
     role: r.role === "user" ? ("user" as const) : ("assistant" as const),
-    text: `${r.body}${r.card ? ` [shared a ${r.card.type === "plan" ? "social media plan" : r.card.type === "work" ? "draft" : "link"}]` : ""}`,
+    text: `${r.body}${r.card ? ` [shared ${CARD_WORDS[r.card.type] ?? "a link"}]` : ""}`,
   }));
 }
 
@@ -230,32 +232,35 @@ async function doAction(supabase: SupabaseClient, ctx: AppContext, c: Ctx, by: M
 async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Site, asked: string, a: Extract<ChatAction, { kind: "website" }>): Promise<Reply & { note: string }> {
   const link = (label: string, href: string) => ({ label, href });
   const reply = (body: string, links: ChatLink[], note: string) => ({ body: `${asked}${body}`, card: { type: "links", links } as ChatCard, note });
+  const card = (body: string, c: ChatCard, note: string) => ({ body: `${asked}${body}`, card: c, note });
   if (a.want === "create") {
-    // "Make me a website for my dog grooming business in Leeds": use what they said as the start.
+    // "Make me a website for my dog grooming business in Leeds": build it right here in the chat.
     const about = a.ask.replace(/^.*?\b(web ?site|site|web ?page|landing page)\b\s*(for|about)?\s*/i, "").trim();
-    const href = about.length >= 12 ? `/app/create?prompt=${encodeURIComponent(about.slice(0, 600))}` : "/app/create";
-    return reply(about.length >= 12
-      ? "Lovely! I've written down what you told me. Press Create and I'll build your website in about a minute. You can change everything afterwards."
-      : "Let's make it! Tell me about your business in a sentence on the next page, or start from one of my themes.",
-    [link(about.length >= 12 ? "Build my website" : "Make a website", href), link("Browse themes", "/app/templates")], "Shown the owner where to make a new website.");
+    if (about.length >= 8)
+      return card("Love it! I'm building your website now. Watch it come together ✨", { type: "build", prompt: about.slice(0, 1500), state: "pending" }, "The website is being built in the chat right now and appears in a moment. Don't tell the owner to press anything.");
+    return card("Let's make it! Tell me about your business in a sentence, like \"a dog groomer in Leeds called Muddy Paws\". Or pick a theme to start from.", { type: "themes", themes: themePicks(a.ask), hasSite: false }, "Asked the owner about their business and shown themes to start from.");
   }
   if (a.want === "connect" && !CONNECT_ON) return reply("Connecting a website made somewhere else is coming soon. For now I can rebuild it here for you, modern and fast: paste its address on the next page.", [link("Rebuild my website", "/app/create?mode=url")], "Told the owner connecting is coming soon and offered a rebuild.");
   if (a.want === "connect") return reply("If your website was made somewhere else, connect it and the team can still look after your enquiries, visitors and reviews.", [link("Connect my website", "/app/connect")], "Shown the owner how to connect a website they already have.");
-  if (!site) return reply("You don't have a website yet. Let's make one first: it only takes a minute.", [link("Make a website", "/app/create")], "The owner has no website yet.");
-  const { data: row } = await supabase.from("sites").select("status,source_type").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  if (a.want === "look" && !site) return card("Here are some themes I love. Tap one to build your website from it.", { type: "themes", themes: themePicks(a.ask), hasSite: false }, "Shown themes to start a website from.");
+  if (!site) return card("You don't have a website yet. Tell me about your business in a sentence and I'll build one right here.", { type: "themes", themes: themePicks(a.ask), hasSite: false }, "The owner has no website yet.");
+  const { data: row } = await supabase.from("sites").select("status,source_type,slug,name").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
   const connected = row?.source_type === "connected";
   const live = row?.status === "published";
+  const view: ChatCard = { type: "site", siteId: site.id, name: row?.name ?? site.name, slug: row?.slug ?? "" };
   if (a.want === "visits") return reply("Here's who visits your website and how they found you.", [link("See your visitors", "/app/analytics")], "Shown the owner their analytics.");
   if (a.want === "apps") return reply("Apps add things like bookings, reviews, a menu or a shop to your website. Switch one on and it appears straight away.", [link("Add apps", "/app/apps")], "Shown the owner the apps.");
   if (a.want === "domain") return connected
     ? reply("Your website lives at its own address, where it was made, so your domain is looked after there.", [link("Your website", "/app/website")], "The website is connected from elsewhere.")
     : reply("You can use your own web address, like yourname.com. Here's where to set it up.", [link("Your web address", `/app/hosting/${site.id}`)], "Shown the owner where to set up a domain.");
   if (connected) return reply("Your website was built somewhere else, so changes are made there. I can still help with your visitors, enquiries and apps here.", [link("Your website", "/app/website")], "The website is connected from elsewhere, so it can't be edited here.");
-  if (a.want === "publish") return live
-    ? reply("Your website is already live. After you change something, press Publish in the editor and it updates straight away.", [link("Open the editor", `/app/edit/${site.id}`)], "The website is already published.")
-    : reply("Nearly there! Open the editor and press Publish at the top. Your website goes live straight away.", [link("Open the editor", `/app/edit/${site.id}`)], "Shown the owner how to publish.");
-  if (a.want === "look") return reply("Want a fresh look? Try a different theme, or ask me to change the colours and fonts in the editor.", [link("Browse themes", "/app/templates"), link("Change colours and fonts", `/app/edit/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], "Shown the owner themes and the editor.");
-  return reply("On it! Open the editor and I'll make that change. You'll see a preview first, and nothing changes until you press Keep.", [link("Make the change", `/app/edit/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], `Opened the editor with the change: ${a.ask.slice(0, 200)}`);
+  if (a.want === "show") return card(live ? "Here's your website. Scroll around, or switch to phone view." : "Here's your website so far. Scroll around, and press Publish when you're happy.", view, "Shown the owner their website in the chat.");
+  if (a.want === "publish") return card(live ? "Your website is already live! Any changes I make go live when you press Publish again." : "Ready when you are! Press Publish below and your website goes live straight away.", view, "Shown the website with a Publish button.");
+  if (a.want === "look") return card("Here are some looks I think would suit you. Tap Try it and I'll put it on your website, keeping all your words and photos.", { type: "themes", themes: themePicks(a.ask), hasSite: true }, "Shown themes the owner can try on their website in the chat.");
+  const r = await editInChat(supabase, ctx, site.id, a.ask);
+  if (!r.ok) return reply(r.error, [link("Open the editor", `/app/edit/${site.id}?ask=${encodeURIComponent(a.ask.slice(0, 600))}`)], `Couldn't make the change: ${r.error}`);
+  if (!r.changes.length) return reply("I wasn't sure what to change there. Could you say it another way, like \"change the headline to Fresh bread every morning\"? Or make it yourself in the editor.", [link("Open the editor", `/app/edit/${site.id}`)], "Couldn't work out the change; asked the owner to say it another way.");
+  return card(r.changes.length === 1 ? "Done! Here's your website with the change." : `Done! I made ${r.changes.length} changes. Here's your website.`, { ...view, changes: r.changes.slice(0, 8), undo: r.undo, rev: Date.now() }, `Made the change, shown live in the chat with an Undo button: ${r.changes.join("; ").slice(0, 300)}`);
 }
 
 /* ------------------------------------------------------------------ without live AI */
@@ -306,7 +311,7 @@ const TOOLS: { name: string; kind: ActionKind; tool: Omit<ChatTool, "name"> }[] 
   { name: "text_back", kind: "reception", tool: { description: "Dot drafts a text message back to a customer who called or texted. message is what the customer sent, or leave it out for the missed-call text-back.", input_schema: { type: "object", properties: { message: { type: "string" } } } } },
   { name: "make_ads", kind: "ads", tool: { description: "Ace writes paid ads: Facebook and Instagram ads (meta) and/or a Google search ad (google) with keywords and a budget plan. promote is what to advertise, in the owner's words, or empty for the main services.", input_schema: { type: "object", properties: { channels: { type: "array", items: { type: "string", enum: ["meta", "google"] } }, promote: { type: "string" } } } } },
   { name: "show_workflows", kind: "workflows", tool: { description: "Show the owner where to set up workflows (automatic follow-ups and reminders).", input_schema: { type: "object", properties: {} } } },
-  { name: "website", kind: "website", tool: { description: "Maxxe looks after the website and opens the right place for the job. want: create (a brand new website), edit (change something on the website: put the change in the owner's words in ask, and it opens in the editor as a preview the owner keeps or discards), publish, look (themes, colours, fonts), apps (bookings, reviews, menus, shop and more), domain (their own web address), connect (a website they already have elsewhere), visits (who visits). For create, ask is the owner's description of their business.", input_schema: { type: "object", properties: { want: { type: "string", enum: [...WEBSITE_WANTS] }, ask: { type: "string" } }, required: ["want"] } } },
+  { name: "website", kind: "website", tool: { description: "Maxxe looks after the website, right here in the chat. want: create (build a brand new website in the chat), edit (make a change on the website now: put the change in the owner's words in ask; it is saved to the draft, shown live in the chat with an Undo button), show (show the website in the chat), publish (show the website with a Publish button), look (show themes to try on the website), apps (bookings, reviews, menus, shop and more), domain (their own web address), connect (a website they already have elsewhere), visits (who visits). For create, ask is the owner's description of their business.", input_schema: { type: "object", properties: { want: { type: "string", enum: [...WEBSITE_WANTS] }, ask: { type: "string" } }, required: ["want"] } } },
   { name: "whats_waiting", kind: "status", tool: { description: "Show the owner what's waiting for them today.", input_schema: { type: "object", properties: {} } } },
 ];
 

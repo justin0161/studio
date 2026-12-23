@@ -5,6 +5,7 @@ import { sameOrigin } from "@/lib/http/origin";
 import { getCurrentSite } from "@/lib/current-site";
 import { isChatMember } from "@/lib/employees/chat";
 import { chatTurn } from "@/lib/employees/chat-run";
+import { publishFromChat, runBuild, tryTheme, undoCard } from "@/lib/employees/chat-site-actions";
 
 export const maxDuration = 300;
 
@@ -25,6 +26,16 @@ export async function POST(req: Request) {
     const { error } = await q;
     if (error) return NextResponse.json({ error: "Couldn't clear the chat. Try again." }, { status: 500 });
     return NextResponse.json({ ok: true });
+  }
+
+  // Maxxe's cards: build a website, try a theme, undo a change, publish.
+  if (b.member === "maxxe" && (b.action === "build" || b.action === "theme" || b.action === "undo" || b.action === "publish")) {
+    const out = b.action === "build" ? await runBuild(supabase, ctx, b.id)
+      : b.action === "theme" ? await tryTheme(supabase, ctx, { site: site ? { id: site.id } : null }, b.theme)
+      : b.action === "undo" ? await undoCard(supabase, ctx, b.id)
+      : await publishFromChat(supabase, ctx, b.siteId);
+    if (!out.ok) return NextResponse.json({ error: out.error }, { status: out.status });
+    return NextResponse.json({ message: out.message ?? null, replies: out.replies });
   }
 
   const text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
