@@ -23,7 +23,7 @@ export const NO_WORKSPACES = true;
 export const BRAIN_ON = false;
 /**
  * The AI team (Morgan, Dot, Pip, Ziggy, Penny, Millie, Bruno and Ace), the AI Studio and the
- * team's tools (workflows, calendar). While off, the product is a website builder with Maxxe
+ * team's tools (the calendar, which the receptionist runs). Workflows don't need the team and stay on. While off, the product is a website builder with Maxxe
  * as its only helper: those pages redirect and nothing links to them.
  */
 export const TEAM_ON = false;
@@ -32,7 +32,7 @@ export const TEAM_ON = false;
 export const CONNECT_ON = false;
 
 /** The pages that belong to the AI team (see TEAM_ON). */
-export const TEAM_PATHS = ["/app/employees", "/app/morgan", "/app/ghozio", "/app/workflows", "/app/calendar", "/app/studio", "/app/brain"];
+export const TEAM_PATHS = ["/app/employees", "/app/morgan", "/app/ghozio", "/app/calendar", "/app/studio", "/app/brain"];
 
 /** Is this link one of the AI team's pages, while the team is switched off? */
 export const teamOff = (href: string) => !TEAM_ON && TEAM_PATHS.some((p) => href === p || href.startsWith(p + "/") || href.startsWith(p + "?") || href.startsWith(p + "#"));

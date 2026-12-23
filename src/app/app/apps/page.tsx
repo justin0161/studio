@@ -29,7 +29,7 @@ export default async function AppStorePage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Blocks />} title="Apps" eyebrow={site ? `For ${site.name}` : undefined}
+      <PageHeader icon={<Blocks />} title="Apps"
         description="Add extra features to your website in one tap. Switch any of them off whenever you like." />
 
       {on.length > 0 && (

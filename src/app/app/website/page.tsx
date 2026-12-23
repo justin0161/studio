@@ -17,7 +17,7 @@ import { siteHost } from "@/lib/connect";
 import { canEdit } from "@/lib/data";
 import { SitePreview, CopyLink, ProgressRing } from "@/components/app/website/MaxxeBits";
 
-export const metadata: Metadata = { title: "Home" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 /** One number about the website, big and calm: what it is, how many, and a word on what it means. */
 function Stat({ label, value, icon: Icon, tint, foot, delta, points, href, id }: { label: string; value: string; icon: typeof Inbox; tint: string; foot: string; delta?: number | null; points?: number[]; href: string; id: string }) {
@@ -189,8 +189,19 @@ export default async function WebsiteHome() {
         </Link>
       </header>
 
+      {/* How it's doing, in three numbers */}
+      <h2 className="sr-only">How your website is doing</h2>
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-6 sm:gap-4">
+        <Stat id="today" label="Visitors today" icon={Sparkles} tint="#8b5cf6" value={nf(todayVisitors)} href="/app/analytics"
+          foot={todayVisitors ? "People on your website today" : live ? "Share your link to bring people in" : "Shows once it's online"} />
+        <Stat id="visitors" label="Visitors this month" icon={Eye} tint="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
+          foot={visitors ? "In the last 30 days" : "No visitors yet"} />
+        <Stat id="leads" label="New enquiries" icon={Inbox} tint="#ea580c" value={nf(unread)} href="/app/leads"
+          foot={unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your contact form"} />
+      </div>
+
       {/* The website itself, big, with what you do most beside it */}
-      <section className="mt-5 grid gap-4 rounded-[24px] bg-panel p-3 shadow-card ring-1 ring-line sm:mt-6 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
+      <section className="mt-4 grid gap-4 rounded-[24px] bg-panel p-3 shadow-card ring-1 ring-line sm:mt-5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
         <div className="min-w-0">{preview}</div>
         <div className="flex min-w-0 flex-col gap-4 px-1 pb-1 lg:py-1">
           <div className="flex items-center gap-3">
@@ -238,17 +249,6 @@ export default async function WebsiteHome() {
           </div>
         </div>
       </section>
-
-      {/* How it's doing, in three numbers */}
-      <h2 className="sr-only">How your website is doing</h2>
-      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-4">
-        <Stat id="today" label="Visitors today" icon={Sparkles} tint="#8b5cf6" value={nf(todayVisitors)} href="/app/analytics"
-          foot={todayVisitors ? "People on your website today" : live ? "Share your link to bring people in" : "Shows once it's online"} />
-        <Stat id="visitors" label="Visitors this month" icon={Eye} tint="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
-          foot={visitors ? "In the last 30 days" : "No visitors yet"} />
-        <Stat id="leads" label="New enquiries" icon={Inbox} tint="#ea580c" value={nf(unread)} href="/app/leads"
-          foot={unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your contact form"} />
-      </div>
 
       {/* Latest enquiries, quick shortcuts and today's tip */}
       <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.55fr_1fr]">

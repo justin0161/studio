@@ -58,8 +58,11 @@ export function EmployeeAvatar({ id, mood = "idle", className, still }: { id: Av
       <span className="emp-shadow pointer-events-none absolute inset-x-[24%] bottom-[1%] h-[7%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,10,40,.28),transparent)]" />
       <span className="emp-bob absolute inset-0">
         <span className="emp-hue absolute inset-0">{frames}</span>
-        {/* Maxxe's next colour, washing up over the current one (see .emp-hue-next in globals.css). */}
-        {SHIFTS.has(id) && !still && <span className="emp-hue emp-hue-next absolute inset-0">{frames}</span>}
+        {/* Two more copies in other colours, seen through sliding soft bands: Maxxe glows like an LED strip (see globals.css). */}
+        {SHIFTS.has(id) && !still && <>
+          <span className="emp-hue emp-hue-next absolute inset-0">{frames}</span>
+          <span className="emp-hue emp-hue-third absolute inset-0">{frames}</span>
+        </>}
       </span>
     </span>
   );

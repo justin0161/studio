@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Blocks, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Blocks, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -18,7 +18,6 @@ import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps"
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
-import { CaspaHelper } from "@/components/helper/CaspaHelper";
 import { WelcomeIntro } from "./WelcomeIntro";
 import { SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
@@ -96,6 +95,9 @@ const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: N
 const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
 const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: BarChart3, match: ["/app/analytics"] };
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
+const ALL_SITES: NavItem = { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites"] };
+const THEMES: NavItem = { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] };
+const WORKFLOWS: NavItem = { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
@@ -130,8 +132,13 @@ function useNav(props: Props) {
         ...(current(props)
           ? [
             // The website itself: its home page in the dashboard, the editor, and every website you have.
-            { title: "Website", picker: true, items: [{ ...WEBSITE_ITEMS[0], label: "Home", icon: Home, match: [...WEBSITE_ITEMS[0].match, "/app/view"] }, ...websiteEdit(props)] },
-            { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG]), WEBSITE_ITEMS[1]] },
+            { title: "Website", picker: true, items: [
+              { ...WEBSITE_ITEMS[0], label: "Dashboard", icon: LayoutDashboard, match: ["/app/website", "/app/view", "/app/connect"] },
+              ...websiteEdit(props),
+              { href: `/app/hosting/${current(props)!.id}`, label: "Domain & hosting", icon: Globe, match: ["/app/hosting", "/app/domains"] },
+              THEMES,
+            ] },
+            { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG, WORKFLOWS]), WEBSITE_ITEMS[1]] },
           ]
           : []),
       ]),
@@ -207,6 +214,7 @@ function Rail(props: SidebarProps) {
         ))}
       </ul>
       <ul className="mb-3 mt-2 flex shrink-0 flex-col items-center gap-1.5 border-t border-line/70 pt-3">
+        {icon(ALL_SITES)}
         {icon(NOTES)}
         {/* Settings: hover or tab to it and everything inside opens beside the rail. */}
         <li className="group/set relative">
@@ -247,7 +255,7 @@ function Rail(props: SidebarProps) {
 /** On phones: the four places people go most, one tap away at the bottom, plus the full menu. */
 function MobileTabs({ path, unread, onMenu }: { path: string; unread: number; onMenu: () => void }) {
   const tabs = [
-    { href: "/app/website", label: "Home", icon: Home, on: path === "/app/website" || path === "/app/view" },
+    { href: "/app/website", label: "Dashboard", icon: LayoutDashboard, on: path === "/app/website" || path === "/app/view" },
     { href: "/app", label: "Maxxe", icon: null, on: path === "/app" },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, on: path.startsWith("/app/leads"), badge: unread },
     { href: "/app/apps", label: "Apps", icon: Blocks, on: path.startsWith("/app/apps") },
@@ -396,6 +404,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       </div>
 
       <div className="shrink-0 border-t border-line/70 px-3 pb-3 pt-2">
+        <div className="mb-0.5">{row(ALL_SITES)}</div>
         <div className="mb-0.5">{row(NOTES)}</div>
         {/* Settings opens in place, so the menu above stays short. */}
         <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} aria-controls="sidebar-settings"
@@ -445,8 +454,8 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const parts = path.split("/").filter(Boolean); // ["app", ...]
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
-  if (!top) crumbs.push({ label: "Home" });
-  else if (top === "website") crumbs.push({ label: path === "/app/website/new" ? "New website" : ONE_WEBSITE ? "My website" : "Home" });
+  if (!top) crumbs.push({ label: "Chat with Maxxe" });
+  else if (top === "website") crumbs.push({ label: path === "/app/website/new" ? "New website" : ONE_WEBSITE ? "My website" : "Dashboard" });
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });
@@ -645,8 +654,7 @@ export function AppShell(props: Props) {
       {!bare && !drawer && <MobileTabs path={path} unread={props.unreadLeads} onMenu={() => setDrawer(true)} />}
       <FloatingTips />
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
-      {/* Home is already the Maxxe chat, so the floating helper waits elsewhere. */}
-      {path !== "/app" && <CaspaHelper aiLive={!props.demo} name={props.user.isGuest ? undefined : props.user.name} points={props.points} />}
+      {/* No floating helper: "Chat with Maxxe" in the menu and the Maxxe tab on phones open the chat. */}
       <WelcomeIntro firstVisit={props.firstVisit} />
     </div>
   );

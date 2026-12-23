@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/utils";
 import { WorkflowRow } from "./WorkflowRow";
 import { DeskChat } from "@/components/employees/chat/DeskChat";
 import { getCurrentSite } from "@/lib/current-site";
+import { TEAM_ON } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Workflows" };
 
@@ -32,7 +33,7 @@ export default async function WorkflowsPage() {
 
   return (
     <div className="animate-fade-up">
-      <DeskChat member="bruno" />
+      {TEAM_ON && <DeskChat member="bruno" />}
       <PageHeader icon={<Workflow />} title="Workflows" description={`Let ${site?.name ?? "your website"} do the busywork. Pick what starts a workflow, add the steps, and it runs every time, even while you sleep.`}
         actions={editable ? <Link href="/app/workflows/new" className={buttonClass("primary")}><Plus className="size-4" />New workflow</Link> : undefined} />
 
