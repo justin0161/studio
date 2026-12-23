@@ -539,7 +539,8 @@ export function AppShell(props: Props) {
       {/* Phone and tablet top bar */}
       <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
-        <div className="min-w-0 flex-1"><SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
+        {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
+        <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><Logo stacked className="text-[11px]" /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
         <div className="ms-auto flex shrink-0 items-center gap-0.5">
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
           <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />

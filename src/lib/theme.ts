@@ -2,7 +2,7 @@
 //
 // The choice is "light", "dark" or "system" (follow the device), kept in a cookie
 // so it applies before the first paint with no flash. Only the dashboard, account
-// pages and admin are themed, plus the marketing homepage, which opts in itself; public
+// pages and admin are themed; the marketing homepage is always light, and public
 // websites and previews always keep their own colours.
 
 export type ThemePref = "light" | "dark" | "system";
@@ -15,11 +15,6 @@ const BAR = { light: "#f4f4f5", dark: "#0a0a0e" } as const;
 /** Runs in <head> before the page paints. */
 export function themeBootScript() {
   return `(function(){try{if(!${THEMED_PATH}.test(location.pathname))return;var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark|system)/),p=m?m[1]:"system",t=p==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
-}
-
-/** The same, for a single page that opts in (the homepage), placed at the top of its body. */
-export function pageThemeBootScript() {
-  return `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark|system)/),p=m?m[1]:"system",t=p==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
 }
 
 // ---------- browser state ----------

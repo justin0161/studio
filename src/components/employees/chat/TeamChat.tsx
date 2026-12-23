@@ -24,6 +24,8 @@ type Props = {
   /** "desk": a compact chat at the top of a teammate's page, which can be folded away. */
   variant?: "page" | "desk";
   className?: string;
+  /** Words already typed in the box, ready to finish and send (the New website button uses this). */
+  start?: string;
 };
 
 const ME = "#f23c57";
@@ -68,11 +70,17 @@ export function TeamChat(props: Props) {
   const open = props.member;
   const desk = props.variant === "desk";
   const [messages, setMessages] = useState(() => props.messages.filter((m) => m.member === open));
-  const [text, setText] = useState("");
+  const [text, setText] = useState(props.start ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  // Started with words in the box: put the cursor at the end, ready to type.
+  useEffect(() => {
+    const el = input.current;
+    if (!props.start || !el) return;
+    el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+  }, [props.start]);
   const foldedRaw = useSyncExternalStore(subscribeFolded, readFolded, () => "");
   const folded = desk && foldedRaw.split(",").includes(open);
 
@@ -150,13 +158,13 @@ export function TeamChat(props: Props) {
       {/* Messages */}
       {!folded && (
         <div id={`chat-log-${open}`} ref={scroller} aria-live="polite"
-          className={cn("min-h-0 overflow-y-auto px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : "flex-1")}>
+          className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : "flex-1", simple && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
           {simple ? (
             <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2" : "pt-[8vh]")}>
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-48 sm:size-56")} />
               {!thread.length && <>
-                <h2 className="mt-2 text-[1.75rem] font-bold tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}`}</h2>
-                <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">Tell me what you&apos;d like on your website, or ask me anything. I&apos;ll do the rest.</p>
+                <h2 className="mt-2 max-w-lg text-balance text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}, your website designer`}</h2>
+                <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">Tell me what website you&apos;d like to make.</p>
               </>}
             </div>
           ) : !desk && (

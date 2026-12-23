@@ -29,8 +29,8 @@ export const metadata: Metadata = { title: "Home" };
  * Home, website first: your website big and one click from editing or publishing,
  * the one next step to grow it, and the team that helps, in a single row.
  */
-export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const { view } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string; new?: string }> }) {
+  const { view, new: fresh } = await searchParams;
   // The list of websites moved to its own page.
   if (view) redirect(`/app/sites?view=${encodeURIComponent(view)}`);
   const ctx = await getContext();
@@ -43,10 +43,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     const sb = await createClient();
     const chats = await loadChats(sb, ctx, current.id, "maxxe");
     return (
-      <div className="mx-auto w-full max-w-3xl animate-fade-up">
+      // Sized to the screen exactly (minus the top bar and the page's padding, which -mb-24 cancels at the bottom), so only the chat scrolls.
+      <div className="mx-auto -mb-24 w-full max-w-3xl animate-fade-up">
         <h1 className="sr-only">Chat with Maxxe</h1>
-        <TeamChat member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current.id}
-          className="h-[calc(100dvh-8.5rem)] min-h-[520px]" />
+        <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current.id}
+          className="h-[calc(100dvh-6rem)] min-h-[400px] lg:h-[calc(100dvh-7.5rem)]" />
       </div>
     );
   }

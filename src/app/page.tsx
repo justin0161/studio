@@ -4,7 +4,7 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
   GraduationCap,
   ArrowRight, ArrowUpRight, Building2, Check, Globe, ImageIcon, Inbox, Menu, MessageSquareText,
-  Sparkles, Store, Star,
+  Server, Sparkles, Store, Star,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
@@ -26,9 +26,7 @@ import { COURSES } from "@/lib/learn/courses";
 import { BlogSection, BuildSection, FinalCta, HeroShowcase, RunSection } from "@/components/marketing/HomeSections";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
-import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
 import { InlineScript } from "@/i18n/InlineScript";
-import { pageThemeBootScript } from "@/lib/theme";
 
 // Every website preview on this page is rendered live by Maxxe's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -146,8 +144,6 @@ export default async function Home() {
   return (
     <div className="mk-page min-h-dvh bg-white text-[#0f172a]">
       {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
-      <InlineScript html={pageThemeBootScript()} />
-      <ThemeScope />
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
@@ -161,7 +157,6 @@ export default async function Home() {
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
-            <ThemeToggle className="hidden size-10 rounded-full sm:flex text-[#475569] hover:bg-black/[.05] hover:text-[#0f172a]" />
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
             <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0f172a] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
@@ -206,7 +201,18 @@ export default async function Home() {
             {"Already have a website? "}
             <a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#1d4ed8] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a>
           </p>
-          <p className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-1 text-[13.5px] text-[#64748b]"><span className="whitespace-nowrap">Free to start · No coding · No card needed</span><a href={marketingHref("/free-website-address")} className="whitespace-nowrap underline decoration-[#2563eb]/40 underline-offset-4 hover:text-[#0f172a]">Free yourbusiness.caspa.website address</a></p>
+          {/* What's included for free, said plainly right under the prompt. The address follows NEXT_PUBLIC_SITES_DOMAIN. */}
+          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13.5px] font-semibold text-[#0f172a] shadow-[0_8px_24px_-16px_rgba(23,37,84,.5)] ring-1 ring-black/[.06]">
+              <span className="grid size-6 place-items-center rounded-full bg-[#eaf1fe] text-[#2563eb]"><Server className="size-3.5" /></span>Free hosting included
+            </span>
+            <a href={marketingHref("/free-website-address")} className="group inline-flex items-center gap-2 rounded-full bg-white py-2 ps-3.5 pe-3 text-[13.5px] font-semibold text-[#0f172a] shadow-[0_8px_24px_-16px_rgba(23,37,84,.5)] ring-1 ring-black/[.06] transition hover:ring-[#2563eb]/40">
+              <span className="grid size-6 place-items-center rounded-full bg-[#eaf1fe] text-[#2563eb]"><Globe className="size-3.5" /></span>
+              <span>{"Free web address: "}<span dir="ltr" className="text-[#1d4ed8]">yourbusiness.{SITES_LABEL}</span></span>
+              <ArrowRight className="size-3.5 text-[#64748b] transition group-hover:translate-x-0.5 rtl:rotate-180" />
+            </a>
+          </div>
+          <p className="mt-3 text-[13px] text-[#64748b]">Free to start · No coding · No card needed</p>
 
           {/* Real websites Maxxe made, rendered live by the same generator customers use */}
           <HeroShowcase main={showcase[4].doc} left={showcase[0].doc} right={showcase[2].doc} phone={showcase[5].doc} address={`${slug(showcase[4].doc.brand.name)}.${SITES_LABEL}`} />

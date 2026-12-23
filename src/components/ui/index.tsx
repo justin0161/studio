@@ -202,10 +202,11 @@ export function BrandTile({ className }: { className?: string; light?: boolean }
 
 export function Logo({ className, light, stacked, noIcon }: { className?: string; light?: boolean; stacked?: boolean; noIcon?: boolean }) {
   const tone = light ? "text-white" : "text-black dark:text-white";
-  // The logo is the name alone. Narrow spaces (the app's icon rail) get its first letter.
+  // The logo is the name alone. Narrow spaces (the app's icon rail) get the M mark, the same as the favicon.
   void noIcon;
   if (stacked) return (
-    <span dir="ltr" aria-label="Maxxe" className={cn("caspa-logo inline-flex size-[1.6em] items-center justify-center text-[1.12em] font-bold leading-none tracking-[-0.04em]", tone, className)}>M</span>
+    // eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark
+    <img src="/maxxe-mark.png" alt="Maxxe" width={128} height={128} draggable={false} className={cn("caspa-logo size-[2.6em] shrink-0 select-none object-contain", className)} />
   );
   return (
     <span dir="ltr" className={cn("caspa-logo inline-flex items-center whitespace-nowrap", tone, className)}>

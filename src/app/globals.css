@@ -806,16 +806,13 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 /* A note Morgan found for you: lifted, straightened and glowing. */
 .sticky-note.note-found { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #60a5fa, 0 18px 40px -14px rgba(90, 72, 224, .55); }
 
-/* Maxxe slowly drifts through soft blues, teals and violets. The white body stays white;
-   only the outline, eyes and brows change, so it's gentle rather than flashy. */
+/* Maxxe slowly travels all the way round the colour wheel: blue, violet, pink, red, orange,
+   yellow, green, teal and back. The white body stays white; only the outline, eyes and brows change. */
 @keyframes maxxe-hue {
-  0%, 100% { filter: hue-rotate(0deg); }
-  20% { filter: hue-rotate(-22deg); }
-  40% { filter: hue-rotate(-48deg); }
-  60% { filter: hue-rotate(0deg); }
-  80% { filter: hue-rotate(38deg); }
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
 }
-[data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation-name: maxxe-hue; animation-duration: 24s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+[data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation: maxxe-hue 36s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   [data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation: none; }
 }
