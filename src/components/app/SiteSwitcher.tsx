@@ -120,10 +120,10 @@ export function SiteSwitcher(props: Props) {
   return NO_WORKSPACES ? <CreateNew {...props} /> : <WorkspaceSwitcher {...props} />;
 }
 
-/** One bold button to start a new website. It opens the chat with Maxxe, the one place to ask for anything, with "Make me a new website for" already typed. */
+/** One bold button to start a new website yourself: from a theme or from scratch. Asking Maxxe to make one is in the chat. */
 function CreateNew({ variant, onNavigate }: Props) {
   return (
-    <Link href="/app?new=1" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
+    <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
       className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold text-white transition",
         "bg-accent shadow-[0_1px_2px_rgba(0,0,0,.12),inset_0_1px_0_rgba(255,255,255,.18)] hover:bg-accent-strong active:scale-[.98]",
         variant === "rail" && "size-9 rounded-lg",

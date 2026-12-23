@@ -8,6 +8,7 @@ import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
 import { BarChart3, Blocks, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { FloatingTips } from "@/components/ui/FloatingTips";
@@ -58,7 +59,7 @@ type Props = {
 };
 
 type Icon = ComponentType<{ className?: string }>;
-type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string };
+type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; feature?: boolean };
 
 const under = (path: string, m: string) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/"));
 function isActive(path: string, match: string[], exclude: string[] = []) {
@@ -125,7 +126,7 @@ function useNav(props: Props) {
       ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
-        { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: Ghost }] },
+        { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: Ghost, feature: true }] },
         // The website you're working on: pick it, then look after it, then grow it.
         ...(current(props)
           ? [
@@ -245,6 +246,26 @@ function Rail(props: SidebarProps) {
 }
 
 /** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
+/** The sidebar's main button: chat with Maxxe, the one place to ask for anything. */
+function ChatButton({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  return (
+    <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+      className={cn("group emp-host relative mb-2 flex items-center gap-2.5 overflow-hidden rounded-2xl py-1.5 ps-1.5 pe-3 ring-1 transition duration-200",
+        active
+          ? "bg-[linear-gradient(135deg,var(--accent-soft),var(--panel)_75%)] ring-accent/35 shadow-[0_8px_22px_-14px_rgba(37,99,235,.55)]"
+          : "bg-panel ring-line shadow-card hover:-translate-y-px hover:ring-accent/35 hover:shadow-[0_10px_26px_-14px_rgba(37,99,235,.5)]")}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[radial-gradient(circle_at_50%_35%,var(--panel),var(--accent-soft))]">
+        <EmployeeAvatar id="maxxe" className="size-10" />
+      </span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate text-[13.5px] font-semibold text-ink">{item.label}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] text-ink-3"><span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />Ask for anything</span>
+      </span>
+      <ChevronRight className={cn("size-4 shrink-0 transition", active ? "text-accent" : "text-ink-3 group-hover:translate-x-0.5 group-hover:text-accent rtl:rotate-180")} aria-hidden />
+    </Link>
+  );
+}
+
 function Panel(props: SidebarProps & { mobile?: boolean }) {
   const { workspace, sites, onNavigate } = props;
   const path = usePathname();
@@ -321,7 +342,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
                 {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
                 {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
               </li>
-            ) : <li key={n.href}>{row(n)}</li>)}
+            ) : <li key={n.href}>{n.feature ? <ChatButton item={n} active={isActive(path, n.match, n.exclude)} onNavigate={onNavigate} /> : row(n)}</li>)}
             </ul>
           </div>
         ))}
@@ -377,7 +398,7 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
   const crumbs: { label: string; href?: string }[] = [];
   const top = parts[1];
   if (!top) crumbs.push({ label: "Home" });
-  else if (top === "website") crumbs.push({ label: ONE_WEBSITE ? "My website" : "Home" });
+  else if (top === "website") crumbs.push({ label: path === "/app/website/new" ? "New website" : ONE_WEBSITE ? "My website" : "Home" });
   else if (top === "calendar") crumbs.push({ label: "Calendar" });
   else if (top === "workflows") crumbs.push({ label: "Workflows" });
   else if (top === "sites") crumbs.push({ label: "All websites" });

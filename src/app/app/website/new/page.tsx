@@ -5,10 +5,10 @@ import { MaxxeStart } from "@/components/app/website/MaxxeStart";
 
 export const metadata: Metadata = { title: "New website" };
 
-/** Start a new website with Maxxe: made by Maxxe, from a theme, or from scratch. */
+/** The New website button: start one yourself, from a theme or from scratch (Maxxe can make one from the chat). */
 export default async function NewWebsitePage() {
   await leaveIfHasWebsite();
   const ctx = await getContext();
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
-  return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} />;
+  return <MaxxeStart firstName={firstName} canCreate={canEdit(ctx.role)} manual />;
 }
