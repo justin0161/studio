@@ -11,6 +11,7 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { MaxxeStart } from "@/components/app/website/MaxxeStart";
+import { LiveCanvas } from "@/components/app/website/LiveCanvas";
 import { NextStep, PublishButton, type HomeStep } from "@/components/app/home/HomeBits";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { appById } from "@/lib/apps/catalog";
@@ -42,13 +43,30 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   // With no AI team, Home is one big chat with Maxxe: ask for anything from here.
   if (!TEAM_ON) {
     const sb = await createClient();
-    const chats = await loadChats(sb, ctx, current?.id ?? null, "maxxe");
+    const [chats, siteQ, domQ] = await Promise.all([
+      loadChats(sb, ctx, current?.id ?? null, "maxxe"),
+      current && !current.external ? sb.from("sites").select("draft,updated_at").eq("id", current.id).single() : Promise.resolve({ data: null }),
+      current ? sb.from("domains").select("hostname,status").eq("site_id", current.id) : Promise.resolve({ data: [] }),
+    ]);
+    const doc = siteQ.data ? normalizeDoc(siteQ.data.draft) : null;
+    const live = current?.status === "published";
+    const domain = (domQ.data ?? []).find((d) => d.status === "active");
+    const address = current ? (current.external ? siteHost(current.external) : domain?.hostname ?? siteAddress(current.slug)) : "";
     return (
-      // Sized to the screen exactly (minus the top bar, the phone's tab bar and the page's padding, which -mb-24 cancels at the bottom), so only the chat scrolls.
-      <div className="mx-auto -mb-24 w-full max-w-3xl animate-fade-up">
+      // Sized to the screen exactly so only the chat (and the preview beside it) scroll. On a phone -mb-24 cancels the page's bottom padding.
+      <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:grid lg:h-[calc(100dvh-4rem-2.75rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,47%)] lg:gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(520px,52%)]">
         <h1 className="sr-only">Chat with Maxxe</h1>
-        <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
-          className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-[calc(100dvh-7.5rem)]" />
+        <div className="mx-auto w-full max-w-3xl lg:h-full lg:min-h-0">
+          <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
+            className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-full" />
+        </div>
+        <div className="hidden min-h-0 lg:block">
+          <LiveCanvas
+            site={doc ? <SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /> : null}
+            name={current?.name ?? ""} address={address} live={live} stamp={siteQ.data?.updated_at ?? ""}
+            editHref={current && !current.external ? `/app/edit/${current.id}` : null}
+            visitHref={current && live ? current.external ?? (domain ? `https://${domain.hostname}` : siteHref(current.slug)) : null} />
+        </div>
       </div>
     );
   }

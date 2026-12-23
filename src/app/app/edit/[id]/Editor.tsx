@@ -110,7 +110,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   const { doc, commit, undo, redo, canUndo, canRedo } = useHistoryState(initialDoc);
   const [pageId, setPageId] = useState(initialDoc.pages[0].id);
   const [selected, setSelected] = useState<string | null>(null);
-  const [device, setDevice] = useState<Device>("desktop");
+  const [device, setDevice] = useState<Device>("mobile");
   const [tab, setTab] = useState<Tab>(startTab ?? "ai");
   const [savedDoc, setSavedDoc] = useState(initialDoc);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
-import { Sparkline } from "@/components/app/Sparkline";
+import { StatsBoard } from "@/components/app/website/StatsBoard";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { MaxxeStart } from "@/components/app/website/MaxxeStart";
 import { appById } from "@/lib/apps/catalog";
@@ -18,31 +18,6 @@ import { canEdit } from "@/lib/data";
 import { SitePreview, CopyLink, ProgressRing } from "@/components/app/website/MaxxeBits";
 
 export const metadata: Metadata = { title: "Dashboard" };
-
-/** One number about the website, big and calm: what it is, how many, and a word on what it means. */
-function Stat({ label, value, icon: Icon, tint, foot, delta, points, href, id }: { label: string; value: string; icon: typeof Inbox; tint: string; foot: string; delta?: number | null; points?: number[]; href: string; id: string }) {
-  return (
-    <Link href={href} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-panel p-3.5 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lift active:scale-[.98] sm:rounded-[22px] sm:p-5">
-      <span className="flex items-center gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-xl sm:size-9" style={{ background: `color-mix(in srgb, ${tint} 14%, transparent)`, color: tint }}><Icon className="size-4 sm:size-[18px]" /></span>
-        <span className="hidden truncate text-[13.5px] font-medium text-ink-2 sm:block">{label}</span>
-        <ArrowUpRight className="ms-auto hidden size-4 shrink-0 text-ink-3 opacity-0 transition group-hover:opacity-100 sm:block rtl:-scale-x-100" />
-      </span>
-      <span className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:mt-4">
-        <span className="text-[26px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[34px]">{value}</span>
-        {typeof delta === "number" && (
-          <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold sm:text-[11.5px]", delta >= 0 ? "bg-good-soft text-good" : "bg-bad/10 text-bad")}>
-            {delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}{delta >= 0 ? "+" : ""}{delta}%
-          </span>
-        )}
-      </span>
-      {/* On a phone the label sits under the number; on bigger screens it's beside the icon, with a note below. */}
-      <span className="mt-1.5 text-[12px] font-medium leading-tight text-ink-2 sm:hidden">{label}</span>
-      <span className="mt-1.5 hidden truncate text-[12.5px] text-ink-3 sm:block">{foot}</span>
-      {points && points.some((x) => x > 0) && <Sparkline id={id} points={points} className="mt-3 hidden h-9 w-full sm:block" />}
-    </Link>
-  );
-}
 
 /** A small, useful tip that changes each day. */
 const TIPS = [
@@ -76,7 +51,7 @@ export default async function WebsiteHome() {
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ] = await Promise.all([
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, leads30Q] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -84,6 +59,7 @@ export default async function WebsiteHome() {
     supabase.from("leads").select("id,name,email,message,read_at,created_at").eq("site_id", id).order("created_at", { ascending: false }).limit(5),
     supabase.from("domains").select("hostname,status").eq("site_id", id),
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
+    supabase.from("leads").select("created_at").eq("site_id", id).gte("created_at", daysAgo(30).toISOString()).limit(5000),
   ]);
 
   const doc = normalizeDoc(siteQ.data?.draft);
@@ -106,6 +82,17 @@ export default async function WebsiteHome() {
   const days = new Map<string, { views: number; visitors: Set<string> }>();
   for (let i = 29; i >= 0; i--) days.set(daysAgo(i).toISOString().slice(0, 10), { views: 0, visitors: new Set() });
   views.forEach((v) => { const d = days.get(v.created_at.slice(0, 10)); if (d) { d.views++; if (v.visitor_hash) d.visitors.add(v.visitor_hash); } });
+
+  // Today hour by hour, and enquiries day by day, for the little charts.
+  const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0);
+  const hourSets = Array.from({ length: new Date().getUTCHours() + 1 }, () => new Set<string>());
+  views.forEach((v) => { const t = new Date(v.created_at); if (t >= dayStart && v.visitor_hash) hourSets[t.getUTCHours()]?.add(v.visitor_hash); });
+  const hourly = hourSets.map((h) => h.size);
+  const leadByDay = new Map([...days.keys()].map((k) => [k, 0]));
+  (leads30Q.data ?? []).forEach((l) => { const k = (l.created_at as string).slice(0, 10); if (leadByDay.has(k)) leadByDay.set(k, leadByDay.get(k)! + 1); });
+  const leadDays = [...leadByDay.values()];
+  const dayMarks = [...days.keys()].map((k) => new Date(`${k}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
+  const leads30 = leadDays.reduce((a, b) => a + b, 0);
 
   const unread = unreadQ.count ?? 0;
   const totalLeads = totalQ.count ?? 0;
@@ -150,7 +137,6 @@ export default async function WebsiteHome() {
   const doneCount = steps.filter((x) => x.done).length;
   const nextStep = steps.find((x) => !x.done);
 
-  const live30 = [...days.values()];
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
   // A greeting for the time of day in the UK, and a line about what's new.
@@ -189,15 +175,19 @@ export default async function WebsiteHome() {
         </Link>
       </header>
 
-      {/* How it's doing, in three numbers */}
-      <h2 className="sr-only">How your website is doing</h2>
-      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-6 sm:gap-4">
-        <Stat id="today" label="Visitors today" icon={Sparkles} tint="#8b5cf6" value={nf(todayVisitors)} href="/app/analytics"
-          foot={todayVisitors ? "People on your website today" : live ? "Share your link to bring people in" : "Shows once it's online"} />
-        <Stat id="visitors" label="Visitors this month" icon={Eye} tint="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
-          foot={visitors ? "In the last 30 days" : "No visitors yet"} />
-        <Stat id="leads" label="New enquiries" icon={Inbox} tint="#ea580c" value={nf(unread)} href="/app/leads"
-          foot={unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `${nf(totalLeads)} received in total` : "Messages from your contact form"} />
+      {/* How it's doing: three numbers, each with its own little chart */}
+      <div className="mt-5 sm:mt-6">
+        <StatsBoard period="last 30 days" cells={[
+          { id: "today", label: "Visitors today", icon: "today", tint: "#8b5cf6", value: todayVisitors, href: "/app/analytics",
+            foot: todayVisitors ? (todayVisitors === 1 ? "Person on your website today" : "People on your website today") : live ? "Share your link to bring people in" : "Counts start once it's online",
+            bars: hourly, span: ["Midnight", "Now"], marks: hourly.map((_, h) => `${String(h).padStart(2, "0")}:00`), unit: ["visitor", "visitors"], badge: live ? { text: "Live", pulse: true } : undefined },
+          { id: "visitors", label: "Visitors this month", icon: "visitors", tint: "#2563eb", value: visitors, href: "/app/analytics",
+            foot: visitors ? `About ${nf(Math.round(visitors / 30 * 10) / 10)} a day on average` : "No visitors yet", delta: delta(visitors, prevVisitors),
+            bars: [...days.values()].map((d) => d.visitors.size), span: ["30 days ago", "Today"], marks: dayMarks, unit: ["visitor", "visitors"] },
+          { id: "leads", label: "New enquiries", icon: "leads", tint: "#ea580c", value: unread, href: "/app/leads",
+            foot: unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `All caught up · ${nf(totalLeads)} received in total` : "Messages from your contact form land here",
+            bars: leadDays, span: ["30 days ago", "Today"], marks: dayMarks, unit: ["enquiry", "enquiries"], badge: leads30 ? { text: `${nf(leads30)} this month` } : undefined },
+        ]} />
       </div>
 
       {/* The website itself, big, with what you do most beside it */}

@@ -10,7 +10,7 @@ type Device = "desktop" | "phone";
 
 /** The website as visitors see it, on a computer or a phone, with a way into the editor. */
 export function SitePreview({ site, address, href, label, cta }: { site: ReactNode; address: string; href: string; label: string; cta: string }) {
-  const [device, setDevice] = useState<Device>("desktop");
+  const [device, setDevice] = useState<Device>("phone");
   const phone = device === "phone";
   const opener = (
     <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/0 opacity-0 transition duration-300 group-hover:bg-black/20 group-hover:opacity-100 group-focus-visible:bg-black/20 group-focus-visible:opacity-100">
