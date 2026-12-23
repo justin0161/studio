@@ -33,7 +33,7 @@ export function mediaKit(kit: BrandKit, media: MediaChoice | null | undefined): 
 
 /** A video the owner uploaded to Ziggy's library (public storage URL). */
 export const OWNER_VIDEO = /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/social-videos\/[\w/.-]{10,300}$/;
-export const MAX_OWNER_VIDEOS = 20;
+export const MAX_OWNER_VIDEOS = 50;
 /** Ziggy designs the owner keeps in the content library. */
 export const MAX_SAVED_DESIGNS = 60;
 
@@ -131,11 +131,13 @@ export type OwnerPhoto = { url: string; note: string };
 /** A real review, approved by the owner, safe to quote with the first name only. */
 export type ReviewQuote = { name: string; rating: number; body: string };
 
-export const MAX_OWNER_PHOTOS = 60;
+export const MAX_OWNER_PHOTOS = 300;
+/** How many of the owner's photos Ziggy considers for posts, newest first. */
+const KIT_OWNER_PHOTOS = 60;
 
 /** The brand kit with the owner's own photos added after the website's. */
 export function withOwnerPhotos(kit: BrandKit, owner: OwnerPhoto[]): BrandKit {
-  const add = owner.filter((o) => PHOTO.test(o.url) && !kit.photos.includes(o.url)).slice(0, MAX_OWNER_PHOTOS);
+  const add = owner.filter((o) => PHOTO.test(o.url) && !kit.photos.includes(o.url)).slice(0, KIT_OWNER_PHOTOS);
   return { ...kit, photos: [...kit.photos, ...add.map((o) => o.url)], notes: [...kit.photos.map((_, i) => kit.notes?.[i] ?? ""), ...add.map((o) => one(o.note, 200))], owned: (kit.owned ?? 0) + add.length };
 }
 

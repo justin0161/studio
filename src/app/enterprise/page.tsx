@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { PLAN_FEATURES } from "@/lib/pricing";
 import { EnquiryForm } from "./EnquiryForm";
 
@@ -26,7 +25,7 @@ export default async function EnterprisePage() {
         <header className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
           <Link href="/"><Logo light className="text-[19px]" /></Link>
           <div className="flex items-center gap-2">
-            <LanguageButton dark className="h-10 rounded-full px-3" />
+            
             <Link href="/#pricing" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-white/80 transition hover:text-white">All plans</Link>
           </div>
         </header>

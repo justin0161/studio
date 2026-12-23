@@ -1,4 +1,5 @@
 import "server-only";
+import { mediaAsk, placeMedia, type MediaSpot } from "./media-place";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -114,6 +115,16 @@ async function replaceDraft(supabase: SupabaseClient, ctx: AppContext, siteId: s
 export async function editInChat(supabase: SupabaseClient, ctx: AppContext, siteId: string, instruction: string): Promise<Ok<{ changes: string[]; undo: string | null }>> {
   const row = await loadDraft(supabase, ctx, siteId);
   if (!row) return { ok: false, error: "I couldn't find your website." };
+  // "Use this photo from my Media suite as the banner": placed straight away, no AI needed.
+  const media = mediaAsk(instruction);
+  if (media) {
+    const before = normalizeDoc(row.draft);
+    const placed = placeMedia(before, media.url, media.spot);
+    if (!placed) return { ok: false, error: media.spot === "about" ? "Your website doesn't have an about section with a photo yet. Add one in the editor, then ask me again." : "I couldn't find a place for that photo on your website." };
+    const saved = await replaceDraft(supabase, ctx, siteId, before, placed.doc, `Maxxe: ${placed.change}`);
+    if (!saved.ok) return saved;
+    return { ok: true, changes: [placed.change], undo: saved.undo };
+  }
   try { await checkAiAllowed(supabase, ctx); }
   catch (e) { if (e instanceof LimitError) return { ok: false, error: e.message }; throw e; }
   const doc = normalizeDoc(row.draft);
@@ -141,6 +152,18 @@ export async function editInChat(supabase: SupabaseClient, ctx: AppContext, site
   const saved = await replaceDraft(supabase, ctx, siteId, doc, next, `AI: ${instruction}`);
   if (!saved.ok) return saved;
   return { ok: true, changes, undo: saved.undo };
+}
+
+/** Puts a photo from the Media suite in a spot on the website, kept straight away with one tap to undo. */
+export async function placeLibraryPhoto(supabase: SupabaseClient, ctx: AppContext, siteId: string, url: string, spot: MediaSpot, caption = ""): Promise<Ok<{ change: string; undo: string }>> {
+  const row = await loadDraft(supabase, ctx, siteId);
+  if (!row) return { ok: false, error: "I couldn't find your website." };
+  const before = normalizeDoc(row.draft);
+  const placed = placeMedia(before, url, spot, caption);
+  if (!placed) return { ok: false, error: spot === "about" ? "Your website doesn't have an about section with a photo yet. Add one in the editor first." : spot === "banner" ? "Your home page doesn't have a banner yet." : "There's nowhere to put that photo yet." };
+  const saved = await replaceDraft(supabase, ctx, siteId, before, placed.doc, `Media suite: ${placed.change}`);
+  if (!saved.ok) return saved;
+  return { ok: true, change: placed.change, undo: saved.undo };
 }
 
 /** Puts a theme's colours, fonts, corners and motion on the website, keeping every word and photo. */

@@ -30,8 +30,8 @@ export const metadata: Metadata = { title: "Home" };
  * Home, website first: your website big and one click from editing or publishing,
  * the one next step to grow it, and the team that helps, in a single row.
  */
-export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string; new?: string }> }) {
-  const { view, new: fresh } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string; new?: string; ask?: string }> }) {
+  const { view, new: fresh, ask } = await searchParams;
   // The list of websites moved to its own page.
   if (view) redirect(`/app/sites?view=${encodeURIComponent(view)}`);
   const ctx = await getContext();
@@ -57,7 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:grid lg:h-[calc(100dvh-4rem-2.75rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,47%)] lg:gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(520px,52%)]">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <div className="mx-auto w-full max-w-3xl lg:h-full lg:min-h-0">
-          <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
+          <TeamChat key={fresh ? "new" : ask ? `ask-${ask.slice(0, 40)}` : "chat"} start={fresh ? "Make me a new website for " : ask ? ask.slice(0, 1500) : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
             className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-full" />
         </div>
         <div className="hidden min-h-0 lg:block">

@@ -1,6 +1,7 @@
 // Chatting with the AI team: who can do what, the quick replies shown under each chat, and
 // how a plain message is understood when live AI isn't available. Pure, shared by the
 // server and the browser.
+import { mediaAsk } from "@/lib/site/media-place";
 import { BRAIN_ON, TEAM_ON } from "@/lib/features";
 import { CASPA, TEAM, type AdChannel, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
 
@@ -129,6 +130,8 @@ export function detectIntent(raw: string): Intent {
   if (!t) return null;
   if (/^(hi|hey|hello|hiya|yo|morning|good (morning|afternoon|evening)|afternoon|evening)\b[!. ]*$/.test(t)) return { kind: "hello" };
   if (/\b(what can you do|what do you do|help me|how do you work|what are you for)\b/.test(t)) return { kind: "help" };
+  // A photo from the Media suite and where it goes ("use … as my banner"): a website change, whatever words its address has in it.
+  if (mediaAsk(text)) return { kind: "website", want: "edit", ask: text.slice(0, 1500) };
   if (/\b(competitor|competition|rival|other businesses)\b/.test(t)) return { kind: "competitors", urls: findUrls(text) };
   if (/\b(ads?|adverts?|advertis\w*|ppc|pay per click|paid (search|social)|boost(ed)? post)\b/.test(t)) {
     const google = /\bgoogle\b/.test(t), meta = /\b(facebook|instagram|meta|insta)\b/.test(t);

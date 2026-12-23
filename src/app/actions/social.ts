@@ -31,11 +31,20 @@ async function editorFor(siteId: string) {
   return { ctx, supabase: await createClient() } as const;
 }
 
-const done = () => revalidatePath("/app/employees/social");
+/** The Media suite works on every plan: anyone who can edit the website keeps their photos and videos there. */
+async function libraryEditor(siteId: string) {
+  const ctx = await getContext();
+  if (!canEdit(ctx.role)) return { error: "You have view-only access." } as const;
+  const sites = await getWorkspaceSites();
+  if (typeof siteId !== "string" || !sites.some((s) => s.id === siteId)) return { error: "Choose a website first." } as const;
+  return { ctx, supabase: await createClient() } as const;
+}
+
+const done = () => { revalidatePath("/app/employees/social"); revalidatePath("/app/media"); };
 
 /** Keep a photo or video the browser has just uploaded to <workspace>/<site>/social/. */
 export async function addSocialPhoto(siteId: string, path: string, text: string, kind: "photo" | "video" = "photo", meta: MediaMeta = {}): Promise<ActionResult<{ photo: SocialPhoto }>> {
-  const e = await editorFor(siteId);
+  const e = await libraryEditor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   const video = kind === "video";
   const bucket = bucketOf(kind);
@@ -63,7 +72,7 @@ export async function addSocialPhoto(siteId: string, path: string, text: string,
 
 /** Change what the photo shows, in the owner's words. */
 export async function setSocialPhotoNote(siteId: string, id: string, text: string): Promise<ActionResult> {
-  const e = await editorFor(siteId);
+  const e = await libraryEditor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   if (!UUID.test(id)) return { ok: false, error: "Photo not found." };
   const { error } = await e.supabase.from("social_photos").update({ note: note(text) }).eq("id", id).eq("site_id", siteId);
@@ -74,7 +83,7 @@ export async function setSocialPhotoNote(siteId: string, id: string, text: strin
 
 /** Change an item in the content library: what's in it, its tags, or whether it's a favourite. */
 export async function updateSocialMedia(siteId: string, id: string, patch: { note?: string; tags?: string[]; favourite?: boolean }): Promise<ActionResult> {
-  const e = await editorFor(siteId);
+  const e = await libraryEditor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   if (!UUID.test(id)) return { ok: false, error: "That item wasn't found." };
   const row: Record<string, unknown> = {};
@@ -90,7 +99,7 @@ export async function updateSocialMedia(siteId: string, id: string, patch: { not
 
 /** Remove several items from the content library, and their files. */
 export async function deleteSocialMedia(siteId: string, ids: string[]): Promise<ActionResult<{ removed: string[] }>> {
-  const e = await editorFor(siteId);
+  const e = await libraryEditor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   const list = (Array.isArray(ids) ? ids : []).filter((x) => typeof x === "string" && UUID.test(x)).slice(0, 200);
   if (!list.length) return { ok: false, error: "Choose something to remove." };
@@ -107,7 +116,7 @@ export async function deleteSocialMedia(siteId: string, ids: string[]): Promise<
 
 /** Remove a photo from Ziggy's library and from storage. */
 export async function deleteSocialPhoto(siteId: string, id: string): Promise<ActionResult> {
-  const e = await editorFor(siteId);
+  const e = await libraryEditor(siteId);
   if ("error" in e) return { ok: false, error: e.error! };
   if (!UUID.test(id)) return { ok: false, error: "Photo not found." };
   const { data, error } = await e.supabase.from("social_photos").delete().eq("id", id).eq("site_id", siteId).select("path,kind").maybeSingle();

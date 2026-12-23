@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Blocks, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Blocks, Images, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -97,6 +97,7 @@ const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visit
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
 const ALL_SITES: NavItem = { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites"] };
 const THEMES: NavItem = { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] };
+const MEDIA: NavItem = { href: "/app/media", label: "Media suite", icon: Images, match: ["/app/media"] };
 const WORKFLOWS: NavItem = { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
@@ -124,7 +125,7 @@ function useNav(props: Props) {
   const groups: Group[] = [
     // With no website yet, "Make my website" stands in for "My website" (they'd open the same page).
     ...(ONE_WEBSITE
-      ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+      ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(props.sites.length ? [MEDIA] : []), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
         { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: Ghost, feature: true }] },
@@ -135,6 +136,7 @@ function useNav(props: Props) {
             { title: "Website", picker: true, items: [
               { ...WEBSITE_ITEMS[0], label: "Dashboard", icon: LayoutDashboard, match: ["/app/website", "/app/view", "/app/connect"] },
               ...websiteEdit(props),
+              MEDIA,
               { href: `/app/hosting/${current(props)!.id}`, label: "Domain & hosting", icon: Globe, match: ["/app/hosting", "/app/domains"] },
               THEMES,
             ] },

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -10,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="w-fit"><Logo className="text-lg" /></Link>
-          <span className="flex items-center gap-1"><ThemeToggle /><LanguageButton /></span>
+          <span className="flex items-center gap-1"><ThemeToggle /></span>
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
         <p className="text-xs text-ink-3">© {new Date().getFullYear()} Maxxe</p>

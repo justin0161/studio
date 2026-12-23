@@ -10,7 +10,6 @@ import { Logo, buttonClass } from "@/components/ui";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { AcceptHandover } from "./AcceptHandover";
 
 export const metadata: Metadata = {
@@ -25,7 +24,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <ThemeScope />
       <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-6">
         <Link href="/" className="w-fit"><Logo className="text-lg" /></Link>
-        <span className="flex items-center gap-1"><ThemeToggle /><LanguageButton /></span>
+        <span className="flex items-center gap-1"><ThemeToggle /></span>
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-16">{children}</main>
     </div>

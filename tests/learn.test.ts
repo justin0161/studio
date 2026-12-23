@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ALL_LESSON_KEYS, COURSES, LEVELS, courseMinutes, findCourse, lessonKey, type Step } from "@/lib/learn/courses";
 import { HELP_PATHS } from "@/lib/help/guide";
-import catalog from "@/i18n/catalog.json";
 
 const pub = (p: string) => path.resolve(__dirname, "..", "public", p.replace(/^\//, ""));
 const steps = COURSES.flatMap((c) => c.lessons.flatMap((l) => l.steps.map((s) => ({ c, l, s }))));
@@ -55,15 +54,5 @@ describe("Learn courses", () => {
 
   it("keep bold markers paired", () => {
     for (const { s } of steps) for (const t of texts(s)) expect((t.match(/\*\*/g) ?? []).length % 2, t).toBe(0);
-  });
-
-  it("are in the translation catalog, so every language gets them", () => {
-    const keys = new Set(catalog as string[]);
-    const norm = (t: string) => t.replace(/\s+/g, " ").trim();
-    const acronym = (t: string) => /^[A-Z]+$/.test(t); // brand words like "AI" stay as they are
-    for (const c of COURSES) {
-      for (const t of [c.title, c.blurb, c.level, ...c.lessons.map((l) => l.title)]) expect(keys.has(norm(t)), t).toBe(true);
-    }
-    for (const { s } of steps) for (const t of texts(s)) if (!acronym(t)) expect(keys.has(norm(t)), t).toBe(true);
   });
 });

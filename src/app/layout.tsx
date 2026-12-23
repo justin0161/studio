@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Translator } from "@/i18n/Translator";
 import { InlineScript } from "@/i18n/InlineScript";
-import { bootScript } from "@/i18n/languages";
 import { themeBootScript } from "@/lib/theme";
 
 // A rounder, friendlier sans for everything people read and click.
@@ -22,14 +20,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <head>
-        {/* Applies the chosen language before the first paint. */}
-        <InlineScript html={bootScript()} />
+        {/* The site is in English only: forget any language picked before. */}
+        <InlineScript html={`try{document.cookie="caspa_lang=;path=/;max-age=0;samesite=lax"}catch(e){}`} />
         {/* Applies light or dark mode in the dashboard before the first paint. */}
         <InlineScript html={themeBootScript()} />
       </head>
       <body className="min-h-full font-sans">
         {children}
-        <Translator />
       </body>
     </html>
   );

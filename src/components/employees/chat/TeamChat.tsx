@@ -66,6 +66,9 @@ function Rich({ text }: { text: string }) {
 /* ------------------------------------------------------------------ the chat */
 
 /** A chat with one teammate. On their own page it sits at the top, above everything else. */
+/** A photo's address in a message, e.g. one sent from the Media suite. */
+const PHOTO_URL = /https:\/\/\S+?\.(?:jpe?g|png|webp|gif|avif)(?=[\s)"'.,!?]|$)/i;
+
 export function TeamChat(props: Props) {
   const router = useRouter();
   const open = props.member;
@@ -272,11 +275,22 @@ function Bubbles({ items, props, act }: { member: MemberId; items: ChatMessage[]
         return (
           <div key={msg.id} className={cn("flex flex-wrap", mine ? "justify-end" : "justify-start")}>
             <div className={cn("max-w-[85%]", mine ? "items-end" : "items-start")}>
-              {msg.body && (
-                <p className={cn("whitespace-pre-line break-words px-4 py-2.5 text-[15px] leading-relaxed", mine ? "rounded-[20px] rounded-br-md bg-accent text-white" : "rounded-[20px] rounded-bl-md bg-soft text-ink")}>
-                  <Rich text={msg.body} />
-                </p>
-              )}
+              {msg.body && (() => {
+                // A photo sent from the Media suite shows as the photo, not its long address.
+                const pic = mine ? msg.body.match(PHOTO_URL)?.[0] : undefined;
+                const words = pic ? msg.body.replace(pic, "").replace(/[\s:]+$/, "") : msg.body;
+                return (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- the owner's own photo */}
+                    {pic && <img src={pic} alt="" className="mb-1.5 ms-auto block max-h-48 max-w-[16rem] rounded-[18px] object-cover shadow-card ring-1 ring-line" />}
+                    {words && (
+                      <p className={cn("whitespace-pre-line break-words px-4 py-2.5 text-[15px] leading-relaxed", mine ? "rounded-[20px] rounded-br-md bg-accent text-white" : "rounded-[20px] rounded-bl-md bg-soft text-ink")}>
+                        <Rich text={words} />
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
               {msg.card && !WIDE.has(msg.card.type) && <div className="mt-2"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
             </div>
             {msg.card && WIDE.has(msg.card.type) && <div className="mt-2 w-full"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}

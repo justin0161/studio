@@ -19,8 +19,7 @@ import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { APPS } from "@/lib/apps/catalog";
-import { GHOST_EYES, GHOST_PATH, LOGO_PURPLE, Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
+import { Logo } from "@/components/ui";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BlogSection, BuildSection, FinalCta, HeroShowcase, RunSection } from "@/components/marketing/HomeSections";
@@ -105,18 +104,24 @@ function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string
   );
 }
 
-/** The Maxxe ghost, drawn large and faint behind the hero, looking in at the headline from the left (mirrored, so its beak points inwards). */
-function HeroGhost({ className }: { className?: string }) {
+/**
+ * Maxxe, big and soft in the background of the hero: floating on the right, lit by a glow and two
+ * thin orbit rings, fading into the page so the headline always reads first. On a phone a smaller,
+ * fainter Maxxe peeks in from the corner.
+ */
+function HeroMascot() {
   return (
-    <div aria-hidden className={`pointer-events-none absolute -z-10 ${className ?? ""}`}>
-      <div className="hero-ghost relative">
-        <div className="absolute inset-[18%] rounded-full bg-[#2563eb] opacity-20 blur-[80px]" />
-        <svg viewBox="270 90 980 820" className="relative w-full overflow-visible -scale-x-100 rtl:scale-x-100">
-          <path d={GHOST_PATH} fill="#ffffff" stroke={LOGO_PURPLE} strokeWidth="44" strokeLinejoin="round" strokeLinecap="round" />
-          <g className="hero-ghost-eyes" fill={LOGO_PURPLE}>
-            {GHOST_EYES.map((e) => <ellipse key={e.cx} cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} transform={`rotate(${e.r} ${e.cx} ${e.cy})`} />)}
-          </g>
-        </svg>
+    <div aria-hidden className="hero-mascot-layer pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div className="hero-mascot absolute -end-16 top-6 w-[min(56vw,250px)] opacity-[.2] sm:-end-12 sm:top-16 sm:w-[min(34vw,340px)] sm:opacity-40 xl:end-[max(1.5rem,calc(50%-700px))] xl:top-[17rem] xl:w-[min(24vw,360px)] xl:opacity-100">
+        {/* Glow and orbit rings behind */}
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,.20),rgba(124,58,237,.10)_55%,transparent)] blur-2xl" />
+        <div className="hero-orbit absolute left-1/2 top-1/2 aspect-square w-[128%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#2563eb]/15" />
+        <div className="hero-orbit-2 absolute left-1/2 top-1/2 aspect-square w-[98%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#7c3aed]/20">
+          <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-[#2563eb] shadow-[0_0_12px_2px_rgba(37,99,235,.55)]" />
+        </div>
+        <div className="emp-host relative drop-shadow-[0_40px_50px_rgba(23,37,84,.28)] [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+          <EmployeeAvatar id="maxxe" className="aspect-square w-full" />
+        </div>
       </div>
     </div>
   );
@@ -156,7 +161,7 @@ export default async function Home() {
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
-            <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
+            
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
             <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0f172a] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
@@ -170,7 +175,6 @@ export default async function Home() {
                 {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block rounded-xl px-4 py-2.5 text-[15px] font-medium hover:bg-[#f4f2ee]">{r.label}</a>)}
                 <div className="my-1 border-t border-black/[.06]" />
                 <a href={loginHref} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
-                <div className="px-2 py-2"><LanguageButton variant="pill" /></div>
               </div>
             </details>
           </div>
@@ -181,6 +185,7 @@ export default async function Home() {
       <section className="bg-[linear-gradient(180deg,#f3f6fc_0%,#ffffff_75%)]">
         <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#0f172a] sm:px-8 sm:pb-24 sm:pt-16">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(37,99,235,.14),transparent_70%)]" />
+          <HeroMascot />
 
           {/* British-made: said plainly, with nothing claimed beyond what's true */}
           <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2b2938] shadow-[0_6px_20px_-12px_rgba(23,37,84,.5)] ring-1 ring-black/[.06]">
@@ -474,7 +479,7 @@ export default async function Home() {
           <div>
             <Logo className="text-[19px]" />
             <p className="mt-3 max-w-xs text-sm text-[#64748b]">Maxxe builds your website for you. Made in the UK.</p>
-            <LanguageButton variant="pill" className="mt-5" />
+            
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
             <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#475569] hover:text-[#0f172a]">Apps</a>{NO_WORKSPACES ? <a href="#blog" className="block text-[#475569] hover:text-[#0f172a]">Blog</a> : <a href="#agencies" className="block text-[#475569] hover:text-[#0f172a]">For agencies</a>}<a href="#build" className="block text-[#475569] hover:text-[#0f172a]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#475569] hover:text-[#0f172a]">Free courses</Link>}<a href="#pricing" className="block text-[#475569] hover:text-[#0f172a]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#475569] hover:text-[#0f172a]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#475569] hover:text-[#0f172a]">Privacy policy</Link></div>

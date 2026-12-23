@@ -510,11 +510,6 @@ body {
 html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes points-pop { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(-26px); } }
 
-/* Language switching: hide the page for a moment while English is swapped for
-   the chosen language, with a fail-safe so it always appears. */
-html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwards; }
-@keyframes i18n-reveal { to { opacity: 1; } }
-
 /* Right-to-left languages: directional icons point the other way. */
 [dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-up-right, .lucide-corner-down-left, .lucide-panel-left-close, .lucide-panel-left-open) { scale: -1 1; }
 
@@ -907,3 +902,14 @@ html.i18n-pending body { opacity: 0; animation: i18n-reveal 0s linear 2.5s forwa
 .s-site[data-mood="dark"] header.sticky { background: color-mix(in srgb, var(--s-bg) 70%, transparent); backdrop-filter: blur(18px); border-color: color-mix(in srgb, var(--s-text) 10%, transparent); }
 .s-site[data-mood="dark"] .s-sec[data-tone="muted"] { background: color-mix(in srgb, var(--s-bg) 92%, #ffffff) !important; }
 .s-site[data-mood="dark"][data-btn="offset"] .s-btn { border-color: var(--s-primary); box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--s-primary) 55%, #000); }
+
+/* The homepage's background Maxxe: a slow float, and orbit rings that turn. */
+@keyframes hero-mascot-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
+@keyframes hero-orbit-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mascot { animation: hero-mascot-float 8s ease-in-out infinite; }
+  .hero-orbit-2 { animation: hero-orbit-spin 40s linear infinite; }
+}
+[data-theme="dark"] .mk-page .hero-mascot { opacity: .6; }
+/* Everything in the hero sits in front of the background Maxxe. */
+.hero-mascot-layer ~ :not(.absolute):not(.fixed) { position: relative; z-index: 1; }

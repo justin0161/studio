@@ -5,7 +5,6 @@ import { ArrowRight, BookOpen, CheckCircle2, Clock, GraduationCap, HelpCircle, I
 import { guestAccess } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES, LEVELS, courseMinutes, type Course, type Level } from "@/lib/learn/courses";
 import { CourseIcon } from "@/app/app/learn/shared";
@@ -77,7 +76,7 @@ export default async function LearnLandingPage() {
               <Link href="/about" className="rounded-full px-4 py-2 transition hover:bg-white/10 hover:text-white">About</Link>
             </nav>
             <div className="flex items-center gap-2">
-              <LanguageButton dark className="h-10 shrink-0 rounded-full px-3" />
+              
               {auth.user ? (
                 <a href={appHref("/app/learn")} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">My lessons</a>
               ) : (

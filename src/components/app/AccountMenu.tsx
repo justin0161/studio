@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Crown, Globe, LogOut, Search, Settings, Shield, Sparkles } from "lucide-react";
-import { LanguageDialog, useCurrentLang } from "@/i18n/LanguagePicker";
-import { languageNames } from "@/i18n/languages";
+import { ChevronDown, ChevronRight, Crown, LogOut, Search, Settings, Shield, Sparkles } from "lucide-react";
 import { ThemeChoice } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { UserAvatar } from "./UserAvatar";
@@ -23,12 +21,10 @@ const item = "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start
 
 /**
  * The avatar at the top right. Everything that isn't needed all the time lives here:
- * account, plan, language, appearance, search on phones, and signing out.
+ * account, plan, appearance, search on phones, and signing out.
  */
 export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props) {
   const [open, setOpen] = useState(false);
-  const [lang, setLang] = useState(false);
-  const current = useCurrentLang();
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const close = useCallback((focus = false) => { setOpen(false); if (focus) button.current?.focus(); }, []);
@@ -46,7 +42,6 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
   const avatarName = user.isGuest ? "Guest" : user.name || user.email;
   const photo = user.isGuest ? null : user.photo;
   const free = workspace.planId === "free";
-  const langName = current === "en" ? "English" : languageNames(current).native;
 
   return (
     <div className="relative" ref={ref} data-account-open={open || undefined}>
@@ -79,9 +74,6 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
             <button type="button" onClick={() => { close(); onSearch(); }} className={cn(item, "lg:hidden")}>
               <Search className="size-4 text-ink-3" /><span className="flex-1">Search</span>
             </button>
-            <button type="button" onClick={() => { close(); setLang(true); }} className={item}>
-              <Globe className="size-4 text-ink-3" /><span className="flex-1">Language</span><span translate="no" className="text-[12px] text-ink-3">{langName}</span>
-            </button>
             <div className="px-2.5 pb-1.5 pt-1">
               <p className="pb-1.5 text-[12px] text-ink-3">Appearance</p>
               <ThemeChoice />
@@ -106,7 +98,6 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
           </div>
         </div>
       )}
-      {lang && <LanguageDialog ai={!demo} current={current} onClose={() => setLang(false)} />}
     </div>
   );
 }

@@ -8,7 +8,6 @@ import {
 import { guestAccess } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { TEMPLATES } from "@/lib/site/templates";
 import { COURSES, ALL_LESSON_KEYS } from "@/lib/learn/courses";
 import { APPS } from "@/lib/apps/catalog";
@@ -117,7 +116,7 @@ export default async function AboutPage() {
               <Link href="/about" aria-current="page" className="rounded-full bg-white/10 px-4 py-2 text-white">About</Link>
             </nav>
             <div className="flex items-center gap-2">
-              <LanguageButton dark className="h-10 rounded-full px-3" />
+              
               {auth.user ? (
                 <a href={appHref("/app")} className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-white/90">Dashboard</a>
               ) : (

@@ -2,7 +2,6 @@ import { ArrowRight, ChevronDown, Menu } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { TEAM_ORDER, teamPageFor, teamPath } from "@/lib/content/ai-team";
-import { LanguageButton } from "@/i18n/LanguagePicker";
 import { appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
 import { TEAM_ON } from "@/lib/features";
@@ -99,7 +98,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
           <a href={marketingHref("/#pricing")} className="rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#0f172a]">Pricing</a>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5">
-          <LanguageButton className="hidden h-10 rounded-full px-3 sm:inline-flex" />
+          
           <a href={appHref("/login")} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
           <a href={appHref("/app/create")} className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f172a] px-4 text-sm font-semibold text-white transition hover:bg-[#2b2938] sm:px-5">Start free<ArrowRight className="size-3.5" /></a>
           <details className="group relative lg:hidden">
