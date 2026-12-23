@@ -85,15 +85,15 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 export function PageHeader({ title, description, actions, sub, icon, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean; icon?: ReactNode; eyebrow?: string }) {
   const H = sub ? "h2" : "h1";
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", sub ? "mb-6" : "mb-8")}>
-      <div className="flex items-center gap-4">
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", sub ? "mb-6" : "mb-6 sm:mb-8")}>
+      <div className="flex items-center gap-3.5 sm:gap-4">
         {icon && !sub && (
-          <span className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent sm:flex [&>svg]:size-[22px]">{icon}</span>
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-accent-soft to-accent-soft/40 text-accent shadow-[inset_0_0_0_1px_rgba(37,99,235,.12)] sm:size-12 [&>svg]:size-5 sm:[&>svg]:size-[22px]">{icon}</span>
         )}
         <div>
           {eyebrow && !sub && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>}
-          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.65rem] font-bold leading-tight tracking-[-0.025em] sm:text-[1.85rem]"}>{title}</H>
-          {description && <p className={cn("max-w-2xl text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1.5 text-[15px] leading-relaxed")}>{description}</p>}
+          <H className={sub ? "text-xl font-semibold tracking-tight" : "text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[1.85rem]"}>{title}</H>
+          {description && <p className={cn("max-w-2xl text-ink-3", sub ? "mt-1 text-[14px]" : "mt-1 text-[14px] leading-relaxed sm:mt-1.5 sm:text-[15px]")}>{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -256,8 +256,11 @@ export function AppThumb({ app, className }: { app: Pick<AppDef, "id" | "colors"
       style={{ ["--thumb-bg" as string]: `color-mix(in srgb, ${a} 14%, white)`, background: `radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, ${a} 26%, white), transparent 60%), radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, ${b} 16%, white), transparent 60%), color-mix(in srgb, ${a} 10%, white)` }}>
       {/* a faint dot grid, like a design canvas */}
       <span className="pointer-events-none absolute inset-0 opacity-[.35] [background-image:radial-gradient(rgba(15,23,42,.18)_1px,transparent_1px)] [background-size:14px_14px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div className="relative flex size-full items-center justify-center transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]">
-        {Art ? <Art a={a} b={b} /> : <AppIcon app={app} size={64} />}
+      {/* Drawn at one size and scaled to the card, so it looks the same on a phone and a big screen. */}
+      <div className="absolute left-1/2 top-1/2 h-[191px] w-[340px] -translate-x-1/2 -translate-y-1/2 scale-[.52] sm:scale-[.82] md:scale-100 xl:scale-[.9] 2xl:scale-100">
+        <div className="flex size-full items-center justify-center transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]">
+          {Art ? <Art a={a} b={b} /> : <AppIcon app={app} size={64} />}
+        </div>
       </div>
     </div>
   );

@@ -44,11 +44,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     const sb = await createClient();
     const chats = await loadChats(sb, ctx, current?.id ?? null, "maxxe");
     return (
-      // Sized to the screen exactly (minus the top bar and the page's padding, which -mb-24 cancels at the bottom), so only the chat scrolls.
+      // Sized to the screen exactly (minus the top bar, the phone's tab bar and the page's padding, which -mb-24 cancels at the bottom), so only the chat scrolls.
       <div className="mx-auto -mb-24 w-full max-w-3xl animate-fade-up">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <TeamChat key={fresh ? "new" : "chat"} start={fresh ? "Make me a new website for " : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
-          className="h-[calc(100dvh-6rem)] min-h-[400px] lg:h-[calc(100dvh-7.5rem)]" />
+          className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-[calc(100dvh-7.5rem)]" />
       </div>
     );
   }

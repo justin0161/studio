@@ -370,7 +370,11 @@ function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, v
  * The website you're working on, as a dropdown: pick another one to switch to it, or make a new one.
  * Everything under it in the menu (overview, editor, blog, enquiries, apps) is for the one chosen.
  */
-export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: SwitcherSite[]; currentId: string | null; compact?: boolean; onNavigate?: () => void }) {
+export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
+  sites: SwitcherSite[]; currentId: string | null; compact?: boolean; onNavigate?: () => void;
+  /** In the top bar: "full" shows the name (desktop), "mark" just the picture (phone). The menu opens below. */
+  top?: "full" | "mark";
+}) {
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -417,9 +421,21 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
         }} aria-expanded={open} aria-controls={listId}
         aria-label={`Website: ${current.name}. Choose another website`} data-tip={compact ? current.name : undefined}
         className={cn("group flex items-center text-start transition",
-          compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-2.5 shadow-card ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45"))}>
-        <SiteMark site={current} size={compact ? 30 : 38} />
-        {!compact && (
+          top === "mark" ? cn("h-10 gap-1 rounded-xl ps-1 pe-1.5 ring-1 ring-line hover:bg-soft", open && "bg-soft ring-accent/40")
+          : top === "full" ? cn("h-10 max-w-[18rem] gap-2.5 rounded-xl bg-panel ps-1.5 pe-2.5 shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45")
+          : compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-2.5 shadow-card ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45"))}>
+        <SiteMark site={current} size={top ? 28 : compact ? 30 : 38} />
+        {top === "mark" && (pending ? <Loader2 className="size-3.5 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-3.5 text-ink-3" />)}
+        {top === "full" && (
+          <>
+            <span className="min-w-0">
+              <span className="block truncate text-[13.5px] font-semibold leading-tight">{current.name}</span>
+              <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-none text-ink-3"><span className={cn("size-1.5 rounded-full", current.status === "published" ? "bg-good" : "bg-[#f59e0b]")} />{current.host ? (current.status === "published" ? "Connected" : "Not connected") : current.status === "published" ? "Live" : "Draft"}</span>
+            </span>
+            {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />}
+          </>
+        )}
+        {!compact && !top && (
           <>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-semibold leading-tight">{current.name}</span>
@@ -437,7 +453,8 @@ export function SitePicker({ sites, currentId, compact, onNavigate }: { sites: S
       {error && <p role="alert" className="mt-1 px-1 text-[12px] text-bad">{error}</p>}
       {open && (
         <div style={compact && at ? { top: at.top, left: at.left } : undefined}
-          className={cn("z-50 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-lift ring-1 ring-line animate-fade-in", compact ? "fixed w-[17rem]" : "absolute inset-x-0 mt-1.5")}>
+          className={cn("z-50 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-lift ring-1 ring-line animate-fade-in",
+            top ? cn("absolute top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))]", top === "mark" ? "end-0" : "start-0") : compact ? "fixed w-[17rem]" : "absolute inset-x-0 mt-1.5")}>
           <p className="flex items-center justify-between px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">Your websites<span className="font-medium normal-case tracking-normal">{sites.length}</span></p>
           {sites.length > 5 && (
             <label className="mx-1 mb-1.5 flex items-center gap-2 rounded-xl bg-soft px-2.5 py-2 text-[13px]">

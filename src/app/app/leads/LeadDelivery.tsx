@@ -28,25 +28,27 @@ export function LeadDelivery({ siteId, initial, initialEmail, ready, canEdit }: 
   });
 
   return (
-    <section className="mb-6 rounded-[22px] bg-panel p-5 shadow-card ring-1 ring-line">
+    <section className="mb-6 rounded-[22px] bg-panel p-4 shadow-card ring-1 ring-line sm:p-5">
       <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Where should messages go?</h2>
       <p className="mt-0.5 text-[13px] text-ink-3">When someone fills in the contact form on your website.</p>
-      <div role="radiogroup" aria-label="Where messages go" className="mt-4 grid gap-2 sm:grid-cols-3">
+      <div role="radiogroup" aria-label="Where messages go" className="mt-4 grid grid-cols-3 gap-2">
         {CHOICES.map((c) => {
           const on = delivery === c.id;
           return (
             <button key={c.id} type="button" role="radio" aria-checked={on} disabled={!canEdit} onClick={() => setDelivery(c.id)}
-              className={cn("flex items-start gap-3 rounded-2xl p-3.5 text-start ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-60",
+              className={cn("flex flex-col items-center gap-2 rounded-2xl p-3 text-center ring-1 ring-inset transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-row sm:items-start sm:gap-3 sm:p-3.5 sm:text-start",
                 on ? "bg-accent-soft/60 ring-accent/45" : "ring-line hover:bg-soft")}>
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", on ? "bg-accent text-white" : "bg-soft text-ink-3")}><c.icon className="size-[18px]" /></span>
               <span className="min-w-0">
-                <span className="block text-[14px] font-semibold">{c.label}</span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{c.text}</span>
+                <span className="block text-[13px] font-semibold leading-tight sm:text-[14px]">{c.label}</span>
+                <span className="mt-0.5 hidden text-[12.5px] leading-snug text-ink-3 sm:block">{c.text}</span>
               </span>
             </button>
           );
         })}
       </div>
+      {/* On a phone the cards are short, so the chosen one is explained underneath. */}
+      <p className="mt-2.5 text-[12.5px] text-ink-3 sm:hidden">{CHOICES.find((c) => c.id === delivery)?.text}</p>
       {sendsEmail(delivery) && (
         <label className="mt-4 block">
           <span className="text-[13px] font-medium text-ink-2">Send them to</span>

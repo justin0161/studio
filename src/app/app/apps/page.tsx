@@ -53,10 +53,10 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   return (
     <section className="mb-10">
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 className="text-[1.15rem] font-bold tracking-[-0.015em]">{title}</h2>
+        <h2 className="text-[1.05rem] font-bold tracking-[-0.015em] sm:text-[1.15rem]">{title}</h2>
         {note && <p className="text-[13px] text-ink-3">{note}</p>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">{children}</div>
     </section>
   );
 }
@@ -64,15 +64,15 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 /** One app: its icon, name and what it does, with Get (or Open when it's on). */
 function AppCard({ app, href, open }: { app: AppDef; href: string; open: boolean }) {
   return (
-    <Link href={href} className="group flex flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift">
+    <Link href={href} className="group flex flex-col overflow-hidden rounded-[20px] bg-panel shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift active:scale-[.99] sm:rounded-[22px]">
       <AppThumb app={app} className="aspect-[16/9]" />
-      <div className="flex flex-1 items-start gap-3 p-4">
-        <AppIcon app={app} size={38} />
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:flex-row sm:items-start sm:gap-3 sm:p-4">
+        <span className="hidden sm:block"><AppIcon app={app} size={38} /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold tracking-[-0.01em]">{app.name}</p>
-          <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-ink-3">{app.tagline}</p>
+          <p className="text-[14px] font-semibold leading-snug tracking-[-0.01em] sm:text-[15px]">{app.name}</p>
+          <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-ink-3 sm:text-[13px] sm:leading-relaxed">{app.tagline}</p>
         </div>
-        <GetPill open={open} className="mt-0.5 shrink-0" />
+        <GetPill open={open} className="mt-auto self-start sm:mt-0.5 sm:shrink-0" />
       </div>
     </Link>
   );

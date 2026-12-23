@@ -3,7 +3,7 @@ import { CONNECT_ON, ONE_WEBSITE } from "@/lib/features";
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, LayoutGrid, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
 import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
 import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +11,7 @@ import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, PageHeader } from "@/components/ui";
 import { FirstRun } from "@/components/app/FirstRun";
 import { OpenDashboard } from "@/components/app/OpenDashboard";
 import { getCurrentSite } from "@/lib/current-site";
@@ -65,19 +65,12 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
 
   return (
     <div className="animate-fade-up">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]">All websites</h1>
-          <p className="mt-1 max-w-xl text-[14.5px] text-ink-3">
-            {liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."}{" "}
-            Each website has its own dashboard, blog, enquiries and apps. Open one to work on it.
-          </p>
-        </div>
-        <div className="flex gap-2">
+      <PageHeader icon={<LayoutGrid />} title="All websites"
+        description={`${liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."} Each website has its own dashboard, blog, enquiries and apps. Open one to work on it.`}
+        actions={<>
           {CONNECT_ON && <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>}
-          <ButtonLink href="/app/website/new" size="sm" className="h-9 px-3.5"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
-        </div>
-      </div>
+          <ButtonLink href="/app/website/new" size="sm" className="h-10 px-4"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
+        </>} />
 
       {/* Websites */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

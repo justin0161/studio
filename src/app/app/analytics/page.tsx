@@ -91,9 +91,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   const header = (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="flex items-center gap-2.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]"><BarChart3 className="size-6 text-accent" />Analytics</h1>
-        <p className="mt-1 text-[14px] text-ink-3">{site ? `Who visits ${site.name}, and how they find it.` : "Who visits your website, and how they find it."}</p>
+      <div className="flex items-center gap-3.5 sm:gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-accent-soft to-accent-soft/40 text-accent shadow-[inset_0_0_0_1px_rgba(37,99,235,.12)] sm:size-12"><BarChart3 className="size-5 sm:size-[22px]" /></span>
+        <div>
+          <h1 className="text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[1.85rem]">Visitors</h1>
+          <p className="mt-1 text-[14px] text-ink-3 sm:text-[15px]">{site ? `Who visits ${site.name}, and how they find it.` : "Who visits your website, and how they find it."}</p>
+        </div>
       </div>
       {site && (
         <nav aria-label="Time period" className="flex w-fit gap-0.5 rounded-[10px] bg-soft p-[3px]">

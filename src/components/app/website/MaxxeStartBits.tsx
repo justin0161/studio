@@ -54,7 +54,7 @@ export function ScratchBox({ disabled }: { disabled: boolean }) {
       <label htmlFor="scratch-name" className="text-[13px] font-semibold">Website name</label>
       <input id="scratch-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} disabled={disabled} placeholder="e.g. Hazel & Co Florists" autoComplete="off"
         className="mt-1.5 h-11 w-full rounded-xl border border-line bg-panel px-3.5 text-[14.5px] outline-none transition placeholder:text-ink-3 focus:border-ink/40 focus:ring-4 focus:ring-ink/5" />
-      <button type="submit" disabled={disabled || pending} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-[14px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
+      <button type="submit" disabled={disabled || pending} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-[14px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}{pending ? "Creating…" : "Start building"}{!pending && <ArrowRight className="size-4" />}
       </button>
       {error && <p role="alert" className="mt-2 text-[13px] text-bad">{error}</p>}

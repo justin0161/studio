@@ -189,7 +189,6 @@ function Rail(props: SidebarProps) {
         {groups.map((g, i) => (
           <Fragment key={i}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
-            {g.picker && <li><SitePicker compact sites={props.sites} currentId={props.currentSiteId} /></li>}
             {g.items.map((n) => n.href === "/app/apps" ? (
               <Fragment key={n.href}>
                 {icon(n)}
@@ -245,6 +244,41 @@ function Rail(props: SidebarProps) {
 }
 
 /** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
+/** On phones: the four places people go most, one tap away at the bottom, plus the full menu. */
+function MobileTabs({ path, unread, onMenu }: { path: string; unread: number; onMenu: () => void }) {
+  const tabs = [
+    { href: "/app/website", label: "Home", icon: Home, on: path === "/app/website" || path === "/app/view" },
+    { href: "/app", label: "Maxxe", icon: null, on: path === "/app" },
+    { href: "/app/leads", label: "Enquiries", icon: Inbox, on: path.startsWith("/app/leads"), badge: unread },
+    { href: "/app/apps", label: "Apps", icon: Blocks, on: path.startsWith("/app/apps") },
+  ];
+  return (
+    <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <ul className="mx-auto grid h-16 max-w-md grid-cols-5">
+        {tabs.map((t) => (
+          <li key={t.href}>
+            <Link href={t.href} aria-current={t.on ? "page" : undefined}
+              className={cn("emp-host relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition", t.on ? "text-accent" : "text-ink-3 active:text-ink")}>
+              {t.icon ? (
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><t.icon className="size-[19px]" strokeWidth={t.on ? 2.4 : 2} /></span>
+              ) : (
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><EmployeeAvatar id="maxxe" className="size-7" /></span>
+              )}
+              {t.label}
+              {!!t.badge && <span className="absolute end-[22%] top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bad px-1 text-[10px] font-bold text-white ring-2 ring-panel">{t.badge > 9 ? "9+" : t.badge}</span>}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <button type="button" onClick={onMenu} className="flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-3 active:text-ink">
+            <span className="grid h-7 w-12 place-items-center"><Menu className="size-[19px]" /></span>More
+          </button>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
 /** The app's name at the top: the M, "Maxxe", and a small "Web Studio" tag. */
 function StudioLockup({ mark = true }: { mark?: boolean }) {
   return (
@@ -340,7 +374,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
       <div className="space-y-2 px-3">
         {/* The website you're working on, then a new one. */}
-        {!ONE_WEBSITE && props.sites.length > 0 && <SitePicker sites={props.sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
         <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
       </div>
       </div>
@@ -486,7 +519,9 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           {/* The website (or, with workspaces on, the workspace) this page belongs to. */}
-          {(site || (!ONE_WEBSITE && !NO_WORKSPACES)) && <li className="hidden min-w-0 items-center gap-1 xl:flex">
+          {/* The website you're working on: pick another from here. */}
+          {!ONE_WEBSITE && sites.length > 0 ? <li className="me-2 flex min-w-0 items-center"><SitePicker top="full" sites={sites} currentId={currentSiteId} /></li>
+            : (site || (!ONE_WEBSITE && !NO_WORKSPACES)) && <li className="hidden min-w-0 items-center gap-1 xl:flex">
             <span className={cn("truncate", site ? "font-medium text-ink-2" : "text-ink-3")}>{site ? site.name : workspace.name}</span>
             <span className="px-0.5 text-line-2">/</span>
           </li>}
@@ -577,7 +612,8 @@ export function AppShell(props: Props) {
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
         <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe Web Studio home" className="inline-flex rounded-lg"><StudioLockup mark={false} /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
-        <div className="ms-auto flex shrink-0 items-center gap-0.5">
+        <div className="ms-auto flex shrink-0 items-center gap-1.5">
+          {!ONE_WEBSITE && props.sites.length > 0 && <SitePicker top="mark" sites={props.sites} currentId={props.currentSiteId} />}
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
           <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
@@ -598,7 +634,7 @@ export function AppShell(props: Props) {
           {!bare && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
-            <main className="relative mx-auto max-w-[1160px] px-4 pb-24 pt-7 sm:px-8 lg:px-10 lg:pt-10">
+            <main className="relative mx-auto max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10">
               {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>
@@ -606,6 +642,7 @@ export function AppShell(props: Props) {
         </div>
       </div>
 
+      {!bare && !drawer && <MobileTabs path={path} unread={props.unreadLeads} onMenu={() => setDrawer(true)} />}
       <FloatingTips />
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
       {/* Home is already the Maxxe chat, so the floating helper waits elsewhere. */}

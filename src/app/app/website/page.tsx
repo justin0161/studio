@@ -22,22 +22,24 @@ export const metadata: Metadata = { title: "Home" };
 /** One number about the website, big and calm: what it is, how many, and a word on what it means. */
 function Stat({ label, value, icon: Icon, tint, foot, delta, points, href, id }: { label: string; value: string; icon: typeof Inbox; tint: string; foot: string; delta?: number | null; points?: number[]; href: string; id: string }) {
   return (
-    <Link href={href} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-panel p-5 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+    <Link href={href} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-panel p-3.5 shadow-card ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-lift active:scale-[.98] sm:rounded-[22px] sm:p-5">
       <span className="flex items-center gap-2.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${tint} 14%, transparent)`, color: tint }}><Icon className="size-[18px]" /></span>
-        <span className="truncate text-[13.5px] font-medium text-ink-2">{label}</span>
-        <ArrowUpRight className="ms-auto size-4 shrink-0 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl sm:size-9" style={{ background: `color-mix(in srgb, ${tint} 14%, transparent)`, color: tint }}><Icon className="size-4 sm:size-[18px]" /></span>
+        <span className="hidden truncate text-[13.5px] font-medium text-ink-2 sm:block">{label}</span>
+        <ArrowUpRight className="ms-auto hidden size-4 shrink-0 text-ink-3 opacity-0 transition group-hover:opacity-100 sm:block rtl:-scale-x-100" />
       </span>
-      <span className="mt-4 flex items-baseline gap-2">
-        <span className="text-[34px] font-bold leading-none tracking-[-0.04em] tabular-nums">{value}</span>
+      <span className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:mt-4">
+        <span className="text-[26px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[34px]">{value}</span>
         {typeof delta === "number" && (
-          <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11.5px] font-semibold", delta >= 0 ? "bg-good-soft text-good" : "bg-bad/10 text-bad")}>
+          <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold sm:text-[11.5px]", delta >= 0 ? "bg-good-soft text-good" : "bg-bad/10 text-bad")}>
             {delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}{delta >= 0 ? "+" : ""}{delta}%
           </span>
         )}
       </span>
-      <span className="mt-1.5 truncate text-[12.5px] text-ink-3">{foot}</span>
-      {points && points.some((x) => x > 0) && <Sparkline id={id} points={points} className="mt-3 h-9 w-full" />}
+      {/* On a phone the label sits under the number; on bigger screens it's beside the icon, with a note below. */}
+      <span className="mt-1.5 text-[12px] font-medium leading-tight text-ink-2 sm:hidden">{label}</span>
+      <span className="mt-1.5 hidden truncate text-[12.5px] text-ink-3 sm:block">{foot}</span>
+      {points && points.some((x) => x > 0) && <Sparkline id={id} points={points} className="mt-3 hidden h-9 w-full sm:block" />}
     </Link>
   );
 }
@@ -178,8 +180,8 @@ export default async function WebsiteHome() {
       {/* Hello, and what's new */}
       <header className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px]">{firstName ? `${hello}, ${firstName}` : hello}</h1>
-          <p className="mt-1.5 text-[15px] text-ink-3">{summary}</p>
+          <h1 className="text-[24px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px]">{firstName ? `${hello}, ${firstName}` : hello}</h1>
+          <p className="mt-1 text-[14px] text-ink-3 sm:mt-1.5 sm:text-[15px]">{summary}</p>
         </div>
         <Link href="/app" className="group emp-host hidden shrink-0 items-center gap-2 rounded-full bg-panel py-1.5 ps-1.5 pe-4 shadow-card ring-1 ring-line transition hover:-translate-y-px hover:ring-accent/35 sm:flex">
           <EmployeeAvatar id="maxxe" className="size-10" />
@@ -188,7 +190,7 @@ export default async function WebsiteHome() {
       </header>
 
       {/* The website itself, big, with what you do most beside it */}
-      <section className="mt-6 grid gap-5 rounded-[28px] bg-panel p-3 shadow-card ring-1 ring-line sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
+      <section className="mt-5 grid gap-4 rounded-[24px] bg-panel p-3 shadow-card ring-1 ring-line sm:mt-6 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
         <div className="min-w-0">{preview}</div>
         <div className="flex min-w-0 flex-col gap-4 px-1 pb-1 lg:py-1">
           <div className="flex items-center gap-3">
@@ -239,7 +241,7 @@ export default async function WebsiteHome() {
 
       {/* How it's doing, in three numbers */}
       <h2 className="sr-only">How your website is doing</h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-4">
         <Stat id="today" label="Visitors today" icon={Sparkles} tint="#8b5cf6" value={nf(todayVisitors)} href="/app/analytics"
           foot={todayVisitors ? "People on your website today" : live ? "Share your link to bring people in" : "Shows once it's online"} />
         <Stat id="visitors" label="Visitors this month" icon={Eye} tint="#2563eb" value={nf(visitors)} delta={delta(visitors, prevVisitors)} points={live30.map((d) => d.visitors.size)} href="/app/analytics"
@@ -249,7 +251,7 @@ export default async function WebsiteHome() {
       </div>
 
       {/* Latest enquiries, quick shortcuts and today's tip */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
+      <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.55fr_1fr]">
         <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
           {(latestQ.data ?? []).length > 0 ? (
             <ul>
