@@ -7,7 +7,7 @@ import { Thumbnail } from "@/components/site/Thumbnail";
 import { AppIcon } from "@/components/app/AppIcon";
 import { AppRow } from "@/components/app/AppStoreBits";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
-import { appHref } from "@/lib/domains";
+import { DOMAINS, appHref } from "@/lib/domains";
 import type { SiteDoc } from "@/lib/site/schema";
 import type { AppDef as App } from "@/lib/apps/catalog";
 
@@ -177,7 +177,7 @@ export function RunSection({ apps, isNew }: { apps: App[]; isNew: Set<string> })
           {/* Drawn dashboard: an example of what lands in it */}
           <div className="relative">
             <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_60%_40%,rgba(15,118,110,.16),transparent_70%)]" />
-            <BrowserFrame url="app.caspastudio.com">
+            <BrowserFrame url={DOMAINS?.app.host ?? "Maxxe"}>
               <div className="flex">
                 <div aria-hidden className="hidden w-40 shrink-0 space-y-1 border-e border-black/5 bg-[#faf9fc] p-3 text-[12.5px] sm:block">
                   {["My websites", "Workflows", "Enquiries", "Analytics", "Apps"].map((t, i) => (

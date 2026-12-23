@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appHref, isMarketingPath, marketingHref, parseBaseUrl, pressHref, requestOrigin, resolveDomains, resolvePress, routeForHost } from "@/lib/domains";
+import { parseOldHosts, appHref, isMarketingPath, marketingHref, parseBaseUrl, pressHref, requestOrigin, resolveDomains, resolvePress, routeForHost } from "@/lib/domains";
 
 const d = resolveDomains("https://example.com", "https://app.example.com")!;
 
@@ -100,5 +100,21 @@ describe("press address", () => {
     expect(pressHref("x", press, d)).toBe("https://press.example.com/x");
     expect(pressHref("x", null, d)).toBe("https://example.com/press/x");
     expect(pressHref("", null, null)).toBe("/press");
+  });
+});
+
+describe("moving to new addresses", () => {
+  const d = resolveDomains("https://maxxe.co.uk", "https://app.maxxe.co.uk");
+  const old = parseOldHosts("caspastudio.com, app.caspastudio.com, not a host");
+  it("reads the old hosts list", () => {
+    expect(old).toEqual(["caspastudio.com", "app.caspastudio.com"]);
+  });
+  it("forwards old addresses to the new ones, keeping the page", () => {
+    expect(redirectOf(routeForHost("caspastudio.com", "/about", "", d, null, null, old))).toBe("https://maxxe.co.uk/about");
+    expect(redirectOf(routeForHost("caspastudio.com", "/app/leads", "?x=1", d, null, null, old))).toBe("https://app.maxxe.co.uk/app/leads?x=1");
+    expect(redirectOf(routeForHost("app.caspastudio.com", "/login", "", d, null, null, old))).toBe("https://app.maxxe.co.uk/login");
+  });
+  it("sends www to the bare address", () => {
+    expect(redirectOf(routeForHost("www.maxxe.co.uk", "/", "", d, null, null, []))).toBe("https://maxxe.co.uk/");
   });
 });

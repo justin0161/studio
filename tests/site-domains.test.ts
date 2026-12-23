@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RESERVED_SITE_NAMES, isAllowedSiteName, resolveDomains, resolveSitesDomain, routeForHost, siteAddress, siteHref, siteNameFromHost, siteUrl } from "@/lib/domains";
 
@@ -44,7 +44,9 @@ describe("website names", () => {
     expect(siteAddress("kiln", null)).toBe("/s/kiln");
   });
   it("matches the reserved list in the database", () => {
-    const sql = readFileSync("supabase/migrations/20261209000007_site_names.sql", "utf8");
+    // The newest migration that defines the check holds the current list.
+    const files = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().reverse();
+    const sql = files.map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).find((t) => t.includes("function private.check_site_name()"))!;
     const list = sql.match(/array\[(.*?)\]::text\[\]/)![1];
     const inSql = new Set([...list.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]));
     expect(inSql).toEqual(new Set(RESERVED_SITE_NAMES));

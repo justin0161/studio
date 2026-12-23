@@ -90,7 +90,7 @@ export const RESERVED_SITE_NAMES: ReadonlySet<string> = new Set([
   "www", "app", "api", "admin", "administrator", "mail", "email", "webmail", "smtp", "imap", "pop", "ftp", "mx", "ns1", "ns2",
   "press", "blog", "help", "support", "docs", "status", "dashboard", "login", "signin", "signup", "register", "auth", "account",
   "accounts", "billing", "pay", "payments", "checkout", "cdn", "static", "assets", "media", "img", "images", "files",
-  "dev", "staging", "test", "demo", "preview", "sandbox", "caspa", "caspastudio", "caspa-studio", "studio", "official",
+  "dev", "staging", "test", "demo", "preview", "sandbox", "caspa", "caspastudio", "caspa-studio", "studio", "official", "maxxe", "maxxe-studio",
   "security", "abuse", "postmaster", "hostmaster", "webmaster", "root", "team", "news", "legal", "privacy", "terms",
 ]);
 
@@ -169,8 +169,24 @@ const underPress = (path: string) => path === PRESS_PATH || path.startsWith(PRES
  * - App address: "/" opens the dashboard; marketing pages move to the marketing address.
  * - Any other address (for example a preview deployment) is left alone.
  */
-export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS, press: URL | null = PRESS, sites: SitesDomain | null = SITES): HostDecision {
+/**
+ * Old addresses that should forward to the new ones, from OLD_HOSTS (comma-separated host names,
+ * e.g. "caspastudio.com,app.caspastudio.com"). An old "app." address goes to the app; any other
+ * goes to the marketing site. The old domains must stay pointed at this deployment for this to work.
+ */
+export function parseOldHosts(raw: string | undefined | null): string[] {
+  return (raw ?? "").split(",").map((h) => h.trim().toLowerCase()).filter((h) => /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(h));
+}
+const OLD_HOSTS = parseOldHosts(process.env.OLD_HOSTS);
+
+export function routeForHost(host: string, path: string, search: string, d: Domains | null = DOMAINS, press: URL | null = PRESS, sites: SitesDomain | null = SITES, old: string[] = OLD_HOSTS): HostDecision {
   const h = host.split(",")[0].trim().toLowerCase();
+  if (d && old.includes(h) && h !== d.marketing.host && h !== d.app.host) {
+    const toApp = h.startsWith("app.") || (!isMarketingPath(path) && !path.startsWith("/api/") && !path.startsWith("/_next/"));
+    return { redirect: (toApp ? d.app.origin : d.marketing.origin) + path + search, status: 308 };
+  }
+  // www.<marketing address> goes to the bare address.
+  if (d && h === "www." + d.marketing.host) return { redirect: d.marketing.origin + path + search, status: 308 };
   if (sites) {
     // A customer website: every page is that website's page ("-" is never a website, so unknown names get "not found").
     const name = siteNameFromHost(h, sites);
