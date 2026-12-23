@@ -68,7 +68,7 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
 ];
 
 // Hand-picked from the Themes Library: the best-looking themes, across different kinds of business.
-const SHOWCASE_IDS = ["proof-and-crumb", "habitat-homes", "cut-theory", "kiln-coffee", "cornerstone-build", "waggle-pet-care"];
+const SHOWCASE_IDS = ["northlight", "saffron-table", "ironclad", "still-water", "kiln-coffee", "habitat-homes"];
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
 // Apps that turn a website into a kind of site, shipped most recently.
 const NEW_APPS = new Set(["whatsapp", "announcement", "events", "jobs", "blog"]);

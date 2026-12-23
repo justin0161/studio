@@ -580,9 +580,9 @@ function Animated({ ctx, still, children }: { ctx: Ctx; still: ReactNode; childr
 function ZoomHero({ p, ctx }: { p: HeroProps; s: Section; ctx: Ctx }) {
   return (
     <ScrollStage steps={2} length={2.3} label={p.heading} className="s-zoom">
-      <div className="s-zoom-title absolute inset-x-0 top-0 z-10 flex flex-col items-center px-5 pt-[calc(var(--vh,100vh)*0.13)] text-center">
+      <div className="s-zoom-title absolute inset-x-0 top-0 z-20 flex flex-col items-center px-5 pt-[calc(var(--vh,100vh)*0.11)] text-center">
         {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
-        <h1 className={`${DISPLAY} max-w-5xl text-[2.8rem] leading-[0.98] @3xl:text-[4.6rem] @5xl:text-[5.8rem]`}><Accented text={p.heading} /></h1>
+        <h1 className={`${DISPLAY} max-w-5xl text-[2.5rem] leading-[0.98] @3xl:text-[4rem] @5xl:text-[4.8rem]`}><Accented text={p.heading} /></h1>
       </div>
       <div className="s-zoom-frame absolute inset-0">
         <Img src={p.image} alt={alt(ctx, p.image, "")} className="s-zoom-img absolute inset-0 size-full" />
@@ -1106,6 +1106,270 @@ export function sectionAnchors(page: Page): Map<string, { id: string; label: str
 
 export type ShellLink = { id: string; slug: string; title: string; nav?: boolean };
 
+/* ------------------------------------------------------------------ the top bar, in each theme's own style */
+
+type Bp = (typeof NAV_BP)[keyof typeof NAV_BP];
+const hrefOf = (p: ShellLink, ctx: Ctx) => (p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx));
+const CTA_BTN = "s-btn rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-primary)] font-semibold text-[var(--s-on-primary)] transition hover:brightness-110";
+
+function Brand({ doc, ctx, className = "" }: { doc: SiteDoc; ctx: Ctx; className?: string }) {
+  return (
+    <A ctx={ctx} href={resolveHref("/", ctx)} className={`flex min-w-0 items-center gap-2.5 font-semibold tracking-[-0.03em] [font-family:var(--s-heading)] ${className}`}>
+      {doc.brand.logoUrl
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={doc.brand.logoUrl} alt={doc.brand.name} className="h-9 w-auto" />
+        : <span className="truncate">{doc.brand.name}</span>}
+    </A>
+  );
+}
+
+function Burger({ doc, ctx, list, overlay, className = "", label }: { doc: SiteDoc; ctx: Ctx; list: ShellLink[]; overlay: boolean; className?: string; label?: boolean }) {
+  return (
+    <details className={`relative ${className}`}>
+      <summary className={`flex h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2.5 rounded-full px-3 ${overlay ? "bg-white/15 backdrop-blur-md" : "border border-[var(--s-border)]"}`} aria-label="Menu">
+        {label && <span className="text-[13px] font-semibold uppercase tracking-[0.14em]">Menu</span>}
+        <span className="block h-0.5 w-4 bg-current shadow-[0_5px_0_currentColor,0_-5px_0_currentColor]" />
+      </summary>
+      <div className="absolute right-0 z-40 mt-3 w-72 rounded-2xl border border-[var(--s-border)] bg-[var(--s-bg)] p-2 text-[var(--s-text)] shadow-2xl">
+        {list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className={`block rounded-xl px-4 py-3 hover:bg-[var(--s-surface)] ${label ? "text-xl font-semibold tracking-[-0.02em] [font-family:var(--s-heading)]" : "font-medium"}`}>{p.title}</A>)}
+        {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className={`${CTA_BTN} mt-1 block px-4 py-3 text-center`} />}
+      </div>
+    </details>
+  );
+}
+
+function NavLinks({ links, page, ctx, tone, pill = true, className = "" }: { links: ShellLink[]; page: Page; ctx: Ctx; tone: "overlay" | "dark" | "normal"; pill?: boolean; className?: string }) {
+  const idle = tone === "overlay" ? "text-white/80 hover:text-white" : tone === "dark" ? "text-[var(--s-on-dark-muted)] hover:text-[var(--s-on-dark)]" : "text-[var(--s-muted)] hover:text-[var(--s-text)]";
+  const on = tone === "overlay" ? "bg-white/15 text-white" : tone === "dark" ? "text-[var(--s-on-dark)]" : "bg-[var(--s-surface)] text-[var(--s-text)]";
+  return (
+    <>{links.map((p) => (
+      <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)}
+        className={`${pill ? "rounded-full px-4 py-2" : "px-3 py-2"} transition ${p.id === page.id ? (pill ? on : `${on} underline decoration-2 underline-offset-[10px]`) : idle} ${className}`}>{p.title}</A>
+    ))}</>
+  );
+}
+
+function SiteHeader({ doc, page, ctx, links, list, bp, overlay }: { doc: SiteDoc; page: Page; ctx: Ctx; links: ShellLink[]; list: ShellLink[]; bp: Bp; overlay: boolean }) {
+  const kind = doc.theme.kit.header;
+  const tone = overlay ? "overlay" : "normal";
+  const wrap = overlay ? "absolute inset-x-0 top-0 z-30 text-white" : "sticky top-0 z-30 border-b border-[var(--s-border)] bg-[color-mix(in_srgb,var(--s-bg)_85%,transparent)] backdrop-blur-xl";
+  const row = "mx-auto flex w-full max-w-[76rem] items-center justify-between gap-6 px-5 @3xl:px-10";
+  const cta = (extra = "") => doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className={`${CTA_BTN} px-5 py-2.5 ${extra}`} />;
+
+  if (kind === "centered") return (
+    <header className={wrap}>
+      <div className={`${row} h-[72px] @3xl:h-24 @3xl:justify-center`}>
+        <Brand doc={doc} ctx={ctx} className="text-xl @3xl:text-[1.9rem]" />
+        <Burger doc={doc} ctx={ctx} list={list} overlay={overlay} className={bp.hide} />
+      </div>
+      <nav className={`hidden items-center justify-center gap-1 pb-4 text-[14px] font-medium uppercase tracking-[0.12em] ${bp.show}`}>
+        <NavLinks links={links} page={page} ctx={ctx} tone={tone} pill={false} />
+        {doc.nav.showCta && <span className="ms-4">{cta("py-2 text-[13px]")}</span>}
+      </nav>
+    </header>
+  );
+
+  if (kind === "split") return (
+    <header className={wrap}>
+      <div className="mx-auto grid h-[72px] w-full max-w-[76rem] grid-cols-[1fr_auto_1fr] items-center gap-6 px-5 @3xl:h-20 @3xl:px-10">
+        <nav className={`hidden items-center gap-1 text-[15px] font-medium ${bp.show}`}><NavLinks links={links} page={page} ctx={ctx} tone={tone} pill={false} /></nav>
+        <span className={bp.hide} />
+        <Brand doc={doc} ctx={ctx} className="justify-center text-xl @3xl:text-2xl" />
+        <div className="flex items-center justify-end gap-3">
+          <span className={`hidden ${bp.show}`}>{cta()}</span>
+          <Burger doc={doc} ctx={ctx} list={list} overlay={overlay} className={bp.hide} />
+        </div>
+      </div>
+    </header>
+  );
+
+  if (kind === "floating") return (
+    <header className={overlay ? "absolute inset-x-0 top-0 z-30 px-3 pt-3 @3xl:px-6 @3xl:pt-5" : "sticky top-0 z-30 px-3 pt-3 @3xl:px-6 @3xl:pt-5"}>
+      <div className={`mx-auto flex h-16 w-full max-w-[72rem] items-center justify-between gap-4 rounded-full ps-6 pe-2.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,.35)] backdrop-blur-xl ${overlay ? "bg-white/12 text-white ring-1 ring-white/20" : "bg-[color-mix(in_srgb,var(--s-bg)_88%,transparent)] ring-1 ring-[var(--s-border)]"}`}>
+        <Brand doc={doc} ctx={ctx} className="text-lg" />
+        <nav className={`hidden items-center gap-0.5 text-[14.5px] font-medium ${bp.show}`}>
+          <NavLinks links={links} page={page} ctx={ctx} tone={tone} />
+          {doc.nav.showCta && <span className="ms-2">{cta("rounded-full")}</span>}
+        </nav>
+        <Burger doc={doc} ctx={ctx} list={list} overlay={overlay} className={bp.hide} />
+      </div>
+    </header>
+  );
+
+  if (kind === "minimal") return (
+    <header className={overlay ? "absolute inset-x-0 top-0 z-30 text-white" : "sticky top-0 z-30 bg-[color-mix(in_srgb,var(--s-bg)_90%,transparent)] backdrop-blur-xl"}>
+      <div className={`${row} h-[72px] @3xl:h-24`}>
+        <Brand doc={doc} ctx={ctx} className="text-lg @3xl:text-xl" />
+        <div className="flex items-center gap-3">
+          <span className="hidden @3xl:inline">{doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="text-[14px] font-semibold underline decoration-[var(--s-primary)] decoration-2 underline-offset-[6px]" />}</span>
+          <Burger doc={doc} ctx={ctx} list={list} overlay={overlay} label />
+        </div>
+      </div>
+    </header>
+  );
+
+  if (kind === "utility") {
+    const bits = [doc.footer.phone, doc.footer.email, doc.footer.address.split("\n")[0]].filter(Boolean);
+    return (
+      <header className="sticky top-0 z-30">
+        <div className="bg-[var(--s-primary)] text-[var(--s-on-primary)]">
+          <div className="mx-auto flex min-h-9 w-full max-w-[76rem] items-center justify-between gap-4 px-5 py-1.5 text-[12.5px] font-medium @3xl:px-10">
+            <span className="flex min-w-0 items-center gap-5 truncate">{bits.length ? bits.map((b, i) => <span key={i} className={i > 0 ? "hidden @3xl:inline" : ""}>{b}</span>) : <span className="truncate">{doc.brand.tagline}</span>}</span>
+            {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="shrink-0 font-semibold underline underline-offset-4" />}
+          </div>
+        </div>
+        <div className="border-b border-[var(--s-border)] bg-[var(--s-bg)]">
+          <div className={`${row} h-[72px] @3xl:h-20`}>
+            <Brand doc={doc} ctx={ctx} className="text-xl" />
+            <nav className={`hidden items-center gap-1 text-[15px] font-semibold ${bp.show}`}>
+              <NavLinks links={links} page={page} ctx={ctx} tone="normal" pill={false} />
+              {doc.nav.showCta && <span className="ms-3">{cta("py-3")}</span>}
+            </nav>
+            <Burger doc={doc} ctx={ctx} list={list} overlay={false} className={bp.hide} />
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  if (kind === "solid") return (
+    <header className="sticky top-0 z-30 bg-[var(--s-dark)] text-[var(--s-on-dark)]">
+      <div className={`${row} h-[68px] @3xl:h-[76px]`}>
+        <Brand doc={doc} ctx={ctx} className="text-xl uppercase tracking-[0.02em]" />
+        <nav className={`hidden items-center gap-1 text-[13px] font-bold uppercase tracking-[0.14em] ${bp.show}`}>
+          <NavLinks links={links} page={page} ctx={ctx} tone="dark" pill={false} />
+          {doc.nav.showCta && <span className="ms-4">{cta("py-3 text-[13px] uppercase tracking-[0.1em]")}</span>}
+        </nav>
+        <Burger doc={doc} ctx={ctx} list={list} overlay className={bp.hide} />
+      </div>
+    </header>
+  );
+
+  return (
+    <header className={wrap}>
+      <div className={`${row} h-[72px] @3xl:h-20`}>
+        <Brand doc={doc} ctx={ctx} className="text-xl" />
+        <nav className={`hidden items-center gap-1 text-[15px] font-medium ${bp.show}`}>
+          <NavLinks links={links} page={page} ctx={ctx} tone={tone} />
+          {doc.nav.showCta && <span className="ms-3">{cta()}</span>}
+        </nav>
+        <Burger doc={doc} ctx={ctx} list={list} overlay={overlay} className={bp.hide} />
+      </div>
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------ the footer, in each theme's own style */
+
+function Made({ ctx, show, dark = true }: { ctx: Ctx; show: boolean; dark?: boolean }) {
+  return show ? <A ctx={ctx} href="/" className={`rounded-full border px-3 py-1 text-xs ${dark ? "border-white/15 hover:text-white" : "border-[var(--s-border)] hover:text-[var(--s-text)]"}`}>Made with Maxxe</A> : null;
+}
+const copyright = (doc: SiteDoc) => doc.footer.text || `© ${new Date().getFullYear()} ${doc.brand.name}. All rights reserved.`;
+
+function Contacts({ doc, ctx, inline }: { doc: SiteDoc; ctx: Ctx; inline?: boolean }) {
+  const any = doc.footer.email || doc.footer.phone || doc.footer.address;
+  return (
+    <div className={inline ? "flex flex-wrap justify-center gap-x-6 gap-y-2" : "space-y-3"}>
+      {doc.footer.email && <A ctx={ctx} href={`mailto:${doc.footer.email}`} className="block hover:opacity-100">{doc.footer.email}</A>}
+      {doc.footer.phone && <p>{doc.footer.phone}</p>}
+      {doc.footer.address && <p className={inline ? "" : "whitespace-pre-line"}>{inline ? doc.footer.address.replace(/\n/g, ", ") : doc.footer.address}</p>}
+      {!any && <A ctx={ctx} href={resolveHref(doc.nav.cta.href, ctx)} className="block">Get in touch</A>}
+    </div>
+  );
+}
+
+function SiteFooter({ doc, ctx, list, showBranding }: { doc: SiteDoc; ctx: Ctx; list: ShellLink[]; showBranding: boolean }) {
+  const kind = doc.theme.kit.footer;
+  const W = "mx-auto w-full max-w-[76rem] px-5 @3xl:px-10";
+  const linksRow = <div className="flex flex-wrap justify-center gap-x-7 gap-y-3 font-medium">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="opacity-90 hover:opacity-100">{p.title}</A>)}</div>;
+  const label = "text-xs font-semibold uppercase tracking-[0.16em]";
+
+  if (kind === "centered") return (
+    <footer className="mt-10 bg-[var(--s-dark)] text-center text-[var(--s-on-dark)]">
+      <div className={`${W} pb-12 pt-20`}>
+        <p className="text-3xl font-semibold tracking-[-0.03em] [font-family:var(--s-heading)] @3xl:text-5xl">{doc.brand.name}</p>
+        {doc.brand.tagline && <p className="mx-auto mt-4 max-w-md text-[var(--s-on-dark-muted)]">{doc.brand.tagline}</p>}
+        <div className="mt-10">{linksRow}</div>
+        <div className="mt-8 text-[var(--s-on-dark-muted)]"><Contacts doc={doc} ctx={ctx} inline /></div>
+      </div>
+      <div className={`${W} flex flex-col items-center gap-3 border-t border-white/10 py-6 text-sm text-[var(--s-on-dark-muted)]`}><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} /></div>
+    </footer>
+  );
+
+  if (kind === "giant") return (
+    <footer className="mt-10 overflow-hidden bg-[var(--s-dark)] text-[var(--s-on-dark)]">
+      <div className={`${W} grid gap-10 pt-20 @3xl:grid-cols-[1.4fr_1fr_1fr]`}>
+        <div>
+          {doc.brand.tagline && <p className="max-w-sm text-xl leading-snug [font-family:var(--s-heading)] @3xl:text-2xl">{doc.brand.tagline}</p>}
+          {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className={`${CTA_BTN} mt-7 inline-flex px-5 py-3`} />}
+        </div>
+        <div><p className={`${label} text-[var(--s-on-dark-muted)]`}>Pages</p><div className="mt-5 space-y-3">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}</div></div>
+        <div><p className={`${label} text-[var(--s-on-dark-muted)]`}>Say hello</p><div className="mt-5 font-medium opacity-90"><Contacts doc={doc} ctx={ctx} /></div></div>
+      </div>
+      <p aria-hidden style={{ fontSize: `clamp(2.25rem, ${Math.min(15, 150 / Math.max(doc.brand.name.length, 1)).toFixed(2)}cqw, 13rem)` }} className="mt-14 select-none whitespace-nowrap px-3 text-center font-semibold leading-[0.85] tracking-[-0.05em] opacity-[.92] [font-family:var(--s-heading)]">{doc.brand.name}</p>
+      <div className={`${W} flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-sm text-[var(--s-on-dark-muted)]`}><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} /></div>
+    </footer>
+  );
+
+  if (kind === "minimal") return (
+    <footer className="mt-10 border-t border-[var(--s-border)]">
+      <div className={`${W} flex flex-col items-center justify-between gap-5 py-10 text-[14.5px] @3xl:flex-row`}>
+        <p className="text-lg font-semibold tracking-[-0.02em] [font-family:var(--s-heading)]">{doc.brand.name}</p>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[var(--s-muted)]">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="hover:text-[var(--s-text)]">{p.title}</A>)}</div>
+        <div className="flex items-center gap-3 text-[13px] text-[var(--s-muted)]"><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} dark={false} /></div>
+      </div>
+    </footer>
+  );
+
+  if (kind === "band") return (
+    <footer className="mt-10">
+      <div className="bg-[var(--s-primary)] text-[var(--s-on-primary)]">
+        <div className={`${W} flex flex-col items-start justify-between gap-8 py-16 @3xl:flex-row @3xl:items-center @3xl:py-20`}>
+          <p className="max-w-2xl text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] [font-family:var(--s-heading)] @3xl:text-[3.2rem]">{doc.brand.tagline || doc.brand.name}</p>
+          {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="s-btn shrink-0 rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-on-primary)] px-7 py-4 text-base font-semibold text-[var(--s-primary)] transition hover:opacity-90" />}
+        </div>
+      </div>
+      <div className="bg-[var(--s-dark)] text-[var(--s-on-dark)]">
+        <div className={`${W} grid gap-8 py-12 text-[14.5px] @3xl:grid-cols-3`}>
+          <p className="text-xl font-semibold [font-family:var(--s-heading)]">{doc.brand.name}</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-[var(--s-on-dark-muted)]">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="hover:text-[var(--s-on-dark)]">{p.title}</A>)}</div>
+          <div className="text-[var(--s-on-dark-muted)]"><Contacts doc={doc} ctx={ctx} /></div>
+        </div>
+        <div className={`${W} flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-5 text-sm text-[var(--s-on-dark-muted)]`}><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} /></div>
+      </div>
+    </footer>
+  );
+
+  if (kind === "light") return (
+    <footer className="mt-10 bg-[var(--s-surface)]">
+      <div className={`${W} grid gap-12 pb-12 pt-16 @3xl:grid-cols-[2fr_1fr_1fr]`}>
+        <div>
+          <p className="text-2xl font-semibold tracking-[-0.03em] [font-family:var(--s-heading)]">{doc.brand.name}</p>
+          {doc.brand.tagline && <p className="mt-3 max-w-sm text-[var(--s-muted)]">{doc.brand.tagline}</p>}
+        </div>
+        <div><p className={`${label} text-[var(--s-muted)]`}>Explore</p><div className="mt-5 space-y-3">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="block font-medium hover:text-[var(--s-primary)]">{p.title}</A>)}</div></div>
+        <div><p className={`${label} text-[var(--s-muted)]`}>Contact</p><div className="mt-5 font-medium"><Contacts doc={doc} ctx={ctx} /></div></div>
+      </div>
+      <div className={`${W} flex flex-wrap items-center justify-between gap-3 border-t border-[var(--s-border)] py-6 text-sm text-[var(--s-muted)]`}><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} dark={false} /></div>
+    </footer>
+  );
+
+  return (
+    <footer className="mt-10 bg-[var(--s-dark)] text-[var(--s-on-dark)]">
+      <div className={`${W} grid gap-12 pb-12 pt-20 @3xl:grid-cols-[2fr_1fr_1fr]`}>
+        <div>
+          <p className="text-3xl font-semibold tracking-[-0.03em] [font-family:var(--s-heading)] @3xl:text-4xl">{doc.brand.name}</p>
+          {doc.brand.tagline && <p className="mt-3 max-w-sm text-[var(--s-on-dark-muted)]">{doc.brand.tagline}</p>}
+          {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className={`${CTA_BTN} mt-8 inline-flex px-5 py-3`} />}
+        </div>
+        <div><p className={`${label} text-[var(--s-on-dark-muted)]`}>Explore</p><div className="mt-5 space-y-3">{list.map((p) => <A ctx={ctx} key={p.id} href={hrefOf(p, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}</div></div>
+        <div><p className={`${label} text-[var(--s-on-dark-muted)]`}>Contact</p><div className="mt-5 font-medium opacity-90"><Contacts doc={doc} ctx={ctx} /></div></div>
+      </div>
+      <div className={`${W} flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-sm text-[var(--s-on-dark-muted)]`}><p>{copyright(doc)}</p><Made ctx={ctx} show={showBranding} /></div>
+    </footer>
+  );
+}
+
 export function SiteShell({
   doc, page, ctx, showBranding, children, extraLinks = [], after,
 }: { doc: SiteDoc; page: Page; ctx: Ctx; showBranding: boolean; children: ReactNode; /** Pages added by apps, like Shop or Events. */ extraLinks?: ShellLink[]; /** Drawn inside the themed site after the footer (e.g. the shop basket). */ after?: ReactNode }) {
@@ -1131,76 +1395,20 @@ export function SiteShell({
   const bp = need <= 760 ? NAV_BP.md : need <= 1010 ? NAV_BP.lg : NAV_BP.xl;
   const first = page.sections[0];
   // Over a full-bleed photo hero the header floats transparently on top of it.
-  const overlay = first?.type === "hero" && ["image-bg", "gradient"].includes((first.props as HeroProps).layout);
+  const overlay = first?.type === "hero" && ["image-bg", "gradient"].includes((first.props as HeroProps).layout) && doc.theme.kit.header !== "utility" && doc.theme.kit.header !== "solid";
   // Animation only runs on the live site and previews; the editor and thumbnails stay still.
   const motion = ctx.mode === "public" || ctx.mode === "preview" ? doc.theme.motion : "off";
-  const linkTone = overlay ? "text-white/80 hover:text-white" : "text-[var(--s-muted)] hover:text-[var(--s-text)]";
+  const kit = doc.theme.kit;
   return (
     <div data-no-translate dir="auto"
       className="s-site @container relative min-h-full w-full antialiased [font-family:var(--s-body)]"
-      data-motion={motion}
+      data-motion={motion} data-btn={kit.buttons} data-cards={kit.cards} data-head={kit.headings}
       style={{ ...themeVars(doc.theme), background: "var(--s-bg)", color: "var(--s-text)" } as CSSProperties}
     >
       <link rel="stylesheet" href={fontHref(doc.theme)} precedence="default" />
-      <header className={overlay
-        ? "absolute inset-x-0 top-0 z-30 text-white"
-        : "sticky top-0 z-30 border-b border-[var(--s-border)] bg-[color-mix(in_srgb,var(--s-bg)_85%,transparent)] backdrop-blur-xl"}>
-        <div className="mx-auto flex h-[72px] w-full max-w-[76rem] items-center justify-between gap-6 px-5 @3xl:h-20 @3xl:px-10">
-          <A ctx={ctx} href={resolveHref("/", ctx)} className="flex min-w-0 items-center gap-2.5 text-xl font-semibold tracking-[-0.03em] [font-family:var(--s-heading)]">
-            {doc.brand.logoUrl
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={doc.brand.logoUrl} alt={doc.brand.name} className="h-9 w-auto" />
-              : <span className="truncate">{doc.brand.name}</span>}
-          </A>
-          <nav className={`hidden items-center gap-1 text-[15px] font-medium ${bp.show}`}>
-            {linkPages.map((p) => (
-              <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)}
-                className={`rounded-full px-4 py-2 transition ${p.id === page.id ? (overlay ? "bg-white/15 text-white" : "bg-[var(--s-surface)] text-[var(--s-text)]") : linkTone}`}>{p.title}</A>
-            ))}
-            {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="ml-3 rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-primary)] px-5 py-2.5 font-semibold text-[var(--s-on-primary)] transition hover:brightness-110" />}
-          </nav>
-          <details className={`relative ${bp.hide}`}>
-            <summary className={`flex size-11 cursor-pointer list-none items-center justify-center rounded-full ${overlay ? "bg-white/15 backdrop-blur-md" : "border border-[var(--s-border)]"}`} aria-label="Menu">
-              <span className="block h-0.5 w-4 bg-current shadow-[0_5px_0_currentColor,0_-5px_0_currentColor]" />
-            </summary>
-            <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-[var(--s-border)] bg-[var(--s-bg)] p-2 text-[var(--s-text)] shadow-2xl">
-              {listPages.map((p) => (
-                <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block rounded-xl px-4 py-3 font-medium hover:bg-[var(--s-surface)]">{p.title}</A>
-              ))}
-              {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="mt-1 block rounded-xl bg-[var(--s-primary)] px-4 py-3 text-center font-semibold text-[var(--s-on-primary)]" />}
-            </div>
-          </details>
-        </div>
-      </header>
+      <SiteHeader doc={doc} page={page} ctx={ctx} links={linkPages} list={listPages} bp={bp} overlay={overlay} />
       <main>{children}</main>
-      <footer className="mt-10 bg-[var(--s-dark)] text-[var(--s-on-dark)]">
-        <div className="mx-auto grid w-full max-w-[76rem] gap-12 px-5 pb-12 pt-20 @3xl:grid-cols-[2fr_1fr_1fr] @3xl:px-10">
-          <div>
-            <p className="text-3xl font-semibold tracking-[-0.03em] [font-family:var(--s-heading)] @3xl:text-4xl">{doc.brand.name}</p>
-            {doc.brand.tagline && <p className="mt-3 max-w-sm text-[var(--s-on-dark-muted)]">{doc.brand.tagline}</p>}
-            {doc.nav.showCta && <SiteLink link={doc.nav.cta} ctx={ctx} className="mt-8 inline-flex rounded-[max(calc(var(--s-radius)*0.75),6px)] bg-[var(--s-primary)] px-5 py-3 font-semibold text-[var(--s-on-primary)] transition hover:brightness-110" />}
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--s-on-dark-muted)]">Explore</p>
-            <div className="mt-5 space-y-3">
-              {listPages.map((p) => <A ctx={ctx} key={p.id} href={p.slug.startsWith("#") ? p.slug : resolveHref("/" + p.slug, ctx)} className="block font-medium opacity-90 hover:opacity-100">{p.title}</A>)}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--s-on-dark-muted)]">Contact</p>
-            <div className="mt-5 space-y-3 font-medium opacity-90">
-              {doc.footer.email && <A ctx={ctx} href={`mailto:${doc.footer.email}`} className="block hover:opacity-100">{doc.footer.email}</A>}
-              {doc.footer.phone && <p>{doc.footer.phone}</p>}
-              {doc.footer.address && <p className="whitespace-pre-line">{doc.footer.address}</p>}
-              {!doc.footer.email && !doc.footer.phone && !doc.footer.address && <A ctx={ctx} href={resolveHref(doc.nav.cta.href, ctx)} className="block">Get in touch</A>}
-            </div>
-          </div>
-        </div>
-        <div className="mx-auto flex w-full max-w-[76rem] flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-6 text-sm text-[var(--s-on-dark-muted)] @3xl:px-10">
-          <p>{doc.footer.text || `© ${new Date().getFullYear()} ${doc.brand.name}. All rights reserved.`}</p>
-          {showBranding && <A ctx={ctx} href="/" className="rounded-full border border-white/15 px-3 py-1 text-xs hover:text-white">Made with Maxxe</A>}
-        </div>
-      </footer>
+      <SiteFooter doc={doc} ctx={ctx} list={listPages} showBranding={showBranding} />
       {after}
     </div>
   );

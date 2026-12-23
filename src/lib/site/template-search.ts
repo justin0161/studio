@@ -8,6 +8,7 @@ import { distance, fold, type Suggestion } from "./template-suggest";
 export type { Suggestion };
 import { DIMENSIONS, dimensionsOf } from "./three-d";
 import { MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, categoryLabel, industryOf, pageCount, type Template } from "./templates";
+import { CATEGORY } from "./templates-modern";
 
 export type TemplateSort = "best" | "name" | "most-pages" | "fewest-pages";
 export type TemplateFilters = { q?: string; category?: string; pages?: string; look?: string; motion?: string; colour?: string; sort?: string; /** "1": top picks only. */ top?: string; /** "any": every 3D theme, or one kind of 3D (three-d.ts). */ d3?: string };
@@ -212,6 +213,34 @@ function correct(word: string): string | null {
 
 const queryWords = (q: string) => fold(q).split(" ").filter((w) => w && !STOP.has(w));
 
+// ---------- business types ----------
+
+// Each business type's names and keywords, to tell which kind of business a query is about.
+let KINDS: { key: string; e: Entry }[] | null = null;
+function industryMatch(words: string[]): string | undefined {
+  KINDS ??= INDUSTRIES.filter((i) => CATEGORY[i.key]).map((i) => ({
+    key: i.key,
+    e: { fields: [field(i.label, 8), field((DIRECTORY_NAMES.get(i.key) ?? []).flatMap((n) => fold(n).split(" ").flatMap(stems)).join(" "), 6), field(i.keywords.join(" "), 5)] } as Entry,
+  }));
+  // Only when the whole query is a kind of business, so "pink florist" or "one page wedding" still mean what they say.
+  const plain = words.filter((w) => !GENERIC.has(w));
+  if (!plain.length || plain.some((w) => w.includes(" ") || w.length < 3)) return undefined;
+  let best: string | undefined, bestHits = 0, bestTotal = 0;
+  for (const k of KINDS) {
+    const per = plain.map((w) => Math.max(wordScore(k.e, [w]), wordScore(k.e, stems(w)) * 0.9));
+    const hits = per.filter((x) => x > 0).length, total = per.reduce((a, b) => a + b, 0);
+    if (hits > bestHits || (hits === bestHits && total > bestTotal)) { best = k.key; bestHits = hits; bestTotal = total; }
+  }
+  return bestHits === plain.length ? best : undefined;
+}
+/** Where to look next when a category has only a few themes of its own. */
+const NEAR: Partial<Record<string, string[]>> = {
+  leisure: ["events", "fitness"], industry: ["trades", "professional"], outdoor: ["trades", "food"], lifestyle: ["beauty", "professional"],
+  specialist: ["trades", "professional"], stays: ["events", "food"], property: ["professional", "trades"], motoring: ["trades"], pets: ["health", "trades"],
+  community: ["education", "events"], fitness: ["health"], tech: ["professional", "creative"], education: ["community", "professional"], events: ["food", "stays"],
+};
+const GENERIC = new Set(["business", "businesse", "businesses", "company", "companies", "service", "services", "shop", "website", "theme", "themes", "local", "small"]);
+
 // ---------- search ----------
 
 type Row = { e: Entry; per: number[]; total: number };
@@ -279,6 +308,16 @@ export function searchTemplateLibrary(f: TemplateFilters): TemplateSearch {
       const some = rows.filter((r) => r.total > 0);
       match = some.length ? "some" : "none";
       scored = some.map((r) => ({ e: r.e, score: r.per.filter((s) => s > 0).length * 100000 + r.total * 1000 - r.e.order }));
+    }
+    // A business type with few themes of its own also gets the best themes for businesses like it.
+    const kind = named ?? (all.length < 3 ? industryMatch(words) : undefined);
+    if (kind) {
+      const named = kind, cat = CATEGORY[kind];
+      const seen = new Set(scored.map((x) => x.e));
+      const near = NEAR[cat] ?? [];
+      for (const e of entries) if (keep(e) && !seen.has(e) && (e.tpl.industry === named || e.tpl.category === cat || near.includes(e.tpl.category))) scored.push({ e, score: -e.order });
+      scored = scored.map((x) => ({ e: x.e, score: x.score + (x.e.tpl.industry === named ? 3e8 : x.e.tpl.category === cat ? 2e8 : near.includes(x.e.tpl.category) ? 1e8 : 0) }));
+      match = "all";
     }
   }
 

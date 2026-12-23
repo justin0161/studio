@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { HANDMADE_TEMPLATES, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, pageCount, templateById, type Template } from "@/lib/site/templates";
-import { DESIGN_STYLES } from "@/lib/site/templates-generated";
+import { BUTTONS, CARDS, FOOTERS, HEADERS, HEADINGS } from "@/lib/site/schema";
 import { searchTemplateLibrary, searchTemplates, suggestionIndex } from "@/lib/site/template-search";
 import { INDUSTRIES } from "@/lib/site/industries";
 import { BUSINESS_DIRECTORY } from "@/lib/site/business-directory";
 import { assessSite } from "@/lib/site/quality";
+import { CATEGORY } from "@/lib/site/templates-modern";
 
 function expectGoodSite(t: Template) {
   const doc = buildTemplate(t);
@@ -54,15 +55,6 @@ describe("template library", () => {
     expectGoodSite(t);
   });
 
-  it("builds every generated template into a site that passes every check", () => {
-    const generated = TEMPLATES.filter((t) => t.styleKey);
-    const failed: string[] = [];
-    for (const t of generated) {
-      try { expectGoodSite(t); } catch (e) { failed.push(`${t.id}: ${(e as Error).message.split("\n")[0]}`); }
-    }
-    expect(failed).toEqual([]);
-  }, 180_000);
-
   it("never opens two templates with the same headline", () => {
     const seen = new Map<string, string>();
     for (const tpl of TEMPLATES) {
@@ -73,18 +65,44 @@ describe("template library", () => {
     }
   });
 
-  it("has thousands of themes, for every business type, in every design style", () => {
-    expect(TEMPLATES.length).toBeGreaterThanOrEqual(3000);
-    for (const i of INDUSTRIES) expect(TEMPLATES.filter((t) => t.industry === i.key).length, i.key).toBeGreaterThanOrEqual(10);
-    for (const s of DESIGN_STYLES) expect(TEMPLATES.filter((t) => t.styleKey === s.key).length, s.key).toBeGreaterThanOrEqual(60);
+  it("is a curated collection: no two themes are put together alike", () => {
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(90);
+    expect(TEMPLATES.length).toBeLessThanOrEqual(150);
+    for (const t of TEMPLATES) expect(t.kit && t.features && t.proof, t.id).toBeTruthy();
+    const vec = (t: Template) => [t.kit!.header, t.kit!.footer, t.kit!.buttons, t.kit!.cards, t.kit!.headings, t.features, t.proof, t.hero, t.fonts[0], t.look];
+    const v = TEMPLATES.map(vec);
+    const close: string[] = [];
+    for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+      const d = v[i].reduce((n, x, k) => n + (x !== v[j][k] ? 1 : 0), 0);
+      if (d < 3) close.push(`${TEMPLATES[i].id} ~ ${TEMPLATES[j].id}`);
+    }
+    expect(close).toEqual([]);
+    // Every top bar, footer, button, card and heading style is used by several themes.
+    for (const [key, all] of [["header", HEADERS], ["footer", FOOTERS], ["buttons", BUTTONS], ["cards", CARDS], ["headings", HEADINGS]] as const)
+      for (const x of all) expect(TEMPLATES.filter((t) => (t.kit as Record<string, string>)[key] === x).length, `${key} ${x}`).toBeGreaterThanOrEqual(3);
+    for (const c of TEMPLATE_CATEGORIES) expect(TEMPLATES.filter((t) => t.category === c.key).length, c.key).toBeGreaterThanOrEqual(1);
     for (const t of TEMPLATES) expect(templateById(t.id)).toBe(t);
+  });
+
+  it("opens every theme with its own banner photo", () => {
+    const seen = new Map<string, string>();
+    for (const t of TEMPLATES) {
+      const img = ((buildTemplate(t).pages[0].sections.find((x) => x.type === "hero")!.props as { image: string }).image ?? "").split("?")[0];
+      expect(seen.get(img), `${t.id} opens with ${seen.get(img)}'s photo`).toBeUndefined();
+      seen.set(img, t.id);
+    }
+  });
+
+  it("builds each theme with its own kit", () => {
+    for (const t of TEMPLATES.slice(0, 12)) expect(buildTemplate(t).theme.kit, t.id).toEqual(t.kit);
   });
 
   it("marks the best few in each category as top picks, and shows them first", () => {
     for (const c of TEMPLATE_CATEGORIES) {
-      const picks = TEMPLATES.filter((t) => t.category === c.key && t.topPick);
-      expect(picks.length, c.key).toBe(6);
-      expect(new Set(picks.map((t) => t.industry)).size, c.key).toBeGreaterThanOrEqual(2);
+      const all = TEMPLATES.filter((t) => t.category === c.key);
+      const picks = all.filter((t) => t.topPick);
+      expect(picks.length, c.key).toBe(Math.min(6, all.length));
+      expect(new Set(picks.map((t) => t.industry)).size, c.key).toBe(Math.min(picks.length, new Set(all.map((t) => t.industry)).size));
     }
     const n = TEMPLATES.filter((t) => t.topPick).length;
     expect(TEMPLATES.slice(0, n).every((t) => t.topPick)).toBe(true);
@@ -116,13 +134,13 @@ describe("template library", () => {
 describe("business directory", () => {
   const items = BUSINESS_DIRECTORY.flatMap((g) => g.items);
 
-  it("lists every kind of business in 20 groups, each backed by real themes", () => {
+  it("lists every kind of business in 20 groups, each with themes to choose from", () => {
     expect(BUSINESS_DIRECTORY.length).toBe(20);
     expect(items.length).toBe(375);
     expect(new Set(items.map(([label]) => label.toLowerCase())).size).toBe(items.length);
     for (const [label, key] of items) {
       expect(INDUSTRIES.some((i) => i.key === key), label).toBe(true);
-      expect(TEMPLATES.filter((t) => t.industry === key).length, label).toBeGreaterThanOrEqual(10);
+      expect(searchTemplates({ q: label }).length, label).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -131,8 +149,11 @@ describe("business directory", () => {
     for (const [label, key] of items) {
       const singular = label.toLowerCase().replace(/ies$/, "y").replace(/(ch|sh|x)es$/, "$1").replace(/([^s])s$/, "$1");
       for (const q of [label, singular]) {
-        const top = searchTemplates({ q }).slice(0, 6);
-        if (top.length < 6 || !top.every((t) => t.industry === key)) misses.push(`${q} → ${top.map((t) => t.industry).join(",")}`);
+        // Its own themes first, if it has any; then themes for businesses like it.
+        const top = searchTemplates({ q }).slice(0, 3);
+        const own = TEMPLATES.filter((t) => t.industry === key).length;
+        const ok = top.length === 3 && top.slice(0, Math.min(own, 3)).every((t) => t.industry === key) && (own > 0 || top[0].category === CATEGORY[key] || !TEMPLATES.some((t) => t.category === CATEGORY[key]));
+        if (!ok) misses.push(`${q} → ${top.map((t) => t.industry).join(",")}`);
       }
     }
     expect(misses).toEqual([]);

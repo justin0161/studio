@@ -7,7 +7,7 @@ import { createSection } from "./sections";
 import { PhotoPicker, unsplash } from "./photos";
 import { detectIndustry, INDUSTRIES, lookFor, type Industry, type Look } from "./industries";
 import { mix, luminance } from "./theme";
-import { newId, normalizeDoc, type FontKey, type Page, type Section, type SiteDoc, type Theme } from "./schema";
+import { DEFAULT_KIT, newId, normalizeDoc, type FontKey, type Kit, type Page, type Section, type SiteDoc, type Theme } from "./schema";
 
 export type ImportedFacts = {
   name?: string;
@@ -45,6 +45,12 @@ export type TemplateDesign = {
   /** The template's own banner copy, so two designs for one business type never open with the same words. */
   headline?: string;
   intro?: string;
+  /** The theme's own design kit (top bar, footer, buttons, cards, headings) and section styles. */
+  kit?: Kit;
+  features?: "cards" | "list" | "bento";
+  proof?: "cards" | "spotlight";
+  /** The library photo the banner opens with, so no two themes open with the same picture. */
+  heroPhoto?: string;
   /** Library photo ids the template already uses elsewhere (e.g. in its scroll scenes), so they aren't picked again. */
   reservedPhotos?: string[];
 };
@@ -161,8 +167,17 @@ export function buildTheme(ind: Industry, colors: ReturnType<typeof parseColors>
   else if (style === "minimal") { headingFont = "inter"; bodyFont = "inter"; }
   else if (style === "bold") { headingFont = "space-grotesk"; bodyFont = "dm-sans"; }
 
-  return { primary, background, surface, text, headingFont, bodyFont, radius: style === "premium" ? "sm" : style === "friendly" || style === "bold" ? "lg" : "md", motion: style === "premium" ? "cinematic" : style === "bold" || style === "modern" ? "lively" : "subtle" };
+  return { primary, background, surface, text, headingFont, bodyFont, radius: style === "premium" ? "sm" : style === "friendly" || style === "bold" ? "lg" : "md", motion: style === "premium" ? "cinematic" : style === "bold" || style === "modern" ? "lively" : "subtle", kit: KIT_FOR_STYLE[style ?? ""] ?? DEFAULT_KIT };
 }
+
+/** Each style puts the website together its own way: top bar, footer, buttons, cards and headings. */
+const KIT_FOR_STYLE: Record<string, Kit> = {
+  premium: { header: "centered", footer: "giant", buttons: "sharp", cards: "bordered", headings: "light" },
+  bold: { header: "solid", footer: "band", buttons: "offset", cards: "bold", headings: "upper" },
+  friendly: { header: "floating", footer: "centered", buttons: "pill", cards: "raised", headings: "normal" },
+  minimal: { header: "minimal", footer: "minimal", buttons: "outline", cards: "bordered", headings: "light" },
+  modern: { header: "split", footer: "columns", buttons: "soft", cards: "raised", headings: "normal" },
+};
 
 function cleanList(items: string[] | undefined, max: number, minLen = 3, maxLen = 80): string[] {
   const seen = new Set<string>();
@@ -188,6 +203,7 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   const theme = buildTheme(ind, colors, style, input.palette);
   if (design.radius) theme.radius = design.radius;
   if (design.motion) theme.motion = design.motion;
+  if (design.kit) theme.kit = design.kit;
   const premium = style === "premium";
 
   // Photos: the business's own images first, then hand-picked library photos for
@@ -204,7 +220,8 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   design.reservedPhotos?.forEach((id) => photos.markUsed(unsplash(id)));
   let ownIdx = 0;
   const photo = (role: "hero" | "scene" | "detail", w: number, h: number) => own[ownIdx++] ?? photos.take(role, w, h);
-  const heroImg = photo("hero", 2000, 1300);
+  if (design.heroPhoto && !own.length) photos.markUsed(unsplash(design.heroPhoto));
+  const heroImg = design.heroPhoto && !own.length ? unsplash(design.heroPhoto, 2000, 1300) : photo("hero", 2000, 1300);
   const homeAboutImg = homeBlocks.includes("about") ? photo("scene", 1200, 1400) : "";
   const aboutPageImg = has("about") ? photo("scene", 1200, 1400) : "";
   const innerHeroes = (has("services") || has("menu") ? 1 : 0);
@@ -241,8 +258,8 @@ export function generateDemoSite(input: GenerateInput): SiteDoc {
   // Design personality: chosen by business type, nudged by words in the brief.
   const look = design.look ?? (style === "bold" ? "bold" : style === "premium" ? "editorial" : style === "minimal" || style === "friendly" ? "soft" : lookFor(ind));
   const featureVariant = (n: number): "cards" | "list" | "bento" =>
-    look === "editorial" && n >= 3 && n <= 6 ? "list" : look === "bold" && n >= 3 && n <= 6 ? "bento" : "cards";
-  const proofVariant: "cards" | "spotlight" = look === "soft" ? "cards" : "spotlight";
+    design.features && (design.features === "cards" || (n >= 3 && n <= 6)) ? design.features : look === "editorial" && n >= 3 && n <= 6 ? "list" : look === "bold" && n >= 3 && n <= 6 ? "bento" : "cards";
+  const proofVariant: "cards" | "spotlight" = design.proof ?? (look === "soft" ? "cards" : "spotlight");
   const tickerItems = (look === "bold" ? [...services.map((x) => x.title), ...ind.bullets] : []).map((b) => b.replace(/[.!]$/, "")).filter((b) => b.length <= 34).slice(0, 6);
 
   const contactBlock = () => createSection("contact", {

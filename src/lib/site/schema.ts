@@ -150,8 +150,21 @@ export type Theme = {
   radius: "none" | "sm" | "md" | "lg";
   /** How much the published site moves: gentle fades, lively staggered entrances, or full cinematic motion. */
   motion: Motion;
+  kit: Kit;
 };
 export const MOTIONS = ["subtle", "lively", "cinematic"] as const;
+
+/**
+ * The design kit: how the website is put together, beyond colours and fonts. Each theme has its own
+ * top bar, footer, buttons, cards and headings, so no two themes are built the same way.
+ */
+export const HEADERS = ["classic", "centered", "split", "floating", "minimal", "utility", "solid"] as const;
+export const FOOTERS = ["columns", "centered", "giant", "minimal", "band", "light"] as const;
+export const BUTTONS = ["soft", "pill", "sharp", "outline", "offset"] as const;
+export const CARDS = ["flat", "raised", "bordered", "bold"] as const;
+export const HEADINGS = ["normal", "upper", "light"] as const;
+export type Kit = { header: (typeof HEADERS)[number]; footer: (typeof FOOTERS)[number]; buttons: (typeof BUTTONS)[number]; cards: (typeof CARDS)[number]; headings: (typeof HEADINGS)[number] };
+export const DEFAULT_KIT: Kit = { header: "classic", footer: "columns", buttons: "soft", cards: "flat", headings: "normal" };
 export type Motion = (typeof MOTIONS)[number];
 
 export type SiteDoc = {
@@ -172,6 +185,14 @@ const str = (v: unknown, max = 500, fallback = ""): string => {
   // strip control chars and any angle-bracket markup; text is plain text only
   return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/<[^>]*>/g, "").slice(0, max);
 };
+
+export function normalizeKit(v: unknown): Kit {
+  const k = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+  return {
+    header: oneOf(k.header, HEADERS, DEFAULT_KIT.header), footer: oneOf(k.footer, FOOTERS, DEFAULT_KIT.footer),
+    buttons: oneOf(k.buttons, BUTTONS, DEFAULT_KIT.buttons), cards: oneOf(k.cards, CARDS, DEFAULT_KIT.cards), headings: oneOf(k.headings, HEADINGS, DEFAULT_KIT.headings),
+  };
+}
 
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
   typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
@@ -350,6 +371,7 @@ export function normalizePage(raw: unknown, index: number): Page | null {
 export const DEFAULT_THEME: Theme = {
   primary: "#4f46e5", background: "#ffffff", surface: "#f5f5f7", text: "#16161d",
   headingFont: "inter", bodyFont: "inter", radius: "md", motion: "subtle",
+  kit: DEFAULT_KIT,
 };
 
 export function normalizeDoc(raw: unknown): SiteDoc {
@@ -381,6 +403,7 @@ export function normalizeDoc(raw: unknown): SiteDoc {
       bodyFont: oneOf(theme.bodyFont, FONT_KEYS, "inter"),
       radius: oneOf(theme.radius, ["none", "sm", "md", "lg"] as const, "md"),
       motion: oneOf(theme.motion, MOTIONS, "subtle"),
+      kit: normalizeKit(theme.kit),
     },
     seo: { title: str(seo.title, 70), description: str(seo.description, 170) },
     nav: { cta: link(nav.cta, "Contact us"), showCta: bool(nav.showCta, true) },
