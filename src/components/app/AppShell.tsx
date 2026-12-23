@@ -251,7 +251,8 @@ function StudioLockup({ mark = true }: { mark?: boolean }) {
     <span dir="ltr" className="inline-flex items-center gap-2 whitespace-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
       {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-7 select-none object-contain" />}
-      <span className="text-[17px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>
+      {/* Beside the M the name is already said; on its own (the phone's top bar) it's spelled out. */}
+      {!mark && <span className="text-[17px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>}
       <span className="rounded-md bg-accent-soft px-1.5 py-[3px] text-[10.5px] font-bold uppercase leading-none tracking-[.06em] text-accent">Web Studio</span>
     </span>
   );
