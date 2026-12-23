@@ -64,8 +64,8 @@ const H2 = DISPLAY + " text-[2.1rem] leading-[1.08] @3xl:text-[2.8rem] @5xl:text
 
 function Eyebrow({ children, light }: { children: ReactNode; light?: boolean }) {
   return (
-    <p className={`mb-5 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/85" : "text-[var(--t-accent)]"}`}>
-      <span className={`h-px w-6 ${light ? "bg-white/60" : "bg-[var(--t-accent)]"}`} />{children}
+    <p className={`s-eyebrow mb-5 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/85" : "text-[var(--t-accent)]"}`}>
+      <span className={`s-eyebrow-line h-px w-6 ${light ? "bg-white/60" : "bg-[var(--t-accent)]"}`} />{children}
     </p>
   );
 }
@@ -368,7 +368,7 @@ function TestimonialsSpotlight({ p, s }: { p: TestimonialsProps; s: Section }) {
   if (!main) return null;
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
-      {p.heading && <p className="mb-10 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--t-accent)]"><span className="h-px w-6 bg-[var(--t-accent)]" />{p.heading}</p>}
+      {p.heading && <p className="s-eyebrow mb-10 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em] text-[var(--t-accent)]"><span className="s-eyebrow-line h-px w-6 bg-[var(--t-accent)]" />{p.heading}</p>}
       <figure className="max-w-5xl">
         <blockquote className="[font-family:var(--s-heading)] text-[1.9rem] font-medium leading-[1.2] tracking-[-0.025em] text-balance @3xl:text-[2.9rem] @5xl:text-[3.4rem]">
           <span className="text-[var(--t-accent)]">&ldquo;</span>{main.quote}<span className="text-[var(--t-accent)]">&rdquo;</span>
@@ -1075,7 +1075,7 @@ export function SectionView({ section, ctx, anchor }: { section: Section; ctx: C
   // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
   const reveal = live(ctx) && !["hero", "marquee", "story", "showcase", "orbit", "depth", "space"].includes(s.type);
   return (
-    <section id={anchor} className={`scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
+    <section id={anchor} data-type={s.type} data-tone={s.style.tone} className={`s-sec relative scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
       {body}
     </section>
   );
@@ -1402,7 +1402,7 @@ export function SiteShell({
   return (
     <div data-no-translate dir="auto"
       className="s-site @container relative min-h-full w-full antialiased [font-family:var(--s-body)]"
-      data-motion={motion} data-btn={kit.buttons} data-cards={kit.cards} data-head={kit.headings}
+      data-motion={motion} data-mood={kit.mood} data-btn={kit.buttons} data-cards={kit.cards} data-head={kit.headings}
       style={{ ...themeVars(doc.theme), background: "var(--s-bg)", color: "var(--s-text)" } as CSSProperties}
     >
       <link rel="stylesheet" href={fontHref(doc.theme)} precedence="default" />

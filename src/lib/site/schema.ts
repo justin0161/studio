@@ -163,8 +163,10 @@ export const FOOTERS = ["columns", "centered", "giant", "minimal", "band", "ligh
 export const BUTTONS = ["soft", "pill", "sharp", "outline", "offset"] as const;
 export const CARDS = ["flat", "raised", "bordered", "bold"] as const;
 export const HEADINGS = ["normal", "upper", "light"] as const;
-export type Kit = { header: (typeof HEADERS)[number]; footer: (typeof FOOTERS)[number]; buttons: (typeof BUTTONS)[number]; cards: (typeof CARDS)[number]; headings: (typeof HEADINGS)[number] };
-export const DEFAULT_KIT: Kit = { header: "classic", footer: "columns", buttons: "soft", cards: "flat", headings: "normal" };
+/** The overall modern style: classic (the original look), clean and minimal, bold and expressive, or dark and premium. */
+export const MOODS = ["classic", "clean", "bold", "dark"] as const;
+export type Kit = { mood: (typeof MOODS)[number]; header: (typeof HEADERS)[number]; footer: (typeof FOOTERS)[number]; buttons: (typeof BUTTONS)[number]; cards: (typeof CARDS)[number]; headings: (typeof HEADINGS)[number] };
+export const DEFAULT_KIT: Kit = { mood: "classic", header: "classic", footer: "columns", buttons: "soft", cards: "flat", headings: "normal" };
 export type Motion = (typeof MOTIONS)[number];
 
 export type SiteDoc = {
@@ -189,6 +191,7 @@ const str = (v: unknown, max = 500, fallback = ""): string => {
 export function normalizeKit(v: unknown): Kit {
   const k = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   return {
+    mood: oneOf(k.mood, MOODS, DEFAULT_KIT.mood),
     header: oneOf(k.header, HEADERS, DEFAULT_KIT.header), footer: oneOf(k.footer, FOOTERS, DEFAULT_KIT.footer),
     buttons: oneOf(k.buttons, BUTTONS, DEFAULT_KIT.buttons), cards: oneOf(k.cards, CARDS, DEFAULT_KIT.cards), headings: oneOf(k.headings, HEADINGS, DEFAULT_KIT.headings),
   };

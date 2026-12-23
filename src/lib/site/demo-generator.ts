@@ -172,11 +172,11 @@ export function buildTheme(ind: Industry, colors: ReturnType<typeof parseColors>
 
 /** Each style puts the website together its own way: top bar, footer, buttons, cards and headings. */
 const KIT_FOR_STYLE: Record<string, Kit> = {
-  premium: { header: "centered", footer: "giant", buttons: "sharp", cards: "bordered", headings: "light" },
-  bold: { header: "solid", footer: "band", buttons: "offset", cards: "bold", headings: "upper" },
-  friendly: { header: "floating", footer: "centered", buttons: "pill", cards: "raised", headings: "normal" },
-  minimal: { header: "minimal", footer: "minimal", buttons: "outline", cards: "bordered", headings: "light" },
-  modern: { header: "split", footer: "columns", buttons: "soft", cards: "raised", headings: "normal" },
+  premium: { mood: "classic", header: "centered", footer: "giant", buttons: "sharp", cards: "bordered", headings: "light" },
+  bold: { mood: "classic", header: "solid", footer: "band", buttons: "offset", cards: "bold", headings: "upper" },
+  friendly: { mood: "classic", header: "floating", footer: "centered", buttons: "pill", cards: "raised", headings: "normal" },
+  minimal: { mood: "classic", header: "minimal", footer: "minimal", buttons: "outline", cards: "bordered", headings: "light" },
+  modern: { mood: "classic", header: "split", footer: "columns", buttons: "soft", cards: "raised", headings: "normal" },
 };
 
 function cleanList(items: string[] | undefined, max: number, minLen = 3, maxLen = 80): string[] {

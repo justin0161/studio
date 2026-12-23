@@ -17,6 +17,7 @@ import { SIGNATURE_TEMPLATES } from "./templates-signature";
 import { SPACE_TEMPLATES } from "./templates-3d";
 import { PREMIUM_TEMPLATES } from "./templates-premium";
 import { THEME_KITS } from "./templates-kits";
+import { darkPalette, modernFonts, modernHero } from "./theme-moods";
 
 export const TEMPLATE_CATEGORIES = [
   { key: "food", label: "Food & drink" },
@@ -140,11 +141,16 @@ function curate(): Template[] {
   const kitted = (t: Template): Template => {
     const k = THEME_KITS[t.id];
     if (!k) return t;
-    const [header, footer, buttons, cards, headings, features, proof] = k;
-    return { ...t, kit: normalizeKit({ header, footer, buttons, cards, headings }), features: features as Template["features"], proof: proof as Template["proof"] };
+    const [header, footer, buttons, cards, headings, features, proof, mood, hero] = k;
+    return { ...t, hero: (hero ?? t.hero) as Template["hero"], kit: normalizeKit({ mood, header, footer, buttons, cards, headings }), features: features as Template["features"], proof: proof as Template["proof"] };
+  };
+  // Every theme in its modern mood: its own banner style, current typefaces and, for dark, dark colours.
+  const modern = (t: Template): Template => {
+    const mood = t.kit?.mood ?? "classic";
+    return { ...t, hero: THEME_KITS[t.id] ? t.hero : modernHero(t.hero, mood), fonts: modernFonts(t.fonts), palette: mood === "dark" ? darkPalette(t.palette) : t.palette };
   };
   const own = [...SPACE_TEMPLATES, ...SIGNATURE_TEMPLATES, ...MODERN_TEMPLATES].filter((t) => THEME_KITS[t.id] && !RETIRED.has(t.id)).map(kitted);
-  const all = [...PREMIUM_TEMPLATES, ...own];
+  const all = [...PREMIUM_TEMPLATES, ...own].map(modern);
   // Each theme opens with its own photo: the first one for its business type that no theme before it uses.
   const taken = new Set<string>();
   for (const t of all) {

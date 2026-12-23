@@ -69,7 +69,7 @@ describe("template library", () => {
     expect(TEMPLATES.length).toBeGreaterThanOrEqual(90);
     expect(TEMPLATES.length).toBeLessThanOrEqual(150);
     for (const t of TEMPLATES) expect(t.kit && t.features && t.proof, t.id).toBeTruthy();
-    const vec = (t: Template) => [t.kit!.header, t.kit!.footer, t.kit!.buttons, t.kit!.cards, t.kit!.headings, t.features, t.proof, t.hero, t.fonts[0], t.look];
+    const vec = (t: Template) => [t.kit!.mood, t.kit!.header, t.kit!.footer, t.kit!.buttons, t.kit!.cards, t.kit!.headings, t.features, t.proof, t.hero, t.fonts[0], t.look];
     const v = TEMPLATES.map(vec);
     const close: string[] = [];
     for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
@@ -81,6 +81,18 @@ describe("template library", () => {
     for (const [key, all] of [["header", HEADERS], ["footer", FOOTERS], ["buttons", BUTTONS], ["cards", CARDS], ["headings", HEADINGS]] as const)
       for (const x of all) expect(TEMPLATES.filter((t) => (t.kit as Record<string, string>)[key] === x).length, `${key} ${x}`).toBeGreaterThanOrEqual(3);
     for (const c of TEMPLATE_CATEGORIES) expect(TEMPLATES.filter((t) => t.category === c.key).length, c.key).toBeGreaterThanOrEqual(1);
+    // A modern mix: clean, bold and dark themes in roughly equal measure, and none left in the old look.
+    for (const m of ["clean", "bold", "dark"]) expect(TEMPLATES.filter((t) => t.kit!.mood === m).length, m).toBeGreaterThanOrEqual(25);
+    expect(TEMPLATES.filter((t) => t.kit!.mood === "classic")).toEqual([]);
+    expect(TEMPLATES.filter((t) => t.hero === "image-bg").map((t) => t.id)).toEqual([]);
+    // What a visitor sees first (top bar, banner and mood) is shared by two themes at most, and then in different typefaces.
+    const SERIF = new Set(["playfair", "fraunces", "lora", "cormorant", "libre-baskerville", "newsreader", "bodoni-moda"]);
+    const first = new Map<string, Template[]>();
+    for (const t of TEMPLATES) { const k = `${t.kit!.header}|${t.hero}|${t.kit!.mood}`; first.set(k, [...(first.get(k) ?? []), t]); }
+    for (const [k, ts] of first) {
+      expect(ts.length, k).toBeLessThanOrEqual(2);
+      if (ts.length === 2) expect(SERIF.has(ts[0].fonts[0]), `${k}: ${ts.map((t) => t.id).join(" & ")}`).not.toBe(SERIF.has(ts[1].fonts[0]));
+    }
     for (const t of TEMPLATES) expect(templateById(t.id)).toBe(t);
   });
 
