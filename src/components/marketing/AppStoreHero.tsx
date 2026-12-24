@@ -3,58 +3,82 @@ import { Briefcase, Code2, Gift, MapPin } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 
 /** A real screenshot of Maxxe on a phone, in a slim modern frame. */
-function Phone({ src, alt, tilt = 0, className = "" }: { src: string; alt: string; tilt?: number; className?: string }) {
+function Phone({ src }: { src: string }) {
   return (
-    <div className={`relative w-[78%] rounded-[2.1rem] bg-[#0b0d14] p-[6px] shadow-[0_40px_60px_-24px_rgba(10,12,40,.65),0_0_0_1px_rgba(255,255,255,.18)_inset] ${className}`} style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined }}>
-      <span aria-hidden className="absolute left-1/2 top-[11px] z-10 h-[14px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
+    <span className="relative block w-full rounded-[2.1rem] bg-[#0b0d14] p-[6px] shadow-[0_40px_60px_-20px_rgba(10,12,40,.7),0_0_0_1px_rgba(255,255,255,.18)_inset]">
+      <span className="absolute left-1/2 top-[11px] z-10 h-[14px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
       {/* eslint-disable-next-line @next/next/no-img-element -- real screenshots of the app, already optimised */}
-      <img src={src} alt={alt} width={390} height={844} loading="lazy" decoding="async" className="block aspect-[390/844] w-full rounded-[1.75rem] object-cover object-top" />
-    </div>
-  );
-}
-
-/** Soft white rings in the corner of a card, like a sticker on the background. */
-function Rings({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden className={`pointer-events-none absolute ${className}`}>
-      <span className="absolute inset-0 rounded-full border-[26px] border-white/90" />
-      <span className="absolute inset-[38%] rounded-full bg-white/10" />
+      <img src={src} alt="" width={390} height={844} loading="lazy" decoding="async" className="block aspect-[390/844] w-full rounded-[1.75rem] object-cover object-top" />
     </span>
   );
 }
 
-type Card = { title: string; tone: string; phone?: { src: string; alt: string; tilt?: number }; mascot?: boolean; rings: string; layout: "top" | "side" };
+/** The gap between the cards, in px. The panorama's maths depends on it. */
+const GAP = 16;
 
-const CARDS: Card[] = [
-  { title: "Meet Maxxe, your website designer.", tone: "from-[#2563eb] to-[#1e40af]", mascot: true, rings: "-right-28 -bottom-24 size-64", layout: "top" },
-  { title: "Tell Maxxe about your business.", tone: "from-[#4f46e5] to-[#3730a3]", phone: { src: "/home/app-chat.webp", alt: "Chatting with Maxxe in the app" }, rings: "-left-24 -bottom-24 size-60", layout: "top" },
-  { title: "Your idea becomes a website in minutes.", tone: "from-[#6d28d9] to-[#4c1d95]", phone: { src: "/home/app-site.webp", alt: "A website Maxxe made, on a phone", tilt: 9 }, rings: "-left-20 -bottom-20 size-56", layout: "side" },
-  { title: "Change anything, just by asking.", tone: "from-[#2563eb] to-[#4338ca]", phone: { src: "/home/app-thread.webp", alt: "Maxxe showing new looks in the chat" }, rings: "-right-24 -bottom-24 size-56", layout: "top" },
-  { title: "Edit on your phone. Publish in one tap.", tone: "from-[#0ea5e9] to-[#1d4ed8]", phone: { src: "/home/app-editor.webp", alt: "The website editor on a phone", tilt: -8 }, rings: "-left-20 -bottom-20 size-56", layout: "side" },
-  { title: "See who's on your website, live.", tone: "from-[#1e293b] to-[#0b1020]", phone: { src: "/home/app-dash.webp", alt: "The dashboard with the live visitors globe" }, rings: "-left-16 -bottom-16 size-52", layout: "top" },
+/**
+ * Something placed on the panorama rather than in one card, so it can cross from one card
+ * into the next. `x` is where its left edge sits, counted in card widths from the first
+ * card's left edge (gaps included); `y` and `w` are percentages of a card's height and width.
+ */
+type Piece = { key: string; x: number; y: number; w: number; tilt?: number; z?: number; float?: boolean; node: ReactNode };
+
+const PIECES: Piece[] = [
+  // Soft white rings that run across the joins
+  { key: "ring-a", x: 0.5, y: 46, w: 84, node: <Ring /> },
+  { key: "ring-b", x: 1.7, y: 80, w: 60, node: <Ring thin /> },
+  { key: "ring-c", x: 2.66, y: 74, w: 66, node: <Ring /> },
+  // Card 2's chat, with Maxxe leaning on it from card 1
+  { key: "chat", x: 1.3, y: 30, w: 64, tilt: 5, z: 1, node: <Phone src="/home/app-chat.webp" /> },
+  { key: "maxxe", x: 0.3, y: 33, w: 120, z: 2, float: true, node: <Mascot /> },
+  // A finished website swinging out of card 3 into card 4
+  { key: "dash", x: 3.36, y: 47, w: 60, tilt: -9, z: 1, node: <Phone src="/home/app-dash.webp" /> },
+  { key: "site", x: 2.42, y: 36, w: 76, tilt: 11, z: 2, node: <Phone src="/home/app-site.webp" /> },
 ];
 
-function Shot({ c }: { c: Card }) {
+const CARDS = [
+  { title: "Meet Maxxe, your website designer.", sr: "Maxxe, the friendly ghost with a blue cap, holding a laptop." },
+  { title: "Just say what you want.", sr: "A chat with Maxxe on a phone." },
+  { title: "Your website, ready in minutes.", sr: "A website Maxxe made, shown on a phone." },
+  { title: "See who's visiting, live.", sr: "The dashboard with a live globe of visitors." },
+];
+
+function Ring({ thin }: { thin?: boolean }) {
   return (
-    <li className={`group relative flex aspect-[9/16] w-[72vw] max-w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-[30px] bg-gradient-to-br p-6 text-white shadow-[0_30px_60px_-30px_rgba(30,41,99,.6)] ring-1 ring-black/5 transition duration-500 hover:-translate-y-1.5 sm:w-[270px] ${c.tone}`}>
-      <Rings className={c.rings} />
-      <p className={`relative z-20 text-balance font-semibold leading-[1.12] tracking-[-0.03em] ${c.layout === "side" ? "max-w-[62%] text-[1.55rem]" : "text-center text-[1.35rem]"}`}>{c.title}</p>
-      {c.mascot ? (
-        <div className="emp-host relative mt-auto flex flex-1 items-end justify-center">
-          <span aria-hidden className="absolute bottom-[12%] left-1/2 size-[75%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.35),transparent)] blur-xl" />
-          <EmployeeAvatar id="maxxe" mood="happy" className="relative -mb-4 w-[108%] max-w-none transition duration-500 group-hover:-translate-y-2" />
-        </div>
-      ) : c.layout === "side" ? (
-        <div className="absolute -bottom-28 -right-10 w-[70%] transition duration-500 group-hover:-translate-y-2">
-          <Phone {...c.phone!} className="w-full" />
-        </div>
-      ) : (
-        <div className="relative mt-5 flex flex-1 justify-center">
-          <div className="absolute top-0 w-[82%] transition duration-500 group-hover:-translate-y-2">
-            <Phone {...c.phone!} className="w-full" />
-          </div>
-        </div>
-      )}
+    <span className="relative block aspect-square w-full">
+      <span className={`absolute inset-0 rounded-full border-white/85 ${thin ? "border-[18px]" : "border-[28px]"}`} />
+      <span className="absolute inset-[30%] rounded-full bg-white/[.07]" />
+    </span>
+  );
+}
+
+function Mascot() {
+  return (
+    <span className="emp-host relative block">
+      <span className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.4),transparent)] blur-2xl" />
+      <EmployeeAvatar id="maxxe" mood="happy" className="relative w-full" />
+    </span>
+  );
+}
+
+/** One card of the panorama: its slice of the shared background, every piece that reaches it, and its headline. */
+function Panel({ i, title, sr }: { i: number; title: string; sr: string }) {
+  const at = (x: number) => `calc(${(x - i) * 100}% + ${(x - i) * GAP}px)`;
+  return (
+    <li className="relative aspect-[9/16] w-[72vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[30px] text-white shadow-[0_30px_60px_-30px_rgba(30,41,99,.65)] sm:w-[270px] lg:w-auto lg:max-w-none">
+      {/* This card's slice of one long background */}
+      <span aria-hidden className="absolute inset-y-0" style={{ left: at(0), width: `calc(400% + ${3 * GAP}px)` }}>
+        <span className="absolute inset-0 bg-[linear-gradient(100deg,#1d4ed8_0%,#2563eb_22%,#4f46e5_45%,#6d28d9_66%,#312e81_84%,#0f172a_100%)]" />
+        <span className="absolute inset-0 bg-[radial-gradient(18%_40%_at_14%_78%,rgba(255,255,255,.22),transparent_70%),radial-gradient(16%_36%_at_60%_20%,rgba(244,114,182,.25),transparent_70%),radial-gradient(18%_45%_at_92%_75%,rgba(56,189,248,.28),transparent_70%)]" />
+        <span className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.1)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,transparent,#000_60%)]" />
+      </span>
+      {PIECES.map((p) => (
+        <span key={p.key} aria-hidden className={`pointer-events-none absolute block ${p.float ? "hero-mascot" : ""}`} style={{ left: at(p.x), top: `${p.y}%`, width: `${p.w}%`, zIndex: p.z, transform: p.tilt ? `rotate(${p.tilt}deg)` : undefined }}>
+          {p.node}
+        </span>
+      ))}
+      <p className="relative z-10 p-6 text-balance text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.03em] [text-shadow:0_2px_16px_rgba(15,23,42,.25)]">{title}</p>
+      <span className="sr-only">{sr}</span>
     </li>
   );
 }
@@ -106,10 +130,10 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
       </div>
 
       {/* Tall cards with real screenshots, swipe on a phone */}
-      <div className="mx-auto max-w-[1400px] py-10 sm:py-14">
+      <div className="mx-auto max-w-6xl py-10 sm:py-14 lg:px-8">
         <h2 className="sr-only">See Maxxe in action</h2>
-        <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 pt-2 [scrollbar-width:none] sm:scroll-px-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
-          {CARDS.map((c) => <Shot key={c.title} c={c} />)}
+        <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 pt-2 [scrollbar-width:none] sm:scroll-px-8 sm:px-8 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+          {CARDS.map((c, i) => <Panel key={c.title} i={i} {...c} />)}
         </ul>
       </div>
     </section>
