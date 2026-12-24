@@ -1,7 +1,7 @@
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Box, Eye, LayoutTemplate, SearchX, Star } from "lucide-react";
+import { Box, Eye, Heart, LayoutTemplate, SearchX, Star } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
@@ -99,6 +99,11 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
               <article key={tpl.id} className="group">
                 <Link href={`/app/templates/${tpl.id}`} className="relative block overflow-hidden rounded-2xl bg-panel ring-1 ring-black/[.07] shadow-[0_2px_6px_rgba(17,17,24,.04)] dark:ring-white/10 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-24px_rgba(17,17,24,.4)]" aria-label={`Preview ${tpl.name}`}>
                   <Thumbnail aspect={0.75} scroll><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
+                  {tpl.staffPick && (
+                    <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,#2563eb,#6366f1)] px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,.7)]">
+                      <Heart className="size-3 fill-current" />Staff favourite
+                    </span>
+                  )}
                   {tpl.immersive ? (
                     <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[11.5px] font-semibold text-white shadow-sm backdrop-blur">
                       <Box className="size-3" />3D

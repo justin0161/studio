@@ -10,6 +10,17 @@ import { sig } from "./templates-signature";
 const tag = { cube: "3d cube", helix: "3d spiral", stack: "3d cards", wall: "3d wall" } as const;
 
 export const SPACE_TEMPLATES: Template[] = [
+  // ------------------------------------------------------------ staff favourite: laid out like the Maxxe homepage
+  { ...sig("brightline", "Brightline", "tech", "Bright app-launch layout", "bold", "gradient", ["#2563eb", "#ffffff", "#0b1020"], ["inter", "inter"], "lg",
+    ["about", "contact"], "Manchester", ["app", "startup", "software", "launch", "staff favourite", tag.stack],
+    ["Turn your idea into results in minutes", "One bright, simple app for bookings, payments and customers. Free to start, and it works on any phone, tablet or computer."],
+    { space: { variant: "stack", eyebrow: "See it in action", heading: "Four steps, one simple app", text: "Scroll through the deck. Each card is one step from idea to done.", cta: true, items: [
+      ["Just ask", "Tell us what you need in a sentence, and we set it up for you.", "1551434678-e076c223a692"],
+      ["Watch it work", "Everything comes together in front of you, ready in a minute or two.", "1460925895917-afdab827c52f"],
+      ["Change anything", "Ask for a new look or a new detail and see it straight away.", "1522071820081-009f0129c71c"],
+      ["Go live", "One tap and you're open for business, on every screen.", "1519389950473-47ba0277781c"],
+    ] } }), staffPick: true },
+
   // ------------------------------------------------------------ turning cube
   sig("prism-studio", "Prism", "creative", "Turning 3D cube studio", "bold", "gradient", ["#f25f3a", "#0d0d10", "#f2efe9"], ["unbounded", "inter"], "sm",
     ["services", "about", "contact"], "Glasgow", ["design studio", "branding", tag.cube],

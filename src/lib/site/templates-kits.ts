@@ -5,6 +5,7 @@
 export type KitRow = [header: string, footer: string, buttons: string, cards: string, headings: string, features: string, proof: string, mood: string, hero: string];
 
 export const THEME_KITS: Record<string, KitRow> = {
+  "brightline": ["floating", "band", "pill", "raised", "normal", "bento", "cards", "clean", "gradient"],
   "prism-studio": ["minimal", "minimal", "offset", "flat", "upper", "bento", "cards", "dark", "gradient"],
   "cornerstone-build": ["centered", "columns", "offset", "flat", "normal", "bento", "spotlight", "dark", "split"],
   "habitat-homes": ["minimal", "minimal", "outline", "flat", "normal", "list", "cards", "dark", "zoom"],

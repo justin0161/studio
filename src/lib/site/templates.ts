@@ -78,6 +78,8 @@ export type Template = {
   heroPhoto?: string;
   /** One of the best few in its category, shown first and badged "Top pick". */
   topPick?: boolean;
+  /** Our own favourite, badged "Staff favourite" and shown before everything else. */
+  staffPick?: boolean;
 };
 
 /** Photos are library photo ids (see photos.ts), so every one has been checked by eye. */
@@ -188,7 +190,7 @@ function markTopPicks(all: Template[]): void {
 function assemble(): Template[] {
   const all = HANDMADE_TEMPLATES;
   markTopPicks(all);
-  return all.map((t, i) => [t, i] as const).sort((a, b) => Number(!a[0].topPick) - Number(!b[0].topPick) || a[1] - b[1]).map(([t]) => t);
+  return all.map((t, i) => [t, i] as const).sort((a, b) => Number(!a[0].staffPick) - Number(!b[0].staffPick) || Number(!a[0].topPick) - Number(!b[0].topPick) || a[1] - b[1]).map(([t]) => t);
 }
 
 /** Every theme, in gallery order. */
