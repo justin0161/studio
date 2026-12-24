@@ -7,17 +7,24 @@ import { ONE_WEBSITE, TEAM_ON } from "@/lib/features";
 export type PlanFeature = { text: string; soon?: boolean };
 
 export const PLAN_FEATURES: Record<string, PlanFeature[]> = {
-  free: [{ text: "1 website at a time" }, { text: "Free yourname.caspa.website address" }, { text: "3 AI generations a month" }, { text: "Every app, including workflows" }, { text: "2,000 visits a month" }, { text: "Maxxe branding" }],
-  starter: [{ text: "1 website at a time" }, { text: "Your own domain", soon: true }, { text: "No Maxxe branding" }, { text: "20 AI generations a month" }, { text: "Every app, including workflows" }, { text: "25,000 visits a month" }, { text: "Email support" }],
-  business: [{ text: "Your AI team: 7 AI employees" }, { text: "3 websites at a time" }, { text: "Your own domains", soon: true }, { text: "Every app: bookings, events and more" }, { text: "60 AI generations a month" }, { text: "100,000 visits a month" }, { text: "3 team members", soon: true }, { text: "Priority email support" }],
-  agency: [{ text: "Your AI team: 7 AI employees" }, { text: "25 client websites at a time" }, { text: "Extra websites $5 each", soon: true }, { text: "White-label branding", soon: true }, { text: "Client handover tools", soon: true }, { text: "300 AI generations a month, shared" }, { text: "500,000 visits a month, shared" }, { text: "10 team members", soon: true }],
-  enterprise: [{ text: "Custom website and visit limits" }, { text: "Unlimited team members", soon: true }, { text: "Dedicated support" }, { text: "Custom contract and invoicing" }],
-  // Retired, but still shown to workspaces that are on it.
-  pro: [{ text: "5 websites at a time" }, { text: "Custom domains", soon: true }, { text: "Every app" }, { text: "Remove Maxxe branding" }],
+  free: [{ text: "1 website" }, { text: "Free web address: yourname.caspa.website" }, { text: "Maxxe builds and edits it for you" }, { text: "Every app included" }, { text: "3 AI requests a month" }, { text: "Up to 2,000 visits a month" }, { text: "Small Maxxe badge on your site" }],
+  starter: [{ text: "Everything in Free" }, { text: "Your own domain name", soon: true }, { text: "No Maxxe badge" }, { text: "20 AI requests a month" }, { text: "Up to 25,000 visits a month" }, { text: "Email support" }],
+  business: [{ text: "Everything in Starter" }, { text: "Up to 3 websites" }, { text: "60 AI requests a month" }, { text: "Up to 100,000 visits a month" }, { text: "Priority support" }],
+  // No longer on sale, but still shown to workspaces that are on them.
+  agency: [{ text: "25 client websites at a time" }, { text: "Every app" }, { text: "300 AI requests a month, shared" }],
+  enterprise: [{ text: "Custom website and visit limits" }, { text: "Dedicated support" }, { text: "Custom contract and invoicing" }],
+  pro: [{ text: "5 websites at a time" }, { text: "Every app" }, { text: "No Maxxe badge" }],
 };
 
 /** The plan highlighted on the pricing cards. */
 export const FEATURED_PLAN = "starter";
+
+/** What each plan is for, in one line under its name. */
+export const PLAN_FOR: Record<string, string> = {
+  free: "Try it and get online today",
+  starter: "For your business, on your own name",
+  business: "For growing businesses that want it all",
+};
 
 /** Plans priced by conversation go to the enquiry form instead of checkout. */
 export const ENTERPRISE_HREF = "/enterprise";
@@ -32,14 +39,14 @@ export function planFeatures(p: PricedPlan): PlanFeature[] {
     .map((f) => (ONE_WEBSITE && /^\d+ (client )?websites at a time$/.test(f.text) ? { text: "1 website at a time" } : f));
 }
 
-/** Plan prices are stored in cents and shown in US dollars. */
-export function usd(cents: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+/** Plan prices are stored in pence and shown in pounds. */
+export function gbp(pence: number) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: pence % 100 ? 2 : 0 }).format(pence / 100);
 }
 
-/** "$99", "$0" or "Custom" for plans priced by conversation. */
+/** "£12", "£0" or "Custom" for plans priced by conversation. */
 export function planPrice(p: PricedPlan) {
-  return p.custom_pricing ? "Custom" : usd(p.price_pennies);
+  return p.custom_pricing ? "Custom" : gbp(p.price_pennies);
 }
 
 /** How many months paying yearly saves, rounded (0 when it saves nothing). */
@@ -48,12 +55,12 @@ export function freeMonths(p: PricedPlan) {
   return Math.max(0, Math.round(12 - p.price_yearly_pennies / p.price_pennies));
 }
 
-/** "$290", or null when a plan has no yearly price. */
+/** "£120", or null when a plan has no yearly price. */
 export function yearlyPrice(p: PricedPlan) {
-  return p.custom_pricing || !p.price_yearly_pennies ? null : usd(p.price_yearly_pennies);
+  return p.custom_pricing || !p.price_yearly_pennies ? null : gbp(p.price_yearly_pennies);
 }
 
-/** "or $290 a year (2 months free)", or null when a plan has no yearly price. */
+/** "or £120 a year (2 months free)", or null when a plan has no yearly price. */
 export function yearlyNote(p: PricedPlan) {
   const y = yearlyPrice(p);
   if (!y) return null;

@@ -16,7 +16,7 @@ import { generateDemoSite } from "@/lib/site/demo-generator";
 import { TEMPLATES, buildTemplate, industryOf } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
-import { ENTERPRISE_HREF, FEATURED_PLAN, freeMonths, planFeatures } from "@/lib/pricing";
+import { ENTERPRISE_HREF, FEATURED_PLAN, PLAN_FOR, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { APPS } from "@/lib/apps/catalog";
 import { Logo } from "@/components/ui";
@@ -321,14 +321,15 @@ export default async function Home() {
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.8rem]">Start free. Grow when you&apos;re ready.</h2>
             <div className="mt-8 flex justify-center"><BillingPeriodSwitch id="home" bestSaving={Math.max(0, ...(plans ?? []).map(freeMonths))} /></div>
           </div>
-          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="mx-auto mt-16 grid max-w-5xl gap-4 md:grid-cols-3">
             {(plans ?? []).map((p) => {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(37,99,235,.7)] xl:-my-4 xl:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(37,99,235,.7)] md:-my-4 md:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f172a]">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
+                  {PLAN_FOR[p.id] && <p className={`mt-1 text-[13.5px] ${hot ? "text-white/60" : "text-ink-3"}`}>{PLAN_FOR[p.id]}</p>}
                   <PlanPrice plan={p} className="mt-6 text-[2.6rem] font-semibold leading-none tracking-[-0.04em]"
                     unitClass={hot ? "text-white/50" : "text-ink-3"} noteClass={hot ? "text-white/55" : "text-ink-3"} />
                   {custom && <p className="mt-2 text-[13px] text-ink-3">Priced for your needs</p>}
@@ -347,7 +348,7 @@ export default async function Home() {
               );
             })}
           </div>
-          <p className="mt-8 text-center text-sm text-ink-3">Prices in US dollars. Paid plans are coming soon, so everyone can start on the free plan today. Features marked “Soon” are on the way. Visitor numbers are a guide: we’ll get in touch before anything changes, and your site stays online.</p>
+          <p className="mt-8 text-center text-sm text-ink-3">Prices in pounds. Paid plans are coming soon, so everyone starts free today. “Soon” means on the way. Visit limits are a guide: we’ll talk to you first, and your site stays online.</p>
         </div>
       </section>
 

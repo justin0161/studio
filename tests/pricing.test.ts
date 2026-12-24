@@ -1,21 +1,21 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FEATURED_PLAN, PLAN_FEATURES, planFeatures, freeMonths, planPrice, usd, yearlyNote } from "@/lib/pricing";
+import { FEATURED_PLAN, PLAN_FEATURES, planFeatures, freeMonths, planPrice, gbp, yearlyNote } from "@/lib/pricing";
 import { APPS, appIncluded, appLevel, appPlanName, appPrice } from "@/lib/apps/catalog";
 
 describe("pricing", () => {
-  it("shows prices in US dollars", () => {
-    expect(usd(1900)).toBe("$19");
-    expect(usd(14900)).toBe("$149");
-    expect(usd(0)).toBe("$0");
+  it("shows prices in pounds", () => {
+    expect(gbp(1200)).toBe("£12");
+    expect(gbp(2900)).toBe("£29");
+    expect(gbp(0)).toBe("£0");
     expect(planPrice({ id: "enterprise", price_pennies: 0, custom_pricing: true })).toBe("Custom");
   });
 
   it("shows the yearly price and the months saved", () => {
-    expect(yearlyNote({ id: "starter", price_pennies: 2900, price_yearly_pennies: 29000 })).toBe("or $290 a year (2 months free)");
-    expect(yearlyNote({ id: "business", price_pennies: 9900, price_yearly_pennies: 99000 })).toBe("or $990 a year (2 months free)");
-    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 11000 })).toBe("or $110 a year (1 month free)");
-    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 12000 })).toBe("or $120 a year");
+    expect(yearlyNote({ id: "starter", price_pennies: 2900, price_yearly_pennies: 29000 })).toBe("or £290 a year (2 months free)");
+    expect(yearlyNote({ id: "business", price_pennies: 9900, price_yearly_pennies: 99000 })).toBe("or £990 a year (2 months free)");
+    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 11000 })).toBe("or £110 a year (1 month free)");
+    expect(yearlyNote({ id: "x", price_pennies: 1000, price_yearly_pennies: 12000 })).toBe("or £120 a year");
     expect(freeMonths({ id: "business", price_pennies: 9900, price_yearly_pennies: 99000 })).toBe(2);
     expect(yearlyNote({ id: "free", price_pennies: 0, price_yearly_pennies: null })).toBeNull();
     expect(yearlyNote({ id: "enterprise", price_pennies: 0, custom_pricing: true, price_yearly_pennies: 100 })).toBeNull();
@@ -24,6 +24,13 @@ describe("pricing", () => {
   it("has features for every plan, and highlights a real one", () => {
     for (const id of ["free", "starter", "business", "agency", "enterprise", "pro"]) expect(PLAN_FEATURES[id]?.length).toBeGreaterThan(2);
     expect(PLAN_FEATURES[FEATURED_PLAN]).toBeDefined();
+  });
+
+  it("sells three simple plans in pounds", () => {
+    const sql = readFileSync("supabase/migrations/20261224000002_pricing_gbp.sql", "utf8");
+    expect(sql).toMatch(/price_pennies = 1200, price_yearly_pennies = 12000, currency = 'gbp'[\s\S]*where id = 'starter'/);
+    expect(sql).toMatch(/price_pennies = 2900, price_yearly_pennies = 29000, currency = 'gbp'[\s\S]*where id = 'business'/);
+    expect(sql).toMatch(/set active = false[\s\S]*'agency', 'enterprise'/);
   });
 
   it("only flags features as ready when they are built", () => {

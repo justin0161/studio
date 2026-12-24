@@ -6,7 +6,7 @@ import { adminPanelAccess, maskEmail, maskName } from "@/lib/admin/page-access";
 import { getContext, type Plan } from "@/lib/data";
 import { aiLive } from "@/lib/config";
 import { daysAgo, formatDate, timeAgo } from "@/lib/utils";
-import { usd } from "@/lib/pricing";
+import { gbp } from "@/lib/pricing";
 import { AdminToggle, AiSettingsForm, PlanEditor, WorkspacePlanSelect } from "./AdminControls";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -45,7 +45,7 @@ export default async function AdminPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Users" value={o.users ?? 0} hint={`${o.new_users_30d ?? 0} new in 30 days`} />
         <Stat label="Active subscribers" value={o.active_subscriptions ?? 0} hint={`${o.free_workspaces ?? 0} free workspaces`} />
-        <Stat label="Monthly recurring revenue" value={usd(o.mrr_pennies ?? 0)} hint="From verified Stripe subscriptions" />
+        <Stat label="Monthly recurring revenue" value={gbp(o.mrr_pennies ?? 0)} hint="From verified Stripe subscriptions" />
         <Stat label="Published websites" value={o.published_sites ?? 0} hint={`${o.sites ?? 0} websites in total`} />
         <Stat label="AI requests (30d)" value={o.ai_requests_30d ?? 0} hint={`${tokens.toLocaleString("en-GB")} tokens`} />
         <Stat label="AI cost (30d)" value={`$${Number(o.ai_cost_usd_30d ?? 0).toFixed(2)}`} hint={aiLive() ? "Live Claude usage" : "Demo mode, no AI cost"} />
