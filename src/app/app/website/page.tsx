@@ -9,6 +9,8 @@ import { cn, daysAgo, timeAgo } from "@/lib/utils";
 import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { StatsBoard } from "@/components/app/website/StatsBoard";
+import { LiveGlobe } from "@/components/app/website/LiveGlobe";
+import { summariseLive, type ViewRow } from "@/lib/analytics/live";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { MaxxeStart } from "@/components/app/website/MaxxeStart";
 import { appById } from "@/lib/apps/catalog";
@@ -51,7 +53,7 @@ export default async function WebsiteHome() {
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, leads30Q] = await Promise.all([
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, leads30Q, liveQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -60,7 +62,9 @@ export default async function WebsiteHome() {
     supabase.from("domains").select("hostname,status").eq("site_id", id),
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("leads").select("created_at").eq("site_id", id).gte("created_at", daysAgo(30).toISOString()).limit(5000),
+    supabase.from("page_views").select("visitor_hash,path,device,country,city,lat,lng,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString()).order("created_at", { ascending: false }).limit(5000),
   ]);
+  const liveNow = summariseLive((liveQ.data ?? []) as ViewRow[]);
 
   const doc = normalizeDoc(siteQ.data?.draft);
   const live = current.status === "published";
@@ -175,12 +179,14 @@ export default async function WebsiteHome() {
         </Link>
       </header>
 
-      {/* How it's doing: three numbers, each with its own little chart */}
-      <div className="mt-5 sm:mt-6">
+      {/* Live now beside how it's doing: three compact numbers, each with its own little chart */}
+      <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* Live now: who's on the website this minute, on a spinning globe */}
+        {!ext && <LiveGlobe siteId={id} live={live} initial={liveNow} />}
         <StatsBoard period="last 30 days" cells={[
           { id: "today", label: "Visitors today", icon: "today", tint: "#8b5cf6", value: todayVisitors, href: "/app/analytics",
             foot: todayVisitors ? (todayVisitors === 1 ? "Person on your website today" : "People on your website today") : live ? "Share your link to bring people in" : "Counts start once it's online",
-            bars: hourly, span: ["Midnight", "Now"], marks: hourly.map((_, h) => `${String(h).padStart(2, "0")}:00`), unit: ["visitor", "visitors"], badge: live ? { text: "Live", pulse: true } : undefined },
+            bars: hourly, span: ["Midnight", "Now"], marks: hourly.map((_, h) => `${String(h).padStart(2, "0")}:00`), unit: ["visitor", "visitors"], },
           { id: "visitors", label: "Visitors this month", icon: "visitors", tint: "#2563eb", value: visitors, href: "/app/analytics",
             foot: visitors ? `About ${nf(Math.round(visitors / 30 * 10) / 10)} a day on average` : "No visitors yet", delta: delta(visitors, prevVisitors),
             bars: [...days.values()].map((d) => d.visitors.size), span: ["30 days ago", "Today"], marks: dayMarks, unit: ["visitor", "visitors"] },

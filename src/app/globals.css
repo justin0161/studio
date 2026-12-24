@@ -801,29 +801,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 /* A note Morgan found for you: lifted, straightened and glowing. */
 .sticky-note.note-found { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 0 0 0 3px #60a5fa, 0 18px 40px -14px rgba(90, 72, 224, .55); }
 
-/* Maxxe glows like an LED strip: several colours at once, flowing round and melting into each other.
-   Three copies of the picture each run slowly through the whole rainbow, a third of the way apart.
-   The two on top are seen only through soft bands that keep sliding (one sideways, one up and down,
-   at different speeds), so the colours drift across Maxxe and blend where they meet.
-   The white body stays white; only the outline, cap, eyes and brows take the colour. */
-@keyframes maxxe-spin { from { filter: hue-rotate(0deg) saturate(1.15); } to { filter: hue-rotate(360deg) saturate(1.15); } }
-@keyframes maxxe-flow-x { from { -webkit-mask-position: 0% 0; mask-position: 0% 0; } to { -webkit-mask-position: 200% 0; mask-position: 200% 0; } }
-@keyframes maxxe-flow-y { from { -webkit-mask-position: 0 0%; mask-position: 0 0%; } to { -webkit-mask-position: 0 200%; mask-position: 0 200%; } }
-[data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation: maxxe-spin 18s linear infinite; will-change: filter; }
-[data-emp="maxxe"] .emp-hue-next, [data-emp="caspa"] .emp-hue-next {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 45%, transparent 75%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 45%, transparent 75%, transparent 100%);
-  -webkit-mask-size: 200% 100%; mask-size: 200% 100%; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
-  animation: maxxe-spin 18s linear infinite -6s, maxxe-flow-x 7s linear infinite;
-}
-[data-emp="maxxe"] .emp-hue-third, [data-emp="caspa"] .emp-hue-third {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%, transparent 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 35%, transparent 70%, transparent 100%);
-  -webkit-mask-size: 100% 200%; mask-size: 100% 200%; -webkit-mask-repeat: repeat-y; mask-repeat: repeat-y;
-  animation: maxxe-spin 18s linear infinite -12s, maxxe-flow-y 11s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-emp="maxxe"] .emp-hue, [data-emp="caspa"] .emp-hue { animation: none; }
-  [data-emp="maxxe"] .emp-hue-next, [data-emp="caspa"] .emp-hue-next, [data-emp="maxxe"] .emp-hue-third, [data-emp="caspa"] .emp-hue-third { display: none; }
-}
+/* Maxxe keeps the brand colours: the cap stays the same blue as the logo, with no colour cycling. */
 
 /* Maxxe building and changing websites in the chat */
 @keyframes chat-burst { 0% { transform: translate(-50%, -50%) scale(.4) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1) rotate(var(--br)); opacity: 0; } }
