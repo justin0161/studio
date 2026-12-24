@@ -80,19 +80,6 @@ function Panel({ i, title, sr, children }: { i: number; title: string; sr?: stri
   );
 }
 
-/** The Maxxe M, drawn as shapes so it stays sharp at any size: two legs and the folded ribbon between them. */
-function BrandM({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 120 96" className={className} aria-label="Maxxe" role="img">
-      <path d="M78 0h40L64 74 44 52z" fill="#3b82f6" />
-      <path d="M0 12 30 34v62H0z" fill="#2557d6" />
-      <path d="M120 12 90 34v62h30z" fill="#2557d6" />
-      <path d="M0 0h40l38 46-14 28z" fill="#60a5fa" />
-      <path d="M64 74 78 46l12-12v14z" fill="#1d4ed8" opacity=".55" />
-    </svg>
-  );
-}
-
 
 /** A tilted wall of real screenshots (the app, and a website Maxxe made) behind the header's blue wash. */
 function ScreenWall() {
@@ -137,24 +124,18 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_80%_20%,rgba(147,197,253,.35),transparent_70%),radial-gradient(35%_60%_at_100%_100%,rgba(139,92,246,.35),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
-        {/* Maxxe, floating on the right with a hello */}
-        <div aria-hidden className="emp-host pointer-events-none absolute bottom-6 right-[3%] hidden w-[230px] xl:block 2xl:right-[8%]">
-          <span className="absolute -left-24 top-2 rounded-2xl rounded-br-md bg-white px-3.5 py-2.5 text-[13.5px] font-semibold leading-snug text-[#0f172a] shadow-[0_18px_36px_-14px_rgba(2,6,23,.55)]">Hi! Tell me about<br />your business 👋</span>
-          <span className="block animate-[maxxe-bob_5s_ease-in-out_infinite] motion-reduce:animate-none">
-            <EmployeeAvatar id="maxxe" mood="happy" className="w-full drop-shadow-[0_30px_30px_rgba(2,6,23,.45)]" />
-          </span>
-        </div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)] xl:pe-56">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
           {/* The app icon: glossy, with a slowly cycling LED rim and the M inside */}
-          <span className="app-icon-rim relative mx-auto grid size-32 shrink-0 place-items-center rounded-[2rem] p-[3px] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-36 md:mx-0 md:size-40">
-            <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
+          <span className="app-icon-rim relative mx-auto grid size-[88px] shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-36 md:mx-0 md:size-40">
+            <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(1.4rem-3px)] sm:rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
               <span aria-hidden className="absolute inset-x-[14%] bottom-[8%] h-[24%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.28),transparent)]" />
-              <BrandM className="relative w-[64%] drop-shadow-[0_10px_14px_rgba(37,99,235,.35)]" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- the app's own M logo, the same file the app uses */}
+              <img src="/maxxe-mark.png" alt="Maxxe" width={128} height={128} draggable={false} className="relative w-[66%] select-none object-contain drop-shadow-[0_10px_14px_rgba(37,99,235,.3)]" />
             </span>
           </span>
           <div className="text-center md:text-start">
-            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">Maxxe: AI Website Builder <span className="text-white/75">and Management Suite</span></h1>
+            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="text-white/75 sm:block">and Management Suite</span></h1>
             <p className="mt-2 text-[1.15rem] font-semibold text-white/90 sm:text-[1.4rem]">Turn your idea into a website in minutes.</p>
             <p className="mt-2 text-[14.5px] text-white/70">Free to start · No card needed · Works on any phone, tablet or computer</p>
             <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>

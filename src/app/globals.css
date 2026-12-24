@@ -1035,4 +1035,3 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 /* Everything in the hero sits in front of the background Maxxe. */
 .hero-mascot-layer ~ :not(.absolute):not(.fixed) { position: relative; z-index: 1; }
 
-@keyframes maxxe-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
