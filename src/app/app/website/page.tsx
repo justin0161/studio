@@ -166,8 +166,22 @@ export default async function WebsiteHome() {
         </Link>
       </header>
 
+      {/* Today's tip from Maxxe, first thing on the page */}
+      <section aria-label="Tip of the day" className="relative mt-5 overflow-hidden rounded-[20px] bg-[linear-gradient(110deg,#1e40af,#2563eb_50%,#6366f1)] text-white shadow-[0_14px_34px_-18px_rgba(37,99,235,.8)] sm:mt-6">
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.13)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,#000,transparent_60%)]" />
+        <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-48 rounded-full bg-white/10" />
+        <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-inset ring-white/25 backdrop-blur"><Lightbulb className="size-5 text-amber-200" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-white/70">Tip of the day</p>
+            <p className="mt-0.5 text-[14.5px] font-medium leading-snug sm:text-[15px]">{tip.text}</p>
+          </div>
+          <a href={tipHref} className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-accent shadow-sm transition hover:gap-2 hover:shadow-md sm:w-auto">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
+        </div>
+      </section>
+
       {/* Live now beside how it's doing: three compact numbers, each with its own little chart */}
-      <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Live now: who's on the website this minute, on a spinning globe */}
         {!ext && <LiveGlobe siteId={id} live={live} initial={liveNow} />}
         <StatsBoard period="last 30 days" cells={[
@@ -183,7 +197,7 @@ export default async function WebsiteHome() {
         ]} />
       </div>
 
-      {/* Bento: the website, the next step, shortcuts, enquiries and today's tip */}
+      {/* Bento: the website, the next step, shortcuts and enquiries */}
       <div className="mt-4 grid gap-4 sm:mt-5 lg:grid-cols-12">
         {/* The website */}
         <section aria-label="Your website" className="flex flex-col overflow-hidden rounded-[22px] border border-line bg-panel lg:col-span-7">
@@ -248,18 +262,6 @@ export default async function WebsiteHome() {
           ))}
         </section>
 
-        {/* Today's tip, from Maxxe */}
-        <section aria-label="Tip of the day" className="emp-host relative flex-1 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1e40af,#2563eb_55%,#3b82f6)] p-5 text-white">
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,#000,transparent_70%)]" />
-          <div className="relative flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.1em] text-white/70"><Lightbulb className="size-3.5" />Tip of the day</p>
-              <p className="mt-2 text-[15px] font-medium leading-snug">{tip.text}</p>
-              <a href={tipHref} className="mt-3 inline-flex h-8 items-center gap-1 rounded-full bg-white/15 px-3 text-[12.5px] font-semibold text-white ring-1 ring-inset ring-white/20 transition hover:bg-white/25">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
-            </div>
-            <EmployeeAvatar id="maxxe" mood="happy" className="-mb-6 -me-2 size-24 shrink-0" />
-          </div>
-        </section>
         </div>
 
         {/* Latest enquiries */}
