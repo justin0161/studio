@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { greetingFor } from "@/lib/maxxe/greetings";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 import { canEdit } from "@/lib/data";
 import { SitePreview, CopyLink, ProgressRing } from "@/components/app/website/MaxxeBits";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -31,18 +33,6 @@ const TIPS = [
   { text: "Write a short blog post answering a question customers often ask.", cta: "Write a post", href: "/app/blog" },
   { text: "Check your website on your phone. Most visitors will see it there first.", cta: "Preview it", href: "visit" },
 ] as const;
-
-function Panel({ title, icon: Icon, href, cta, children }: { title: string; icon: typeof Inbox; href: string; cta: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col rounded-[22px] bg-panel shadow-card ring-1 ring-line">
-      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
-        <h2 className="flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.01em]"><Icon className="size-4 text-ink-3" />{title}</h2>
-        <Link href={href} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-3 transition hover:text-ink">{cta}<ArrowRight className="size-3.5" /></Link>
-      </div>
-      <div className="flex-1 px-2 pb-2">{children}</div>
-    </section>
-  );
-}
 
 /** My website: your websites, how they're doing, and what's waiting for you. */
 export default async function WebsiteHome() {
@@ -62,7 +52,7 @@ export default async function WebsiteHome() {
     supabase.from("domains").select("hostname,status").eq("site_id", id),
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("leads").select("created_at").eq("site_id", id).gte("created_at", daysAgo(30).toISOString()).limit(5000),
-    supabase.from("page_views").select("visitor_hash,path,device,country,city,lat,lng,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", new Date(Date.now() - 24 * 3600_000).toISOString()).order("created_at", { ascending: false }).limit(5000),
+    supabase.from("page_views").select("visitor_hash,path,device,country,city,lat,lng,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(1).toISOString()).order("created_at", { ascending: false }).limit(5000),
   ]);
   const liveNow = summariseLive((liveQ.data ?? []) as ViewRow[]);
 
@@ -143,39 +133,36 @@ export default async function WebsiteHome() {
 
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
-  // A greeting for the time of day in the UK, and a line about what's new.
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/London" }).format(new Date()));
-  const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const today = daysAgo(0).toISOString().slice(0, 10);
+  const greeting = greetingFor(daysAgo(0));
   const todayVisitors = days.get(today)?.visitors.size ?? 0;
-  const summary = unread
-    ? (unread === 1 ? "You have a new enquiry waiting." : `You have ${nf(unread)} new enquiries waiting.`)
-    : todayVisitors
-      ? (todayVisitors === 1 ? "1 person has visited your website today." : `${nf(todayVisitors)} people have visited your website today.`)
-      : ext ? (live ? "Here's how your website is doing." : "Finish connecting your website to see how it's doing.")
-      : live ? "All quiet so far today. Here's how your website is doing." : "Your website is a draft. Publish it when you're ready.";
   const now = new Date();
   const dayOfYear = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5);
   const tip = TIPS[dayOfYear % TIPS.length];
   const tipHref = tip.href === "edit" ? (ext ? setup : `/app/edit/${id}`) : tip.href === "visit" ? (live || ext ? liveUrl : `/preview/${id}`) : tip.href;
-  const quick = [
-    ext ? { label: "Install code", href: setup, icon: Code2 } : { label: "Edit website", href: `/app/edit/${id}`, icon: Pencil },
-    { label: "Write a blog post", href: "/app/blog", icon: Newspaper },
-    { label: "Add an app", href: "/app/apps", icon: Blocks },
-    { label: "Ask Maxxe", href: "/app", icon: MessageCircle },
-  ];
 
   return (
     <div className="mx-auto max-w-[1080px] animate-fade-up">
       {/* Hello, and what's new */}
       <header className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] font-bold leading-tight tracking-[-0.03em] sm:text-[30px]">{firstName ? `${hello}, ${firstName}` : hello}</h1>
-          <p className="mt-1 text-[14px] text-ink-3 sm:mt-1.5 sm:text-[15px]">{summary}</p>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.035em] sm:text-[32px]">Your Dashboard</h1>
+          <p className="mt-1 flex min-w-0 items-center gap-2 text-[14px] text-ink-3 sm:mt-1.5 sm:text-[15px]">
+            <span className="shrink-0">Your website:</span>
+            <span className="truncate font-semibold text-ink">{current.name}</span>
+            <OnlineTag online={live} />
+          </p>
         </div>
-        <Link href="/app" className="group emp-host hidden shrink-0 items-center gap-2 rounded-full bg-panel py-1.5 ps-1.5 pe-4 shadow-card ring-1 ring-line transition hover:-translate-y-px hover:ring-accent/35 sm:flex">
-          <EmployeeAvatar id="maxxe" className="size-10" />
-          <span className="text-[13.5px] font-semibold">Need a change? <span className="text-accent">Ask Maxxe</span></span>
+        {/* Maxxe, saying something different every day. Click to chat. */}
+        <Link href="/app" aria-label={`Maxxe says: ${greeting} Chat with Maxxe`} className="group emp-host flex shrink-0 items-end gap-1.5 sm:gap-2">
+          <span className="relative hidden max-w-[260px] rounded-2xl rounded-br-md bg-panel px-3.5 py-2.5 text-start shadow-card ring-1 ring-line transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lift group-hover:ring-accent/30 sm:block rtl:rounded-br-2xl rtl:rounded-bl-md">
+            <span className="block text-[13.5px] font-medium leading-snug text-ink">{greeting}</span>
+            <span className="mt-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-accent"><span className="size-1.5 rounded-full bg-emerald-500" />Chat with Maxxe<ArrowRight className="size-3 transition group-hover:translate-x-0.5 rtl:rotate-180" /></span>
+          </span>
+          <span className="relative grid place-items-center">
+            <span aria-hidden className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_30%,transparent),transparent)] blur-md transition duration-300 group-hover:scale-110" />
+            <EmployeeAvatar id="maxxe" mood="happy" className="relative -my-3 size-[72px] transition duration-300 group-hover:-translate-y-1 sm:-my-4 sm:size-24" />
+          </span>
         </Link>
       </header>
 
@@ -196,93 +183,124 @@ export default async function WebsiteHome() {
         ]} />
       </div>
 
-      {/* The website itself, big, with what you do most beside it */}
-      <section className="mt-4 grid gap-4 rounded-[24px] bg-panel p-3 shadow-card ring-1 ring-line sm:mt-5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:grid-cols-[1.55fr_1fr] lg:p-5">
-        <div className="min-w-0">{preview}</div>
-        <div className="flex min-w-0 flex-col gap-4 px-1 pb-1 lg:py-1">
-          <div className="flex items-center gap-3">
-            <SiteMark site={current} size={44} />
-            <div className="min-w-0">
-              <h2 className="truncate text-[19px] font-bold tracking-[-0.02em]">{current.name}</h2>
-              <span className={cn("mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-                <span className={cn("size-1.5 rounded-full", live ? "bg-good animate-pulse" : "bg-[#f59e0b]")} />{ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-              </span>
-            </div>
-          </div>
-          <div className="flex min-w-0 items-center gap-2 rounded-xl bg-soft px-3 py-2.5 text-[13px]">
-            <Globe className="size-4 shrink-0 text-ink-3" />
-            {live ? <a href={liveUrl} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate font-medium hover:underline">{address}</a> : <span className="min-w-0 flex-1 truncate text-ink-2">{address}</span>}
-            {live && <CopyLink url={liveUrl} />}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {ext
-              ? <Link href={setup} className={cn(btn, "bg-accent text-white hover:bg-accent-strong")}><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
-              : <Link href={`/app/edit/${id}`} className={cn(btn, "bg-accent text-white hover:bg-accent-strong")}><Pencil className="size-4" />Edit website</Link>}
-            {live || ext
-              ? <a href={liveUrl} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><ArrowUpRight className="size-4" />Visit</a>
-              : <a href={`/preview/${id}`} target="_blank" rel="noopener" className={cn(btn, "ring-1 ring-inset ring-line hover:bg-soft")}><Eye className="size-4" />Preview</a>}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {quick.slice(1).map((q) => (
-              <Link key={q.label} href={q.href} className="group flex items-center gap-2.5 rounded-xl bg-soft/70 px-3 py-2.5 transition hover:bg-accent-soft">
-                <q.icon className="size-4 shrink-0 text-ink-3 transition group-hover:text-accent" />
-                <span className="truncate text-[13px] font-semibold">{q.label}</span>
-              </Link>
-            ))}
-            <Link href="/app/analytics" className="group flex items-center gap-2.5 rounded-xl bg-soft/70 px-3 py-2.5 transition hover:bg-accent-soft">
-              <BarChart3 className="size-4 shrink-0 text-ink-3 transition group-hover:text-accent" />
-              <span className="truncate text-[13px] font-semibold">See visitors</span>
-            </Link>
-          </div>
-          {/* One next step, not a checklist */}
-          <div className="mt-auto flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,var(--accent-soft),transparent)] p-3.5 ring-1 ring-inset ring-accent/15">
-            <ProgressRing done={doneCount} total={steps.length} size={42} />
+      {/* Bento: the website, the next step, shortcuts, enquiries and today's tip */}
+      <div className="mt-4 grid gap-4 sm:mt-5 lg:grid-cols-12">
+        {/* The website */}
+        <section aria-label="Your website" className="flex flex-col overflow-hidden rounded-[22px] border border-line bg-panel lg:col-span-7">
+          <div className="flex-1 border-b border-line p-3 sm:p-4">{preview}</div>
+          <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+            <SiteMark site={current} size={40} />
             <div className="min-w-0 flex-1">
-              <p className="text-[13.5px] font-semibold">{nextStep ? `Next: ${nextStep.title}` : "Everything's done"}</p>
-              <p className="truncate text-[12.5px] text-ink-3">{nextStep ? nextStep.text : "Your website is online and working for you."}</p>
+              <h2 className="truncate text-[16px] font-semibold">{current.name}</h2>
+              <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-3">
+                <Globe className="size-3.5 shrink-0" />
+                {live ? <a href={liveUrl} target="_blank" rel="noopener" className="truncate hover:text-ink hover:underline">{address}</a> : <span className="truncate">{address}</span>}
+                {live && <CopyLink url={liveUrl} />}
+              </div>
             </div>
-            {nextStep && <Link href={nextStep.href} aria-label={nextStep.title} className="grid size-9 shrink-0 place-items-center rounded-full bg-panel text-accent shadow-sm ring-1 ring-line transition hover:bg-accent hover:text-white"><ArrowRight className="size-4 rtl:rotate-180" /></Link>}
+            <div className="flex w-full gap-2 sm:w-auto">
+              {live || ext
+                ? <a href={liveUrl} target="_blank" rel="noopener" className={cn(btn, "flex-1 border border-line bg-panel hover:bg-soft sm:flex-none")}><ArrowUpRight className="size-4" />Visit</a>
+                : <a href={`/preview/${id}`} target="_blank" rel="noopener" className={cn(btn, "flex-1 border border-line bg-panel hover:bg-soft sm:flex-none")}><Eye className="size-4" />Preview</a>}
+              {ext
+                ? <Link href={setup} className={cn(btn, "flex-1 bg-ink text-on-ink hover:bg-ink-hover sm:flex-none")}><Code2 className="size-4" />{live ? "Install code" : "Finish connecting"}</Link>
+                : <Link href={`/app/edit/${id}`} className={cn(btn, "flex-1 bg-ink text-on-ink hover:bg-ink-hover sm:flex-none")}><Pencil className="size-4" />Edit website</Link>}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Latest enquiries, quick shortcuts and today's tip */}
-      <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.55fr_1fr]">
-        <Panel title="Latest enquiries" icon={Inbox} href="/app/leads" cta={unread ? `${unread} new` : "All enquiries"}>
-          {(latestQ.data ?? []).length > 0 ? (
-            <ul>
-              {(latestQ.data ?? []).map((l) => (
-                <li key={l.id}>
-                  <Link href="/app/leads" className="flex items-start gap-3 rounded-xl p-3 transition hover:bg-soft">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-bold uppercase text-accent">{(l.name || l.email || "?").trim().charAt(0)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className={cn("truncate text-[13.5px]", l.read_at ? "font-medium" : "font-semibold")}>{l.name || l.email || "Visitor"}{!l.read_at && <span className="ms-2 inline-block size-2 rounded-full bg-accent align-middle" aria-label="New" />}</span>
-                        <span className="shrink-0 text-[11.5px] text-ink-3">{timeAgo(l.created_at)}</span>
-                      </span>
-                      <span className="mt-0.5 line-clamp-1 block text-[13px] text-ink-3">{l.message}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-center px-6 pb-8 pt-4 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent"><Inbox className="size-5" /></span>
-              <p className="mt-3 text-[14px] font-semibold">No enquiries yet</p>
-              <p className="mt-1 max-w-xs text-[13px] text-ink-3">When someone fills in your contact form, their message lands here.</p>
+        <div className="flex flex-col gap-4 lg:col-span-5">
+        {/* One next step, not a checklist */}
+        <section aria-label="Next step" className="relative overflow-hidden rounded-[22px] border border-line bg-panel p-5">
+          <span aria-hidden className="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_18%,transparent),transparent)]" />
+          <div className="relative flex items-center gap-4">
+            <ProgressRing done={doneCount} total={steps.length} size={52} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-medium text-ink-3">{nextStep ? `Step ${doneCount + 1} of ${steps.length}` : "All done"}</p>
+              <p className="mt-0.5 truncate text-[15.5px] font-semibold">{nextStep ? nextStep.title : "Everything's done"}</p>
+              <p className="truncate text-[13px] text-ink-3">{nextStep ? nextStep.text : "Your website is online and working for you."}</p>
             </div>
-          )}
-        </Panel>
+          </div>
+          <div className="relative mt-4 flex gap-1" aria-hidden>
+            {steps.map((x, k) => <span key={k} className={cn("h-1.5 flex-1 rounded-full", x.done ? "bg-accent" : k === doneCount ? "bg-accent/30" : "bg-line")} />)}
+          </div>
+          {nextStep && <Link href={nextStep.href} className={cn(btn, "relative mt-4 w-full bg-accent text-white hover:bg-accent-strong")}>{nextStep.title}<ArrowRight className="size-4 rtl:rotate-180" /></Link>}
+        </section>
 
-        <div className="flex flex-col gap-5">
-          <section className="relative flex-1 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1d4ed8,#3b82f6_60%,#60a5fa)] p-5 text-white shadow-card">
-            <span className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-white/10" />
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[.08em] text-white/75"><Lightbulb className="size-3.5" />Tip of the day</p>
-            <p className="relative mt-2 text-[15px] font-medium leading-snug">{tip.text}</p>
-            <a href={tipHref} className="relative mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-white/90 underline-offset-4 hover:underline">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
-          </section>
+        {/* Shortcuts */}
+        <section aria-label="Shortcuts" className="grid grid-cols-2 gap-2.5">
+          {[
+            { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", icon: Newspaper, tint: "#8b5cf6" },
+            { label: "Add an app", sub: "Bookings, reviews and more", href: "/app/apps", icon: Blocks, tint: "#0ea5e9" },
+            { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#2563eb" },
+            { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
+          ].map((q) => (
+            <Link key={q.label} href={q.href} className="group flex flex-col gap-3 rounded-2xl border border-line bg-panel p-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift">
+              <span className="flex items-center justify-between">
+                <span className="grid size-9 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${q.tint} 12%, transparent)`, color: q.tint }}><q.icon className="size-[18px]" /></span>
+                <ArrowUpRight className="size-4 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13.5px] font-semibold">{q.label}</span>
+                <span className="block truncate text-[12px] text-ink-3">{q.sub}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
+
+        {/* Today's tip, from Maxxe */}
+        <section aria-label="Tip of the day" className="emp-host relative flex-1 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1e40af,#2563eb_55%,#3b82f6)] p-5 text-white">
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,#000,transparent_70%)]" />
+          <div className="relative flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.1em] text-white/70"><Lightbulb className="size-3.5" />Tip of the day</p>
+              <p className="mt-2 text-[15px] font-medium leading-snug">{tip.text}</p>
+              <a href={tipHref} className="mt-3 inline-flex h-8 items-center gap-1 rounded-full bg-white/15 px-3 text-[12.5px] font-semibold text-white ring-1 ring-inset ring-white/20 transition hover:bg-white/25">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
+            </div>
+            <EmployeeAvatar id="maxxe" mood="happy" className="-mb-6 -me-2 size-24 shrink-0" />
+          </div>
+        </section>
         </div>
+
+        {/* Latest enquiries */}
+        <section aria-labelledby="latest-title" className="flex flex-col rounded-[22px] border border-line bg-panel lg:col-span-12">
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
+            <h2 id="latest-title" className="flex items-center gap-2 text-[14.5px] font-semibold">
+              Latest enquiries
+              {unread > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">{unread} new</span>}
+            </h2>
+            <Link href="/app/leads" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-3 transition hover:text-ink">View all<ArrowRight className="size-3.5 rtl:rotate-180" /></Link>
+          </div>
+          <div className="flex-1 px-2 pb-2">
+            {(latestQ.data ?? []).length > 0 ? (
+              <ul className="divide-y divide-line/70">
+                {(latestQ.data ?? []).map((l) => (
+                  <li key={l.id}>
+                    <Link href="/app/leads" className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-soft">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_22%,transparent))] text-[13px] font-semibold uppercase text-accent">{(l.name || l.email || "?").trim().charAt(0)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className={cn("truncate text-[13.5px]", l.read_at ? "font-medium" : "font-semibold")}>{l.name || l.email || "Visitor"}{!l.read_at && <span className="ms-2 inline-block size-2 rounded-full bg-accent align-middle" aria-label="New" />}</span>
+                          <span className="shrink-0 text-[11.5px] text-ink-3">{timeAgo(l.created_at)}</span>
+                        </span>
+                        <span className="mt-0.5 line-clamp-1 block text-[13px] text-ink-3">{l.message}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex items-center gap-4 px-3 pb-4 pt-2">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-soft text-ink-3"><Inbox className="size-5" /></span>
+                <div>
+                  <p className="text-[13.5px] font-semibold">No enquiries yet</p>
+                  <p className="mt-0.5 text-[13px] text-ink-3">When someone fills in your contact form, their message lands here.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
       </div>
     </div>
   );

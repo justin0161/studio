@@ -10,6 +10,7 @@ import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
 import { NO_WORKSPACES } from "@/lib/features";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 export type SwitcherSite = { id: string; name: string; slug: string; status: string; /** A connected website (built elsewhere): its own address. */ host?: string | null; look?: Look };
 
@@ -70,20 +71,16 @@ export function SiteMark({ site, size = 32 }: { site: { id: string; name: string
   );
 }
 
-function Status({ live, connected }: { live: boolean; connected?: boolean }) {
+function Status({ live }: { live: boolean; connected?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 text-[11px] font-medium", live ? "text-good" : "text-ink-3")}>
-      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{connected ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-    </span>
+    <OnlineTag online={live} size="sm" />
   );
 }
 
-/** Live / Draft as a small pill. */
-function StatusPill({ live, connected }: { live: boolean; connected?: boolean }) {
+/** Online / Offline as a small pill. */
+function StatusPill({ live }: { live: boolean; connected?: boolean }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[10.5px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-      <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{connected ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-    </span>
+    <OnlineTag online={live} size="sm" />
   );
 }
 
@@ -430,7 +427,7 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
           <>
             <span className="min-w-0">
               <span className="block truncate text-[13.5px] font-semibold leading-tight">{current.name}</span>
-              <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-none text-ink-3"><span className={cn("size-1.5 rounded-full", current.status === "published" ? "bg-good" : "bg-[#f59e0b]")} />{current.host ? (current.status === "published" ? "Connected" : "Not connected") : current.status === "published" ? "Live" : "Draft"}</span>
+              <span className="mt-0.5 flex items-center gap-1 text-[11px] leading-none text-ink-3"><span className={cn("size-1.5 rounded-full", current.status === "published" ? "bg-good" : "bg-ink-3/50")} />{current.status === "published" ? "Online" : "Offline"}</span>
             </span>
             {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-4 shrink-0 text-ink-3" />}
           </>

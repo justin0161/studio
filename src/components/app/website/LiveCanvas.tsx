@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ExternalLink, LayoutTemplate, Monitor, Pencil, Smartphone, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 type Device = "desktop" | "phone";
 
@@ -76,9 +77,7 @@ export function LiveCanvas({ site, name, address, live, stamp, editHref, visitHr
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 truncate text-[14px] font-semibold">
             {name}
-            <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", live ? "bg-good-soft text-good" : "bg-warn-soft text-warn")}>
-              <span className={cn("size-1.5 rounded-full", live ? "bg-good" : "bg-[#f59e0b]")} />{live ? "Live" : "Draft"}
-            </span>
+            <OnlineTag online={live} />
             <span aria-live="polite" className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent transition-all duration-300", fresh ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0")}>
               {fresh && <><Sparkles className="size-3" />Updated</>}
             </span>

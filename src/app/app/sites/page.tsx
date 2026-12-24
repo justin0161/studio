@@ -17,6 +17,7 @@ import { OpenDashboard } from "@/components/app/OpenDashboard";
 import { getCurrentSite } from "@/lib/current-site";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 export const metadata: Metadata = { title: "All websites" };
 
@@ -109,11 +110,9 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                   <span className="ms-2 flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-md bg-soft px-2 py-0.5 text-[11px] text-ink-3">
                     {domain && <Globe className="size-3 shrink-0" />}<span className="truncate">{address}</span>
                   </span>
-                  <span className={cn("ms-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                    live ? "bg-good-soft text-good" : archived ? "bg-soft text-ink-3" : "bg-warn-soft text-warn")}>
-                    <span className="relative flex size-1.5">{live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-good opacity-60" />}<span className={cn("relative inline-flex size-1.5 rounded-full", live ? "bg-good" : archived ? "bg-ink-3" : "bg-[#f59e0b]")} /></span>
-                    {archived ? "Archived" : ext ? (live ? "Connected" : "Not connected") : live ? "Live" : "Draft"}
-                  </span>
+                  {archived
+                    ? <span className="ms-2 inline-flex shrink-0 items-center rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-3 ring-1 ring-inset ring-line">Archived</span>
+                    : <OnlineTag online={live} className="ms-2" />}
                 </div>
                 {ext
                   ? <div className="flex aspect-[1/0.56] flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#f6f5ff,#fff)] px-4 text-center dark:bg-none">

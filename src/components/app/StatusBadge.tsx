@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 export function StatusBadge({ status }: { status: string }) {
-  if (status === "published") return <Badge tone="good" dot>Live</Badge>;
   if (status === "archived") return <Badge tone="neutral">Archived</Badge>;
-  return <Badge tone="warn" dot>Draft</Badge>;
+  return <OnlineTag online={status === "published"} />;
 }

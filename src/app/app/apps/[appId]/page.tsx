@@ -133,7 +133,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
                       <div className="w-14 shrink-0 overflow-hidden rounded-md ring-1 ring-ink/[.08]"><Thumbnail aspect={0.66}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail></div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] font-semibold">{s.name}</p>
-                        <p className="truncate text-[12.5px] text-ink-3">{inst ? (inst.enabled ? "Installed" : "Installed · switched off") : s.status === "published" ? "Live" : "Draft"}</p>
+                        <p className="truncate text-[12.5px] text-ink-3">{inst ? (inst.enabled ? "Installed" : "Installed · switched off") : s.status === "published" ? "Online" : "Offline"}</p>
                       </div>
                       {inst ? (
                         <Link href={`/app/apps/${app.id}/${s.id}`} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-soft">

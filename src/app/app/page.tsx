@@ -23,6 +23,7 @@ import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 import { loadChats } from "@/lib/employees/chat-run";
 import { TeamChat } from "@/components/employees/chat/TeamChat";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -154,9 +155,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             <p className="text-[14px] text-ink-3">{firstName ? `Hi ${firstName}, here's your website` : "Here's your website"}</p>
             <h1 className="mt-1 truncate text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[2.2rem]">{current.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold", live ? "bg-[#10b981]/12 text-[#047857] dark:text-[#34d399]" : "bg-soft text-ink-2")}>
-                <span className={cn("size-1.5 rounded-full", live ? "bg-[#10b981]" : "bg-[#f59e0b]")} />{live ? "Live" : "Draft, not online yet"}
-              </span>
+              <OnlineTag online={live} />
               {live && <a href={visit} target="_blank" rel="noopener" className="inline-flex min-w-0 items-center gap-1 truncate text-ink-3 hover:text-ink">{address}<ExternalLink className="size-3" /></a>}
             </div>
             {!live && !ext && <p className="mt-3 max-w-md text-[14px] leading-relaxed text-ink-3">People can only find you and send you messages once it&apos;s online. Press Publish when you&apos;re happy with it.</p>}

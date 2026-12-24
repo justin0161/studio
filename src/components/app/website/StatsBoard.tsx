@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Eye, Inbox, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { Eye, Inbox, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type StatCell = {
@@ -26,65 +26,63 @@ export type StatCell = {
 const ICONS = { today: Sparkles, visitors: Eye, leads: Inbox } as const;
 const nf = (n: number) => n.toLocaleString("en-GB");
 
-/** A row of slim bars, the latest one solid, with empty days kept as faint stubs so the rhythm still reads. */
-function Bars({ bars, tint, span, marks, unit }: { bars: number[]; tint: string; span: [string, string]; marks: string[]; unit: [string, string] }) {
+/** A smooth area chart: the shape of the period at a glance, latest point marked. Empty periods show a calm dashed baseline. */
+function Area({ bars, tint, id, label }: { bars: number[]; tint: string; id: string; label: string }) {
+  const W = 240, H = 56, n = Math.max(2, bars.length);
   const max = Math.max(1, ...bars);
   const empty = bars.every((b) => b === 0);
+  if (empty) return <div aria-hidden className="mt-3 h-10 border-b-2 border-dashed border-line" />;
+  const pts = (bars.length > 1 ? bars : [bars[0] ?? 0, bars[0] ?? 0]).map((b, i) => [(i / (n - 1)) * W, H - 4 - (b / max) * (H - 12)] as const);
+  // Catmull-Rom to Bezier, for a soft line.
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+  }
+  const last = pts[pts.length - 1];
   return (
-    <div className="hidden w-[46%] shrink-0 sm:block" aria-hidden>
-      <div className="flex h-10 items-end gap-[2px]" style={{ "--t": tint } as React.CSSProperties}>
-        {bars.map((b, i) => {
-          const last = i === bars.length - 1;
-          return (
-            <span key={i} title={`${marks[i] ?? ""}: ${b} ${b === 1 ? unit[0] : unit[1]}`} className="group/bar flex h-full min-w-0 flex-1 items-end">
-              <span className={cn("w-full rounded-[2px] transition-[height,filter] duration-500 group-hover/bar:brightness-90", b ? (last ? "bg-[var(--t)]" : "bg-[color-mix(in_srgb,var(--t)_45%,transparent)]") : empty ? "bg-line" : "bg-[color-mix(in_srgb,var(--t)_14%,transparent)]")} style={{ height: b ? `${Math.max(10, (b / max) * 100)}%` : "3px" }} />
-            </span>
-          );
-        })}
-      </div>
-      <div className="mt-1 flex justify-between text-[10.5px] font-medium text-ink-3"><span>{span[0]}</span><span>{span[1]}</span></div>
-    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label} className="mt-3 h-10 w-full overflow-visible">
+      <defs>
+        <linearGradient id={`area-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={tint} stopOpacity=".28" />
+          <stop offset="100%" stopColor={tint} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L${W},${H} L0,${H} Z`} fill={`url(#area-${id})`} />
+      <path d={d} fill="none" stroke={tint} strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={last[0]} cy={last[1]} r="3.5" fill="var(--panel)" stroke={tint} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 
 function Cell({ c }: { c: StatCell }) {
   const Icon = ICONS[c.icon];
+  const total = c.bars.reduce((a, b) => a + b, 0);
   return (
-    <Link href={c.href} title={c.foot} className="group relative flex min-w-0 flex-1 items-center gap-4 overflow-hidden p-3 transition-colors duration-300 hover:bg-soft/50 sm:px-5 sm:py-4">
-      {/* A soft wash of the stat's colour that brightens on hover. */}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 start-0 w-40 opacity-60 transition-opacity duration-300 group-hover:opacity-100" style={{ background: `radial-gradient(100% 100% at 0% 50%, color-mix(in srgb, ${c.tint} 10%, transparent), transparent 70%)` }} />
-      <span className="relative min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="grid size-7 shrink-0 place-items-center rounded-[9px]" style={{ background: `color-mix(in srgb, ${c.tint} 12%, transparent)`, color: c.tint }}><Icon className="size-3.5" /></span>
-          <span className="hidden truncate text-[13px] font-medium text-ink-2 sm:block">{c.label}</span>
-        </span>
-        <span className="mt-2 flex items-baseline gap-2">
-          <span className={cn("text-[26px] font-semibold leading-none tracking-[-0.045em] tabular-nums sm:text-[32px]", c.value === 0 && "text-ink-3/70")}>{nf(c.value)}</span>
-          {typeof c.delta === "number" && (
-            <span className={cn("hidden items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold sm:inline-flex", c.delta >= 0 ? "bg-good-soft text-good" : "bg-bad/10 text-bad")}>
-              {c.delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}{`${c.delta >= 0 ? "+" : ""}${c.delta}%`}
-            </span>
-          )}
-          {c.badge && !c.badge.pulse && <span className="hidden truncate text-[11.5px] font-medium text-ink-3 sm:inline">{c.badge.text}</span>}
-        </span>
-        <span className="mt-1 block text-[12px] font-medium leading-tight text-ink-2 sm:hidden">{c.label}</span>
+    <Link href={c.href} title={c.foot} className="group relative flex min-w-0 flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-panel p-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift sm:p-4">
+      <span className="flex items-center justify-between gap-2">
+        <span className="truncate text-[12.5px] font-medium text-ink-3">{c.label}<span className="hidden font-normal text-ink-3/70 xl:inline"> · {c.span[0] === "Midnight" ? "since midnight" : "30 days"}</span></span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `color-mix(in srgb, ${c.tint} 12%, transparent)`, color: c.tint }}><Icon className="size-3.5" /></span>
       </span>
-      <Bars bars={c.bars} tint={c.tint} span={c.span} marks={c.marks} unit={c.unit} />
+      <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className={cn("text-[26px] font-semibold leading-none tracking-[-0.04em] tabular-nums sm:text-[30px]", c.value === 0 && "text-ink-3/60")}>{nf(c.value)}</span>
+        {typeof c.delta === "number" && (
+          <span className={cn("inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold", c.delta >= 0 ? "bg-good-soft text-good" : "bg-bad-soft text-bad")}>
+            {c.delta >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}{`${c.delta >= 0 ? "+" : ""}${c.delta}%`}
+          </span>
+        )}
+        {c.badge && !c.badge.pulse && <span className="text-[11.5px] font-medium text-ink-3">{c.badge.text}</span>}
+      </span>
+      <span className="hidden sm:block"><Area bars={c.bars} tint={c.tint} id={c.id} label={`${c.label}: ${nf(total)} ${total === 1 ? c.unit[0] : c.unit[1]} from ${c.span[0].toLowerCase()} to ${c.span[1].toLowerCase()}`} /></span>
     </Link>
   );
 }
 
-/** How the website is doing: three compact numbers, each with its own little chart. Side by side on phones, stacked beside the globe on big screens. */
-export function StatsBoard({ cells, period }: { cells: StatCell[]; period: string }) {
+/** How the website is doing: three cards, each with a smooth little chart. Side by side on phones, stacked beside the globe on big screens. */
+export function StatsBoard({ cells }: { cells: StatCell[]; period?: string }) {
   return (
-    <section aria-labelledby="stats-title" className="flex h-full flex-col overflow-hidden rounded-[24px] bg-panel shadow-card ring-1 ring-line sm:rounded-[26px]">
-      <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3 sm:px-5">
-        <h2 id="stats-title" className="text-[13.5px] font-semibold tracking-[-0.01em]">How it&apos;s doing <span className="font-normal text-ink-3">· {period}</span></h2>
-        <Link href="/app/analytics" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-2 transition hover:text-ink">Full report<ArrowRight className="size-3.5 rtl:rotate-180" /></Link>
-      </div>
-      <div className="grid flex-1 grid-cols-3 divide-x divide-line/70 lg:flex lg:flex-col lg:divide-x-0 lg:divide-y rtl:divide-x-reverse">
-        {cells.map((c) => <Cell key={c.id} c={c} />)}
-      </div>
+    <section aria-label="How it's doing" className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:flex lg:h-full lg:flex-col">
+      {cells.map((c) => <Cell key={c.id} c={c} />)}
     </section>
   );
 }

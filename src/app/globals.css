@@ -6,15 +6,15 @@
 :root, .theme-light {
   /* Maxxe: crisp zinc neutrals, near-black ink and one vivid violet. */
   --frame: #0c0c11;
-  --bg: #f5f7fb;
+  --bg: #f7f7f9;
   --canvas: #ffffff;
   --panel: #ffffff;
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --ink-3: #64748b;
-  --line: #e4e8f0;
-  --line-2: #d4dbe6;
-  --soft: #f1f4f9;
+  --ink: #0b0d12;
+  --ink-2: #3f4350;
+  --ink-3: #6b7080;
+  --line: #e9eaef;
+  --line-2: #dadce4;
+  --soft: #f3f4f7;
   --accent: #2563eb;
   --accent-ink: #1d4ed8;
   --accent-soft: #eaf1fe;
@@ -28,7 +28,7 @@
   --on-ink: #ffffff;
   --ink-hover: #27272a;
   --accent-strong: #1d4ed8;
-  --sh-card: 0 0 0 1px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04), 0 6px 16px -8px rgba(15,23,42,.08);
+  --sh-card: 0 0 0 1px rgba(12,14,20,.055), 0 1px 2px rgba(12,14,20,.04), 0 8px 24px -12px rgba(12,14,20,.08);
   --sh-lift: 0 0 0 1px rgba(17,17,24,.06), 0 12px 32px -12px rgba(17,17,24,.18), 0 4px 10px -6px rgba(17,17,24,.08);
   --sh-pop: 0 0 0 1px rgba(17,17,24,.08), 0 24px 60px -16px rgba(17,17,24,.28), 0 8px 20px -10px rgba(17,17,24,.12);
 }
@@ -149,8 +149,18 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-feature-settings: "ss01", "cv11";
+  /* Inter's modern touches: single-storey a, open digits, straight-sided l. */
+  font-feature-settings: "cv11", "ss01", "cv02", "cv03", "cv04";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+/* Inside the app: finer icons and slightly tighter text, like the best modern software. */
+.app-ui { letter-spacing: -0.011em; }
+.app-ui .lucide { stroke-width: 1.75; }
+.app-ui :is(h1, h2, h3) { letter-spacing: -0.025em; }
+.app-ui .tabular-nums, .app-ui :is(input, textarea, select) { letter-spacing: normal; }
 
 ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 

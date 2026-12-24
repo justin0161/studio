@@ -19,6 +19,7 @@ import { listVersions, publishSite, restoreVersion, saveDraft, unpublishSite } f
 import { cn, slugify, timeAgo } from "@/lib/utils";
 import { FieldEditor, type FieldCtx } from "./fields";
 import { siteAddress } from "@/lib/domains";
+import { OnlineTag } from "@/components/app/OnlineTag";
 
 /** A published link as a full address (websites on their own domain already are). */
 const absolute = (href: string) => (/^https?:\/\//.test(href) ? href : (typeof window !== "undefined" ? window.location.origin : "") + href);
@@ -457,9 +458,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
         <div className="min-w-0 ps-1">
           <p className="flex items-center gap-2 truncate text-[15px] font-semibold">
             <span className="truncate">{site.name}</span>
-            <span className={cn("hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex", status === "published" ? "bg-good-soft text-good" : "bg-soft text-ink-3")}>
-              <span className="size-1.5 rounded-full bg-current" />{status === "published" ? "Live" : "Draft"}
-            </span>
+            <OnlineTag online={status === "published"} className="hidden sm:inline-flex" />
           </p>
           <p className={cn("hidden truncate text-[12px] sm:flex sm:items-center sm:gap-1", saveState === "error" ? "text-bad" : "text-ink-3")}>
             {saveState === "saving" ? <Loader2 className="size-3 animate-spin" /> : !dirty && saveState !== "error" && <Check className="size-3 text-good" />}{saveText}

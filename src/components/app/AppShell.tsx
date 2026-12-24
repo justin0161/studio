@@ -340,10 +340,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
     return (
       <div className="relative flex items-center">
         <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-          className={cn("group relative flex h-8 flex-1 items-center gap-2 overflow-hidden rounded-lg ps-1.5 pe-2.5 text-[13.5px] transition-all duration-200",
-            active ? "bg-soft font-semibold text-ink" : "font-medium text-ink-2 hover:bg-soft/70 hover:text-ink")}>
-          <span className={cn("flex size-6 shrink-0 items-center justify-center transition-colors duration-200",
-            active ? "text-ink" : "text-ink-3 group-hover:text-ink-2")}>
+          className={cn("group relative flex h-9 flex-1 items-center gap-2.5 overflow-hidden rounded-[10px] ps-2 pe-2.5 text-[13.5px] transition-all duration-200",
+            active ? "bg-panel font-semibold text-ink shadow-[0_0_0_1px_rgba(12,14,20,.06),0_1px_3px_rgba(12,14,20,.08)] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" : "font-medium text-ink-2 hover:bg-ink/[.04] hover:text-ink")}>
+          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-200",
+            active ? "bg-accent-soft text-accent" : "text-ink-3 group-hover:text-ink-2")}>
             <I className="size-[15px]" />
           </span>
           <span className="flex-1 truncate">{n.label}</span>
@@ -608,10 +608,10 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className={cn("relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line shadow-[8px_0_30px_-24px_rgba(17,17,24,.25)] dark:shadow-none transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-panel")}>
+      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
         {rail
           ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
