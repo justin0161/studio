@@ -85,7 +85,7 @@ function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string
         placeholder="Describe your business, e.g. a bakery in Brighton…"
         className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#0f172a] outline-none placeholder:text-[#8a8796]"
       />
-      <button aria-label={cta ?? "Build my website"} className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938] ${cta ? "w-full sm:w-auto" : ""}`}>
+      <button aria-label={cta ?? "Build my website"} className={`inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl btn-night px-5 text-[15px] font-semibold text-white ${cta ? "w-full sm:w-auto" : ""}`}>
         <span className={cta ? "" : "hidden sm:inline"}>{cta ?? "Build my website"}</span><ArrowRight className="size-4" />
       </button>
     </form>
@@ -128,7 +128,7 @@ export default async function Home() {
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0f172a] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#2b2938]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full btn-night px-4 sm:px-5 text-sm font-semibold text-white">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
@@ -190,7 +190,7 @@ export default async function Home() {
                   "Change anything by clicking on it or by asking in plain English",
                 ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
               </ul>
-              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[#0f172a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Build my website<ArrowRight className="size-4" /></a>
+              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Build my website<ArrowRight className="size-4" /></a>
             </div>
             <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#0f172a] p-8 text-white sm:p-11">
               <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
@@ -294,7 +294,7 @@ export default async function Home() {
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
                 <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#475569]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0f172a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Explore the courses<ArrowRight className="size-4" /></Link>
+                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Explore the courses<ArrowRight className="size-4" /></Link>
                 </div>
               </div>
               <div className="flex items-center gap-6">

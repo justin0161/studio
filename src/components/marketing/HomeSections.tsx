@@ -393,7 +393,7 @@ export function BlogSection() {
               </li>
             ))}
           </ul>
-          <a href={appHref("/app/blog")} className="mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-[#0f172a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">Start my blog<ArrowRight className="size-4" /></a>
+          <a href={appHref("/app/blog")} className="mt-10 inline-flex h-12 items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Start my blog<ArrowRight className="size-4" /></a>
         </div>
 
         {/* A drawn example of the post editor: labelled, so it never looks like a real customer's post */}
@@ -413,7 +413,7 @@ export function BlogSection() {
             <div className="mt-6 h-36 rounded-2xl bg-[linear-gradient(135deg,#ffe8d6,#ffd1e0)]" />
             <div className="mt-6 flex items-center justify-between gap-3">
               <span className="text-[13px] text-[#64748b]">3 min read · Saved</span>
-              <span className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0f172a] px-5 text-[14px] font-semibold text-white"><Check className="size-4" />Publish</span>
+              <span className="inline-flex h-10 items-center gap-1.5 rounded-full btn-night px-5 text-[14px] font-semibold text-white"><Check className="size-4" />Publish</span>
             </div>
           </div>
           <div className="absolute -bottom-6 end-4 rounded-2xl bg-white px-4 py-3 text-[13px] shadow-[0_20px_50px_-24px_rgba(23,37,84,.6)] ring-1 ring-black/[.05] sm:-end-6">

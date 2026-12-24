@@ -26,7 +26,7 @@ export function AddressPicker({ domain, createHref }: { domain: string; createHr
         <label htmlFor="addr-name" className="sr-only">Your business name</label>
         <input id="addr-name" value={raw} onChange={(e) => setRaw(e.target.value)} maxLength={60} autoComplete="off" placeholder="Type your business name…"
           className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#0f172a] outline-none placeholder:text-[#8a8796]" />
-        <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#0f172a] px-5 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">
+        <button className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl btn-night px-5 text-[15px] font-semibold text-white">
           <span className="hidden sm:inline">Claim it free</span><ArrowRight className="size-4" />
         </button>
       </form>

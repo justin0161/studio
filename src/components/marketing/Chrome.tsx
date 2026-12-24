@@ -100,7 +100,7 @@ export function MarketingHeader({ section }: { section?: { label: string; href: 
         <div className="flex shrink-0 items-center gap-1.5">
           
           <a href={appHref("/login")} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-          <a href={appHref("/app/create")} className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0f172a] px-4 text-sm font-semibold text-white transition hover:bg-[#2b2938] sm:px-5">Start free<ArrowRight className="size-3.5" /></a>
+          <a href={appHref("/app/create")} className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full btn-night px-4 text-sm font-semibold text-white sm:px-5">Start free<ArrowRight className="size-3.5" /></a>
           <details className="group relative lg:hidden">
             <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
             <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
