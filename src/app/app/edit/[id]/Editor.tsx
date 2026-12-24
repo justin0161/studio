@@ -378,7 +378,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
                   </span>
                   <div className={cn("absolute end-3 z-20 items-center gap-0.5 rounded-xl bg-ink/95 p-1 text-white shadow-xl backdrop-blur", selected === s.id ? "flex" : "hidden group-hover/sec:flex")} onClick={(e) => e.stopPropagation()}
                     style={{ ...unzoom, top: i === 0 ? firstOffset : 12 }}>
-                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#60a5fa] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask AI to change this section"><Sparkles className="size-3.5" />Ask AI</button>
+                    <button className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-br from-accent to-[#60a5fa] px-2 py-1.5 text-[12px] font-semibold hover:opacity-90" onClick={() => { setSelected(s.id); askAi(); }} title="Ask Maxxe to change this section"><Sparkles className="size-3.5" />Ask Maxxe</button>
                     <span className="mx-0.5 h-4 w-px bg-white/15" />
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === 0} onClick={() => moveSection(i, i - 1)} title="Move up" aria-label="Move section up"><ArrowUp className="size-3.5" /></button>
                     <button className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30" disabled={i === page.sections.length - 1} onClick={() => moveSection(i, i + 1)} title="Move down" aria-label="Move section down"><ArrowDown className="size-3.5" /></button>
@@ -404,7 +404,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
 
   // ------------------------------------------------------------ side panel
   const TABS: { id: Tab; label: string; icon: typeof Sparkles }[] = [
-    { id: "ai", label: "Ask AI", icon: Sparkles },
+    { id: "ai", label: "Maxxe", icon: Sparkles },
     { id: "edit", label: "Edit", icon: MousePointerClick },
     { id: "design", label: "Design", icon: Palette },
   ];
@@ -632,7 +632,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
             </div>
             <div className="space-y-2 p-5">
               {[
-                { icon: Wand2, title: "Ask AI to change anything", text: "“Make it more premium”, “add a pricing section”…", go: () => { setTab("ai"); setWelcome(false); } },
+                { icon: Wand2, title: "Ask Maxxe to change anything", text: "“Make it more premium”, “add a pricing section”…", go: () => { setTab("ai"); setWelcome(false); } },
                 { icon: Type, title: "Double-click any text or photo to edit it", text: "Type straight onto the page, or use the panel.", go: () => { setTab("edit"); setWelcome(false); } },
                 { icon: Rocket, title: "Publish when you're happy", text: "Your site goes live straight away with HTTPS.", go: () => setWelcome(false) },
               ].map((x, i) => (

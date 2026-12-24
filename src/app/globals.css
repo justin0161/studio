@@ -1035,3 +1035,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 /* Everything in the hero sits in front of the background Maxxe. */
 .hero-mascot-layer ~ :not(.absolute):not(.fixed) { position: relative; z-index: 1; }
 
+
+/* Dashboard cards arrive one after another, softly. */
+@keyframes dash-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) { .dash-in { animation: dash-in .55s cubic-bezier(.2, .8, .2, 1) both; } }

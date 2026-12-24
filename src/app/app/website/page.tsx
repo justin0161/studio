@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Check, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { greetingFor } from "@/lib/maxxe/greetings";
 import { getContext } from "@/lib/data";
@@ -130,6 +130,8 @@ export default async function WebsiteHome() {
   ];
   const doneCount = steps.filter((x) => x.done).length;
   const nextStep = steps.find((x) => !x.done);
+  // A name for how far along they are, so every milestone feels like a step up.
+  const level = doneCount >= steps.length ? "All set 🎉" : doneCount >= steps.length - 1 ? "Nearly there" : doneCount >= 3 ? "On a roll" : "Getting started";
 
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
@@ -142,7 +144,7 @@ export default async function WebsiteHome() {
   const tipHref = tip.href === "edit" ? (ext ? setup : `/app/edit/${id}`) : tip.href === "visit" ? (live || ext ? liveUrl : `/preview/${id}`) : tip.href;
 
   return (
-    <div className="mx-auto max-w-[1080px] animate-fade-up">
+    <div className="mx-auto max-w-[1240px] pb-6">
       {/* Hello, and what's new */}
       <header className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
@@ -180,11 +182,9 @@ export default async function WebsiteHome() {
         </div>
       </section>
 
-      {/* Live now beside how it's doing: three compact numbers, each with its own little chart */}
-      <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {/* Live now: who's on the website this minute, on a spinning globe */}
-        {!ext && <LiveGlobe siteId={id} live={live} initial={liveNow} />}
-        <StatsBoard period="last 30 days" cells={[
+      {/* How it's doing: three numbers, side by side */}
+      <div className="dash-in mt-5" style={{ animationDelay: "60ms" }}>
+        <StatsBoard row period="last 30 days" cells={[
           { id: "today", label: "Visitors today", icon: "today", tint: "#8b5cf6", value: todayVisitors, href: "/app/analytics",
             foot: todayVisitors ? (todayVisitors === 1 ? "Person on your website today" : "People on your website today") : live ? "Share your link to bring people in" : "Counts start once it's online",
             bars: hourly, span: ["Midnight", "Now"], marks: hourly.map((_, h) => `${String(h).padStart(2, "0")}:00`), unit: ["visitor", "visitors"], },
@@ -197,10 +197,48 @@ export default async function WebsiteHome() {
         ]} />
       </div>
 
-      {/* Bento: the website, the next step, shortcuts and enquiries */}
-      <div className="mt-4 grid gap-4 sm:mt-5 lg:grid-cols-12">
+      {/* Live now, beside how far the website has come */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
+        {!ext && <div className="dash-in lg:col-span-8" style={{ animationDelay: "120ms" }}><LiveGlobe siteId={id} live={live} initial={liveNow} /></div>}
+
+        {/* Progress: milestones unlock as real things happen */}
+        <section aria-labelledby="progress-title" className={cn("dash-in relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-panel p-5 shadow-card sm:p-6", ext ? "lg:col-span-12" : "lg:col-span-4")} style={{ animationDelay: "180ms" }}>
+          <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-52 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_16%,transparent),transparent)]" />
+          <div className="relative flex items-center gap-4">
+            <ProgressRing done={doneCount} total={steps.length} size={64} />
+            <div className="min-w-0">
+              <p className="text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Your progress</p>
+              <h2 id="progress-title" className="mt-0.5 text-[19px] font-semibold leading-tight tracking-[-0.02em]">{level}</h2>
+              <p className="mt-0.5 text-[13px] text-ink-3">{doneCount} of {steps.length} milestones unlocked</p>
+            </div>
+          </div>
+          <ul className="relative mt-5 grid grid-cols-3 gap-2.5">
+            {steps.map((x) => (
+              <li key={x.title}>
+                <Link href={x.href} title={x.done ? `${x.title}: done` : x.text}
+                  className={cn("group flex flex-col items-center gap-1.5 rounded-2xl px-1.5 py-3 text-center transition duration-300 hover:-translate-y-0.5",
+                    x.done ? "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_10%,var(--panel)),var(--panel))] ring-1 ring-accent/20" : "bg-soft/70 ring-1 ring-line hover:ring-line-2")}>
+                  <span className={cn("relative grid size-10 place-items-center rounded-full transition", x.done ? "bg-[linear-gradient(135deg,#2563eb,#6366f1)] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]" : "bg-panel text-ink-3 ring-1 ring-line")}>
+                    <x.icon className="size-[18px]" />
+                    {x.done && <span className="absolute -end-1 -top-1 grid size-[18px] place-items-center rounded-full bg-[#10b981] text-white ring-2 ring-panel"><Check className="size-2.5" strokeWidth={3.5} /></span>}
+                  </span>
+                  <span className={cn("line-clamp-2 text-[11.5px] font-semibold leading-tight", x.done ? "text-ink" : "text-ink-3")}>{x.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="relative mt-auto pt-5">
+            {nextStep
+              ? <Link href={nextStep.href} className={cn(btn, "w-full bg-accent text-white shadow-[0_10px_22px_-12px_rgba(37,99,235,.9)] hover:bg-accent-strong")}>Next: {nextStep.title}<ArrowRight className="size-4 rtl:rotate-180" /></Link>
+              : <p className="rounded-xl bg-good-soft px-4 py-3 text-center text-[13.5px] font-semibold text-good">Every milestone unlocked. Brilliant work! 🎉</p>}
+          </div>
+        </section>
+      </div>
+
+      {/* The website, and quick ways to grow it */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
         {/* The website */}
-        <section aria-label="Your website" className="flex flex-col overflow-hidden rounded-[22px] border border-line bg-panel lg:col-span-7">
+        <section aria-label="Your website" className="dash-in flex flex-col overflow-hidden rounded-[26px] border border-line bg-panel shadow-card lg:col-span-7" style={{ animationDelay: "240ms" }}>
           <div className="flex-1 border-b border-line p-3 sm:p-4">{preview}</div>
           <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <SiteMark site={current} size={40} />
@@ -223,37 +261,19 @@ export default async function WebsiteHome() {
           </div>
         </section>
 
-        <div className="flex flex-col gap-4 lg:col-span-5">
-        {/* One next step, not a checklist */}
-        <section aria-label="Next step" className="relative overflow-hidden rounded-[22px] border border-line bg-panel p-5">
-          <span aria-hidden className="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_18%,transparent),transparent)]" />
-          <div className="relative flex items-center gap-4">
-            <ProgressRing done={doneCount} total={steps.length} size={52} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-medium text-ink-3">{nextStep ? `Step ${doneCount + 1} of ${steps.length}` : "All done"}</p>
-              <p className="mt-0.5 truncate text-[15.5px] font-semibold">{nextStep ? nextStep.title : "Everything's done"}</p>
-              <p className="truncate text-[13px] text-ink-3">{nextStep ? nextStep.text : "Your website is online and working for you."}</p>
-            </div>
-          </div>
-          <div className="relative mt-4 flex gap-1" aria-hidden>
-            {steps.map((x, k) => <span key={k} className={cn("h-1.5 flex-1 rounded-full", x.done ? "bg-accent" : k === doneCount ? "bg-accent/30" : "bg-line")} />)}
-          </div>
-          {nextStep && <Link href={nextStep.href} className={cn(btn, "relative mt-4 w-full bg-accent text-white hover:bg-accent-strong")}>{nextStep.title}<ArrowRight className="size-4 rtl:rotate-180" /></Link>}
-        </section>
-
+        <div className="dash-in flex flex-col gap-3 lg:col-span-5" style={{ animationDelay: "300ms" }}>
+          <p className="px-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Quick actions</p>
         {/* Shortcuts */}
-        <section aria-label="Shortcuts" className="grid grid-cols-2 gap-2.5">
+        <section aria-label="Shortcuts" className="grid grid-cols-2 gap-3">
           {[
             { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", icon: Newspaper, tint: "#8b5cf6" },
             { label: "Add an app", sub: "Bookings, reviews and more", href: "/app/apps", icon: Blocks, tint: "#0ea5e9" },
             { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#2563eb" },
             { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
           ].map((q) => (
-            <Link key={q.label} href={q.href} className="group flex flex-col gap-3 rounded-2xl border border-line bg-panel p-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift">
-              <span className="flex items-center justify-between">
-                <span className="grid size-9 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${q.tint} 12%, transparent)`, color: q.tint }}><q.icon className="size-[18px]" /></span>
-                <ArrowUpRight className="size-4 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
-              </span>
+            <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-[20px] border border-line bg-panel p-3.5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl transition group-hover:scale-105" style={{ background: `color-mix(in srgb, ${q.tint} 12%, transparent)`, color: q.tint }}><q.icon className="size-[18px]" /></span>
+              <ArrowUpRight className="absolute end-3 top-3 size-3.5 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
               <span className="min-w-0">
                 <span className="block truncate text-[13.5px] font-semibold">{q.label}</span>
                 <span className="block truncate text-[12px] text-ink-3">{q.sub}</span>
@@ -261,11 +281,8 @@ export default async function WebsiteHome() {
             </Link>
           ))}
         </section>
-
-        </div>
-
         {/* Latest enquiries */}
-        <section aria-labelledby="latest-title" className="flex flex-col rounded-[22px] border border-line bg-panel lg:col-span-12">
+        <section aria-labelledby="latest-title" className="flex flex-1 flex-col rounded-[26px] border border-line bg-panel shadow-card">
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
             <h2 id="latest-title" className="flex items-center gap-2 text-[14.5px] font-semibold">
               Latest enquiries
@@ -273,7 +290,7 @@ export default async function WebsiteHome() {
             </h2>
             <Link href="/app/leads" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-3 transition hover:text-ink">View all<ArrowRight className="size-3.5 rtl:rotate-180" /></Link>
           </div>
-          <div className="flex-1 px-2 pb-2">
+          <div className="flex flex-1 flex-col px-2 pb-2">
             {(latestQ.data ?? []).length > 0 ? (
               <ul className="divide-y divide-line/70">
                 {(latestQ.data ?? []).map((l) => (
@@ -292,9 +309,9 @@ export default async function WebsiteHome() {
                 ))}
               </ul>
             ) : (
-              <div className="flex items-center gap-4 px-3 pb-4 pt-2">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-soft text-ink-3"><Inbox className="size-5" /></span>
-                <div>
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-8 text-center">
+                <span className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_18%,transparent))] text-accent"><Inbox className="size-6" /></span>
+                <div className="max-w-xs">
                   <p className="text-[13.5px] font-semibold">No enquiries yet</p>
                   <p className="mt-0.5 text-[13px] text-ink-3">When someone fills in your contact form, their message lands here.</p>
                 </div>
@@ -302,7 +319,7 @@ export default async function WebsiteHome() {
             )}
           </div>
         </section>
-
+        </div>
       </div>
     </div>
   );

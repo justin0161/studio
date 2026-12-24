@@ -27,6 +27,23 @@ export function useAiChat(siteId: string) {
   const [startedAt, setStartedAt] = useState(0);
   const abort = useRef<AbortController | null>(null);
   const loaded = useRef(false);
+  // Everything said to Maxxe about this website before (dashboard, side panel, earlier edits): one thread.
+  const [earlier, setEarlier] = useState<{ id: string; role: "user" | "ai"; text: string }[]>([]);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/employees/chat?member=maxxe&site=${encodeURIComponent(siteId)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { messages?: { id: string; role: string; body: string }[] } | null) => {
+        if (off || !j?.messages) return;
+        setEarlier(j.messages.filter((m) => m.body?.trim()).slice(-30).map((m) => ({ id: m.id, role: m.role === "user" ? "user" : "ai", text: m.body })));
+      })
+      .catch(() => { /* the editor chat still works without the history */ });
+    return () => { off = true; };
+  }, [siteId]);
+  /** Keeps an editor exchange in the website's Maxxe thread. */
+  const log = useCallback((user: string, reply: string) => {
+    fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: "maxxe", action: "log", site: siteId, user, reply }) }).catch(() => {});
+  }, [siteId]);
 
   useEffect(() => {
     try {
@@ -64,6 +81,7 @@ export function useAiChat(siteId: string) {
       const json = await res.json().catch(() => ({ error: "Unexpected response" }));
       if (!res.ok) throw new Error(json.error || "Something went wrong.");
       const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      if (json.changes?.length) log(text, `Made ${json.changes.length === 1 ? "a change" : `${json.changes.length} changes`} in the editor: ${json.changes.join("; ")}`);
       if (!json.changes?.length) {
         setMessages((ms) => [...ms, { id: uid(), role: "ai", secs, text: opts.live ? "I didn't find anything to change for that. Could you say a little more about what you'd like?" : "In demo mode I couldn't match that to a change. Try one of the suggestions, or add a Claude API key to unlock free-form editing." }]);
       } else {
@@ -78,9 +96,9 @@ export function useAiChat(siteId: string) {
       abort.current = null;
       setBusy(false);
     }
-  }, [messages, siteId]);
+  }, [messages, siteId, log]);
 
-  return { messages, busy, startedAt, send, stop, clear, mark };
+  return { messages, earlier, busy, startedAt, send, stop, clear, mark };
 }
 export type AiChatState = ReturnType<typeof useAiChat>;
 
@@ -152,6 +170,22 @@ export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget
   return (
     <div className={cn("flex h-full min-h-0 flex-col bg-panel", className)}>
       <div ref={scroller} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5">
+        {chat.earlier.length > 0 && (
+          <div className="space-y-2.5">
+            <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3"><span className="h-px flex-1 bg-line" />Earlier with Maxxe<span className="h-px flex-1 bg-line" /></p>
+            {chat.earlier.map((m) => m.role === "user" ? (
+              <div key={m.id} className="flex justify-end">
+                <p className="max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-br-md bg-ink/85 px-3.5 py-2 text-[13.5px] leading-relaxed text-white">{m.text}</p>
+              </div>
+            ) : (
+              <div key={m.id} className="flex gap-2.5">
+                <Avatar size="sm" />
+                <p className="min-w-0 max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-tl-md bg-soft px-3.5 py-2 text-[13.5px] leading-relaxed text-ink-2">{m.text}</p>
+              </div>
+            ))}
+            <p className="flex items-center gap-2 pt-1 text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3"><span className="h-px flex-1 bg-line" />Now, in the editor<span className="h-px flex-1 bg-line" /></p>
+          </div>
+        )}
         {messages.length === 0 ? (
           <div className="animate-fade-up">
             <div className="flex flex-col items-center px-2 pt-4 text-center">

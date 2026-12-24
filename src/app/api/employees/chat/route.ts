@@ -15,7 +15,10 @@ export async function GET(req: Request) {
   if (member !== "maxxe") return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const ctx = await getContext();
   const supabase = await createClient();
-  const site = await getCurrentSite();
+  // The editor asks for the website it has open, which may not be the one the dashboard shows.
+  const asked = new URL(req.url).searchParams.get("site");
+  const site = asked ? await ownSite(supabase, ctx.workspace.id, asked) : await getCurrentSite();
+  if (asked && !site) return NextResponse.json({ error: "Website not found." }, { status: 404 });
   const messages = await loadChats(supabase, ctx, site?.id ?? null, "maxxe");
   return NextResponse.json({ messages }, { headers: { "cache-control": "no-store" } });
 }
@@ -53,8 +56,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: out.message ?? null, replies: out.replies });
   }
 
+  // A chat with Maxxe in the editor: kept in that website's Maxxe conversation, so it's all one thread.
+  if (b.member === "maxxe" && b.action === "log") {
+    const own = typeof b.site === "string" ? await ownSite(supabase, ctx.workspace.id, b.site) : null;
+    const user = typeof b.user === "string" ? b.user.trim().slice(0, 4000) : "";
+    const reply = typeof b.reply === "string" ? b.reply.trim().slice(0, 4000) : "";
+    if (!own || !user || !reply) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    const base = { workspace_id: ctx.workspace.id, site_id: own.id, member: "maxxe" };
+    const { error } = await supabase.from("employee_chats").insert([{ ...base, role: "user", body: user }, { ...base, role: "employee", body: reply }]);
+    if (error) return NextResponse.json({ error: "Couldn't save the chat." }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
   const text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
   if (!text) return NextResponse.json({ error: "Write a message first." }, { status: 400 });
   const out = await chatTurn(supabase, ctx, site ? { id: site.id, name: site.name } : null, b.member, text, new URL(req.url).origin);
   return NextResponse.json(out);
+}
+
+/** A website in this workspace, by id; null when it isn't theirs. */
+async function ownSite(supabase: Awaited<ReturnType<typeof createClient>>, workspaceId: string, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await supabase.from("sites").select("id,name").eq("id", id).eq("workspace_id", workspaceId).maybeSingle();
+  return data as { id: string; name: string } | null;
 }

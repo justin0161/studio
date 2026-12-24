@@ -59,7 +59,7 @@ function Cell({ c }: { c: StatCell }) {
   const Icon = ICONS[c.icon];
   const total = c.bars.reduce((a, b) => a + b, 0);
   return (
-    <Link href={c.href} title={c.foot} className="group relative flex min-w-0 flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-panel p-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift sm:p-4">
+    <Link href={c.href} title={c.foot} className="group relative flex min-w-0 flex-1 flex-col justify-between overflow-hidden rounded-[22px] border border-line bg-panel p-3.5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift sm:p-5">
       <span className="flex items-center justify-between gap-2">
         <span className="truncate text-[12.5px] font-medium text-ink-3">{c.label}<span className="hidden font-normal text-ink-3/70 xl:inline"> · {c.span[0] === "Midnight" ? "since midnight" : "30 days"}</span></span>
         <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `color-mix(in srgb, ${c.tint} 12%, transparent)`, color: c.tint }}><Icon className="size-3.5" /></span>
@@ -73,15 +73,16 @@ function Cell({ c }: { c: StatCell }) {
         )}
         {c.badge && !c.badge.pulse && <span className="text-[11.5px] font-medium text-ink-3">{c.badge.text}</span>}
       </span>
+      {total === 0 && c.value === 0 && <span className="mt-2 hidden line-clamp-2 text-[12.5px] leading-snug text-ink-3 sm:block">{c.foot}</span>}
       <span className="hidden sm:block"><Area bars={c.bars} tint={c.tint} id={c.id} label={`${c.label}: ${nf(total)} ${total === 1 ? c.unit[0] : c.unit[1]} from ${c.span[0].toLowerCase()} to ${c.span[1].toLowerCase()}`} /></span>
     </Link>
   );
 }
 
 /** How the website is doing: three cards, each with a smooth little chart. Side by side on phones, stacked beside the globe on big screens. */
-export function StatsBoard({ cells }: { cells: StatCell[]; period?: string }) {
+export function StatsBoard({ cells, row }: { cells: StatCell[]; period?: string; row?: boolean }) {
   return (
-    <section aria-label="How it's doing" className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:flex lg:h-full lg:flex-col">
+    <section aria-label="How it's doing" className={row ? "grid grid-cols-3 gap-2.5 sm:gap-4" : "grid grid-cols-3 gap-2.5 sm:gap-3 lg:flex lg:h-full lg:flex-col"}>
       {cells.map((c) => <Cell key={c.id} c={c} />)}
     </section>
   );
