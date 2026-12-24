@@ -1040,11 +1040,11 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes dash-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: no-preference) { .dash-in { animation: dash-in .55s cubic-bezier(.2, .8, .2, 1) both; } }
 
-/* The homepage's dark buttons: flat, crisp near-black, the way modern product sites do it. */
+/* The homepage's main buttons: flat brand blue, the same blue as the logo and header. */
 .btn-night {
-  background: #0a0a0c;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset;
+  background: #2563eb;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
   transition: background .15s, transform .15s;
 }
-.btn-night:hover { background: #26262b; }
+.btn-night:hover { background: #1d4ed8; }
 .btn-night:active { transform: scale(.98); }
