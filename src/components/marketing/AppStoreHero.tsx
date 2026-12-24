@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, Briefcase, Code2, Gift, MapPin } from "lucide-react";
 import { appHref } from "@/lib/domains";
 import { CardScroller } from "@/components/marketing/CardScroller";
-import { BuildChip, BuildScreen, ChangeScreen, ChatScreen, DemoPhone } from "@/components/marketing/BuildDemo";
+import { BuildChip, BuildScreen, ChangeScreen, ChatScreen, DEMO_ASK, DemoPhone, PublishScreen } from "@/components/marketing/BuildDemo";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 
 /** The gap between the cards, in px. The panorama's maths depends on it. */
@@ -17,26 +17,26 @@ type Piece = { key: string; x: number; y: number; w: number; tilt?: number; z?: 
 
 const PIECES: Piece[] = [
   // Soft white rings that run across the joins
-  { key: "ring-a", x: 0.5, y: 46, w: 84, node: <Ring /> },
-  { key: "ring-b", x: 1.7, y: 80, w: 60, node: <Ring thin /> },
+  { key: "ring-a", x: 0.6, y: 58, w: 80, node: <Ring /> },
+  { key: "ring-b", x: 1.72, y: 82, w: 56, node: <Ring thin /> },
   { key: "ring-c", x: 2.72, y: 86, w: 54, node: <Ring thin /> },
-  { key: "ring-d", x: 3.6, y: 70, w: 56, node: <Ring /> },
-  // Maxxe steps out of the first card to lean on the chat
-  { key: "maxxe", x: 0.3, y: 33, w: 120, z: 3, float: true, node: <Mascot /> },
-  // Ticks pop out of the building phone and across into the next card
-  { key: "chip-1", x: 2.5, y: 36, w: 60, z: 3, node: <BuildChip k={1} label="Words written" /> },
-  { key: "chip-2", x: 2.56, y: 46, w: 60, z: 3, node: <BuildChip k={2} label="Photos chosen" /> },
-  { key: "chip-3", x: 2.5, y: 56, w: 60, z: 3, node: <BuildChip k={3} label="Colours and fonts" /> },
-  { key: "chip-4", x: 2.56, y: 66, w: 60, z: 3, node: <BuildChip k={4} label="Pages built" /> },
+  { key: "ring-d", x: 3.62, y: 74, w: 54, node: <Ring /> },
+  // Maxxe, peeking out from behind the phones between the first two cards
+  { key: "maxxe", x: 0.58, y: 52, w: 84, z: 1, float: true, node: <Mascot /> },
+  // Ticks pop out of the building phone as each part is done
+  { key: "chip-1", x: 2.5 - 1, y: 36, w: 60, z: 3, node: <BuildChip k={1} label="Home page" /> },
+  { key: "chip-2", x: 2.56 - 1, y: 46, w: 60, z: 3, node: <BuildChip k={2} label="Contact form" /> },
+  { key: "chip-3", x: 2.5 - 1, y: 56, w: 60, z: 3, node: <BuildChip k={3} label="Photos chosen" /> },
+  { key: "chip-4", x: 2.56 - 1, y: 66, w: 60, z: 3, node: <BuildChip k={4} label="Colours and fonts" /> },
 ];
 
 const COUNT = 5;
 
-const CARDS: { title: string; sr: string; screen?: ReactNode; tilt?: number }[] = [
-  { title: "Meet Maxxe, your website designer.", sr: "Maxxe, the friendly ghost with a blue cap, holding a laptop." },
-  { title: "Tell Maxxe about your business.", sr: "On a phone, someone tells Maxxe they run a strategy consultancy in Leeds, and Maxxe starts building.", screen: <ChatScreen />, tilt: 4 },
-  { title: "Watch your website appear.", sr: "The website draws onto the phone, top to bottom, as Maxxe writes the words, picks photos, colours and fonts, and builds the pages.", screen: <BuildScreen />, tilt: -3 },
-  { title: "Change anything, just by asking.", sr: "Someone asks Maxxe to change the colours to black and gold, and the website switches to the new look.", screen: <ChangeScreen />, tilt: 3 },
+const CARDS: { title: string; sr: string; screen: ReactNode; tilt: number }[] = [
+  { title: "Just ask Maxxe.", sr: `On a phone, someone asks Maxxe: "${DEMO_ASK}". Maxxe asks what the salon is called, then builds Manchester Hair in the chat: a Home page and a Contact page with a form.`, screen: <ChatScreen />, tilt: -3 },
+  { title: "Watch your website appear.", sr: "The website draws onto the phone, top to bottom, as Maxxe finishes the home page, the contact form, the photos, colours and fonts.", screen: <BuildScreen />, tilt: 3 },
+  { title: "Change anything, just by asking.", sr: "Someone asks Maxxe to change the colours to black and gold, and the website switches to the new look.", screen: <ChangeScreen />, tilt: -3 },
+  { title: "Put it online in one tap.", sr: "One tap on Publish and the website is online at its own address.", screen: <PublishScreen />, tilt: 3 },
 ];
 
 function Ring({ thin }: { thin?: boolean }) {
@@ -80,6 +80,28 @@ function Panel({ i, title, sr, children }: { i: number; title: string; sr?: stri
   );
 }
 
+/** A tilted wall of real screenshots (the app, and a website Maxxe made) behind the header's blue wash. */
+function ScreenWall() {
+  const shots = ["/home/wall-chat.webp", "/home/build-site.webp", "/home/wall-dash.webp", "/home/build-gold.webp", "/home/wall-editor.webp"];
+  const cols = [0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => shots[(c * 2 + r) % shots.length]));
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-20 w-[62%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_30%)]">
+      <div className="absolute -right-[6%] -top-[45%] flex w-[112%] rotate-[-12deg] gap-4 opacity-70">
+        {cols.map((col, i) => (
+          <div key={i} className={`flex flex-1 flex-col gap-4 ${i % 2 ? "translate-y-[14%]" : ""}`}>
+            {col.map((src, k) => (
+              <span key={k} className="block rounded-[1.4rem] bg-[#0b0d14] p-[4px] shadow-[0_30px_50px_-20px_rgba(2,6,23,.6)]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- decorative screenshots, already optimised */}
+                <img src={src} alt="" width={390} height={844} loading="lazy" decoding="async" className="block aspect-[390/844] w-full rounded-[1.15rem] object-cover object-top" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
  * The top of the homepage, laid out like an app's store page: the app icon and name,
  * a row of plain facts, then tall cards with real screenshots of Maxxe in use.
@@ -94,9 +116,13 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
   return (
     <section aria-labelledby="hero-title" className="mk-demo relative overflow-hidden bg-[#f6f7fb]">
       {/* The app's header band */}
-      <div className="relative isolate overflow-hidden bg-[linear-gradient(120deg,#1d4ed8,#2563eb_45%,#4f46e5)] text-white max-md:hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_10%,rgba(255,255,255,.18),transparent_60%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,#000,transparent_65%)]" />
+      <div className="relative isolate overflow-hidden bg-[#1d4ed8] text-white max-md:hidden">
+        {/* Background: the app and a website Maxxe made, on a tilted wall behind a blue wash */}
+        <ScreenWall />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_80%_20%,rgba(147,197,253,.35),transparent_70%),radial-gradient(35%_60%_at_100%_100%,rgba(139,92,246,.35),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
           {/* The app icon: glossy, with a slowly cycling LED rim and Maxxe inside */}
           <span className="app-icon-rim relative mx-auto grid size-36 shrink-0 place-items-center rounded-[2.2rem] p-[3px] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-44 md:mx-0 md:size-52">
@@ -140,11 +166,9 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
         <CardScroller label="See Maxxe in action">
           {CARDS.map(({ screen, tilt, ...c }, i) => (
             <Panel key={c.title} i={i} {...c}>
-              {screen && (
-                <span aria-hidden className="absolute left-1/2 top-[28%] z-[2] w-[68%] -translate-x-1/2" style={{ rotate: `${tilt}deg` }}>
-                  <DemoPhone>{screen}</DemoPhone>
-                </span>
-              )}
+              <span aria-hidden className="absolute left-1/2 top-[25%] z-[2] w-[70%] -translate-x-1/2" style={{ rotate: `${tilt}deg` }}>
+                <DemoPhone>{screen}</DemoPhone>
+              </span>
             </Panel>
           ))}
           {/* The last card is just a way in */}

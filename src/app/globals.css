@@ -489,62 +489,93 @@ body {
 @media (prefers-reduced-motion: no-preference) { .app-icon-rim { animation: app-icon-rim 8s linear infinite; } }
 
 /* ---------------------------------------------------------------- Homepage: Maxxe at work
-   One 18-second story told across the cards (see BuildDemo.tsx). Every piece runs on the same
-   clock, so the cards stay in step. Without animation, each element shows its finished state. */
-.demo-skel, .demo-scan, .demo-type-a, .demo-type-b, .demo-dots { opacity: 0; }
+   One 20-second story told across the cards (see BuildDemo.tsx). Every piece runs on the same
+   clock, so the cards stay in step. Without animation, each element shows its finished state.
+   The timings below are generated; percentages are points on the 20-second loop. */
+.demo-k { grid-template-rows: 1fr; }
+.demo-k-dots1, .demo-k-dots2 { grid-template-rows: 0fr; opacity: 0; }
+.demo-typing, .demo-skel, .demo-scan, .demo-off, .demo-confetti { opacity: 0; }
+.demo-ch-a1 { --dur: 2.600s; }
+.demo-ch-a2 { --dur: 1.000s; }
+.demo-ch-b { --dur: 1.700s; }
 @media (prefers-reduced-motion: no-preference) {
-  .mk-demo { --demo: 18s; }
-  .mk-demo :is(.demo-in-a, .demo-in-b, .demo-in-c, .demo-dots, .demo-ph-a, .demo-ph-b, .demo-type-a, .demo-type-b, .demo-send-a, .demo-send-b,
-    .demo-skel, .demo-reveal, .demo-scroll, .demo-scan, .demo-gold, .demo-shine, .demo-chip-1, .demo-chip-2, .demo-chip-3, .demo-chip-4) {
-    animation-duration: var(--demo); animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.3, .7, .3, 1);
-  }
-  /* 1. Typing the business, sending it, Maxxe thinking, Maxxe answering */
-  .mk-demo .demo-ph-a { animation-name: demo-ph-a; animation-timing-function: steps(1, end); }
-  .mk-demo .demo-type-a { animation-name: demo-type-a; animation-timing-function: steps(32, end); }
-  .mk-demo .demo-send-a { animation-name: demo-send-a; }
-  .mk-demo .demo-in-a { animation-name: demo-in-a; }
-  .mk-demo .demo-dots { animation-name: demo-dots; }
-  .mk-demo .demo-in-b { animation-name: demo-in-b; }
-  /* 2. The website drawing in, then scrolling; ticks popping out beside it */
-  .mk-demo .demo-skel { animation-name: demo-skel; }
-  .mk-demo .demo-reveal { animation-name: demo-reveal; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  .mk-demo .demo-scan { animation-name: demo-scan; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  .mk-demo .demo-scroll { animation-name: demo-scroll; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-  .mk-demo .demo-chip-1 { animation-name: demo-chip-1; }
-  .mk-demo .demo-chip-2 { animation-name: demo-chip-2; }
-  .mk-demo .demo-chip-3 { animation-name: demo-chip-3; }
-  .mk-demo .demo-chip-4 { animation-name: demo-chip-4; }
-  /* 3. Asking for black and gold, and the website changing */
-  .mk-demo .demo-ph-b { animation-name: demo-ph-b; animation-timing-function: steps(1, end); }
-  .mk-demo .demo-type-b { animation-name: demo-type-b; animation-timing-function: steps(36, end); }
-  .mk-demo .demo-send-b { animation-name: demo-send-b; }
-  .mk-demo .demo-gold { animation-name: demo-gold; }
-  .mk-demo .demo-shine { animation-name: demo-shine; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  .mk-demo .demo-in-c { animation-name: demo-in-c; }
+  .mk-demo { --demo: 20s; }
+  .mk-demo .demo-k-ask { animation: demo-k-ask var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-dots1 { animation: demo-k-dots1 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-name { animation: demo-k-name var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-reply { animation: demo-k-reply var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-dots2 { animation: demo-k-dots2 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-build { animation: demo-k-build var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-k-done { animation: demo-k-done var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-tick-1 { animation: demo-tick-1 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-tick-2 { animation: demo-tick-2 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-tick-3 { animation: demo-tick-3 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-typing-a1 { animation: demo-typing-a1 var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-typing-a2 { animation: demo-typing-a2 var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-typing-b { animation: demo-typing-b var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-ph-a { animation: demo-ph-a var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-ph-b { animation: demo-ph-b var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-send-a { animation: demo-send-a var(--demo) ease-out infinite; }
+  .mk-demo .demo-send-b { animation: demo-send-b var(--demo) ease-out infinite; }
+  .mk-demo .demo-publish { animation: demo-publish var(--demo) ease-out infinite; }
+  .mk-demo .demo-skel { animation: demo-skel var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-reveal { animation: demo-reveal var(--demo) cubic-bezier(.45, 0, .55, 1) infinite; }
+  .mk-demo .demo-scan { animation: demo-scan var(--demo) cubic-bezier(.45, 0, .55, 1) infinite; }
+  .mk-demo .demo-scroll { animation: demo-scroll var(--demo) cubic-bezier(.65, 0, .35, 1) infinite; }
+  .mk-demo .demo-chip-1 { animation: demo-chip-1 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-chip-2 { animation: demo-chip-2 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-chip-3 { animation: demo-chip-3 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-chip-4 { animation: demo-chip-4 var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-gold { animation: demo-gold var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-shine { animation: demo-shine var(--demo) cubic-bezier(.45, 0, .55, 1) infinite; }
+  .mk-demo .demo-in-c { animation: demo-in-c var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-off { animation: demo-off var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-on { animation: demo-on var(--demo) steps(1, end) infinite; }
+  .mk-demo .demo-sheet { animation: demo-sheet var(--demo) cubic-bezier(.3, .7, .3, 1) infinite; }
+  .mk-demo .demo-confetti { animation: demo-confetti var(--demo) cubic-bezier(.2, .8, .3, 1) infinite; }
+  .mk-demo .demo-ch-a1 { opacity: 0; animation: demo-ch-a1 var(--demo) steps(1, end) infinite; animation-delay: calc(var(--i) / var(--n) * var(--dur) - var(--demo)); }
+  .mk-demo .demo-ch-a2 { opacity: 0; animation: demo-ch-a2 var(--demo) steps(1, end) infinite; animation-delay: calc(var(--i) / var(--n) * var(--dur) - var(--demo)); }
+  .mk-demo .demo-ch-b { opacity: 0; animation: demo-ch-b var(--demo) steps(1, end) infinite; animation-delay: calc(var(--i) / var(--n) * var(--dur) - var(--demo)); }
   .mk-demo .demo-caret { animation: demo-caret .9s steps(1, end) infinite; }
   .mk-demo .demo-dot { animation: demo-dot 1s ease-in-out infinite; }
   .mk-demo .demo-shimmer { animation: demo-shimmer 1.4s ease-in-out infinite; }
 }
-@keyframes demo-ph-a { 0% { opacity: 1; } 5% { opacity: 0; } 23.5% { opacity: 1; } }
-@keyframes demo-type-a { 0%, 5% { opacity: 1; clip-path: inset(0 100% 0 0); } 21% { opacity: 1; clip-path: inset(0 0 0 0); } 23.4%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
-@keyframes demo-send-a { 0%, 22% { transform: scale(1); } 23% { transform: scale(.82); } 24.5%, 100% { transform: scale(1); } }
-@keyframes demo-in-a { 0%, 23.5% { opacity: 0; transform: translateY(10px) scale(.94); } 25.5%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
-@keyframes demo-dots { 0%, 26% { opacity: 0; } 27%, 34.5% { opacity: 1; } 35.5%, 100% { opacity: 0; } }
-@keyframes demo-in-b { 0%, 35% { opacity: 0; transform: translateY(10px) scale(.94); } 37%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
-@keyframes demo-skel { 0%, 38% { opacity: 1; } 46%, 95% { opacity: 0; } 99%, 100% { opacity: 1; } }
-@keyframes demo-reveal { 0%, 38% { opacity: 1; clip-path: inset(0 0 100% 0); } 60% { clip-path: inset(0 0 0 0); } 95% { opacity: 1; clip-path: inset(0 0 0 0); } 99%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
-@keyframes demo-scan { 0%, 38% { top: 0; opacity: 0; } 39% { opacity: 1; } 60% { top: 100%; opacity: 1; } 62%, 100% { top: 100%; opacity: 0; } }
-@keyframes demo-scroll { 0%, 64% { transform: translateY(0); } 86%, 100% { transform: translateY(-26%); } }
-@keyframes demo-chip-1 { 0%, 43% { opacity: 0; transform: translateY(12px) scale(.9); } 45.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes demo-chip-2 { 0%, 48% { opacity: 0; transform: translateY(12px) scale(.9); } 50.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes demo-chip-3 { 0%, 53% { opacity: 0; transform: translateY(12px) scale(.9); } 55.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes demo-chip-4 { 0%, 58% { opacity: 0; transform: translateY(12px) scale(.9); } 60.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
-@keyframes demo-ph-b { 0% { opacity: 1; } 64% { opacity: 0; } 79.5% { opacity: 1; } }
-@keyframes demo-type-b { 0%, 64% { opacity: 1; clip-path: inset(0 100% 0 0); } 77% { opacity: 1; clip-path: inset(0 0 0 0); } 79.4%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
-@keyframes demo-send-b { 0%, 78% { transform: scale(1); } 79% { transform: scale(.82); } 80.5%, 100% { transform: scale(1); } }
-@keyframes demo-gold { 0%, 81% { opacity: 0; } 85%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
-@keyframes demo-shine { 0%, 81% { transform: translateX(0) skewX(-18deg); } 88%, 100% { transform: translateX(400%) skewX(-18deg); } }
-@keyframes demo-in-c { 0%, 86% { opacity: 0; transform: translateY(10px) scale(.94); } 88%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-k-ask { 0%, 18% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 19.6%, 97.0% { grid-template-rows: 1fr; opacity: 1; transform: none; } 99.4%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-dots1 { 0%, 19.6% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 21.200000000000003%, 24.4% { grid-template-rows: 1fr; opacity: 1; transform: none; } 26.799999999999997%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-name { 0%, 25% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 26.6%, 97.0% { grid-template-rows: 1fr; opacity: 1; transform: none; } 99.4%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-reply { 0%, 34.5% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 36.1%, 97.0% { grid-template-rows: 1fr; opacity: 1; transform: none; } 99.4%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-dots2 { 0%, 36% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 37.6%, 39.4% { grid-template-rows: 1fr; opacity: 1; transform: none; } 41.8%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-build { 0%, 40% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 41.6%, 97.0% { grid-template-rows: 1fr; opacity: 1; transform: none; } 99.4%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-k-done { 0%, 53% { grid-template-rows: 0fr; opacity: 0; transform: translateY(6px); } 54.6%, 97.0% { grid-template-rows: 1fr; opacity: 1; transform: none; } 99.4%, 100% { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes demo-tick-1 { 0%, 43% { opacity: 0; transform: scale(.6); } 44.2%, 97% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-tick-2 { 0%, 46.5% { opacity: 0; transform: scale(.6); } 47.7%, 97% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-tick-3 { 0%, 50% { opacity: 0; transform: scale(.6); } 51.2%, 97% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-typing-a1 { 0%, 2.99% { opacity: 0; } 3%, 17.59% { opacity: 1; } 17.6%, 100% { opacity: 0; } }
+@keyframes demo-ch-a1 { 0%, 2.99% { opacity: 0; } 3%, 96% { opacity: 1; } 96.01%, 100% { opacity: 0; } }
+@keyframes demo-typing-a2 { 0%, 26.99% { opacity: 0; } 27%, 33.59% { opacity: 1; } 33.6%, 100% { opacity: 0; } }
+@keyframes demo-ch-a2 { 0%, 26.99% { opacity: 0; } 27%, 96% { opacity: 1; } 96.01%, 100% { opacity: 0; } }
+@keyframes demo-typing-b { 0%, 59.99% { opacity: 0; } 60%, 70.58999999999999% { opacity: 1; } 70.6%, 100% { opacity: 0; } }
+@keyframes demo-ch-b { 0%, 59.99% { opacity: 0; } 60%, 96% { opacity: 1; } 96.01%, 100% { opacity: 0; } }
+@keyframes demo-ph-a { 0% { opacity: 1; } 3% { opacity: 0; } 17.6% { opacity: 1; } 27% { opacity: 0; } 33.6% { opacity: 1; } }
+@keyframes demo-ph-b { 0% { opacity: 1; } 60% { opacity: 0; } 70.6% { opacity: 1; } }
+@keyframes demo-send-a { 0% { transform: scale(1); } 16.5% { transform: scale(1); } 17% { transform: scale(.82); } 18.2% { transform: scale(1); } 32.5% { transform: scale(1); } 33% { transform: scale(.82); } 34.2% { transform: scale(1); } 100% { transform: scale(1); } }
+@keyframes demo-send-b { 0% { transform: scale(1); } 69.5% { transform: scale(1); } 70% { transform: scale(.82); } 71.2% { transform: scale(1); } 100% { transform: scale(1); } }
+@keyframes demo-publish { 0% { transform: scale(1); } 79.5% { transform: scale(1); } 80% { transform: scale(.82); } 81.2% { transform: scale(1); } 100% { transform: scale(1); } }
+@keyframes demo-skel { 0%, 40% { opacity: 1; } 45%, 95% { opacity: 0; } 99%, 100% { opacity: 1; } }
+@keyframes demo-reveal { 0%, 41% { opacity: 1; clip-path: inset(0 0 100% 0); } 57% { clip-path: inset(0 0 0 0); } 95% { opacity: 1; clip-path: inset(0 0 0 0); } 99%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+@keyframes demo-scan { 0%, 41% { top: 0; opacity: 0; } 42% { opacity: 1; } 57% { top: 100%; opacity: 1; } 59%, 100% { top: 100%; opacity: 0; } }
+@keyframes demo-scroll { 0%, 60% { transform: translateY(0); } 75%, 100% { transform: translateY(-26%); } }
+@keyframes demo-chip-1 { 0%, 44% { opacity: 0; transform: translateY(10px) scale(.92); } 46.2%, 94% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes demo-chip-2 { 0%, 47.5% { opacity: 0; transform: translateY(10px) scale(.92); } 49.7%, 94% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes demo-chip-3 { 0%, 51% { opacity: 0; transform: translateY(10px) scale(.92); } 53.2%, 94% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes demo-chip-4 { 0%, 54.5% { opacity: 0; transform: translateY(10px) scale(.92); } 56.7%, 94% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes demo-gold { 0%, 72% { opacity: 0; } 75.5%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes demo-shine { 0%, 72% { transform: translateX(0) skewX(-18deg); } 79%, 100% { transform: translateX(400%) skewX(-18deg); } }
+@keyframes demo-in-c { 0%, 76.5% { opacity: 0; transform: translateY(10px) scale(.92); } 78.3%, 96% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-off { 0%, 80.9% { opacity: 1; } 81%, 98% { opacity: 0; } 98.1%, 100% { opacity: 1; } }
+@keyframes demo-on { 0%, 80.9% { opacity: 0; } 81%, 98% { opacity: 1; } 98.1%, 100% { opacity: 0; } }
+@keyframes demo-sheet { 0%, 81.5% { opacity: 0; transform: translateY(30%) scale(.94); } 83.7%, 96% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-confetti { 0%, 82% { opacity: 0; transform: translate(0, 0) rotate(0); } 82.6% { opacity: 1; } 88% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } 92%, 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 30cqw)) rotate(var(--r)); } }
 @keyframes demo-caret { 50% { opacity: 0; } }
 @keyframes demo-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-35%); opacity: 1; } }
 @keyframes demo-shimmer { 50% { opacity: .45; } }
