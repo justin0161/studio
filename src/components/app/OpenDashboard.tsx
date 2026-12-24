@@ -12,7 +12,7 @@ export function OpenDashboard({ siteId, name, className }: { siteId: string; nam
   const [pending, start] = useTransition();
   return (
     <button type="button" disabled={pending} aria-label={`Open the dashboard for ${name}`}
-      onClick={() => start(async () => { const r = await switchSite(siteId); if (r.ok) { router.push("/app"); router.refresh(); } })}
+      onClick={() => start(async () => { const r = await switchSite(siteId); if (r.ok) { router.push("/app/website"); router.refresh(); } })}
       className={cn("inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-70", className)}>
       {pending ? <Loader2 className="size-3.5 animate-spin" /> : <LayoutDashboard className="size-3.5" />}Open dashboard
     </button>

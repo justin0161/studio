@@ -43,7 +43,8 @@ export function WebsitesGallery({ sites, currentId, currentWorkspaceId, canCreat
       }
       const r = await switchSite(s.id);
       if (!r.ok) { setBusy(null); setError(r.error); return; }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Switching website opens its dashboard.
+      router.push("/app/website");
       router.refresh();
       setBusy(null);
     });

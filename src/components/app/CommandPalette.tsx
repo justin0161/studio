@@ -86,7 +86,7 @@ export function CommandPalette({ open, onClose, sites, templates, isAdmin }: { o
     if (!e) return;
     onClose();
     if (e.href.startsWith("switch:")) {
-      switchSite(e.href.slice(7)).then((r) => { if (r.ok) { router.push("/app"); router.refresh(); } });
+      switchSite(e.href.slice(7)).then((r) => { if (r.ok) { router.push("/app/website"); router.refresh(); } });
       return;
     }
     router.push(e.href);

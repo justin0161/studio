@@ -4,10 +4,20 @@ import { canEdit, getContext } from "@/lib/data";
 import { sameOrigin } from "@/lib/http/origin";
 import { getCurrentSite } from "@/lib/current-site";
 import { isChatMember } from "@/lib/employees/chat";
-import { chatTurn } from "@/lib/employees/chat-run";
+import { chatTurn, loadChats } from "@/lib/employees/chat-run";
 import { publishFromChat, runBuild, tryTheme, undoCard } from "@/lib/employees/chat-site-actions";
 
 export const maxDuration = 300;
+
+/** The Maxxe conversation, for the chat panel that slides in from the side. */
+export async function GET(req: Request) {
+  const member = new URL(req.url).searchParams.get("member");
+  if (member !== "maxxe") return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
+  const ctx = await getContext();
+  const supabase = await createClient();
+  const messages = await loadChats(supabase, ctx, null, "maxxe");
+  return NextResponse.json({ messages }, { headers: { "cache-control": "no-store" } });
+}
 
 /** Chatting with the AI team: send a message to one of them ("send"), or clear a chat ("clear"). */
 export async function POST(req: Request) {

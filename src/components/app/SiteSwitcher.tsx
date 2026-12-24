@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowRight, Check, ChevronsUpDown, LayoutGrid, Loader2, Plus, Search, Settings2, X } from "lucide-react";
 import { switchSite } from "@/app/actions/current-site";
 import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
-import { pathAfterSwitch } from "@/lib/site-switch";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
 import { NO_WORKSPACES } from "@/lib/features";
@@ -121,7 +120,10 @@ type Props = {
   onNavigate?: () => void;
 };
 
+const DASHBOARD = "/app/website";
+
 /** The top of the sidebar: a Create New button (no workspaces for now), or the workspace switcher. */
+export { CreateNew };
 export function SiteSwitcher(props: Props) {
   return NO_WORKSPACES ? <CreateNew {...props} /> : <WorkspaceSwitcher {...props} />;
 }
@@ -132,10 +134,10 @@ function CreateNew({ variant, onNavigate }: Props) {
     <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
       className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold text-white transition",
         "bg-accent shadow-[0_1px_2px_rgba(0,0,0,.12),inset_0_1px_0_rgba(255,255,255,.18)] hover:bg-accent-strong active:scale-[.98]",
-        variant === "rail" && "size-9 rounded-lg",
+        variant === "rail" && "size-8 rounded-full !bg-accent-soft !text-accent !shadow-none ring-1 ring-accent/20 hover:!bg-accent hover:!text-white",
         variant === "panel" && "h-9 w-full rounded-lg px-3 text-[13px]",
         variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]")}>
-      <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+      <Plus className={variant === "rail" ? "size-[15px]" : "size-4"} strokeWidth={2.5} aria-hidden />
       {variant !== "rail" && <span>New website</span>}
     </Link>
   );
@@ -148,7 +150,6 @@ function CreateNew({ variant, onNavigate }: Props) {
  */
 function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, variant, newPlan, onNavigate }: Props) {
   const router = useRouter();
-  const path = usePathname();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -202,8 +203,8 @@ function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, v
       const r = await switchWorkspace(id);
       if (!r.ok) { setError(r.error); setOpen(true); return; }
       // A new workspace has its own websites, so pages about one website go back to Home.
-      const next = pathAfterSwitch(path);
-      if (next !== path) router.push(next);
+      // A different website: open its dashboard.
+      router.push(DASHBOARD);
       router.refresh();
     });
   };
@@ -216,8 +217,8 @@ function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, v
     start(async () => {
       const r = await switchSite(id);
       if (!r.ok) { setError(r.error); setOpen(true); return; }
-      const next = pathAfterSwitch(path);
-      if (next !== path) router.push(next);
+      // A different website: open its dashboard.
+      router.push(DASHBOARD);
       router.refresh();
     });
   };
@@ -373,7 +374,6 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
   top?: "full" | "mark";
 }) {
   const router = useRouter();
-  const path = usePathname();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -401,8 +401,8 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
     start(async () => {
       const r = await switchSite(id);
       if (!r.ok) { setError(r.error); return; }
-      const next = pathAfterSwitch(path);
-      if (next !== path) router.push(next);
+      // A different website: open its dashboard.
+      router.push(DASHBOARD);
       router.refresh();
     });
   };

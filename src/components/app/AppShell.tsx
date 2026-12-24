@@ -19,13 +19,14 @@ import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
 import { WelcomeIntro } from "./WelcomeIntro";
-import { SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
+import { CreateNew, SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./SiteSwitcher";
 import { AccountMenu } from "./AccountMenu";
 import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { BRAIN_ON, LEARN_ON, POINTS_ON, TEAM_ON } from "@/lib/features";
 import { HoverPrefetch } from "@/components/app/HoverPrefetch";
+import { MaxxePanel, openMaxxe } from "@/components/app/MaxxePanel";
 
 type Props = {
   children: ReactNode;
@@ -180,9 +181,10 @@ function Rail(props: SidebarProps) {
     return (
       <li key={n.href}>
         <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label} data-tip={n.label} data-tip-hint={n.badge ? `${n.badge} new` : undefined}
-          className={cn("group relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
+          onClick={n.feature && !active ? (e) => { e.preventDefault(); openMaxxe(); } : undefined}
+          className={cn("group emp-host relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
             active ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-          <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />
+          {n.feature ? <EmployeeAvatar id="maxxe" className="size-8 transition-transform duration-200 group-hover:scale-110" /> : <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />}
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
         </Link>
       </li>
@@ -305,7 +307,8 @@ function StudioLockup({ mark = true }: { mark?: boolean }) {
 /** The sidebar's main button: chat with Maxxe, the one place to ask for anything. */
 function ChatButton({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
   return (
-    <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+    // On the chat page it's a link; anywhere else Maxxe slides in from the right, over the page.
+    <Link href={item.href} onClick={(e) => { onNavigate?.(); if (!active) { e.preventDefault(); openMaxxe(); } }} aria-current={active ? "page" : undefined}
       className={cn("group emp-host relative mb-2 flex items-center gap-2.5 overflow-hidden rounded-2xl py-1.5 ps-1.5 pe-3 ring-1 transition duration-200",
         active
           ? "bg-[linear-gradient(135deg,var(--accent-soft),var(--panel)_75%)] ring-accent/35 shadow-[0_8px_22px_-14px_rgba(37,99,235,.55)]"
@@ -385,7 +388,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="px-3">
         {/* The website you're working on: pick another, or start a new one, from here. */}
         {!ONE_WEBSITE && sites.length > 0 ? (
-          <SitePicker sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
+          <div className="space-y-2">
+            <SitePicker sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
+            {props.canCreate && <CreateNew variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
+          </div>
         ) : <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
       </div>
       </div>
@@ -611,6 +617,7 @@ export function AppShell(props: Props) {
   return (
     <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <HoverPrefetch />
+      <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
