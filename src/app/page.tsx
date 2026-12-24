@@ -148,8 +148,10 @@ export default async function Home() {
 
       {/* ------------------------------------------------------------ hero: Maxxe, laid out like an app's store page */}
       <AppStoreHero
-        prompt={<PromptBox id="hero-prompt" cta="Build my free website" />}
-        redesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#2563eb] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
+        prompt={<PromptBox id="hero-prompt" cta="Build my free website" dark />}
+        redesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
+        phonePrompt={<PromptBox id="hero-prompt-phone" cta="Build my free website" />}
+        phoneRedesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#2563eb] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
       />
       <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
           {/* How it works, in three honest steps */}
