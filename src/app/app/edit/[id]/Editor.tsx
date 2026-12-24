@@ -532,8 +532,6 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
-        {/* Tools and the AI chat on the left, next to the dashboard menu; the page you're editing on the right. */}
-        <aside className="hidden w-[360px] shrink-0 border-e border-line bg-panel lg:block 2xl:w-[400px]">{panel}</aside>
         <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
@@ -546,6 +544,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
           )}
           {canvas}
         </main>
+        {/* The page you're editing on the left; tools and the AI chat on the right. */}
+        <aside className="hidden w-[360px] shrink-0 border-s border-line bg-panel lg:block 2xl:w-[400px]">{panel}</aside>
 
 
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
