@@ -25,6 +25,7 @@ import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
 import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { BRAIN_ON, LEARN_ON, POINTS_ON, TEAM_ON } from "@/lib/features";
+import { HoverPrefetch } from "@/components/app/HoverPrefetch";
 
 type Props = {
   children: ReactNode;
@@ -372,7 +373,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup mark={false} /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -609,6 +610,7 @@ export function AppShell(props: Props) {
 
   return (
     <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+      <HoverPrefetch />
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
       <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>

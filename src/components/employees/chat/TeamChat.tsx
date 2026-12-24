@@ -191,13 +191,27 @@ export function TeamChat(props: Props) {
         <div id={`chat-log-${open}`} ref={scroller} aria-live="polite"
           className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : simple && !thread.length ? "flex-1 lg:flex-none" : "flex-1", simple && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
           {simple ? (
-            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2" : "pt-[8vh] lg:pt-0")}>
+            <>
+            {/* On phones, once the chat has started, Maxxe stays pinned at the top while you scroll */}
+            {thread.length > 0 && (
+              <div className="sticky -top-4 z-20 -mx-4 -mt-4 mb-3 flex items-center justify-center gap-2.5 bg-bg/90 px-4 pb-2.5 pt-3 shadow-[0_10px_20px_-16px_rgba(15,23,42,.35)] backdrop-blur-md lg:hidden">
+                <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-14" />
+                <span className="text-start">
+                  <span className="block text-[15px] font-semibold leading-tight">{m.name}</span>
+                  <span className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
+                    <span className={cn("size-1.5 rounded-full", busy ? "animate-pulse bg-accent" : "bg-good")} />{busy ? "Working on it…" : "Online · here to help"}
+                  </span>
+                </span>
+              </div>
+            )}
+            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2 max-lg:hidden" : "pt-[8vh] lg:pt-0")}>
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-48 sm:size-56")} />
               {!thread.length && <>
                 <h2 className="mt-2 max-w-lg text-balance text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}, your website designer`}</h2>
                 <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">Tell me what website you&apos;d like to make.</p>
               </>}
             </div>
+            </>
           ) : !desk && (
             <div className="flex flex-col items-center pb-4 pt-2 text-center">
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-24" />

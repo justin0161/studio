@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   // request-time rendering rather than Cache Components.
   cacheComponents: false,
   poweredByHeader: false,
+  // Pages you've just visited are kept in the browser for 30 seconds, so going back to them is
+  // instant. Saving anything refreshes what changed (server actions revalidate).
+  experimental: { staleTimes: { dynamic: 30, static: 300 } },
   // The app's sidebar lives on the left, so keep the dev-only Next.js badge out of its way.
   devIndicators: { position: "bottom-right" },
   serverExternalPackages: ["undici"],

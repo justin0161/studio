@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { NOTE_COLS, NOTE_MAX, cleanNote, isNoteColor, searchNotes, type NoteColor, type PersonalNote } from "@/lib/notes";
@@ -18,6 +19,7 @@ export async function addNote(id: string, color: NoteColor = "yellow", body = ""
     .insert({ id, workspace_id: ctx.workspace.id, user_id: ctx.userId, color: isNoteColor(color) ? color : "yellow", body: cleanNote(body), sort: (first?.sort ?? 1) - 1 })
     .select(NOTE_COLS).single();
   if (error || !data) return { ok: false, error: error?.message.includes("NOTE_LIMIT") ? `You can keep up to ${NOTE_MAX} notes here.` : "Couldn't add a note. Please try again." };
+  revalidatePath("/app/notes", "layout");
   return { ok: true, note: data as PersonalNote };
 }
 
@@ -31,6 +33,7 @@ export async function updateNote(id: string, patch: { body?: string; color?: Not
   if (!Object.keys(change).length) return { ok: true };
   const supabase = await createClient();
   const { error } = await supabase.from("personal_notes").update(change).eq("id", id);
+  if (!error) revalidatePath("/app/notes", "layout");
   return error ? { ok: false, error: "Couldn't save your note. Please try again." } : { ok: true };
 }
 
@@ -39,6 +42,7 @@ export async function deleteNote(id: string): Promise<Result> {
   await getContext();
   const supabase = await createClient();
   const { error } = await supabase.from("personal_notes").delete().eq("id", id);
+  if (!error) revalidatePath("/app/notes", "layout");
   return error ? { ok: false, error: "Couldn't remove that note. Please try again." } : { ok: true };
 }
 
@@ -48,6 +52,7 @@ export async function orderNotes(ids: string[]): Promise<Result> {
   await getContext();
   const supabase = await createClient();
   const results = await Promise.all(ids.map((id, i) => supabase.from("personal_notes").update({ sort: i }).eq("id", id)));
+  revalidatePath("/app/notes", "layout");
   return results.some((r) => r.error) ? { ok: false, error: "Couldn't move that note. Please try again." } : { ok: true };
 }
 

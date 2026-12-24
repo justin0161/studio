@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/data";
 import { ALL_LESSON_KEYS } from "@/lib/learn/courses";
@@ -12,6 +13,7 @@ export async function completeLesson(lesson: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("learn_progress").upsert({ user_id: ctx.userId, lesson }, { onConflict: "user_id,lesson", ignoreDuplicates: true });
   if (error) return { ok: false, error: "Couldn't save your progress. Please try again." };
+  revalidatePath("/app/learn", "layout");
   return { ok: true };
 }
 
@@ -23,5 +25,6 @@ export async function resetCourse(course: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("learn_progress").delete().eq("user_id", ctx.userId).in("lesson", keys);
   if (error) return { ok: false, error: "Couldn't reset this course. Please try again." };
+  revalidatePath("/app/learn", "layout");
   return { ok: true };
 }
