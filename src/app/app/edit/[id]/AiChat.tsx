@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Check, ImageIcon, Layers, Loader2, Palette, Plus, Sparkles, SquarePen, Square, Type, Undo2, Wand2, X } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { SiteFrame } from "@/components/employees/chat/SiteCards";
+import type { ChatCard } from "@/lib/employees/chat";
 import type { SectionType, SiteDoc } from "@/lib/site/schema";
 import { cn } from "@/lib/utils";
 
@@ -28,14 +30,23 @@ export function useAiChat(siteId: string) {
   const abort = useRef<AbortController | null>(null);
   const loaded = useRef(false);
   // Everything said to Maxxe about this website before (dashboard, side panel, earlier edits): one thread.
-  const [earlier, setEarlier] = useState<{ id: string; role: "user" | "ai"; text: string }[]>([]);
+  const [earlier, setEarlier] = useState<{ id: string; role: "user" | "ai"; text: string; frame?: { siteId: string; slug: string; rev?: number; title: string } }[]>([]);
   useEffect(() => {
     let off = false;
     fetch(`/api/employees/chat?member=maxxe&site=${encodeURIComponent(siteId)}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { messages?: { id: string; role: string; body: string }[] } | null) => {
+      .then((j: { messages?: { id: string; role: string; body: string; card?: ChatCard | null }[] } | null) => {
         if (off || !j?.messages) return;
-        setEarlier(j.messages.filter((m) => m.body?.trim()).slice(-30).map((m) => ({ id: m.id, role: m.role === "user" ? "user" : "ai", text: m.body })));
+        const list = j.messages.slice(-30).map((m) => {
+          const c = m.card;
+          // The website previews from the thread: the build that made it, and each change shown.
+          const frame = c?.type === "build" && c.state === "done" && c.siteId ? { siteId: c.siteId, slug: c.slug ?? "", title: c.name ? `${c.name} is ready` : "Your website is ready" }
+            : c?.type === "site" && c.siteId ? { siteId: c.siteId, slug: c.slug ?? "", rev: c.rev, title: c.name || "Your website" } : undefined;
+          return { id: m.id, role: (m.role === "user" ? "user" : "ai") as "user" | "ai", text: m.body ?? "", frame };
+        }).filter((m) => m.text.trim() || m.frame);
+        // Only the newest change preview loads (each is a live page); the build preview always shows.
+        const lastSite = list.map((m) => !!m.frame?.rev).lastIndexOf(true);
+        setEarlier(list.map((m, i) => (m.frame?.rev !== undefined && i !== lastSite ? { ...m, frame: undefined } : m)).filter((m) => m.text.trim() || m.frame));
       })
       .catch(() => { /* the editor chat still works without the history */ });
     return () => { off = true; };
@@ -180,7 +191,15 @@ export function AiChat({ chat, live, canEdit, doc, pageId, target, onClearTarget
             ) : (
               <div key={m.id} className="flex gap-2.5">
                 <Avatar size="sm" />
-                <p className="min-w-0 max-w-[88%] whitespace-pre-wrap rounded-[18px] rounded-tl-md bg-soft px-3.5 py-2 text-[13.5px] leading-relaxed text-ink-2">{m.text}</p>
+                <div className="min-w-0 max-w-[88%] flex-1 space-y-2">
+                  {m.text.trim() && <p className="w-fit whitespace-pre-wrap rounded-[18px] rounded-tl-md bg-soft px-3.5 py-2 text-[13.5px] leading-relaxed text-ink-2">{m.text}</p>}
+                  {m.frame && (
+                    <div>
+                      <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold"><Sparkles className="size-3.5 text-amber-500" />{m.frame.title}</p>
+                      <SiteFrame siteId={m.frame.siteId} slug={m.frame.slug} rev={m.frame.rev} />
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
             <p className="flex items-center gap-2 pt-1 text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3"><span className="h-px flex-1 bg-line" />Now, in the editor<span className="h-px flex-1 bg-line" /></p>

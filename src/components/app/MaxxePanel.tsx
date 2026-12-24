@@ -31,9 +31,9 @@ export function MaxxePanel({ canEdit, guest, siteId }: { canEdit: boolean; guest
   useEffect(() => {
     if (!open || messages) return;
     let live = true;
-    fetch("/api/employees/chat?member=maxxe").then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { if (live) setMessages(j.messages ?? []); }).catch(() => { if (live) setError(true); });
+    fetch(`/api/employees/chat?member=maxxe${siteId ? `&site=${encodeURIComponent(siteId)}` : ""}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => { if (live) setMessages(j.messages ?? []); }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
-  }, [open, messages]);
+  }, [open, messages, siteId]);
   // Close on Escape, and when moving to another page.
   useEffect(() => {
     if (!open) return;

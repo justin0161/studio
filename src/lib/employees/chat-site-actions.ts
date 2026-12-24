@@ -46,6 +46,15 @@ export async function runBuild(supabase: SupabaseClient, ctx: AppContext, id: un
   // The chat that made the website carries on in the new website's thread.
   if (row.site_id === null) await supabase.from("employee_chats").update({ site_id: r.siteId }).eq("workspace_id", ctx.workspace.id).eq("member", "maxxe").is("site_id", null);
   await supabase.from("employee_chats").update({ card: done, ...(row.site_id === null ? { site_id: r.siteId } : {}) }).eq("id", row.id);
+  // Made from another website's chat: the new website's own thread starts with how it was made.
+  if (row.site_id !== null && row.site_id !== r.siteId) {
+    const base = { workspace_id: ctx.workspace.id, site_id: r.siteId, member: "maxxe" };
+    const ask = (card as { prompt?: string }).prompt;
+    await supabase.from("employee_chats").insert([
+      ...(ask ? [{ ...base, role: "user", body: `Make me a website: ${ask}`.slice(0, 4000) }] : []),
+      { ...base, role: "employee", body: row.body ?? "", card: done },
+    ]);
+  }
   const pages = r.pages === 1 ? "a one-page website" : `${r.pages} pages`;
   const replies = await say(supabase, ctx, r.siteId, [{
     role: "employee",
