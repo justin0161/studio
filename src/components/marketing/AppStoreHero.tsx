@@ -127,7 +127,7 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
           {/* The app icon: glossy, with a slowly cycling LED rim and the M inside */}
-          <span className="app-icon-rim relative mx-auto grid size-[88px] shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-36 md:mx-0 md:size-40">
+          <span className="app-icon-rim relative mx-auto grid size-20 shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-32 md:mx-0 md:size-36">
             <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(1.4rem-3px)] sm:rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
               <span aria-hidden className="absolute inset-x-[14%] bottom-[8%] h-[24%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.28),transparent)]" />
@@ -136,7 +136,7 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
             </span>
           </span>
           <div className="text-center md:text-start">
-            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="block text-[0.72em] leading-[1.15] text-white/80 sm:mt-1">and Management Suite</span></h1>
+            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="block text-[0.72em] leading-[1.15] text-white/80 md:inline md:whitespace-nowrap">and Management Suite</span></h1>
             <p className="mt-2 text-[1.15rem] font-semibold text-white/90 sm:text-[1.4rem]">Turn your idea into a website in minutes.</p>
             <p className="mt-2 text-[14.5px] text-white/70">Free to start · No card needed · Works on any phone, tablet or computer</p>
             <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>
