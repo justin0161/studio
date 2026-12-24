@@ -77,6 +77,7 @@ const APP_ORDER = ["bookings", "whatsapp", "reviews", "blog", "contacts", "seo",
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
     <form action={appHref("/app")} method="get" className={`group relative flex w-full max-w-xl items-center md:max-w-[44rem] gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(37,99,235,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(23,37,84,.45)] focus-within:shadow-[0_0_0_2px_#2563eb,0_24px_60px_-24px_rgba(23,37,84,.45)]"}`}>
+      <input type="hidden" name="new" value="1" />
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
       <input

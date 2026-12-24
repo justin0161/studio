@@ -37,8 +37,8 @@ const chatHref = (m: MemberId) => chatFor(m);
 export async function loadChats(supabase: SupabaseClient, ctx: AppContext, siteId: string | null, member?: MemberId, limit = 200): Promise<ChatMessage[]> {
   let q = supabase.from("employee_chats").select(COLS).eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(limit);
   if (member) q = q.eq("member", member);
-  // Maxxe keeps one conversation for the whole account, whichever website is open.
-  if (member !== "maxxe") q = siteId ? q.eq("site_id", siteId) : q.is("site_id", null);
+  // Each website has its own conversation; a new website starts in one of its own (no website yet).
+  q = siteId ? q.eq("site_id", siteId) : q.is("site_id", null);
   const { data } = await q;
   return ((data ?? []) as ChatMessage[]).reverse();
 }
@@ -65,7 +65,7 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
     const history = await loadHistory(supabase, ctx, site, member);
     let done = false;
     // A new website: Maxxe asks what it's called first, then builds it right here in the chat.
-    const naming = member === "maxxe" ? await nameStep(supabase, ctx, text) : null;
+    const naming = member === "maxxe" ? await nameStep(supabase, ctx, site, text) : null;
     if (naming) { replies.push(naming); done = true; }
     // With no AI team, Maxxe is the one place to ask: everything else gets a link to where it lives.
     const shortcut = !TEAM_ON && member === "maxxe" ? maxxeShortcut(text, site) : null;
@@ -95,9 +95,11 @@ const ASK_NAME = "Love it! What would you like to call your website? Your busine
 /** The website part of "Make me a website for a hairdresser in Leeds". */
 const aboutOf = (ask: string) => ask.replace(/^.*?\b(web ?site|site|web ?page|landing page)\b\s*(for|about)?\s*/i, "").trim();
 
-async function nameStep(supabase: SupabaseClient, ctx: AppContext, text: string): Promise<Reply | null> {
-  // The answer to "What would you like to call it?"
-  const { data: last } = await supabase.from("employee_chats").select("role,card").eq("workspace_id", ctx.workspace.id).eq("member", "maxxe").eq("role", "employee").order("created_at", { ascending: false }).limit(1).maybeSingle();
+async function nameStep(supabase: SupabaseClient, ctx: AppContext, site: Site, text: string): Promise<Reply | null> {
+  // The answer to "What would you like to call it?", in this conversation.
+  let q = supabase.from("employee_chats").select("role,card").eq("workspace_id", ctx.workspace.id).eq("member", "maxxe").eq("role", "employee");
+  q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
+  const { data: last } = await q.order("created_at", { ascending: false }).limit(1).maybeSingle();
   const lastCard = (last?.card ?? null) as ChatCard | null;
   if (lastCard?.type === "name") {
     const skip = NAME_SKIP.test(text.trim());
@@ -147,7 +149,7 @@ async function gather(supabase: SupabaseClient, ctx: AppContext, site: Site, ori
 
 async function loadHistory(supabase: SupabaseClient, ctx: AppContext, site: Site, member: MemberId) {
   let q = supabase.from("employee_chats").select("role,body,card").eq("workspace_id", ctx.workspace.id).eq("member", member).order("created_at", { ascending: false }).limit(16);
-  if (member !== "maxxe") q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
+  q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
   const { data } = await q;
   return ((data ?? []) as { role: string; body: string; card: ChatCard | null }[]).reverse().map((r) => ({
     role: r.role === "user" ? ("user" as const) : ("assistant" as const),

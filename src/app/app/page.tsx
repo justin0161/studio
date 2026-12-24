@@ -40,7 +40,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   // The list of websites moved to its own page.
   if (view) redirect(`/app/sites?view=${encodeURIComponent(view)}`);
   const ctx = await getContext();
-  const current = await getCurrentSite();
+  const chosen = await getCurrentSite();
+  // ?new=1: a fresh chat that makes a new website, apart from every website's own chat.
+  const draft = !!fresh;
+  const current = draft && !TEAM_ON ? null : chosen;
   const firstName = ctx.isGuest ? "" : (ctx.profile.full_name ?? "").split(" ")[0];
   // With no AI team, Home is one big chat with Maxxe: ask for anything from here.
   if (!TEAM_ON) {
@@ -61,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:grid lg:h-[calc(100dvh-4rem-2.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,47%)] lg:gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(520px,52%)]">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <div className="mx-auto w-full max-w-3xl lg:h-full lg:min-h-0">
-          <TeamChat key={fresh ? "new" : ask && !made ? `ask-${ask.slice(0, 40)}` : "chat"} start={fresh ? "Make me a new website for " : ask ? ask.slice(0, 1500) : undefined} autoSend={!!made} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
+          <TeamChat key={fresh ? "new" : ask && !made ? `ask-${ask.slice(0, 40)}` : "chat"} start={ask ? ask.slice(0, 1500) : fresh ? "Make me a new website for " : undefined} autoSend={!!made} draft={draft} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}
             className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-full" />
         </div>
         <div className="hidden min-h-0 lg:block">

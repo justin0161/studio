@@ -29,6 +29,8 @@ type Props = {
   start?: string;
   /** Send the start words straight away (a request made on the homepage). */
   autoSend?: boolean;
+  /** The chat that makes a new website: kept apart from every website's own chat until it's built. */
+  draft?: boolean;
 };
 
 const ME = "#f23c57";
@@ -109,7 +111,7 @@ export function TeamChat(props: Props) {
     const temp: ChatMessage = { id: `tmp${++tempSeq}`, member: open, role: "user", body, card: null, created_at: new Date().toISOString() };
     setMessages((m) => [...m, temp]); setText(""); setBusy(true); setError("");
     try {
-      const res = await fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: open, text: body }) });
+      const res = await fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: open, text: body, draft: props.draft || undefined }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Something went wrong. Please try again."); setMessages((m) => m.filter((x) => x.id !== temp.id)); setText(body); return; }
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...(j.user ? [j.user] : [temp]), ...(j.replies ?? [])]);
@@ -126,7 +128,7 @@ export function TeamChat(props: Props) {
   useEffect(() => {
     if (!props.autoSend || !props.start || autoSent.current) return;
     autoSent.current = true;
-    window.history.replaceState(null, "", "/app");
+    window.history.replaceState(null, "", props.draft ? "/app?new=1" : "/app");
     void send(props.start);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
@@ -142,7 +144,7 @@ export function TeamChat(props: Props) {
     setError("");
     const started = Date.now();
     try {
-      const res = await fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: open, action, ...body }) });
+      const res = await fetch("/api/employees/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ member: open, action, ...body, draft: props.draft || undefined }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || "Something went wrong. Please try again."); return false; }
       const update = (ms: ChatMessage[]) => ms.map((x) => (j.message && x.id === j.message.id ? { ...x, card: j.message.card } : x));
@@ -152,6 +154,8 @@ export function TeamChat(props: Props) {
         await new Promise((r) => setTimeout(r, Math.max(0, started + 6500 - Date.now())));
         setMessages(update);
         setTimeout(() => setMessages(add), 2300);
+        // The new website's chat now lives with the website: carry on there.
+        if (props.draft && j.message?.card?.state === "done") window.history.replaceState(null, "", "/app");
       } else setMessages((ms) => add(update(ms)));
       // A new website, a new look or going live changes the rest of the dashboard too.
       router.refresh();
@@ -160,7 +164,7 @@ export function TeamChat(props: Props) {
       setError("You seem to be offline. Check your connection and try again.");
       return false;
     }
-  }, [open, router]);
+  }, [open, router, props.draft]);
   const lastMine = [...thread].reverse().find((x) => x.role === "user");
   const working = busy && open === "maxxe" && lastMine ? websiteWant(lastMine.body.toLowerCase()) : null;
 

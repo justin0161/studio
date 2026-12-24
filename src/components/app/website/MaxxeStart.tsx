@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, LayoutTemplate, Link2, MessageCircle, PenLine, Sparkles } from "lucide-react";
+import { ArrowRight, LayoutTemplate, Link2, PenLine, Sparkles } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
@@ -33,30 +33,47 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
         <MaxxeChatStart firstName={firstName} disabled={!canCreate} />
         <h2 className="mt-14 text-center text-[13px] font-semibold uppercase tracking-[.08em] text-ink-3">Or start another way</h2>
       </>}
-      <div className={manual ? "mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3" : "mx-auto mt-8 grid max-w-5xl gap-5 md:grid-cols-2"}>
-        {/* 1. Ask Maxxe: the easiest way, first */}
-        {manual && (
-          <Link href="/app?new=1" aria-labelledby="start-maxxe"
-            className="emp-host group relative flex flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(150deg,#1d4ed8,#2563eb_50%,#6366f1)] p-6 text-white shadow-lift outline-none ring-4 ring-transparent transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-20px_rgba(37,99,235,.7)] focus-visible:ring-accent/40 active:scale-[.99] sm:p-7 md:col-span-2 xl:col-span-1">
-            <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/10" />
-            <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-52 rounded-full bg-white/[.06]" />
-            <span className="relative flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-[.08em] backdrop-blur"><Sparkles className="size-3.5" />Easiest</span>
-              <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-white/70">Option 1</span>
-            </span>
-            <h2 id="start-maxxe" className="relative mt-4 text-[1.5rem] font-bold leading-tight tracking-[-0.025em]">Ask Maxxe to make it</h2>
-            <p className="relative mt-1.5 text-[14.5px] leading-relaxed text-white/85">Tell Maxxe about your business in a sentence. Your website is ready in about a minute, and you can change anything after.</p>
-            <span aria-hidden className="relative mt-5 grid flex-1 place-items-center">
-              <span className="relative w-full max-w-[300px] rounded-[22px] bg-white/95 p-3 text-[13px] text-ink shadow-[0_20px_40px_-18px_rgba(2,6,23,.6)]">
-                <span className="flex items-center gap-2"><span className="block size-9 shrink-0"><EmployeeAvatar id="maxxe" className="size-full" /></span><span className="rounded-2xl rounded-bl-md bg-soft px-3 py-2">What does your business do?</span></span>
-                <span className="mt-2 flex justify-end"><span className="rounded-2xl rounded-br-md bg-accent px-3 py-2 text-white">A dog groomer in Leeds</span></span>
+      {/* 1. Ask Maxxe: the main way, big and first, with the box right here */}
+      {manual && (
+        <section aria-labelledby="start-maxxe" className="emp-host relative mt-7 overflow-hidden rounded-[30px] bg-[linear-gradient(135deg,#1d4ed8,#2563eb_48%,#6366f1)] p-6 text-white shadow-[0_30px_60px_-28px_rgba(37,99,235,.75)] sm:p-9 lg:p-11">
+          <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-white/10" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-white/[.06]" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_left,#000,transparent_55%)]" />
+          <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="min-w-0">
+              <span className="flex flex-wrap items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[.08em]">
+                <span className="text-white/70">Option 1</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 backdrop-blur"><Sparkles className="size-3.5" />Easiest</span>
               </span>
-            </span>
-            <span className="relative mt-5 inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-white text-[14.5px] font-semibold text-accent shadow-sm transition group-hover:gap-2.5 group-hover:shadow-md">
-              <MessageCircle className="size-4" />Chat with Maxxe<ArrowRight className="size-4 rtl:rotate-180" />
-            </span>
-          </Link>
-        )}
+              <h2 id="start-maxxe" className="mt-3 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[2.5rem]">Ask Maxxe to make it</h2>
+              <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-white/85 sm:text-[16px]">Tell Maxxe about your business in a sentence. Maxxe asks what it&apos;s called, then builds it in a new chat of its own, ready in about a minute.</p>
+              <form action="/app" method="get" className="mt-6 flex w-full max-w-2xl flex-wrap items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_24px_50px_-20px_rgba(2,6,23,.55)] sm:flex-nowrap">
+                <input type="hidden" name="new" value="1" />
+                <Sparkles className="ms-2 hidden size-5 shrink-0 text-accent sm:block" aria-hidden />
+                <label htmlFor="start-ask" className="sr-only">Describe your business</label>
+                <input id="start-ask" name="build" required minLength={8} maxLength={1400} autoComplete="off" disabled={!canCreate}
+                  placeholder="e.g. a dog groomer in Leeds with online booking"
+                  className="h-12 min-w-0 flex-1 bg-transparent px-3 text-[15.5px] text-ink outline-none placeholder:text-ink-3 sm:px-1" />
+                <button type="submit" disabled={!canCreate} className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-5 text-[15px] font-semibold text-on-ink transition hover:bg-ink-hover active:scale-[.98] disabled:opacity-50 sm:w-auto">
+                  Build it with Maxxe<ArrowRight className="size-4 rtl:rotate-180" />
+                </button>
+              </form>
+              <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1.5 text-[13px] text-white/75">
+                <span>Try:</span>
+                {["a florist in York", "a plumber in Bristol", "a café in Brighton"].map((x) => (
+                  <Link key={x} href={`/app?new=1&build=${encodeURIComponent(x)}`} className="rounded-full bg-white/12 px-2.5 py-0.5 font-medium text-white ring-1 ring-inset ring-white/20 transition hover:bg-white/20">{x}</Link>
+                ))}
+              </p>
+            </div>
+            <div aria-hidden className="relative mx-auto hidden w-[240px] lg:block">
+              <span className="absolute inset-[12%] rounded-full bg-white/25 blur-2xl" />
+              <EmployeeAvatar id="maxxe" mood="happy" className="relative w-full drop-shadow-[0_30px_30px_rgba(2,6,23,.4)]" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className={manual ? "mt-5 grid gap-5 md:grid-cols-2" : "mx-auto mt-8 grid max-w-5xl gap-5 md:grid-cols-2"}>
         {/* 2. Themes library */}
         <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-5 shadow-card outline-none ring-1 ring-line transition duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-2 hover:ring-blue-500/50 focus-visible:ring-2 focus-visible:ring-accent active:scale-[.99] sm:p-7">
           <span className="flex items-center justify-between">

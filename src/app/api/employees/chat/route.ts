@@ -2,20 +2,21 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { canEdit, getContext } from "@/lib/data";
 import { sameOrigin } from "@/lib/http/origin";
-import { getCurrentSite } from "@/lib/current-site";
+import { getCurrentSite, rememberSite } from "@/lib/current-site";
 import { isChatMember } from "@/lib/employees/chat";
 import { chatTurn, loadChats } from "@/lib/employees/chat-run";
 import { publishFromChat, runBuild, tryTheme, undoCard } from "@/lib/employees/chat-site-actions";
 
 export const maxDuration = 300;
 
-/** The Maxxe conversation, for the chat panel that slides in from the side. */
+/** The current website's Maxxe conversation, for the chat panel that slides in from the side. */
 export async function GET(req: Request) {
   const member = new URL(req.url).searchParams.get("member");
   if (member !== "maxxe") return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const ctx = await getContext();
   const supabase = await createClient();
-  const messages = await loadChats(supabase, ctx, null, "maxxe");
+  const site = await getCurrentSite();
+  const messages = await loadChats(supabase, ctx, site?.id ?? null, "maxxe");
   return NextResponse.json({ messages }, { headers: { "cache-control": "no-store" } });
 }
 
@@ -28,12 +29,12 @@ export async function POST(req: Request) {
   try { b = (await req.json()) ?? {}; } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
   if (!isChatMember(b.member)) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const supabase = await createClient();
-  const site = await getCurrentSite();
+  // "draft": the chat that makes a new website, kept apart from every website's own chat.
+  const site = b.draft === true ? null : await getCurrentSite();
 
   if (b.action === "clear") {
     let q = supabase.from("employee_chats").delete().eq("workspace_id", ctx.workspace.id).eq("member", b.member);
-    // Maxxe has one conversation for the whole account; the others have one per website.
-    if (b.member !== "maxxe") q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
+    q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
     const { error } = await q;
     if (error) return NextResponse.json({ error: "Couldn't clear the chat. Try again." }, { status: 500 });
     return NextResponse.json({ ok: true });
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
       : b.action === "undo" ? await undoCard(supabase, ctx, b.id)
       : await publishFromChat(supabase, ctx, b.siteId);
     if (!out.ok) return NextResponse.json({ error: out.error }, { status: out.status });
+    // A website just built: it becomes the one the dashboard shows, and its chat carries on there.
+    const built = b.action === "build" && out.message?.card?.type === "build" && out.message.card.state === "done" ? out.message.card.siteId : undefined;
+    if (built) await rememberSite(built);
     return NextResponse.json({ message: out.message ?? null, replies: out.replies });
   }
 
