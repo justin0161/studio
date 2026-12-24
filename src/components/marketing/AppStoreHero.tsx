@@ -139,9 +139,9 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
           <div className="text-center md:text-start">
             <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="block text-[0.72em] leading-[1.15] text-white/80 md:inline md:whitespace-nowrap">and Management Suite</span></h1>
             <p className="mt-2 text-[1.15rem] font-semibold text-white/90 sm:text-[1.4rem]">Turn your idea into a website in minutes.</p>
-            <p className="mt-2 text-[14.5px] text-white/70">Free to start · No card needed · Works on any phone, tablet or computer</p>
             <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>
-            <div className="mt-3 text-[14.5px] text-white/80">{redesign}</div>
+            <p className="mt-3 text-[14px] text-white/75">Free to start · No card needed · Works on any phone, tablet or computer</p>
+            <div className="mt-2 text-[14.5px] text-white/80">{redesign}</div>
           </div>
         </div>
       </div>
