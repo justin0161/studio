@@ -21,8 +21,8 @@ const PIECES: Piece[] = [
   { key: "ring-b", x: 1.72, y: 82, w: 56, node: <Ring thin /> },
   { key: "ring-c", x: 2.72, y: 86, w: 54, node: <Ring thin /> },
   { key: "ring-d", x: 3.62, y: 74, w: 54, node: <Ring /> },
-  // Maxxe, peeking out from behind the phones between the first two cards
-  { key: "maxxe", x: 0.58, y: 52, w: 84, z: 1, float: true, node: <Mascot /> },
+  // Maxxe, near the top of the first card, peeking over the phone
+  { key: "maxxe", x: 0.5, y: 13, w: 48, z: 1, float: true, node: <Mascot /> },
   // Ticks pop out of the building phone as each part is done
   { key: "chip-1", x: 2.5 - 1, y: 36, w: 60, z: 3, node: <BuildChip k={1} label="Home page" /> },
   { key: "chip-2", x: 2.56 - 1, y: 46, w: 60, z: 3, node: <BuildChip k={2} label="Contact form" /> },
@@ -86,8 +86,9 @@ function ScreenWall() {
   const shots = ["/home/wall-chat.webp", "/home/build-site.webp", "/home/wall-dash.webp", "/home/build-gold.webp", "/home/wall-editor.webp"];
   const cols = [0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => shots[(c * 2 + r) % shots.length]));
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-20 w-[62%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_30%)]">
-      <div className="absolute -right-[6%] -top-[45%] flex w-[112%] rotate-[-12deg] gap-4 opacity-70">
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-20 w-full overflow-hidden md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,#000_30%)]">
+      {/* On phones the wall fills the whole band, bigger, so the screenshots read behind the text */}
+      <div className="absolute -right-[40%] -top-[8%] flex w-[180%] rotate-[-12deg] gap-3 opacity-75 md:-right-[6%] md:-top-[45%] md:w-[112%] md:gap-4 md:opacity-70">
         {cols.map((col, i) => (
           <div key={i} className={`flex flex-1 flex-col gap-4 ${i % 2 ? "translate-y-[14%]" : ""}`}>
             {col.map((src, k) => (
@@ -120,7 +121,7 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
       <div className="relative isolate overflow-hidden bg-[#1d4ed8] text-white">
         {/* Background: the app and a website Maxxe made, on a tilted wall behind a blue wash */}
         <ScreenWall />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(29,78,216,.9)_0%,rgba(37,99,235,.62)_45%,rgba(79,70,229,.72)_100%)] md:bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_80%_20%,rgba(147,197,253,.35),transparent_70%),radial-gradient(35%_60%_at_100%_100%,rgba(139,92,246,.35),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
@@ -135,7 +136,7 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
             </span>
           </span>
           <div className="text-center md:text-start">
-            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="text-white/75 sm:block">and Management Suite</span></h1>
+            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">AI Website Builder <span className="block text-[0.72em] leading-[1.15] text-white/80 sm:mt-1">and Management Suite</span></h1>
             <p className="mt-2 text-[1.15rem] font-semibold text-white/90 sm:text-[1.4rem]">Turn your idea into a website in minutes.</p>
             <p className="mt-2 text-[14.5px] text-white/70">Free to start · No card needed · Works on any phone, tablet or computer</p>
             <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>
