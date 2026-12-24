@@ -21,8 +21,8 @@ const PIECES: Piece[] = [
   { key: "ring-b", x: 1.72, y: 82, w: 56, node: <Ring thin /> },
   { key: "ring-c", x: 2.72, y: 86, w: 54, node: <Ring thin /> },
   { key: "ring-d", x: 3.62, y: 74, w: 54, node: <Ring /> },
-  // Maxxe, near the top of the first card, peeking over the phone
-  { key: "maxxe", x: 0.5, y: 13, w: 48, z: 1, float: true, node: <Mascot /> },
+  // Maxxe, near the top, half on the first card and half on the second
+  { key: "maxxe", x: 0.8, y: 9, w: 42, z: 1, float: true, node: <Mascot /> },
   // Ticks pop out of the building phone as each part is done
   { key: "chip-1", x: 2.5 - 1, y: 36, w: 60, z: 3, node: <BuildChip k={1} label="Home page" /> },
   { key: "chip-2", x: 2.56 - 1, y: 46, w: 60, z: 3, node: <BuildChip k={2} label="Contact form" /> },
