@@ -118,7 +118,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo className="text-[17px] sm:text-[19px]" /></Link>
+          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
           <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
             <TeamMenu align="start" />
             {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}

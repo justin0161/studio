@@ -126,13 +126,14 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
-          {/* The app icon: glossy, with a slowly cycling LED rim and the M inside */}
+          {/* The app icon: glossy, with a slowly cycling LED rim and Maxxe inside */}
           <span className="app-icon-rim relative mx-auto grid size-20 shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-32 md:mx-0 md:size-36">
             <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(1.4rem-3px)] sm:rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
-              <span aria-hidden className="absolute inset-x-[14%] bottom-[8%] h-[24%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.28),transparent)]" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- the app's own M logo, the same file the app uses */}
-              <img src="/maxxe-mark.png" alt="Maxxe" width={128} height={128} draggable={false} className="relative w-[66%] select-none object-contain drop-shadow-[0_10px_14px_rgba(37,99,235,.3)]" />
+              <span aria-hidden className="absolute inset-x-[10%] bottom-[4%] h-[30%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.3),transparent)]" />
+              <span className="emp-host relative size-[84%] -translate-x-[2.7%] -translate-y-[2.5%]">
+                <EmployeeAvatar id="maxxe" mood="happy" className="relative size-full" />
+              </span>
             </span>
           </span>
           <div className="text-center md:text-start">
