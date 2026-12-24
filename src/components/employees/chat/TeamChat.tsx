@@ -158,7 +158,7 @@ export function TeamChat(props: Props) {
 
   return (
     <section aria-label={`Chat with ${m.name}`} id="chat"
-      className={cn("flex scroll-mt-20 flex-col overflow-hidden", simple ? "" : "rounded-[24px] bg-panel shadow-card ring-1 ring-line", desk ? "mb-6" : "", props.className ?? (desk ? "" : "h-[calc(100dvh-13.5rem)] min-h-[480px]"))}
+      className={cn("flex scroll-mt-20 flex-col overflow-hidden", simple ? (thread.length ? "" : "lg:justify-center") : "rounded-[24px] bg-panel shadow-card ring-1 ring-line", desk ? "mb-6" : "", props.className ?? (desk ? "" : "h-[calc(100dvh-13.5rem)] min-h-[480px]"))}
       style={desk ? { background: `linear-gradient(180deg, ${m.colors.soft}, var(--color-panel, #fff) 120px)` } : undefined}>
       {/* Header */}
       {simple ? (thread.length > 0 && props.canEdit && (
@@ -189,9 +189,9 @@ export function TeamChat(props: Props) {
       {/* Messages */}
       {!folded && (
         <div id={`chat-log-${open}`} ref={scroller} aria-live="polite"
-          className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : "flex-1", simple && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
+          className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : simple && !thread.length ? "flex-1 lg:flex-none" : "flex-1", simple && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
           {simple ? (
-            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2" : "pt-[8vh]")}>
+            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2" : "pt-[8vh] lg:pt-0")}>
               <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-48 sm:size-56")} />
               {!thread.length && <>
                 <h2 className="mt-2 max-w-lg text-balance text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}, your website designer`}</h2>
@@ -233,7 +233,7 @@ export function TeamChat(props: Props) {
           </div>
         </div>
       ) : (
-        <div className={cn("px-3 pb-3 pt-2 sm:px-4", !folded && !simple && "border-t border-line")}>
+        <div className={cn("px-3 pt-2 sm:px-4", simple ? "pb-3 lg:pb-5" : "pb-3", !folded && !simple && "border-t border-line")}>
           {error && <p role="alert" className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-800 ring-1 ring-red-200">{error}</p>}
           {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
             {(simple ? CHIPS[open].slice(0, 6) : CHIPS[open]).map((c) => (

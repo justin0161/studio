@@ -54,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     const address = current ? (current.external ? siteHost(current.external) : domain?.hostname ?? siteAddress(current.slug)) : "";
     return (
       // Sized to the screen exactly so only the chat (and the preview beside it) scroll. On a phone -mb-24 cancels the page's bottom padding.
-      <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:grid lg:h-[calc(100dvh-4rem-2.75rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,47%)] lg:gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(520px,52%)]">
+      <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:grid lg:h-[calc(100dvh-4rem-2.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(420px,47%)] lg:gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(520px,52%)]">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <div className="mx-auto w-full max-w-3xl lg:h-full lg:min-h-0">
           <TeamChat key={fresh ? "new" : ask ? `ask-${ask.slice(0, 40)}` : "chat"} start={fresh ? "Make me a new website for " : ask ? ask.slice(0, 1500) : undefined} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}

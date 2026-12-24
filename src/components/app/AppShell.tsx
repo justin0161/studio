@@ -645,7 +645,7 @@ export function AppShell(props: Props) {
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
             // The chat with Maxxe uses the whole screen on a computer: the chat beside the website it's building.
-            <main className={cn("relative mx-auto px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8", path === "/app" && !TEAM_ON ? "lg:max-w-none lg:px-6 lg:pb-6 lg:pt-5" : "max-w-[1160px] lg:px-10 lg:pb-24 lg:pt-10")}>
+            <main className={cn("relative mx-auto px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8", path === "/app" && !TEAM_ON ? "lg:max-w-none lg:px-6 lg:pb-4 lg:pt-5" : "max-w-[1160px] lg:px-10 lg:pb-24 lg:pt-10")}>
               {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>

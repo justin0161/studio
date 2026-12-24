@@ -98,10 +98,11 @@ export function LiveCanvas({ site, name, address, live, stamp, editHref, visitHr
 
       <div className="relative min-h-0 flex-1 bg-[radial-gradient(120%_80%_at_15%_0%,color-mix(in_srgb,var(--color-accent)_9%,transparent),transparent_60%)] bg-soft/40">
         {phone ? (
-          <div className="flex h-full items-start justify-center overflow-hidden p-5">
-            <div className="relative flex h-full max-h-[780px] w-[300px] flex-col rounded-[40px] bg-zinc-950 p-2 shadow-[0_30px_60px_-20px_rgba(15,23,42,.45)] ring-1 ring-white/10">
-              <span className="absolute left-1/2 top-4 z-20 h-5 w-20 -translate-x-1/2 rounded-full bg-black" />
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[32px] bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex h-full items-center justify-center overflow-hidden px-5 py-6">
+            {/* The phone grows with the screen: as tall as the panel allows, real phone proportions. */}
+            <div className="relative flex aspect-[9/19] h-full max-h-[860px] max-w-full flex-col rounded-[44px] bg-zinc-950 p-[9px] shadow-[0_30px_60px_-20px_rgba(15,23,42,.45)] ring-1 ring-white/10">
+              <span className="absolute left-1/2 top-[18px] z-20 h-[22px] w-[30%] -translate-x-1/2 rounded-full bg-black" />
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[35px] bg-white [clip-path:inset(0_round_35px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <Scaled width={390}>{site}</Scaled>
               </div>
             </div>
@@ -114,7 +115,7 @@ export function LiveCanvas({ site, name, address, live, stamp, editHref, visitHr
                 <span className="mx-auto max-w-[60%] truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-zinc-500 ring-1 ring-black/[.06]">{address}</span>
                 <span className="w-[42px]" />
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [clip-path:inset(0)]">
                 <Scaled width={1280}>{site}</Scaled>
               </div>
             </div>
