@@ -22,7 +22,7 @@ const PIECES: Piece[] = [
   { key: "ring-c", x: 2.72, y: 86, w: 54, node: <Ring thin /> },
   { key: "ring-d", x: 3.62, y: 74, w: 54, node: <Ring /> },
   // Maxxe, near the top, half on the first card and half on the second
-  { key: "maxxe", x: 0.8, y: 9, w: 42, z: 1, float: true, node: <Mascot /> },
+  { key: "maxxe", x: 0.7, y: 8, w: 48, z: 1, node: <Mascot /> },
   // Ticks pop out of the building phone as each part is done
   { key: "chip-1", x: 2.5 - 1, y: 36, w: 60, z: 3, node: <BuildChip k={1} label="Home page" /> },
   { key: "chip-2", x: 2.56 - 1, y: 46, w: 60, z: 3, node: <BuildChip k={2} label="Contact form" /> },
@@ -50,9 +50,9 @@ function Ring({ thin }: { thin?: boolean }) {
 
 function Mascot() {
   return (
-    <span className="emp-host relative block">
+    <span className="relative block">
       <span className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.4),transparent)] blur-2xl" />
-      <EmployeeAvatar id="maxxe" mood="happy" className="relative w-full" />
+      <EmployeeAvatar id="maxxe" mood="happy" still className="relative w-full" />
     </span>
   );
 }
