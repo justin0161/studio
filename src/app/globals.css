@@ -447,6 +447,41 @@ body {
   a:hover .emp-live .emp-bob, button:hover .emp-live .emp-bob { animation: emp-hop .8s cubic-bezier(.3,1.4,.5,1); }
 }
 
+/* Maxxe's LED outline: a glowing edge that hugs the silhouette and drifts through seven colours,
+   brightening and dimming between each, like a smart LED strip. Only the outline changes: the picture
+   (and the blue cap) is never recoloured. Sizes are in container units so it looks the same on a
+   28px chat bubble and a 400px hero. People who prefer reduced motion get a still, logo-blue edge. */
+@property --led { syntax: "<color>"; inherits: true; initial-value: #2563eb; }
+@property --led-glow { syntax: "<number>"; inherits: true; initial-value: .55; }
+@keyframes maxxe-led {
+  0%      { --led: #2563eb; --led-glow: .5; }   /* blue */
+  7.14%   { --led: #93c5fd; --led-glow: .9; }
+  14.29%  { --led: #06b6d4; --led-glow: .5; }   /* cyan */
+  21.43%  { --led: #a5f3fc; --led-glow: .9; }
+  28.57%  { --led: #10b981; --led-glow: .5; }   /* green */
+  35.71%  { --led: #bef264; --led-glow: .9; }
+  42.86%  { --led: #f59e0b; --led-glow: .5; }   /* amber */
+  50%     { --led: #fde68a; --led-glow: .9; }
+  57.14%  { --led: #f43f5e; --led-glow: .5; }   /* rose */
+  64.29%  { --led: #fda4af; --led-glow: .9; }
+  71.43%  { --led: #d946ef; --led-glow: .5; }   /* magenta */
+  78.57%  { --led: #f0abfc; --led-glow: .9; }
+  85.71%  { --led: #7c3aed; --led-glow: .5; }   /* violet */
+  92.86%  { --led: #c4b5fd; --led-glow: .9; }
+  100%    { --led: #2563eb; --led-glow: .5; }
+}
+.emp-av[data-emp="maxxe"] { container-type: inline-size; }
+.emp-av[data-emp="maxxe"] .emp-hue {
+  filter:
+    drop-shadow(0 0 .45cqw var(--led))
+    drop-shadow(0 0 .45cqw var(--led))
+    drop-shadow(0 0 .7cqw var(--led))
+    drop-shadow(0 0 3.4cqw color-mix(in oklab, var(--led) calc(var(--led-glow) * 100%), transparent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .emp-av[data-emp="maxxe"] .emp-hue { animation: maxxe-led 14s cubic-bezier(.45, 0, .55, 1) infinite; }
+}
+
 /* Hover a ghost, or the card or link they're in, and they act out their job (see ACTS in
    scripts/employees-3d/scene.js). A link or card with several ghosts in it is .emp-many, so
    only the one you point at acts (its .emp-host does). The pose swaps in for everyone; the motion only plays
