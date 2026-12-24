@@ -89,10 +89,10 @@ function Panel({ i, title, sr }: { i: number; title: string; sr: string }) {
  */
 export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign: ReactNode }) {
   const facts = [
-    { k: "Price", v: "Free", sub: "to start", icon: Gift },
-    { k: "Category", v: "Business", sub: "Websites", icon: Briefcase },
-    { k: "Made in", v: "UK", sub: "For UK businesses", icon: MapPin },
-    { k: "Coding", v: "None", sub: "Just ask Maxxe", icon: Code2 },
+    { k: "Price", v: "Free to start", sub: "No card needed", icon: Gift },
+    { k: "Category", v: "Business websites", sub: "Built by AI", icon: Briefcase },
+    { k: "Made in", v: "Made in the UK", sub: "For UK businesses", icon: MapPin },
+    { k: "Coding", v: "No coding", sub: "Just ask Maxxe", icon: Code2 },
   ];
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#f6f7fb]">
@@ -116,14 +116,17 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
         </div>
       </div>
 
-      {/* Plain facts, like the row under an app's name */}
-      <div className="border-b border-black/[.06] bg-white">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 divide-black/[.07] px-5 py-5 sm:grid-cols-4 sm:divide-x sm:px-8 rtl:divide-x-reverse">
-          {facts.map((f) => (
-            <div key={f.k} className="flex flex-col items-center py-2 text-center">
-              <dt className="text-[11.5px] font-semibold uppercase tracking-[.12em] text-[#64748b]">{f.k}</dt>
-              <dd className="mt-1.5 flex items-center gap-1.5 text-[1.45rem] font-bold tracking-[-0.03em] text-[#0f172a]"><f.icon className="size-5 text-[#64748b]" strokeWidth={2} />{f.v}</dd>
-              <dd className="text-[13px] text-[#64748b]">{f.sub}</dd>
+      {/* Plain facts, like the row under an app's name: one slim line */}
+      <div className="border-b border-black/[.05] bg-white/80 backdrop-blur">
+        <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
+          {facts.map((f, i) => (
+            <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#2563eb]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
+              <div className="flex min-w-0 flex-col leading-tight">
+                <dt className="sr-only">{f.k}</dt>
+                <dd className="text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a]">{f.v}</dd>
+                <dd className="truncate text-[11.5px] text-[#64748b]">{f.sub}</dd>
+              </div>
             </div>
           ))}
         </dl>
