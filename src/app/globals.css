@@ -487,6 +487,21 @@ body {
 @keyframes app-icon-rim { to { --rim: 360deg; } }
 .app-icon-rim { background: conic-gradient(from var(--rim), #60a5fa, #22d3ee, #34d399, #fbbf24, #fb7185, #e879f9, #a78bfa, #60a5fa); }
 @media (prefers-reduced-motion: no-preference) { .app-icon-rim { animation: app-icon-rim 8s linear infinite; } }
+/* The header's Maxxe: an LED strip that follows the mascot's outline. Each .led-line is the rim's
+   colour wheel cut to Maxxe's shape; a ring of them, nudged outwards, draws the outline, and a
+   blurred copy gives the glow. The colours turn with the rim. */
+.led-strip .emp-av[data-emp="maxxe"] .emp-hue { filter: none; animation: none; }
+.led-strip :is(.led-line, .led-glow) {
+  background: conic-gradient(from var(--rim), #60a5fa, #22d3ee, #34d399, #fbbf24, #fb7185, #e879f9, #a78bfa, #60a5fa);
+  -webkit-mask: url(/employees/maxxe.webp) center / contain no-repeat;
+  mask: url(/employees/maxxe.webp) center / contain no-repeat;
+}
+.led-strip .led-glow { inset: -6%; filter: blur(3.5cqw) saturate(1.4); opacity: .9; -webkit-mask-size: 88%; mask-size: 88%; }
+@media (prefers-reduced-motion: no-preference) {
+  .led-strip :is(.led-line, .led-glow) { animation: app-icon-rim 8s linear infinite; }
+  .led-strip .led-glow { animation: app-icon-rim 8s linear infinite, led-breathe 3.5s ease-in-out infinite; }
+}
+@keyframes led-breathe { 50% { opacity: .55; } }
 
 /* ---------------------------------------------------------------- Homepage: Maxxe at work
    One 20-second story told across the cards (see BuildDemo.tsx). Every piece runs on the same

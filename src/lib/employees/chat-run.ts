@@ -20,11 +20,12 @@ import { loadLeads, loadReviews, loadWork, siteScores } from "./briefing";
 import { AI_TEAM_PLAN, EMAIL_GOALS, hasAiTeam, isAlwaysOn, isEmailGoal, type EmailGoal, type MemberId } from "./roster";
 import {
   CAN_DO, OWNER, WEBSITE_WANTS, canDo, detectIntent, isBrainQuestion, isWebsiteWant, memberOf, statusText, maxxeShortcut,
+  NAME_SKIP, hasName, nameFromReply, websiteWant,
   type ActionKind, type ChatAction, type ChatCard, type ChatLink, type ChatMessage,
 } from "./chat";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CARD_WORDS: Record<string, string> = { plan: "a social media plan", work: "a draft", build: "a website being built", site: "a live preview of the website", themes: "some themes to try" };
+const CARD_WORDS: Record<string, string> = { name: "a question about the website's name", plan: "a social media plan", work: "a draft", build: "a website being built", site: "a live preview of the website", themes: "some themes to try" };
 const COLS = "id,member,role,body,card,created_at";
 type Site = { id: string; name: string } | null;
 type Reply = { body: string; card: ChatCard | null };
@@ -36,7 +37,8 @@ const chatHref = (m: MemberId) => chatFor(m);
 export async function loadChats(supabase: SupabaseClient, ctx: AppContext, siteId: string | null, member?: MemberId, limit = 200): Promise<ChatMessage[]> {
   let q = supabase.from("employee_chats").select(COLS).eq("workspace_id", ctx.workspace.id).order("created_at", { ascending: false }).limit(limit);
   if (member) q = q.eq("member", member);
-  q = siteId ? q.eq("site_id", siteId) : q.is("site_id", null);
+  // Maxxe keeps one conversation for the whole account, whichever website is open.
+  if (member !== "maxxe") q = siteId ? q.eq("site_id", siteId) : q.is("site_id", null);
   const { data } = await q;
   return ((data ?? []) as ChatMessage[]).reverse();
 }
@@ -62,6 +64,9 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
     const ctxData = await gather(supabase, ctx, site, origin, text);
     const history = await loadHistory(supabase, ctx, site, member);
     let done = false;
+    // A new website: Maxxe asks what it's called first, then builds it right here in the chat.
+    const naming = member === "maxxe" ? await nameStep(supabase, ctx, text) : null;
+    if (naming) { replies.push(naming); done = true; }
     // With no AI team, Maxxe is the one place to ask: everything else gets a link to where it lives.
     const shortcut = !TEAM_ON && member === "maxxe" ? maxxeShortcut(text, site) : null;
     if (shortcut) { replies.push(shortcut); done = true; }
@@ -81,6 +86,33 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
 
   const { data: saved } = await supabase.from("employee_chats").insert(replies.map((r) => ({ ...base, role: "employee", body: r.body.slice(0, 4000), card: r.card }))).select(COLS);
   return { user: (user as ChatMessage) ?? null, replies: ((saved ?? []) as ChatMessage[]).sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+}
+
+/* ------------------------------------------------------------------ naming a new website */
+
+const ASK_NAME = "Love it! What would you like to call your website? Your business name is perfect.";
+
+/** The website part of "Make me a website for a hairdresser in Leeds". */
+const aboutOf = (ask: string) => ask.replace(/^.*?\b(web ?site|site|web ?page|landing page)\b\s*(for|about)?\s*/i, "").trim();
+
+async function nameStep(supabase: SupabaseClient, ctx: AppContext, text: string): Promise<Reply | null> {
+  // The answer to "What would you like to call it?"
+  const { data: last } = await supabase.from("employee_chats").select("role,card").eq("workspace_id", ctx.workspace.id).eq("member", "maxxe").eq("role", "employee").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const lastCard = (last?.card ?? null) as ChatCard | null;
+  if (lastCard?.type === "name") {
+    const skip = NAME_SKIP.test(text.trim());
+    const name = skip ? null : nameFromReply(text);
+    if (skip || name) {
+      const prompt = name ? `${lastCard.prompt} called ${name}` : lastCard.prompt;
+      return { body: name ? `${name}, love it! I'm building your website now. Watch it come together ✨` : "Leave it with me! I'm building your website now. Watch it come together ✨", card: { type: "build", prompt: prompt.slice(0, 1500), state: "pending" } };
+    }
+  }
+  // A new website without a name yet: ask for one.
+  if (websiteWant(text.toLowerCase()) === "create" && !hasName(text)) {
+    const about = aboutOf(text);
+    if (about.length >= 8) return { body: ASK_NAME, card: { type: "name", prompt: about.slice(0, 1400) } };
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ what the team knows */
@@ -115,7 +147,7 @@ async function gather(supabase: SupabaseClient, ctx: AppContext, site: Site, ori
 
 async function loadHistory(supabase: SupabaseClient, ctx: AppContext, site: Site, member: MemberId) {
   let q = supabase.from("employee_chats").select("role,body,card").eq("workspace_id", ctx.workspace.id).eq("member", member).order("created_at", { ascending: false }).limit(16);
-  q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
+  if (member !== "maxxe") q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
   const { data } = await q;
   return ((data ?? []) as { role: string; body: string; card: ChatCard | null }[]).reverse().map((r) => ({
     role: r.role === "user" ? ("user" as const) : ("assistant" as const),
@@ -235,7 +267,7 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
   const card = (body: string, c: ChatCard, note: string) => ({ body: `${asked}${body}`, card: c, note });
   if (a.want === "create") {
     // "Make me a website for my dog grooming business in Leeds": build it right here in the chat.
-    const about = a.ask.replace(/^.*?\b(web ?site|site|web ?page|landing page)\b\s*(for|about)?\s*/i, "").trim();
+    const about = aboutOf(a.ask);
     if (about.length >= 8)
       return card("Love it! I'm building your website now. Watch it come together ✨", { type: "build", prompt: about.slice(0, 1500), state: "pending" }, "The website is being built in the chat right now and appears in a moment. Don't tell the owner to press anything.");
     return card("Let's make it! Tell me about your business in a sentence, like \"a dog groomer in Leeds called Muddy Paws\". Or pick a theme to start from.", { type: "themes", themes: themePicks(a.ask), hasSite: false }, "Asked the owner about their business and shown themes to start from.");

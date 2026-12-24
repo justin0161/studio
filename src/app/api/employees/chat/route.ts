@@ -22,7 +22,8 @@ export async function POST(req: Request) {
 
   if (b.action === "clear") {
     let q = supabase.from("employee_chats").delete().eq("workspace_id", ctx.workspace.id).eq("member", b.member);
-    q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
+    // Maxxe has one conversation for the whole account; the others have one per website.
+    if (b.member !== "maxxe") q = site ? q.eq("site_id", site.id) : q.is("site_id", null);
     const { error } = await q;
     if (error) return NextResponse.json({ error: "Couldn't clear the chat. Try again." }, { status: 500 });
     return NextResponse.json({ ok: true });

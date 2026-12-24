@@ -1,10 +1,10 @@
 "use client";
 import { TEAM_ON } from "@/lib/features";
 
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, Fragment, use, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarRange, ChevronDown, ChevronUp, Crown, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarRange, ChevronDown, ChevronUp, Crown, Sparkles, Trash2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
@@ -27,6 +27,8 @@ type Props = {
   className?: string;
   /** Words already typed in the box, ready to finish and send (the New website button uses this). */
   start?: string;
+  /** Send the start words straight away (a request made on the homepage). */
+  autoSend?: boolean;
 };
 
 const ME = "#f23c57";
@@ -69,12 +71,15 @@ function Rich({ text }: { text: string }) {
 /** A photo's address in a message, e.g. one sent from the Media suite. */
 const PHOTO_URL = /https:\/\/\S+?\.(?:jpe?g|png|webp|gif|avif)(?=[\s)"'.,!?]|$)/i;
 
+/** Lets a card in the chat answer for the owner (like "Choose a name for me"); only the newest message's card may. */
+const SayCtx = createContext<{ say: (t: string) => void; lastId?: string }>({ say: () => {} });
+
 export function TeamChat(props: Props) {
   const router = useRouter();
   const open = props.member;
   const desk = props.variant === "desk";
   const [messages, setMessages] = useState(() => props.messages.filter((m) => m.member === open));
-  const [text, setText] = useState(props.start ?? "");
+  const [text, setText] = useState(props.autoSend ? "" : (props.start ?? ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -82,7 +87,7 @@ export function TeamChat(props: Props) {
   // Started with words in the box: put the cursor at the end, ready to type.
   useEffect(() => {
     const el = input.current;
-    if (!props.start || !el) return;
+    if (!props.start || !el || props.autoSend) return;
     el.focus(); el.setSelectionRange(el.value.length, el.value.length);
   }, [props.start]);
   const foldedRaw = useSyncExternalStore(subscribeFolded, readFolded, () => "");
@@ -115,6 +120,16 @@ export function TeamChat(props: Props) {
       setMessages((m) => m.filter((x) => x.id !== temp.id)); setText(body);
     } finally { setBusy(false); }
   }
+
+  // A request made on the homepage: send it once, then tidy the address so a refresh doesn't send it again.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (!props.autoSend || !props.start || autoSent.current) return;
+    autoSent.current = true;
+    window.history.replaceState(null, "", "/app");
+    void send(props.start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   async function clear() {
     if (!window.confirm("Clear this chat? The work they did stays in their history.")) return;
@@ -157,6 +172,7 @@ export function TeamChat(props: Props) {
   const simple = !desk && !TEAM_ON;
 
   return (
+    <SayCtx value={{ say: (t) => void send(t), lastId }}>
     <section aria-label={`Chat with ${m.name}`} id="chat"
       className={cn("flex scroll-mt-20 flex-col overflow-hidden", simple ? (thread.length ? "" : "lg:justify-center") : "rounded-[24px] bg-panel shadow-card ring-1 ring-line", desk ? "mb-6" : "", props.className ?? (desk ? "" : "h-[calc(100dvh-13.5rem)] min-h-[480px]"))}
       style={desk ? { background: `linear-gradient(180deg, ${m.colors.soft}, var(--color-panel, #fff) 120px)` } : undefined}>
@@ -273,6 +289,7 @@ export function TeamChat(props: Props) {
         </div>
       )}
     </section>
+    </SayCtx>
   );
 }
 
@@ -345,6 +362,7 @@ function Runs({ member, items, props, act }: { member: MemberId; items: ChatMess
 }
 
 function Card({ card, msgId, props, act }: { card: ChatCard; msgId: string; props: Props; act: ChatAct }) {
+  if (card.type === "name") return <NameCard msgId={msgId} />;
   if (card.type === "build") return <BuildCard card={card} msgId={msgId} act={act} />;
   if (card.type === "site") return <SiteCard card={card} msgId={msgId} act={act} />;
   if (card.type === "themes") return <ThemesCard card={card} act={act} />;
@@ -397,4 +415,17 @@ function Card({ card, msgId, props, act }: { card: ChatCard; msgId: string; prop
     case "ads": return <AdsOut e={e} data={data as AdsResult} />;
     default: return <Link href={`/app/employees/${card.employee}`} className="text-[13.5px] font-semibold underline">Open their desk</Link>;
   }
+}
+
+function NameCard({ msgId }: { msgId: string }) {
+  const { say, lastId } = use(SayCtx);
+  if (lastId !== msgId) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-[13px] text-ink-3">Type it below, or</span>
+      <button type="button" onClick={() => say("Choose a name for me")} className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3.5 py-1.5 text-[13px] font-semibold transition hover:bg-black/[.06]">
+        <Sparkles className="size-3.5 text-accent" />Choose a name for me
+      </button>
+    </div>
+  );
 }

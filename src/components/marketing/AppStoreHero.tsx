@@ -80,6 +80,12 @@ function Panel({ i, title, sr, children }: { i: number; title: string; sr?: stri
   );
 }
 
+// Copies of the colour strip, nudged out in a ring, make an even outline around Maxxe.
+const LED_OFFSETS = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  return [+(Math.cos(a) * 1.6).toFixed(2), +(Math.sin(a) * 1.6).toFixed(2)] as const;
+});
+
 /** A tilted wall of real screenshots (the app, and a website Maxxe made) behind the header's blue wash. */
 function ScreenWall() {
   const shots = ["/home/wall-chat.webp", "/home/build-site.webp", "/home/wall-dash.webp", "/home/build-gold.webp", "/home/wall-editor.webp"];
@@ -129,11 +135,16 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
             <span className="emp-host relative grid size-full place-items-center overflow-hidden rounded-[calc(2.2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
               <span aria-hidden className="absolute inset-x-[10%] bottom-[4%] h-[30%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.3),transparent)]" />
-              <EmployeeAvatar id="maxxe" mood="happy" className="relative size-[94%] translate-y-[5%]" />
+              <span className="led-strip relative size-[84%] -translate-x-[2.7%] -translate-y-[2.5%] [container-type:inline-size]">
+                {/* An LED strip that hugs Maxxe's outline, running through the same colours as the rim */}
+                <span aria-hidden className="led-glow absolute inset-0" />
+                {LED_OFFSETS.map(([x, y]) => <span key={`${x},${y}`} aria-hidden className="led-line absolute inset-0" style={{ translate: `${x}cqw ${y}cqw` }} />)}
+                <EmployeeAvatar id="maxxe" mood="happy" className="relative size-full" />
+              </span>
             </span>
           </span>
           <div className="text-center md:text-start">
-            <h1 id="hero-title" className="text-[2.4rem] font-bold leading-[1.02] tracking-[-0.045em] sm:text-[3.6rem]">Maxxe: AI Website Builder</h1>
+            <h1 id="hero-title" className="text-[2.2rem] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">Maxxe: AI Website Builder <span className="text-white/75">and Management Suite</span></h1>
             <p className="mt-2 text-[1.15rem] font-semibold text-white/90 sm:text-[1.4rem]">Turn your idea into a website in minutes.</p>
             <p className="mt-2 text-[14.5px] text-white/70">Free to start · No card needed · Works on any phone, tablet or computer</p>
             <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>

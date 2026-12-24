@@ -13,6 +13,7 @@ export type ChatCard =
   | { type: "links"; links: ChatLink[] }
   | { type: "upgrade" }
   /** Maxxe building a website in the chat: "pending" until the chat starts the build, then "done" with the new website. */
+  | { type: "name"; prompt: string }
   | { type: "build"; prompt: string; theme?: string; state: "pending" | "building" | "done" | "failed"; siteId?: string; name?: string; slug?: string; error?: string }
   /** The website, live in the chat. After a change it lists what changed, with one tap to undo. */
   | { type: "site"; siteId: string; name: string; slug: string; changes?: string[]; undo?: string | null; undone?: boolean; rev?: number }
@@ -228,3 +229,20 @@ export function maxxeShortcut(raw: string, site: { id: string } | null): { body:
     return { body: "I can't do social media, email or ads yet. That's coming soon. For now I build and look after your websites: ask me for any change.", card: null };
   return null;
 }
+
+/** "Choose a name for me", "you pick", "skip": the owner leaves the name to Maxxe. */
+export const NAME_SKIP = /\b(choose|pick|decide|make up|think of|come up with)\b.{0,20}\b(name|one|it|for me)\b|^(skip|you (pick|choose|decide)|no idea|not sure|don'?t know|surprise me|anything)\b/i;
+
+/**
+ * Reads a website name out of a reply to "What would you like to call it?" ("It's called Glow
+ * Studio", "glow studio", "Call it Glow."). Null when it doesn't read like a name.
+ */
+export function nameFromReply(raw: string): string | null {
+  let t = raw.trim().replace(/^["'“‘]|["'”’.!]+$/g, "").trim();
+  t = t.replace(/^(it'?s|it is|its|call it|we'?re|we are|the name is|name is|name'?s|called|i'?d like|let'?s go with|go with)\s+(called\s+)?/i, "").replace(/^["'“‘]|["'”’.!]+$/g, "").trim();
+  if (!t || t.length > 60 || t.split(/\s+/).length > 8 || /[?]/.test(t)) return null;
+  return t.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Does a request for a website already say what it's called? */
+export const hasName = (ask: string) => /\b(called|named)\s+\S/i.test(ask);

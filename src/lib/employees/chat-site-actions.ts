@@ -46,8 +46,6 @@ export async function runBuild(supabase: SupabaseClient, ctx: AppContext, id: un
   // The chat that made the website carries on in the new website's thread.
   if (row.site_id === null) await supabase.from("employee_chats").update({ site_id: r.siteId }).eq("workspace_id", ctx.workspace.id).eq("member", "maxxe").is("site_id", null);
   await supabase.from("employee_chats").update({ card: done, ...(row.site_id === null ? { site_id: r.siteId } : {}) }).eq("id", row.id);
-  // Built from another website's chat: the new website's chat starts with it.
-  if (row.site_id !== null) await say(supabase, ctx, r.siteId, [{ role: "employee", body: row.body, card: done }]);
   const pages = r.pages === 1 ? "a one-page website" : `${r.pages} pages`;
   const replies = await say(supabase, ctx, r.siteId, [{
     role: "employee",
