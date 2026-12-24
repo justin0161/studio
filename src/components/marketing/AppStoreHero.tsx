@@ -61,7 +61,7 @@ function Mascot() {
 function Panel({ i, title, sr, children }: { i: number; title: string; sr?: string; children?: ReactNode }) {
   const at = (x: number) => `calc(${(x - i) * 100}% + ${(x - i) * GAP}px)`;
   return (
-    <li className="relative aspect-[9/16] w-[72vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[30px] text-white shadow-[0_30px_60px_-30px_rgba(30,41,99,.65)] sm:w-[270px] lg:aspect-[5/7] lg:w-[calc((100%-32px)/3)] lg:max-w-none">
+    <li className="relative aspect-[4/5] w-[66vw] max-w-[300px] sm:aspect-[9/16] shrink-0 snap-start overflow-hidden rounded-[30px] text-white shadow-[0_18px_36px_-24px_rgba(30,41,99,.4)] sm:w-[270px] lg:aspect-[5/7] lg:w-[calc((100%-32px)/3)] lg:max-w-none">
       {/* This card's slice of one long background */}
       <span aria-hidden className="absolute inset-y-0" style={{ left: at(0), width: `calc(${COUNT * 100}% + ${(COUNT - 1) * GAP}px)` }}>
         <span className="absolute inset-0 bg-[linear-gradient(100deg,#1d4ed8_0%,#2563eb_18%,#4f46e5_36%,#6d28d9_53%,#312e81_68%,#0f172a_80%,#1e40af_92%,#2563eb_100%)]" />
@@ -81,29 +81,6 @@ function Panel({ i, title, sr, children }: { i: number; title: string; sr?: stri
 }
 
 
-/** A tilted wall of real screenshots (the app, and a website Maxxe made) behind the header's blue wash. */
-function ScreenWall() {
-  const shots = ["/home/wall-chat.webp", "/home/build-site.webp", "/home/wall-dash.webp", "/home/build-gold.webp", "/home/wall-editor.webp"];
-  const cols = [0, 1, 2, 3, 4].map((c) => [0, 1, 2].map((r) => shots[(c * 2 + r) % shots.length]));
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 -z-20 w-full overflow-hidden md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,#000_30%)]">
-      {/* On phones the wall fills the whole band, bigger, so the screenshots read behind the text */}
-      <div className="absolute -right-[40%] -top-[8%] flex w-[180%] rotate-[-12deg] gap-3 opacity-75 md:-right-[6%] md:-top-[45%] md:w-[112%] md:gap-4 md:opacity-70">
-        {cols.map((col, i) => (
-          <div key={i} className={`flex flex-1 flex-col gap-4 ${i % 2 ? "translate-y-[14%]" : ""}`}>
-            {col.map((src, k) => (
-              <span key={k} className="block rounded-[1.4rem] bg-[#0b0d14] p-[4px] shadow-[0_30px_50px_-20px_rgba(2,6,23,.6)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- decorative screenshots, already optimised */}
-                <img src={src} alt="" width={390} height={844} loading="lazy" decoding="async" className="block aspect-[390/844] w-full rounded-[1.15rem] object-cover object-top" />
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /**
  * The top of the homepage, laid out like an app's store page: the app icon and name,
  * a row of plain facts, then tall cards with real screenshots of Maxxe in use.
@@ -117,53 +94,8 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
   ];
   return (
     <section aria-labelledby="hero-title" className="mk-demo relative overflow-hidden bg-[#f6f7fb]">
-      {/* The app's header band */}
-      <div className="relative isolate overflow-hidden bg-[#1d4ed8] text-white">
-        {/* Background: the app and a website Maxxe made, on a tilted wall behind a blue wash */}
-        <ScreenWall />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(29,78,216,.9)_0%,rgba(37,99,235,.62)_45%,rgba(79,70,229,.72)_100%)] md:bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_80%_20%,rgba(147,197,253,.35),transparent_70%),radial-gradient(35%_60%_at_100%_100%,rgba(139,92,246,.35),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
-          {/* The app icon: glossy, with a slowly cycling LED rim and Maxxe inside */}
-          <span className="app-icon-rim relative mx-auto grid size-20 shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-32 md:mx-0 md:size-36">
-            <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(1.4rem-3px)] sm:rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
-              <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
-              <span aria-hidden className="absolute inset-x-[10%] bottom-[4%] h-[30%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.3),transparent)]" />
-              <span className="emp-host relative size-[84%] -translate-x-[2.7%] -translate-y-[2.5%]">
-                <EmployeeAvatar id="maxxe" mood="happy" className="relative size-full" />
-              </span>
-            </span>
-          </span>
-          <div className="text-center md:text-start">
-            <h1 id="hero-title" className="text-balance text-[2.2rem] font-bold leading-[1.06] tracking-[-0.045em] sm:text-[3rem] lg:text-[3.3rem]">Easily build your website in minutes</h1>
-            <div className="mt-6 flex justify-center md:justify-start">{prompt}</div>
-            <p className="mt-3 text-[14px] text-white/75">Free to start · No card needed · Works on any phone, tablet or computer</p>
-            <div className="mt-2 text-[14.5px] text-white/80">{redesign}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Plain facts, like the row under an app's name: one slim line */}
-      <div className="border-b border-black/[.05] bg-white/80 backdrop-blur">
-        <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
-          {facts.map((f, i) => (
-            <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#2563eb]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
-              <div className="flex min-w-0 flex-col leading-tight">
-                <dt className="sr-only">{f.k}</dt>
-                <dd className="text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a]">{f.v}</dd>
-                <dd className="truncate text-[11.5px] text-[#64748b]">{f.sub}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-      </div>
-
       {/* Tall cards with real screenshots, swipe on a phone */}
-      <div className="mx-auto max-w-6xl pb-8 pt-4 sm:py-14 lg:px-8">
-        {/* On phones the header band is hidden, so the page heading lives here for screen readers */}
+      <div className="mx-auto max-w-6xl pb-2 pt-4 sm:pb-4 sm:pt-8 lg:px-8">
         <h2 className="sr-only">See Maxxe in action</h2>
         <CardScroller label="See Maxxe in action">
           {CARDS.map(({ screen, tilt, ...c }, i) => (
@@ -188,6 +120,32 @@ export function AppStoreHero({ prompt, redesign }: { prompt: ReactNode; redesign
           </Panel>
         </CardScroller>
       </div>
+
+      {/* Ask Maxxe: the heading and the box, right under the cards */}
+      <div className="relative px-5 pb-10 pt-6 text-center sm:px-8 sm:pb-14 sm:pt-8">
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-4xl bg-[radial-gradient(50%_60%_at_50%_45%,rgba(37,99,235,.12),transparent_70%)]" />
+        <h1 id="hero-title" className="relative text-balance text-[1.9rem] font-bold leading-[1.08] tracking-[-0.04em] text-[#0f172a] sm:text-[2.6rem] lg:text-[2.9rem]">Easily build your website in minutes</h1>
+        <div className="relative mx-auto mt-5 flex max-w-[52rem] justify-center sm:mt-6">{prompt}</div>
+        <p className="relative mt-3 text-[14px] text-[#64748b]">Free to start · No card needed · Works on any phone, tablet or computer</p>
+        <div className="relative mt-1.5 text-[14.5px] text-[#475569]">{redesign}</div>
+      </div>
+
+      {/* Plain facts, like the row under an app's name: one slim line */}
+      <div className="border-y border-black/[.05] bg-white/80 backdrop-blur">
+        <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
+          {facts.map((f, i) => (
+            <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#2563eb]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
+              <div className="flex min-w-0 flex-col leading-tight">
+                <dt className="sr-only">{f.k}</dt>
+                <dd className="text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a]">{f.v}</dd>
+                <dd className="truncate text-[11.5px] text-[#64748b]">{f.sub}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+
     </section>
   );
 }
