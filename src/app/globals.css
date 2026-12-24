@@ -488,6 +488,67 @@ body {
 .app-icon-rim { background: conic-gradient(from var(--rim), #60a5fa, #22d3ee, #34d399, #fbbf24, #fb7185, #e879f9, #a78bfa, #60a5fa); }
 @media (prefers-reduced-motion: no-preference) { .app-icon-rim { animation: app-icon-rim 8s linear infinite; } }
 
+/* ---------------------------------------------------------------- Homepage: Maxxe at work
+   One 18-second story told across the cards (see BuildDemo.tsx). Every piece runs on the same
+   clock, so the cards stay in step. Without animation, each element shows its finished state. */
+.demo-skel, .demo-scan, .demo-type-a, .demo-type-b, .demo-dots { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-demo { --demo: 18s; }
+  .mk-demo :is(.demo-in-a, .demo-in-b, .demo-in-c, .demo-dots, .demo-ph-a, .demo-ph-b, .demo-type-a, .demo-type-b, .demo-send-a, .demo-send-b,
+    .demo-skel, .demo-reveal, .demo-scroll, .demo-scan, .demo-gold, .demo-shine, .demo-chip-1, .demo-chip-2, .demo-chip-3, .demo-chip-4) {
+    animation-duration: var(--demo); animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.3, .7, .3, 1);
+  }
+  /* 1. Typing the business, sending it, Maxxe thinking, Maxxe answering */
+  .mk-demo .demo-ph-a { animation-name: demo-ph-a; animation-timing-function: steps(1, end); }
+  .mk-demo .demo-type-a { animation-name: demo-type-a; animation-timing-function: steps(32, end); }
+  .mk-demo .demo-send-a { animation-name: demo-send-a; }
+  .mk-demo .demo-in-a { animation-name: demo-in-a; }
+  .mk-demo .demo-dots { animation-name: demo-dots; }
+  .mk-demo .demo-in-b { animation-name: demo-in-b; }
+  /* 2. The website drawing in, then scrolling; ticks popping out beside it */
+  .mk-demo .demo-skel { animation-name: demo-skel; }
+  .mk-demo .demo-reveal { animation-name: demo-reveal; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  .mk-demo .demo-scan { animation-name: demo-scan; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  .mk-demo .demo-scroll { animation-name: demo-scroll; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  .mk-demo .demo-chip-1 { animation-name: demo-chip-1; }
+  .mk-demo .demo-chip-2 { animation-name: demo-chip-2; }
+  .mk-demo .demo-chip-3 { animation-name: demo-chip-3; }
+  .mk-demo .demo-chip-4 { animation-name: demo-chip-4; }
+  /* 3. Asking for black and gold, and the website changing */
+  .mk-demo .demo-ph-b { animation-name: demo-ph-b; animation-timing-function: steps(1, end); }
+  .mk-demo .demo-type-b { animation-name: demo-type-b; animation-timing-function: steps(36, end); }
+  .mk-demo .demo-send-b { animation-name: demo-send-b; }
+  .mk-demo .demo-gold { animation-name: demo-gold; }
+  .mk-demo .demo-shine { animation-name: demo-shine; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  .mk-demo .demo-in-c { animation-name: demo-in-c; }
+  .mk-demo .demo-caret { animation: demo-caret .9s steps(1, end) infinite; }
+  .mk-demo .demo-dot { animation: demo-dot 1s ease-in-out infinite; }
+  .mk-demo .demo-shimmer { animation: demo-shimmer 1.4s ease-in-out infinite; }
+}
+@keyframes demo-ph-a { 0% { opacity: 1; } 5% { opacity: 0; } 23.5% { opacity: 1; } }
+@keyframes demo-type-a { 0%, 5% { opacity: 1; clip-path: inset(0 100% 0 0); } 21% { opacity: 1; clip-path: inset(0 0 0 0); } 23.4%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+@keyframes demo-send-a { 0%, 22% { transform: scale(1); } 23% { transform: scale(.82); } 24.5%, 100% { transform: scale(1); } }
+@keyframes demo-in-a { 0%, 23.5% { opacity: 0; transform: translateY(10px) scale(.94); } 25.5%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-dots { 0%, 26% { opacity: 0; } 27%, 34.5% { opacity: 1; } 35.5%, 100% { opacity: 0; } }
+@keyframes demo-in-b { 0%, 35% { opacity: 0; transform: translateY(10px) scale(.94); } 37%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-skel { 0%, 38% { opacity: 1; } 46%, 95% { opacity: 0; } 99%, 100% { opacity: 1; } }
+@keyframes demo-reveal { 0%, 38% { opacity: 1; clip-path: inset(0 0 100% 0); } 60% { clip-path: inset(0 0 0 0); } 95% { opacity: 1; clip-path: inset(0 0 0 0); } 99%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+@keyframes demo-scan { 0%, 38% { top: 0; opacity: 0; } 39% { opacity: 1; } 60% { top: 100%; opacity: 1; } 62%, 100% { top: 100%; opacity: 0; } }
+@keyframes demo-scroll { 0%, 64% { transform: translateY(0); } 86%, 100% { transform: translateY(-26%); } }
+@keyframes demo-chip-1 { 0%, 43% { opacity: 0; transform: translateY(12px) scale(.9); } 45.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-chip-2 { 0%, 48% { opacity: 0; transform: translateY(12px) scale(.9); } 50.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-chip-3 { 0%, 53% { opacity: 0; transform: translateY(12px) scale(.9); } 55.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-chip-4 { 0%, 58% { opacity: 0; transform: translateY(12px) scale(.9); } 60.5%, 94% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; } }
+@keyframes demo-ph-b { 0% { opacity: 1; } 64% { opacity: 0; } 79.5% { opacity: 1; } }
+@keyframes demo-type-b { 0%, 64% { opacity: 1; clip-path: inset(0 100% 0 0); } 77% { opacity: 1; clip-path: inset(0 0 0 0); } 79.4%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+@keyframes demo-send-b { 0%, 78% { transform: scale(1); } 79% { transform: scale(.82); } 80.5%, 100% { transform: scale(1); } }
+@keyframes demo-gold { 0%, 81% { opacity: 0; } 85%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes demo-shine { 0%, 81% { transform: translateX(0) skewX(-18deg); } 88%, 100% { transform: translateX(400%) skewX(-18deg); } }
+@keyframes demo-in-c { 0%, 86% { opacity: 0; transform: translateY(10px) scale(.94); } 88%, 96% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; } }
+@keyframes demo-caret { 50% { opacity: 0; } }
+@keyframes demo-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-35%); opacity: 1; } }
+@keyframes demo-shimmer { 50% { opacity: .45; } }
+
 /* Hover a ghost, or the card or link they're in, and they act out their job (see ACTS in
    scripts/employees-3d/scene.js). A link or card with several ghosts in it is .emp-many, so
    only the one you point at acts (its .emp-host does). The pose swaps in for everyone; the motion only plays
