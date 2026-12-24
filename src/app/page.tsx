@@ -4,7 +4,7 @@ import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import {
   GraduationCap,
   ArrowRight, ArrowUpRight, Building2, Check, Globe, ImageIcon, Inbox, Menu, MessageSquareText,
-  Server, Sparkles, Store, Star,
+  Sparkles, Store, Star,
 } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
@@ -22,8 +22,8 @@ import { APPS } from "@/lib/apps/catalog";
 import { Logo } from "@/components/ui";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
-import { BlogSection, BuildSection, FinalCta, HeroShowcase, RunSection } from "@/components/marketing/HomeSections";
-import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { BlogSection, BuildSection, FinalCta, RunSection } from "@/components/marketing/HomeSections";
+import { AppStoreHero } from "@/components/marketing/AppStoreHero";
 import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import { InlineScript } from "@/i18n/InlineScript";
 
@@ -73,19 +73,6 @@ const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy 
 const NEW_APPS = new Set(["whatsapp", "announcement", "events", "jobs", "blog"]);
 const APP_ORDER = ["bookings", "whatsapp", "reviews", "blog", "contacts", "seo", "announcement", "events", "signups", "properties", "directory", "jobs", "qr"];
 
-/** The Union Flag, drawn small for the "Made in the UK" badge. */
-function UkFlag() {
-  return (
-    <svg viewBox="0 0 60 30" className="h-3.5 w-7 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/10" aria-hidden>
-      <clipPath id="uk-t"><path d="M30 15h30v15zv15H0zH0V0zV0h30z" /></clipPath>
-      <path d="M0 0v30h60V0z" fill="#012169" />
-      <path d="M0 0l60 30m0-30L0 30" stroke="#fff" strokeWidth="6" />
-      <path d="M0 0l60 30m0-30L0 30" clipPath="url(#uk-t)" stroke="#C8102E" strokeWidth="4" />
-      <path d="M30 0v30M0 15h60" stroke="#fff" strokeWidth="10" />
-      <path d="M30 0v30M0 15h60" stroke="#C8102E" strokeWidth="6" />
-    </svg>
-  );
-}
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
@@ -101,29 +88,6 @@ function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string
         <span className={cta ? "" : "hidden sm:inline"}>{cta ?? "Build my website"}</span><ArrowRight className="size-4" />
       </button>
     </form>
-  );
-}
-
-/**
- * Maxxe, big and soft in the background of the hero: floating on the right, lit by a glow and two
- * thin orbit rings, fading into the page so the headline always reads first. On a phone a smaller,
- * fainter Maxxe peeks in from the corner.
- */
-function HeroMascot() {
-  return (
-    <div aria-hidden className="hero-mascot-layer pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className="hero-mascot absolute -end-16 top-6 w-[min(56vw,250px)] opacity-[.2] sm:-end-12 sm:top-16 sm:w-[min(34vw,340px)] sm:opacity-40 xl:end-[max(1.5rem,calc(50%-700px))] xl:top-[17rem] xl:w-[min(24vw,360px)] xl:opacity-100">
-        {/* Glow and orbit rings behind */}
-        <div className="absolute left-1/2 top-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(37,99,235,.20),rgba(124,58,237,.10)_55%,transparent)] blur-2xl" />
-        <div className="hero-orbit absolute left-1/2 top-1/2 aspect-square w-[128%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#2563eb]/15" />
-        <div className="hero-orbit-2 absolute left-1/2 top-1/2 aspect-square w-[98%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#7c3aed]/20">
-          <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-[#2563eb] shadow-[0_0_12px_2px_rgba(37,99,235,.55)]" />
-        </div>
-        <div className="emp-host relative drop-shadow-[0_40px_50px_rgba(23,37,84,.28)] [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
-          <EmployeeAvatar id="maxxe" className="aspect-square w-full" />
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -181,49 +145,14 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ hero: Maxxe */}
-      <section className="bg-[linear-gradient(180deg,#f3f6fc_0%,#ffffff_75%)]">
-        <div className="relative isolate overflow-hidden px-5 pb-16 pt-12 text-center text-[#0f172a] sm:px-8 sm:pb-24 sm:pt-16">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(37,99,235,.14),transparent_70%)]" />
-          <HeroMascot />
-
-          {/* British-made: said plainly, with nothing claimed beyond what's true */}
-          <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#2b2938] shadow-[0_6px_20px_-12px_rgba(23,37,84,.5)] ring-1 ring-black/[.06]">
-            <UkFlag />Made in the UK, for UK businesses
-          </p>
-          <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-balance sm:text-[4.4rem]">Create and deploy websites effortlessly with AI.</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#475569]">Describe your business in one sentence. Maxxe writes the words, picks the photos and designs every page. Then change anything by clicking on it, or just ask.</p>
-
-          {/* Maxxe leans on the box and says hello, right where you type */}
-          <div className="relative mx-auto mt-24 w-full max-w-xl sm:mt-28">
-            <div className="emp-host pointer-events-none absolute bottom-[calc(100%-14px)] start-2 z-10 flex items-end gap-2 sm:start-4">
-              <EmployeeAvatar id="maxxe" mood="happy" className="size-24 sm:size-28" />
-              <p className="mb-9 rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-start text-[14px] font-medium text-[#2b2938] shadow-[0_14px_34px_-20px_rgba(23,37,84,.55)] ring-1 ring-black/[.05] sm:text-[14.5px] rtl:rounded-bl-2xl rtl:rounded-br-md">{"Hi, I'm Maxxe. Tell me about your business."}</p>
-            </div>
-            <div className="relative flex justify-center"><PromptBox id="hero-prompt" cta="Build my free website" /></div>
-          </div>
-          <p className="mt-3 text-[15px] text-[#475569]">
-            {"Already have a website? "}
-            <a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#1d4ed8] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a>
-          </p>
-          {/* What's included for free, said plainly right under the prompt. The address follows NEXT_PUBLIC_SITES_DOMAIN. */}
-          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13.5px] font-semibold text-[#0f172a] shadow-[0_8px_24px_-16px_rgba(23,37,84,.5)] ring-1 ring-black/[.06]">
-              <span className="grid size-6 place-items-center rounded-full bg-[#eaf1fe] text-[#2563eb]"><Server className="size-3.5" /></span>Free hosting included
-            </span>
-            <a href={marketingHref("/free-website-address")} className="group inline-flex items-center gap-2 rounded-full bg-white py-2 ps-3.5 pe-3 text-[13.5px] font-semibold text-[#0f172a] shadow-[0_8px_24px_-16px_rgba(23,37,84,.5)] ring-1 ring-black/[.06] transition hover:ring-[#2563eb]/40">
-              <span className="grid size-6 place-items-center rounded-full bg-[#eaf1fe] text-[#2563eb]"><Globe className="size-3.5" /></span>
-              <span>{"Free web address: "}<span dir="ltr" className="text-[#1d4ed8]">yourbusiness.{SITES_LABEL}</span></span>
-              <ArrowRight className="size-3.5 text-[#64748b] transition group-hover:translate-x-0.5 rtl:rotate-180" />
-            </a>
-          </div>
-          <p className="mt-3 text-[13px] text-[#64748b]">Free to start · No coding · No card needed</p>
-
-          {/* Real websites Maxxe made, rendered live by the same generator customers use */}
-          <HeroShowcase main={showcase[4].doc} left={showcase[0].doc} right={showcase[2].doc} phone={showcase[5].doc} address={`${slug(showcase[4].doc.brand.name)}.${SITES_LABEL}`} />
-
+      {/* ------------------------------------------------------------ hero: Maxxe, laid out like an app's store page */}
+      <AppStoreHero
+        prompt={<PromptBox id="hero-prompt" cta="Build my free website" dark />}
+        redesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
+      />
+      <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
           {/* How it works, in three honest steps */}
-          <ol className="mx-auto mt-14 grid max-w-4xl gap-3 text-start sm:grid-cols-3">
+          <ol className="mx-auto grid max-w-4xl gap-3 text-start sm:grid-cols-3">
             {[
               { icon: MessageSquareText, step: "1. Tell Maxxe", text: "What you do and where, in your own words. One sentence is plenty." },
               { icon: Sparkles, step: "2. Maxxe builds it", text: "Pages, words, photos, colours and a menu, ready to look at in about a minute." },
@@ -235,7 +164,6 @@ export default async function Home() {
               </li>
             ))}
           </ol>
-        </div>
       </section>
 
       <BuildSection doc={build} prompt={BUILD_SITE} address={`${slug(build.brand.name)}.${SITES_LABEL}`} />
