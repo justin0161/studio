@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui";
 import { ThemeScope, ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -24,7 +25,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/65">Describe your business and get a complete website. Then take bookings, collect reviews, manage customers and automate your workflows, all from one place.</p>
           <ul className="mt-9 space-y-3.5 text-[15px] text-white/80">
             {["Free plan, no card required", "Bookings, reviews and customers built in", "Everything in one dashboard"].map((t) => (
-              <li key={t} className="flex items-center gap-3"><span className="flex size-5 items-center justify-center rounded-full bg-[#60a5fa] text-[11px] font-bold text-[#0d0c16]">✓</span>{t}</li>
+              <li key={t} className="flex items-center gap-3"><span className="flex size-5 items-center justify-center rounded-full bg-[#60a5fa] text-[#0d0c16]"><Check className="size-3" strokeWidth={3} /></span>{t}</li>
             ))}
           </ul>
         </div>

@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import {
-  AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, CloudOff, Copy, Download, ExternalLink, FileText,
-  FolderOpen, Gauge, Globe, HardDrive, History, ImageIcon, Loader2, Lock, PenLine, Plus, RefreshCw, Rocket,
-  Handshake, PartyPopper, RotateCcw, Settings2, Trash2, Upload, X, Zap,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowUpRight, Check, CheckCircle2, Cloud, CloudOff, Copy, Download, ExternalLink, FileText, FolderOpen, Gauge, Globe, Handshake, History, ImageIcon, Loader2, Lock, PartyPopper, PenLine, Plus, RefreshCw, Rocket, RotateCcw, Settings2, Trash2, Upload, X, Zap } from "lucide-react";
 import { cn, timeAgo, formatDateTime } from "@/lib/utils";
 import { dnsRecordsFor, formatBytes } from "@/lib/hosting";
 import { createClient } from "@/lib/supabase/client";
@@ -500,7 +496,7 @@ function Files({ data }: { data: HostingData }) {
             )}
           </div>
         )}
-        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><HardDrive className="size-3.5" />Stock photos chosen by Maxxe aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
+        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-3"><Cloud className="size-3.5" />Stock photos chosen by Maxxe aren&apos;t stored here. They&apos;re served by Unsplash and don&apos;t count towards your storage.</p>
       </Panel>
     </div>
   );

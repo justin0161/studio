@@ -4,7 +4,7 @@ import { useLiftHelper } from "@/components/helper/CaspaHelper";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { ArrowRight, Check, ExternalLink, Loader2, Plus, Save, Trash2, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Loader2, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { Alert, Button } from "@/components/ui";
 import { AppIcon } from "@/components/app/AppIcon";
 import { appById } from "@/lib/apps/catalog";
@@ -51,7 +51,7 @@ export function SaveBar({ dirty, saving, onSave, onReset }: { dirty: boolean; sa
       <div className="flex gap-2">
         <button onClick={onReset} disabled={saving} className="h-9 rounded-[9px] px-3 text-[13px] font-medium text-white/70 hover:text-white">Discard</button>
         <button onClick={onSave} disabled={saving} className="inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-white px-3.5 text-[13px] font-semibold text-zinc-950">
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}Save
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Save
         </button>
       </div>
     </div>

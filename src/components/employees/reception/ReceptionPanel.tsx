@@ -6,7 +6,7 @@ import { BRAIN_ON } from "@/lib/features";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BellRing, CalendarDays, Clock, Inbox, MessageCircle, MessagesSquare, PhoneCall, PhoneMissed, PhoneOff, Save, ShieldCheck, Sparkles, UserCheck, Voicemail } from "lucide-react";
+import { BellRing, CalendarDays, Check, Clock, Inbox, MessageCircle, MessagesSquare, PhoneCall, PhoneMissed, PhoneOff, ShieldCheck, Sparkles, UserCheck, Voicemail } from "lucide-react";
 import { Field, inputCls, Segmented } from "@/components/employees/Results";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import type { Employee } from "@/lib/employees/roster";
@@ -215,7 +215,7 @@ function Rules({ e, siteId, business, initial, canEdit }: { e: Employee; siteId:
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={save} disabled={state === "saving"}
               className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[14px] font-semibold text-white disabled:opacity-60" style={{ background: `linear-gradient(180deg, ${e.colors.from}, ${e.colors.to})` }}>
-              <Save className="size-4" />{state === "saving" ? "Saving…" : "Save"}
+              <Check className="size-4" />{state === "saving" ? "Saving…" : "Save"}
             </button>
             <button type="button" onClick={() => { setS(initial); setEditing(false); setState("idle"); }} className="rounded-full px-4 py-2 text-[14px] font-semibold text-ink-2 hover:bg-soft">Cancel</button>
             {state !== "idle" && state !== "saving" && state !== "saved" && <p className="text-[13px] text-red-700">{state}</p>}

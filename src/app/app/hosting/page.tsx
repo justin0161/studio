@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Globe, Lock, Server, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, Cloud, Globe, Lock, Sparkles, Zap } from "lucide-react";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
@@ -31,7 +31,7 @@ export default async function HostingPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Server />} title="Your server" description="This is where your websites live online. Put them live, add your own domain, and look after files and backups."
+      <PageHeader icon={<Cloud />} title="Your server" description="This is where your websites live online. Put them live, add your own domain, and look after files and backups."
         actions={
           <div className="flex flex-wrap gap-2 text-[12.5px]">
             {[{ icon: Globe, t: `${live} of ${(sites ?? []).length} online` }, { icon: Lock, t: "HTTPS everywhere" }, { icon: Zap, t: "Global CDN" }].map((x) => (
