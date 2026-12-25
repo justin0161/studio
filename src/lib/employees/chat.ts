@@ -224,7 +224,7 @@ export function maxxeShortcut(raw: string, site: { id: string } | null): { body:
   if (/\b(plan|upgrade|billing|subscription|invoice|pay(ment)?)\b/.test(t)) return { body: "Your plan and billing are here.", card: go("Upgrade & plan", "/app/billing") };
   if (/\b(settings|account|password|profile|my email)\b/.test(t)) return { body: "Your account settings are here.", card: go("Account settings", "/app/settings") };
   if (/\b(notes?)\b/.test(t)) return { body: "Your notes are here.", card: go("My notes", "/app/notes") };
-  if (/\b(reviews?)\b/.test(t)) return { body: "Add the Reviews app to show reviews on your website and collect new ones.", card: go("Open Apps", "/app/apps") };
+  if (/\b(reviews?)\b/.test(t)) return { body: "Millie, our reviews manager, collects reviews and shows them on your website.", card: go("Chat with Millie", "/app/staff/millie") };
   if (/\b(social|instagram|facebook|tiktok|linkedin|newsletter|emails?|ads?|adverts?|seo|google)\b/.test(t))
     return { body: "I can't do social media, email or ads yet. That's coming soon. For now I build and look after your websites: ask me for any change.", card: null };
   return null;

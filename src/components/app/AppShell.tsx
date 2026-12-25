@@ -6,15 +6,16 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Blocks, Images, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { BarChart3, Images, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
-import { AppIcon } from "./AppIcon";
-import { SidebarAppList, sidebarApps, type SidebarInstall } from "./SidebarApps";
+import { type SidebarInstall } from "./SidebarApps";
+import { SidebarStaffList, staffOpen } from "./SidebarStaff";
+import { STAFF, staffHref } from "@/lib/employees/staff";
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
@@ -84,7 +85,8 @@ const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"]
 const WEBSITE_ITEMS: Group["items"] = [
   { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
-  { href: "/app/apps", label: "Apps", icon: Blocks, match: ["/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
+  // The AI employees: each runs one or two of the website's apps (their pages live under /app/apps).
+  { href: "/app/staff", label: "Employees", icon: Users, match: ["/app/staff", "/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
 ];
 /** The whole team sits behind one menu item; each teammate's page is a click from there. */
 const TEAM_ITEMS: Group["items"] = [
@@ -173,8 +175,8 @@ function Rail(props: SidebarProps) {
   const groups = useNav(props);
   const settings = useSettings(props);
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
-  // Only switched-on apps (and the one being viewed) get an icon here; the full list is under Apps.
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => TEAM_ON || a.app.id !== "blog").filter((a) => a.on || path.startsWith(`/app/apps/${a.app.id}`));
+  const working = new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id));
+  const openStaff = staffOpen(path);
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -202,15 +204,16 @@ function Rail(props: SidebarProps) {
         {groups.map((g, i) => (
           <Fragment key={i}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
-            {g.items.map((n) => n.href === "/app/apps" ? (
+            {g.items.map((n) => n.href === "/app/staff" ? (
               <Fragment key={n.href}>
                 {icon(n)}
-                {installed.map((a) => (
-                  <li key={a.app.id}>
-                    <Link href={a.href} aria-label={a.on ? `${a.app.name} (active)` : a.app.name} data-tip={a.app.name} data-tip-hint={a.on ? "Switched on" : "Off"} aria-current={path.startsWith(`/app/apps/${a.app.id}`) ? "page" : undefined}
-                      className={cn("group relative flex size-8 items-center justify-center rounded-lg transition hover:bg-soft", path.startsWith(`/app/apps/${a.app.id}`) && "bg-soft")}>
-                      <AppIcon app={a.app} size={22} className="transition duration-200 group-hover:scale-110" />
-                      {a.on && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
+                {/* Each employee, by face */}
+                {STAFF.map((st) => (
+                  <li key={st.id}>
+                    <Link href={staffHref(st.id)} aria-label={`${st.name}, ${st.job}`} data-tip={st.name} data-tip-hint={st.job} aria-current={openStaff?.id === st.id ? "page" : undefined}
+                      className={cn("emp-host group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", openStaff?.id === st.id && "bg-soft")}>
+                      <EmployeeAvatar id={st.id} still className="size-8 transition duration-200 group-hover:scale-110" />
+                      {st.apps.some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                     </Link>
                   </li>
                 ))}
@@ -264,7 +267,7 @@ function MobileTabs({ path, unread, onMenu }: { path: string; unread: number; on
     { href: "/app/website", label: "Dashboard", icon: LayoutDashboard, on: path === "/app/website" || path === "/app/view" },
     { href: "/app", label: "Maxxe", icon: null, on: path === "/app" },
     { href: "/app/leads", label: "Enquiries", icon: Inbox, on: path.startsWith("/app/leads"), badge: unread },
-    { href: "/app/apps", label: "Apps", icon: Blocks, on: path.startsWith("/app/apps") },
+    { href: "/app/staff", label: "Team", icon: Users, on: path.startsWith("/app/staff") || path.startsWith("/app/apps") },
   ];
   return (
     <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
@@ -331,8 +334,8 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const groups = useNav(props);
   const chat = groups.flatMap((g) => g.items).find((n) => n.feature);
   const settings = useSettings(props);
-  const installed = sidebarApps(props.apps, props.currentSiteId ? [props.currentSiteId] : []).filter((a) => TEAM_ON || a.app.id !== "blog");
-  const [appsOpen, setAppsOpen] = useState(() => path === "/app/apps" || path.startsWith("/app/apps/"));
+  const working = new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id));
+  const [appsOpen, setAppsOpen] = useState(true);
   const inSettings = settings.some((n) => isActive(path, n.match, n.exclude));
   const [settingsOpen, setSettingsOpen] = useState(inSettings);
   // Opening a page that lives in Settings (from search or a link) opens Settings to show where you are.
@@ -401,10 +404,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         {groups.filter((g) => g.items.some((n) => !n.feature)).map((g, gi) => (
           <div key={gi}>
             {g.title && heading(g.title)}
-            <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/apps" ? (
+            <ul className="space-y-0.5">{g.items.map((n) => n.href === "/app/staff" ? (
               <li key={n.href}>
-                {row({ ...n, match: ["/app/apps"].filter((m) => path === m || !installed.some((a) => path.startsWith(`/app/apps/${a.app.id}/`) || path === `/app/apps/${a.app.id}`)) }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
-                {appsOpen && <SidebarAppList apps={installed} path={path} onNavigate={onNavigate} />}
+                {row({ ...n, match: path === "/app/staff" ? ["/app/staff"] : [] }, { open: appsOpen, toggle: () => setAppsOpen((o) => !o) })}
+                {appsOpen && <SidebarStaffList path={path} working={working} onNavigate={onNavigate} />}
               </li>
             ) : n.feature ? null : <li key={n.href}>{row(n)}</li>)}
             </ul>
@@ -482,9 +485,15 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     // The website's name already starts the trail.
     crumbs.push({ label: "Server & domains" });
   } else if (top === "apps") {
-    crumbs.push({ label: "Apps", href: parts[2] ? "/app/apps" : undefined });
+    crumbs.push({ label: "Employees", href: "/app/staff" });
     const app = parts[2] && appById(parts[2]);
+    const who = app ? staffOpen(path) : undefined;
+    if (who) crumbs.push({ label: who.name, href: staffHref(who.id) });
     if (app) crumbs.push({ label: app.name, href: parts[3] ? `/app/apps/${app.id}` : undefined });
+  } else if (top === "staff") {
+    crumbs.push({ label: "Employees", href: parts[2] ? "/app/staff" : undefined });
+    const who = staffOpen(path);
+    if (who) crumbs.push({ label: `${who.name} · ${who.job}` });
   } else if (top === "employees" && parts[2] === "social") crumbs.push({ label: "Social media" });
   else if (top === "employees") {
     crumbs.push({ label: "AI team", href: parts[2] ? "/app/employees" : undefined });

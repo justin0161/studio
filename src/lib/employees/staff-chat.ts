@@ -1,0 +1,120 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppContext } from "@/lib/data";
+import { aiLive } from "@/lib/config";
+import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
+import { claudeChat } from "@/lib/ai/claude";
+import { appById } from "@/lib/apps/catalog";
+import { installApp } from "@/app/actions/apps";
+import { STAFF, staffForApp, staffHref, type Staff } from "./staff";
+import type { ChatCard } from "./chat";
+
+type Site = { id: string; name: string } | null;
+export type StaffReply = { body: string; card: ChatCard | null };
+
+/** Words that point at each app. */
+const APP_WORDS: Record<string, RegExp> = {
+  bookings: /\b(book|booking|bookings|appointments?|diary|slots?)\b/,
+  events: /\b(events?|tickets?|workshops?|classes)\b/,
+  reviews: /\b(reviews?|testimonials?|stars?|feedback)\b/,
+  seo: /\b(google|seo|search|found|ranking|rank)\b/,
+  qr: /\b(qr|qr codes?|flyers?)\b/,
+  signups: /\b(sign[- ]?ups?|subscribers?|newsletter|mailing list|email list|signed up)\b/,
+  contacts: /\b(contacts?|customers list|crm)\b/,
+  jobs: /\b(jobs?|hiring|hire|vacanc(y|ies)|careers?|applications?)\b/,
+  whatsapp: /\b(whatsapp|greeting|chat button)\b/,
+  blog: /\b(blog|articles?|blog posts?)\b/,
+  announcement: /\b(announcements?|announce|banner|announcement bar|top bar)\b/,
+  directory: /\b(directory|directories|listings? of businesses)\b/,
+  properties: /\b(propert(y|ies)|flats?|houses?|homes?|rent|rentals?|lettings?)\b/,
+};
+const DO_IT = /\b(switch on|turn on|add|set up|setup|start|make|create|post|list|put|install|enable)\b/;
+const HELP = /\b(what can you do|what do you do|help|who are you)\b/;
+
+function appsIn(t: string) {
+  return Object.keys(APP_WORDS).filter((id) => APP_WORDS[id].test(t));
+}
+
+async function installed(supabase: SupabaseClient, siteId: string, apps: string[]) {
+  const { data } = await supabase.from("site_apps").select("app_id,enabled").eq("site_id", siteId).in("app_id", apps);
+  return new Map(((data ?? []) as { app_id: string; enabled: boolean }[]).map((r) => [r.app_id, r.enabled]));
+}
+
+const openLink = (appId: string, siteId: string) => ({ label: `Open ${appById(appId)?.name ?? "it"}`, href: `/app/apps/${appId}/${siteId}` });
+
+async function switchOn(appId: string, site: { id: string; name: string }): Promise<StaffReply> {
+  const app = appById(appId)!;
+  const r = await installApp(appId, site.id);
+  if (!r.ok) return { body: r.error, card: null };
+  return { body: `Done! ${app.name} is switched on for ${site.name}. I've set it up from what your website already says. Open it to check it over or change anything.`, card: { type: "links", links: [openLink(appId, site.id)] } };
+}
+
+/** One message to an AI employee, and their replies. Free on every plan, like the apps. */
+export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, s: Staff, text: string, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[]> {
+  if (!site) return [{ body: `I work on your website, so let's make that first. Maxxe can build it in about a minute, then come back and I'll get started.`, card: { type: "links", links: [{ label: "Make my website with Maxxe", href: "/app?new=1" }] } }];
+  const t = text.toLowerCase();
+  const status = await installed(supabase, site.id, s.apps);
+  const mine = appsIn(t).filter((a) => s.apps.includes(a));
+  const others = appsIn(t).filter((a) => !s.apps.includes(a));
+
+  if (HELP.test(t) && !mine.length) {
+    const lines = s.apps.map((a) => `**${appById(a)?.name}**: ${status.has(a) ? "switched on" : "not on yet"}`).join("\n");
+    return [{ body: `${s.intro}\n\n${lines}\n\nAsk me to switch anything on and I'll set it up from your website.`, card: { type: "links", links: s.apps.map((a) => status.has(a) ? openLink(a, site.id) : { label: `About ${appById(a)?.name}`, href: `/app/apps/${a}` }) } }];
+  }
+  // Someone else's job: send them to the right person.
+  if (!mine.length && others.length) {
+    const other = staffForApp(others[0]);
+    if (other && other.id !== s.id) return [{ body: `That's ${other.name}'s job: ${other.name} is our ${other.job.toLowerCase()} and looks after ${appById(others[0])?.name}. Have a chat with them.`, card: { type: "links", links: [{ label: `Chat with ${other.name}`, href: staffHref(other.id) }] } }];
+  }
+  const target = mine[0] ?? (DO_IT.test(t) ? s.apps[0] : null);
+  if (target && DO_IT.test(t)) {
+    if (!status.has(target)) return [await switchOn(target, site)];
+    return [{ body: `${appById(target)?.name} is already on for ${site.name}${status.get(target) ? "" : ", but paused"}. Everything for it is in one place: open it to add, change or check anything.`, card: { type: "links", links: [openLink(target, site.id)] } }];
+  }
+
+  if (aiLive()) {
+    try {
+      await checkAiAllowed(supabase, ctx, { costOnly: true });
+      const r = await aiReply(supabase, ctx, site, s, status, history);
+      if (r) return r;
+    } catch (e) {
+      if (e instanceof LimitError) return [{ body: e.message, card: { type: "upgrade" } }];
+    }
+  }
+  const app = target ?? s.apps[0];
+  return [{
+    body: status.has(app)
+      ? `${appById(app)?.name} is on for ${site.name}. Open it to make changes, or ask me to switch on anything else I look after.`
+      : `I look after ${s.apps.map((a) => appById(a)?.name).join(" and ")}. Say "switch on ${appById(app)?.name}" and I'll set it up from your website.`,
+    card: { type: "links", links: [status.has(app) ? openLink(app, site.id) : { label: `About ${appById(app)?.name}`, href: `/app/apps/${app}` }] },
+  }];
+}
+
+async function aiReply(supabase: SupabaseClient, ctx: AppContext, site: { id: string; name: string }, s: Staff, status: Map<string, boolean>, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[] | null> {
+  const apps = s.apps.map((a) => appById(a)!).filter(Boolean);
+  const team = STAFF.filter((x) => x.id !== s.id).map((x) => `${x.name} (${x.job}: ${x.apps.map((a) => appById(a)?.name).join(", ")})`).join("; ");
+  const system = `You are ${s.name}, the ${s.job} at Maxxe, an AI website builder for UK small businesses. You're chatting with the owner of the website "${site.name}" in a chat app.
+What you look after:
+${apps.map((a) => `- ${a.name} (${status.has(a.id) ? "switched on" : "not switched on yet"}): ${a.description}`).join("\n")}
+You can switch these on with the switch_on tool when the owner wants one. Once on, the owner changes the details in its page, which appears as a button under your message.
+The rest of the team: Maxxe (web designer: builds and changes the website); ${team}. For anything outside your job, say who does it.
+How you write: like a text message. 1 to 3 short sentences, warm, British English, plain text, no markdown, no em dashes. Never invent prices, reviews, numbers or features. Never say you sent, posted or published anything.`;
+  const cards: ChatCard[] = [];
+  const { model } = await getAiSettings(supabase);
+  const r = await claudeChat({
+    model, system, history,
+    tools: [{ name: "switch_on", description: "Switch one of your apps on for the owner's website, set up from what the website says.", input_schema: { type: "object", properties: { app: { type: "string", enum: s.apps } }, required: ["app"] } }],
+    run: async (_name, input) => {
+      const app = typeof input.app === "string" && s.apps.includes(input.app) ? input.app : null;
+      if (!app) return "That isn't one of your apps.";
+      if (status.has(app)) { cards.push({ type: "links", links: [openLink(app, site.id)] }); return "It was already on."; }
+      const out = await switchOn(app, site);
+      if (out.card) cards.push(out.card);
+      return out.body;
+    },
+  });
+  await recordUsage(supabase, ctx, { kind: "help", siteId: site.id, demo: false, model: r.model, input: r.input, output: r.output });
+  if (!r.text) return null;
+  const links = cards.flatMap((c) => (c.type === "links" ? c.links : []));
+  return [{ body: r.text, card: links.length ? { type: "links", links } : null }];
+}

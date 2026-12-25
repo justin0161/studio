@@ -86,10 +86,10 @@ const ALL_ARTICLES: Article[] = [
     links: [{ label: "Analytics", href: "/app/analytics" }],
   },
   {
-    id: "apps", title: "Add apps to your website",
-    words: "apps app store install add feature plugin extension remove switch off",
-    answer: "Open **Apps** and pick one: SEO Booster, Bookings, Reviews, Email Signups, Contacts or Automations. Install it on a website, set it up, and switch it on or off whenever you like. Apps never change your page content.",
-    links: [{ label: "App Store", href: "/app/apps" }],
+    id: "apps", title: "Put your AI employees to work",
+    words: "apps app store install add feature plugin extension remove switch off employees team staff",
+    answer: "Open **Employees** and chat with one. Each looks after part of your website: Pip does bookings and events, Millie reviews, Ace Google and QR codes, Penny email sign-ups, Bruno contacts and hiring, Dot WhatsApp, Ziggy your blog and announcements, and Morgan directories and properties. Ask them to switch something on and they set it up from your website.",
+    links: [{ label: "Employees", href: "/app/staff" }],
   },
   {
     id: "bookings", title: "Let customers book appointments",
@@ -270,17 +270,16 @@ function pageHelpFor(path: string): PageHelp {
       tips: [
         ...(a ? [{ text: a.title, ask: a.title }] : []),
         { text: "How do the apps link together?", ask: "How do automations work?" },
-        { text: "Back to the App Store", href: "/app/apps" },
+        { text: "Back to your employees", href: "/app/staff" },
       ],
     };
   }
-  if (p === "/app/apps") return {
-    where: "the App Store", nudge: "Each app adds something new to your website. Bookings and Reviews are a great place to start.",
+  if (p === "/app/staff") return {
+    where: "your employees", nudge: "Each employee looks after part of your website. Pip and Millie are a great place to start.",
     tips: [
-      { text: "Take bookings on your website", href: "/app/apps/bookings" },
-      { text: "Collect star reviews", href: "/app/apps/reviews" },
-      { text: "Get found on Google", href: "/app/apps/seo" },
-      { text: "Automate the follow-up", href: "/app/apps/automations" },
+      { text: "Take bookings on your website", href: "/app/staff/pip" },
+      { text: "Collect star reviews", href: "/app/staff/millie" },
+      { text: "Get found on Google", href: "/app/staff/ace" },
     ],
   };
   if (p.startsWith("/app/hosting")) return {
@@ -313,7 +312,7 @@ function pageHelpFor(path: string): PageHelp {
     where: "your dashboard", nudge: "Hi, I'm Maxxe! Click me any time you need a hand.",
     tips: [
       { text: "Make a new website", href: "/app/website/new" },
-      { text: "Add bookings, reviews and more", href: "/app/apps" },
+      { text: "Add bookings, reviews and more", href: "/app/staff" },
       { text: "Put a website online", ask: "How do I put my website online?" },
       { text: "Keyboard shortcuts", ask: "What are the keyboard shortcuts?" },
     ],
@@ -326,4 +325,4 @@ export function guideText(): string {
 }
 
 /** Pages the AI helper may link to. */
-export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/apps", "/app/billing", "/app/settings", "/app/rewards", "/app/learn", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];
+export const HELP_PATHS = ["/app", "/app/create", "/app/templates", "/app/sites", "/app/hosting", "/app/domains", "/app/leads", "/app/analytics", "/app/staff", "/app/billing", "/app/settings", "/app/rewards", "/app/learn", "/app/apps/seo", "/app/apps/bookings", "/app/apps/reviews", "/app/apps/signups", "/app/apps/contacts", "/app/apps/automations"];

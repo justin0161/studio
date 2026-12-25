@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentSite } from "@/lib/current-site";
 import Link from "next/link";
+import { staffForApp, staffHref } from "@/lib/employees/staff";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Globe, Info, Sparkles } from "lucide-react";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
@@ -38,7 +39,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
 
   return (
     <div className="animate-fade-up">
-      <Link href="/app/apps" className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" />All apps</Link>
+      {(() => { const who = staffForApp(app.id); return <Link href={who ? staffHref(who.id) : "/app/staff"} className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"><ArrowLeft className="size-3.5" />{who ? `Back to ${who.name}` : "Employees"}</Link>; })()}
 
       <div className="grid gap-8 xl:grid-cols-[1fr_400px]">
         <div className="min-w-0">

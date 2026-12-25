@@ -32,7 +32,7 @@ const PAGES: Omit<Entry, "group" | "words">[] = [
   { id: "p-notes", label: "My notes", hint: "Your own sticky notes", href: "/app/notes", icon: StickyNote },
   { id: "p-brain", label: "My business brain", hint: "What your team knows", href: "/app/morgan?tab=brain", icon: Brain },
   { id: "p-workflows", label: "Workflows", href: "/app/workflows", icon: Workflow },
-  { id: "p-apps", label: "App store", hint: "SEO Booster and more", href: "/app/apps", icon: Blocks },
+  { id: "p-apps", label: "Employees", hint: "Bookings, reviews, Google and more", href: "/app/staff", icon: Blocks },
   { id: "p-settings", label: "Account settings", href: "/app/settings", icon: Settings },
   { id: "p-billing", label: "Upgrade & plan", hint: "See how to upgrade", href: "/app/billing", icon: CreditCard },
 ];

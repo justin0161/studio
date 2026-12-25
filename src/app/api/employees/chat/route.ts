@@ -12,14 +12,14 @@ export const maxDuration = 300;
 /** The current website's Maxxe conversation, for the chat panel that slides in from the side. */
 export async function GET(req: Request) {
   const member = new URL(req.url).searchParams.get("member");
-  if (member !== "maxxe") return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
+  if (!isChatMember(member)) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const ctx = await getContext();
   const supabase = await createClient();
   // The editor asks for the website it has open, which may not be the one the dashboard shows.
   const asked = new URL(req.url).searchParams.get("site");
   const site = asked ? await ownSite(supabase, ctx.workspace.id, asked) : await getCurrentSite();
   if (asked && !site) return NextResponse.json({ error: "Website not found." }, { status: 404 });
-  const messages = await loadChats(supabase, ctx, site?.id ?? null, "maxxe");
+  const messages = await loadChats(supabase, ctx, site?.id ?? null, member);
   return NextResponse.json({ messages }, { headers: { "cache-control": "no-store" } });
 }
 

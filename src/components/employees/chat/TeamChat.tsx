@@ -4,7 +4,7 @@ import { TEAM_ON } from "@/lib/features";
 import { createContext, Fragment, use, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarRange, ChevronDown, ChevronUp, Crown, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarRange, Check, ChevronDown, ChevronUp, Crown, Sparkles, Trash2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
@@ -13,6 +13,7 @@ import { AI_TEAM_PLAN, employeeById, isAlwaysOn, type AdsResult, type Competitor
 import { CHIPS, INTRO, NEW_SITE_CHIP, NEW_SITE_START, memberOf, websiteWant, type ChatCard, type ChatMessage } from "@/lib/employees/chat";
 import { BuildCard, SiteCard, ThemesCard, WorkingCard, type ChatAct } from "./SiteCards";
 import { FORMAT_LABEL } from "@/lib/employees/social";
+import { staffById } from "@/lib/employees/staff";
 import { cn } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
 
@@ -101,7 +102,8 @@ export function TeamChat(props: Props) {
   // Keep the newest message in view (inside the chat only, never the whole page).
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    // An empty chat starts at the top, so you see who you're talking to.
+    if (el) el.scrollTop = lastId || busy ? el.scrollHeight : 0;
   }, [lastId, busy, folded]);
 
   async function send(raw: string) {
@@ -168,12 +170,21 @@ export function TeamChat(props: Props) {
   const lastMine = [...thread].reverse().find((x) => x.role === "user");
   const working = busy && open === "maxxe" && lastMine ? websiteWant(lastMine.body.toLowerCase()) : null;
 
-  const lockedChat = !isAlwaysOn(open) && !props.unlocked;
+  const lockedChat = !isAlwaysOn(open) && !props.unlocked && !staffById(open);
   const m = memberOf(open);
   const grad = `linear-gradient(135deg, ${m.colors.from}, ${m.colors.to})`;
   const iconBtn = "flex size-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-soft hover:text-ink";
-  // With the team off, the full-page chat is just you and Maxxe: a big mascot, bubbles and one box.
+  // With the team off, the full-page chat is just you and one helper: Maxxe, or an AI employee.
   const simple = !desk && !TEAM_ON;
+  const st = staffById(open);
+  const face = st
+    ? { job: st.job, lead: st.lead, intro: st.intro, chips: st.chips, placeholder: st.placeholder, checks: ["Free on every plan", "Set up from your website"] }
+    : { job: "Web Designer", lead: "Let's build your website.", intro: "I'm Maxxe. Tell me what your business does and where, and I'll make your website right here while you watch.", chips: CHIPS[open].slice(0, 3), placeholder: "A website for my bakery in Leeds…", checks: ["No coding needed", "Free to start"] };
+  const pick = (c: string) => {
+    // "Create a new website" starts the sentence; the owner adds what the business is.
+    if (c === NEW_SITE_CHIP) { setText(NEW_SITE_START); requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }); return; }
+    void send(c);
+  };
 
   return (
     <SayCtx value={{ say: (t) => void send(t), lastId }}>
@@ -219,18 +230,44 @@ export function TeamChat(props: Props) {
                 <span className="text-start">
                   <span className="block text-[15px] font-semibold leading-tight">{m.name}</span>
                   <span className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
-                    <span className={cn("size-1.5 rounded-full", busy ? "animate-pulse bg-accent" : "bg-good")} />{busy ? "Working on it…" : "Online · here to help"}
+                    <span className={cn("size-1.5 rounded-full", busy ? "animate-pulse bg-accent" : "bg-good")} />{busy ? "Working on it…" : face.job}
                   </span>
                 </span>
               </div>
             )}
-            <div className={cn("flex flex-col items-center text-center", thread.length ? "pb-6 pt-2 max-lg:hidden" : "pt-[8vh] lg:pt-0")}>
-              <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-48 sm:size-56")} />
+            <div className={cn("flex flex-col items-center text-center max-lg:hidden", thread.length ? "pb-6 pt-2" : "")}>
+              <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className={cn("transition-all duration-500", thread.length ? "size-24" : "size-56")} />
               {!thread.length && <>
-                <h2 className="mt-2 max-w-lg text-balance text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[2rem]">{`Hi, I'm ${m.name}, your website designer`}</h2>
-                <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">Tell me what website you&apos;d like to make.</p>
+                <h2 className="mt-2 max-w-lg text-balance text-[2rem] font-bold leading-tight tracking-[-0.025em]">{`Hi, I'm ${m.name}, your ${face.job.toLowerCase()}`}</h2>
+                <p className="mt-2 max-w-md text-[15.5px] leading-relaxed text-ink-3">{st ? st.intro.replace(/^I'm \w+\. /, "") : "Tell me what website you'd like to make."}</p>
               </>}
             </div>
+            {/* Phones: who you're talking to, two promises, a big first message and the quick replies, like a messaging app */}
+            {!thread.length && (
+              <div className="lg:hidden">
+                <div className="-mx-4 -mt-4 flex items-center gap-3 border-b border-line px-4 py-3 sm:-mx-6 sm:px-6">
+                  <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-soft ring-1 ring-line"><EmployeeAvatar id={open} still className="size-11 translate-y-0.5" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[17px] font-bold leading-tight">{m.name}</span>
+                    <span className="flex items-center gap-1.5 text-[13px] text-ink-3"><span className="size-1.5 rounded-full bg-good" />{face.job}</span>
+                  </span>
+                </div>
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-ink-3">
+                  {face.checks.map((c) => <li key={c} className="flex items-center gap-1.5"><Check className="size-3.5" strokeWidth={2.4} />{c}</li>)}
+                </ul>
+                <p className="mt-4 max-w-[92%] rounded-[24px] rounded-tl-md bg-soft px-5 py-4 text-[18px] leading-snug tracking-[-0.01em] text-ink">
+                  <strong className="font-bold">{face.lead}</strong> {face.intro}
+                </p>
+                {props.canEdit && (
+                  <div className="mt-4 flex flex-col items-end gap-2.5">
+                    {face.chips.map((c) => (
+                      <button key={c} type="button" onClick={() => pick(c)} disabled={busy}
+                        className="rounded-full bg-panel px-4 py-2 text-end text-[15px] font-semibold text-ink shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-line transition active:scale-[.98] disabled:opacity-50">{c}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             </>
           ) : !desk && (
             <div className="flex flex-col items-center pb-4 pt-2 text-center">
@@ -269,13 +306,9 @@ export function TeamChat(props: Props) {
       ) : (
         <div className={cn("px-3 pt-2 sm:px-4", simple ? "pb-3 lg:pb-5" : "pb-3", !folded && !simple && "border-t border-line")}>
           {error && <p role="alert" className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-800 ring-1 ring-red-200">{error}</p>}
-          {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
-            {(simple ? CHIPS[open].slice(0, 6) : CHIPS[open]).map((c) => (
-              <button key={c} type="button" onClick={() => {
-                // "Create a new website" starts the sentence; the owner adds what the business is.
-                if (c === NEW_SITE_CHIP) { setText(NEW_SITE_START); requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }); return; }
-                send(c);
-              }} disabled={busy || !props.canEdit}
+          {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2 max-lg:hidden" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
+            {(simple ? (st ? st.chips : CHIPS[open].slice(0, 6)) : CHIPS[open]).map((c) => (
+              <button key={c} type="button" onClick={() => pick(c)} disabled={busy || !props.canEdit}
                 className={cn("shrink-0 rounded-full font-semibold transition disabled:opacity-50", simple ? "bg-panel px-3.5 py-2 text-[13.5px] text-ink-2 shadow-card hover:text-accent" : "bg-soft px-3 py-1.5 text-[12.5px] text-ink-2 ring-1 ring-inset ring-line/60 hover:text-ink")}>{c}</button>
             ))}
           </div>}
@@ -283,13 +316,14 @@ export function TeamChat(props: Props) {
             <label htmlFor={`chat-text-${open}`} className="sr-only">{`Message ${m.name}`}</label>
             <textarea id={`chat-text-${open}`} ref={input} value={text} onChange={(ev) => setText(ev.target.value)} rows={1} maxLength={4000}
               onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); send(text); } }}
-              disabled={!props.canEdit} placeholder={props.canEdit ? `Message ${m.name}` : "You have view-only access"}
+              disabled={!props.canEdit} placeholder={!props.canEdit ? "You have view-only access" : simple && !thread.length ? face.placeholder : `Message ${m.name}`}
               className={cn("max-h-36 min-h-11 flex-1 resize-none px-4 py-2.5 text-[15px] outline-none transition placeholder:text-ink-3", simple ? "bg-transparent" : "rounded-[22px] bg-soft focus:ring-2 focus:ring-accent/30")} />
             <button type="submit" disabled={!text.trim() || busy || !props.canEdit} aria-label="Send"
               className={cn("flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow transition disabled:opacity-40", simple && "bg-accent hover:bg-accent-strong")} style={simple ? undefined : { background: grad }}>
               <ArrowUp className="size-5" />
             </button>
           </form>
+          {simple && <p className="mt-2 text-center text-[12px] leading-snug text-ink-3 lg:hidden">{`${m.name} is an AI ${st ? "employee" : "web designer"} and can make mistakes, so check anything important.`}</p>}
         </div>
       )}
     </section>

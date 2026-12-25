@@ -15,7 +15,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
     { label: "My website", href: "/app/website", icon: Globe },
     ...(edit && edit.href !== "/app/create" ? [{ label: edit.label, href: edit.href, icon: edit.icon }] : []),
     { label: "Visitors", href: "/app/analytics", icon: BarChart3 },
-    { label: "Apps", href: "/app/apps", icon: Blocks, under: true },
+    { label: "Employees", href: "/app/staff", icon: Blocks, under: true },
     // Kept simple for now: no themes library (Maxxe designs each website for you).
     ...(NO_WORKSPACES ? [] : [{ label: "Themes", href: "/app/templates", icon: LayoutTemplate, under: true }]),
     { label: "Web address", href: "/app/hosting", icon: Server, under: true },

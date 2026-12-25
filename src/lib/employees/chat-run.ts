@@ -11,6 +11,8 @@ import { searchGuide } from "@/lib/help/guide";
 import { BRAIN_MAX_ENTRIES, brainAnswer, brainText, guessKind, isBrainKind, rememberText, titleFrom, type BrainKind } from "@/lib/brain";
 import { loadBrain } from "@/lib/brain-load";
 import { runEmployeeJob } from "./run";
+import { staffById } from "./staff";
+import { staffTurn } from "./staff-chat";
 import { editInChat, themePicks } from "@/lib/site/chat-site";
 import { chatFor } from "./desks";
 import { makeSocialPlan } from "./social-run";
@@ -54,7 +56,11 @@ export async function chatTurn(supabase: SupabaseClient, ctx: AppContext, site: 
 
   const replies: Reply[] = [];
   const fact = BRAIN_ON ? rememberText(text) : null;
-  if (fact && (member === "caspa" || unlocked)) {
+  // With the old AI team off, the employees run the website's apps, on every plan.
+  const staff = !TEAM_ON ? staffById(member) : undefined;
+  if (staff) {
+    replies.push(...(await staffTurn(supabase, ctx, site, staff, text, await loadHistory(supabase, ctx, site, member))));
+  } else if (fact && (member === "caspa" || unlocked)) {
     // "Remember that…" goes straight into the business brain, so the whole team knows it from now on.
     const r = await remember(supabase, ctx, fact);
     replies.push({ body: r.ok ? "Got it, I'll remember that. It's in your business brain now, so the whole team will use it from now on." : r.error, card: { type: "links", links: [{ label: "See everything I know", href: "/app/morgan?tab=brain" }] } });
@@ -283,7 +289,7 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
   const live = row?.status === "published";
   const view: ChatCard = { type: "site", siteId: site.id, name: row?.name ?? site.name, slug: row?.slug ?? "" };
   if (a.want === "visits") return reply("Here's who visits your website and how they found you.", [link("See your visitors", "/app/analytics")], "Shown the owner their analytics.");
-  if (a.want === "apps") return reply("Apps add things like bookings, reviews, a menu or a shop to your website. Switch one on and it appears straight away.", [link("Add apps", "/app/apps")], "Shown the owner the apps.");
+  if (a.want === "apps") return reply("Your AI employees add things like bookings, reviews, a blog or a WhatsApp button to your website. Chat with one and they'll switch it on.", [link("Meet your employees", "/app/staff")], "Shown the owner the AI employees.");
   if (a.want === "domain") return connected
     ? reply("Your website lives at its own address, where it was made, so your domain is looked after there.", [link("Your website", "/app/website")], "The website is connected from elsewhere.")
     : reply("You can use your own web address, like yourname.com. Here's where to set it up.", [link("Your web address", `/app/hosting/${site.id}`)], "Shown the owner where to set up a domain.");

@@ -69,7 +69,7 @@ export function InstallGuide(p: Props) {
             {[
               { href: "/app/analytics", icon: BarChart3, title: "Analytics", text: "Who visits and how they find you" },
               { href: "/app/leads", icon: Inbox, title: "Enquiries", text: "Messages from your website" },
-              { href: "/app/apps", icon: LayoutGrid, title: "Apps", text: `Bookings, reviews and more at ${p.address}` },
+              { href: "/app/staff", icon: LayoutGrid, title: "Employees", text: `Bookings, reviews and more at ${p.address}` },
               { href: "/app/employees", icon: Bot, title: "AI employees", text: "Help with replies, posts and follow-ups" },
               { href: "/app/workflows", icon: Workflow, title: "Workflows", text: "Do things automatically when a message arrives" },
             ].map(({ href, icon: Icon, title, text }) => (

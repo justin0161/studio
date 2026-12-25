@@ -29,7 +29,7 @@ const TIPS = [
   { text: "A friendly photo of you or your team builds trust. Swap one in with a click.", cta: "Open the editor", href: "edit" },
   { text: "Put your website link on your Google Business Profile and social pages.", cta: "Copy your link", href: "visit" },
   { text: "Reply to new enquiries within a day. Quick replies win more work.", cta: "See enquiries", href: "/app/leads" },
-  { text: "Ask happy customers for a review, then show them off with the Reviews app.", cta: "See apps", href: "/app/apps" },
+  { text: "Ask happy customers for a review, then show them off on your website. Millie sets it up.", cta: "Chat with Millie", href: "/app/staff/millie" },
   { text: "Write a short blog post answering a question customers often ask.", cta: "Write a post", href: "/app/blog" },
   { text: "Check your website on your phone. Most visitors will see it there first.", cta: "Preview it", href: "visit" },
 ] as const;
@@ -124,7 +124,7 @@ export default async function WebsiteHome() {
         { done: live, title: "Put it online", text: "Open the editor and press Publish", href: `/app/edit/${id}`, icon: Rocket },
         { done: !!domain, title: "Your own web address", text: "Like yourname.com", href: `/app/hosting/${id}`, icon: Globe },
       ]),
-    { done: installs.length > 0, title: "Add an app", text: "Bookings, reviews, a shop window", href: "/app/apps", icon: Blocks },
+    { done: installs.length > 0, title: "Put an employee to work", text: "Bookings, reviews, Google and more", href: "/app/staff", icon: Blocks },
     { done: anyVisits, title: "Your first visitor", text: live ? "Share your link" : "Comes once it's online", href: "/app/analytics", icon: Eye },
     { done: totalLeads > 0, title: "Your first enquiry", text: "From the contact form", href: "/app/leads", icon: Inbox },
   ];
@@ -267,7 +267,7 @@ export default async function WebsiteHome() {
         <section aria-label="Shortcuts" className="grid grid-cols-2 gap-3">
           {[
             { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", icon: Newspaper, tint: "#8b5cf6" },
-            { label: "Add an app", sub: "Bookings, reviews and more", href: "/app/apps", icon: Blocks, tint: "#0ea5e9" },
+            { label: "Your employees", sub: "Bookings, reviews and more", href: "/app/staff", icon: Blocks, tint: "#0ea5e9" },
             { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#2563eb" },
             { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
           ].map((q) => (
