@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { HeroScenes } from "./HeroScenes";
 import { SHOW } from "@/lib/marketing/team-show";
 import { memberById } from "@/lib/employees/roster";
 
@@ -85,23 +86,25 @@ function HeroFace({ at }: { at: number }) {
 /**
  * The top of the homepage, kept simple: the mark, a headline that changes from one AI
  * teammate to the next (their face, their name and what they do), then a card with the box
- * where you describe your business. A real website Maxxe made follows underneath.
+ * where you describe your business, over a moving scene for that teammate.
  */
 export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlide[]; appHref: string; redesignHref: string }) {
-  const t = useCycle(TEAM.length, 3000);
+  const t = useCycle(TEAM.length, 3800);
   const e = useCycle(slides.length, 4200);
   const m = TEAM[t], s = slides[e];
   const Icon = m.icon;
   const [value, setValue] = useState("");
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#f7f7f8] text-[#0b0b0f]">
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-5 pb-14 pt-10 text-center sm:px-8 sm:pt-14">
+      {/* A moving scene for whoever is in the headline, changing with them */}
+      <HeroScenes ids={TEAM.map((x) => x.id)} at={t} />
+      <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 pb-14 pt-10 text-center sm:px-8 sm:pt-14">
         {/* Always two lines: "Pip (face), AI that" then what they do. Each line keeps to one line. */}
-        <h1 id="hero-title" className="mh-rise mt-6 text-[clamp(1.55rem,8vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
+        <h1 id="hero-title" className="mh-rise mt-6 text-[clamp(1.55rem,8vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
           <span aria-hidden className="block whitespace-nowrap">
             <span className="inline-flex items-center align-middle">
-              <Letters text={m.name} />
+              <span className="font-extrabold tracking-[-0.045em]"><Letters text={m.name} /></span>
               <HeroFace at={t} />
               <span>,</span>
             </span>

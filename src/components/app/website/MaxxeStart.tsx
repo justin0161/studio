@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, LayoutTemplate, Link2, PenLine, Sparkles } from "lucide-react";
+import { ArrowRight, Link2, Plus, Sparkles } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
@@ -77,7 +77,7 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
         {/* 2. Themes library */}
         <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-5 shadow-card outline-none ring-1 ring-line transition duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-2 hover:ring-violet-500/50 focus-visible:ring-2 focus-visible:ring-accent active:scale-[.99] sm:p-7">
           <span className="flex items-center justify-between">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"><LayoutTemplate className="size-5" /></span>
+            <ThemeGlyph />
             <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Option 2</span>
           </span>
           <h2 id="start-theme" className="mt-4 text-[1.3rem] font-semibold tracking-[-0.02em]">Pick a theme</h2>
@@ -96,9 +96,9 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
         </Link>
 
         {/* 3. From scratch */}
-        <section aria-labelledby="start-scratch" className="flex flex-col rounded-[26px] bg-panel p-5 shadow-card ring-1 ring-line transition duration-200 focus-within:ring-2 focus-within:ring-amber-500/50 hover:shadow-lift sm:p-7">
+        <section aria-labelledby="start-scratch" className="group flex flex-col rounded-[26px] bg-panel p-5 shadow-card ring-1 ring-line transition duration-200 focus-within:ring-2 focus-within:ring-accent/40 hover:shadow-lift sm:p-7">
           <span className="flex items-center justify-between">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300"><PenLine className="size-5" /></span>
+            <ScratchGlyph />
             <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Option 3</span>
           </span>
           <h2 id="start-scratch" className="mt-4 text-[1.3rem] font-semibold tracking-[-0.02em]">Start from scratch</h2>
@@ -112,5 +112,41 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
         <Link href="/app/connect" className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-4 hover:underline"><Link2 className="size-3.5" />Use it with Maxxe</Link></span>}
       </p>
     </div>
+  );
+}
+
+/** "Pick a theme": three little page designs fanned out like cards; they spread on hover. */
+function ThemeGlyph() {
+  const page = "absolute inset-y-1 left-1/2 w-9 -ms-[18px] overflow-hidden rounded-[9px] bg-panel ring-1 ring-line shadow-[0_6px_14px_-8px_rgba(12,14,20,.35)] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]";
+  return (
+    <span aria-hidden className="relative block h-14 w-16">
+      <span className={`${page} -rotate-[14deg] -translate-x-2.5 group-hover:-translate-x-4 group-hover:-rotate-[20deg]`}>
+        <i className="block h-3 bg-[#f4b740]" /><i className="mx-1.5 mt-1.5 block h-1 rounded-full bg-ink/10" /><i className="mx-1.5 mt-1 block h-1 w-1/2 rounded-full bg-ink/10" />
+      </span>
+      <span className={`${page} rotate-[14deg] translate-x-2.5 group-hover:translate-x-4 group-hover:rotate-[20deg]`}>
+        <i className="block h-3 bg-[#10b981]" /><i className="mx-1.5 mt-1.5 block h-1 rounded-full bg-ink/10" /><i className="mx-1.5 mt-1 block h-1 w-2/3 rounded-full bg-ink/10" />
+      </span>
+      <span className={`${page} z-10 group-hover:-translate-y-1`}>
+        <i className="block h-4 bg-accent" />
+        <span className="mx-1.5 mt-1.5 grid grid-cols-2 gap-1"><i className="block h-2.5 rounded-[3px] bg-accent-soft" /><i className="block h-2.5 rounded-[3px] bg-accent-soft" /></span>
+        <i className="mx-1.5 mt-1.5 block h-1 rounded-full bg-ink/10" />
+      </span>
+    </span>
+  );
+}
+
+/** "Start from scratch": a blank page with a blinking cursor and a plus to add the first part. */
+function ScratchGlyph() {
+  return (
+    <span aria-hidden className="relative block h-14 w-16">
+      <span className="absolute inset-y-1 left-1/2 -ms-[22px] w-11 rounded-[10px] border-[1.5px] border-dashed border-ink/25 bg-panel transition duration-300 group-hover:border-accent/60">
+        <i className="absolute left-2 top-2.5 block h-1 w-5 rounded-full bg-ink/15" />
+        <i className="absolute left-2 top-[18px] block h-1 w-3 rounded-full bg-ink/10" />
+        <i className="mh-caret absolute left-[22px] top-4 block h-3 w-[1.5px] rounded-full bg-accent" />
+      </span>
+      <span className="absolute -bottom-0.5 right-0.5 grid size-6 place-items-center rounded-full bg-ink text-on-ink shadow-[0_6px_14px_-6px_rgba(12,14,20,.5)] ring-[3px] ring-panel transition duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:rotate-90 group-hover:scale-110 group-hover:bg-accent group-hover:text-white">
+        <Plus className="size-3.5" strokeWidth={3} />
+      </span>
+    </span>
   );
 }

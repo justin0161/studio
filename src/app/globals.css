@@ -1128,3 +1128,49 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes mk-pop { 0% { opacity: 0; transform: translateY(18px) scale(.6); } 70% { opacity: 1; transform: translateY(-4px) scale(1.06); } 100% { transform: none; } }
 .mk-pop { animation: mk-pop .7s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .mk-pop { animation: none !important; } }
+
+/* Homepage header: a moving scene per AI teammate (HeroScenes). Cards slide in when their teammate shows. */
+.hs-scene .hs-piece { opacity: 0; transform: translateY(22px) scale(.9); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: 0ms; }
+.hs-scene.hs-on .hs-piece { opacity: 1; transform: none; transition-delay: var(--d, 0ms); }
+.hs-scene:not(.hs-on) * { animation-play-state: paused !important; }
+.hs-bob { animation: hs-bob 6s ease-in-out infinite; }
+@keyframes hs-bob { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -12px; rotate: 1deg; } }
+.hs-drift { animation: hs-drift 16s ease-in-out infinite alternate; }
+.hs-drift-2 { animation: hs-drift 19s ease-in-out infinite alternate-reverse; }
+@keyframes hs-drift { 0% { translate: 0 0; scale: 1; } 100% { translate: 6% 8%; scale: 1.12; } }
+.hs-grow { transform-origin: left; animation: hs-grow 3.6s cubic-bezier(.2,.8,.2,1) infinite; }
+@keyframes hs-grow { 0% { transform: scaleX(0); opacity: 0; } 25%, 85% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.hs-bar { animation: hs-bar 3.2s cubic-bezier(.2,.8,.2,1) infinite; }
+@keyframes hs-bar { 0% { transform: scaleY(.15); } 35%, 85% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }
+.hs-ring { border-width: 2px; border-style: solid; animation: hs-ring 2s ease-out infinite; }
+@keyframes hs-ring { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+.hs-wiggle { animation: hs-wiggle 1.6s ease-in-out infinite; }
+@keyframes hs-wiggle { 0%, 60%, 100% { rotate: 0deg; } 10%, 30%, 50% { rotate: -14deg; } 20%, 40% { rotate: 14deg; } }
+.hs-twinkle { animation: hs-twinkle 2.4s ease-in-out infinite; }
+@keyframes hs-twinkle { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.35) rotate(12deg); } 30% { transform: scale(1); } }
+.hs-rise { animation: hs-rise 2.1s ease-out infinite; }
+@keyframes hs-rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-64px) scale(1.1) rotate(14deg); opacity: 0; } }
+.hs-beat { animation: hs-beat 1.4s ease-in-out infinite; }
+@keyframes hs-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+.hs-spin { animation: hs-spin 3s linear infinite; }
+@keyframes hs-spin { to { rotate: 360deg; } }
+.hs-blip { animation: hs-blip 2.4s ease-out infinite; }
+@keyframes hs-blip { 0%, 100% { transform: scale(.4); opacity: .2; } 20% { transform: scale(1.4); opacity: 1; } 50% { transform: scale(1); opacity: .9; } }
+.hs-pick { animation: hs-pick 2.6s ease-in-out infinite; }
+@keyframes hs-pick { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0,0,0,0); } 50% { transform: scale(1.08); box-shadow: 0 6px 14px -6px rgba(15,23,42,.5); } }
+.hs-tap { animation: hs-tap 2.2s ease-in-out infinite; }
+@keyframes hs-tap { 0%, 100% { translate: 0 0; } 45% { translate: -10px -8px; } 55% { translate: -10px -8px; scale: .85; } 65% { scale: 1; } }
+.hs-fly { animation: hs-fly 2.8s cubic-bezier(.45,0,.3,1) infinite; }
+@keyframes hs-fly { 0% { transform: translate(0, 30px) rotate(-12deg); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(64px, -16px) rotate(10deg); opacity: 0; } }
+.hs-dot { animation: hs-dot 1.2s ease-in-out infinite; }
+@keyframes hs-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.hs-stamp { animation: hs-stamp 3.6s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes hs-stamp { 0%, 15% { transform: scale(2) rotate(12deg); opacity: 0; } 28%, 90% { transform: scale(1) rotate(12deg); opacity: 1; } 100% { opacity: 0; } }
+.hs-check-in { display: inline-flex; animation: hs-check-in 3.6s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes hs-check-in { 0%, 10% { transform: scale(0); } 25%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+.hs-slide { animation: hs-slide 3s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes hs-slide { 0%, 20% { translate: -110% 0; opacity: .3; } 45%, 75% { translate: 0 0; opacity: 1; } 100% { translate: 110% 0; opacity: .3; } }
+@media (prefers-reduced-motion: reduce) {
+  .hs-scene *, .hs-bob, .hs-drift, .hs-drift-2 { animation: none !important; }
+  .hs-scene .hs-piece { transition: opacity .3s; transform: none; }
+}
