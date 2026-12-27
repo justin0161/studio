@@ -1120,3 +1120,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 .cd-glow { animation: cd-glow 1.8s .6s ease-in-out infinite; }
 .cd-star { animation: cd-star .4s cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .cd-in, .cd-rise, .cd-dot, .cd-pop, .cd-pick, .cd-glow, .cd-star { animation: none !important; } .cd-pop { display: none; } }
+/* The teammate in the homepage headline floats a little between swaps */
+@keyframes mh-face-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6%) rotate(3deg); } }
+.mh-face-float { animation: mh-face-float 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mh-face-float { animation: none !important; } }

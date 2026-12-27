@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Lock } from "lucide-react";
-import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { SHOW } from "@/lib/marketing/team-show";
+import { memberById } from "@/lib/employees/roster";
 
 export type HeroSlide = { word: string; example: string; address: string; preview: ReactNode };
 
@@ -57,6 +57,32 @@ function Letters({ text, tail }: { text: string; tail?: ReactNode }) {
 }
 
 /**
+ * The teammate in the headline: their 3D character in their action pose (doing their job),
+ * standing on a soft circle in their own colour, bigger than the words so it pops out of
+ * the line. Every teammate is loaded up front and they swap with a springy bounce, so it
+ * never flickers; between swaps they float gently.
+ */
+function HeroFace({ at }: { at: number }) {
+  return (
+    <span className="relative ms-[.22em] me-[.1em] inline-block size-[1.12em] align-[-.2em]">
+      {TEAM.map((s, k) => {
+        const c = memberById(s.id)!.colors;
+        const on = k === at;
+        return (
+          <span key={s.id} aria-hidden className={`absolute inset-0 transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(.34,1.56,.64,1)] ${on ? "scale-100 rotate-0 opacity-100" : "scale-50 -rotate-12 opacity-0"}`}>
+            <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle at 50% 28%, ${c.soft} 0%, ${c.from}99 70%, ${c.from} 100%)`, boxShadow: `0 0 0 .05em #ffffff, 0 .16em .36em -.14em ${c.rim}aa` }} />
+            <span className={`absolute inset-x-[-14%] bottom-[-4%] top-[-32%] ${on ? "mh-face-float" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small static renders */}
+              <img src={`/employees/${s.id}-act.webp`} alt="" width={480} height={480} decoding="async" draggable={false} className="size-full select-none object-contain drop-shadow-[0_.06em_.08em_rgba(15,23,42,.25)]" />
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/**
  * The top of the homepage, kept simple: the mark, a headline that changes from one AI
  * teammate to the next (their face, their name and what they do), then a card with the box
  * where you describe your business. A real website Maxxe made follows underneath.
@@ -70,17 +96,18 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#f7f7f8] text-[#0b0b0f]">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-5 pb-14 pt-10 text-center sm:px-8 sm:pt-14">
-        <h1 id="hero-title" className="mh-rise mt-6 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
+        {/* Always two lines: "Pip (face), AI that" then what they do. Each line keeps to one line. */}
+        <h1 id="hero-title" className="mh-rise mt-6 text-[clamp(1.55rem,8vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
-          <span aria-hidden className="inline">
+          <span aria-hidden className="block whitespace-nowrap">
             <span className="inline-flex items-center align-middle">
               <Letters text={m.name} />
-              <span key={m.id} className="mh-pop ms-2 inline-grid size-[1.15em] place-items-center overflow-hidden rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(15,23,42,.35),inset_0_0_0_1px_rgba(15,23,42,.06)] sm:ms-3">
-                <EmployeeAvatar id={m.id} still className="size-[1.05em] translate-y-[.06em]" />
-              </span>
+              <HeroFace at={t} />
               <span>,</span>
             </span>
-            <span> AI that </span>
+            <span> AI that</span>
+          </span>
+          <span aria-hidden className="block whitespace-nowrap">
             <Letters text={m.does} tail={
               <span key={`i-${m.id}`} className="mh-pop ms-[.22em] inline-grid size-[.95em] place-items-center rounded-[.28em] bg-[#2563eb] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.7)]">
                 <Icon className="size-[.55em]" strokeWidth={2.4} />
