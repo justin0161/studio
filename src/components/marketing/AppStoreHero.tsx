@@ -64,7 +64,7 @@ function Panel({ i, title, sr, children }: { i: number; title: string; sr?: stri
     <li className="relative aspect-[4/5] w-[66vw] max-w-[300px] sm:aspect-[9/16] shrink-0 snap-start overflow-hidden rounded-[30px] text-white shadow-[0_18px_36px_-24px_rgba(30,41,99,.4)] md:shadow-[0_30px_60px_-30px_rgba(30,41,99,.65)] sm:w-[270px] lg:aspect-[5/7] lg:w-[calc((100%-32px)/3)] lg:max-w-none">
       {/* This card's slice of one long background */}
       <span aria-hidden className="absolute inset-y-0" style={{ left: at(0), width: `calc(${COUNT * 100}% + ${(COUNT - 1) * GAP}px)` }}>
-        <span className="absolute inset-0 bg-[linear-gradient(100deg,#1d4ed8_0%,#2563eb_18%,#4f46e5_36%,#6d28d9_53%,#312e81_68%,#0f172a_80%,#1e40af_92%,#2563eb_100%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(100deg,#5a35e8_0%,#6c47ff_18%,#4f46e5_36%,#6d28d9_53%,#312e81_68%,#0f172a_80%,#4527c9_92%,#6c47ff_100%)]" />
         <span className="absolute inset-0 bg-[radial-gradient(15%_40%_at_11%_78%,rgba(255,255,255,.22),transparent_70%),radial-gradient(13%_36%_at_48%_20%,rgba(244,114,182,.25),transparent_70%),radial-gradient(14%_45%_at_74%_75%,rgba(56,189,248,.28),transparent_70%),radial-gradient(12%_40%_at_92%_40%,rgba(255,255,255,.2),transparent_70%)]" />
         <span className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.1)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,transparent,#000_60%)]" />
       </span>
@@ -118,19 +118,19 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign, car
   return (
     <section aria-label="Maxxe" className="mk-demo relative overflow-hidden bg-[#f6f7fb]">
       {/* The app's header band (on computers; phones get the cards first, then the box) */}
-      {!cardsOnly && <div className="relative isolate hidden overflow-hidden bg-[#1d4ed8] text-white md:block">
+      {!cardsOnly && <div className="relative isolate hidden overflow-hidden bg-[#5a35e8] text-white md:block">
         {/* Background: the app and a website Maxxe made, on a tilted wall behind a blue wash */}
         <ScreenWall />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(29,78,216,.9)_0%,rgba(37,99,235,.62)_45%,rgba(79,70,229,.72)_100%)] md:bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,53,232,.9)_0%,rgba(108,71,255,.62)_45%,rgba(79,70,229,.72)_100%)] md:bg-[linear-gradient(100deg,#5a35e8_0%,rgba(90,53,232,.96)_34%,rgba(108,71,255,.72)_60%,rgba(79,70,229,.55)_100%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_70%_at_80%_20%,rgba(147,197,253,.35),transparent_70%),radial-gradient(35%_60%_at_100%_100%,rgba(139,92,246,.35),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(15,23,42,.35),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_45%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#1e3a8a]/45 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-[#3b1fa8]/45 to-transparent" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-14 md:grid-cols-[auto_minmax(0,1fr)]">
           {/* The app icon: glossy, with a slowly cycling LED rim and Maxxe inside */}
           <span className="app-icon-rim relative mx-auto grid size-20 shrink-0 place-items-center rounded-[1.4rem] p-[3px] sm:rounded-[2rem] shadow-[0_30px_60px_-20px_rgba(2,6,23,.65)] sm:size-32 md:mx-0 md:size-36">
             <span className="relative grid size-full place-items-center overflow-hidden rounded-[calc(1.4rem-3px)] sm:rounded-[calc(2rem-3px)] bg-[linear-gradient(165deg,#ffffff_0%,#eef3ff_55%,#c7d7fe_100%)]">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent opacity-90" />
-              <span aria-hidden className="absolute inset-x-[10%] bottom-[4%] h-[30%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.3),transparent)]" />
+              <span aria-hidden className="absolute inset-x-[10%] bottom-[4%] h-[30%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,71,255,.3),transparent)]" />
               <span className="emp-host relative size-[84%] -translate-x-[2.7%] -translate-y-[2.5%]">
                 <EmployeeAvatar id="maxxe" mood="happy" className="relative size-full" />
               </span>
@@ -150,7 +150,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign, car
         <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
           {facts.map((f, i) => (
             <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#2563eb]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#6c47ff]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
               <div className="flex min-w-0 flex-col leading-tight">
                 <dt className="sr-only">{f.k}</dt>
                 <dd className="text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a]">{f.v}</dd>
@@ -194,7 +194,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign, car
       {/* Phones: the heading and the box, right under the cards */}
       {!cardsOnly && <>
       <div className="relative px-5 pb-10 pt-6 text-center sm:px-8 md:hidden">
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-4xl bg-[radial-gradient(50%_60%_at_50%_45%,rgba(37,99,235,.12),transparent_70%)]" />
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-4xl bg-[radial-gradient(50%_60%_at_50%_45%,rgba(108,71,255,.12),transparent_70%)]" />
         <h1 className="relative text-balance text-[1.9rem] font-bold leading-[1.08] tracking-[-0.04em] text-[#0f172a] sm:text-[2.4rem]">Easily build your website in minutes</h1>
         <div className="relative mx-auto mt-5 flex justify-center">{phonePrompt}</div>
         <p className="relative mt-3 text-[14px] text-[#64748b]">Free to start · No card needed · Works on any phone, tablet or computer</p>
@@ -206,7 +206,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign, car
         <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
           {facts.map((f, i) => (
             <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#2563eb]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#eef3ff] text-[#6c47ff]"><f.icon className="size-3.5" strokeWidth={2.2} /></span>
               <div className="flex min-w-0 flex-col leading-tight">
                 <dt className="sr-only">{f.k}</dt>
                 <dd className="text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a]">{f.v}</dd>

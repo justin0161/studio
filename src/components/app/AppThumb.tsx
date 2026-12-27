@@ -21,7 +21,7 @@ function Seo({ a, b }: C) {
       {[0, 1].map((k) => (
         <div key={k} className={cn("rounded-lg p-2", k === 0 && "ring-2")} style={k === 0 ? { boxShadow: `0 0 0 2px ${a}55`, background: `${a}0f` } : undefined}>
           {line("40%", "#94a3b8", "h-1")}
-          <span className="mt-1.5 block h-2 rounded-full" style={{ width: k ? "60%" : "75%", background: k ? "#93c5fd" : "#2563eb" }} />
+          <span className="mt-1.5 block h-2 rounded-full" style={{ width: k ? "60%" : "75%", background: k ? "#c4b8ff" : "#6c47ff" }} />
           <span className="mt-1.5 block space-y-1">{line("90%")}{line("70%")}</span>
         </div>
       ))}
@@ -82,7 +82,7 @@ function Signups({ a, b }: C) {
 }
 
 function Contacts({ a, b }: C) {
-  const tones = ["#fde68a", "#bfdbfe", "#fbcfe8"];
+  const tones = ["#fde68a", "#d9d0ff", "#fbcfe8"];
   return (
     <div className={cn(card, "w-[82%] divide-y divide-slate-100 px-3 py-1.5")}>
       {tones.map((t, k) => (
@@ -150,7 +150,7 @@ function Properties({ a, b }: C) {
       {[0, 1].map((k) => (
         <div key={k} className={cn(card, "flex-1 overflow-hidden", k && "translate-y-3 opacity-90")}>
           <div className="relative h-16" style={{ background: k ? "linear-gradient(160deg,#bae6fd,#e0f2fe)" : `linear-gradient(160deg,${a}55,${a}22)` }}>
-            <svg viewBox="0 0 60 40" className="absolute bottom-0 left-1/2 h-12 -translate-x-1/2"><path d="M8 40V20L30 6l22 14v20z" fill="#fff" /><path d="M4 22L30 4l26 18" stroke={b} strokeWidth="3" fill="none" strokeLinejoin="round" /><rect x="25" y="26" width="10" height="14" rx="1.5" fill={b} opacity=".85" /><rect x="13" y="22" width="8" height="7" rx="1" fill="#bfdbfe" /><rect x="39" y="22" width="8" height="7" rx="1" fill="#bfdbfe" /></svg>
+            <svg viewBox="0 0 60 40" className="absolute bottom-0 left-1/2 h-12 -translate-x-1/2"><path d="M8 40V20L30 6l22 14v20z" fill="#fff" /><path d="M4 22L30 4l26 18" stroke={b} strokeWidth="3" fill="none" strokeLinejoin="round" /><rect x="25" y="26" width="10" height="14" rx="1.5" fill={b} opacity=".85" /><rect x="13" y="22" width="8" height="7" rx="1" fill="#d9d0ff" /><rect x="39" y="22" width="8" height="7" rx="1" fill="#d9d0ff" /></svg>
           </div>
           <div className="space-y-1.5 p-2">
             <span className="block h-2 w-[50%] rounded-full" style={{ background: b }} />

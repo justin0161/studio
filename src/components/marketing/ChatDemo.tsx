@@ -60,7 +60,7 @@ export function ChatDemo({ demo, pops = true }: { demo: Demo; pops?: boolean }) 
       {/* little icons that pop out once the work is done, like confetti */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 -end-6 z-20 w-16 sm:-end-14">
         {pops && done && [0, 1, 2, 3, 4].map((k) => (
-          <span key={`${round}-${k}`} className="cd-pop absolute grid place-items-center rounded-full bg-white text-[#2563eb] shadow-[0_8px_20px_-8px_rgba(15,23,42,.35)]"
+          <span key={`${round}-${k}`} className="cd-pop absolute grid place-items-center rounded-full bg-white text-[#6c47ff] shadow-[0_8px_20px_-8px_rgba(15,23,42,.35)]"
             style={{ top: `${18 + k * 15}%`, insetInlineStart: `${(k % 2) * 26}px`, width: 26 + (k % 3) * 8, height: 26 + (k % 3) * 8, animationDelay: `${k * 90}ms` }}>
             <Icon className="size-[55%]" strokeWidth={2.4} />
           </span>
@@ -77,7 +77,7 @@ export function ChatDemo({ demo, pops = true }: { demo: Demo; pops?: boolean }) 
             <span className="-mt-2 rounded-2xl bg-white px-4 py-1.5 text-center shadow-[0_6px_18px_-10px_rgba(15,23,42,.35)] ring-1 ring-black/[.05]">
               <span className="block text-[14.5px] font-semibold text-[#0b0b0f]">{s.name}</span>
               <span className="flex items-center justify-center gap-1 text-[12px] text-[#6b6b76]">
-                {done ? <Check className="size-3 text-[#16a34a]" strokeWidth={3} /> : <Icon className="size-3 text-[#2563eb]" />}
+                {done ? <Check className="size-3 text-[#16a34a]" strokeWidth={3} /> : <Icon className="size-3 text-[#6c47ff]" />}
                 {done ? "Done" : `${demo.status}…`}
               </span>
             </span>
@@ -92,7 +92,7 @@ export function ChatDemo({ demo, pops = true }: { demo: Demo; pops?: boolean }) 
                 <div key={k} className={`relative flex ${me ? "justify-end" : "justify-start"}`}>
                   <div key={on ? `on-${round}` : "off"} className={`${on ? "cd-in" : "invisible"} ${"card" in it ? "w-full" : "max-w-[86%]"}`} aria-hidden={!on}>
                     {"line" in it
-                      ? <p className={`rounded-[18px] px-3.5 py-2 text-[13.5px] leading-snug ${me ? "rounded-br-md bg-[#dbeafe] text-[#1e3a8a]" : "rounded-bl-md bg-[#eef0f3] text-[#1f2937]"}`}>{it.line.t}</p>
+                      ? <p className={`rounded-[18px] px-3.5 py-2 text-[13.5px] leading-snug ${me ? "rounded-br-md bg-[#e7e0ff] text-[#3b1fa8]" : "rounded-bl-md bg-[#eef0f3] text-[#1f2937]"}`}>{it.line.t}</p>
                       : <Card card={it.card} />}
                   </div>
                   {typing && k === shown && (
@@ -139,7 +139,7 @@ function Card({ card }: { card: DemoCard }) {
           <p className="text-[11.5px] text-[#6b6b76]">{card.day}</p>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
             {card.times.map((t, i) => (
-              <span key={t} className={`rounded-lg py-1.5 text-center text-[11.5px] font-medium ${i === card.picked ? "cd-pick bg-[#2563eb] text-white" : card.taken.includes(i) ? "bg-[#f3f4f6] text-[#c0c4cc] line-through" : "bg-[#eff6ff] text-[#1d4ed8]"}`}>{t}</span>
+              <span key={t} className={`rounded-lg py-1.5 text-center text-[11.5px] font-medium ${i === card.picked ? "cd-pick bg-[#6c47ff] text-white" : card.taken.includes(i) ? "bg-[#f3f4f6] text-[#c0c4cc] line-through" : "bg-[#f5f2ff] text-[#5a35e8]"}`}>{t}</span>
             ))}
           </div>
         </div>
@@ -172,7 +172,7 @@ function Card({ card }: { card: DemoCard }) {
           <ol className="mt-1.5 space-y-1.5">
             {card.rows.map((r, i) => (
               <li key={r} className="cd-in flex gap-2" style={{ animationDelay: `${i * 160}ms` }}>
-                <span className="grid size-[18px] shrink-0 place-items-center rounded-full bg-[#2563eb] text-[10px] font-bold text-white">{i + 1}</span>{r}
+                <span className="grid size-[18px] shrink-0 place-items-center rounded-full bg-[#6c47ff] text-[10px] font-bold text-white">{i + 1}</span>{r}
               </li>
             ))}
           </ol>
@@ -214,7 +214,7 @@ function Card({ card }: { card: DemoCard }) {
             {card.rows.map(([a, b]) => <li key={a} className="flex justify-between py-1"><span className="text-[#4b5563]">{a}</span><span>{b}</span></li>)}
           </ul>
           <p className="mt-1 flex justify-between border-t border-black/10 pt-1.5 text-[13.5px] font-semibold"><span>Total</span><span>{card.total}</span></p>
-          <span className="cd-glow mt-2 block rounded-full bg-[#2563eb] py-1.5 text-center text-[12px] font-semibold text-white">Accept quote · {card.deposit}</span>
+          <span className="cd-glow mt-2 block rounded-full bg-[#6c47ff] py-1.5 text-center text-[12px] font-semibold text-white">Accept quote · {card.deposit}</span>
         </div>
       );
     case "contacts":
@@ -224,7 +224,7 @@ function Card({ card }: { card: DemoCard }) {
             <li key={r.name} className="cd-in flex items-center gap-2.5 py-2" style={{ animationDelay: `${i * 160}ms` }}>
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f3f4f6] text-[11px] font-semibold text-[#374151]">{r.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
               <span className="min-w-0 flex-1"><span className="block font-semibold">{r.name}</span><span className="block truncate text-[11px] text-[#6b6b76]">{r.note}</span></span>
-              <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#1d4ed8]">{r.tag}</span>
+              <span className="rounded-full bg-[#f5f2ff] px-2 py-0.5 text-[10.5px] font-semibold text-[#5a35e8]">{r.tag}</span>
             </li>
           ))}
         </ul>

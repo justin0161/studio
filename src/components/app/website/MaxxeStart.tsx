@@ -35,7 +35,7 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
       </>}
       {/* 1. Ask Maxxe: the main way, big and first, with the box right here */}
       {manual && (
-        <section aria-labelledby="start-maxxe" className="emp-host relative mt-7 overflow-hidden rounded-[30px] bg-[linear-gradient(135deg,#1d4ed8,#2563eb_48%,#6366f1)] p-6 text-white shadow-[0_30px_60px_-28px_rgba(37,99,235,.75)] sm:p-9 lg:p-11">
+        <section aria-labelledby="start-maxxe" className="emp-host relative mt-7 overflow-hidden rounded-[30px] bg-[linear-gradient(135deg,#5a35e8,#6c47ff_48%,#6366f1)] p-6 text-white shadow-[0_30px_60px_-28px_rgba(108,71,255,.75)] sm:p-9 lg:p-11">
           <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-white/10" />
           <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-white/[.06]" />
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_left,#000,transparent_55%)]" />
@@ -75,9 +75,9 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
 
       <div className={manual ? "mt-5 grid gap-5 md:grid-cols-2" : "mx-auto mt-8 grid max-w-5xl gap-5 md:grid-cols-2"}>
         {/* 2. Themes library */}
-        <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-5 shadow-card outline-none ring-1 ring-line transition duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-2 hover:ring-blue-500/50 focus-visible:ring-2 focus-visible:ring-accent active:scale-[.99] sm:p-7">
+        <Link href="/app/templates" aria-labelledby="start-theme" className="group flex flex-col rounded-[26px] bg-panel p-5 shadow-card outline-none ring-1 ring-line transition duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-2 hover:ring-violet-500/50 focus-visible:ring-2 focus-visible:ring-accent active:scale-[.99] sm:p-7">
           <span className="flex items-center justify-between">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"><LayoutTemplate className="size-5" /></span>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"><LayoutTemplate className="size-5" /></span>
             <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Option 2</span>
           </span>
           <h2 id="start-theme" className="mt-4 text-[1.3rem] font-semibold tracking-[-0.02em]">Pick a theme</h2>
@@ -92,7 +92,7 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
               );
             })}
           </div>
-          <span className="mt-5 inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-blue-50 text-[14.5px] font-semibold text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-blue-500/15 dark:text-blue-200">Browse themes<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" /></span>
+          <span className="mt-5 inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-violet-50 text-[14.5px] font-semibold text-violet-700 transition group-hover:bg-violet-600 group-hover:text-white dark:bg-violet-500/15 dark:text-violet-200">Browse themes<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" /></span>
         </Link>
 
         {/* 3. From scratch */}

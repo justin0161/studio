@@ -158,7 +158,7 @@ export function AskCaspaButton({ onClick, className }: { onClick?: () => void; c
   const ghost = (size: string) => (
     <span className={cn("caspa-mini relative shrink-0", size)}>
       <span className="helper-body absolute inset-0 block"><GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_3px_6px_rgba(86,73,194,.25)]" /></span>
-      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#2563eb] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#2563eb]")} />}
+      {(s.alert || (s.fresh && !s.open)) && <span aria-hidden className={cn("absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", s.alert ? "bg-[#6c47ff] animate-[helper-ping_2.4s_ease-out_infinite]" : "bg-[#6c47ff]")} />}
     </span>
   );
 
@@ -462,7 +462,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
       {open && (
         <section role="dialog" aria-label="Maxxe, your helper"
           className={cn("flex w-[min(370px,calc(100vw-1.5rem))] flex-col", inApp ? (below ? "max-h-[min(580px,calc(100dvh-5.5rem))]" : "max-h-[min(580px,calc(100dvh-1.5rem))]") : "mb-3 max-h-[min(560px,calc(100dvh-8rem))]", grow, "overflow-hidden rounded-[22px] bg-panel shadow-[0_24px_70px_-20px_rgba(39,32,96,.45)] ring-1 ring-line animate-[helper-pop_.32s_cubic-bezier(.2,1.2,.4,1)_both]")}>
-          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#2563eb,#3b82f6)] px-4 py-3 text-white">
+          <header className="flex items-center gap-3 bg-[linear-gradient(135deg,#6c47ff,#8f75ff)] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15"><GhostCharacter mood={busy ? "think" : "happy"} look={{ x: 0, y: 0 }} className="size-8" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold leading-tight">Maxxe</p>
@@ -509,7 +509,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <div className="grid gap-1.5 animate-[helper-msg_.3s_.08s_ease-out_both]">
                 {help.tips.map((t) => {
                   const cls = "flex items-center gap-2.5 rounded-xl border border-line px-3 py-2.5 text-start text-[13px] font-medium text-ink-2 transition hover:border-accent hover:bg-accent-soft/40 hover:text-ink";
-                  const dot = <span className="size-1.5 shrink-0 rounded-full bg-[#2563eb]" />;
+                  const dot = <span className="size-1.5 shrink-0 rounded-full bg-[#6c47ff]" />;
                   return t.href
                     ? <Link key={t.text} href={t.href} onClick={() => setOpen(false)} className={cls}>{dot}{t.text}</Link>
                     : t.ask ? <button key={t.text} onClick={() => void ask(t.ask!)} className={cls}>{dot}{t.text}</button>
@@ -537,7 +537,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 
       {cheer && !open && (
         <div className={cn("w-[min(270px,calc(100vw-6rem))] animate-[helper-pop_.35s_cubic-bezier(.2,1.3,.4,1)_both]", grow, !inApp && "mb-2 ms-2")} role="status">
-          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#2563eb,#3b82f6)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#6c47ff,#8f75ff)] p-3.5 text-[13.5px] leading-relaxed text-white shadow-lift">
             <span aria-hidden className="pointer-events-none absolute -end-3 -top-3 text-[44px] opacity-20">✦</span>
             <button onClick={() => { setCheer(null); setMood("idle"); }} aria-label="Dismiss" className="absolute end-1.5 top-1.5 rounded-md p-1 text-white/70 hover:bg-white/15 hover:text-white"><X className="size-3.5" /></button>
             <p className="pe-5 font-medium">{cheer}</p>
@@ -545,7 +545,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
               <Link href="/app/rewards" onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#4338a7]">See my points</Link>
               <button onClick={() => { setCheer(null); setMood("idle"); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-white/80 hover:bg-white/15">Nice!</button>
             </div>
-            {pointer("bg-[#2563eb]")}
+            {pointer("bg-[#6c47ff]")}
           </div>
         </div>
       )}
@@ -576,7 +576,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
           <GhostCharacter mood={mood} look={look} className="size-full drop-shadow-[0_6px_12px_rgba(86,73,194,.28)]" />
         </span>
         {mood === "sleep" && (
-          <span aria-hidden className="pointer-events-none absolute -top-1 end-1 text-[12px] font-bold text-[#2563eb]">
+          <span aria-hidden className="pointer-events-none absolute -top-1 end-1 text-[12px] font-bold text-[#6c47ff]">
             {["z", "z", "Z"].map((z, i) => <span key={i} className="helper-z absolute" style={{ animationDelay: `${i * 0.8}s`, right: `${i * 6}px` }}>{z}</span>)}
           </span>
         )}
@@ -587,7 +587,7 @@ export function CaspaHelper({ aiLive, name, placement = "app", points }: { aiLiv
 }
 
 function Pulse(): ReactNode {
-  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#2563eb] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
+  return <span aria-hidden className="absolute end-1 top-2 size-2.5 rounded-full bg-[#6c47ff] ring-2 ring-white animate-[helper-ping_2.4s_ease-out_infinite]" />;
 }
 
 let lifts = 0;

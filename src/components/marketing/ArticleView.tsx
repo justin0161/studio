@@ -35,7 +35,7 @@ export function Rich({ text }: { text: string }) {
       const href = m[2];
       const external = /^https?:/.test(href);
       parts.push(
-        <a key={i++} href={contentHref(href)} className="font-medium text-[#1d4ed8] underline decoration-[#1d4ed8]/30 underline-offset-[3px] hover:decoration-[#1d4ed8]" {...(external ? { rel: "noopener" } : {})}>
+        <a key={i++} href={contentHref(href)} className="font-medium text-[#5a35e8] underline decoration-[#5a35e8]/30 underline-offset-[3px] hover:decoration-[#5a35e8]" {...(external ? { rel: "noopener" } : {})}>
           {m[1]}
         </a>,
       );
@@ -62,7 +62,7 @@ function BlockView({ b, ctaHref }: { b: Block; ctaHref: string }) {
     <ol className="mt-5 space-y-3">
       {b.steps.map((t, n) => (
         <li key={t} className="flex gap-3.5 text-[17px] leading-[1.65] text-[#2b2938]">
-          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[13px] font-semibold text-[#1d4ed8]">{n + 1}</span>
+          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[13px] font-semibold text-[#5a35e8]">{n + 1}</span>
           <span><Rich text={t} /></span>
         </li>
       ))}
@@ -138,17 +138,17 @@ export function ArticleView({ a, path, crumbs, eyebrow, ctaTitle, ctaText, ctaLa
             </ol>
           </nav>
         )}
-        {eyebrow && <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#1d4ed8]">{eyebrow}</p>}
+        {eyebrow && <p className="mt-6 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#5a35e8]">{eyebrow}</p>}
         {secondary
           ? <h2 className="text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance">{secondary}</h2>
           : <h1 className="mt-3 text-[2.2rem] font-semibold leading-[1.07] tracking-[-0.04em] text-balance sm:text-[2.9rem]">{a.title}</h1>}
         <p className="mt-4 text-[14px] text-[#64748b]">{`${a.updated ? "Updated" : "Published"} ${pressDate(updated)} · ${readMinutes(a)} minute read · By the Maxxe team`}</p>
 
         {a.summary && (
-          <section aria-label="In short" className="mt-8 rounded-2xl border border-[#1d4ed8]/15 bg-[#f6f5ff] p-5 sm:p-6">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#1d4ed8]">In short</h2>
+          <section aria-label="In short" className="mt-8 rounded-2xl border border-[#5a35e8]/15 bg-[#f6f5ff] p-5 sm:p-6">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#5a35e8]">In short</h2>
             <ul className="mt-3 space-y-2 text-[16.5px] leading-[1.6] text-[#2b2938]">
-              {a.summary.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#1d4ed8]" /><span><Rich text={s} /></span></li>)}
+              {a.summary.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#5a35e8]" /><span><Rich text={s} /></span></li>)}
             </ul>
           </section>
         )}

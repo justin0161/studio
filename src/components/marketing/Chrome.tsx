@@ -16,10 +16,10 @@ export function TeamMenu({ className = "", align = "center" }: { className?: str
         AI team<ChevronDown className="size-3.5 transition group-open:rotate-180" />
       </summary>
       <div className={`absolute top-11 z-40 w-[min(700px,calc(100vw-2rem))] rounded-3xl ${align === "start" ? "start-0" : "left-1/2 -translate-x-1/2"} bg-white p-2.5 text-start shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]`}>
-        <a href={marketingHref(teamPath(boss.id))} className="emp-host flex items-center gap-3.5 rounded-2xl bg-[linear-gradient(120deg,#eaf1fe,#faf8ff)] p-3 transition hover:bg-[#e8f0ff]">
+        <a href={marketingHref(teamPath(boss.id))} className="emp-host flex items-center gap-3.5 rounded-2xl bg-[linear-gradient(120deg,#f1edff,#faf8ff)] p-3 transition hover:bg-[#e8f0ff]">
           <EmployeeAvatar id={boss.id} still className="size-14" />
           <span className="min-w-0">
-            <span className="block text-[15.5px] font-semibold text-[#0f172a]">{boss.name} <span className="text-[12.5px] font-semibold text-[#2563eb]">{`· ${teamPageFor(boss.id).role}`}</span></span>
+            <span className="block text-[15.5px] font-semibold text-[#0f172a]">{boss.name} <span className="text-[12.5px] font-semibold text-[#6c47ff]">{`· ${teamPageFor(boss.id).role}`}</span></span>
             <span className="block text-[13px] text-[#475569]">Plans your next steps and hands jobs to the team. Free on every plan.</span>
           </span>
         </a>
@@ -36,7 +36,7 @@ export function TeamMenu({ className = "", align = "center" }: { className?: str
             </li>
           ))}
         </ul>
-        <a href={marketingHref("/ai-team")} className="mt-1.5 flex items-center justify-between rounded-2xl border-t border-black/[.06] px-3 pb-1.5 pt-3 text-[14px] font-semibold text-[#1d4ed8] hover:text-[#0f172a]">
+        <a href={marketingHref("/ai-team")} className="mt-1.5 flex items-center justify-between rounded-2xl border-t border-black/[.06] px-3 pb-1.5 pt-3 text-[14px] font-semibold text-[#5a35e8] hover:text-[#0f172a]">
           Meet the whole AI team<ArrowRight className="size-4" />
         </a>
       </div>
@@ -59,7 +59,7 @@ export function TeamMenuList() {
           </li>
         ))}
       </ul>
-      <a href={marketingHref("/ai-team")} className="mx-1 mt-0.5 flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[14.5px] font-semibold text-[#1d4ed8] hover:bg-[#f4f2ee]">Meet the whole team<ArrowRight className="size-3.5" /></a>
+      <a href={marketingHref("/ai-team")} className="mx-1 mt-0.5 flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[14.5px] font-semibold text-[#5a35e8] hover:bg-[#f4f2ee]">Meet the whole team<ArrowRight className="size-3.5" /></a>
     </>
   );
 }

@@ -30,7 +30,7 @@ export function BrowserFrame({ url, children, dark }: { url: string; children: R
   );
 }
 
-function Eyebrow({ n, label, tone = "#1d4ed8" }: { n: string; label: string; tone?: string }) {
+function Eyebrow({ n, label, tone = "#5a35e8" }: { n: string; label: string; tone?: string }) {
   return (
     <p className="inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.16em]" style={{ color: tone }}>
       <span className="flex size-7 items-center justify-center rounded-full text-[12px] text-white" style={{ background: tone }}>{n}</span>{label}
@@ -62,7 +62,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
 
         {/* Sentence in, website out */}
         <div className="mt-16 grid items-center gap-8 lg:grid-cols-[1fr_auto_1.35fr]">
-          <div className="rounded-[26px] bg-[#f3f6fc] p-6 ring-1 ring-[#1d4ed8]/10 sm:p-8">
+          <div className="rounded-[26px] bg-[#f3f6fc] p-6 ring-1 ring-[#5a35e8]/10 sm:p-8">
             <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">You type</p>
             <div className="mt-4 rounded-2xl bg-white p-4 text-[16.5px] leading-snug text-[#0f172a] shadow-[0_14px_34px_-22px_rgba(23,37,84,.5)] ring-1 ring-black/[.05]">
               <Sparkles className="mb-2 size-4 text-accent" />&ldquo;{prompt}&rdquo;
@@ -71,7 +71,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
             <ul className="mt-4 space-y-3.5">
               {made.map((m) => (
                 <li key={m.t} className="flex gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1d4ed8] ring-1 ring-black/[.05]"><m.icon className="size-4" /></span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#5a35e8] ring-1 ring-black/[.05]"><m.icon className="size-4" /></span>
                   <span className="min-w-0"><span className="block text-[15px] font-semibold">{m.t}</span><span className="block text-[14px] leading-snug text-[#5d596b]">{m.desc}</span></span>
                 </li>
               ))}
@@ -106,7 +106,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
             <p className="mt-2 text-[15px] leading-relaxed text-white/65">Ask for changes in plain English. You see a preview first, then keep it or throw it away.</p>
             <div aria-hidden className="mt-6 space-y-2">
               {["Make it feel more premium", "Add a pricing page", "Use navy and gold"].map((t, i) => (
-                <p key={t} className={`w-fit max-w-full rounded-2xl px-3.5 py-2 text-[14px] ${i % 2 ? "ms-auto bg-[#2563eb] text-white" : "bg-white/10 text-white/85"}`}>{t}</p>
+                <p key={t} className={`w-fit max-w-full rounded-2xl px-3.5 py-2 text-[14px] ${i % 2 ? "ms-auto bg-[#6c47ff] text-white" : "bg-white/10 text-white/85"}`}>{t}</p>
               ))}
             </div>
           </div>
@@ -141,7 +141,7 @@ export function BuildSection({ doc, prompt, address }: { doc: SiteDoc; prompt: s
 
 const INBOX: { icon: typeof Inbox; label: string; who: string; text: string; action: string; tone: string }[] = [
   { icon: Ticket, label: "Event RSVP", who: "Priya S.", text: "2 places at Saturday's baking class", action: "View", tone: "#0f766e" },
-  { icon: CalendarCheck, label: "Booking", who: "Tom H.", text: "Cake tasting, Saturday 10:30", action: "Confirm", tone: "#1d4ed8" },
+  { icon: CalendarCheck, label: "Booking", who: "Tom H.", text: "Cake tasting, Saturday 10:30", action: "Confirm", tone: "#5a35e8" },
   { icon: Inbox, label: "Enquiry", who: "Alex M.", text: "Do you make wedding cakes?", action: "Reply", tone: "#c2621f" },
   { icon: Star, label: "Review", who: "Jo P.", text: "★★★★★ The best sourdough in town", action: "Publish", tone: "#b45309" },
   { icon: Mail, label: "Sign-up", who: "sam@…", text: "Joined your email list", action: "View", tone: "#7c3aed" },
@@ -271,7 +271,7 @@ export function GrowSection() {
         <div className="mt-14 grid gap-5 lg:grid-cols-6">
           {/* Workflows */}
           <div className="relative overflow-hidden rounded-[28px] bg-[#0f172a] p-7 text-white sm:p-10 lg:col-span-4">
-            <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[#2563eb]/40 blur-3xl" />
+            <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[#6c47ff]/40 blur-3xl" />
             <div className="relative flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#cadcfc]"><Workflow className="size-4" />Workflows</span>
               <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold text-white/60">Free on every plan</span>
@@ -281,7 +281,7 @@ export function GrowSection() {
             <ol className="relative mt-8 grid gap-2 sm:grid-cols-4">
               {FLOW.map((s, i) => (
                 <li key={s.text} className="relative rounded-2xl bg-white/[.07] p-4 ring-1 ring-inset ring-white/10">
-                  <span className={`flex size-9 items-center justify-center rounded-xl ${i === 0 ? "bg-[#f5b544] text-[#0f172a]" : "bg-[#2563eb] text-white"}`}><s.icon className="size-4" /></span>
+                  <span className={`flex size-9 items-center justify-center rounded-xl ${i === 0 ? "bg-[#f5b544] text-[#0f172a]" : "bg-[#6c47ff] text-white"}`}><s.icon className="size-4" /></span>
                   <span className="mt-3 block text-[11px] font-semibold uppercase tracking-wide text-white/45">{s.label}</span>
                   <span className="mt-0.5 block text-[14px] font-medium leading-snug">{s.text}</span>
                   {i < FLOW.length - 1 && <ArrowRight aria-hidden className="absolute -end-2.5 top-1/2 z-10 hidden size-4 -translate-y-1/2 text-white/40 sm:block rtl:rotate-180" />}
@@ -334,14 +334,14 @@ export function GrowSection() {
 
           {/* Analytics */}
           <div className="flex flex-col rounded-[28px] p-7 ring-1 ring-black/[.08] sm:p-9 lg:col-span-2">
-            <BarChart3 className="size-6 text-[#1d4ed8]" />
+            <BarChart3 className="size-6 text-[#5a35e8]" />
             <h3 className="mt-5 text-[1.5rem] font-semibold tracking-[-0.025em]">Know what&apos;s working</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">See how many people visit, which pages they read and where they came from. Privacy-friendly, with no cookie banner.</p>
             <div aria-hidden className="mt-auto pt-6">
               <div className="rounded-2xl bg-[#f3f6fc] p-4">
                 <div className="flex items-center justify-between"><span className="text-[12.5px] font-semibold text-[#5d596b]">Visitors this week</span><ExampleTag /></div>
                 <div className="mt-3 flex h-20 items-end gap-1.5">
-                  {bars.map((h, i) => <span key={i} className="flex-1 rounded-t-md bg-[#2563eb]" style={{ height: `${h}%`, opacity: 0.45 + i * 0.08 }} />)}
+                  {bars.map((h, i) => <span key={i} className="flex-1 rounded-t-md bg-[#6c47ff]" style={{ height: `${h}%`, opacity: 0.45 + i * 0.08 }} />)}
                 </div>
               </div>
             </div>
@@ -358,12 +358,12 @@ export function FinalCta({ children }: { children: React.ReactNode }) {
   return (
     <section className="px-5 py-24 sm:px-8 sm:py-28">
       <div className="relative isolate mx-auto max-w-5xl overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#efedff_0%,#f9f3ff_55%,#fdf3e1_100%)] px-6 py-16 text-center sm:px-12 sm:py-20">
-        <div className="pointer-events-none absolute -start-20 -top-20 -z-10 size-72 rounded-full bg-[#2563eb]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -start-20 -top-20 -z-10 size-72 rounded-full bg-[#6c47ff]/15 blur-3xl" />
         <h2 className="mx-auto max-w-2xl text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance sm:text-[3.2rem]">Ready when you are.</h2>
         <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-[#475569]">Describe your business and see your website in minutes. Free to start, with a free .caspa.website address and hosting included.</p>
         <div className="mt-9 flex justify-center">{children}</div>
         <ul className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-x-5 gap-y-2 text-[13.5px] text-[#5d596b]">
-          {["No card needed", "No code or design skills", "Change anything later"].map((t) => <li key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#1d4ed8]" strokeWidth={3} />{t}</li>)}
+          {["No card needed", "No code or design skills", "Change anything later"].map((t) => <li key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-[#5a35e8]" strokeWidth={3} />{t}</li>)}
         </ul>
       </div>
     </section>
@@ -388,7 +388,7 @@ export function BlogSection() {
           <ul className="mt-9 grid gap-5 sm:grid-cols-2">
             {points.map((p) => (
               <li key={p.t} className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1d4ed8] shadow-sm ring-1 ring-black/[.05]"><p.icon className="size-[18px]" /></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#5a35e8] shadow-sm ring-1 ring-black/[.05]"><p.icon className="size-[18px]" /></span>
                 <span><span className="block text-[15.5px] font-semibold">{p.t}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#475569]">{p.d}</span></span>
               </li>
             ))}
@@ -400,7 +400,7 @@ export function BlogSection() {
         <div aria-hidden className="relative">
           <div className="rounded-[26px] bg-white p-6 shadow-[0_40px_90px_-40px_rgba(23,37,84,.55)] ring-1 ring-black/[.05] sm:p-8">
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-[12px] font-semibold text-[#1d4ed8]">New post</span>
+              <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-[12px] font-semibold text-[#5a35e8]">New post</span>
               <span className="text-[12px] text-[#64748b]">Example</span>
             </div>
             <p className="mt-6 text-[1.7rem] font-semibold leading-tight tracking-[-0.03em]">5 ways to keep your dog calm at the groomer</p>
@@ -434,7 +434,7 @@ export function BlogSection() {
 export function HeroShowcase({ main, left, right, phone, address }: { main: SiteDoc; left: SiteDoc; right: SiteDoc; phone: SiteDoc; address: string }) {
   return (
     <div aria-hidden className="relative mx-auto mt-14 max-w-6xl">
-      <div className="pointer-events-none absolute inset-x-[8%] -bottom-10 top-16 -z-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.28),transparent)] blur-2xl" />
+      <div className="pointer-events-none absolute inset-x-[8%] -bottom-10 top-16 -z-10 rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,71,255,.28),transparent)] blur-2xl" />
       <div className={`absolute top-10 hidden w-[42%] overflow-hidden rounded-[14px] bg-white shadow-[0_30px_80px_-30px_rgba(31,26,77,.45)] ring-1 ring-black/[.06] lg:block -start-2 origin-bottom-right -rotate-[5deg] opacity-90 rtl:rotate-[5deg]`}>
         <Thumbnail aspect={0.66}><SiteRenderer doc={left} page={left.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
       </div>

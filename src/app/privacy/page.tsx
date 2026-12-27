@@ -138,7 +138,7 @@ export default function PrivacyPage() {
             </div>
           </nav>
           <article className="max-w-2xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#2563eb]">Legal</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#6c47ff]">Legal</p>
             <h1 className="mt-3 text-[2.4rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3rem]">Privacy policy</h1>
             <p className="mt-4 text-[15px] text-[#64748b]">Last updated: {UPDATED}</p>
             <p className="mt-6 text-[17px] leading-relaxed text-[#475569]">

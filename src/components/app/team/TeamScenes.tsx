@@ -73,7 +73,7 @@ function Ziggy({ name }: SceneProps) {
   const posts = [
     { bg: "linear-gradient(135deg,var(--c1),var(--c2))", text: "New this week" },
     { bg: "linear-gradient(135deg,#fbbf24,#f472b6)", text: "Behind the scenes" },
-    { bg: "linear-gradient(135deg,#60a5fa,#a78bfa)", text: "Customer favourite" },
+    { bg: "linear-gradient(135deg,#a594ff,#a78bfa)", text: "Customer favourite" },
   ];
   return (
     <div className="absolute inset-0 flex items-center justify-center">

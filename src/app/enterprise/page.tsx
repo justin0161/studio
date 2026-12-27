@@ -21,7 +21,7 @@ export default async function EnterprisePage() {
     <div className="min-h-dvh bg-white text-ink">
       <VisitBeacon />
       <section className="relative isolate overflow-hidden bg-[#100e0b] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(37,99,235,.42),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(108,71,255,.42),transparent_70%)]" />
         <header className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
           <Link href="/"><Logo light className="text-[19px]" /></Link>
           <div className="flex items-center gap-2">
@@ -38,7 +38,7 @@ export default async function EnterprisePage() {
 
       <section className="relative -mt-24 px-4 pb-24 sm:px-6">
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_1.5fr]">
-          <div className="rounded-3xl bg-[#0d0c16] p-7 text-white shadow-[0_30px_80px_-30px_rgba(37,99,235,.7)] sm:p-8 lg:self-start">
+          <div className="rounded-3xl bg-[#0d0c16] p-7 text-white shadow-[0_30px_80px_-30px_rgba(108,71,255,.7)] sm:p-8 lg:self-start">
             <p className="font-semibold">Enterprise</p>
             <p className="mt-4 text-[2.4rem] font-semibold leading-none tracking-[-0.04em]">Custom</p>
             <p className="mt-2 text-[13px] text-white/50">Priced for your needs</p>

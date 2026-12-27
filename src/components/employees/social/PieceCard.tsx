@@ -354,7 +354,7 @@ function Progress({ e, p, set }: { e: Employee; p: SocialPiece; set: (patch: Par
   return (
     <div className="mt-3 rounded-2xl bg-soft/70 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className={cn(pill, "bg-sky-50 text-sky-800")}><CheckCircle2 className="size-4" />{p.postedAt ? `Posted ${new Date(p.postedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Posted"}</span>
+        <span className={cn(pill, "bg-violet-50 text-violet-800")}><CheckCircle2 className="size-4" />{p.postedAt ? `Posted ${new Date(p.postedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "Posted"}</span>
         <button type="button" onClick={() => set({ status: undefined, postedAt: undefined })} title="Not posted yet" aria-label="Not posted yet" className="ms-auto flex size-8 items-center justify-center rounded-full text-ink-3 hover:bg-soft hover:text-ink"><Undo2 className="size-4" /></button>
       </div>
       <p className="mt-2.5 text-[12px] font-semibold text-ink-2">How did it do? <span className="font-normal text-ink-3">(add these a day or two later)</span></p>

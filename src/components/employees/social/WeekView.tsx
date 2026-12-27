@@ -211,7 +211,7 @@ function useDrop(items: CalItem[], today: string, onMoveItem?: (x: CalItem, date
 /* ------------------------------------------------------------------ the week */
 
 const STATUS = {
-  posted: { label: "Posted", cls: "bg-sky-50 text-sky-800", dot: "#0284c7" },
+  posted: { label: "Posted", cls: "bg-violet-50 text-violet-800", dot: "#0284c7" },
   ready: { label: "Ready", cls: "bg-emerald-50 text-emerald-800", dot: "#10b981" },
   missed: { label: "Not posted", cls: "bg-amber-50 text-amber-900", dot: "#f59e0b" },
 } as const;

@@ -13,7 +13,7 @@ export const SECTION_ICON: Record<SectionType, { icon: LucideIcon; tint: string 
   testimonials: { icon: Quote, tint: "bg-[#fefce8] text-[#a16207]" },
   pricing: { icon: Tag, tint: "bg-[#f0fdf4] text-[#15803d]" },
   team: { icon: Users, tint: "bg-[#eff5ff] text-[#6d28d9]" },
-  faq: { icon: CircleHelp, tint: "bg-[#eff6ff] text-[#1d4ed8]" },
+  faq: { icon: CircleHelp, tint: "bg-[#f5f2ff] text-[#5a35e8]" },
   cta: { icon: Megaphone, tint: "bg-[#fff1f2] text-[#be123c]" },
   contact: { icon: Mail, tint: "bg-[#f0f9ff] text-[#0e7490]" },
   marquee: { icon: MoveHorizontal, tint: "bg-[#f4f4f5] text-[#52525b]" },

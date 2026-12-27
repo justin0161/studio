@@ -25,9 +25,9 @@ export function leadEmail(l: LeadEmailInput) {
   const html = `<!doctype html><html><body style="margin:0;background:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a">
 <div style="max-width:560px;margin:0 auto;padding:28px 16px">
 <div style="background:#ffffff;border-radius:16px;padding:28px;border:1px solid #e5e9f2">
-<p style="margin:0 0 4px;font-size:13px;color:#2563eb;font-weight:600">New enquiry</p>
+<p style="margin:0 0 4px;font-size:13px;color:#6c47ff;font-weight:600">New enquiry</p>
 <h1 style="margin:0 0 18px;font-size:20px;line-height:1.3">${esc(l.name)} sent a message through ${esc(l.site)}</h1>
-<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#64748b;width:72px;vertical-align:top">${k}</td><td style="padding:6px 0">${k === "Email" ? `<a href="mailto:${esc(v)}" style="color:#2563eb">${esc(v)}</a>` : esc(v)}</td></tr>`).join("")}</table>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#64748b;width:72px;vertical-align:top">${k}</td><td style="padding:6px 0">${k === "Email" ? `<a href="mailto:${esc(v)}" style="color:#6c47ff">${esc(v)}</a>` : esc(v)}</td></tr>`).join("")}</table>
 <div style="background:#f4f6fb;border-radius:12px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-line">${esc(l.message)}</div>
 <p style="margin:18px 0 0;font-size:13px;color:#64748b">Reply to this email to answer ${esc(l.name)} directly.</p>
 </div>

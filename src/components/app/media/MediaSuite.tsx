@@ -104,7 +104,7 @@ export function MediaSuite(props: Props) {
       {/* Title, what fits, and the big upload button */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ede9fe] to-[#dbeafe] text-[#6d28d9] shadow-[inset_0_0_0_1px_rgba(109,40,217,.12)] dark:from-[#2e1065] dark:to-[#172554] dark:text-[#c4b5fd]"><Images className="size-[22px]" /></span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ede9fe] to-[#e7e0ff] text-[#6d28d9] shadow-[inset_0_0_0_1px_rgba(109,40,217,.12)] dark:from-[#2e1065] dark:to-[#172554] dark:text-[#c4b5fd]"><Images className="size-[22px]" /></span>
           <div>
             <h1 className="text-[1.6rem] font-bold leading-tight tracking-[-0.03em] sm:text-[1.9rem]">Media suite</h1>
             <p className="mt-0.5 text-[14px] text-ink-3 sm:text-[15px]">{`Every photo and video for ${props.siteName}. Put them on your website, or ask Maxxe to.`}</p>

@@ -106,7 +106,7 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
 function Initial({ name, big = false }: { name: string; big?: boolean }) {
   const letter = (name.trim()[0] || "?").toUpperCase();
   return (
-    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#eef2ff] to-[#dbe4ff] font-semibold text-[#1e3a8a] ring-1 ring-inset ring-[#1e3a8a]/10 dark:from-[#1e293b] dark:to-[#0f172a] dark:text-[#c7d2fe]", big ? "size-10 text-[15px]" : "size-[26px] text-[12px]")}>
+    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#f3efff] to-[#e2daff] font-semibold text-[#3b1fa8] ring-1 ring-inset ring-[#3b1fa8]/10 dark:from-[#1e293b] dark:to-[#0f172a] dark:text-[#c7d2fe]", big ? "size-10 text-[15px]" : "size-[26px] text-[12px]")}>
       {letter}
     </span>
   );

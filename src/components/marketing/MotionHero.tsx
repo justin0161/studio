@@ -109,7 +109,7 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
           </span>
           <span aria-hidden className="block whitespace-nowrap">
             <Letters text={m.does} tail={
-              <span key={`i-${m.id}`} className="mh-pop ms-[.22em] inline-grid size-[.95em] place-items-center rounded-[.28em] bg-[#2563eb] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.7)]">
+              <span key={`i-${m.id}`} className="mh-pop ms-[.22em] inline-grid size-[.95em] place-items-center rounded-[.28em] bg-[#6c47ff] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(108,71,255,.7)]">
                 <Icon className="size-[.55em]" strokeWidth={2.4} />
               </span>
             } />
@@ -122,7 +122,7 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
         <form action={appHref} method="get" className="mh-rise mt-4 w-full rounded-[28px] border border-black/[.09] bg-white p-4 text-start shadow-[0_24px_60px_-40px_rgba(15,23,42,.35)] [animation-delay:220ms] sm:p-6">
           <input type="hidden" name="new" value="1" />
           <label htmlFor="hero-prompt" className="block text-center text-[15px] font-semibold text-[#0b0b0f]">What&apos;s your business?</label>
-          <div className="relative mt-3 rounded-2xl bg-[#f4f4f6] px-4 ring-1 ring-black/[.04] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2563eb]">
+          <div className="relative mt-3 rounded-2xl bg-[#f4f4f6] px-4 ring-1 ring-black/[.04] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#6c47ff]">
             <input
               id="hero-prompt" name="build" required minLength={8} maxLength={4000} autoComplete="off"
               value={value} onChange={(ev) => setValue(ev.target.value)}
@@ -131,17 +131,17 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
             />
             {!value && (
               <span aria-hidden className="pointer-events-none absolute inset-y-0 start-4 end-4 flex items-center overflow-hidden whitespace-nowrap text-[16px] text-[#8b8b96]">
-                <Typed key={s.example} text={s.example} /><span className="mh-caret ms-px inline-block h-5 w-[2px] bg-[#2563eb]" />
+                <Typed key={s.example} text={s.example} /><span className="mh-caret ms-px inline-block h-5 w-[2px] bg-[#6c47ff]" />
               </span>
             )}
           </div>
-          <button className="mt-3 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] text-[17px] font-semibold text-white transition hover:bg-[#1d4ed8]">
+          <button className="mt-3 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#6c47ff] text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">
             Build my free website<ArrowRight className="size-4" />
           </button>
           <p className="mt-3 text-center text-[13px] text-[#8b8b96]">Free to start · No card needed</p>
         </form>
 
-        <a href={redesignHref} className="mh-rise mt-7 text-[16px] font-medium text-[#2563eb] hover:underline [animation-delay:280ms]">Already have a website? Let Maxxe redesign it</a>
+        <a href={redesignHref} className="mh-rise mt-7 text-[16px] font-medium text-[#6c47ff] hover:underline [animation-delay:280ms]">Already have a website? Let Maxxe redesign it</a>
 
         <a href="#see" className="mh-rise mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium shadow-[0_8px_30px_-12px_rgba(15,23,42,.25)] transition hover:shadow-[0_12px_36px_-12px_rgba(15,23,42,.35)] [animation-delay:340ms]">
           Learn more<ArrowDown className="mh-nudge size-4" />

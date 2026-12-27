@@ -15,7 +15,7 @@ export type SwitcherSite = { id: string; name: string; slug: string; status: str
 
 /** A steady colour for each website, so they're easy to tell apart at a glance. */
 const TINTS = [
-  ["#dbe8fe", "#1e40af"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
+  ["#e6dfff", "#4527c9"], ["#dcfce7", "#166534"], ["#e0f2fe", "#075985"], ["#fef3c7", "#92400e"],
   ["#fce7f3", "#9d174d"], ["#ffedd5", "#9a3412"], ["#e0e7ff", "#3730a3"], ["#ccfbf1", "#115e59"],
 ];
 function tint(id: string) {
@@ -128,16 +128,18 @@ export function SiteSwitcher(props: Props) {
   return NO_WORKSPACES ? <CreateNew {...props} /> : <WorkspaceSwitcher {...props} />;
 }
 
-/** One bold button to start a new website yourself: from a theme or from scratch. Asking Maxxe to make one is in the chat. */
+/** A quiet button to start a new website yourself: from a theme or from scratch. Asking Maxxe to make one is in the chat. */
 function CreateNew({ variant, onNavigate }: Props) {
   return (
     <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
-      className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 font-semibold text-white transition",
-        "bg-accent shadow-[0_1px_2px_rgba(0,0,0,.12),inset_0_1px_0_rgba(255,255,255,.18)] hover:bg-accent-strong active:scale-[.98]",
-        variant === "rail" && "size-8 rounded-full !bg-accent-soft !text-accent !shadow-none ring-1 ring-accent/20 hover:!bg-accent hover:!text-white",
-        variant === "panel" && "h-9 w-full rounded-lg px-3 text-[13px]",
+      className={cn("group inline-flex shrink-0 items-center justify-center gap-2 font-semibold text-ink-2 transition active:scale-[.98]",
+        "bg-panel ring-1 ring-line hover:text-ink hover:ring-line-2 hover:shadow-[0_4px_14px_-10px_rgba(12,14,20,.35)]",
+        variant === "rail" && "size-8 rounded-xl",
+        variant === "panel" && "h-9 w-full rounded-xl px-3 text-[13px]",
         variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]")}>
-      <Plus className={variant === "rail" ? "size-[15px]" : "size-4"} strokeWidth={2.5} aria-hidden />
+      <span className={cn("grid place-items-center rounded-full bg-ink text-on-ink transition group-hover:bg-accent group-hover:text-white", "size-[18px]")}>
+        <Plus className="size-3" strokeWidth={3} aria-hidden />
+      </span>
       {variant !== "rail" && <span>New website</span>}
     </Link>
   );

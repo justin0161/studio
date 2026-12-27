@@ -112,7 +112,7 @@ export default async function WebsiteHome() {
     ? (
       <a href={ext} target="_blank" rel="noopener" aria-label={`Visit ${current.name}`} className="group flex h-full flex-col">
         <p className="mb-3 text-[12.5px] font-semibold uppercase tracking-[.08em] text-ink-3">Your website</p>
-        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#dbe8fe,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#172554,transparent_60%)] sm:p-6">
+        <span className="flex flex-1 items-center justify-center rounded-[20px] bg-[radial-gradient(120%_90%_at_20%_0%,#e6dfff,transparent_60%)] p-3 dark:bg-[radial-gradient(120%_90%_at_20%_0%,#172554,transparent_60%)] sm:p-6">
           <span className="block w-full overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,.4)] ring-1 ring-black/[.08]">
             <span className="flex h-8 items-center gap-1.5 border-b border-black/[.06] bg-zinc-50 px-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
@@ -167,7 +167,7 @@ export default async function WebsiteHome() {
           { id: "today", label: "Visitors today", icon: "today", tint: "#8b5cf6", value: todayVisitors, href: "/app/analytics",
             foot: todayVisitors ? (todayVisitors === 1 ? "Person on your website today" : "People on your website today") : live ? "Share your link to bring people in" : "Counts start once it's online",
             bars: hourly, span: ["Midnight", "Now"], marks: hourly.map((_, h) => `${String(h).padStart(2, "0")}:00`), unit: ["visitor", "visitors"], },
-          { id: "visitors", label: "Visitors this month", icon: "visitors", tint: "#2563eb", value: visitors, href: "/app/analytics",
+          { id: "visitors", label: "Visitors this month", icon: "visitors", tint: "#6c47ff", value: visitors, href: "/app/analytics",
             foot: visitors ? `About ${nf(Math.round(visitors / 30 * 10) / 10)} a day on average` : "No visitors yet", delta: delta(visitors, prevVisitors),
             bars: [...days.values()].map((d) => d.visitors.size), span: ["30 days ago", "Today"], marks: dayMarks, unit: ["visitor", "visitors"] },
           { id: "leads", label: "New enquiries", icon: "leads", tint: "#ea580c", value: unread, href: "/app/leads",
@@ -240,7 +240,7 @@ export default async function WebsiteHome() {
           {[
             { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", icon: Newspaper, tint: "#8b5cf6" },
             { label: "Your employees", sub: "Bookings, reviews and more", href: "/app/staff", icon: Blocks, tint: "#0ea5e9" },
-            { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#2563eb" },
+            { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#6c47ff" },
             { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
           ].map((q) => (
             <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-3.5 transition hover:border-line-2 hover:bg-soft/40">

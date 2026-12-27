@@ -21,8 +21,8 @@ export function AddressPicker({ domain, createHref }: { domain: string; createHr
   return (
     <div className="mx-auto w-full max-w-2xl">
       <form action={createHref} method="get" onSubmit={(e) => { e.preventDefault(); window.location.href = go; }}
-        className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(37,99,235,.5)] focus-within:shadow-[0_0_0_2px_#2563eb,0_24px_60px_-24px_rgba(37,99,235,.5)]">
-        <Sparkles className="ms-3 size-5 shrink-0 text-[#2563eb]" />
+        className="flex items-center gap-2 rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(108,71,255,.5)] focus-within:shadow-[0_0_0_2px_#6c47ff,0_24px_60px_-24px_rgba(108,71,255,.5)]">
+        <Sparkles className="ms-3 size-5 shrink-0 text-[#6c47ff]" />
         <label htmlFor="addr-name" className="sr-only">Your business name</label>
         <input id="addr-name" value={raw} onChange={(e) => setRaw(e.target.value)} maxLength={60} autoComplete="off" placeholder="Type your business name…"
           className="min-w-0 flex-1 bg-transparent py-3 text-[16px] text-[#0f172a] outline-none placeholder:text-[#8a8796]" />
@@ -37,7 +37,7 @@ export function AddressPicker({ domain, createHref }: { domain: string; createHr
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
           <span className="ms-3 flex min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[14px] ring-1 ring-black/[.05] sm:text-[15px]">
             <Lock className="size-3.5 shrink-0 text-[#1f7a4d]" />
-            <span className="truncate" dir="ltr"><span className="text-[#64748b]">https://</span><span className="font-semibold text-[#2563eb]">{shown}</span><span className="text-[#0f172a]">.{domain}</span></span>
+            <span className="truncate" dir="ltr"><span className="text-[#64748b]">https://</span><span className="font-semibold text-[#6c47ff]">{shown}</span><span className="text-[#0f172a]">.{domain}</span></span>
           </span>
         </div>
         <div className="flex min-h-[64px] flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 text-[14px]" aria-live="polite">
@@ -47,7 +47,7 @@ export function AddressPicker({ domain, createHref }: { domain: string; createHr
           {ideas.length > 0 && (
             <span className="flex flex-wrap items-center gap-1.5">
               <span className="text-[#64748b]">Or try</span>
-              {ideas.map((i) => <button key={i} type="button" onClick={() => setRaw(i)} className="rounded-full bg-[#f4f0ff] px-2.5 py-1 text-[13px] font-medium text-[#1e40af] transition hover:bg-[#e5eeff]" dir="ltr">{i}</button>)}
+              {ideas.map((i) => <button key={i} type="button" onClick={() => setRaw(i)} className="rounded-full bg-[#f4f0ff] px-2.5 py-1 text-[13px] font-medium text-[#4527c9] transition hover:bg-[#e5eeff]" dir="ltr">{i}</button>)}
             </span>
           )}
         </div>

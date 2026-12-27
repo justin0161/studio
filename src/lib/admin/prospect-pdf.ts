@@ -27,7 +27,7 @@ const hex = (h: string): RGB => {
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
 const C = {
-  brand: hex("#2563eb"), deep: hex("#0f1e45"), ink: hex("#0f172a"), ink2: hex("#475569"), ink3: hex("#7c7889"),
+  brand: hex("#6c47ff"), deep: hex("#0f1e45"), ink: hex("#0f172a"), ink2: hex("#475569"), ink3: hex("#7c7889"),
   line: hex("#e7e5ee"), soft: hex("#eff5ff"), white: rgb(1, 1, 1), good: hex("#15803d"), goodSoft: hex("#e8f7ee"),
   warn: hex("#c2410c"), warnSoft: hex("#fff1e6"), lilac: hex("#b9b0ff"),
 };
@@ -216,7 +216,7 @@ function team(c: Ctx, r: ProspectReport, o: PdfOptions) {
     const hs = row.map((hlp) => 70 + hlp.points.reduce((s, pt) => s + height(pt, c.reg, 9.5, cw - 40) + 4, 0));
     const h = Math.max(...hs);
     row.forEach((hlp, i) => {
-      const t = o.team[hlp.id] ?? { name: hlp.id, title: "", color: "#2563eb" };
+      const t = o.team[hlp.id] ?? { name: hlp.id, title: "", color: "#6c47ff" };
       const x = M + i * (cw + gap);
       const needed = r.checks.some((ch) => !ch.ok && ch.helper === hlp.id);
       p.drawRectangle({ x, y: y - h, width: cw, height: h, color: needed ? C.soft : C.white, borderColor: C.line, borderWidth: 0.7 });

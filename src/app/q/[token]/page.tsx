@@ -18,7 +18,7 @@ type Quote = {
   business: { name: string; logoUrl: string; color: string; phone: string; email: string; slug: string | null };
   pay: { link: string; accountName: string; sortCode: string; accountNumber: string; terms: string };
 };
-const safeColor = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2563eb");
+const safeColor = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#6c47ff");
 const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /** The customer's quote: the business, the price, and one tap to accept. No Maxxe account needed. */

@@ -96,14 +96,14 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
             </span>
             <h1 className="mt-7 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.6rem]">
               {m.name}, AI that {show.does}{" "}
-              <span aria-hidden className="inline-grid size-[.9em] place-items-center rounded-[.28em] bg-[#2563eb] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.7)]"><show.icon className="size-[.52em]" strokeWidth={2.4} /></span>
+              <span aria-hidden className="inline-grid size-[.9em] place-items-center rounded-[.28em] bg-[#6c47ff] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(108,71,255,.7)]"><show.icon className="size-[.52em]" strokeWidth={2.4} /></span>
             </h1>
             <p id="lede" className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#6b6b76]">{p.lede}</p>
             <div className="mt-8 w-full max-w-md rounded-[28px] border border-black/[.09] bg-white p-4 shadow-[0_24px_60px_-40px_rgba(15,23,42,.35)] sm:p-5">
-              <a href={start} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] text-[17px] font-semibold text-white transition hover:bg-[#1d4ed8]">{caspa ? "Start free" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
+              <a href={start} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#6c47ff] text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">{caspa ? "Start free" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
               <p className="mt-3 text-[13px] text-[#8b8b96]">{caspa ? "Free plan, no card needed." : `Comes with the ${AI_TEAM_PLAN} plan. Start with a free website, no card needed.`}</p>
             </div>
-            <a href="#see" className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#2563eb] hover:underline">{`See ${m.name} at work`}<ArrowDown className="size-4" /></a>
+            <a href="#see" className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#6c47ff] hover:underline">{`See ${m.name} at work`}<ArrowDown className="size-4" /></a>
           </div>
         </section>
 
@@ -128,7 +128,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
             <ol className="mt-10 grid gap-4 text-start md:grid-cols-3">
               {p.steps.map((st, i) => (
                 <li key={st.title} className="rounded-[28px] bg-white p-6 ring-1 ring-black/[.05] sm:p-7">
-                  <span className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[14px] font-semibold text-white">{i + 1}</span>
+                  <span className="grid size-9 place-items-center rounded-full bg-[#6c47ff] text-[14px] font-semibold text-white">{i + 1}</span>
                   <h3 className="mt-5 text-[17.5px] font-semibold">{st.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-[#6b6b76]">{st.text}</p>
                 </li>
@@ -159,10 +159,10 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
                 {p.without.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-[#475569]"><Minus className="mt-0.5 size-4 shrink-0 text-[#a3a0b2]" strokeWidth={3} />{t}</li>)}
               </ul>
             </div>
-            <div className="rounded-3xl bg-white p-7 ring-1 ring-[#2563eb]/25 sm:p-9">
+            <div className="rounded-3xl bg-white p-7 ring-1 ring-[#6c47ff]/25 sm:p-9">
               <h2 className="text-[1.4rem] font-semibold tracking-[-0.02em]">{`With ${m.name}`}</h2>
               <ul className="mt-5 space-y-3.5">
-                {p.with.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-[#1f2937]"><Check className="mt-0.5 size-4 shrink-0 text-[#2563eb]" strokeWidth={3} />{t}</li>)}
+                {p.with.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-[#1f2937]"><Check className="mt-0.5 size-4 shrink-0 text-[#6c47ff]" strokeWidth={3} />{t}</li>)}
               </ul>
             </div>
           </div>
@@ -241,7 +241,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
         <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em] sm:text-[2rem]">Meet the rest of the team</h2>
-            <a href={hub} className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#1d4ed8] hover:underline">The whole AI team<ArrowRight className="size-4" /></a>
+            <a href={hub} className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#5a35e8] hover:underline">The whole AI team<ArrowRight className="size-4" /></a>
           </div>
           <ul className="emp-many mt-8 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-10">
             {others.map((o) => (

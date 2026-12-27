@@ -47,7 +47,7 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
           {TRADES.map(([label, slug]) => (
             <li key={label}>
               {slug
-                ? <a href={marketingHref(`/websites-for/${slug}`)} className="inline-block rounded-full bg-white px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.07] transition hover:text-[#2563eb] hover:ring-[#2563eb]/40">{label}</a>
+                ? <a href={marketingHref(`/websites-for/${slug}`)} className="inline-block rounded-full bg-white px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.07] transition hover:text-[#6c47ff] hover:ring-[#6c47ff]/40">{label}</a>
                 : <span className="inline-block rounded-full bg-white px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.07]">{label}</span>}
             </li>
           ))}
@@ -62,7 +62,7 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
           <section key={d.id} id={`meet-${d.id}`} aria-labelledby={`h-${d.id}`} className={`mt-12 scroll-mt-20 rounded-t-[40px] ${i % 2 ? "bg-[#f7f7f8]" : "bg-white"} sm:rounded-t-[56px]`}>
             <div className="mx-auto max-w-5xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
               <div className="mk-reveal mx-auto max-w-2xl text-center">
-                <p className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#2563eb]">
+                <p className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#6c47ff]">
                   <s.icon className="size-4" />{s.name}, {s.job}
                 </p>
                 <h2 id={`h-${d.id}`} className="mt-3 text-balance text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[2.5rem]">{d.heading}</h2>
@@ -72,7 +72,7 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
                 <ChatDemo demo={d} />
               </div>
               <p className="mt-8 text-center">
-                <a href={marketingHref(teamPath(d.id))} className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-medium shadow-[0_8px_30px_-14px_rgba(15,23,42,.3)] ring-1 ring-black/[.05] transition hover:text-[#2563eb]">
+                <a href={marketingHref(teamPath(d.id))} className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-[15px] font-medium shadow-[0_8px_30px_-14px_rgba(15,23,42,.3)] ring-1 ring-black/[.05] transition hover:text-[#6c47ff]">
                   Meet {s.name}<ArrowRight className="size-4" />
                 </a>
               </p>
@@ -84,7 +84,7 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
       <section className="bg-white">
         <div className="mx-auto max-w-2xl px-5 pb-24 text-center sm:px-8">
           <h2 className="text-balance text-[1.85rem] font-semibold tracking-[-0.03em] sm:text-[2.5rem]">Start with your website. The team is ready when you are.</h2>
-          <a href={startHref} className="mt-7 inline-flex h-14 items-center gap-2 rounded-full bg-[#2563eb] px-8 text-[17px] font-semibold text-white transition hover:bg-[#1d4ed8]">Build my free website<ArrowRight className="size-4" /></a>
+          <a href={startHref} className="mt-7 inline-flex h-14 items-center gap-2 rounded-full bg-[#6c47ff] px-8 text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">Build my free website<ArrowRight className="size-4" /></a>
           <p className="mt-3 text-[13px] text-[#8b8b96]">Free to start · No card needed</p>
         </div>
       </section>

@@ -93,7 +93,7 @@ export function RewardsView(props: Props) {
         <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-5">
             <div className="relative size-20 shrink-0 sm:size-24">
-              <div aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#bfd6fe,#bfd4fd,#2563eb,#bfd6fe)] p-[3px] motion-safe:animate-[spin_8s_linear_infinite]"><div className="size-full rounded-full bg-[#100e29]" /></div>
+              <div aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#bfd6fe,#bfd4fd,#6c47ff,#bfd6fe)] p-[3px] motion-safe:animate-[spin_8s_linear_infinite]"><div className="size-full rounded-full bg-[#100e29]" /></div>
               <GhostCharacter mood="happy" look={{ x: 0, y: 0 }} className="absolute inset-2.5 size-[calc(100%-1.25rem)] motion-safe:animate-[helper-float_3.6s_ease-in-out_infinite]" />
             </div>
             <div className="relative">
@@ -125,12 +125,12 @@ export function RewardsView(props: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p className="text-[14.5px] font-semibold">{w.title}</p>
-                      <span className="rounded-full bg-[#f0f5ff] px-2 py-0.5 text-[11.5px] font-bold text-[#2563eb] dark:bg-[#14204a] dark:text-[#c3d6fb]">{w.points}</span>
+                      <span className="rounded-full bg-[#f0f5ff] px-2 py-0.5 text-[11.5px] font-bold text-[#6c47ff] dark:bg-[#14204a] dark:text-[#c3d6fb]">{w.points}</span>
                     </div>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-ink-3">{w.text}</p>
                     {w.progress && (
                       <div className="mt-2.5 flex items-center gap-2.5">
-                        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-[#2563eb]" style={{ width: `${(w.progress[0] / w.progress[1]) * 100}%` }} /></div>
+                        <div className="h-1.5 w-40 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-[#6c47ff]" style={{ width: `${(w.progress[0] / w.progress[1]) * 100}%` }} /></div>
                         <span className="text-[11.5px] tabular-nums text-ink-3">{w.progress[0]} of {w.progress[1]}</span>
                       </div>
                     )}
@@ -183,7 +183,7 @@ export function RewardsView(props: Props) {
                         <p className="truncate text-[13.5px] font-medium">{e.note || e.kind}</p>
                         <p className="text-[11.5px] text-ink-3">{new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
                       </div>
-                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#2563eb] dark:text-[#b8cff9]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
+                      <span className={cn("shrink-0 text-[13.5px] font-semibold tabular-nums", e.points > 0 ? "text-[#6c47ff] dark:text-[#b8cff9]" : "text-ink-3")}>{e.points > 0 ? "+" : "−"}{fmtPoints(Math.abs(e.points))}</span>
                     </li>
                   ))}
                 </ul>
@@ -296,10 +296,10 @@ function RewardCard(props: {
     });
   };
   return (
-    <Card className={cn("p-4", props.featured && "relative overflow-hidden ring-2 ring-[#2563eb]/25 dark:ring-[#b8cff9]/25")}>
+    <Card className={cn("p-4", props.featured && "relative overflow-hidden ring-2 ring-[#6c47ff]/25 dark:ring-[#b8cff9]/25")}>
       {props.featured && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f0f5ff] to-transparent dark:from-[#14204a]/60" />}
       <div className="relative flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eceaf8] to-[#eeedf9] text-[#2563eb] dark:from-[#201b4d] dark:to-[#211d4b] dark:text-[#c3d6fb]"><props.icon className="size-5" /></span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eceaf8] to-[#eeedf9] text-[#6c47ff] dark:from-[#201b4d] dark:to-[#211d4b] dark:text-[#c3d6fb]"><props.icon className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold">{props.title}</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-3">{props.text}</p>
@@ -310,7 +310,7 @@ function RewardCard(props: {
       {error && <p role="alert" className="mt-3 text-[12.5px] text-bad">{error}</p>}
       {ok && <p className="mt-3 text-[12.5px] font-medium text-good">{props.doneText ?? "Unlocked! It’s ready to use."}</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[13px] font-bold tabular-nums text-[#2563eb] dark:text-[#b8cff9]">{fmtPoints(props.cost)} points</span>
+        <span className="text-[13px] font-bold tabular-nums text-[#6c47ff] dark:text-[#b8cff9]">{fmtPoints(props.cost)} points</span>
         <Button size="sm" variant="accent" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : null}{props.maxed ? (props.maxedLabel ?? "Limit reached") : short ? `${fmtPoints(props.cost - props.balance)} to go` : "Unlock"}
         </Button>

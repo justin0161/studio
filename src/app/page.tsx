@@ -86,7 +86,7 @@ const APP_ORDER = ["bookings", "whatsapp", "reviews", "blog", "contacts", "seo",
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
   return (
-    <form action={appHref("/app")} method="get" className={`group relative flex w-full max-w-xl items-center md:max-w-[52rem] gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(37,99,235,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(23,37,84,.45)] focus-within:shadow-[0_0_0_2px_#2563eb,0_24px_60px_-24px_rgba(23,37,84,.45)]"}`}>
+    <form action={appHref("/app")} method="get" className={`group relative flex w-full max-w-xl items-center md:max-w-[52rem] gap-2 rounded-2xl bg-white p-2 ${cta ? "flex-wrap sm:flex-nowrap" : ""} ${dark ? "shadow-[0_0_0_1px_rgba(255,255,255,.1),0_30px_80px_-20px_rgba(108,71,255,.6)]" : "shadow-[0_0_0_1px_rgba(19,16,41,.08),0_24px_60px_-24px_rgba(23,37,84,.45)] focus-within:shadow-[0_0_0_2px_#6c47ff,0_24px_60px_-24px_rgba(23,37,84,.45)]"}`}>
       <input type="hidden" name="new" value="1" />
       <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
       <label htmlFor={id} className="sr-only">Describe your business</label>
@@ -139,7 +139,7 @@ export default async function Home() {
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#2563eb] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#6c47ff] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#5a35e8]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
@@ -176,7 +176,7 @@ export default async function Home() {
               { icon: Globe, step: "3. Put it online", text: "Change anything you like, then publish it free on your own web address." },
             ].map(({ icon: Icon, step, text }) => (
               <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(23,37,84,.35)]">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3ff] text-[#1d4ed8]"><Icon className="size-5" /></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3ff] text-[#5a35e8]"><Icon className="size-5" /></span>
                 <span><span className="block text-[15.5px] font-semibold">{step}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#475569]">{text}</span></span>
               </li>
             ))}
@@ -302,11 +302,11 @@ export default async function Home() {
       {/* ------------------------------------------------------------ learn */}
       {LEARN_ON && <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#0f172a] ring-1 ring-[#1d4ed8]/10 sm:p-12 lg:p-14">
-            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#2563eb]/10 blur-3xl" />
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#0f172a] ring-1 ring-[#5a35e8]/10 sm:p-12 lg:p-14">
+            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#6c47ff]/10 blur-3xl" />
             <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
               <div>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#1d4ed8] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#5a35e8] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
                 <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
                 <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#475569]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
@@ -342,7 +342,7 @@ export default async function Home() {
               const hot = p.id === FEATURED_PLAN;
               const custom = Boolean(p.custom_pricing);
               return (
-                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(37,99,235,.7)] md:-my-4 md:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
+                <div key={p.id} className={`relative flex flex-col rounded-[24px] p-7 ${hot ? "bg-[#0d0c16] text-white shadow-[0_30px_80px_-30px_rgba(108,71,255,.7)] md:-my-4 md:py-11" : "bg-white ring-1 ring-black/[.05]"}`}>
                   {hot && <span className="absolute start-7 -top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f172a]">Best for most businesses</span>}
                   <p className="font-semibold">{p.name}</p>
                   {PLAN_FOR[p.id] && <p className={`mt-1 text-[13.5px] ${hot ? "text-white/60" : "text-ink-3"}`}>{PLAN_FOR[p.id]}</p>}

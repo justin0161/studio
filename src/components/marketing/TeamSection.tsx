@@ -19,14 +19,14 @@ export function HeroTeam() {
     <a href="#team" className="group emp-many mx-auto mt-12 block max-w-5xl sm:mt-24" aria-label="Meet your AI team">
       <div className="relative">
         {/* a soft stage for them to float above */}
-        <div aria-hidden className="absolute inset-x-[4%] bottom-1 h-14 rounded-[50%] bg-[radial-gradient(closest-side,rgba(37,99,235,.2),transparent)]" />
+        <div aria-hidden className="absolute inset-x-[4%] bottom-1 h-14 rounded-[50%] bg-[radial-gradient(closest-side,rgba(108,71,255,.2),transparent)]" />
         <ul className="relative flex items-end justify-center gap-0.5 sm:gap-4">
           {LINE_UP.map((m, i) => {
             const caspa = m.id === "caspa";
             return (
               <li key={m.id} className={`emp-host relative flex min-w-0 flex-col items-center sm:flex-none ${caspa ? "flex-[1.6]" : "flex-1"}`} style={{ transform: `translateY(${LIFT[i]}px)` }}>
                 {caspa && (
-                  <span className="absolute -top-9 start-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-3.5 py-1.5 text-[14px] font-semibold text-[#1d4ed8] shadow-[0_10px_30px_-12px_rgba(23,37,84,.5)] ring-1 ring-[#2563eb]/15 sm:block rtl:translate-x-1/2">
+                  <span className="absolute -top-9 start-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-3.5 py-1.5 text-[14px] font-semibold text-[#5a35e8] shadow-[0_10px_30px_-12px_rgba(23,37,84,.5)] ring-1 ring-[#6c47ff]/15 sm:block rtl:translate-x-1/2">
                     {`\u201c${m.catchphrase}\u201d`}
                   </span>
                 )}
@@ -60,7 +60,7 @@ export function HeroJobs() {
       </ul>
       <p className="mt-4 text-center text-[13px] leading-relaxed text-[#64748b]">
         {`The AI team comes with the ${AI_TEAM_PLAN} plan. Morgan answers your questions on every plan. AI can make mistakes, so you always check before anything goes out.`}{" "}
-        <a href="#pricing" className="font-semibold text-[#1d4ed8] underline decoration-[#2563eb]/30 underline-offset-4">See pricing</a>
+        <a href="#pricing" className="font-semibold text-[#5a35e8] underline decoration-[#6c47ff]/30 underline-offset-4">See pricing</a>
       </p>
     </div>
   );
@@ -70,7 +70,7 @@ export function HeroJobs() {
 export function TeamSection() {
   return (
     <section id="team" className="relative scroll-mt-24 overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] py-24 text-white sm:py-32">
-      <div aria-hidden className="pointer-events-none absolute -end-32 top-10 size-[28rem] rounded-full bg-[#2563eb]/35 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -end-32 top-10 size-[28rem] rounded-full bg-[#6c47ff]/35 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -start-24 bottom-0 size-96 rounded-full bg-[#db2777]/20 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-3xl text-center">
@@ -85,7 +85,7 @@ export function TeamSection() {
 
         {/* Morgan, the manager */}
         <div className="relative mx-auto mt-14 grid max-w-5xl items-center gap-6 overflow-hidden rounded-[32px] bg-white/[.06] p-6 ring-1 ring-white/10 backdrop-blur sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-10">
-          <div aria-hidden className="pointer-events-none absolute -start-20 -top-20 size-80 rounded-full bg-[#2563eb]/40 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -start-20 -top-20 size-80 rounded-full bg-[#6c47ff]/40 blur-3xl" />
           <EmployeeAvatar id="caspa" className="relative mx-auto size-48 sm:size-60" />
           <div className="relative text-center sm:text-start">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#a9c6ff]">{CASPA.title} · {CASPA.nickname}</p>

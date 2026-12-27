@@ -8,11 +8,11 @@ const ICONS: Record<string, LucideIcon> = {
 
 // Written out in full so Tailwind sees every class.
 const TONES: Record<string, { className: string }> = {
-  violet: { className: "from-blue-500 to-slate-600" }, sky: { className: "from-sky-500 to-blue-500" }, fuchsia: { className: "from-blue-400 to-blue-700" },
+  violet: { className: "from-violet-500 to-slate-600" }, sky: { className: "from-sky-500 to-violet-500" }, fuchsia: { className: "from-violet-400 to-violet-700" },
   rose: { className: "from-rose-500 to-orange-500" }, amber: { className: "from-amber-500 to-orange-500" }, emerald: { className: "from-emerald-500 to-teal-500" },
-  cyan: { className: "from-cyan-500 to-sky-500" }, teal: { className: "from-blue-500 to-emerald-500" }, blue: { className: "from-blue-500 to-blue-500" },
-  orange: { className: "from-orange-500 to-amber-600" }, indigo: { className: "from-blue-500 to-blue-600" }, lime: { className: "from-lime-500 to-emerald-500" },
-  purple: { className: "from-slate-600 to-blue-600" },
+  cyan: { className: "from-cyan-500 to-sky-500" }, teal: { className: "from-violet-500 to-emerald-500" }, blue: { className: "from-violet-500 to-violet-500" },
+  orange: { className: "from-orange-500 to-amber-600" }, indigo: { className: "from-violet-500 to-violet-600" }, lime: { className: "from-lime-500 to-emerald-500" },
+  purple: { className: "from-slate-600 to-violet-600" },
 };
 
 export function CourseIcon({ icon, tone, className }: { icon: string; tone: string; className?: string }) {

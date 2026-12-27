@@ -39,7 +39,7 @@ export default function ToolsIndex() {
       <MarketingHeader section={{ label: "Free tools", href: marketingHref("/tools") }} />
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
-          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#1d4ed8]"><Rocket className="size-4" />Free tools · No sign-up</p>
+          <p className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#5a35e8]"><Rocket className="size-4" />Free tools · No sign-up</p>
           <h1 className="mt-4 max-w-3xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] text-balance sm:text-[3.6rem]">Free AI Business Launch Centre</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#475569]">Everything you need to start a business, in order: find an idea, name it, build a brand, get online and get found. Every tool is free, works on your phone and links to the next step.</p>
           <div className="mt-8 flex flex-wrap gap-3">

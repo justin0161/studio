@@ -87,7 +87,7 @@ function Globe({ data }: { data: LiveSnapshot | null }) {
 
   return (
     <div ref={wrap} className="relative aspect-square w-full">
-      <div aria-hidden className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,.35),transparent)] blur-2xl" />
+      <div aria-hidden className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(143,117,255,.35),transparent)] blur-2xl" />
       <canvas ref={canvas} role="img" aria-label="A globe showing where your visitors are" className="relative size-full cursor-grab touch-pan-y opacity-0 transition-opacity duration-1000" style={{ width: size || undefined, height: size || undefined }} />
     </div>
   );
@@ -121,7 +121,7 @@ export function LiveGlobe({ siteId, live, initial }: { siteId: string; live: boo
 
   return (
     <section aria-label="Live visitors" className="relative overflow-hidden rounded-[26px] bg-[#070b1a] text-white shadow-[0_30px_60px_-30px_rgba(15,23,42,.7)] ring-1 ring-white/10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_40%,rgba(37,99,235,.28),transparent_70%),radial-gradient(50%_50%_at_0%_100%,rgba(124,58,237,.2),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_85%_40%,rgba(108,71,255,.28),transparent_70%),radial-gradient(50%_50%_at_0%_100%,rgba(124,58,237,.2),transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_right,#000,transparent_60%)]" />
       <div className="relative grid min-h-[440px] items-center gap-2 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -162,7 +162,7 @@ export function LiveGlobe({ siteId, live, initial }: { siteId: string; live: boo
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-white/55">
             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]" />Online now</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#60a5fa]" />{data?.todayVisitors ? `${data.todayVisitors} today${places ? ` · ${places} ${places === 1 ? "place" : "places"}` : ""}` : "Earlier today"}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#a594ff]" />{data?.todayVisitors ? `${data.todayVisitors} today${places ? ` · ${places} ${places === 1 ? "place" : "places"}` : ""}` : "Earlier today"}</span>
           </div>
         </div>
         <div className="mx-auto -mb-24 w-full max-w-[440px] md:-my-16 md:-me-20 md:w-[calc(100%+5rem)] md:max-w-none">

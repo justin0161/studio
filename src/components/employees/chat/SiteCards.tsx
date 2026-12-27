@@ -16,7 +16,7 @@ const address = (slug: string) => (slug ? `${slug}.${SITES_DOMAIN}` : "your-webs
 /* ------------------------------------------------------------------ a little burst of sparkles */
 
 function Burst({ n = 18 }: { n?: number }) {
-  const colours = ["#2563eb", "#60a5fa", "#f59e0b", "#ec4899", "#10b981", "#a855f7"];
+  const colours = ["#6c47ff", "#a594ff", "#f59e0b", "#ec4899", "#10b981", "#a855f7"];
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-visible">
       {Array.from({ length: n }, (_, i) => {
@@ -87,7 +87,7 @@ function SiteButtons({ siteId, act, extra }: { siteId: string; act: ChatAct; ext
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       <button type="button" disabled={busy} onClick={async () => { setBusy(true); await act("publish", { siteId }); setBusy(false); }}
-        className={cn(btn, "bg-accent text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.7)] hover:bg-accent-strong")}><Rocket className="size-4" />{busy ? "Publishing…" : "Publish"}</button>
+        className={cn(btn, "bg-accent text-white shadow-[0_8px_20px_-8px_rgba(108,71,255,.7)] hover:bg-accent-strong")}><Rocket className="size-4" />{busy ? "Publishing…" : "Publish"}</button>
       <Link href={`/app/edit/${siteId}`} className={cn(btn, "bg-soft text-ink hover:bg-black/[.06]")}><PenLine className="size-4" />Edit it myself</Link>
       {extra}
       <Link href="/app/website" className={cn(btn, "bg-soft text-ink hover:bg-black/[.06]")}><Globe className="size-4" />Dashboard</Link>
@@ -177,13 +177,13 @@ export function BuildCard({ card, msgId, act }: { card: Extract<ChatCard, { type
 
   const pct = Math.round(((step + (working ? 0.5 : 1)) / STEPS.length) * 100);
   return (
-    <div className="w-full overflow-hidden rounded-[22px] bg-gradient-to-br from-[#eff5ff] via-panel to-[#f5f0ff] p-4 ring-1 ring-[#2563eb]/15 dark:from-[#0f1a33] dark:to-[#1a1233] sm:p-5" role="status" aria-label="Building your website">
+    <div className="w-full overflow-hidden rounded-[22px] bg-gradient-to-br from-[#eff5ff] via-panel to-[#f5f0ff] p-4 ring-1 ring-[#6c47ff]/15 dark:from-[#0f1a33] dark:to-[#1a1233] sm:p-5" role="status" aria-label="Building your website">
       <div className="flex items-center gap-3">
         <EmployeeAvatar id="maxxe" mood="working" className="size-14 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-bold">Building your website…</p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/[.06] dark:bg-white/10">
-            <div className="chat-bar h-full rounded-full bg-gradient-to-r from-[#2563eb] via-[#8b5cf6] to-[#ec4899] transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
+            <div className="chat-bar h-full rounded-full bg-gradient-to-r from-[#6c47ff] via-[#8b5cf6] to-[#ec4899] transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
           </div>
         </div>
       </div>
@@ -203,7 +203,7 @@ export function BuildCard({ card, msgId, act }: { card: Extract<ChatCard, { type
           <div className="flex items-center gap-1 border-b border-line px-2.5 py-1.5">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 rounded-full bg-line" />)}<span className="ms-2 h-2 flex-1 rounded-full bg-soft" /></div>
           <div className="space-y-2 p-2.5">
             <div className={cn("flex items-center justify-between transition-all duration-500", step >= 1 ? "opacity-100" : "opacity-0")}><span className="h-2 w-12 rounded-full bg-accent/60" /><span className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-6 rounded-full bg-soft" />)}</span></div>
-            <div className={cn("chat-shimmer relative h-20 overflow-hidden rounded-lg transition-all duration-700", step >= 2 ? "scale-100 opacity-100" : "scale-95 opacity-0")} style={{ background: "linear-gradient(135deg, #2563eb, #8b5cf6)" }}>
+            <div className={cn("chat-shimmer relative h-20 overflow-hidden rounded-lg transition-all duration-700", step >= 2 ? "scale-100 opacity-100" : "scale-95 opacity-0")} style={{ background: "linear-gradient(135deg, #6c47ff, #8b5cf6)" }}>
               <span className="absolute left-3 top-4 h-2.5 w-28 rounded-full bg-white/80" /><span className="absolute left-3 top-8 h-1.5 w-20 rounded-full bg-white/55" />
               <span className="absolute bottom-3 left-3 h-4 w-14 rounded-full bg-white" />
             </div>
@@ -264,7 +264,7 @@ export function WorkingCard({ what }: { what: "edit" | "look" | "show" | "create
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((n) => Math.min(lines.length - 1, n + 1)), 1600); return () => clearInterval(t); }, [lines.length]);
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-[20px] rounded-bl-md bg-gradient-to-r from-[#eff5ff] to-panel px-3 py-2.5 ring-1 ring-[#2563eb]/15 dark:from-[#0f1a33]" role="status">
+    <div className="mt-3 flex items-center gap-3 rounded-[20px] rounded-bl-md bg-gradient-to-r from-[#eff5ff] to-panel px-3 py-2.5 ring-1 ring-[#6c47ff]/15 dark:from-[#0f1a33]" role="status">
       <EmployeeAvatar id="maxxe" mood="working" className="size-10 shrink-0" />
       <div className="min-w-0">
         <p key={i} className="animate-fade-up text-[14px] font-semibold">{lines[i]}…</p>

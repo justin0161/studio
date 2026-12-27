@@ -81,10 +81,10 @@ export default function AiTeamPage() {
           <h1 className="mt-10 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.6rem]">Your AI team, ready to work for your business</h1>
           <p id="lede" className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[#6b6b76]">Eleven AI employees, each with one job. Maxxe builds your website, and the rest of the team takes bookings, gets reviews, sends quotes, writes posts and emails and gets you found on Google. You check everything before it goes out.</p>
           <div className="mx-auto mt-8 w-full max-w-md rounded-[28px] border border-black/[.09] bg-white p-4 shadow-[0_24px_60px_-40px_rgba(15,23,42,.35)] sm:p-5">
-            <a href={start} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] text-[17px] font-semibold text-white transition hover:bg-[#1d4ed8]">Build my free website<ArrowRight className="size-4" /></a>
+            <a href={start} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#6c47ff] text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">Build my free website<ArrowRight className="size-4" /></a>
             <p className="mt-3 text-[13px] text-[#8b8b96]">{`Free to start. The AI team comes with the ${AI_TEAM_PLAN} plan.`}</p>
           </div>
-          <a href="#team" className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#2563eb] hover:underline">Who does what<ArrowDown className="size-4" /></a>
+          <a href="#team" className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#6c47ff] hover:underline">Who does what<ArrowDown className="size-4" /></a>
         </section>
 
         {/* ---------------------------------------------------------------- every teammate */}
@@ -101,7 +101,7 @@ export default function AiTeamPage() {
                   <li key={m.id}>
                     <a href={marketingHref(teamPath(m.id))} className="group flex h-full flex-col items-center rounded-[28px] bg-[#f7f7f8] px-6 pb-6 pt-10 text-center ring-1 ring-black/[.04] transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_30px_60px_-34px_rgba(15,23,42,.45)]">
                       <TeamBadge id={m.id} className="text-[76px] transition duration-300 group-hover:scale-105" />
-                      <p className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2563eb]"><m.icon className="size-3.5" />{m.job}</p>
+                      <p className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6c47ff]"><m.icon className="size-3.5" />{m.job}</p>
                       <h3 className="mt-1 text-[22px] font-semibold tracking-tight">{m.name}</h3>
                       <p className="mt-2 text-[15px] leading-snug text-[#6b6b76]">{d.heading}</p>
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[14.5px] font-semibold">{`Meet ${m.name}`}<ArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:-scale-x-100" /></span>
@@ -116,7 +116,7 @@ export default function AiTeamPage() {
               {TRADES.map(([label, slug]) => (
                 <li key={label}>
                   {slug
-                    ? <a href={marketingHref(`/websites-for/${slug}`)} className="inline-block rounded-full bg-[#f7f7f8] px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.06] transition hover:text-[#2563eb] hover:ring-[#2563eb]/40">{label}</a>
+                    ? <a href={marketingHref(`/websites-for/${slug}`)} className="inline-block rounded-full bg-[#f7f7f8] px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.06] transition hover:text-[#6c47ff] hover:ring-[#6c47ff]/40">{label}</a>
                     : <span className="inline-block rounded-full bg-[#f7f7f8] px-3.5 py-1.5 text-[14px] text-[#374151] ring-1 ring-black/[.06]">{label}</span>}
                 </li>
               ))}
@@ -145,7 +145,7 @@ export default function AiTeamPage() {
             <ol className="mt-10 grid gap-4 text-start md:grid-cols-3">
               {STEPS.map((st, i) => (
                 <li key={st.title} className="rounded-[28px] bg-[#f7f7f8] p-6 sm:p-7">
-                  <span className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[14px] font-semibold text-white">{i + 1}</span>
+                  <span className="grid size-9 place-items-center rounded-full bg-[#6c47ff] text-[14px] font-semibold text-white">{i + 1}</span>
                   <h3 className="mt-5 text-[17.5px] font-semibold">{st.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-[#6b6b76]">{st.text}</p>
                 </li>

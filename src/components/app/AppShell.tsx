@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { type SidebarInstall } from "./SidebarApps";
-import { SidebarStaffList, staffOpen } from "./SidebarStaff";
+import { SidebarStaffList, TeamPicker, staffOpen } from "./SidebarStaff";
 import { MoreSheet } from "./MoreSheet";
 import { STAFF, staffHref } from "@/lib/employees/staff";
 import { CustomGhost } from "@/components/employees/CustomGhost";
@@ -199,7 +199,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px] opacity-60 grayscale" /></Link>
       {!ONE_WEBSITE && props.sites.length > 0 && <div className="mb-1"><SitePicker compact sites={props.sites} currentId={props.currentSiteId} /></div>}
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -310,12 +310,12 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
   );
 }
 
-/** The app's name at the top: the M and "Maxxe". */
+/** The app's name at the top: a quiet grey M and "Maxxe". */
 function StudioLockup({ mark = true }: { mark?: boolean }) {
   return (
     <span dir="ltr" className="inline-flex items-center gap-2 whitespace-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
-      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-7 select-none object-contain" />}
+      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-6 select-none object-contain opacity-60 grayscale" />}
       <span className="text-[18px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>
     </span>
   );
@@ -328,8 +328,8 @@ function ChatButton({ item, active, onNavigate }: { item: NavItem; active: boole
     <Link href={item.href} onClick={(e) => { onNavigate?.(); if (!active) { e.preventDefault(); openMaxxe(); } }} aria-current={active ? "page" : undefined}
       className={cn("group emp-host relative mb-2 flex items-center gap-2.5 overflow-hidden rounded-2xl py-1.5 ps-1.5 pe-3 ring-1 transition duration-200",
         active
-          ? "bg-[linear-gradient(135deg,var(--accent-soft),var(--panel)_75%)] ring-accent/35 shadow-[0_8px_22px_-14px_rgba(37,99,235,.55)]"
-          : "bg-panel ring-line shadow-card hover:-translate-y-px hover:ring-accent/35 hover:shadow-[0_10px_26px_-14px_rgba(37,99,235,.5)]")}>
+          ? "bg-[linear-gradient(135deg,var(--accent-soft),var(--panel)_75%)] ring-accent/35 shadow-[0_8px_22px_-14px_rgba(108,71,255,.55)]"
+          : "bg-panel ring-line shadow-card hover:-translate-y-px hover:ring-accent/35 hover:shadow-[0_10px_26px_-14px_rgba(108,71,255,.5)]")}>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[radial-gradient(circle_at_50%_35%,var(--panel),var(--accent-soft))]">
         <EmployeeAvatar id="maxxe" className="size-10" />
       </span>
@@ -393,7 +393,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       {/* The website you're working on stays pinned at the top; only the menu scrolls. */}
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
-        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup mark={false} /></Link>
+        <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup /></Link>
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -456,8 +456,11 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
             })}
           </ul>
         )}
-        {/* Chat with Maxxe sits at the bottom, always in reach, just above the plan. */}
-        {chat && <div className="mt-2"><ChatButton item={chat} active={isActive(path, chat.match, chat.exclude)} onNavigate={onNavigate} /></div>}
+        {/* The AI team sits at the bottom, always in reach, just above the plan. */}
+        {/* Phones keep the Maxxe button (they also have the Maxxe tab); computers get the whole team to pick from. */}
+        {chat && (props.mobile
+          ? <div className="mt-2"><ChatButton item={chat} active={isActive(path, chat.match, chat.exclude)} onNavigate={onNavigate} /></div>
+          : <div className="mt-2"><TeamPicker path={path} working={working} onMaxxe={openMaxxe} onNavigate={onNavigate} /></div>)}
         <Link href="/app/billing" onClick={onNavigate} className="group mt-1.5 block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
           <div className="flex items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
@@ -656,7 +659,7 @@ export function AppShell(props: Props) {
         {/* The editor has its own header (with a back button), so phones get the whole screen for the page. */}
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
-        <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><StudioLockup mark={false} /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
+        <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><StudioLockup /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
         <div className="ms-auto flex shrink-0 items-center gap-1.5">
           {/* No website picker up here on phones: switch websites from the side menu. */}
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}

@@ -311,7 +311,7 @@ function TeamChatInner(props: Props) {
                 disabled={!props.canEdit} placeholder={!props.canEdit ? "You have view-only access" : thread.length ? `Message ${m.name}…` : face.placeholder}
                 className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[16px] leading-snug outline-none placeholder:text-ink-3" />
               <button type="submit" disabled={!text.trim() || busy || !props.canEdit} aria-label="Send"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,.7)] transition hover:bg-accent-strong active:scale-95 disabled:bg-ink/15 disabled:shadow-none">
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_6px_16px_-6px_rgba(108,71,255,.7)] transition hover:bg-accent-strong active:scale-95 disabled:bg-ink/15 disabled:shadow-none">
                 <ArrowUp className="size-5" strokeWidth={2.4} />
               </button>
             </form>
@@ -441,7 +441,7 @@ function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatM
                     {/* eslint-disable-next-line @next/next/no-img-element -- the owner's own photo */}
                     {pic && <img src={pic} alt="" className="mb-1.5 ms-auto block max-h-48 max-w-[16rem] rounded-[18px] object-cover shadow-card ring-1 ring-line" />}
                     {words && (
-                      <p className={cn("whitespace-pre-line break-words text-[15.5px] leading-relaxed", mine ? "rounded-[22px] rounded-br-lg bg-accent px-4 py-2.5 text-white shadow-[0_6px_18px_-10px_rgba(37,99,235,.6)]" : "w-fit max-w-full rounded-[22px] rounded-tl-lg bg-soft px-4 py-3 text-ink")}>
+                      <p className={cn("whitespace-pre-line break-words text-[15.5px] leading-relaxed", mine ? "rounded-[22px] rounded-br-lg bg-accent px-4 py-2.5 text-white shadow-[0_6px_18px_-10px_rgba(108,71,255,.6)]" : "w-fit max-w-full rounded-[22px] rounded-tl-lg bg-soft px-4 py-3 text-ink")}>
                         <Rich text={words} />
                       </p>
                     )}

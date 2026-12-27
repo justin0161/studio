@@ -29,7 +29,7 @@ export function DemoPhone({ children }: { children: React.ReactNode }) {
 function AppBar() {
   return (
     <span className="flex h-[15cqw] shrink-0 items-end justify-between border-b border-[#e9eaef] bg-white px-[5cqw] pb-[3cqw] text-[4.2cqw] font-semibold">
-      <Menu className="size-[5cqw]" strokeWidth={2} />Maxxe<span className="size-[6.5cqw] rounded-full bg-[#2563eb]" />
+      <Menu className="size-[5cqw]" strokeWidth={2} />Maxxe<span className="size-[6.5cqw] rounded-full bg-[#6c47ff]" />
     </span>
   );
 }
@@ -47,7 +47,7 @@ function Msg({ k, children, me }: { k: string; children: React.ReactNode; me?: b
 
 const bubble = "inline-block rounded-[4.5cqw] px-[4cqw] py-[2.6cqw]";
 const maxxe = `${bubble} rounded-bl-[1.5cqw] bg-[#f1f2f6]`;
-const mine = `${bubble} rounded-br-[1.5cqw] bg-[#2563eb] text-white`;
+const mine = `${bubble} rounded-br-[1.5cqw] bg-[#6c47ff] text-white`;
 
 /** Screen 1: the chat. Maxxe asks the website's name, then builds it right there. */
 export function ChatScreen() {
@@ -72,7 +72,7 @@ export function ChatScreen() {
         <Msg k="dots2"><Dots /></Msg>
         <Msg k="build">
           <span className={`${maxxe} block`}>
-            <span className="flex items-center gap-[1.5cqw] font-semibold text-[#2563eb]"><Sparkles className="size-[3.8cqw]" />Building {NAME}…</span>
+            <span className="flex items-center gap-[1.5cqw] font-semibold text-[#6c47ff]"><Sparkles className="size-[3.8cqw]" />Building {NAME}…</span>
             {steps.map((s, i) => (
               <span key={s} className={`demo-tick demo-tick-${i + 1} mt-[1.6cqw] flex items-center gap-[1.8cqw] text-[3.4cqw]`}>
                 <span className="grid size-[4cqw] place-items-center rounded-full bg-[#10b981] text-white"><Check className="size-[2.6cqw]" strokeWidth={3.5} /></span>{s}
@@ -87,7 +87,7 @@ export function ChatScreen() {
             <img src="/home/build-site.webp" alt="" width={390} height={1150} loading="lazy" decoding="async" className="block h-[34cqw] w-full object-cover object-top" />
           </span>
           <span className="mt-[2cqw] flex gap-[1.8cqw] text-[3.2cqw] font-semibold">
-            <span className="inline-flex items-center gap-[1.2cqw] rounded-full bg-[#2563eb] px-[3cqw] py-[1.6cqw] text-white"><Rocket className="size-[3.4cqw]" />Publish</span>
+            <span className="inline-flex items-center gap-[1.2cqw] rounded-full bg-[#6c47ff] px-[3cqw] py-[1.6cqw] text-white"><Rocket className="size-[3.4cqw]" />Publish</span>
             <span className="inline-flex items-center gap-[1.2cqw] rounded-full bg-[#f1f2f6] px-[3cqw] py-[1.6cqw]"><Pencil className="size-[3.2cqw]" />Edit it myself</span>
           </span>
         </Msg>
@@ -96,7 +96,7 @@ export function ChatScreen() {
         <span className="min-w-0 flex-1 truncate text-[#9aa0ae]"><span className="demo-ph-a">Message Maxxe</span></span>
         <Typed k="a1" text={DEMO_ASK} />
         <Typed k="a2" text={NAME} />
-        <span className="demo-send-a relative z-10 grid size-[10cqw] shrink-0 place-items-center rounded-full bg-[#2563eb] text-white"><ArrowUp className="size-[4.5cqw]" strokeWidth={2.4} /></span>
+        <span className="demo-send-a relative z-10 grid size-[10cqw] shrink-0 place-items-center rounded-full bg-[#6c47ff] text-white"><ArrowUp className="size-[4.5cqw]" strokeWidth={2.4} /></span>
       </span>
     </span>
   );
@@ -114,7 +114,7 @@ function Dots() {
 function Typed({ k, text }: { k: "a1" | "a2" | "b"; text: string }) {
   const chars = [...text];
   return (
-    <span className={`demo-typing demo-typing-${k} absolute bottom-[-1px] left-[-1px] right-[11.5cqw] rounded-[6.5cqw] border border-[#2563eb]/50 bg-white px-[4.5cqw] py-[3.6cqw] text-[3.8cqw] leading-snug text-[#0b0d12] shadow-[0_2cqw_6cqw_-3cqw_rgba(37,99,235,.35)]`}>
+    <span className={`demo-typing demo-typing-${k} absolute bottom-[-1px] left-[-1px] right-[11.5cqw] rounded-[6.5cqw] border border-[#6c47ff]/50 bg-white px-[4.5cqw] py-[3.6cqw] text-[3.8cqw] leading-snug text-[#0b0d12] shadow-[0_2cqw_6cqw_-3cqw_rgba(108,71,255,.35)]`}>
       {chars.map((ch, i) => <span key={i} className={`demo-ch-${k}`} style={{ ["--i" as string]: i, ["--n" as string]: chars.length }}>{ch}</span>)}
     </span>
   );
@@ -133,8 +133,8 @@ export function BuildScreen() {
         {/* eslint-disable-next-line @next/next/no-img-element -- the website Maxxe built */}
         <img src="/home/build-site.webp" alt="" width={390} height={1150} loading="lazy" decoding="async" className="demo-scroll block w-full" />
       </span>
-      <span className="demo-scan pointer-events-none absolute inset-x-0 h-[16cqw] -translate-y-full bg-[linear-gradient(to_bottom,transparent,rgba(37,99,235,.18))]">
-        <span className="absolute inset-x-0 bottom-0 h-[.8cqw] bg-[#3b82f6] shadow-[0_0_4cqw_1cqw_rgba(59,130,246,.8)]" />
+      <span className="demo-scan pointer-events-none absolute inset-x-0 h-[16cqw] -translate-y-full bg-[linear-gradient(to_bottom,transparent,rgba(108,71,255,.18))]">
+        <span className="absolute inset-x-0 bottom-0 h-[.8cqw] bg-[#8f75ff] shadow-[0_0_4cqw_1cqw_rgba(143,117,255,.8)]" />
       </span>
     </span>
   );
@@ -162,14 +162,14 @@ export function ChangeScreen() {
         </span>
         <span className="demo-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-18deg] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)]" />
         <span className="demo-in-c absolute inset-x-[4cqw] bottom-[3cqw] flex items-center gap-[2.5cqw] rounded-[4cqw] bg-[#0b0d12] px-[3.5cqw] py-[2.8cqw] text-[3.5cqw] font-medium text-white shadow-[0_3cqw_8cqw_-2cqw_rgba(0,0,0,.5)]">
-          <Sparkles className="size-[4.4cqw] shrink-0 text-[#93c5fd]" /><span className="flex-1">Here&apos;s the new look</span><span className="rounded-[2.4cqw] bg-white px-[3cqw] py-[1.4cqw] font-semibold text-[#0b0d12]">Keep</span>
+          <Sparkles className="size-[4.4cqw] shrink-0 text-[#c4b8ff]" /><span className="flex-1">Here&apos;s the new look</span><span className="rounded-[2.4cqw] bg-white px-[3cqw] py-[1.4cqw] font-semibold text-[#0b0d12]">Keep</span>
         </span>
       </span>
       <span className="border-t border-[#e9eaef] bg-white">
         <span className="relative m-[3.5cqw] flex h-[13cqw] items-center gap-[2cqw] rounded-[6.5cqw] border border-[#dadce4] bg-white ps-[4.5cqw] pe-[1.6cqw] text-[3.8cqw] shadow-[0_2cqw_6cqw_-3cqw_rgba(15,23,42,.25)]">
           <span className="min-w-0 flex-1 truncate text-[#9aa0ae]"><span className="demo-ph-b">Describe a change…</span></span>
           <Typed k="b" text="Change the colours to black and gold" />
-          <span className="demo-send-b relative z-10 grid size-[10cqw] shrink-0 place-items-center rounded-full bg-[#2563eb] text-white"><ArrowUp className="size-[4.5cqw]" strokeWidth={2.4} /></span>
+          <span className="demo-send-b relative z-10 grid size-[10cqw] shrink-0 place-items-center rounded-full bg-[#6c47ff] text-white"><ArrowUp className="size-[4.5cqw]" strokeWidth={2.4} /></span>
         </span>
       </span>
     </span>
@@ -209,7 +209,7 @@ export function PublishScreen() {
         {/* A little burst of confetti */}
         {Array.from({ length: 14 }, (_, i) => (
           <span key={i} className="demo-confetti absolute top-[22cqw] size-[1.8cqw] rounded-[.4cqw]"
-            style={{ left: `${8 + ((i * 37) % 84)}%`, background: ["#2563eb", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#c9a24d"][i % 7], ["--dx" as string]: `${((i * 53) % 40) - 20}cqw`, ["--dy" as string]: `${-18 - ((i * 29) % 22)}cqw`, ["--r" as string]: `${(i * 67) % 360}deg` }} />
+            style={{ left: `${8 + ((i * 37) % 84)}%`, background: ["#6c47ff", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#c9a24d"][i % 7], ["--dx" as string]: `${((i * 53) % 40) - 20}cqw`, ["--dy" as string]: `${-18 - ((i * 29) % 22)}cqw`, ["--r" as string]: `${(i * 67) % 360}deg` }} />
         ))}
       </span>
     </span>
