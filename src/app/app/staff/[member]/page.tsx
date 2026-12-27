@@ -21,11 +21,11 @@ export default async function EmployeePage({ params }: { params: Promise<{ membe
   const site = await getCurrentSite();
   const chats = await loadChats(await createClient(), ctx, site?.id ?? null, s.id);
   return (
-    <div className="-mb-24 w-full animate-fade-up lg:mb-0 lg:h-[calc(100dvh-4rem-2.25rem)]">
+    <div className="h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] w-full animate-fade-up lg:h-[calc(100dvh-4rem)]">
       <h1 className="sr-only">{`Chat with ${s.name}, ${s.job}`}</h1>
-      <div className="w-full lg:h-full lg:min-h-0">
+      <div className="h-full min-h-0 w-full">
         <TeamChat key={`${s.id}-${site?.id ?? "none"}`} member={s.id} messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={site?.id ?? null}
-          className="h-[calc(100dvh-9rem-2*env(safe-area-inset-bottom))] min-h-[360px] lg:h-full" />
+          className="h-full" />
       </div>
     </div>
   );

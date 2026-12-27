@@ -662,8 +662,8 @@ export function AppShell(props: Props) {
           {!bare && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
-            // The chat with Maxxe uses the whole screen on a computer: the chat beside the website it's building.
-            <main className={cn("relative mx-auto px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8", path === "/app" && !TEAM_ON ? "lg:max-w-none lg:px-6 lg:pb-4 lg:pt-5" : "max-w-[1160px] lg:px-10 lg:pb-24 lg:pt-10")}>
+            // Chats (Maxxe and the employees) fill the screen edge to edge, so the conversation gets every pixel.
+            <main className={cn("relative mx-auto", !TEAM_ON && (path === "/app" || path.startsWith("/app/staff/")) ? "max-w-none pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : "max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10")}>
               {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>
