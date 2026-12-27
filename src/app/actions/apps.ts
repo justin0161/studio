@@ -1,6 +1,7 @@
 "use server";
 import { defaultWhatsApp, normalizeWhatsApp } from "@/lib/apps/whatsapp";
 import { defaultAnnouncement, normalizeAnnouncement } from "@/lib/apps/announcement";
+import { defaultQuoteSettings, normalizeQuoteSettings } from "@/lib/apps/quotes";
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -64,6 +65,7 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
     : appId === "blog" ? defaultBlog(doc.brand.name)
     : appId === "whatsapp" ? defaultWhatsApp(doc.brand.name)
     : appId === "announcement" ? defaultAnnouncement()
+    : appId === "quotes" ? normalizeQuoteSettings({ ...defaultQuoteSettings(), phone: doc.footer.phone, email: doc.footer.email })
     : {};
   const { error } = await supabase.from("site_apps").upsert(
     { site_id: siteId, workspace_id: ctx.workspace.id, app_id: appId, enabled: true, settings, installed_by: ctx.userId, updated_at: new Date().toISOString() },
@@ -136,6 +138,7 @@ const NORMALIZE: Record<string, (raw: unknown) => object> = {
   blog: normalizeBlog,
   whatsapp: normalizeWhatsApp,
   announcement: normalizeAnnouncement,
+  quotes: normalizeQuoteSettings,
 };
 
 /** Saves the settings of Bookings, Reviews, Email Signups, Automations or QR Codes, cleaned on the server. */

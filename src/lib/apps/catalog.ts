@@ -12,7 +12,7 @@ export type AppDef = {
   category: AppCategory;
   /** Gradient used for the app's icon tile. */
   colors: [string, string];
-  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase" | "pen" | "chat" | "megaphone";
+  icon: "search" | "calendar" | "star" | "mail" | "users" | "workflow" | "qr" | "cart" | "directory" | "home" | "rocket" | "ticket" | "briefcase" | "pen" | "chat" | "megaphone" | "receipt";
   price: string;
   developer: string;
   features: { title: string; text: string }[];
@@ -366,6 +366,26 @@ const LISTED: AppDef[] = [
       { title: "Your colours", text: "Your website's main colour, dark or a soft tint." },
     ],
     permissions: ["Adds a bar to the top of every page of your website"],
+  },
+  {
+    id: "quotes",
+    name: "Quotes",
+    tagline: "Send a smart quote by WhatsApp, text or email. Customers accept it in one tap.",
+    description:
+      "Quotes turns a price into a booked job. Add what the work involves, send the customer a link by WhatsApp, text or email, and they get a tidy page with your name, the price and a button to accept. When they accept they see how to pay the deposit, you get told, and you confirm the job with a date. Every quote shows where it's up to: sent, opened, accepted, deposit paid or confirmed.",
+    category: "sales",
+    colors: ["#2dd4bf", "#0d9488"],
+    icon: "receipt",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "Send it your way", text: "WhatsApp, a text, email or just copy the link. The message is written for you." },
+      { title: "Accept in one tap", text: "Customers see a clean page made for phones and accept with their name." },
+      { title: "Take a deposit", text: "Your own payment link or bank details, shown the moment they accept." },
+      { title: "Know where you stand", text: "See when a quote is opened, accepted and paid, then confirm the job." },
+    ],
+    permissions: ["Gives each quote a private link your customer can open", "Nothing is added to your website's pages"],
+    notes: ["Deposits are paid through your own payment link or by bank transfer, and you mark them as paid. Taking card payments inside Maxxe is coming soon."],
   },
 ];
 

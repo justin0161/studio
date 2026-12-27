@@ -8,10 +8,10 @@ export type AvatarMood = "idle" | "working" | "happy";
 export type AvatarId = MemberId;
 
 /** Each character blinks at their own moment, so the team never blinks in unison. */
-const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", pip: "1.3s", bruno: "3.1s", millie: "4s", ziggy: "0.6s", dot: "1.8s", ace: "3.6s", penny: "2.4s", maxxe: "2.9s", scout: "0.9s" };
+const BLINK_DELAY: Record<AvatarId, string> = { caspa: "0s", pip: "1.3s", bruno: "3.1s", millie: "4s", ziggy: "0.6s", dot: "1.8s", ace: "3.6s", penny: "2.4s", maxxe: "2.9s", scout: "0.9s", quinn: "2.2s" };
 
 /** How many hover-action frames each character has (Morgan waves, so he has two). */
-const ACT_FRAMES: Record<AvatarId, number> = { caspa: 2, pip: 1, bruno: 1, millie: 1, ziggy: 1, dot: 1, ace: 1, penny: 1, maxxe: 2, scout: 1 };
+const ACT_FRAMES: Record<AvatarId, number> = { caspa: 2, pip: 1, bruno: 1, millie: 1, ziggy: 1, dot: 1, ace: 1, penny: 1, maxxe: 2, scout: 1, quinn: 1 };
 
 /**
  * The AI team, rendered in 3D (see scripts/employees-3d). They float, blink now and then,

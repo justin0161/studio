@@ -4,7 +4,7 @@
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
 export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny" | "maxxe" | "scout";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny" | "maxxe" | "scout" | "quinn";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -140,6 +140,20 @@ export const SCOUT: Member = {
     today: "Answers any marketing question with advice made for your website and business, and compares you with your competitors.",
   };
 
+/** Quinn, the quotes manager: one of the AI employees (see staff.ts), like Scout. */
+export const QUINN: Member = {
+  id: "quinn", name: "Quinn", title: "Quotes Manager", nickname: "The one who turns prices into bookings",
+  traits: "Tidy, quick, friendly and good with numbers.",
+  about: "Quinn sends your quotes by WhatsApp, text or email, takes the deposit and helps you confirm the job.",
+  catchphrase: "Quote sent!",
+  colors: { body: "#ccfbf1", rim: "#0d9488", face: "#115e59", from: "#5eead4", to: "#0d9488", soft: "#f0fdfa" },
+  jobs: [],
+  short: "Sends quotes, takes deposits",
+  today: "Sends quotes your customers accept in one tap, then takes the deposit and confirms the job.",
+};
+/** The AI employees who aren't part of the old AI team. */
+export const EXTRA: Member[] = [SCOUT, QUINN];
+
 /** Teammates who help on every plan, because they look after the basics: Maxxe and the website. */
 export const ALWAYS_ON: MemberId[] = ["caspa", "maxxe"];
 export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
@@ -148,7 +162,7 @@ export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
 export const AI_TEAM_PLAN = "Business";
 export const hasAiTeam = (plan: { app_level?: number | null }) => (plan.app_level ?? 0) >= 2;
 
-export const memberById = (id: string): Member | undefined => (id === "caspa" ? CASPA : id === "scout" ? SCOUT : TEAM.find((m) => m.id === id));
+export const memberById = (id: string): Member | undefined => (id === "caspa" ? CASPA : id === "scout" ? SCOUT : id === "quinn" ? QUINN : TEAM.find((m) => m.id === id));
 
 /** One job, done by one teammate. Their name, title and colours come from the teammate. */
 export type Employee = {

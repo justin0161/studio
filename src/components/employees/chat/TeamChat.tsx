@@ -77,6 +77,14 @@ const PHOTO_URL = /https:\/\/\S+?\.(?:jpe?g|png|webp|gif|avif)(?=[\s)"'.,!?]|$)/
 /** Lets a card in the chat answer for the owner (like "Choose a name for me"); only the newest message's card may. */
 const SayCtx = createContext<{ say: (t: string) => void; lastId?: string }>({ say: () => {} });
 
+/** The soft, rounded-square tile each mascot sits on: a gentle gradient in their own colour. */
+function faceTile(c: { soft: string; from: string; to: string }, big = false): React.CSSProperties {
+  return {
+    background: `radial-gradient(120% 90% at 30% 15%, #ffffff 0%, ${c.soft} 55%, ${c.from}40 100%)`,
+    boxShadow: big ? `inset 0 0 0 1px ${c.from}38, 0 18px 40px -18px ${c.to}88` : `inset 0 0 0 1px ${c.from}38, 0 6px 14px -8px ${c.to}70`,
+  };
+}
+
 export function TeamChat(props: Props) {
   const router = useRouter();
   const open = props.member;
@@ -191,7 +199,7 @@ export function TeamChat(props: Props) {
   const st = staffById(open);
   const face = st
     ? { job: st.job, lead: st.lead, intro: st.intro, chips: st.chips, placeholder: st.placeholder, checks: st.apps.length ? ["Free on every plan", "Set up from your website"] : ["Knows your website", "Free on every plan"] }
-    : { job: "Web Designer", lead: "Let's build your website.", intro: "I'm Maxxe. Tell me what your business does and where, and I'll make your website right here while you watch.", chips: CHIPS[open].slice(0, 3), placeholder: "A website for my bakery in Leeds…", checks: ["No coding needed", "Free to start"] };
+    : { job: "Web Designer", lead: "I create your website.", intro: "I'm Maxxe. Ask me any time to make an edit.", chips: CHIPS[open].slice(0, 3), placeholder: "A website for my bakery in Leeds…", checks: ["No coding needed", "Free to start"] };
   const pick = (c: string) => {
     // "Create a new website" starts the sentence; the owner adds what the business is.
     if (c === NEW_SITE_CHIP) { setText(NEW_SITE_START); requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }); return; }
@@ -208,9 +216,9 @@ export function TeamChat(props: Props) {
         {/* Who you're talking to: always in view */}
         <header className="relative z-10 shrink-0 border-b border-line/70 bg-panel/85 backdrop-blur-xl">
           <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:px-6">
-            <span className="relative grid size-11 shrink-0 place-items-center rounded-full" style={{ background: `radial-gradient(circle at 50% 40%, #fff, ${m.colors.soft} 70%)`, boxShadow: `0 0 0 1px ${m.colors.from}33, 0 6px 16px -8px ${m.colors.to}66` }}>
-              <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-10 translate-y-0.5" />
-              <span aria-hidden className={cn("absolute bottom-0 end-0 size-3 rounded-full ring-2 ring-panel", busy ? "animate-pulse bg-accent" : "bg-good")} />
+            <span className="relative grid size-[3.25rem] shrink-0 place-items-center rounded-[16px]" style={faceTile(m.colors)}>
+              <EmployeeAvatar id={open} mood={busy ? "working" : "idle"} className="size-12 translate-y-0.5" />
+              <span aria-hidden className={cn("absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full ring-[2.5px] ring-panel", busy ? "animate-pulse bg-accent" : "bg-good")} />
             </span>
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block truncate text-[15.5px] font-semibold tracking-[-0.01em]">{m.name}</span>
@@ -231,8 +239,8 @@ export function TeamChat(props: Props) {
               <div className="chat-rise">
                 {/* A friendly hello at the top */}
                 <div className="flex items-center gap-4">
-                  <span className="relative grid size-[4.5rem] shrink-0 place-items-center rounded-[1.4rem] sm:size-20" style={{ background: `linear-gradient(150deg, #fff, ${m.colors.soft})`, boxShadow: `0 0 0 1px ${m.colors.from}30, 0 18px 40px -18px ${m.colors.to}80` }}>
-                    <EmployeeAvatar id={open} mood="happy" className="size-16 translate-y-1 sm:size-[4.5rem]" />
+                  <span className="relative grid size-20 shrink-0 place-items-center rounded-[24px] sm:size-24 sm:rounded-[28px]" style={faceTile(m.colors, true)}>
+                    <EmployeeAvatar id={open} mood="happy" className="size-[4.5rem] translate-y-1 sm:size-[5.5rem]" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[1.6rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[2rem]">{`Hi, I'm ${m.name}`}</span>
@@ -260,7 +268,7 @@ export function TeamChat(props: Props) {
             <Bubbles member={open} items={thread} props={props} act={act} />
             {working && (working === "edit" || working === "look" || working === "show" || working === "create") ? <div className="mt-3"><WorkingCard what={working} /></div> : busy && (
               <div className="mt-4 flex items-center gap-2.5">
-                <EmployeeAvatar id={open} mood="working" className="size-8" />
+                <span className="grid size-10 shrink-0 place-items-center rounded-[13px]" style={faceTile(m.colors)}><EmployeeAvatar id={open} mood="working" className="size-9 translate-y-0.5" /></span>
                 <span className="inline-flex gap-1 rounded-full bg-soft px-3.5 py-3">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
               </div>
             )}
@@ -398,7 +406,7 @@ function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatM
         const gap = i === 0 ? "" : items[i - 1]?.role === msg.role ? "mt-1.5" : "mt-5";
         return (
           <div key={msg.id} className={cn("chat-rise flex flex-wrap", gap, mine ? "justify-end" : "justify-start")}>
-            {!mine && <span className="me-2.5 mt-0.5 w-8 shrink-0">{first && <EmployeeAvatar id={member} still className="size-8" />}</span>}
+            {!mine && <span className="me-2.5 mt-0.5 w-10 shrink-0">{first && <span className="grid size-10 place-items-center rounded-[13px]" style={faceTile(memberOf(member).colors)}><EmployeeAvatar id={member} still className="size-9 translate-y-0.5" /></span>}</span>}
             <div className={cn("max-w-[85%] sm:max-w-[80%]", mine ? "items-end" : "min-w-0 flex-1 items-start")}>
               {msg.body && (() => {
                 // A photo sent from the Media suite shows as the photo, not its long address.
@@ -418,7 +426,7 @@ function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatM
               })()}
               {msg.card && !WIDE.has(msg.card.type) && <div className="mt-2"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
             </div>
-            {msg.card && WIDE.has(msg.card.type) && <div className="mt-2 w-full sm:ps-[2.625rem]"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
+            {msg.card && WIDE.has(msg.card.type) && <div className="mt-2 w-full sm:ps-[3.125rem]"><Card card={msg.card} msgId={msg.id} props={props} act={act} /></div>}
           </div>
         );
       })}

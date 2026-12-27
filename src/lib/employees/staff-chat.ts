@@ -27,6 +27,7 @@ const APP_WORDS: Record<string, RegExp> = {
   blog: /\b(blog|articles?|blog posts?)\b/,
   announcement: /\b(announcements?|announce|banner|announcement bar|top bar)\b/,
   directory: /\b(directory|directories|listings? of businesses)\b/,
+  quotes: /\b(quotes?|quoting|estimates?|deposits?|prices? for)\b/,
   properties: /\b(propert(y|ies)|flats?|houses?|homes?|rent|rentals?|lettings?)\b/,
 };
 const DO_IT = /\b(switch on|turn on|add|set up|setup|start|make|create|post|list|put|install|enable)\b/;

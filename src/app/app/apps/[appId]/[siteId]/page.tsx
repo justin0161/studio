@@ -1,5 +1,10 @@
 import { WhatsAppApp } from "./WhatsAppApp";
 import { AnnouncementApp } from "./AnnouncementApp";
+import { QuotesApp } from "./QuotesApp";
+import { normalizeQuoteSettings } from "@/lib/apps/quotes";
+import type { QuoteRow } from "@/app/actions/quotes";
+import { mailReady } from "@/lib/mail/send";
+import { factsFromDoc } from "@/lib/employees/work";
 import { normalizeWhatsApp } from "@/lib/apps/whatsapp";
 import { normalizeAnnouncement } from "@/lib/apps/announcement";
 import type { Metadata } from "next";
@@ -115,6 +120,12 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
     const siteBase = site.status === "published" ? (domain?.hostname ? `https://${domain.hostname}` : liveUrl) : "";
     return <QrApp {...common} initial={normalizeQr(install.settings)} siteBase={siteBase} primary={doc.theme.primary}
       pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} />;
+  }
+  if (app.id === "quotes") {
+    const { data } = await supabase.from("quotes").select("id,site_id,token,number,title,customer_name,customer_email,customer_phone,items,notes,total_pence,deposit_pence,valid_until,status,sent_via,sent_at,viewed_at,accepted_at,accepted_name,preferred_date,customer_note,declined_at,deposit_paid_at,job_date,confirmed_at,created_at,updated_at")
+      .eq("site_id", siteId).order("created_at", { ascending: false }).limit(500);
+    return <QuotesApp {...common} initial={normalizeQuoteSettings(install.settings)} quotes={(data ?? []) as QuoteRow[]} services={factsFromDoc(doc).services}
+      emailReady={mailReady()} origin={await requestOrigin()} business={doc.brand.name || site.name} />;
   }
   if (app.id === "whatsapp") return <WhatsAppApp {...common} liveUrl={liveUrl} initial={normalizeWhatsApp(install.settings)} />;
   if (app.id === "announcement") {

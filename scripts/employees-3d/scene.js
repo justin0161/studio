@@ -46,6 +46,12 @@ export const CAST = {
     eye: { e: 0.24, th: 0.29, y: 0.14, up: 0.86, low: 0.36 },
     brows: [[0.04, 0.24], [-0.14, 0.17]], mouth: "o", arms: [[-0.85, -0.55], [0.75, 0.55]],
   },
+  quinn: {
+    R: 0.94, H: 1.6, sx: 0.98, flare: 0.08, lean: -0.08, sweep: -0.1, lobes: 8, amp: 0.15, rotY: -0.14, tilt: 0.02,
+    body: "#c4f1e8", sheen: "#effdf9", iris: "#0f8a7e", deep: "#115e59", line: "#0d9488",
+    eye: { e: 0.25, th: 0.29, y: 0.14, up: 0.86, low: 0.45 },
+    brows: [[0.06, 0.2], [-0.08, 0.16]], mouth: "smile", arms: [[-0.85, -0.55], [0.7, 0.4, 0.9]],
+  },
   millie: {
     R: 1, H: 1.45, sx: 1, flare: 0.14, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.17, rotY: 0.12, tilt: 0.07,
     body: "#ffdcc7", sheen: "#fff1e8", iris: "#d2451a", deep: "#9a3412", line: "#ea580c",
@@ -97,6 +103,7 @@ export const ACTS = {
   scout: { arms: [[-0.35, 0.75, 1], [0.35, 0.75, 1]], prop: { at: [0, 0.14, 1.2], rot: [0, 0, 0] } },
   ace: { aim: true, eye: { wink: "left" }, arms: [[-0.2, 0.55, 1], [0.6, 0.2, 0.9]] },
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
+  quinn: { mouth: "open", arms: [[-0.85, -0.55], [0.75, 0.75, 0.6]], prop: { at: [1.02, 0.3, 0.55], rot: [0.05, 0.45, -0.12] } },
   maxxe: { mouth: "open", sketch: true, arms: [[-0.75, 0.8, 0.5], [0.55, -0.1, 1]] },
   penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
@@ -353,7 +360,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     const lidUp = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.05, 48, 24, 0, Math.PI * 2, 0, E.up), lidMat));
     const lidLow = shadowy(new THREE.Mesh(new THREE.SphereGeometry(e * 1.045, 48, 24, 0, Math.PI * 2, Math.PI - E.low, E.low), lidMat));
     // a little slant gives each of them their own look
-    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14, dot: 0.06, ace: -0.14 }[id] ?? 0.02);
+    lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14, quinn: -0.06, dot: 0.06, ace: -0.14 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
   }
@@ -488,7 +495,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     grip.position.set(0, 0.06, 0.1); grip.rotation.x = 0.4; mp.add(grip);
     group.add(mp);
   }
-  if (id === "dex") {
+  if (id === "dex" || id === "quinn") {
     const frame = new THREE.MeshPhysicalMaterial({ color: "#1d2240", roughness: 0.25, metalness: 0.2, clearcoat: 0.9 });
     const glass = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, transparent: true, opacity: 0.14, clearcoat: 1 });
     const centers = [];
@@ -507,6 +514,19 @@ export function build(id, { blink = false, act = 0 } = {}) {
     const curl = [];
     for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 1.6; curl.push(V(0.02 + Math.sin(a) * 0.14 * t, c.R * 0.96 + t * 0.28 + Math.sin(a) * 0.02, Math.cos(a) * 0.1 * t - 0.05)); }
     group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl), 48, 0.055, 12), skin)));
+    if (id === "quinn") {
+      // a quote, with its lines, a total and a tick
+      const paper = new THREE.Group(); put(paper, hands[1], [0.08, 0.22, 0.12], [-0.1, -0.35, -0.12]);
+      const sheet = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.46, 0.6, 0.05), { depth: 0.025, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.55, clearcoat: 0.3 })));
+      paper.add(sheet);
+      const ink = new THREE.MeshBasicMaterial({ color: "#94a3b8" }), teal = new THREE.MeshBasicMaterial({ color: "#0d9488" });
+      [0.17, 0.08, -0.01].forEach((y, i) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(i ? 0.26 : 0.3, 0.035), ink); l.position.set(-0.03 - (i ? 0.02 : 0), y, 0.04); paper.add(l); });
+      const tot = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.05), teal); tot.position.set(0.09, -0.13, 0.04); paper.add(tot);
+      const badge = new THREE.Mesh(new THREE.CircleGeometry(0.075, 32), teal); badge.position.set(-0.11, -0.15, 0.041); paper.add(badge);
+      const tick = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.145, -0.15, 0.045), V(-0.12, -0.175, 0.045), V(-0.08, -0.125, 0.045)]), 12, 0.012, 6), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+      paper.add(tick);
+      group.add(paper);
+    } else {
     // a magnifying glass
     const gold = new THREE.MeshPhysicalMaterial({ color: "#e8b64c", roughness: 0.2, metalness: 0.9 });
     const mg = new THREE.Group(); put(mg, hands[1], [0.12, 0.2, 0.1], [0.15, -0.4, -0.5]);
@@ -515,6 +535,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     const handle = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.3, 6, 12), new THREE.MeshPhysicalMaterial({ color: "#3a2a5c", roughness: 0.35, clearcoat: 0.6 })));
     handle.position.set(0, -0.44, 0); mg.add(handle);
     group.add(mg);
+    }
   }
   if (id === "caspa") {
     // a baseball cap with the Maxxe M on a white patch, worn just a touch back
@@ -839,7 +860,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), maxxe: V(0.4, 0.4, 0), penny: V(0.5, 0.4, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), quinn: V(-0.5, 0.3, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), maxxe: V(0.4, 0.4, 0), penny: V(0.5, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

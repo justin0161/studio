@@ -20,7 +20,7 @@ export default async function TeamPage() {
   const on = new Set(((data ?? []) as { app_id: string }[]).map((r) => r.app_id));
   return (
     <div className="mx-auto max-w-[1240px] animate-fade-up">
-      <PageHeader icon={<Users />} title="Employees" description="Your AI employees each look after part of your website. Chat with any of them, the same way as Maxxe. Free on every plan." />
+      <PageHeader icon={<Users />} title="Employees" description="Each one does a job for your business. Tap anyone to chat. Free on every plan." />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {STAFF.map((s) => {
           const c = memberOf(s.id).colors;
