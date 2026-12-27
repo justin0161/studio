@@ -1105,3 +1105,18 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 .mh-pop { animation: mh-pop .6s cubic-bezier(.2,.8,.2,1) both; }
 .mh-nudge { animation: mh-nudge 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mh-pop, .mh-nudge { animation: none !important; } }
+/* Example chats (ChatDemo): messages slide in, typing dots, icons pop out when done */
+@keyframes cd-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes cd-dot { 0%, 80%, 100% { opacity: .35; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes cd-pop { 0% { opacity: 0; transform: translate(-30px, 30px) scale(.3) rotate(-25deg); } 30% { opacity: 1; } 70% { opacity: 1; transform: translate(0, -18px) scale(1) rotate(8deg); } 100% { opacity: 0; transform: translate(6px, -60px) scale(.8) rotate(14deg); } }
+@keyframes cd-pick { 0%, 100% { transform: none; } 40% { transform: scale(1.12); } }
+@keyframes cd-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); } 50% { box-shadow: 0 0 0 6px rgba(37,99,235,.18); } }
+@keyframes cd-star { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.cd-in { animation: cd-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.cd-rise { animation: cd-in .6s .25s cubic-bezier(.2,.8,.2,1) both; }
+.cd-dot { animation: cd-dot 1s ease-in-out infinite; }
+.cd-pop { animation: cd-pop 2.4s cubic-bezier(.2,.8,.2,1) both; }
+.cd-pick { animation: cd-pick .6s .5s ease-out both; }
+.cd-glow { animation: cd-glow 1.8s .6s ease-in-out infinite; }
+.cd-star { animation: cd-star .4s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .cd-in, .cd-rise, .cd-dot, .cd-pop, .cd-pick, .cd-glow, .cd-star { animation: none !important; } .cd-pop { display: none; } }

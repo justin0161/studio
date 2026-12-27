@@ -23,7 +23,7 @@ import { Logo } from "@/components/ui";
 import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BlogSection, BuildSection, FinalCta, RunSection } from "@/components/marketing/HomeSections";
-import { AppStoreHero } from "@/components/marketing/AppStoreHero";
+import { TeamShowcase } from "@/components/marketing/TeamShowcase";
 import { MotionHero } from "@/components/marketing/MotionHero";
 import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import { InlineScript } from "@/i18n/InlineScript";
@@ -166,7 +166,7 @@ export default async function Home() {
           preview: <Thumbnail aspect={10 / 16}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>,
         }))}
       />
-      <div className="bg-[#f6f7fb] pt-4"><AppStoreHero cardsOnly /></div>
+      <TeamShowcase startHref={startHref} />
       <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
           {/* How it works, in three honest steps */}
           <ol className="mx-auto grid max-w-4xl gap-3 text-start sm:grid-cols-3">

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, ChevronDown, Minus, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ChevronDown, Minus, ShieldCheck } from "lucide-react";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { SceneStage } from "@/components/app/team/SceneStage";
-import { DEMO } from "@/components/marketing/TeamSection";
+import { ChatDemo } from "@/components/marketing/ChatDemo";
+import { demoFor } from "@/lib/marketing/demos";
+import { showFor } from "@/lib/marketing/team-show";
 import { JsonLd, MarketingFooter, MarketingHeader, StartCta } from "@/components/marketing/Chrome";
-import { AI_TEAM_PLAN, TEAM, memberById } from "@/lib/employees/roster";
+import { AI_TEAM_PLAN, memberById } from "@/lib/employees/roster";
 import { TEAM_ORDER, TEAM_PAGES, teamPage, teamPath, teamPageFor } from "@/lib/content/ai-team";
 import { appHref, DOMAINS, marketingHref } from "@/lib/domains";
 import { guestAccess } from "@/lib/config";
@@ -48,6 +49,8 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
   const plan = caspa ? "Every plan, including free" : `The ${AI_TEAM_PLAN} plan`;
   const others = TEAM_ORDER.filter((x) => x.id !== p.id);
   const related = p.related.map((id) => memberById(id)!);
+  const demo = demoFor(p.id);
+  const show = showFor(p.id);
 
   const facts: [string, string][] = [
     ["Job", p.role],
@@ -80,88 +83,57 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
       <MarketingHeader section={{ label: "AI team", href: hub }} />
 
       <main>
-        {/* ---------------------------------------------------------------- hero */}
-        <section className="relative isolate overflow-hidden" style={{ background: `linear-gradient(180deg, ${c.soft} 0%, #ffffff 92%)` }}>
-          <div aria-hidden className="pointer-events-none absolute -end-40 -top-40 -z-10 size-[36rem] rounded-full opacity-30 blur-3xl" style={{ background: c.from }} />
-          <div aria-hidden className="pointer-events-none absolute -start-40 top-1/2 -z-10 size-[26rem] rounded-full opacity-15 blur-3xl" style={{ background: c.to }} />
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pt-14 lg:grid-cols-[1.1fr_.9fr] lg:pb-24">
-            <div>
-              <nav aria-label="Breadcrumb" className="text-[13px] text-[#64748b]">
-                <a href={home} className="hover:text-[#0f172a]">Maxxe</a><span className="mx-2">/</span>
-                <a href={hub} className="hover:text-[#0f172a]">AI team</a><span className="mx-2">/</span>
-                <span className="text-[#475569]">{m.name}</span>
-              </nav>
-              <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-black/[.06] shadow-[0_8px_20px_-14px_rgba(19,16,41,.4)]" style={{ color: c.face }}>
-                <span className="size-2 rounded-full" style={{ background: c.rim }} />{`${m.title} · ${m.nickname}`}
-              </p>
-              <h1 className="mt-5 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.045em] text-balance sm:text-[3.6rem]">{p.h1}</h1>
-              <p id="lede" className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-[#475569]">{p.lede}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href={start} className="inline-flex h-12 items-center gap-2 rounded-full bg-[#0f172a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#2b2938]">{caspa ? "Start free with Maxxe" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
-                <a href="#how" className="inline-flex h-12 items-center rounded-full bg-white px-5 text-[15px] font-semibold text-[#0f172a] ring-1 ring-black/10 transition hover:ring-black/20">{`How ${m.name} works`}</a>
-              </div>
-              <p className="mt-4 text-[13.5px] text-[#64748b]">{caspa ? "Free plan, no card needed." : `Comes with the ${AI_TEAM_PLAN} plan. Start with a free website, no card needed.`}</p>
+        {/* ---------------------------------------------------------------- top: who they are, in one line */}
+        <section className="bg-[#f7f7f8]">
+          <div className="mx-auto flex max-w-3xl flex-col items-center px-5 pb-16 pt-8 text-center sm:px-8 sm:pt-12">
+            <nav aria-label="Breadcrumb" className="text-[13px] text-[#8b8b96]">
+              <a href={home} className="hover:text-[#0f172a]">Maxxe</a><span className="mx-2">/</span>
+              <a href={hub} className="hover:text-[#0f172a]">AI team</a><span className="mx-2">/</span>
+              <span className="text-[#475569]">{m.name}</span>
+            </nav>
+            <span className="emp-host mt-8 grid size-28 place-items-center overflow-hidden rounded-full bg-white shadow-[0_14px_40px_-18px_rgba(15,23,42,.45)] ring-1 ring-black/[.05] sm:size-32">
+              <EmployeeAvatar id={m.id} className="size-[92%] translate-y-2" />
+            </span>
+            <h1 className="mt-7 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.6rem]">
+              {m.name}, AI that {show.does}{" "}
+              <span aria-hidden className="inline-grid size-[.9em] place-items-center rounded-[.28em] bg-[#2563eb] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,.7)]"><show.icon className="size-[.52em]" strokeWidth={2.4} /></span>
+            </h1>
+            <p id="lede" className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#6b6b76]">{p.lede}</p>
+            <div className="mt-8 w-full max-w-md rounded-[28px] border border-black/[.09] bg-white p-4 shadow-[0_24px_60px_-40px_rgba(15,23,42,.35)] sm:p-5">
+              <a href={start} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] text-[17px] font-semibold text-white transition hover:bg-[#1d4ed8]">{caspa ? "Start free" : `Put ${m.name} to work`}<ArrowRight className="size-4" /></a>
+              <p className="mt-3 text-[13px] text-[#8b8b96]">{caspa ? "Free plan, no card needed." : `Comes with the ${AI_TEAM_PLAN} plan. Start with a free website, no card needed.`}</p>
             </div>
-
-            {/* Their portrait, and an example of their work */}
-            <div className="emp-host group relative mx-auto w-full max-w-md">
-              <div className="relative mx-auto aspect-square w-[78%]">
-                <div aria-hidden className="absolute inset-[8%] rounded-full" style={{ background: `radial-gradient(closest-side, ${c.from}55, transparent)` }} />
-                <span className="absolute -top-2 start-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-[15px] font-semibold shadow-[0_14px_30px_-14px_rgba(19,16,41,.45)] ring-1 ring-black/[.05] rtl:translate-x-1/2" style={{ color: c.face }}>{`“${m.catchphrase}”`}</span>
-                <EmployeeAvatar id={m.id} className="relative size-full" />
-              </div>
-              <figure className="relative -mt-8 rounded-3xl bg-white p-5 text-[14.5px] shadow-[0_30px_60px_-30px_rgba(19,16,41,.45)] ring-1 ring-black/[.06]">
-                <figcaption className="flex items-center justify-between gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
-                  <span>Example</span><span className="truncate normal-case tracking-normal">{p.example.business}</span>
-                </figcaption>
-                <p className="mt-3 text-[12.5px] font-semibold text-[#64748b]">{p.example.askLabel}</p>
-                <p className="mt-1 rounded-2xl bg-[#f4f2ee] px-3.5 py-2.5 leading-snug text-[#2b2938]">{p.example.ask}</p>
-                <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-semibold" style={{ color: c.face }}><Sparkles className="size-3.5" />{p.example.answerLabel}</p>
-                <div className="mt-1 space-y-1.5 rounded-2xl px-3.5 py-2.5 leading-snug text-[#0f172a]" style={{ background: c.soft, boxShadow: `inset 0 0 0 1px ${c.rim}22` }}>
-                  {p.example.answer.map((t) => <p key={t}>{t}</p>)}
-                </div>
-              </figure>
-            </div>
+            <a href="#see" className="mt-7 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#2563eb] hover:underline">{`See ${m.name} at work`}<ArrowDown className="size-4" /></a>
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- the job, acted out live */}
-        <section aria-labelledby="at-work" className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#2a1065_0%,#14082f_55%,#0b0618_100%)] text-white">
-          <div aria-hidden className="pointer-events-none absolute -end-32 top-0 size-[28rem] rounded-full opacity-40 blur-3xl" style={{ background: c.from }} />
-          <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-[13px] font-semibold text-white/85 ring-1 ring-white/15"><span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />Live preview</p>
-            <h2 id="at-work" className="mt-4 text-[2rem] font-semibold tracking-[-0.035em] sm:text-[2.6rem]">{caspa ? "Maxxe runs the whole team" : `Watch ${m.name} at work`}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-white/70">{caspa ? "Every teammate has one job, and Maxxe keeps them all on track. Here's each of them doing theirs, for a made-up florist." : `This is the job ${m.name} does for you, shown for a made-up business. You check everything before it goes out.`}</p>
-            {caspa ? (
-              <ul className="theme-light mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {TEAM.map((t) => (
-                  <li key={t.id}>
-                    <a href={marketingHref(teamPath(t.id))} className="group block overflow-hidden rounded-[22px] bg-white text-[#0f172a] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] transition duration-300 hover:-translate-y-1">
-                      <SceneStage member={t} name={DEMO.name} host={DEMO.host} zoom={1.1} className="h-[200px]" />
-                      <span className="flex items-center gap-3 px-4 py-3">
-                        <EmployeeAvatar id={t.id} still className="size-10 shrink-0" />
-                        <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{t.name}</span><span className="block truncate text-[12.5px] text-[#64748b]">{t.title}</span></span>
-                        <ArrowRight className="size-4 text-[#64748b] transition group-hover:translate-x-0.5 rtl:-scale-x-100" />
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.35fr_1fr]">
-                <div className="theme-light overflow-hidden rounded-[28px] bg-white shadow-[0_40px_80px_-30px_rgba(0,0,0,.7)] ring-1 ring-white/10">
-                  <SceneStage member={m} name={p.example.business.split(",")[0]} host={DEMO.host} big label={`${m.name} at work`} className="h-[260px] sm:h-[380px]" />
-                </div>
-                <ol className="space-y-3">
-                  {p.steps.map((st, i) => (
-                    <li key={st.title} className="flex gap-3.5 rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white" style={{ background: c.rim }}>{i + 1}</span>
-                      <span><span className="block text-[15.5px] font-semibold">{st.title}</span><span className="mt-0.5 block text-[14px] leading-snug text-white/70">{st.text}</span></span>
-                    </li>
-                  ))}
-                </ol>
+        {/* ---------------------------------------------------------------- the job, played like a recording */}
+        {demo && (
+          <section id="see" aria-labelledby="at-work" className="scroll-mt-20 rounded-t-[40px] bg-white sm:rounded-t-[56px]">
+            <div className="mx-auto max-w-5xl px-5 pb-20 pt-16 sm:px-8 sm:pt-20">
+              <div className="mk-reveal mx-auto max-w-2xl text-center">
+                <h2 id="at-work" className="text-balance text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[2.5rem]">{demo.heading}</h2>
+                <p className="mt-4 text-[16.5px] leading-relaxed text-[#6b6b76] sm:text-[17px]">{demo.text}</p>
               </div>
-            )}
+              <div className="mt-10"><ChatDemo demo={demo} /></div>
+            </div>
+          </section>
+        )}
+
+        {/* ---------------------------------------------------------------- how it works, in three steps */}
+        <section className="bg-[#f7f7f8]">
+          <div className="mx-auto max-w-5xl px-5 py-16 text-center sm:px-8 sm:py-20">
+            <h2 className="text-[1.85rem] font-semibold tracking-[-0.03em] sm:text-[2.5rem]">{`How ${m.name} works`}</h2>
+            <p className="mt-3 text-[16.5px] text-[#6b6b76]">Three simple steps. You stay in charge of every one.</p>
+            <ol className="mt-10 grid gap-4 text-start md:grid-cols-3">
+              {p.steps.map((st, i) => (
+                <li key={st.title} className="rounded-[28px] bg-white p-6 ring-1 ring-black/[.05] sm:p-7">
+                  <span className="grid size-9 place-items-center rounded-full bg-[#2563eb] text-[14px] font-semibold text-white">{i + 1}</span>
+                  <h3 className="mt-5 text-[17.5px] font-semibold">{st.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#6b6b76]">{st.text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -187,30 +159,12 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
                 {p.without.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-[#475569]"><Minus className="mt-0.5 size-4 shrink-0 text-[#a3a0b2]" strokeWidth={3} />{t}</li>)}
               </ul>
             </div>
-            <div className="relative overflow-hidden rounded-3xl p-7 text-white sm:p-9" style={{ background: `linear-gradient(135deg, ${c.to}, ${c.face})` }}>
-              <div aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-white/15 blur-2xl" />
-              <h2 className="relative text-[1.4rem] font-semibold tracking-[-0.02em]">{`With ${m.name}`}</h2>
-              <ul className="relative mt-5 space-y-3.5">
-                {p.with.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-white/90"><Check className="mt-0.5 size-4 shrink-0" strokeWidth={3} />{t}</li>)}
+            <div className="rounded-3xl bg-white p-7 ring-1 ring-[#2563eb]/25 sm:p-9">
+              <h2 className="text-[1.4rem] font-semibold tracking-[-0.02em]">{`With ${m.name}`}</h2>
+              <ul className="mt-5 space-y-3.5">
+                {p.with.map((t) => <li key={t} className="flex gap-3 text-[15.5px] leading-snug text-[#1f2937]"><Check className="mt-0.5 size-4 shrink-0 text-[#2563eb]" strokeWidth={3} />{t}</li>)}
               </ul>
             </div>
-          </div>
-        </section>
-
-        {/* ---------------------------------------------------------------- how it works */}
-        <section id="how" className="scroll-mt-20 bg-[#f6f5f2]">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-            <h2 className="text-[1.9rem] font-semibold tracking-[-0.03em] sm:text-[2.4rem]">{`How ${m.name} works`}</h2>
-            <p className="mt-3 max-w-2xl text-[16px] text-[#475569]">Three simple steps. You stay in charge of every one.</p>
-            <ol className="mt-10 grid gap-4 md:grid-cols-3">
-              {p.steps.map((s, i) => (
-                <li key={s.title} className="rounded-3xl bg-white p-6 ring-1 ring-black/[.05] sm:p-7">
-                  <span className="flex size-10 items-center justify-center rounded-full text-[15px] font-semibold text-white" style={{ background: c.rim }}>{i + 1}</span>
-                  <h3 className="mt-5 text-[17.5px] font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{s.text}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
@@ -289,7 +243,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
             <h2 className="text-[1.6rem] font-semibold tracking-[-0.03em] sm:text-[2rem]">Meet the rest of the team</h2>
             <a href={hub} className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#1d4ed8] hover:underline">The whole AI team<ArrowRight className="size-4" /></a>
           </div>
-          <ul className="emp-many mt-8 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+          <ul className="emp-many mt-8 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-10">
             {others.map((o) => (
               <li key={o.id}>
                 <a href={marketingHref(teamPath(o.id))} className="emp-host group flex flex-col items-center rounded-2xl p-2 text-center transition hover:bg-[#f6f5f2]">

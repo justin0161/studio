@@ -1,31 +1,13 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  ArrowDown, ArrowRight, CalendarCheck, FileText, Globe, House, Lock, Mail, MessageCircle, PenLine, Search, Star, TrendingUp, Users,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, Lock } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { staffById } from "@/lib/employees/staff";
-import type { MemberId } from "@/lib/employees/roster";
+import { SHOW } from "@/lib/marketing/team-show";
 
 export type HeroSlide = { word: string; example: string; address: string; preview: ReactNode };
 
-// The headline changes from one teammate to the next: who they are and what they do for you.
-const TEAM: { id: MemberId; does: string; icon: LucideIcon }[] = [
-  { id: "maxxe", does: "builds your website", icon: Globe },
-  { id: "pip", does: "takes your bookings", icon: CalendarCheck },
-  { id: "millie", does: "gets you reviews", icon: Star },
-  { id: "ace", does: "gets you found on Google", icon: Search },
-  { id: "scout", does: "finds you customers", icon: TrendingUp },
-  { id: "penny", does: "grows your email list", icon: Mail },
-  { id: "dot", does: "answers your messages", icon: MessageCircle },
-  { id: "ziggy", does: "writes your blog", icon: PenLine },
-  { id: "quinn", does: "sends your quotes", icon: FileText },
-  { id: "bruno", does: "keeps track of customers", icon: Users },
-  { id: "caspa", does: "lists your properties", icon: House },
-];
-const nameOf = (id: MemberId) => (id === "maxxe" ? "Maxxe" : staffById(id)?.name ?? "Maxxe");
+const TEAM = SHOW;
 
 /** Plays one value of a list after another, unless the visitor prefers less motion. */
 function useCycle(count: number, ms: number) {
@@ -88,14 +70,11 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#f7f7f8] text-[#0b0b0f]">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-5 pb-14 pt-10 text-center sm:px-8 sm:pt-14">
-        {/* eslint-disable-next-line @next/next/no-img-element -- small logo */}
-        <img src="/maxxe-mark.png" alt="" width={128} height={128} className="mh-rise size-14 sm:size-16" />
-
-        <h1 id="hero-title" className="mh-rise mt-8 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
+        <h1 id="hero-title" className="mh-rise mt-6 text-balance text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
           <span aria-hidden className="inline">
             <span className="inline-flex items-center align-middle">
-              <Letters text={nameOf(m.id)} />
+              <Letters text={m.name} />
               <span key={m.id} className="mh-pop ms-2 inline-grid size-[1.15em] place-items-center overflow-hidden rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(15,23,42,.35),inset_0_0_0_1px_rgba(15,23,42,.06)] sm:ms-3">
                 <EmployeeAvatar id={m.id} still className="size-[1.05em] translate-y-[.06em]" />
               </span>

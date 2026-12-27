@@ -9,7 +9,7 @@
 //   quotes, reviews or statistics.
 // - Pronouns: Morgan, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else
 //   (Maxxe included) is called by name.
-import { CASPA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
+import { CASPA, EXTRA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
 import type { Faq } from "./types";
 
 export type TeamPage = {
@@ -347,6 +347,72 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     where: "My website, and Maxxe's chat in the AI team",
     related: ["caspa", "ace", "ziggy"],
   },
+  {
+    id: "scout", slug: "scout", role: "AI marketing expert",
+    seoTitle: "Scout: AI marketing expert for small businesses",
+    description: "Scout is an AI marketing expert for UK small businesses. Ask anything about getting more customers and get a short plan made for your own website.",
+    h1: "Meet Scout, the AI marketing expert who knows your business",
+    lede: "Scout is an AI marketing expert. Scout reads your website, learns your business and answers any question about getting more customers with a short, practical plan made for you.",
+    without: ["Marketing advice online is written for everyone, not for you", "You don't know which idea to try first", "Competitors seem busier, and you can't see why"],
+    with: ["Answers made for your business, your town and your customers", "A short plan, in order, so you know what to do first", "A side-by-side look at a competitor's website and yours"],
+    steps: [
+      { title: "Ask a question", text: "Ask anything, like \"How do I get more bookings in January?\" or \"Why is the salon down the road busier?\"" },
+      { title: "Scout checks your business", text: "Scout reads your website and business notes, so the advice fits what you sell, where you are and who your customers are." },
+      { title: "Get a plan", text: "You get a short list of steps in order, each one simple enough to do this week. Ask follow-up questions any time." },
+    ],
+    gets: ["Answers to any marketing question", "Plans made for your website and business", "A comparison with a competitor's website", "Ideas for offers, posts and emails", "Advice in plain English, no jargon"],
+    example: {
+      business: "Forge Fitness, a gym in Glasgow",
+      askLabel: "The question",
+      ask: "January was quiet. How do I get more people joining my gym?",
+      answerLabel: "Scout's plan",
+      answer: ["1. Offer a free first class on your home page.", "2. Ask your regulars for a Google review.", "3. Post a short class video twice a week."],
+    },
+    goodFor: ["Gyms, studios and personal trainers", "Shops, cafés and salons", "Anyone who wants more customers"],
+    notYet: ["Scout gives advice and doesn't change your website or post anything on Scout's own", "Scout can only see what's public on a competitor's website", "Like any AI, Scout can get things wrong, so use your own judgement"],
+    faq: [
+      { q: "What does Scout do?", a: "Scout answers your marketing questions with advice made for your website and business, and can compare your website with a competitor's." },
+      { q: "Is Scout's advice the same for everyone?", a: "No. Scout reads your website and business notes first, so the advice fits what you sell, where you are and who you sell to." },
+      { q: "Can Scout look at my competitors?", a: "Yes. Give Scout a competitor's web address and Scout compares what they show with what you show, then suggests what to change." },
+      { q: "Will Scout change my website?", a: "No. Scout only gives advice. Maxxe and the rest of the team can make the changes when you ask them." },
+      { q: "Which plan includes Scout?", a: "Scout is part of the AI team, which comes with the Business plan. You can build your website free first." },
+    ],
+    where: "Scout's chat in Employees",
+    related: ["ace", "ziggy", "penny"],
+  },
+  {
+    id: "quinn", slug: "quinn", role: "AI quotes assistant",
+    seoTitle: "Quinn: AI quotes assistant for trades and services",
+    description: "Quinn is an AI quotes assistant for UK trades and service businesses. Send tidy quotes by WhatsApp, text or email that customers accept on their phone.",
+    h1: "Meet Quinn, who sends quotes your customers accept in one tap",
+    lede: "Quinn is an AI quotes assistant. Tell Quinn the job and the price, and Quinn makes a tidy quote your customer can open and accept on their phone, then helps you confirm the job.",
+    without: ["Quotes take an evening to type up after a long day", "Customers say they'll think about it and never reply", "You lose track of who you've quoted and who said yes"],
+    with: ["A tidy quote made in a minute from a short message", "Customers accept on their phone, from WhatsApp, text or email", "Every quote in one list: sent, opened, accepted"],
+    steps: [
+      { title: "Tell Quinn the job", text: "Say who it's for, what the work is and the price, like \"Quote Mrs Patel £1,850 for a new garage roof\"." },
+      { title: "Quinn makes the quote", text: "Quinn sets out the work line by line with your business details, ready for you to check and change." },
+      { title: "Send and get a yes", text: "Send it by WhatsApp, text or email. Your customer opens it on their phone and accepts in one tap." },
+    ],
+    gets: ["Quotes made from a short message", "Line-by-line prices with your business details", "A page your customer can accept on their phone", "Send by WhatsApp, text or email", "Every quote and its status in one place"],
+    example: {
+      business: "Trent Valley Roofing, a roofer in Nottingham",
+      askLabel: "What you tell Quinn",
+      ask: "Quote Mrs Patel £1,850 to replace the flat roof on her garage",
+      answerLabel: "Quinn's quote",
+      answer: ["Strip old felt roof: £350", "Fit new EPDM rubber roof: £1,300", "New fascia and trims: £200", "Total: £1,850"],
+    },
+    goodFor: ["Roofers, builders and plumbers", "Cleaners, gardeners and removals", "Photographers, caterers and event suppliers"],
+    notYet: ["Quinn doesn't send a quote until you say so", "Taking deposits online needs a payment account connected first", "Like any AI, Quinn can get things wrong, so check each quote before it goes"],
+    faq: [
+      { q: "What does Quinn do?", a: "Quinn turns a short message about a job into a tidy quote your customer can open and accept on their phone, and keeps track of every quote you send." },
+      { q: "How do customers accept a quote?", a: "They get a link by WhatsApp, text or email. It opens a page with the quote and an Accept button. No app or account needed." },
+      { q: "Can I change the quote before it goes?", a: "Yes. Every line and price can be changed, and nothing is sent until you press send." },
+      { q: "Does Quinn work for my trade?", a: "Quinn works for any business that sends quotes, from roofers and electricians to cleaners, photographers and caterers." },
+      { q: "Which plan includes Quinn?", a: "Quinn is part of the AI team, which comes with the Business plan. You can build your website free first." },
+    ],
+    where: "Quotes, and Quinn's chat in Employees",
+    related: ["bruno", "dot", "pip"],
+  },
 ];
 
 export const TEAM_PAGES: TeamPage[] = PAGES.map((p) => ({ ...p, updated: UPDATED }));
@@ -356,9 +422,9 @@ export const teamPageFor = (id: MemberId) => TEAM_PAGES.find((p) => p.id === id)
 export const teamPath = (id: MemberId) => `/ai-team/${teamPageFor(id).slug}`;
 
 /** Maxxe first, then the team in their usual order. */
-export const TEAM_ORDER: Member[] = [CASPA, ...TEAM];
+export const TEAM_ORDER: Member[] = [CASPA, ...TEAM, ...EXTRA];
 
 export const TEAM_HUB = {
   title: "Your AI team: AI employees for small businesses",
-  description: "Meet Morgan and eight AI employees who build your website, answer enquiries and reviews, write posts, ads and emails and get you found on Google.",
+  description: "Meet Maxxe and ten AI employees for UK small businesses. Bookings, reviews, quotes, posts, emails, marketing advice and getting found on Google.",
 };

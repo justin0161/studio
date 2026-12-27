@@ -37,19 +37,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Dex and Scout retired: their jobs moved to Ace, the marketing guy.
+  // Dex retired: the job moved to Ace, the marketing guy.
   async redirects() {
     return [
       { source: "/ai-team/dex", destination: "/ai-team/ace", permanent: true },
-      { source: "/ai-team/scout", destination: "/ai-team/ace", permanent: true },
       // The manager was renamed Morgan.
       { source: "/ai-team/ghozio", destination: "/ai-team/morgan", permanent: true },
-      // While the AI team is switched off (TEAM_ON), its pages lead back to the website builder.
-      ...(TEAM_ON ? [] : [
-        ...TEAM_PATHS.flatMap((p) => [p, `${p}/:path*`]).map((source) => ({ source, destination: "/app", permanent: false })),
-        { source: "/ai-team", destination: "/", permanent: false },
-        { source: "/ai-team/:slug*", destination: "/", permanent: false },
-      ]),
+      // While the old AI team is switched off (TEAM_ON), its app pages lead back to the website builder.
+      // The public teammate pages (/ai-team) stay on: the homepage introduces every AI employee.
+      ...(TEAM_ON ? [] : TEAM_PATHS.flatMap((p) => [p, `${p}/:path*`]).map((source) => ({ source, destination: "/app", permanent: false }))),
     ];
   },
   async headers() {

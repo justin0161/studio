@@ -14,6 +14,8 @@ const PEOPLE = [
   ["ace", "ace", "Ace", "AI marketing assistant", "Gets you found, reviewed and chosen", "#818cf8", "#4f46e5", "#eef2ff", "#312e81"],
   ["penny", "penny", "Penny", "AI email marketing assistant", "Writes newsletters and emails people open", "#a3e635", "#65a30d", "#f7fee7", "#3f6212"],
   ["maxxe", "maxxe", "Maxxe", "AI web designer", "Builds and updates your website", "#60a5fa", "#2563eb", "#eff6ff", "#1e3a8a"],
+  ["scout", "scout", "Scout", "AI marketing expert", "Marketing advice made for your business", "#b3b07a", "#6b6a2a", "#f6f5ea", "#34340f"],
+  ["quinn", "quinn", "Quinn", "AI quotes assistant", "Sends quotes customers accept in one tap", "#6fb8ae", "#0f766e", "#ecf6f4", "#134e4a"],
 ];
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const W = 1200, H = 630;
