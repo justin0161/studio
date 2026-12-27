@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Crown, LogOut, Search, Settings, Shield, Sparkles } from "lucide-react";
 import { ThemeChoice } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
-import { UserAvatar } from "./UserAvatar";
 
 type Props = {
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
@@ -40,21 +39,22 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
 
   const name = user.isGuest ? "Guest" : user.name || user.email.split("@")[0] || "Your account";
   const avatarName = user.isGuest ? "Guest" : user.name || user.email;
-  const photo = user.isGuest ? null : user.photo;
+  const first = user.isGuest ? "Guest" : name.split(/[\s@._-]/)[0].replace(/^./, (ch) => ch.toUpperCase());
   const free = workspace.planId === "free";
 
   return (
     <div className="relative" ref={ref} data-account-open={open || undefined}>
       <button ref={button} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Account and settings" data-tip={open ? undefined : "Your account"} data-tip-hint="Profile, plan, theme and sign out" data-tip-side="bottom"
-        className={cn("flex h-9 items-center gap-1 rounded-full p-0.5 pe-1.5 transition hover:bg-soft", open && "bg-soft")}>
-        <UserAvatar name={avatarName} photo={photo} size={30} />
+        className={cn("flex h-8 items-center gap-2 rounded-full bg-panel p-[3px] pe-2.5 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-ink/10", open && "bg-soft ring-ink/10")}>
+        <Initial name={avatarName} />
+        <span className="hidden max-w-[110px] truncate text-[12.5px] font-medium text-ink sm:block">{first}</span>
         <ChevronDown className={cn("size-3.5 text-ink-3 transition-transform duration-200", open && "rotate-180")} />
       </button>
 
       {open && (
         <div className="absolute end-0 top-full z-50 mt-2 w-[min(296px,calc(100vw-24px))] origin-top-right overflow-hidden rounded-2xl bg-panel shadow-pop ring-1 ring-ink/[.06] animate-palette">
           <div className="flex items-center gap-3 px-4 pb-3 pt-4">
-            <UserAvatar name={avatarName} photo={photo} size={40} />
+            <Initial name={avatarName} big />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13.5px] font-semibold text-ink">{name}</p>
               <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
@@ -99,5 +99,15 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
         </div>
       )}
     </div>
+  );
+}
+
+/** A friendly letter instead of a photo: the first letter of their name on a soft tile. */
+function Initial({ name, big = false }: { name: string; big?: boolean }) {
+  const letter = (name.trim()[0] || "?").toUpperCase();
+  return (
+    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#eef2ff] to-[#dbe4ff] font-semibold text-[#1e3a8a] ring-1 ring-inset ring-[#1e3a8a]/10 dark:from-[#1e293b] dark:to-[#0f172a] dark:text-[#c7d2fe]", big ? "size-10 text-[15px]" : "size-[26px] text-[12px]")}>
+      {letter}
+    </span>
   );
 }

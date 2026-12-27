@@ -27,14 +27,6 @@ export type Staff = {
 /** In the order they're listed in the menu. */
 export const STAFF: Staff[] = [
   {
-    id: "quinn", name: "Quinn", job: "Quotes Manager", apps: ["quotes"],
-    short: "Sends quotes, takes deposits",
-    lead: "I send your quotes.",
-    intro: "I'm Quinn. Customers accept in one tap and pay a deposit. Ask me any time to send one.",
-    chips: ["Switch on quotes", "How do deposits work?", "What can you do?"],
-    placeholder: "Quote £120 for a full colour…",
-  },
-  {
     // No app: Scout gives advice, made for your website and business.
     id: "scout", name: "Scout", job: "Marketing Expert", apps: [],
     short: "Ask me anything",
@@ -106,6 +98,14 @@ export const STAFF: Staff[] = [
     intro: "I'm Morgan. A local directory or homes to buy or rent, each with its own page.",
     chips: ["Make a directory", "List a property", "What can you do?"],
     placeholder: "List my flats to rent…",
+  },
+  {
+    id: "quinn", name: "Quinn", job: "Quotes Manager", apps: ["quotes"],
+    short: "Sends quotes, takes deposits",
+    lead: "I send your quotes.",
+    intro: "I'm Quinn. Customers accept in one tap and pay a deposit. Ask me any time to send one.",
+    chips: ["Switch on quotes", "How do deposits work?", "What can you do?"],
+    placeholder: "Quote £120 for a full colour…",
   },
 ];
 
