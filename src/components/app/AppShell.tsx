@@ -658,7 +658,7 @@ export function AppShell(props: Props) {
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
         <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><StudioLockup mark={false} /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
         <div className="ms-auto flex shrink-0 items-center gap-1.5">
-          {!ONE_WEBSITE && props.sites.length > 0 && <SitePicker top="mark" sites={props.sites} currentId={props.currentSiteId} />}
+          {/* No website picker up here on phones: switch websites from the side menu. */}
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
           <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
