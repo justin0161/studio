@@ -1174,3 +1174,25 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
   .hs-scene *, .hs-bob, .hs-drift, .hs-drift-2 { animation: none !important; }
   .hs-scene .hs-piece { transition: opacity .3s; transform: none; }
 }
+
+/* LED strip outline: a thin edge that flows through colours, with a bright spot running round it
+   and a soft glow, like a smart LED strip. Add .led-strip to anything with a border radius.
+   --led-w sets the thickness, --led-out how far outside the element it sits. */
+@property --led-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --led-b { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.led-strip { position: relative; isolation: isolate; }
+.led-strip::before, .led-strip::after {
+  content: ""; position: absolute; inset: calc(var(--led-out, 0px) * -1); border-radius: inherit; pointer-events: none;
+  padding: var(--led-w, 2px);
+  background:
+    conic-gradient(from var(--led-b), transparent 0deg, rgba(255,255,255,.95) 18deg, transparent 40deg, transparent 360deg),
+    conic-gradient(from var(--led-a), #6c47ff, #d946ef, #f43f5e, #f59e0b, #10b981, #06b6d4, #6c47ff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: led-flow 6s linear infinite, led-run 2.6s linear infinite;
+}
+/* the glow: the same strip, softly blurred behind */
+.led-strip::after { z-index: -1; filter: blur(var(--led-blur, 7px)); opacity: var(--led-glow-o, .55); padding: calc(var(--led-w, 2px) + 1px); }
+@keyframes led-flow { to { --led-a: 360deg; } }
+@keyframes led-run { to { --led-b: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .led-strip::before, .led-strip::after { animation: none; } }

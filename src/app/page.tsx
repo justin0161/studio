@@ -8,7 +8,6 @@ import { RESOURCES } from "@/lib/resources";
 import { ResourcesMenu, TeamMenu, TeamMenuList } from "@/components/marketing/Chrome";
 import { TEMPLATES } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
-import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, PLAN_FOR, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { Logo } from "@/components/ui";
@@ -216,26 +215,6 @@ export default async function Home() {
 
       <FinalCta><PromptBox id="final-prompt" /></FinalCta>
 
-      {/* ------------------------------------------------------------ switching */}
-      <section id="switch" aria-labelledby="switch-title" className="scroll-mt-24 border-t border-black/[.06] bg-[#f6f5f2]">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
-          <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Switching to Maxxe</p>
-            <h2 id="switch-title" className="mt-3 text-[1.9rem] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[2.3rem]">Is your website builder closing down?</h2>
-            <p className="mt-3 max-w-md text-[16px] text-[#475569]">Step-by-step guides to get your business back online, fast.</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SWITCH_GUIDES.map((g) => (
-              <Link key={g.slug} href={marketingHref(`/alternatives/${g.slug}`)} className="group flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/[.06] transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-24px_rgba(17,17,24,.35)]">
-                <span className={`w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold ${g.closed ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"}`}>{g.closed ? `Closed ${g.date}` : `Offline after ${g.date}`}</span>
-                <span className="mt-4 text-[18px] font-semibold">{`Moving from ${g.service}`}</span>
-                <span className="mt-1.5 flex-1 text-[14.5px] leading-snug text-[#475569]">{g.closed ? "Rebuild your site from one sentence, free to start." : "Rebuild your site from its current address before it goes offline."}</span>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-semibold">Read the guide<ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <footer className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <div className="flex flex-col justify-between gap-10 md:flex-row">

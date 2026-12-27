@@ -103,14 +103,16 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
         <p className="mh-rise inline-flex items-center gap-2 rounded-full bg-white/90 py-1.5 ps-1.5 pe-3.5 text-[13px] font-semibold text-[#0b0b0f] shadow-[0_8px_24px_-14px_rgba(15,23,42,.35)] ring-1 ring-black/[.06] backdrop-blur sm:text-[14px]">
           <UnionFlag />
           Built for UK businesses
-          <span className="hidden font-medium text-[#6b6b76] sm:inline">· Prices in £</span>
         </p>
         {/* Always two lines: "Pip (face), AI that" then what they do. Each line keeps to one line. */}
         <h1 id="hero-title" className="mh-rise mt-5 text-[clamp(1.55rem,8vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
           <span aria-hidden className="block whitespace-nowrap">
             <span className="inline-flex items-center align-middle">
-              <span className="font-extrabold tracking-[-0.045em]"><Letters text={m.name} /></span>
+              {/* The name sits in a thin LED strip outline that flows through colours */}
+              <span className="led-strip -ms-[.2em] me-[.04em] rounded-full bg-white/55 px-[.2em] font-extrabold tracking-[-0.045em] backdrop-blur-sm [--led-blur:10px] [--led-w:2px]">
+                <Letters text={m.name} />
+              </span>
               <HeroFace at={t} />
               <span>,</span>
             </span>
@@ -131,7 +133,8 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
         <form action={appHref} method="get" className="mh-rise mt-4 w-full rounded-[28px] border border-black/[.09] bg-white p-4 text-start shadow-[0_24px_60px_-40px_rgba(15,23,42,.35)] [animation-delay:220ms] sm:p-6">
           <input type="hidden" name="new" value="1" />
           <label htmlFor="hero-prompt" className="block text-center text-[15px] font-semibold text-[#0b0b0f]">What&apos;s your business?</label>
-          <div className="relative mt-3 rounded-2xl bg-[#f4f4f6] px-4 ring-1 ring-black/[.04] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#6c47ff]">
+          {/* A thin LED strip outline round the box, flowing through colours */}
+          <div className="led-strip mt-3 rounded-2xl bg-[#f6f5fb] px-4 transition focus-within:bg-white [--led-blur:12px] [--led-glow-o:.45] [--led-w:2px]">
             <input
               id="hero-prompt" name="build" required minLength={8} maxLength={4000} autoComplete="off"
               value={value} onChange={(ev) => setValue(ev.target.value)}
