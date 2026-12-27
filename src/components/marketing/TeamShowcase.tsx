@@ -7,7 +7,7 @@ import { teamPath } from "@/lib/content/ai-team";
 import { marketingHref } from "@/lib/domains";
 
 /** UK businesses Maxxe is made for. Those with their own page link to it. */
-const TRADES: [string, string?][] = [
+export const TRADES: [string, string?][] = [
   ["Plumbers", "plumbers"], ["Hairdressers", "hairdressers"], ["Dentists"], ["Solicitors"], ["Electricians", "electricians"],
   ["Builders", "builders"], ["Barbers", "barbers"], ["Accountants", "accountants-and-bookkeepers"], ["Cafés", "cafes-and-coffee-shops"],
   ["Personal trainers", "personal-trainers"], ["Estate agents", "estate-and-letting-agents"], ["Beauty salons", "beauty-salons"],

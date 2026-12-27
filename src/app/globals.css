@@ -1124,3 +1124,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes mh-face-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6%) rotate(3deg); } }
 .mh-face-float { animation: mh-face-float 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mh-face-float { animation: none !important; } }
+/* The AI team page: the teammates pop in one after another */
+@keyframes mk-pop { 0% { opacity: 0; transform: translateY(18px) scale(.6); } 70% { opacity: 1; transform: translateY(-4px) scale(1.06); } 100% { transform: none; } }
+.mk-pop { animation: mk-pop .7s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .mk-pop { animation: none !important; } }

@@ -10,11 +10,13 @@ const STEP = 1100; // ms between one message and the next
 const HOLD = 5000; // ms the finished chat stays before it plays again
 
 /**
+ * Leave `pops` on unless phones sit side by side: the icons spill past the phone.
+ *
  * An example chat with one AI teammate, drawn like the app: their face and what they're doing at
  * the top, the conversation, then what they made. It plays when it scrolls into view, then loops,
  * like a short screen recording. Still for visitors who prefer less motion.
  */
-export function ChatDemo({ demo }: { demo: Demo }) {
+export function ChatDemo({ demo, pops = true }: { demo: Demo; pops?: boolean }) {
   const s = showFor(demo.id);
   const Icon = s.icon;
   const items: ({ line: DemoLine } | { card: DemoCard })[] = [
@@ -57,7 +59,7 @@ export function ChatDemo({ demo }: { demo: Demo }) {
     <div ref={ref} className="relative mx-auto w-full max-w-[400px]">
       {/* little icons that pop out once the work is done, like confetti */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 -end-6 z-20 w-16 sm:-end-14">
-        {done && [0, 1, 2, 3, 4].map((k) => (
+        {pops && done && [0, 1, 2, 3, 4].map((k) => (
           <span key={`${round}-${k}`} className="cd-pop absolute grid place-items-center rounded-full bg-white text-[#2563eb] shadow-[0_8px_20px_-8px_rgba(15,23,42,.35)]"
             style={{ top: `${18 + k * 15}%`, insetInlineStart: `${(k % 2) * 26}px`, width: 26 + (k % 3) * 8, height: 26 + (k % 3) * 8, animationDelay: `${k * 90}ms` }}>
             <Icon className="size-[55%]" strokeWidth={2.4} />

@@ -44,19 +44,18 @@ async function card([id, slug, name, role, line, from, to, soft, face]) {
 
 async function hub() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <defs><radialGradient id="bg" cx="0.5" cy="0" r="1.1"><stop offset="0" stop-color="#2a1065"/><stop offset=".55" stop-color="#14082f"/><stop offset="1" stop-color="#0b0618"/></radialGradient></defs>
-    <rect width="100%" height="100%" fill="url(#bg)"/>
-    <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#ffffff">Meet your AI team</text>
-    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#ffffff" fill-opacity=".7">Nine AI employees for small businesses · Maxxe</text>
+    <rect width="100%" height="100%" fill="#f7f7f8"/>
+    <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#0b0b0f">Meet your AI team</text>
+    <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#6b6b76">Eleven AI employees for UK businesses · Maxxe</text>
   </svg>`;
-  const order = ["pip", "bruno", "millie", "maxxe", "caspa", "ziggy", "dot", "ace", "penny"];
+  const order = ["pip", "millie", "ace", "scout", "penny", "maxxe", "dot", "ziggy", "quinn", "bruno", "caspa"];
   const comps = [];
-  const small = 104, big = 208;
+  const small = 92, big = 208;
   let x = (W - (small * (order.length - 1) + big)) / 2;
   for (const id of order) {
-    const size = id === "caspa" ? big : small;
+    const size = id === "maxxe" ? big : small;
     const buf = await sharp(join(ROOT, `public/employees/${id}.webp`)).resize(size, size).png().toBuffer();
-    comps.push({ input: buf, left: Math.round(x), top: id === "caspa" ? 250 : 360 });
+    comps.push({ input: buf, left: Math.round(x), top: id === "maxxe" ? 250 : 360 });
     x += size;
   }
   await sharp(Buffer.from(svg)).composite(comps).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(join(ROOT, "public/og/ai-team.png"));
