@@ -41,3 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /qa-output
+
+# Marketing renders made in a session (sent to the owner, not part of the app)
+/quinn-tiktok.mp4
+/quinn-tiktok-cover.jpg
