@@ -62,7 +62,7 @@ function Cell({ c }: { c: StatCell }) {
     <Link href={c.href} title={c.foot} className="group relative flex min-w-0 flex-1 flex-col justify-between overflow-hidden rounded-[22px] border border-line bg-panel p-3.5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift sm:p-5">
       <span className="flex items-center justify-between gap-2">
         <span className="truncate text-[12.5px] font-medium text-ink-3">{c.label}<span className="hidden font-normal text-ink-3/70 xl:inline"> · {c.span[0] === "Midnight" ? "since midnight" : "30 days"}</span></span>
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `color-mix(in srgb, ${c.tint} 12%, transparent)`, color: c.tint }}><Icon className="size-3.5" /></span>
+        <Icon aria-hidden className="size-4 shrink-0 text-ink-3" />
       </span>
       <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className={cn("text-[26px] font-semibold leading-none tracking-[-0.04em] tabular-nums sm:text-[30px]", c.value === 0 && "text-ink-3/60")}>{nf(c.value)}</span>

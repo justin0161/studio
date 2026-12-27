@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Check, Code2, Eye, Globe, Inbox, Lightbulb, Link2, MessageCircle, Newspaper, Pencil, Rocket, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Link2, MessageCircle, Newspaper, Pencil } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { greetingFor } from "@/lib/maxxe/greetings";
 import { getContext } from "@/lib/data";
@@ -18,21 +18,13 @@ import { appById } from "@/lib/apps/catalog";
 import { siteAddress, siteHref } from "@/lib/domains";
 import { siteHost } from "@/lib/connect";
 import { canEdit } from "@/lib/data";
-import { SitePreview, CopyLink, ProgressRing } from "@/components/app/website/MaxxeBits";
+import { SitePreview, CopyLink } from "@/components/app/website/MaxxeBits";
 import { OnlineTag } from "@/components/app/OnlineTag";
+import { GrowthPlan } from "@/components/app/home/GrowthPlan";
+import { businessKind, growthPlan, KIND_LABEL } from "@/lib/growth/plan";
+import { STAFF, staffHref } from "@/lib/employees/staff";
 
 export const metadata: Metadata = { title: "Dashboard" };
-
-/** A small, useful tip that changes each day. */
-const TIPS = [
-  { text: "Add your opening hours so customers know when to call.", cta: "Open the editor", href: "edit" },
-  { text: "A friendly photo of you or your team builds trust. Swap one in with a click.", cta: "Open the editor", href: "edit" },
-  { text: "Put your website link on your Google Business Profile and social pages.", cta: "Copy your link", href: "visit" },
-  { text: "Reply to new enquiries within a day. Quick replies win more work.", cta: "See enquiries", href: "/app/leads" },
-  { text: "Ask happy customers for a review, then show them off on your website. Millie sets it up.", cta: "Chat with Millie", href: "/app/staff/millie" },
-  { text: "Write a short blog post answering a question customers often ask.", cta: "Write a post", href: "/app/blog" },
-  { text: "Check your website on your phone. Most visitors will see it there first.", cta: "Preview it", href: "visit" },
-] as const;
 
 /** My website: your websites, how they're doing, and what's waiting for you. */
 export default async function WebsiteHome() {
@@ -43,7 +35,8 @@ export default async function WebsiteHome() {
 
   const supabase = await createClient();
   const id = current.id;
-  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, leads30Q, liveQ] = await Promise.all([
+  const head = (t: string) => supabase.from(t).select("id", { count: "exact", head: true }).eq("site_id", id);
+  const [siteQ, viewsQ, unreadQ, totalQ, latestQ, domainsQ, appsQ, leads30Q, liveQ, bookingsQ, reviewsQ, quotesQ, subsQ] = await Promise.all([
     supabase.from("sites").select("draft,published_at").eq("id", id).single(),
     supabase.from("page_views").select("visitor_hash,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(60).toISOString()).limit(50000),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("site_id", id).is("read_at", null),
@@ -53,6 +46,7 @@ export default async function WebsiteHome() {
     supabase.from("site_apps").select("app_id,enabled,settings").eq("site_id", id).order("installed_at"),
     supabase.from("leads").select("created_at").eq("site_id", id).gte("created_at", daysAgo(30).toISOString()).limit(5000),
     supabase.from("page_views").select("visitor_hash,path,device,country,city,lat,lng,created_at").eq("site_id", id).eq("event", "pageview").gte("created_at", daysAgo(1).toISOString()).order("created_at", { ascending: false }).limit(5000),
+    head("bookings"), head("reviews"), head("quotes"), head("subscribers"),
   ]);
   const liveNow = summariseLive((liveQ.data ?? []) as ViewRow[]);
 
@@ -93,6 +87,26 @@ export default async function WebsiteHome() {
   const installs = (appsQ.data ?? []).map((a) => ({ app: appById(a.app_id as string), on: a.enabled !== false, settings: a.settings })).filter((a) => a.app);
   const nf = (n: number) => n.toLocaleString("en-GB");
 
+  // The plan: what gets this business more customers, each step done by an employee.
+  const on = new Set(installs.filter((a) => a.on).map((a) => a.app!.id));
+  const counts = { visitors, enquiries: totalLeads, bookings: bookingsQ.count ?? 0, reviews: reviewsQ.count ?? 0, quotes: quotesQ.count ?? 0, subscribers: subsQ.count ?? 0 };
+  const kind = businessKind(`${current.name} ${doc.seo.description} ${doc.brand.tagline}`);
+  const plan = growthPlan(kind, { live, connected: !!ext, apps: on, counts });
+  const planDone = plan.every((x) => x.done);
+  // The employees working on this website, and what each has achieved.
+  const RESULT: Record<string, (n: typeof counts) => string> = {
+    bookings: (n) => (n.bookings ? `${nf(n.bookings)} booking${n.bookings === 1 ? "" : "s"}` : "Taking bookings"),
+    reviews: (n) => (n.reviews ? `${nf(n.reviews)} review${n.reviews === 1 ? "" : "s"}` : "Collecting reviews"),
+    quotes: (n) => (n.quotes ? `${nf(n.quotes)} quote${n.quotes === 1 ? "" : "s"}` : "Ready to quote"),
+    signups: (n) => (n.subscribers ? `${nf(n.subscribers)} subscriber${n.subscribers === 1 ? "" : "s"}` : "Collecting sign-ups"),
+    seo: () => "Pages set up for Google", whatsapp: () => "WhatsApp button live", blog: () => "Blog ready",
+    announcement: () => "Offer bar showing", qr: () => "QR codes ready", contacts: () => "Keeping your contacts",
+  };
+  const crew = STAFF.filter((st) => st.apps.some((a) => on.has(a))).map((st) => {
+    const a = st.apps.find((x) => on.has(x))!;
+    return { st, line: RESULT[a]?.(counts) ?? `${appById(a)?.name} switched on` };
+  });
+
   // The website as visitors see it, on a computer or a phone.
   const preview = ext
     ? (
@@ -114,35 +128,11 @@ export default async function WebsiteHome() {
     )
     : <SitePreview site={<SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" />} address={address} href={`/app/edit/${id}`} label={`Edit ${current.name}`} cta="Open editor" />;
 
-  // What makes a website ready, ticked off from what has really happened.
-  const anyVisits = all.length > 0;
-  const steps = [
-    ...(ext
-      ? [{ done: live, title: "Connect your website", text: "Add the install code", href: setup, icon: Code2 }]
-      : [
-        { done: true, title: "Make your website", text: "Done", href: `/app/edit/${id}`, icon: Sparkles },
-        { done: live, title: "Put it online", text: "Open the editor and press Publish", href: `/app/edit/${id}`, icon: Rocket },
-        { done: !!domain, title: "Your own web address", text: "Like yourname.com", href: `/app/hosting/${id}`, icon: Globe },
-      ]),
-    { done: installs.length > 0, title: "Put an employee to work", text: "Bookings, reviews, Google and more", href: "/app/staff", icon: Blocks },
-    { done: anyVisits, title: "Your first visitor", text: live ? "Share your link" : "Comes once it's online", href: "/app/analytics", icon: Eye },
-    { done: totalLeads > 0, title: "Your first enquiry", text: "From the contact form", href: "/app/leads", icon: Inbox },
-  ];
-  const doneCount = steps.filter((x) => x.done).length;
-  const nextStep = steps.find((x) => !x.done);
-  // A name for how far along they are, so every milestone feels like a step up.
-  const level = doneCount >= steps.length ? "All set 🎉" : doneCount >= steps.length - 1 ? "Nearly there" : doneCount >= 3 ? "On a roll" : "Getting started";
-
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
   const today = daysAgo(0).toISOString().slice(0, 10);
   const greeting = greetingFor(daysAgo(0));
   const todayVisitors = days.get(today)?.visitors.size ?? 0;
-  const now = new Date();
-  const dayOfYear = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5);
-  const tip = TIPS[dayOfYear % TIPS.length];
-  const tipHref = tip.href === "edit" ? (ext ? setup : `/app/edit/${id}`) : tip.href === "visit" ? (live || ext ? liveUrl : `/preview/${id}`) : tip.href;
-
   return (
     <div className="mx-auto max-w-[1240px] pb-6">
       {/* Hello, and what's new */}
@@ -168,22 +158,11 @@ export default async function WebsiteHome() {
         </Link>
       </header>
 
-      {/* Today's tip from Maxxe, first thing on the page */}
-      <section aria-label="Tip of the day" className="relative mt-5 overflow-hidden rounded-[20px] bg-[linear-gradient(110deg,#1e40af,#2563eb_50%,#6366f1)] text-white shadow-[0_14px_34px_-18px_rgba(37,99,235,.8)] sm:mt-6">
-        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.13)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,#000,transparent_60%)]" />
-        <span aria-hidden className="pointer-events-none absolute -end-12 -top-16 size-48 rounded-full bg-white/10" />
-        <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap sm:px-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-inset ring-white/25 backdrop-blur"><Lightbulb className="size-5 text-amber-200" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-white/70">Tip of the day</p>
-            <p className="mt-0.5 text-[14.5px] font-medium leading-snug sm:text-[15px]">{tip.text}</p>
-          </div>
-          <a href={tipHref} className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-accent shadow-sm transition hover:gap-2 hover:shadow-md sm:w-auto">{tip.cta}<ArrowRight className="size-3.5 rtl:rotate-180" /></a>
-        </div>
-      </section>
+      {/* The plan comes first until the whole team is working */}
+      {!planDone && <div className="mt-5 sm:mt-6"><GrowthPlan steps={plan} siteId={id} siteName={current.name} kindLabel={KIND_LABEL[kind]} canEdit={canEdit(ctx.role)} connectHref={ext ? setup : null} /></div>}
 
       {/* How it's doing: three numbers, side by side */}
-      <div className="dash-in mt-5" style={{ animationDelay: "60ms" }}>
+      {(live || ext) && <div className="dash-in mt-5" style={{ animationDelay: "60ms" }}>
         <StatsBoard row period="last 30 days" cells={[
           { id: "today", label: "Visitors today", icon: "today", tint: "#8b5cf6", value: todayVisitors, href: "/app/analytics",
             foot: todayVisitors ? (todayVisitors === 1 ? "Person on your website today" : "People on your website today") : live ? "Share your link to bring people in" : "Counts start once it's online",
@@ -195,50 +174,43 @@ export default async function WebsiteHome() {
             foot: unread ? (unread === 1 ? "Waiting for your reply" : "Waiting for your replies") : totalLeads ? `All caught up · ${nf(totalLeads)} received in total` : "Messages from your contact form land here",
             bars: leadDays, span: ["30 days ago", "Today"], marks: dayMarks, unit: ["enquiry", "enquiries"], badge: leads30 ? { text: `${nf(leads30)} this month` } : undefined },
         ]} />
-      </div>
+      </div>}
 
       {/* Live now, beside how far the website has come */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        {!ext && <div className="dash-in lg:col-span-8" style={{ animationDelay: "120ms" }}><LiveGlobe siteId={id} live={live} initial={liveNow} /></div>}
+        {!ext && live && <div className="dash-in lg:col-span-8" style={{ animationDelay: "120ms" }}><LiveGlobe siteId={id} live={live} initial={liveNow} /></div>}
 
-        {/* Progress: milestones unlock as real things happen */}
-        <section aria-labelledby="progress-title" className={cn("dash-in relative flex flex-col overflow-hidden rounded-[26px] border border-line bg-panel p-5 shadow-card sm:p-6", ext ? "lg:col-span-12" : "lg:col-span-4")} style={{ animationDelay: "180ms" }}>
-          <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-52 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_16%,transparent),transparent)]" />
-          <div className="relative flex items-center gap-4">
-            <ProgressRing done={doneCount} total={steps.length} size={64} />
-            <div className="min-w-0">
-              <p className="text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Your progress</p>
-              <h2 id="progress-title" className="mt-0.5 text-[19px] font-semibold leading-tight tracking-[-0.02em]">{level}</h2>
-              <p className="mt-0.5 text-[13px] text-ink-3">{doneCount} of {steps.length} milestones unlocked</p>
-            </div>
+        {/* Your team at work: who is doing what on this website */}
+        <section aria-labelledby="team-title" className={cn("dash-in flex flex-col rounded-2xl border border-line bg-panel p-5 sm:p-6", ext || !live ? "lg:col-span-12" : "lg:col-span-4")} style={{ animationDelay: "180ms" }}>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="team-title" className="text-[16px] font-semibold tracking-[-0.01em]">Your team at work</h2>
+            <Link href="/app/staff" className="text-[13px] font-medium text-ink-3 hover:text-ink">All employees</Link>
           </div>
-          <ul className="relative mt-5 grid grid-cols-3 gap-2.5">
-            {steps.map((x) => (
-              <li key={x.title}>
-                <Link href={x.href} title={x.done ? `${x.title}: done` : x.text}
-                  className={cn("group flex flex-col items-center gap-1.5 rounded-2xl px-1.5 py-3 text-center transition duration-300 hover:-translate-y-0.5",
-                    x.done ? "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--accent)_10%,var(--panel)),var(--panel))] ring-1 ring-accent/20" : "bg-soft/70 ring-1 ring-line hover:ring-line-2")}>
-                  <span className={cn("relative grid size-10 place-items-center rounded-full transition", x.done ? "bg-[linear-gradient(135deg,#2563eb,#6366f1)] text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]" : "bg-panel text-ink-3 ring-1 ring-line")}>
-                    <x.icon className="size-[18px]" />
-                    {x.done && <span className="absolute -end-1 -top-1 grid size-[18px] place-items-center rounded-full bg-[#10b981] text-white ring-2 ring-panel"><Check className="size-2.5" strokeWidth={3.5} /></span>}
-                  </span>
-                  <span className={cn("line-clamp-2 text-[11.5px] font-semibold leading-tight", x.done ? "text-ink" : "text-ink-3")}>{x.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="relative mt-auto pt-5">
-            {nextStep
-              ? <Link href={nextStep.href} className={cn(btn, "w-full bg-accent text-white shadow-[0_10px_22px_-12px_rgba(37,99,235,.9)] hover:bg-accent-strong")}>Next: {nextStep.title}<ArrowRight className="size-4 rtl:rotate-180" /></Link>
-              : <p className="rounded-xl bg-good-soft px-4 py-3 text-center text-[13.5px] font-semibold text-good">Every milestone unlocked. Brilliant work! 🎉</p>}
-          </div>
+          {crew.length ? (
+            <ul className={cn("mt-3 grid gap-1", (ext || !live) && "sm:grid-cols-2 lg:grid-cols-3")}>
+              {crew.map(({ st, line }) => (
+                <li key={st.id}>
+                  <Link href={staffHref(st.id)} className="emp-host flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-soft">
+                    <EmployeeAvatar id={st.id} still className="size-9" />
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block truncate text-[14px] font-semibold">{st.name}</span>
+                      <span className="block truncate text-[12.5px] text-ink-3">{line}</span>
+                    </span>
+                    <span aria-label="Working" className="size-2 shrink-0 rounded-full bg-[#10b981]" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-[14px] leading-relaxed text-ink-3">Nobody is working on your website yet. Follow your plan above and each employee you switch on shows up here with what they&apos;ve done.</p>
+          )}
         </section>
       </div>
 
       {/* The website, and quick ways to grow it */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
         {/* The website */}
-        <section aria-label="Your website" className="dash-in flex flex-col overflow-hidden rounded-[26px] border border-line bg-panel shadow-card lg:col-span-7" style={{ animationDelay: "240ms" }}>
+        <section aria-label="Your website" className="dash-in flex flex-col overflow-hidden rounded-2xl border border-line bg-panel lg:col-span-7" style={{ animationDelay: "240ms" }}>
           <div className="flex-1 border-b border-line p-3 sm:p-4">{preview}</div>
           <div className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <SiteMark site={current} size={40} />
@@ -262,7 +234,7 @@ export default async function WebsiteHome() {
         </section>
 
         <div className="dash-in flex flex-col gap-3 lg:col-span-5" style={{ animationDelay: "300ms" }}>
-          <p className="px-1 text-[12px] font-semibold uppercase tracking-[.1em] text-ink-3">Quick actions</p>
+          <p className="px-1 text-[13px] font-medium text-ink-3">Quick actions</p>
         {/* Shortcuts */}
         <section aria-label="Shortcuts" className="grid grid-cols-2 gap-3">
           {[
@@ -271,8 +243,8 @@ export default async function WebsiteHome() {
             { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#2563eb" },
             { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
           ].map((q) => (
-            <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-[20px] border border-line bg-panel p-3.5 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-lift">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl transition group-hover:scale-105" style={{ background: `color-mix(in srgb, ${q.tint} 12%, transparent)`, color: q.tint }}><q.icon className="size-[18px]" /></span>
+            <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-3.5 transition hover:border-line-2 hover:bg-soft/40">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-ink-2"><q.icon className="size-[18px]" /></span>
               <ArrowUpRight className="absolute end-3 top-3 size-3.5 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
               <span className="min-w-0">
                 <span className="block truncate text-[13.5px] font-semibold">{q.label}</span>
@@ -282,7 +254,7 @@ export default async function WebsiteHome() {
           ))}
         </section>
         {/* Latest enquiries */}
-        <section aria-labelledby="latest-title" className="flex flex-1 flex-col rounded-[26px] border border-line bg-panel shadow-card">
+        <section aria-labelledby="latest-title" className="flex flex-1 flex-col rounded-2xl border border-line bg-panel">
           <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
             <h2 id="latest-title" className="flex items-center gap-2 text-[14.5px] font-semibold">
               Latest enquiries
@@ -296,7 +268,7 @@ export default async function WebsiteHome() {
                 {(latestQ.data ?? []).map((l) => (
                   <li key={l.id}>
                     <Link href="/app/leads" className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-soft">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_22%,transparent))] text-[13px] font-semibold uppercase text-accent">{(l.name || l.email || "?").trim().charAt(0)}</span>
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-[13px] font-semibold uppercase text-ink-2">{(l.name || l.email || "?").trim().charAt(0)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-3">
                           <span className={cn("truncate text-[13.5px]", l.read_at ? "font-medium" : "font-semibold")}>{l.name || l.email || "Visitor"}{!l.read_at && <span className="ms-2 inline-block size-2 rounded-full bg-accent align-middle" aria-label="New" />}</span>
@@ -310,7 +282,7 @@ export default async function WebsiteHome() {
               </ul>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-                <span className="grid size-14 shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_18%,transparent))] text-accent"><Inbox className="size-6" /></span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-soft text-ink-3"><Inbox className="size-6" /></span>
                 <div className="max-w-xs">
                   <p className="text-[13.5px] font-semibold">No enquiries yet</p>
                   <p className="mt-0.5 text-[13px] text-ink-3">When someone fills in your contact form, their message lands here.</p>

@@ -58,7 +58,7 @@ export async function runBuild(supabase: SupabaseClient, ctx: AppContext, id: un
   const pages = r.pages === 1 ? "a one-page website" : `${r.pages} pages`;
   const replies = await say(supabase, ctx, r.siteId, [{
     role: "employee",
-    body: `Ta-da! ${r.name} is ready: ${pages}, set up for phones and Google.${r.note ? ` ${r.note}` : ""} Ask me for any change, like "make the headline bolder", or press Publish when you're happy.`,
+    body: `Ta-da! ${r.name} is ready: ${pages}, set up for phones and Google.${r.note ? ` ${r.note}` : ""} Ask me for any change, like "make the headline bolder". When you're happy, open your Dashboard: there's a plan there to get you customers, and your employees set up each step for you.`,
     card: null,
   }]);
   return { ok: true, message: { ...row, card: done }, replies };
