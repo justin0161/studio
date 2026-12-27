@@ -157,8 +157,8 @@ function QuoteBuilder({ draft, setDraft, services, editable, siteId, settings, o
           <p className="mb-2 text-[13px] font-medium text-ink-2">Price breakdown</p>
           <ul className="space-y-2">
             {draft.items.map((it, k) => (
-              <li key={k} className="grid grid-cols-[1fr_3.5rem_6rem_2rem] items-center gap-2">
-                <Input aria-label="What it's for" value={it.label} onChange={(e) => setItem(k, { label: e.target.value })} placeholder={k ? "Another item" : "Labour, materials, a service…"} maxLength={160} />
+              <li key={k} className="grid grid-cols-[3.5rem_1fr_2rem] items-center gap-2 rounded-xl max-sm:bg-soft/60 max-sm:p-2 sm:grid-cols-[1fr_3.5rem_6rem_2rem]">
+                <Input aria-label="What it's for" className="max-sm:col-span-3" value={it.label} onChange={(e) => setItem(k, { label: e.target.value })} placeholder={k ? "Another item" : "Labour, materials, a service…"} maxLength={160} />
                 <Input aria-label="How many" inputMode="numeric" value={it.qty} onChange={(e) => setItem(k, { qty: e.target.value.replace(/\D/g, "").slice(0, 4) })} className="text-center" />
                 <div className="relative"><span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[14px] text-ink-3">£</span>
                   <Input aria-label="Price each" inputMode="decimal" value={it.price} onChange={(e) => setItem(k, { price: e.target.value.replace(/[^\d.]/g, "").slice(0, 10) })} placeholder="0" className="ps-7" /></div>
