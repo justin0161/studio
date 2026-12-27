@@ -109,9 +109,12 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
           <span aria-hidden className="block whitespace-nowrap">
             <span className="inline-flex items-center align-middle">
-              {/* The name sits in a thin LED strip outline that flows through colours */}
-              <span className="led-strip -ms-[.2em] me-[.04em] rounded-full bg-white/55 px-[.2em] font-extrabold tracking-[-0.045em] backdrop-blur-sm [--led-blur:10px] [--led-w:2px]">
-                <Letters text={m.name} />
+              {/* The name has a thin LED outline that traces its letters and flows through colours */}
+              <span className="relative me-[.06em] inline-block font-extrabold tracking-[-0.03em]">
+                <span key={m.name} aria-hidden className="led-text absolute inset-0" style={{ animationDelay: `${m.name.length * 22 + 450}ms` }}>
+                  {[...m.name].map((ch, k) => <span key={k} className="inline-block">{ch}</span>)}
+                </span>
+                <span className="relative"><Letters text={m.name} /></span>
               </span>
               <HeroFace at={t} />
               <span>,</span>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Check, Copy, Download, Film, Heart, ImageIcon, Images, LayoutPanelTop, Loader2, Plus, Search, Send, Sparkles, Stamp, Trash2, Undo2, UploadCloud, X,
+  Check, Copy, Download, Film, Heart, Loader2, Plus, Search, Send, Trash2, Undo2, UploadCloud, X,
 } from "lucide-react";
 import { deleteSocialMedia, updateSocialMedia } from "@/app/actions/social";
 import { placeMediaOnSite, undoMediaOnSite } from "@/app/actions/media";
@@ -11,6 +11,7 @@ import { bytesText, cleanMediaTags, durationText, popularTags, SHAPE_LABEL, shap
 import { MEDIA_SPOTS, type MediaSpot } from "@/lib/site/media-place";
 import { isPhotoFile, isVideoFile, uploadToLibrary } from "@/lib/social/upload";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
+import { PhotoStackGlyph, SpotGlyph } from "@/components/app/Glyphs";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -18,7 +19,6 @@ type Props = {
   canEdit: boolean; external: boolean; limits: { photos: number; videos: number };
 };
 
-const SPOT_ICON: Record<MediaSpot, typeof ImageIcon> = { banner: LayoutPanelTop, about: ImageIcon, gallery: Images, logo: Stamp };
 const FILTERS: { id: LibraryFilter; label: string }[] = [
   { id: "all", label: "All" }, { id: "photos", label: "Photos" }, { id: "videos", label: "Videos" }, { id: "favourites", label: "Favourites" },
 ];
@@ -103,8 +103,8 @@ export function MediaSuite(props: Props) {
 
       {/* Title, what fits, and the big upload button */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-center gap-3.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ede9fe] to-[#e7e0ff] text-[#6d28d9] shadow-[inset_0_0_0_1px_rgba(109,40,217,.12)] dark:from-[#2e1065] dark:to-[#172554] dark:text-[#c4b5fd]"><Images className="size-[22px]" /></span>
+        <div className="group flex items-center gap-4">
+          <span className="group"><PhotoStackGlyph size={58} /></span>
           <div>
             <h1 className="text-[1.6rem] font-bold leading-tight tracking-[-0.03em] sm:text-[1.9rem]">Media suite</h1>
             <p className="mt-0.5 text-[14px] text-ink-3 sm:text-[15px]">{`Every photo and video for ${props.siteName}. Put them on your website, or ask Maxxe to.`}</p>
@@ -132,7 +132,10 @@ export function MediaSuite(props: Props) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by description or tag" aria-label="Search your media" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ink-3" />
           {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="text-ink-3 hover:text-ink"><X className="size-4" /></button>}
         </label>
-        <p className="text-[12.5px] text-ink-3 sm:ms-auto">{`${used.photos} of ${props.limits.photos} photos · ${used.videos} of ${props.limits.videos} videos`}</p>
+        <div className="flex gap-4 sm:ms-auto">
+          <Meter label="Photos" used={used.photos} max={props.limits.photos} />
+          <Meter label="Videos" used={used.videos} max={props.limits.videos} />
+        </div>
       </div>
       {tags.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -156,9 +159,9 @@ export function MediaSuite(props: Props) {
         <section aria-label="Your media" className="min-w-0">
           {!items.length ? (
             <button type="button" disabled={!props.canEdit} onClick={() => file.current?.click()}
-              className={cn("flex w-full flex-col items-center rounded-[28px] border-2 border-dashed px-6 py-16 text-center transition", drag ? "border-accent bg-accent-soft/50" : "border-line bg-panel/60 hover:border-accent/50")}>
-              <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent"><UploadCloud className="size-6" /></span>
-              <span className="mt-4 text-[17px] font-bold tracking-[-0.02em]">Drop your photos and videos here</span>
+              className={cn("group flex w-full flex-col items-center rounded-[28px] border-2 border-dashed px-6 py-16 text-center transition", drag ? "border-accent bg-accent-soft/50" : "border-line bg-panel/60 hover:border-accent/50")}>
+              <span className="relative"><PhotoStackGlyph size={112} /><span className="absolute -bottom-1 -end-1 z-20 grid size-9 place-items-center rounded-full bg-ink text-on-ink shadow-lg ring-4 ring-panel transition duration-300 group-hover:-translate-y-1 group-hover:bg-accent group-hover:text-white"><UploadCloud className="size-4" /></span></span>
+              <span className="mt-6 text-[17px] font-bold tracking-[-0.02em]">Drop your photos and videos here</span>
               <span className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-ink-3">Your shop, your team, your work, your logo. Keep them all here and Maxxe can use any of them on your website.</span>
               <span className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink"><Plus className="size-4" />Choose files</span>
             </button>
@@ -168,8 +171,8 @@ export function MediaSuite(props: Props) {
             <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", open ? "xl:grid-cols-4" : "lg:grid-cols-4 xl:grid-cols-5")}>
               {props.canEdit && (
                 <li>
-                  <button type="button" onClick={() => file.current?.click()} className={cn("flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-[13px] font-semibold text-ink-3 transition hover:border-accent/50 hover:text-accent", drag ? "border-accent bg-accent-soft/50 text-accent" : "border-line")}>
-                    <Plus className="size-6" />{drag ? "Drop to upload" : "Add more"}
+                  <button type="button" onClick={() => file.current?.click()} className={cn("group flex aspect-square w-full flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed text-[13px] font-semibold text-ink-3 transition hover:border-accent/50 hover:text-accent", drag ? "border-accent bg-accent-soft/50 text-accent" : "border-line")}>
+                    <span className="grid size-10 place-items-center rounded-full bg-ink text-on-ink transition duration-300 group-hover:rotate-90 group-hover:bg-accent group-hover:text-white"><Plus className="size-5" /></span>{drag ? "Drop to upload" : "Add more"}
                   </button>
                 </li>
               )}
@@ -220,11 +223,10 @@ export function MediaSuite(props: Props) {
                 <p className="mt-5 text-[12px] font-semibold text-ink-3">Put it on your website</p>
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
                   {MEDIA_SPOTS.map((s) => {
-                    const Icon = SPOT_ICON[s.id];
                     return (
                       <button key={s.id} type="button" disabled={busy} onClick={() => place(open.id, s.id)} title={s.hint}
-                        className="flex items-center gap-2 rounded-xl bg-soft px-3 py-2.5 text-start text-[13px] font-semibold ring-1 ring-inset ring-line transition hover:bg-accent-soft hover:text-accent hover:ring-accent/30 disabled:opacity-60">
-                        <Icon className="size-4 shrink-0" />{s.label}
+                        className="group flex items-center gap-2.5 rounded-xl bg-panel p-2 text-start text-[13px] font-semibold ring-1 ring-inset ring-line transition hover:-translate-y-px hover:ring-accent/40 hover:shadow-[0_8px_18px_-12px_rgba(12,14,20,.35)] disabled:opacity-60">
+                        <SpotGlyph spot={s.id} />{s.label}
                       </button>
                     );
                   })}
@@ -281,8 +283,8 @@ function TagEditor({ tags, disabled, onChange }: { tags: string[]; disabled: boo
 function AskMaxxe({ onSend, photo }: { onSend: (text: string) => void; photo: boolean }) {
   const [v, setV] = useState("");
   return (
-    <div className="mt-5 rounded-2xl bg-gradient-to-br from-accent-soft/80 to-transparent p-3 ring-1 ring-inset ring-accent/15">
-      <p className="flex items-center gap-2 text-[13px] font-semibold"><EmployeeAvatar id="maxxe" still className="size-7" />Ask Maxxe to use it<Sparkles className="size-3.5 text-accent" /></p>
+    <div className="mt-5 rounded-2xl bg-soft/70 p-3 ring-1 ring-inset ring-line">
+      <p className="flex items-center gap-2 text-[13px] font-semibold"><EmployeeAvatar id="maxxe" still className="size-7" />Ask Maxxe to use it</p>
       {photo && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ASKS.map((a) => <button key={a.label} type="button" onClick={() => onSend(a.text)} className="rounded-full bg-panel px-2.5 py-1 text-[12px] font-semibold text-ink-2 shadow-card transition hover:text-accent">{a.label}</button>)}
@@ -303,5 +305,16 @@ function CopyLink({ url }: { url: string }) {
       className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-2 ring-1 ring-inset ring-line transition hover:bg-soft">
       {done ? <Check className="size-3.5 text-good" /> : <Copy className="size-3.5" />}{done ? "Copied" : "Copy link"}
     </button>
+  );
+}
+
+/** How much of the plan's room is used, as a small bar. */
+function Meter({ label, used, max }: { label: string; used: number; max: number }) {
+  const pct = Math.min(100, Math.round((used / Math.max(1, max)) * 100));
+  return (
+    <div className="w-28">
+      <p className="flex justify-between text-[11.5px] text-ink-3"><span className="font-medium text-ink-2">{label}</span><span className="tabular-nums">{used} of {max}</span></p>
+      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-soft ring-1 ring-inset ring-line"><span className={cn("block h-full rounded-full transition-all", pct >= 90 ? "bg-bad" : "bg-accent")} style={{ width: `${Math.max(pct, used ? 4 : 0)}%` }} /></span>
+    </div>
   );
 }

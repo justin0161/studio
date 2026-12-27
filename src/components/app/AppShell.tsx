@@ -595,13 +595,6 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
         </ol>
       </nav>
 
-      <button onClick={onSearch} aria-label="Search or jump to"
-        className="group flex h-8 w-[min(320px,28vw)] items-center gap-2 rounded-lg bg-soft px-2.5 text-[13px] text-ink-3 ring-1 ring-inset ring-ink/[.04] transition hover:bg-[#ececf0] dark:hover:bg-soft hover:text-ink-2">
-        <Search className="size-[15px] shrink-0" />
-        <span className="flex-1 truncate text-start">Search…</span>
-        <kbd className="rounded-[5px] bg-panel px-1.5 py-px font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgba(9,9,11,.08),0_1px_1px_rgba(9,9,11,.06)]">{shortcut}</kbd>
-      </button>
-
       <div className="flex flex-1 items-center justify-end gap-1">
         {user.isGuest && (
           <Link href="/signup" className="me-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-line transition hover:bg-soft">Save your work</Link>

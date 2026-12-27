@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ArticleGlyph, ChartGlyph, ChatGlyph, FacesGlyph } from "@/components/app/Glyphs";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, BarChart3, Blocks, Code2, Eye, Globe, Inbox, Link2, MessageCircle, Newspaper, Pencil } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Eye, Globe, Inbox, Link2, Pencil } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { greetingFor } from "@/lib/maxxe/greetings";
 import { getContext } from "@/lib/data";
@@ -238,13 +239,13 @@ export default async function WebsiteHome() {
         {/* Shortcuts */}
         <section aria-label="Shortcuts" className="grid grid-cols-2 gap-3">
           {[
-            { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", icon: Newspaper, tint: "#8b5cf6" },
-            { label: "Your employees", sub: "Bookings, reviews and more", href: "/app/staff", icon: Blocks, tint: "#0ea5e9" },
-            { label: "Ask Maxxe", sub: "Change anything", href: "/app", icon: MessageCircle, tint: "#6c47ff" },
-            { label: "See visitors", sub: "The full report", href: "/app/analytics", icon: BarChart3, tint: "#10b981" },
+            { label: "Write a blog post", sub: "Get found on Google", href: "/app/blog", glyph: <ArticleGlyph tint="#8b5cf6" /> },
+            { label: "Your employees", sub: "Bookings, reviews and more", href: "/app/staff", glyph: <FacesGlyph /> },
+            { label: "Ask Maxxe", sub: "Change anything", href: "/app", glyph: <ChatGlyph /> },
+            { label: "See visitors", sub: "The full report", href: "/app/analytics", glyph: <ChartGlyph tint="#10b981" /> },
           ].map((q) => (
-            <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-3.5 transition hover:border-line-2 hover:bg-soft/40">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-soft text-ink-2"><q.icon className="size-[18px]" /></span>
+            <Link key={q.label} href={q.href} className="group relative flex items-center gap-3 rounded-2xl border border-line bg-panel p-3 transition hover:-translate-y-px hover:border-line-2 hover:shadow-[0_10px_24px_-16px_rgba(12,14,20,.35)]">
+              {q.glyph}
               <ArrowUpRight className="absolute end-3 top-3 size-3.5 text-ink-3 opacity-0 transition group-hover:opacity-100 rtl:-scale-x-100" />
               <span className="min-w-0">
                 <span className="block truncate text-[13.5px] font-semibold">{q.label}</span>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Images } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { PhotoStackGlyph } from "@/components/app/Glyphs";
 import { canEdit, getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ export default async function MediaPage() {
   if (!site) {
     return (
       <div className="animate-fade-up rounded-[24px] bg-panel px-6 py-14 text-center shadow-card ring-1 ring-line">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent"><Images className="size-5" /></span>
+        <span className="group mx-auto block w-fit"><PhotoStackGlyph size={84} /></span>
         <p className="mt-4 text-[16px] font-semibold">Make a website first, then keep its photos and videos here</p>
         <Link href="/app/website/new" className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink">Create a website<ArrowRight className="size-4" /></Link>
       </div>
