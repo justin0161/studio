@@ -50,7 +50,7 @@ export function SidebarStaffList({ path, working, onNavigate }: { path: string; 
         return (
           <li key={e.id}>
             <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} title={`${e.name}, ${e.job}`} className={row(active)}>
-              <CustomGhost look={e.look} still className="size-7" />
+              <CustomGhost look={e.look} name={e.name} still className="size-7" />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate">{e.name}</span>
                 <span className="block truncate text-[11px] font-normal text-ink-3">{e.job}</span>

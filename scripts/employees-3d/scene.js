@@ -10,7 +10,7 @@ const BRAND = "#2563eb";
 // Where Maxxe's cap sits on the head (head radii): height, forward, tilt back, roll, size, how far down it comes, crown height, peak length and droop, badge width.
 // Where the laptop sits: offset from the left hand, its turn, and how far the lid is open (radians back from upright).
 const LAPTOP = { at: [0.08, 0.05, 0.5], rot: [0.3, -0.42, 0.08], open: 0.28, scale: 0.86 };
-const CAP = { y: 0.12, z: 0, tilt: -0.12, roll: -0.05, r: 1.07, depth: 1.15, tall: 0.96, peak: 0.66, droop: 0.22, badge: 0.5, badgeAt: 0.6 };
+const CAP = { y: 0.12, z: 0, tilt: -0.12, roll: -0.05, r: 1.07, depth: 1.15, tall: 0.96, peak: 0.66, droop: 0.22, badge: 0.6, badgeAt: 0.6 };
 
 /* Each character: build, colours, face and pose. Sizes are in head radii.
    H = body height below the head, flare = how much the hem widens, lean/sweep = how the hem drifts,
@@ -18,7 +18,7 @@ const CAP = { y: 0.12, z: 0, tilt: -0.12, roll: -0.05, r: 1.07, depth: 1.15, tal
 export const CAST = {
   caspa: {
     R: 1, H: 1.45, sx: 1, flare: 0.02, lean: -0.12, sweep: -0.14, lobes: 7, amp: 0.2, rotY: 0.18, tilt: 0.04,
-    body: "#d3dbe6", sheen: "#f1f4f8", iris: "#334155", deep: "#1e293b", line: "#475569",
+    body: "#cfd6df", sheen: "#eef1f5", iris: "#334155", deep: "#1e293b", line: "#475569",
     eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
     brows: [[-0.02, 0.06], [0.06, 0.12]], mouth: "smirk", arms: [[0.25, -0.55, 1], [1, -0.2]],
   },
@@ -77,10 +77,10 @@ export const CAST = {
     brows: [[0.07, 0.1], [0.07, 0.1]], mouth: "smile", arms: [[-0.35, -0.2, 1], [0.75, -0.55, 0.7]],
   },
   maxxe: {
-    R: 1, H: 1.45, sx: 1, flare: 0.12, lean: 0.1, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.2, tilt: 0.04,
-    body: "#acdfec", sheen: "#ebf8fb", iris: "#0e7490", deep: "#155e75", line: "#0e7490",
-    eye: { e: 0.26, th: 0.28, y: 0.12, up: 0.9, low: 0.52 },
-    brows: [[0.06, 0.16], [-0.02, 0.12]], mouth: "smile", arms: [[-0.85, -0.45], [0.55, -0.1, 1]],
+    R: 1, H: 1.45, sx: 1, flare: 0.02, lean: -0.12, sweep: -0.14, lobes: 7, amp: 0.2, rotY: 0.18, tilt: 0.04,
+    body: "#eef1f6", sheen: "#ffffff", iris: "#1d4ed8", deep: "#1e3a8a", line: "#2563eb",
+    eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
+    brows: null, mouth: "smirk", arms: [[0.25, -0.55, 1], [1, -0.2]],
   },
   penny: {
     R: 0.97, H: 1.45, sx: 1, flare: 0.13, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.18, tilt: 0.05,
@@ -94,7 +94,7 @@ export const CAST = {
    arms/arms2 replace the pose (arms2 is a second frame, for a wave); prop moves the item in
    their hand: off is from the hand, at is a fixed spot on the body; rot is its rotation. */
 export const ACTS = {
-  caspa: { mouth: "open", arms: [[0.25, -0.55, 1], [0.45, 1, 0.3]], arms2: [[0.25, -0.55, 1], [1, 0.62, 0.3]] },
+  caspa: { mouth: "open", arms: [[0.25, -0.55, 1], [0.45, 1, 0.3]] },
   pip: { bubble: true },
   bruno: { arms: [[-0.35, 0.25, 1], [0.35, 0.75, 0.9]], prop: { off: [-0.06, 0.16, 0.16], rot: [-0.1, -0.15, 0.06] } },
   millie: { mouth: "open", arms: [[-0.85, -0.6], [0.45, 1, 0.45]], prop: { off: [0.05, 0.16, 0.1], rot: [0.05, -0.3, -0.35] } },
@@ -104,7 +104,7 @@ export const ACTS = {
   ace: { aim: true, eye: { wink: "left" }, arms: [[-0.2, 0.55, 1], [0.6, 0.2, 0.9]] },
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
   quinn: { mouth: "open", arms: [[-0.85, -0.55], [0.75, 0.75, 0.6]], prop: { at: [1.02, 0.3, 0.55], rot: [0.05, 0.45, -0.12] } },
-  maxxe: { mouth: "open", sketch: true, arms: [[-0.75, 0.8, 0.5], [0.55, -0.1, 1]] },
+  maxxe: { mouth: "open", arms: [[0.25, -0.55, 1], [0.45, 1, 0.3]], arms2: [[0.25, -0.55, 1], [1, 0.62, 0.3]] },
   penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
 
@@ -184,6 +184,17 @@ function capBadgeTexture() {
   poly("#2f6fe4", [[74, 0], [100, 0], [100, 24], [50, 76], [40, 62]]);
   poly("#47b2ee", [[0, 0], [26, 0], [64, 50], [50, 76], [0, 24]]);
   x.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// Everyone else's cap badge: a white round patch with their first letter in their colour.
+function letterBadgeTexture(letter, color) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 512;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#ffffff"; x.beginPath(); x.arc(256, 256, 236, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = "rgba(15,23,42,.08)"; x.lineWidth = 10; x.stroke();
+  x.fillStyle = color; x.font = "900 330px Arial, Helvetica, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(letter, 256, 274);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -402,7 +413,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
 
   /* cheeks */
   const blushMat = new THREE.MeshBasicMaterial({ map: softTexture("rgba(200,120,90,.16)"), transparent: true, depthWrite: false });
-  for (const side of id === "caspa" ? [] : [-1, 1]) {
+  for (const side of id === "caspa" || id === "maxxe" ? [] : [-1, 1]) {
     const geo = new THREE.PlaneGeometry(0.34, 0.2, 8, 6);
     group.add(new THREE.Mesh(conform(geo, side * (E.th + 0.25), (E.y - 0.24) * c.R, 0.004), blushMat));
   }
@@ -471,18 +482,6 @@ export function build(id, { blink = false, act = 0 } = {}) {
     group.add(cb);
   }
   if (id === "ziggy") {
-    const lens = new THREE.MeshPhysicalMaterial({ color: "#111827", roughness: 0.05, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 });
-    const frame = new THREE.MeshPhysicalMaterial({ color: "#1f2937", roughness: 0.25, clearcoat: 0.8 });
-    const pts = [];
-    for (const side of [-1, 1]) {
-      const s = surf(side * 0.3, 0.72 * c.R);
-      const geo = new THREE.ExtrudeGeometry(roundRectShape(0.36, 0.26, 0.12), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.02, bevelSegments: 4 });
-      const m = shadowy(new THREE.Mesh(geo, lens)); m.position.copy(s.p).addScaledVector(s.n, 0.04); orient(m, s.n); m.rotateZ(side * -0.08); group.add(m);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 10, 40), frame); rim.scale.y = 0.75; rim.position.copy(m.position).addScaledVector(s.n, 0.03); rim.quaternion.copy(m.quaternion); group.add(rim);
-      pts.push(m.position.clone().addScaledVector(s.n, 0.03));
-    }
-    const mid = pts[0].clone().add(pts[1]).multiplyScalar(0.5).add(V(0, 0.05, 0.03));
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(pts[0].clone().add(V(0.15, 0.02, 0)), mid, pts[1].clone().add(V(-0.15, 0.02, 0))), 16, 0.02, 8), frame));
     // a megaphone, ready to make some noise
     const mp = new THREE.Group(); put(mp, hands[1], [0.02, 0.06, 0.1], [0.25, -0.5, -0.75]); mp.scale.setScalar(1.35);
     const shell = new THREE.MeshPhysicalMaterial({ color: "#f8fafc", roughness: 0.3, clearcoat: 0.8, side: THREE.DoubleSide });
@@ -510,10 +509,6 @@ export function build(id, { blink = false, act = 0 } = {}) {
     }
     const bridgeMid = centers[0].clone().add(centers[1]).multiplyScalar(0.5).add(V(0, 0.06, 0.04));
     group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(centers[0].clone().add(V(e * 1.15, 0.03, 0)), bridgeMid, centers[1].clone().add(V(-e * 1.15, 0.03, 0))), 16, 0.026, 8), frame));
-    // a curl of hair
-    const curl = [];
-    for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 1.6; curl.push(V(0.02 + Math.sin(a) * 0.14 * t, c.R * 0.96 + t * 0.28 + Math.sin(a) * 0.02, Math.cos(a) * 0.1 * t - 0.05)); }
-    group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl), 48, 0.055, 12), skin)));
     if (id === "quinn") {
       // a quote, with its lines, a total and a tick
       const paper = new THREE.Group(); put(paper, hands[1], [0.08, 0.22, 0.12], [-0.1, -0.35, -0.12]);
@@ -537,36 +532,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
     group.add(mg);
     }
   }
-  if (id === "caspa") {
-    // a baseball cap with the Maxxe M on a white patch, worn just a touch back
-    const cloth = new THREE.MeshPhysicalMaterial({ color: "#2563eb", roughness: 0.62, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color("#93b8ff"), clearcoat: 0.08 });
-    const peakMat = new THREE.MeshPhysicalMaterial({ color: "#1d4ed8", roughness: 0.55, sheen: 0.8, sheenColor: new THREE.Color("#7aa2ff"), clearcoat: 0.12 });
-    const capG = new THREE.Group(); capG.position.set(0, CAP.y, CAP.z); capG.rotation.set(CAP.tilt, 0, CAP.roll);
-    const R = c.R * CAP.r;
-    const crown = shadowy(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 32, 0, Math.PI * 2, 0, CAP.depth), cloth)); crown.scale.y = CAP.tall; capG.add(crown);
-    // stitched seams from the button down to the band
-    const seam = new THREE.MeshPhysicalMaterial({ color: "#1e40af", roughness: 0.7 });
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-      const pts = Array.from({ length: 12 }, (_, i) => { const th = (i / 11) * CAP.depth * 0.98; return V(Math.sin(th) * Math.sin(a) * R * 1.004, Math.cos(th) * R * CAP.tall * 1.004, Math.sin(th) * Math.cos(a) * R * 1.004); });
-      capG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.008, 6), seam));
-    }
-    const button = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 12), cloth)); button.scale.y = 0.55; button.position.y = R * CAP.tall; capG.add(button);
-    const rimY = Math.cos(CAP.depth) * R * CAP.tall, rimR = Math.sin(CAP.depth) * R;
-    // the peak: a rounded, slightly curved visor out the front
-    const ps = new THREE.Shape(); ps.moveTo(-rimR * 0.8, 0);
-    ps.bezierCurveTo(-rimR * 0.82, CAP.peak, rimR * 0.82, CAP.peak, rimR * 0.8, 0); ps.lineTo(-rimR * 0.8, 0);
-    const pg = new THREE.ExtrudeGeometry(ps, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 32 });
-    const pp = pg.attributes.position; // bend it down at the sides, like a worn-in cap
-    for (let i = 0; i < pp.count; i++) { const px = pp.getX(i); pp.setZ(i, pp.getZ(i) + (px * px) * 0.3); }
-    pg.computeVertexNormals();
-    const peak = shadowy(new THREE.Mesh(pg, peakMat)); peak.rotation.x = Math.PI / 2 + CAP.droop; peak.position.set(0, rimY + 0.01, rimR * 0.72); capG.add(peak);
-    // the badge on the front panel
-    const bw = CAP.badge, bth = CAP.depth * CAP.badgeAt;
-    const badge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 48, 24, Math.PI / 2 - bw / 2, bw, bth - bw * 0.45, bw * 0.9),
-      new THREE.MeshPhysicalMaterial({ map: capBadgeTexture(), transparent: true, roughness: 0.5, clearcoat: 0.2, polygonOffset: true, polygonOffsetFactor: -2 }));
-    badge.scale.y = CAP.tall; capG.add(badge);
-    group.add(capG);
+  if (id === "maxxe") {
     // a silver laptop, open, resting on the left hand, with a website on the screen
     const alu = new THREE.MeshPhysicalMaterial({ color: "#d9dde4", metalness: 0.65, roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.2 });
     const lap = new THREE.Group();
@@ -589,12 +555,18 @@ export function build(id, { blink = false, act = 0 } = {}) {
     logo.position.set(0, LD / 2, -0.04); logo.rotation.y = Math.PI; lid.add(logo);
     group.add(lap);
   }
+  if (id === "caspa") {
+    // a little house, for the listings and the directory they look after
+    const home = new THREE.Group(); home.position.copy(hands[0]).add(V(0.05, 0.2, 0.42)); home.rotation.set(0.1, -0.35, 0.05);
+    const wall = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.42, 0.42), new THREE.MeshPhysicalMaterial({ color: "#f8fafc", roughness: 0.5, clearcoat: 0.3 }))); home.add(wall);
+    const rs = new THREE.Shape(); rs.moveTo(-0.36, 0); rs.lineTo(0, 0.3); rs.lineTo(0.36, 0); rs.closePath();
+    const roof = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(rs, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 }), new THREE.MeshPhysicalMaterial({ color: "#475569", roughness: 0.45, clearcoat: 0.4 })));
+    roof.position.set(0, 0.2, -0.25); home.add(roof);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.22), new THREE.MeshPhysicalMaterial({ color: "#2563eb", roughness: 0.4 })); door.position.set(-0.1, -0.1, 0.212); home.add(door);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.11), new THREE.MeshPhysicalMaterial({ color: "#bfdbfe", roughness: 0.1, clearcoat: 1 })); win.position.set(0.13, 0.0, 0.212); home.add(win);
+    group.add(home);
+  }
   if (id === "millie") {
-    const felt = new THREE.MeshPhysicalMaterial({ color: "#1f2937", roughness: 0.85, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#64748b") });
-    const beret = new THREE.Group(); beret.position.set(0.14, c.R * 0.86, -0.04); beret.rotation.set(-0.12, 0, -0.32);
-    const cap = shadowy(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), felt)); cap.scale.set(c.R * 0.98, 0.3, c.R * 0.95); beret.add(cap);
-    const nub = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.08, 6, 12), felt)); nub.position.y = 0.33; beret.add(nub);
-    group.add(beret);
     // an envelope, ready to send
     const env = new THREE.Group(); put(env, hands[1], [0.12, 0.08, 0.12], [0.1, -0.35, 0.25]);
     const paper = new THREE.MeshPhysicalMaterial({ color: "#fffaf3", roughness: 0.6, sheen: 0.5, sheenColor: new THREE.Color("#ffe7cf") });
@@ -610,15 +582,6 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
   if (id === "scout") {
-    // a detective's hat, tipped at an angle
-    const felt = new THREE.MeshPhysicalMaterial({ color: "#3b4252", roughness: 0.8, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#8b95ab") });
-    const hat = new THREE.Group(); hat.position.set(-0.08, c.R * 0.84, -0.02); hat.rotation.set(-0.1, 0, 0.22);
-    const brim = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.98, c.R * 1.02, 0.05, 64), felt)); hat.add(brim);
-    const crown = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.5, c.R * 0.6, 0.42, 48), felt)); crown.position.y = 0.23; hat.add(crown);
-    const dent = new THREE.Mesh(new THREE.SphereGeometry(c.R * 0.5, 32, 12, 0, Math.PI * 2, 0, 0.5), felt); dent.scale.y = 0.35; dent.position.y = 0.44; hat.add(dent);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(c.R * 0.605, c.R * 0.605, 0.09, 48, 1, true), new THREE.MeshPhysicalMaterial({ color: "#c7a24a", roughness: 0.35, metalness: 0.5 }));
-    band.position.y = 0.08; hat.add(band);
-    group.add(hat);
     // binoculars, ready to look
     const bino = new THREE.Group(); put(bino, hands[1], [-0.02, 0.1, 0.12], [0.15, -0.5, 0.1]); bino.scale.setScalar(1.3);
     const lensMat = new THREE.MeshPhysicalMaterial({ color: "#5a8bd6", roughness: 0.05, metalness: 0.3, clearcoat: 1 });
@@ -665,17 +628,6 @@ export function build(id, { blink = false, act = 0 } = {}) {
       sh.closePath();
       return new THREE.ExtrudeGeometry(sh, { depth: outer * 0.22, bevelEnabled: true, bevelThickness: outer * 0.08, bevelSize: outer * 0.07, bevelSegments: 3 });
     };
-    // neat, side-parted hair: swept across in a smooth fringe, the look of someone who means business
-    const hairMat = new THREE.MeshPhysicalMaterial({ color: "#26206e", roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.15, sheen: 0.5, sheenColor: new THREE.Color("#8f8cff") });
-    [[0.08, 0.07, 0.05], [0.04, 0.075, 0.06], [0.0, 0.08, 0.065], [-0.04, 0.075, 0.055], [-0.08, 0.065, 0.04]].forEach(([dy, r, hump]) => {
-      const pts = [];
-      for (let i = 0; i <= 24; i++) {
-        const t = i / 24, th = -0.55 + t * 1.15, y = (0.93 - t * 0.3 + dy) * c.R;
-        const sp = surf(th, Math.min(y, 0.97 * c.R));
-        pts.push(sp.p.addScaledVector(sp.n, 0.02 + Math.sin(t * Math.PI) * hump));
-      }
-      group.add(shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 16), hairMat)));
-    });
     // a sharp navy tie with a gold tie bar
     const satin = new THREE.MeshPhysicalMaterial({ color: "#1e1b4b", roughness: 0.32, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color("#6366f1"), clearcoat: 0.5 });
     const knotS = new THREE.Shape(); knotS.moveTo(-0.075, 0.05); knotS.lineTo(0.075, 0.05); knotS.lineTo(0.05, -0.06); knotS.lineTo(-0.05, -0.06); knotS.closePath();
@@ -754,51 +706,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
 
-  if (id === "maxxe") {
-    // a designer's beret, worn at a jaunty angle
-    const felt = new THREE.MeshPhysicalMaterial({ color: "#155e75", roughness: 0.75, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color("#67e8f9") });
-    const beret = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.66, 48, 32), felt));
-    beret.scale.set(1, 0.34, 1); beret.position.set(0.18, 0.9 * c.R, -0.05); beret.rotation.set(0.12, 0, -0.32); group.add(beret);
-    const band = shadowy(new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 12, 48), felt));
-    band.position.set(0.12, 0.84 * c.R, -0.03); band.rotation.set(Math.PI / 2 + 0.12, 0.3, 0); group.add(band);
-    const stalk = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.07, 6, 10), felt));
-    stalk.position.set(0.28, 1.12 * c.R, -0.05); stalk.rotation.z = -0.5; group.add(stalk);
-    // the tablet with a website being designed on it
-    const tab = new THREE.Group(); tab.position.set(0.82, -0.62, 0.92); tab.rotation.set(-0.12, -0.38, 0.08);
-    const shell = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.92, 0.7, 0.07), { depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3 }), new THREE.MeshPhysicalMaterial({ color: "#1f2937", roughness: 0.25, metalness: 0.3, clearcoat: 0.9 })));
-    shell.position.z = -0.02; tab.add(shell);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.62), new THREE.MeshBasicMaterial({ map: siteTexture() }));
-    screen.position.z = 0.03; tab.add(screen);
-    group.add(tab);
-    // a stylus: cyan with a violet tip
-    const pen = new THREE.Group();
-    const barrel = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 16), new THREE.MeshPhysicalMaterial({ color: "#22d3ee", roughness: 0.25, clearcoat: 0.9 })));
-    pen.add(barrel);
-    const nib = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 16), new THREE.MeshPhysicalMaterial({ color: "#2563eb", roughness: 0.3, clearcoat: 0.6 }))); nib.position.y = 0.295; pen.add(nib);
-    const cap = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.031, 16, 10), new THREE.MeshPhysicalMaterial({ color: "#f1f5f9", roughness: 0.3 }))); cap.position.y = -0.25; pen.add(cap);
-    pen.position.copy(hands[0]).add(V(-0.02, 0.12, 0.05)); pen.rotation.set(0.1, 0, 0.45);
-    if (A?.sketch) {
-      // held up high, with a sparkle trail: done, and it looks great
-      pen.position.copy(hands[0]).add(V(0, 0.14, 0.08)); pen.rotation.set(0.15, 0, 0.35);
-      pen.updateMatrixWorld(true);
-      const tip = pen.localToWorld(V(0, 0.34, 0));
-      const glow = new THREE.MeshPhysicalMaterial({ color: "#fde047", emissive: new THREE.Color("#facc15"), emissiveIntensity: 0.5, roughness: 0.3 });
-      [[-0.08, 0.14, 0.07], [0.12, 0.2, 0.05], [-0.2, -0.04, 0.045], [0.06, 0.36, 0.035]].forEach(([dx, dy, r]) => {
-        const sp = shadowy(new THREE.Mesh(new THREE.OctahedronGeometry(r), glow)); sp.position.copy(tip).add(V(dx, dy, 0.05)); sp.scale.set(0.7, 1.3, 0.7); sp.rotation.z = 0.3; group.add(sp);
-      });
-    }
-    group.add(pen);
-  }
-
   if (id === "penny") {
-    // a hair bun with a pencil through it, ready to write
-    const bun = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.27, 40, 28), new THREE.MeshPhysicalMaterial({ color: "#4d7c0f", roughness: 0.6, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color("#bef264") })));
-    bun.position.set(-0.5, c.R * 0.9, 0.02); group.add(bun);
-    const pencil = new THREE.Group(); pencil.position.copy(bun.position).add(V(0.02, 0.04, 0.24)); pencil.rotation.set(0.35, 0, 1.05); pencil.scale.setScalar(1.25);
-    const wood = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 6), new THREE.MeshPhysicalMaterial({ color: "#facc15", roughness: 0.4, clearcoat: 0.4 }))); pencil.add(wood);
-    const tip = shadowy(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 6), new THREE.MeshPhysicalMaterial({ color: "#f5d0a9", roughness: 0.6 }))); tip.position.y = 0.36; pencil.add(tip);
-    const rub = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.07, 12), new THREE.MeshPhysicalMaterial({ color: "#f472b6", roughness: 0.6 }))); rub.position.y = -0.345; pencil.add(rub);
-    group.add(pencil);
     // a paper plane: an email on its way
     const paper = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color("#ecfccb"), side: THREE.DoubleSide });
     const fold = new THREE.MeshPhysicalMaterial({ color: "#d9f99d", roughness: 0.6, side: THREE.DoubleSide });
@@ -814,6 +722,44 @@ export function build(id, { blink = false, act = 0 } = {}) {
         const d = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.025, l, 6, 10), dash));
         d.position.copy(pl.position).add(V(x, y, 0)); d.rotation.z = Math.PI / 2 + 0.6; group.add(d);
       });
+    }
+  }
+
+  /* everyone wears a baseball cap: Maxxe's has the M logo, the rest have their first letter, in their own colour */
+  const HATS = { maxxe: { cloth: BRAND }, caspa: { letter: "M" }, pip: { letter: "P" }, bruno: { letter: "B", size: 1.04 }, ziggy: { letter: "Z" }, quinn: { letter: "Q" },
+    millie: { letter: "M" }, scout: { letter: "S" }, dot: { letter: "D" }, ace: { letter: "A" }, penny: { letter: "P" } };
+  if (HATS[id]) {
+    const h = HATS[id];
+    const look = { ...h, cloth: h.cloth ?? c.line, badge: h.letter ? letterBadgeTexture(h.letter, c.line) : capBadgeTexture() };
+    {
+    const cloth = new THREE.MeshPhysicalMaterial({ color: look.cloth, roughness: 0.62, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color("#ffffff").lerp(new THREE.Color(look.cloth), 0.45), clearcoat: 0.08 });
+    const peakMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.cloth).multiplyScalar(0.82), roughness: 0.55, sheen: 0.8, sheenColor: new THREE.Color("#ffffff").lerp(new THREE.Color(look.cloth), 0.5), clearcoat: 0.12 });
+    const capG = new THREE.Group(); capG.position.set(0, CAP.y + (look.up ?? 0), CAP.z); capG.rotation.set(CAP.tilt, 0, CAP.roll);
+    const R = c.R * CAP.r * (look.size ?? 1);
+    const crown = shadowy(new THREE.Mesh(new THREE.SphereGeometry(R, 64, 32, 0, Math.PI * 2, 0, CAP.depth), cloth)); crown.scale.y = CAP.tall; capG.add(crown);
+    // stitched seams from the button down to the band
+    const seam = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.cloth).multiplyScalar(0.7), roughness: 0.7 });
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
+      const pts = Array.from({ length: 12 }, (_, i) => { const th = (i / 11) * CAP.depth * 0.98; return V(Math.sin(th) * Math.sin(a) * R * 1.004, Math.cos(th) * R * CAP.tall * 1.004, Math.sin(th) * Math.cos(a) * R * 1.004); });
+      capG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.008, 6), seam));
+    }
+    const button = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 12), cloth)); button.scale.y = 0.55; button.position.y = R * CAP.tall; capG.add(button);
+    const rimY = Math.cos(CAP.depth) * R * CAP.tall, rimR = Math.sin(CAP.depth) * R;
+    // the peak: a rounded, slightly curved visor out the front
+    const ps = new THREE.Shape(); ps.moveTo(-rimR * 0.8, 0);
+    ps.bezierCurveTo(-rimR * 0.82, CAP.peak, rimR * 0.82, CAP.peak, rimR * 0.8, 0); ps.lineTo(-rimR * 0.8, 0);
+    const pg = new THREE.ExtrudeGeometry(ps, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 32 });
+    const pp = pg.attributes.position; // bend it down at the sides, like a worn-in cap
+    for (let i = 0; i < pp.count; i++) { const px = pp.getX(i); pp.setZ(i, pp.getZ(i) + (px * px) * 0.3); }
+    pg.computeVertexNormals();
+    const peak = shadowy(new THREE.Mesh(pg, peakMat)); peak.rotation.x = Math.PI / 2 + CAP.droop; peak.position.set(0, rimY + 0.01, rimR * 0.72); capG.add(peak);
+    // the badge on the front panel
+    const bw = CAP.badge, bth = CAP.depth * CAP.badgeAt;
+    const badge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 48, 24, Math.PI / 2 - bw / 2, bw, bth - bw * 0.45, bw * 0.9),
+      new THREE.MeshPhysicalMaterial({ map: look.badge, transparent: true, roughness: 0.5, clearcoat: 0.2, polygonOffset: true, polygonOffsetFactor: -2 }));
+    badge.scale.y = CAP.tall; capG.add(badge);
+    group.add(capG);
     }
   }
 
@@ -845,7 +791,7 @@ export function render(id, opts = {}) {
   Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 20 });
   const fill = new THREE.DirectionalLight("#dfe8ff", 0.7); fill.position.set(4, 1, 3);
   // The brand light: a violet rim from behind, on every character.
-  const rim = new THREE.DirectionalLight(BRAND, id === "caspa" ? 4.2 : 3.2); rim.position.set(2.5, 3, -4);
+  const rim = new THREE.DirectionalLight(BRAND, id === "maxxe" ? 4.2 : 3.2); rim.position.set(2.5, 3, -4);
   const rim2 = new THREE.DirectionalLight("#ffffff", 1.4); rim2.position.set(-3, 2, -3);
   scene.add(key, fill, rim, rim2, new THREE.HemisphereLight("#ffffff", "#c9b8ff", 0.35));
 
@@ -860,7 +806,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), quinn: V(-0.5, 0.3, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), maxxe: V(0.4, 0.4, 0), penny: V(0.5, 0.4, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), maxxe: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), quinn: V(-0.5, 0.3, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), penny: V(0.5, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

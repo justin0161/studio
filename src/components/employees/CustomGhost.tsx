@@ -5,13 +5,18 @@ import { COLORS, type CustomLook } from "@/lib/employees/custom";
 /**
  * An employee the owner made, drawn live from their look: a soft ghost in their colour, with
  * their accessory and expression. It blinks and floats like the 3D team (CSS only; people who
- * prefer reduced motion see it still).
+ * prefer reduced motion see it still). Like the rest of the team they wear a cap in their colour
+ * with their first letter on it, unless the owner picked a different hat.
  */
-export function CustomGhost({ look, className, still, title }: { look: CustomLook; className?: string; still?: boolean; title?: string }) {
+const HATS = new Set<CustomLook["accessory"]>(["hardhat", "beanie", "beret", "chef"]);
+
+export function CustomGhost({ look, name, className, still, title }: { look: CustomLook; name?: string; className?: string; still?: boolean; title?: string }) {
   const uid = useId().replace(/:/g, "");
   const c = COLORS[look.color];
   const wink = look.expression === "cheeky";
   const ink = "#1f2937";
+  const capped = !HATS.has(look.accessory);
+  const letter = (name ?? "").trim().charAt(0).toUpperCase();
   return (
     <span className={cn("relative inline-block", className)} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <svg viewBox="0 0 200 200" className={cn("size-full overflow-visible", !still && "cg-float")}>
@@ -34,9 +39,11 @@ export function CustomGhost({ look, className, still, title }: { look: CustomLoo
         {/* cheeks */}
         <ellipse cx="66" cy="114" rx="11" ry="6" fill="#c8785a" opacity=".16" />
         <ellipse cx="134" cy="114" rx="11" ry="6" fill="#c8785a" opacity=".16" />
-        {/* brows */}
-        <path d="M66 68q12-8 24-2" fill="none" stroke={c.iris} strokeWidth="5" strokeLinecap="round" />
-        <path d={wink ? "M110 64q12-4 24 4" : "M110 66q12-6 24 2"} fill="none" stroke={c.iris} strokeWidth="5" strokeLinecap="round" />
+        {/* brows (under the cap's peak when they wear one) */}
+        {!capped && (<>
+          <path d="M66 68q12-8 24-2" fill="none" stroke={c.iris} strokeWidth="5" strokeLinecap="round" />
+          <path d={wink ? "M110 64q12-4 24 4" : "M110 66q12-6 24 2"} fill="none" stroke={c.iris} strokeWidth="5" strokeLinecap="round" />
+        </>)}
         {/* eyes */}
         <g className={still ? undefined : "cg-blink"}>
           <Eye x={80} c={c} />
@@ -49,7 +56,19 @@ export function CustomGhost({ look, className, still, title }: { look: CustomLoo
         </>)}
         {look.expression === "calm" && <path d="M88 124q12 9 24 0" fill="none" stroke={ink} strokeWidth="4.5" strokeLinecap="round" />}
         {wink && <path d="M86 124q16 10 30-4" fill="none" stroke={ink} strokeWidth="4.5" strokeLinecap="round" />}
-        <Accessory id={look.accessory} c={c} />
+        {look.accessory !== "cap" && <Accessory id={look.accessory} c={c} />}
+        {capped && (
+          <g>
+            <path d="M45 66Q44 16 100 15t55 51z" fill={c.line} />
+            <path d="M100 15q-14 22-15 50M100 15q14 22 15 50" fill="none" stroke="#000" strokeOpacity=".16" strokeWidth="2" />
+            <ellipse cx="84" cy="30" rx="22" ry="8" transform="rotate(-18 84 30)" fill="#fff" opacity=".16" />
+            <path d="M38 66q62-14 124 0q-4 10-62 9t-62-9z" fill={c.line} />
+            <path d="M38 66q62-14 124 0q-4 10-62 9t-62-9z" fill="#000" opacity=".18" />
+            <circle cx="100" cy="15" r="4" fill={c.line} />
+            <circle cx="100" cy="42" r="14" fill="#fff" />
+            {letter && <text x="100" y="48.5" textAnchor="middle" fontSize="18" fontWeight="900" fontFamily="Arial, Helvetica, sans-serif" fill={c.line}>{letter}</text>}
+          </g>
+        )}
       </svg>
     </span>
   );

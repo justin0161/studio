@@ -226,7 +226,7 @@ function Rail(props: SidebarProps) {
                   <li key={e.id}>
                     <Link href={customHref(e.id)} aria-label={`${e.name}, ${e.job}`} data-tip={e.name} data-tip-hint={e.job} aria-current={path === customHref(e.id) ? "page" : undefined}
                       className={cn("group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", path === customHref(e.id) && "bg-soft")}>
-                      <CustomGhost look={e.look} still className="size-8 transition duration-200 group-hover:scale-110" />
+                      <CustomGhost look={e.look} name={e.name} still className="size-8 transition duration-200 group-hover:scale-110" />
                       {appSkills(e.skills).some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                     </Link>
                   </li>

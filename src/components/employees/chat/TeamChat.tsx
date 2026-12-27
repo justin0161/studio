@@ -40,10 +40,10 @@ type Props = {
 export type CustomFace = { key: string; name: string; job: string; look: CustomLook; lead: string; intro: string; chips: string[]; placeholder: string; editHref?: string };
 type FaceColors = { soft: string; from: string; to: string; rim: string; body: string; face: string };
 /** The face shown in the chat: a custom employee's drawn ghost, or one of the 3D team. */
-const FaceCtx = createContext<{ look: CustomLook; colors: FaceColors } | null>(null);
+const FaceCtx = createContext<{ look: CustomLook; name?: string; colors: FaceColors } | null>(null);
 function Face({ id, mood, className, still }: { id: MemberId; mood?: "idle" | "working" | "happy"; className?: string; still?: boolean }) {
   const f = use(FaceCtx);
-  return f ? <CustomGhost look={f.look} still={still} className={className} /> : <EmployeeAvatar id={id} mood={mood} still={still} className={className} />;
+  return f ? <CustomGhost look={f.look} name={f.name} still={still} className={className} /> : <EmployeeAvatar id={id} mood={mood} still={still} className={className} />;
 }
 const customColors = (look: CustomLook): FaceColors => { const c = COLORS[look.color]; return { soft: c.soft, from: c.from, to: c.to, rim: c.rim, body: c.body, face: c.line }; };
 
@@ -99,7 +99,7 @@ function faceTile(c: { soft: string; from: string; to: string }, big = false): R
 }
 
 export function TeamChat(props: Props) {
-  return <FaceCtx value={props.custom ? { look: props.custom.look, colors: customColors(props.custom.look) } : null}><TeamChatInner {...props} /></FaceCtx>;
+  return <FaceCtx value={props.custom ? { look: props.custom.look, name: props.custom.name, colors: customColors(props.custom.look) } : null}><TeamChatInner {...props} /></FaceCtx>;
 }
 
 function TeamChatInner(props: Props) {

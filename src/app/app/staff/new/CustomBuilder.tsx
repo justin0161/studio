@@ -7,7 +7,7 @@ import { ArrowRight, Check, Loader2, Plus, Sparkles, Trash2, XCircle } from "luc
 import { CustomGhost } from "@/components/employees/CustomGhost";
 import { deleteCustomEmployee, saveCustomEmployee } from "@/app/actions/custom-employees";
 import {
-  ACCESSORIES, ACCESSORY_IDS, COLORS, COLOR_IDS, DEFAULT_LOOK, EXPRESSIONS, EXPRESSION_IDS, SKILLS, customHref, introFor, lookFrom, planJob, skillName, titleFor,
+  ACCESSORIES, ACCESSORY_CHOICES, COLORS, COLOR_IDS, DEFAULT_LOOK, EXPRESSIONS, EXPRESSION_IDS, SKILLS, customHref, introFor, lookFrom, planJob, skillName, titleFor,
   type Alternative, type CustomEmployee, type CustomLook, type SkillId,
 } from "@/lib/employees/custom";
 import { cn } from "@/lib/utils";
@@ -124,11 +124,11 @@ export function CustomBuilder({ editing, canEdit, full }: { editing: CustomEmplo
             ))}
           </div>
           <p className="mt-4 text-[12.5px] font-semibold text-ink-2">Wearing</p>
-          <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">
-            {ACCESSORY_IDS.map((id) => (
+          <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-9">
+            {ACCESSORY_CHOICES.map((id) => (
               <button key={id} type="button" onClick={() => setLook((l) => ({ ...l, accessory: id }))} aria-pressed={look.accessory === id} title={ACCESSORIES[id]}
                 className={cn("flex flex-col items-center gap-0.5 rounded-xl p-1.5 text-[10.5px] font-medium ring-1 ring-inset transition", look.accessory === id ? "bg-soft text-ink ring-ink" : "text-ink-3 ring-line hover:text-ink")}>
-                <CustomGhost look={{ ...look, accessory: id }} still className="size-10" />
+                <CustomGhost look={{ ...look, accessory: id }} name={name} still className="size-10" />
                 <span className="truncate">{ACCESSORIES[id]}</span>
               </button>
             ))}
@@ -166,7 +166,7 @@ export function CustomBuilder({ editing, canEdit, full }: { editing: CustomEmplo
       <aside className="lg:sticky lg:top-24">
         <div className="overflow-hidden rounded-[26px] bg-panel shadow-card ring-1 ring-line">
           <div className="relative grid h-56 place-items-center" style={{ background: `radial-gradient(120% 90% at 30% 15%, #fff, ${c.soft} 50%, ${c.from}55)` }}>
-            <CustomGhost look={look} className="size-44" title={`${shownName}'s look`} />
+            <CustomGhost look={look} name={name} className="size-44" title={`${shownName}'s look`} />
           </div>
           <div className="p-5">
             <p className="text-[20px] font-bold tracking-[-0.02em] text-ink">{shownName}</p>

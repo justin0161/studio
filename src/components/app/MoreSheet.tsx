@@ -77,7 +77,7 @@ export function MoreSheet({ open, path, working, onClose, onMenu }: { open: bool
                 <Link href={href} onClick={onClose} tabIndex={open ? 0 : -1} aria-current={path === href ? "page" : undefined}
                   className={cn("relative flex flex-col items-center rounded-2xl px-1 pb-2.5 pt-2 text-center transition active:scale-[.97]", path === href ? "ring-2 ring-accent/40" : "ring-1 ring-line")}
                   style={{ background: `linear-gradient(170deg, ${c.soft}, transparent 85%)` }}>
-                  <CustomGhost look={e.look} still className="size-14" />
+                  <CustomGhost look={e.look} name={e.name} still className="size-14" />
                   <span className="mt-1 text-[13.5px] font-semibold leading-tight text-ink">{e.name}</span>
                   <span className="mt-0.5 line-clamp-1 text-[11px] font-medium leading-tight" style={{ color: c.rim }}>{e.job}</span>
                   {on && <span aria-label="Working" className="absolute end-2 top-2 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}

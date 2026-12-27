@@ -32,10 +32,12 @@ export const COLORS: Record<ColorId, { label: string; body: string; sheen: strin
 export const COLOR_IDS = Object.keys(COLORS) as ColorId[];
 
 export const ACCESSORIES: Record<AccessoryId, string> = {
-  none: "Nothing", glasses: "Glasses", sunglasses: "Sunglasses", cap: "Cap", hardhat: "Hard hat", beanie: "Beanie",
+  none: "Just the cap", glasses: "Glasses", sunglasses: "Sunglasses", cap: "Cap", hardhat: "Hard hat", beanie: "Beanie",
   headset: "Headset", bowtie: "Bow tie", beret: "Beret", chef: "Chef's hat",
 };
 export const ACCESSORY_IDS = Object.keys(ACCESSORIES) as AccessoryId[];
+/** What the builder offers: everyone already wears a cap with their letter, so "cap" itself is not a choice. */
+export const ACCESSORY_CHOICES = ACCESSORY_IDS.filter((a) => a !== "cap");
 export const EXPRESSIONS: Record<ExpressionId, string> = { happy: "Big smile", calm: "Calm", cheeky: "Cheeky wink" };
 export const EXPRESSION_IDS = Object.keys(EXPRESSIONS) as ExpressionId[];
 export const DEFAULT_LOOK: CustomLook = { color: "teal", accessory: "none", expression: "happy" };

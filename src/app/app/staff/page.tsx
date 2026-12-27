@@ -45,7 +45,7 @@ export default async function TeamPage() {
               <li key={e.id}>
                 <Link href={customHref(e.id)} className="group flex h-full flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift">
                   <span className="relative grid h-40 shrink-0 place-items-center" style={{ background: `linear-gradient(160deg, ${c.soft}, ${c.from}55)` }}>
-                    <CustomGhost look={e.look} className="size-28" />
+                    <CustomGhost look={e.look} name={e.name} className="size-28" />
                     {working.length > 0 && <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#047857]"><span className="size-1.5 rounded-full bg-[#10b981]" />Working</span>}
                   </span>
                   <span className="flex flex-1 flex-col p-4">
