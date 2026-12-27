@@ -3,7 +3,7 @@
 // server and the browser.
 import { mediaAsk } from "@/lib/site/media-place";
 import { BRAIN_ON, TEAM_ON } from "@/lib/features";
-import { CASPA, TEAM, type AdChannel, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
+import { CASPA, SCOUT, TEAM, type AdChannel, type EmailGoal, type EmployeeId, type MemberId } from "./roster";
 
 export type ChatRole = "user" | "employee";
 export type ChatLink = { label: string; href: string };
@@ -21,9 +21,9 @@ export type ChatCard =
   | { type: "themes"; themes: { id: string; name: string; style: string }[]; hasSite: boolean };
 export type ChatMessage = { id: string; member: MemberId; role: ChatRole; body: string; card: ChatCard | null; created_at: string };
 
-export const CHAT_MEMBERS: MemberId[] = ["caspa", ...TEAM.map((m) => m.id)];
+export const CHAT_MEMBERS: MemberId[] = ["caspa", ...TEAM.map((m) => m.id), "scout"];
 export const isChatMember = (v: unknown): v is MemberId => typeof v === "string" && (CHAT_MEMBERS as string[]).includes(v);
-export const memberOf = (id: MemberId) => (id === "caspa" ? CASPA : TEAM.find((m) => m.id === id)!);
+export const memberOf = (id: MemberId) => (id === "caspa" ? CASPA : id === "scout" ? SCOUT : TEAM.find((m) => m.id === id)!);
 
 /* ------------------------------------------------------------------ what each teammate does */
 
@@ -65,6 +65,7 @@ export const CHIPS: Record<MemberId, string[]> = {
   ziggy: ["Make my social media week", "Write one post about our best seller", "What can you do?"],
   dot: ["Draft my missed-call text", "What can you do?"],
   ace: ["Check my website in Google", "Compare me with a competitor", "Make a Google ad", "Make Facebook and Google ads"],
+  scout: ["What should I do first to get more customers?", "Check my website's marketing", "Compare me with a competitor"],
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
   // Without the team, Maxxe's chat is Home, so its quick replies cover the whole dashboard.
   maxxe: TEAM_ON
@@ -83,6 +84,7 @@ export const INTRO: Record<MemberId, string> = {
   ziggy: "Hey, I'm Ziggy! I make your social media: a whole week of posts, carousels and short videos, in your brand. What shall we shout about?",
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
   ace: "Ace here, your marketing guy! I check how your website looks in Google, compare you with your competitors and write your Google, Facebook and Instagram ads. Tell me what you want more of and I'll get you found.",
+  scout: "Hi, I'm Scout, your marketing expert. Ask me anything about getting more customers and I'll answer for your business, not everyone's.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
   maxxe: "Hi, I'm Maxxe, your web designer! Tell me about your business and I'll build your website right here, or ask for any change, like \"change the headline to Fresh bread every morning\", and you'll see it happen. Ask to see some themes, too." + (TEAM_ON ? "" : " Ask me about anything else as well, like your blog, enquiries or visitors, and I'll take you straight there."),
 };
@@ -99,6 +101,7 @@ export const CAN_DO: Record<MemberId, string> = {
   dot: "I draft text replies to missed calls and customer messages. Say \"draft my missed-call text\", or write \"text back:\" and paste what the customer sent. Phone lines aren't connected yet, so you send the replies yourself for now.",
   ace: "I check your website for Google and write better titles and descriptions (say \"check my website\"), compare you with up to three competitors (send me their website addresses), and write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
   maxxe: "I build and look after your website, right here in our chat. Tell me about your business and I'll build your website while you watch. Ask for any change in your own words, like \"change the headline to\" and the new words, and I'll make it and show you: one tap undoes it. I can show you themes to try, show you your website, publish it, and help with apps and your web address.",
+  scout: "Ask me any marketing question. I know your website, so my advice is made for you. Send me a competitor's web address and I'll compare you with them.",
   penny: "I write emails: a newsletter, an offer, an event invite or big news. I also write automatic series: a welcome series for new subscribers, an after-visit series that thanks customers and asks for a review, and a win-back series. Say \"write a newsletter about\" and your news. I don't send emails yet, so you paste them into your email tool.",
 };
 

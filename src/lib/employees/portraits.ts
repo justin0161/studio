@@ -14,6 +14,7 @@ export const PORTRAIT_LOOKS: Record<MemberId, string> = {
   ace: "a sharp, upbeat man in his thirties, clean-shaven, indigo polo shirt, focused and confident",
   penny: "a thoughtful woman in her forties with glasses and tied-back hair, green blazer, warm smile",
   maxxe: "a stylish designer in their late twenties with bold glasses and a teal jacket, creative and precise",
+  scout: "a curious, sharp marketer in their thirties with a warm smile, violet knit jumper, notebook in hand",
 };
 
 /** The same studio style for everyone, so the team looks like one team. */

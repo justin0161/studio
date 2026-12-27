@@ -26,16 +26,18 @@ export default async function TeamPage() {
           const c = memberOf(s.id).colors;
           const working = s.apps.filter((a) => on.has(a));
           return (
-            <li key={s.id}>
-              <Link href={staffHref(s.id)} className="emp-host group flex h-full flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift">
-                <span className="relative grid h-40 place-items-center" style={{ background: `linear-gradient(160deg, ${c.soft}, ${c.from}55)` }}>
+            <li key={s.id} className={s.apps.length ? "" : "sm:col-span-2 xl:col-span-4"}>
+              <Link href={staffHref(s.id)} className={`emp-host group flex h-full flex-col overflow-hidden rounded-[22px] bg-panel shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift ${s.apps.length ? "" : "sm:flex-row"}`}>
+                <span className={`relative grid h-40 shrink-0 place-items-center ${s.apps.length ? "" : "sm:h-auto sm:w-72"}`} style={{ background: `linear-gradient(160deg, ${c.soft}, ${c.from}55)` }}>
                   <EmployeeAvatar id={s.id} className="size-32" />
                   {working.length > 0 && <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#047857]"><span className="size-1.5 rounded-full bg-[#10b981]" />Working</span>}
                 </span>
                 <span className="flex flex-1 flex-col p-4">
                   <span className="text-[17px] font-bold tracking-[-0.01em]">{s.name}</span>
                   <span className="text-[13px] font-semibold" style={{ color: c.rim }}>{s.job}</span>
+                  {!s.apps.length && <span className="mt-1.5 max-w-xl text-[14px] leading-relaxed text-ink-2">{s.intro.replace(/^I'm \w+\.\s*/, "")}</span>}
                   <span className="mt-2 flex flex-wrap gap-1.5">
+                    {!s.apps.length && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-medium" style={{ background: c.soft, color: c.rim }}>Ask me anything</span>}
                     {s.apps.map((a) => <span key={a} className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium ${on.has(a) ? "bg-[#ecfdf5] text-[#047857]" : "bg-soft text-ink-3"}`}>{appById(a)?.name}</span>)}
                   </span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-semibold text-accent">{`Chat with ${s.name}`}<ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" /></span>

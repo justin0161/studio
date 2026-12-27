@@ -175,7 +175,9 @@ function Maxxe({ name, host }: SceneProps) {
   );
 }
 
+// Scout joined after the team scenes were made: they use Ace's marketing scene.
 const SCENES: Record<Exclude<MemberId, "caspa">, (p: SceneProps) => ReactNode> = {
+  scout: Ace,
   pip: Pip, bruno: Bruno, millie: Millie, ziggy: Ziggy, dot: Dot, ace: Ace, penny: Penny, maxxe: Maxxe,
 };
 

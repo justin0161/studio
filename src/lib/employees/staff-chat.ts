@@ -8,6 +8,7 @@ import { appById } from "@/lib/apps/catalog";
 import { installApp } from "@/app/actions/apps";
 import { STAFF, staffForApp, staffHref, type Staff } from "./staff";
 import type { ChatCard } from "./chat";
+import { marketingTurn } from "./marketing-chat";
 
 type Site = { id: string; name: string } | null;
 export type StaffReply = { body: string; card: ChatCard | null };
@@ -52,6 +53,8 @@ async function switchOn(appId: string, site: { id: string; name: string }): Prom
 /** One message to an AI employee, and their replies. Free on every plan, like the apps. */
 export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, s: Staff, text: string, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[]> {
   if (!site) return [{ body: `I work on your website, so let's make that first. Maxxe can build it in about a minute, then come back and I'll get started.`, card: { type: "links", links: [{ label: "Make my website with Maxxe", href: "/app?new=1" }] } }];
+  // Scout runs no app: an expert to ask anything, who knows the business.
+  if (!s.apps.length) return marketingTurn(supabase, ctx, site, text, history);
   const t = text.toLowerCase();
   const status = await installed(supabase, site.id, s.apps);
   const mine = appsIn(t).filter((a) => s.apps.includes(a));

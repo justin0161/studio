@@ -6,6 +6,7 @@ import {
   ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Copy, Eye, FileText, History, ImageIcon, Loader2, Monitor, MousePointerClick,
   Palette, Plus, Redo2, Rocket, Smartphone, Sparkles, Trash2, Undo2, X, ExternalLink, CloudOff, Wand2, Type, PartyPopper,
   ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, ChevronLeft, ChevronRight, MoreHorizontal,
+  ChevronUp,
 } from "lucide-react";
 import { AiChat, useAiChat, type ChatTarget, type Proposal } from "./AiChat";
 import { SECTION_ICON, sectionSummary } from "./sectionMeta";
@@ -38,6 +39,7 @@ type Props = {
 };
 
 type Device = "desktop" | "tablet" | "mobile";
+const onPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
 /** The width each device is laid out at. The canvas is then scaled to fit the space between the panels. */
 const DEVICE_WIDTH: Record<Device, number> = { desktop: 1280, tablet: 820, mobile: 390 };
 
@@ -137,6 +139,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   const [historyOpen, setHistoryOpen] = useState(false);
   const [pageMenu, setPageMenu] = useState(false);
   const [sheet, setSheet] = useState(false);
+  /** Phones: the editing panel sits on the bottom half so the page stays in view above it; it can be pulled up to full height. */
+  const [sheetFull, setSheetFull] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
   const [autoFixed, setAutoFixed] = useState<string[] | null>(null);
 
@@ -172,7 +176,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   // Drop ?new=1 so a refresh doesn't show the welcome again.
   useEffect(() => { if (isNew) window.history.replaceState(null, "", `/app/edit/${site.id}`); }, [isNew, site.id]);
 
-  const openTab = (t: Tab) => { setTab(t); setSheet(true); };
+  const openTab = (t: Tab) => { setTab(t); setSheet(true); setSheetFull(false); };
   /** Put the cursor in the AI chat, opening it first on smaller screens. */
   const askAi = () => {
     setTab("ai"); setSheet(window.matchMedia("(max-width: 1023px)").matches);
@@ -203,7 +207,9 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   /** Select a section from the outline and bring it into view on the page. */
   const focusSection = (id: string) => {
     setSelected(id); setTab("edit");
-    requestAnimationFrame(() => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    if (onPhone()) { setSheet(true); setSheetFull(false); }
+    // wait for the panel to open (and the page's extra space below) before scrolling the section to the top
+    setTimeout(() => document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
 
   // ------------------------------------------------------------ mutations
@@ -365,7 +371,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       <div onClickCapture={onCanvasClick} style={{ width: baseWidth, zoom: scale }}>
         <SiteShell doc={shown} page={page} ctx={ctx} showBranding={showBranding}>
           {page.sections.map((s, i) => (
-            <div key={s.id} id={`sec-${s.id}`} onClick={() => { if (!proposal) { setSelected(s.id); setTab("edit"); } }}
+            <div key={s.id} id={`sec-${s.id}`} onClick={() => { if (!proposal && selected !== s.id) focusSection(s.id); else if (!proposal) { setTab("edit"); if (onPhone()) setSheet(true); } }}
               onDoubleClick={(e) => onCanvasDoubleClick(e, s)}
               className={cn("group/sec relative scroll-mt-4", !proposal && "cursor-pointer", selected === s.id && !proposal ? "outline-[3px] -outline-offset-[3px] outline-accent" : !proposal && "hover:outline-2 hover:-outline-offset-2 hover:outline-accent/40")}>
               <SectionView key={remount[s.id] ?? 0} section={s} ctx={ctx} />
@@ -532,7 +538,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
-        <main className="relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pb-24 pt-4 sm:px-8 sm:pt-6 lg:pb-10" ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+        <main className={`relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pt-4 sm:px-8 sm:pt-6 lg:pb-10 ${sheet ? "pb-[calc(50dvh+1rem)]" : "pb-24"}`} ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
               <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#60a5fa]"><Sparkles className="size-4" /></span>
@@ -556,15 +562,23 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
             </button>
           ))}
         </div>
-        {sheet && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-ink/30" onClick={() => setSheet(false)} />
-            <div className="absolute inset-x-0 bottom-0 h-[78dvh] rounded-t-[24px] bg-panel shadow-2xl animate-fade-up">
-              <button onClick={() => setSheet(false)} className="absolute -top-12 end-3 rounded-full bg-panel p-2 shadow-lg" aria-label="Close"><X className="size-4" /></button>
-              {panel}
-            </div>
+        {/* Docked at the bottom with no backdrop: the page stays visible (and tappable) above it, and changes show as you type. */}
+        <div role="dialog" aria-label="Edit your website" aria-hidden={!sheet}
+          className={cn("fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[24px] bg-panel shadow-[0_-18px_50px_-18px_rgba(15,23,42,.35)] ring-1 ring-line transition-[height,transform] duration-300 ease-[cubic-bezier(.32,.72,0,1)] lg:hidden",
+            sheetFull ? "h-[88dvh]" : "h-[50dvh]", sheet ? "translate-y-0" : "pointer-events-none translate-y-full")}>
+          <div className="flex shrink-0 items-center gap-2 px-3 pt-1.5">
+            <button onClick={() => setSheetFull((f) => !f)} className="flex flex-1 flex-col items-center gap-1 py-1.5" aria-label={sheetFull ? "Show more of the page" : "Make the panel bigger"} aria-expanded={sheetFull}>
+              <span aria-hidden className="h-1.5 w-10 rounded-full bg-ink/15" />
+            </button>
           </div>
-        )}
+          <div className="absolute end-2.5 top-2 flex gap-1">
+            <button onClick={() => setSheetFull((f) => !f)} className="grid size-8 place-items-center rounded-full bg-soft text-ink-2" aria-label={sheetFull ? "Show more of the page" : "Make the panel bigger"}>
+              {sheetFull ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
+            </button>
+            <button onClick={() => setSheet(false)} className="grid size-8 place-items-center rounded-full bg-soft text-ink-2" aria-label="Close"><X className="size-4" /></button>
+          </div>
+          <div className="min-h-0 flex-1 [&>div>div:first-child]:pe-[4.75rem] [&>div>div:first-child]:pt-0">{panel}</div>
+        </div>
       </div>
 
       {adding !== null && (
@@ -911,14 +925,14 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
   const tool = "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30";
   return (
     <div>
-      <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 pb-3 pt-3 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 pb-2.5 pt-2 backdrop-blur lg:pb-3 lg:pt-3">
         <button type="button" onClick={onDone} className="-ms-1 inline-flex items-center gap-1 rounded-lg px-1 py-0.5 text-[12.5px] font-medium text-ink-3 hover:text-ink"><ChevronLeft className="size-3.5" />All sections</button>
-        <div className="mt-2 flex items-center gap-3">
-          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", m.tint)}><m.icon className="size-5" /></span>
-          <div className="min-w-0"><p className="text-[16px] font-semibold leading-tight">{lib.label}</p><p className="truncate text-[12.5px] text-ink-3">{lib.description}</p></div>
+        <div className="mt-1.5 flex items-center gap-3 lg:mt-2">
+          <span className={cn("flex size-8 shrink-0 lg:size-10 items-center justify-center rounded-xl", m.tint)}><m.icon className="size-5" /></span>
+          <div className="min-w-0"><p className="text-[16px] font-semibold leading-tight">{lib.label}</p><p className="hidden truncate text-[12.5px] text-ink-3 lg:block">{lib.description}</p></div>
         </div>
         {!disabled && (
-          <div className="mt-3 flex items-center gap-0.5 rounded-xl bg-soft p-0.5">
+          <div className="mt-2 flex items-center gap-0.5 rounded-xl bg-soft p-0.5 lg:mt-3">
             <button type="button" className={tool} disabled={index === 0} onClick={() => onMove(-1)} title="Move up"><ArrowUp className="size-3.5" /><span className="sr-only sm:not-sr-only">Up</span></button>
             <button type="button" className={tool} disabled={index === count - 1} onClick={() => onMove(1)} title="Move down"><ArrowDown className="size-3.5" /><span className="sr-only sm:not-sr-only">Down</span></button>
             <button type="button" className={tool} onClick={onDuplicate} title="Duplicate"><Copy className="size-3.5" />Copy</button>
@@ -927,7 +941,7 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
         )}
       </div>
       <fieldset disabled={disabled} className="space-y-5 p-4">
-        <p className="flex items-center gap-2 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-2"><Type className="size-3.5 shrink-0 text-accent" />Tip: double-click text on the page to type over it.</p>
+        <p className="hidden items-center gap-2 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-2 lg:flex"><Type className="size-3.5 shrink-0 text-accent" />Tip: double-click text on the page to type over it.</p>
         <div>
           <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Content</p>
           <div className="space-y-4">

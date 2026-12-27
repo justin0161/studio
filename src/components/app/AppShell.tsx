@@ -15,6 +15,7 @@ import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { type SidebarInstall } from "./SidebarApps";
 import { SidebarStaffList, staffOpen } from "./SidebarStaff";
+import { MoreSheet } from "./MoreSheet";
 import { STAFF, staffHref } from "@/lib/employees/staff";
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
@@ -262,7 +263,7 @@ function Rail(props: SidebarProps) {
 
 /** The labelled menu beside the rail: the website you're on, the menu, your AI team, and Settings and your plan at the foot. */
 /** On phones: the four places people go most, one tap away at the bottom, plus the full menu. */
-function MobileTabs({ path, unread, onMenu }: { path: string; unread: number; onMenu: () => void }) {
+function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: number; more: boolean; onMenu: () => void }) {
   const tabs = [
     { href: "/app/website", label: "Dashboard", icon: LayoutDashboard, on: path === "/app/website" || path === "/app/view" },
     { href: "/app", label: "Maxxe", icon: null, on: path === "/app" },
@@ -287,8 +288,8 @@ function MobileTabs({ path, unread, onMenu }: { path: string; unread: number; on
           </li>
         ))}
         <li>
-          <button type="button" onClick={onMenu} className="flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-3 active:text-ink">
-            <span className="grid h-7 w-12 place-items-center"><Menu className="size-[19px]" /></span>More
+          <button type="button" onClick={onMenu} aria-expanded={more} aria-haspopup="dialog" className={cn("flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition", more ? "text-accent" : "text-ink-3 active:text-ink")}>
+            <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", more && "bg-accent-soft")}><Menu className="size-[19px]" /></span>More
           </button>
         </li>
       </ul>
@@ -589,6 +590,8 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
 export function AppShell(props: Props) {
   const [rail, setRail] = useState(props.collapsed);
   const [drawer, setDrawer] = useState(false);
+  const [more, setMore] = useState(false);
+  const closeMore = useCallback(() => setMore(false), []);
   const [palette, setPalette] = useState(false);
   const shortcut = useShortcutLabel();
   const path = usePathname();
@@ -624,7 +627,7 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <HoverPrefetch />
       <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
@@ -636,7 +639,8 @@ export function AppShell(props: Props) {
       </aside>
 
       {/* Phone and tablet top bar */}
-      <header className="sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden">
+      <header className={cn("sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden", path.startsWith("/app/edit/") && "hidden")}>
+        {/* The editor has its own header (with a back button), so phones get the whole screen for the page. */}
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
         <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><StudioLockup mark={false} /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
@@ -671,7 +675,8 @@ export function AppShell(props: Props) {
         </div>
       </div>
 
-      {!bare && !drawer && <MobileTabs path={path} unread={props.unreadLeads} onMenu={() => setDrawer(true)} />}
+      {!bare && !drawer && <MobileTabs path={path} unread={props.unreadLeads} more={more} onMenu={() => setMore(true)} />}
+      {!bare && <MoreSheet open={more} path={path} working={new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id))} onClose={closeMore} onMenu={() => setDrawer(true)} />}
       <FloatingTips />
       <CommandPalette open={palette} onClose={() => setPalette(false)} sites={props.sites} templates={props.templates} isAdmin={props.user.isAdmin} />
       {/* No floating helper: "Chat with Maxxe" in the menu and the Maxxe tab on phones open the chat. */}

@@ -21,3 +21,14 @@ describe("AI employees", () => {
     expect(staffById("caspa")?.job).toBe("Listings Manager");
   });
 });
+
+describe("Scout, the marketing expert", () => {
+  it("runs no app and is an employee you can chat with", async () => {
+    const { staffById } = await import("@/lib/employees/staff");
+    const { isChatMember } = await import("@/lib/employees/chat");
+    const s = staffById("scout");
+    expect(s?.job).toBe("Marketing Expert");
+    expect(s?.apps).toEqual([]);
+    expect(isChatMember("scout")).toBe(true);
+  });
+});

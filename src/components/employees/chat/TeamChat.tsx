@@ -190,7 +190,7 @@ export function TeamChat(props: Props) {
   const simple = !desk && !TEAM_ON;
   const st = staffById(open);
   const face = st
-    ? { job: st.job, lead: st.lead, intro: st.intro, chips: st.chips, placeholder: st.placeholder, checks: ["Free on every plan", "Set up from your website"] }
+    ? { job: st.job, lead: st.lead, intro: st.intro, chips: st.chips, placeholder: st.placeholder, checks: st.apps.length ? ["Free on every plan", "Set up from your website"] : ["Knows your website", "Free on every plan"] }
     : { job: "Web Designer", lead: "Let's build your website.", intro: "I'm Maxxe. Tell me what your business does and where, and I'll make your website right here while you watch.", chips: CHIPS[open].slice(0, 3), placeholder: "A website for my bakery in Leeds…", checks: ["No coding needed", "Free to start"] };
   const pick = (c: string) => {
     // "Create a new website" starts the sentence; the owner adds what the business is.

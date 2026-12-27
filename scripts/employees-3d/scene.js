@@ -54,7 +54,7 @@ export const CAST = {
   },
   scout: {
     R: 0.98, H: 1.5, sx: 0.98, flare: 0.08, lean: -0.08, sweep: -0.1, lobes: 8, amp: 0.16, rotY: -0.2, tilt: -0.03,
-    body: "#e2e6ee", sheen: "#f5f7fb", iris: "#3e5c86", deep: "#334155", line: "#475569",
+    body: "#dccfff", sheen: "#f5f0ff", iris: "#6d28d9", deep: "#4c1d95", line: "#7c3aed",
     eye: { e: 0.25, th: 0.28, y: 0.12, up: 1.02, low: 0.55 },
     brows: [[-0.16, 0.06], [0.18, 0.05]], mouth: "smile", arms: [[-0.8, -0.6], [0.55, 0.35, 0.95]],
   },

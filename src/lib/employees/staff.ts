@@ -27,6 +27,15 @@ export type Staff = {
 /** In the order they're listed in the menu. */
 export const STAFF: Staff[] = [
   {
+    // No app: Scout gives advice, made for your website and business.
+    id: "scout", name: "Scout", job: "Marketing Expert", apps: [],
+    short: "Ask me anything",
+    lead: "Ask me anything about marketing.",
+    intro: "I'm Scout. I know your website and your business, and I keep an eye on your competitors, so my advice is made for you, not for everyone.",
+    chips: ["What should I do first to get more customers?", "Check my website's marketing", "Compare me with a competitor"],
+    placeholder: "How do I get more bookings?",
+  },
+  {
     id: "pip", name: "Pip", job: "Bookings Manager", apps: ["bookings", "events"],
     short: "Bookings and events",
     lead: "Let's fill your diary.",

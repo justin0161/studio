@@ -4,7 +4,7 @@ import { CAN_DO, CHAT_MEMBERS, CHIPS, INTRO, OWNER, canDo, detectIntent, findUrl
 
 describe("team chat: who does what", () => {
   it("has a chat, intro, chips and abilities for everyone", () => {
-    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "ziggy", "dot", "ace", "penny", "maxxe"]);
+    expect(CHAT_MEMBERS).toEqual(["caspa", "pip", "bruno", "millie", "ziggy", "dot", "ace", "penny", "maxxe", "scout"]);
     for (const m of CHAT_MEMBERS) {
       expect(INTRO[m].length).toBeGreaterThan(20);
       expect(CAN_DO[m].length).toBeGreaterThan(20);
@@ -24,6 +24,8 @@ describe("team chat: who does what", () => {
   it("every chip is understood by the person it's shown for", () => {
     for (const m of CHAT_MEMBERS) for (const c of CHIPS[m]) {
       if (m === "caspa" && isBrainQuestion(c)) continue;
+      // Scout answers anything: their chips go to the marketing expert, not the intent matcher.
+      if (m === "scout") continue;
       // With the team off, Maxxe answers dashboard questions ("Show my enquiries") with a link.
       if (m === "maxxe" && !TEAM_ON && maxxeShortcut(c, null)) continue;
       const i = detectIntent(c);
