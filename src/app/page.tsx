@@ -24,6 +24,7 @@ import { GhostCharacter } from "@/components/helper/CaspaHelper";
 import { COURSES } from "@/lib/learn/courses";
 import { BlogSection, BuildSection, FinalCta, RunSection } from "@/components/marketing/HomeSections";
 import { AppStoreHero } from "@/components/marketing/AppStoreHero";
+import { MotionHero } from "@/components/marketing/MotionHero";
 import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import { InlineScript } from "@/i18n/InlineScript";
 
@@ -68,6 +69,15 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
 
 // Hand-picked from the Themes Library: the best-looking themes, across different kinds of business.
 const SHOWCASE_IDS = ["northlight", "saffron-table", "ironclad", "still-water", "kiln-coffee", "habitat-homes"];
+// The hero's changing word, each with a real website Maxxe made for that kind of business.
+const HERO: { id: string; word: string; example: string }[] = [
+  { id: "kiln-coffee", word: "coffee shop", example: "A coffee shop in Bristol that roasts its own beans" },
+  { id: "still-water", word: "spa", example: "A calm day spa in Bath with massages and facials" },
+  { id: "saffron-table", word: "restaurant", example: "An Indian restaurant in Leicester with a tasting menu" },
+  { id: "ironclad", word: "building firm", example: "A building firm in Glasgow doing extensions and lofts" },
+  { id: "habitat-homes", word: "estate agency", example: "An estate agent in York selling and letting homes" },
+  { id: "northlight", word: "design studio", example: "A small design studio in London making brands" },
+];
 const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
 // Apps that turn a website into a kind of site, shipped most recently.
 const NEW_APPS = new Set(["whatsapp", "announcement", "events", "jobs", "blog"]);
@@ -108,6 +118,7 @@ export default async function Home() {
 
   const showcase = SHOWCASE_IDS.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t) => t !== undefined).map((t) => ({ t, doc: buildTemplate(t), kind: industryOf(t).label }));
   const build = generateDemoSite({ prompt: BUILD_SITE });
+  const hero = HERO.map((h) => ({ ...h, t: TEMPLATES.find((t) => t.id === h.id) })).filter((h) => h.t !== undefined).map((h) => ({ ...h, t: h.t!, doc: buildTemplate(h.t!) }));
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
@@ -116,22 +127,22 @@ export default async function Home() {
       {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-white/[.08] bg-[#05070d]/95 text-white backdrop-blur-xl [&_summary:hover]:bg-white/10 [&_summary:hover]:text-white">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
-          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
+          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark light className="text-[17px] sm:text-[19px]" /></Link>
+          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-white/70 xl:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-white/10 hover:text-white">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-white/10 hover:text-white">About</Link>
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             
-            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full btn-night px-4 sm:px-5 text-sm font-semibold text-white">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-white/70 hover:text-white sm:inline-flex">Log in</a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 sm:px-5 text-sm font-semibold text-[#0b1020] transition hover:bg-[#e8efff]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
-              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
-              <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
+              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+              <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 <TeamMenuList />
                 <div className="my-1 border-t border-black/[.06]" />
                 {NAV.map(([l, h]) => <a key={h} href={h} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">{l}</a>)}
@@ -146,13 +157,16 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ hero: Maxxe, laid out like an app's store page */}
-      <AppStoreHero
-        prompt={<PromptBox id="hero-prompt" cta="Build my free website" dark />}
-        redesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
-        phonePrompt={<PromptBox id="hero-prompt-phone" cta="Build my free website" />}
-        phoneRedesign={<>{"Already have a website? "}<a href={appHref("/app/create?mode=url")} className="inline-flex items-center gap-1 font-semibold text-[#2563eb] underline decoration-[#2563eb]/30 underline-offset-4 hover:decoration-[#2563eb]">Let Maxxe redesign it<ArrowRight className="size-3.5" /></a></>}
+      {/* ------------------------------------------------------------ hero: a changing headline, a prompt that types, and a real website for that business */}
+      <MotionHero
+        appHref={appHref("/app")}
+        redesignHref={appHref("/app/create?mode=url")}
+        slides={hero.map(({ t, doc, word, example }) => ({
+          word, example, address: `${slug(t.name)}.${SITES_LABEL}`,
+          preview: <Thumbnail aspect={10 / 16}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>,
+        }))}
       />
+      <div className="pt-16 sm:pt-24 bg-[#f6f7fb]"><AppStoreHero cardsOnly /></div>
       <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
           {/* How it works, in three honest steps */}
           <ol className="mx-auto grid max-w-4xl gap-3 text-start sm:grid-cols-3">
@@ -220,7 +234,7 @@ export default async function Home() {
 
       {/* ------------------------------------------------------------ how */}
       <section id="how" className="py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mk-reveal mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-3xl">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Three ways to start</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">From idea to live website, however you like to work.</h2>
@@ -255,7 +269,7 @@ export default async function Home() {
 
       {/* ------------------------------------------------------------ showcase */}
       <section id="examples" className="overflow-hidden bg-[#f0f0f4] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mk-reveal mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Themes Library</p>
@@ -357,7 +371,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ faq */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: HOME_FAQ.flatMap((g) => g.items).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replace(/</g, "\\u003c") }} />
       <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mk-reveal mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-2xl">
             <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">FAQ</p>
             <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[3.4rem]">Questions, answered.</h2>

@@ -108,7 +108,7 @@ function ScreenWall() {
  * The top of the homepage, laid out like an app's store page: the app icon and name,
  * a row of plain facts, then tall cards with real screenshots of Maxxe in use.
  */
-export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: { prompt: ReactNode; redesign: ReactNode; phonePrompt: ReactNode; phoneRedesign: ReactNode }) {
+export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign, cardsOnly }: { prompt?: ReactNode; redesign?: ReactNode; phonePrompt?: ReactNode; phoneRedesign?: ReactNode; cardsOnly?: boolean }) {
   const facts = [
     { k: "Price", v: "Free to start", sub: "No card needed", icon: Gift },
     { k: "Category", v: "Business websites", sub: "Built by AI", icon: Briefcase },
@@ -118,7 +118,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: {
   return (
     <section aria-label="Maxxe" className="mk-demo relative overflow-hidden bg-[#f6f7fb]">
       {/* The app's header band (on computers; phones get the cards first, then the box) */}
-      <div className="relative isolate hidden overflow-hidden bg-[#1d4ed8] text-white md:block">
+      {!cardsOnly && <div className="relative isolate hidden overflow-hidden bg-[#1d4ed8] text-white md:block">
         {/* Background: the app and a website Maxxe made, on a tilted wall behind a blue wash */}
         <ScreenWall />
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(29,78,216,.9)_0%,rgba(37,99,235,.62)_45%,rgba(79,70,229,.72)_100%)] md:bg-[linear-gradient(100deg,#1d4ed8_0%,rgba(29,78,216,.96)_34%,rgba(37,99,235,.72)_60%,rgba(79,70,229,.55)_100%)]" />
@@ -143,10 +143,10 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: {
             <div className="mt-2 text-[14.5px] text-white/80">{redesign}</div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Plain facts, like the row under an app's name: one slim line */}
-      <div className="hidden border-b border-black/[.05] bg-white/80 backdrop-blur md:block">
+      {!cardsOnly && <div className="hidden border-b border-black/[.05] bg-white/80 backdrop-blur md:block">
         <dl className="mx-auto grid max-w-5xl grid-cols-2 gap-y-1 px-5 py-3 sm:grid-cols-4 sm:px-8">
           {facts.map((f, i) => (
             <div key={f.k} className={`flex items-center justify-start gap-2.5 py-1.5 sm:justify-center ${i ? "sm:border-s sm:border-black/[.06]" : ""}`}>
@@ -159,12 +159,14 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: {
             </div>
           ))}
         </dl>
-      </div>
+      </div>}
 
       {/* Tall cards with real screenshots, swipe on a phone */}
       <div className="mx-auto max-w-6xl pb-2 pt-4 sm:pt-8 md:py-14 lg:px-8">
         {/* On phones the header band is hidden, so the page heading lives here for screen readers */}
-        <h2 className="sr-only">See Maxxe in action</h2>
+        {cardsOnly
+          ? <div className="mk-reveal px-5 pb-8 text-center sm:px-8"><p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">See it in action</p><h2 className="mt-3 text-balance text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[3rem]">From one sentence to online.</h2></div>
+          : <h2 className="sr-only">See Maxxe in action</h2>}
         <CardScroller label="See Maxxe in action">
           {CARDS.map(({ screen, tilt, ...c }, i) => (
             <Panel key={c.title} i={i} {...c}>
@@ -190,6 +192,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: {
       </div>
 
       {/* Phones: the heading and the box, right under the cards */}
+      {!cardsOnly && <>
       <div className="relative px-5 pb-10 pt-6 text-center sm:px-8 md:hidden">
         <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-4xl bg-[radial-gradient(50%_60%_at_50%_45%,rgba(37,99,235,.12),transparent_70%)]" />
         <h1 className="relative text-balance text-[1.9rem] font-bold leading-[1.08] tracking-[-0.04em] text-[#0f172a] sm:text-[2.4rem]">Easily build your website in minutes</h1>
@@ -213,6 +216,7 @@ export function AppStoreHero({ prompt, redesign, phonePrompt, phoneRedesign }: {
           ))}
         </dl>
       </div>
+      </>}
 
     </section>
   );
