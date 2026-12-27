@@ -87,8 +87,8 @@ function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string
 }
 
 export const metadata: Metadata = {
-  title: { absolute: "Maxxe: the AI website builder for small businesses" },
-  description: "Tell Maxxe about your business in a sentence and get a complete website, with pages, words and photos. Add a blog, bookings and reviews in one click. Start free.",
+  title: { absolute: "Maxxe: the AI website builder for UK small businesses" },
+  description: "The AI website builder and AI team for UK small businesses. Tell Maxxe about your business in a sentence and get a complete website. Prices in pounds. Start free.",
 };
 
 const NAV: [string, string][] = [["AI team", "#team"], ["Pricing", "#pricing"], ["Questions", "#faq"]];

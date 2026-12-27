@@ -99,8 +99,14 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
       {/* A moving scene for whoever is in the headline, changing with them */}
       <HeroScenes ids={TEAM.map((x) => x.id)} at={t} />
       <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 pb-14 pt-10 text-center sm:px-8 sm:pt-14">
+        {/* Said straight away: this is made for UK businesses */}
+        <p className="mh-rise inline-flex items-center gap-2 rounded-full bg-white/90 py-1.5 ps-1.5 pe-3.5 text-[13px] font-semibold text-[#0b0b0f] shadow-[0_8px_24px_-14px_rgba(15,23,42,.35)] ring-1 ring-black/[.06] backdrop-blur sm:text-[14px]">
+          <UnionFlag />
+          Built for UK businesses
+          <span className="hidden font-medium text-[#6b6b76] sm:inline">· Prices in £</span>
+        </p>
         {/* Always two lines: "Pip (face), AI that" then what they do. Each line keeps to one line. */}
-        <h1 id="hero-title" className="mh-rise mt-6 text-[clamp(1.55rem,8vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
+        <h1 id="hero-title" className="mh-rise mt-5 text-[clamp(1.55rem,8vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
           <span className="sr-only">Maxxe and your AI team: websites, bookings, reviews and more, done for you.</span>
           <span aria-hidden className="block whitespace-nowrap">
             <span className="inline-flex items-center align-middle">
@@ -152,5 +158,22 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
       </div>
 
     </section>
+  );
+}
+
+/** The Union Flag, drawn small and round for the "Built for UK businesses" label. */
+function UnionFlag() {
+  return (
+    <svg viewBox="0 0 60 30" aria-hidden className="h-5 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10">
+      <clipPath id="uf-c"><path d="M0,0 v30 h60 v-30 z" /></clipPath>
+      <clipPath id="uf-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
+      <g clipPath="url(#uf-c)">
+        <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+        <path d="M0,0 L60,30 M60,0 L0,30" clipPath="url(#uf-t)" stroke="#C8102E" strokeWidth="4" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+      </g>
+    </svg>
   );
 }

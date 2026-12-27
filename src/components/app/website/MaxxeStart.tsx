@@ -23,7 +23,6 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
             <h1 className="text-[1.9rem] font-bold tracking-[-0.035em] sm:text-[2.4rem]">Make a new website</h1>
             <p className="mt-1.5 text-[15px] leading-relaxed text-ink-3 sm:text-[16px]">Choose one of three ways to start. Pick the one you like.</p>
           </div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-soft px-3.5 py-1.5 text-[13px] font-medium text-ink-2"><Sparkles className="size-3.5 text-accent" />You can change everything later</p>
         </header>
       ) : <h1 className="sr-only">New website</h1>}
       {!canCreate && <p className="mx-auto mb-6 max-w-xl rounded-xl bg-soft px-4 py-3 text-center text-[13.5px] text-ink-2">You have view-only access, so you can&apos;t create websites in this workspace.</p>}
