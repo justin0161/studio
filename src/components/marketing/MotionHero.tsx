@@ -6,7 +6,7 @@ import { HeroScenes } from "./HeroScenes";
 import { SHOW } from "@/lib/marketing/team-show";
 import { memberById } from "@/lib/employees/roster";
 
-export type HeroSlide = { word: string; example: string; address: string; preview: ReactNode };
+export type HeroSlide = { word: string; example: string; address: string };
 
 const TEAM = SHOW;
 

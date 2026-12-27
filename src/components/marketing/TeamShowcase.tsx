@@ -19,7 +19,7 @@ export const TRADES: [string, string?][] = [
  * The homepage after the top: the whole AI team, then one simple section for each teammate
  * with a heading, a line about what they do and an example chat that plays like a recording.
  */
-export function TeamShowcase({ startHref }: { startHref: string }) {
+export function TeamShowcase() {
   return (
     <div className="bg-[#f7f7f8]">
       {/* the team, and who it's for */}
@@ -56,7 +56,7 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
       </section>
 
       {/* one section each */}
-      {DEMOS.map((d, i) => {
+      {DEMOS.filter((d) => d.id !== "caspa").map((d, i) => {
         const s = SHOW.find((x) => x.id === d.id)!;
         return (
           <section key={d.id} id={`meet-${d.id}`} aria-labelledby={`h-${d.id}`} className={`mt-12 scroll-mt-20 rounded-t-[40px] ${i % 2 ? "bg-[#f7f7f8]" : "bg-white"} sm:rounded-t-[56px]`}>
@@ -81,13 +81,6 @@ export function TeamShowcase({ startHref }: { startHref: string }) {
         );
       })}
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-2xl px-5 pb-24 text-center sm:px-8">
-          <h2 className="text-balance text-[1.85rem] font-semibold tracking-[-0.03em] sm:text-[2.5rem]">Start with your website. The team is ready when you are.</h2>
-          <a href={startHref} className="mt-7 inline-flex h-14 items-center gap-2 rounded-full bg-[#6c47ff] px-8 text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">Build my free website<ArrowRight className="size-4" /></a>
-          <p className="mt-3 text-[13px] text-[#8b8b96]">Free to start · No card needed</p>
-        </div>
-      </section>
     </div>
   );
 }

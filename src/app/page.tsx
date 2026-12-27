@@ -1,32 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VisitBeacon } from "@/components/marketing/VisitBeacon";
-import {
-  GraduationCap,
-  ArrowRight, ArrowUpRight, Building2, Check, Globe, ImageIcon, Inbox, Menu, MessageSquareText,
-  Sparkles, Store, Star,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Menu, Sparkles } from "lucide-react";
 import { guestAccess } from "@/lib/config";
 import { SITES_LABEL, appHref, marketingHref } from "@/lib/domains";
 import { RESOURCES } from "@/lib/resources";
 import { ResourcesMenu, TeamMenu, TeamMenuList } from "@/components/marketing/Chrome";
-import { SiteRenderer } from "@/components/site/SiteRenderer";
-import { Thumbnail } from "@/components/site/Thumbnail";
-import { generateDemoSite } from "@/lib/site/demo-generator";
-import { TEMPLATES, buildTemplate, industryOf } from "@/lib/site/templates";
+import { TEMPLATES } from "@/lib/site/templates";
 import { createClient } from "@/lib/supabase/server";
 import { SWITCH_GUIDES } from "@/lib/switch-guides";
 import { ENTERPRISE_HREF, FEATURED_PLAN, PLAN_FOR, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
-import { APPS } from "@/lib/apps/catalog";
 import { Logo } from "@/components/ui";
-import { GhostCharacter } from "@/components/helper/CaspaHelper";
-import { COURSES } from "@/lib/learn/courses";
-import { BlogSection, BuildSection, FinalCta, RunSection } from "@/components/marketing/HomeSections";
+import { FinalCta } from "@/components/marketing/HomeSections";
 import { TeamShowcase } from "@/components/marketing/TeamShowcase";
 import { MotionHero } from "@/components/marketing/MotionHero";
-import { LEARN_ON, NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
-import { InlineScript } from "@/i18n/InlineScript";
+import { LEARN_ON, ONE_WEBSITE } from "@/lib/features";
 
 // Every website preview on this page is rendered live by Maxxe's own generator, and every
 // recording is of the real product, so what visitors see is exactly what the product makes.
@@ -68,7 +57,6 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
 ];
 
 // Hand-picked from the Themes Library: the best-looking themes, across different kinds of business.
-const SHOWCASE_IDS = ["northlight", "saffron-table", "ironclad", "still-water", "kiln-coffee", "habitat-homes"];
 // The hero's changing word, each with a real website Maxxe made for that kind of business.
 const HERO: { id: string; word: string; example: string }[] = [
   { id: "kiln-coffee", word: "coffee shop", example: "A coffee shop in Bristol that roasts its own beans" },
@@ -78,10 +66,6 @@ const HERO: { id: string; word: string; example: string }[] = [
   { id: "habitat-homes", word: "estate agency", example: "An estate agent in York selling and letting homes" },
   { id: "northlight", word: "design studio", example: "A small design studio in London making brands" },
 ];
-const BUILD_SITE = "A friendly dog groomer in Leeds offering full grooms, puppy trims and nail clipping";
-// Apps that turn a website into a kind of site, shipped most recently.
-const NEW_APPS = new Set(["whatsapp", "announcement", "events", "jobs", "blog"]);
-const APP_ORDER = ["bookings", "whatsapp", "reviews", "blog", "contacts", "seo", "announcement", "events", "signups", "properties", "directory", "jobs", "qr"];
 
 
 function PromptBox({ id, dark, cta }: { id: string; dark?: boolean; cta?: string }) {
@@ -107,7 +91,7 @@ export const metadata: Metadata = {
   description: "Tell Maxxe about your business in a sentence and get a complete website, with pages, words and photos. Add a blog, bookings and reviews in one click. Start free.",
 };
 
-const NAV: [string, string][] = [["Blog", "#blog"], ["Apps", "#apps"], ...(NO_WORKSPACES ? [] : [["For agencies", "#agencies"]] as [string, string][]), ["Examples", "#examples"], ["How it works", "#how"], ["Pricing", "#pricing"]];
+const NAV: [string, string][] = [["AI team", "#team"], ["Pricing", "#pricing"], ["Questions", "#faq"]];
 
 export default async function Home() {
   const supabase = await createClient();
@@ -116,11 +100,8 @@ export default async function Home() {
   const startHref = appHref(guest ? "/app/create" : "/signup");
   const loginHref = appHref("/login");
 
-  const showcase = SHOWCASE_IDS.map((id) => TEMPLATES.find((t) => t.id === id)).filter((t) => t !== undefined).map((t) => ({ t, doc: buildTemplate(t), kind: industryOf(t).label }));
-  const build = generateDemoSite({ prompt: BUILD_SITE });
-  const hero = HERO.map((h) => ({ ...h, t: TEMPLATES.find((t) => t.id === h.id) })).filter((h) => h.t !== undefined).map((h) => ({ ...h, t: h.t!, doc: buildTemplate(h.t!) }));
+  const hero = HERO.map((h) => ({ ...h, t: TEMPLATES.find((t) => t.id === h.id) })).filter((h) => h.t !== undefined).map((h) => ({ ...h, t: h.t! }));
   const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const apps = APP_ORDER.map((id) => APPS.find((a) => a.id === id)).filter((a) => a !== undefined);
 
   return (
     <div className="mk-page min-h-dvh bg-white text-[#0f172a]">
@@ -129,7 +110,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 bg-[#f7f7f8]/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
+          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo className="text-[17px] sm:text-[19px]" /></Link>
           <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
             <TeamMenu align="start" />
             {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}
@@ -157,177 +138,13 @@ export default async function Home() {
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ hero: a changing headline, a prompt that types, and a real website for that business */}
+      {/* ------------------------------------------------------------ hero: a changing headline over a scene for each teammate, and a prompt that types */}
       <MotionHero
         appHref={appHref("/app")}
         redesignHref={appHref("/app/create?mode=url")}
-        slides={hero.map(({ t, doc, word, example }) => ({
-          word, example, address: `${slug(t.name)}.${SITES_LABEL}`,
-          preview: <Thumbnail aspect={10 / 16}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>,
-        }))}
+        slides={hero.map(({ t, word, example }) => ({ word, example, address: `${slug(t.name)}.${SITES_LABEL}` }))}
       />
-      <TeamShowcase startHref={startHref} />
-      <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
-          {/* How it works, in three honest steps */}
-          <ol className="mx-auto grid max-w-4xl gap-3 text-start sm:grid-cols-3">
-            {[
-              { icon: MessageSquareText, step: "1. Tell Maxxe", text: "What you do and where, in your own words. One sentence is plenty." },
-              { icon: Sparkles, step: "2. Maxxe builds it", text: "Pages, words, photos, colours and a menu, ready to look at in about a minute." },
-              { icon: Globe, step: "3. Put it online", text: "Change anything you like, then publish it free on your own web address." },
-            ].map(({ icon: Icon, step, text }) => (
-              <li key={step} className="flex gap-3.5 rounded-2xl bg-white p-5 ring-1 ring-black/[.06] shadow-[0_12px_30px_-22px_rgba(23,37,84,.35)]">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eef3ff] text-[#5a35e8]"><Icon className="size-5" /></span>
-                <span><span className="block text-[15.5px] font-semibold">{step}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#475569]">{text}</span></span>
-              </li>
-            ))}
-          </ol>
-      </section>
-
-      <BuildSection doc={build} prompt={BUILD_SITE} address={`${slug(build.brand.name)}.${SITES_LABEL}`} />
-      <BlogSection />
-      <RunSection apps={apps} isNew={NEW_APPS} />
-
-      {/* ------------------------------------------------------------ who it's for */}
-      {!NO_WORKSPACES && <section id="agencies" className="scroll-mt-24 bg-[#faf8f5] py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Who it&apos;s for</p>
-            <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">For the business owner. And the agency behind them.</h2>
-          </div>
-          <div className="mt-16 grid gap-5 lg:grid-cols-2">
-            <div className="flex flex-col rounded-[30px] bg-[#fbf3ea] p-8 sm:p-11">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-[#9a4a12]"><Store className="size-4" />Small businesses</span>
-              <h3 className="mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Get online and win more customers, without the faff.</h3>
-              <ul className="mt-8 flex-1 space-y-4 text-[16px] text-[#3c3848]">
-                {[
-                  "A complete website from one sentence, with your own words and photos",
-                  "Collect star reviews and grow an email list straight from your website",
-                  "Take bookings, event RSVPs and enquiries, all in your dashboard",
-                  "Change anything by clicking on it or by asking in plain English",
-                ].map((t) => <li key={t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#c2621f]" strokeWidth={3} />{t}</li>)}
-              </ul>
-              <a href={appHref("/app/create")} className="mt-10 inline-flex h-12 w-fit items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Build my website<ArrowRight className="size-4" /></a>
-            </div>
-            <div className="relative flex flex-col overflow-hidden rounded-[30px] bg-[#0f172a] p-8 text-white sm:p-11">
-              <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-accent/40 blur-3xl" />
-              <span className="relative inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-[#cadcfc]"><Building2 className="size-4" />Agencies &amp; freelancers</span>
-              <h3 className="relative mt-6 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.4rem]">Launch client websites faster, and run them all in one place.</h3>
-              <ul className="relative mt-8 flex-1 space-y-4 text-[16px] text-white/80">
-                {[
-                  { t: "Up to 25 client websites at a time on the Agency plan" },
-                  { t: "Redesign a client's current website from its web address" },
-                  { t: "Team access with roles", soon: true },
-                  { t: "Version history on every website, with one-click rollback" },
-                  { t: "White-label branding and client management", soon: true },
-                ].map((f) => (
-                  <li key={f.t} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#a5c4fb]" strokeWidth={3} /><span>{f.t}{f.soon && <span className="ms-2 inline-block rounded-full bg-white/10 px-1.5 py-px align-middle text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Soon</span>}</span></li>
-                ))}
-              </ul>
-              <div className="relative mt-10 flex flex-wrap gap-3">
-                <a href={startHref} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#0f172a] transition hover:bg-white/90">Start free<ArrowRight className="size-4" /></a>
-                <Link href={marketingHref(ENTERPRISE_HREF)} className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold text-white/80 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">Talk to our team</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>}
-
-      {/* ------------------------------------------------------------ how */}
-      <section id="how" className="py-24 sm:py-32">
-        <div className="mk-reveal mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="max-w-3xl">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Three ways to start</p>
-            <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">From idea to live website, however you like to work.</h2>
-          </div>
-          <div className="mt-16 grid gap-5 lg:grid-cols-3">
-            {[
-              { icon: MessageSquareText, n: "01", title: "Describe it", text: "Tell Maxxe what you do, where you are and the feel you want. Maxxe writes the copy, chooses colours and fonts and builds every page.", href: appHref("/app/create"), doc: showcase[3].doc },
-              { icon: Globe, n: "02", title: "Redesign your website", text: "Paste your current web address. Maxxe keeps your real name, services and contact details, then gives them a modern design.", href: appHref("/app/create?mode=url"), doc: showcase[1].doc },
-              { icon: ImageIcon, n: "03", title: "Start from a screenshot", text: "Upload a design you love. Maxxe picks up its colours and mood and creates an original site inspired by it.", href: appHref("/app/create?mode=image"), doc: showcase[0].doc },
-            ].map((c) => (
-              <div key={c.n} className="group relative flex flex-col overflow-hidden rounded-[28px] bg-[#f0f0f4] ring-1 ring-black/[.04] transition hover:-translate-y-1 hover:shadow-[0_30px_70px_-30px_rgba(31,26,77,.35)]">
-                <div className="p-8 pb-6">
-                  <div className="flex items-center justify-between">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-accent shadow-sm"><c.icon className="size-5" /></span>
-                    <span className="text-sm font-semibold text-ink-3">{c.n}</span>
-                  </div>
-                  <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{c.title}</h3>
-                  <p className="mt-3 leading-relaxed text-ink-2">{c.text}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#0f172a]">Try it <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
-                </div>
-                <div className="mt-auto px-8">
-                  <div className="overflow-hidden rounded-t-2xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,.25)] ring-1 ring-black/5">
-                    <Thumbnail aspect={0.62}><SiteRenderer doc={c.doc} page={c.doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                  </div>
-                </div>
-                <a href={c.href} className="absolute inset-0 z-10 rounded-[28px]" aria-label={c.title} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ showcase */}
-      <section id="examples" className="overflow-hidden bg-[#f0f0f4] py-24 sm:py-32">
-        <div className="mk-reveal mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Themes Library</p>
-              <h2 className="mt-4 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.8rem]">Start from a website that already looks finished.</h2>
-            </div>
-            <div className="max-w-sm">
-              <p className="text-[#475569]">A few of our favourite themes. Every one comes with real words, photos and pages for its kind of business, ready to make your own.</p>
-              <a href={appHref("/app/templates")} className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#0f172a] underline-offset-4 hover:underline">Browse the Themes Library<ArrowRight className="size-4" /></a>
-            </div>
-          </div>
-          <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {showcase.map(({ t, doc, kind }) => (
-              <a key={t.id} href={appHref(`/app/templates/${t.id}`)} className="group block">
-                <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(17,17,24,.06),0_24px_48px_-28px_rgba(17,17,24,.35)] ring-1 ring-black/[.06] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_1px_2px_rgba(17,17,24,.06),0_40px_70px_-30px_rgba(17,17,24,.45)]">
-                  <Thumbnail aspect={0.72}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>
-                </div>
-                <div className="mt-4 flex items-center justify-between gap-4 px-1">
-                  <span>
-                    <span className="block text-[16px] font-semibold">{t.name}</span>
-                    <span className="mt-0.5 block text-[14px] text-[#64748b]">{kind}</span>
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#0f172a] opacity-0 transition group-hover:opacity-100">Preview<ArrowRight className="size-3.5" /></span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ learn */}
-      {LEARN_ON && <section id="learn" className="scroll-mt-24 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#efedff_0%,#f7f3ff_60%,#ffffff_100%)] p-8 text-[#0f172a] ring-1 ring-[#5a35e8]/10 sm:p-12 lg:p-14">
-            <span aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#6c47ff]/10 blur-3xl" />
-            <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-              <div>
-                <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#5a35e8] ring-1 ring-inset ring-black/5"><GraduationCap className="size-4" />Free website courses</p>
-                <h2 className="mt-5 text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-[3.4rem]">New to websites? We&apos;ll teach you.</h2>
-                <p className="mt-5 max-w-lg text-[16.5px] leading-relaxed text-[#475569]">{`${COURSES.length} short courses from Morgan, our teacher. Build your first website, get found on Google and take bookings, one friendly chat at a time. Free on every plan.`}</p>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href="/learn" className="inline-flex h-12 items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Explore the courses<ArrowRight className="size-4" /></Link>
-                </div>
-              </div>
-              <div className="flex items-center gap-6">
-                <GhostCharacter mood="happy" look={{ x: 0.4, y: 0.1 }} className="hidden size-24 shrink-0 motion-safe:animate-[caspa-float_4s_ease-in-out_infinite] sm:block" />
-                <ul className="flex-1 space-y-2.5">
-                  {COURSES.filter((c) => c.level === "Beginner").slice(0, 2).concat(COURSES.filter((c) => c.level === "Grow your business").slice(0, 2)).map((c) => (
-                    <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_10px_24px_-18px_rgba(23,37,84,.5)] ring-1 ring-inset ring-black/5">
-                      <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{c.title}</span><span className="block truncate text-[13px] text-[#5d596b]">{c.blurb}</span></span>
-                      <span className="shrink-0 text-[12.5px] text-[#64748b]">{`${c.lessons.length} lessons`}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>}
+      <TeamShowcase />
 
       {/* ------------------------------------------------------------ pricing */}
       <section id="pricing" className="group/bill bg-[#f0f0f4] py-24 sm:py-32">
@@ -428,7 +245,7 @@ export default async function Home() {
             
           </div>
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-4">
-            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#apps" className="block text-[#475569] hover:text-[#0f172a]">Apps</a>{NO_WORKSPACES ? <a href="#blog" className="block text-[#475569] hover:text-[#0f172a]">Blog</a> : <a href="#agencies" className="block text-[#475569] hover:text-[#0f172a]">For agencies</a>}<a href="#build" className="block text-[#475569] hover:text-[#0f172a]">Features</a>{LEARN_ON && <Link href="/learn" className="block text-[#475569] hover:text-[#0f172a]">Free courses</Link>}<a href="#pricing" className="block text-[#475569] hover:text-[#0f172a]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#475569] hover:text-[#0f172a]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#475569] hover:text-[#0f172a]">Privacy policy</Link></div>
+            <div className="space-y-2.5"><p className="font-semibold">Product</p><a href="#team" className="block text-[#475569] hover:text-[#0f172a]">AI team</a><Link href={marketingHref("/ai-team")} className="block text-[#475569] hover:text-[#0f172a]">Meet the team</Link>{LEARN_ON && <Link href="/learn" className="block text-[#475569] hover:text-[#0f172a]">Free courses</Link>}<a href="#pricing" className="block text-[#475569] hover:text-[#0f172a]">Pricing</a><Link href={marketingHref("/about")} className="block text-[#475569] hover:text-[#0f172a]">About Maxxe</Link><Link href={marketingHref("/privacy")} className="block text-[#475569] hover:text-[#0f172a]">Privacy policy</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Start</p><a href={appHref("/app/create")} className="block text-[#475569] hover:text-[#0f172a]">Describe your business</a><a href={appHref("/app/create?mode=url")} className="block text-[#475569] hover:text-[#0f172a]">Redesign a website</a><a href={appHref("/app/templates")} className="block text-[#475569] hover:text-[#0f172a]">Themes Library</a><Link href={marketingHref(ENTERPRISE_HREF)} className="block text-[#475569] hover:text-[#0f172a]">Enterprise</Link></div>
             <div className="space-y-2.5"><p className="font-semibold">Resources</p>{RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block text-[#475569] hover:text-[#0f172a]">{r.label}</a>)}</div>
             <div className="space-y-2.5"><p className="font-semibold">Account</p><a href={loginHref} className="block text-[#475569] hover:text-[#0f172a]">Log in</a><a href="/admin/command" className="block text-[#475569] hover:text-[#0f172a]">Admin page</a><a href={appHref("/signup")} className="inline-flex items-center gap-1 text-[#475569] hover:text-[#0f172a]">Create account <ArrowUpRight className="size-3.5" /></a></div>
