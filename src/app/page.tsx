@@ -127,21 +127,21 @@ export default async function Home() {
       {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-30 border-b border-white/[.08] bg-[#05070d]/95 text-white backdrop-blur-xl [&_summary:hover]:bg-white/10 [&_summary:hover]:text-white">
+      <header className="sticky top-0 z-30 bg-[#f7f7f8]/90 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark light className="text-[17px] sm:text-[19px]" /></Link>
-          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-white/70 xl:flex">
+          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
+          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-white/10 hover:text-white">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-white/10 hover:text-white">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">About</Link>
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             
-            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-white/70 hover:text-white sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 sm:px-5 text-sm font-semibold text-[#0b1020] transition hover:bg-[#e8efff]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#2563eb] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
-              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+              <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 <TeamMenuList />
                 <div className="my-1 border-t border-black/[.06]" />
@@ -166,7 +166,7 @@ export default async function Home() {
           preview: <Thumbnail aspect={10 / 16}><SiteRenderer doc={doc} page={doc.pages[0]} basePath="#" mode="thumb" /></Thumbnail>,
         }))}
       />
-      <div className="pt-16 sm:pt-24 bg-[#f6f7fb]"><AppStoreHero cardsOnly /></div>
+      <div className="bg-[#f6f7fb] pt-4"><AppStoreHero cardsOnly /></div>
       <section className="bg-[#f6f7fb] px-5 pb-16 text-[#0f172a] sm:px-8 sm:pb-24">
           {/* How it works, in three honest steps */}
           <ol className="mx-auto grid max-w-4xl gap-3 text-start sm:grid-cols-3">
