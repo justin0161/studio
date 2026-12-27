@@ -199,7 +199,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px] opacity-60 grayscale" /></Link>
+      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
       {!ONE_WEBSITE && props.sites.length > 0 && <div className="mb-1"><SitePicker compact sites={props.sites} currentId={props.currentSiteId} /></div>}
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -209,29 +209,42 @@ function Rail(props: SidebarProps) {
         {groups.map((g, i) => (
           <Fragment key={i}>
             {i > 0 && <li aria-hidden className="my-1 h-px w-6 bg-line" />}
-            {g.items.map((n) => n.href === "/app/staff" ? (
-              <Fragment key={n.href}>
-                {icon(n)}
-                {/* Each employee, by face */}
-                {STAFF.map((st) => (
-                  <li key={st.id}>
-                    <Link href={staffHref(st.id)} aria-label={`${st.name}, ${st.job}`} data-tip={st.name} data-tip-hint={st.job} aria-current={openStaff?.id === st.id ? "page" : undefined}
-                      className={cn("emp-host group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", openStaff?.id === st.id && "bg-soft")}>
-                      <EmployeeAvatar id={st.id} still className="size-8 transition duration-200 group-hover:scale-110" />
-                      {st.apps.some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
+            {g.items.map((n) => n.feature ? null : n.href === "/app/staff" ? (
+              // One button for the whole team: click to see everyone, or hover to pick someone.
+              <li key={n.href} className="group/team relative">
+                <Link href="/app/staff" aria-label="All employees" aria-haspopup="menu" aria-current={path === "/app/staff" || openStaff ? "page" : undefined}
+                  className={cn("emp-host flex size-10 items-center justify-center rounded-xl transition", path === "/app/staff" || openStaff ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+                  <Users className="size-[19px]" />
+                </Link>
+                <div className="invisible fixed z-50 -translate-y-[calc(100%-2.75rem)] ps-2 opacity-0 transition duration-150 group-focus-within/team:visible group-focus-within/team:opacity-100 group-hover/team:visible group-hover/team:opacity-100" style={{ insetInlineStart: "3.5rem" }}>
+                  <div role="menu" aria-label="Your AI team" className="w-60 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line">
+                    <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-ink-3">Your AI team</p>
+                    <div className="max-h-[min(55vh,420px)] overflow-y-auto [scrollbar-width:thin]">
+                      <button type="button" role="menuitem" onClick={() => openMaxxe()} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition hover:bg-soft">
+                        <EmployeeAvatar id="maxxe" still className="size-7" />
+                        <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">Maxxe</span><span className="block truncate text-[11px] text-ink-3">Web Designer</span></span>
+                      </button>
+                      {STAFF.map((st) => (
+                        <Link key={st.id} role="menuitem" href={staffHref(st.id)} aria-current={openStaff?.id === st.id ? "page" : undefined}
+                          className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-soft", openStaff?.id === st.id && "bg-soft")}>
+                          <EmployeeAvatar id={st.id} still className="size-7" />
+                          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">{st.name}</span><span className="block truncate text-[11px] text-ink-3">{st.job}</span></span>
+                          {st.apps.some((x) => working.has(x)) && <span aria-label="Working" className="size-1.5 shrink-0 rounded-full bg-[#10b981]" />}
+                        </Link>
+                      ))}
+                      {mine.map((e) => (
+                        <Link key={e.id} role="menuitem" href={customHref(e.id)} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-soft", path === customHref(e.id) && "bg-soft")}>
+                          <CustomGhost look={e.look} name={e.name} still className="size-7" />
+                          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">{e.name}</span><span className="block truncate text-[11px] text-ink-3">{e.job}</span></span>
+                        </Link>
+                      ))}
+                    </div>
+                    <Link role="menuitem" href="/app/staff" className="mt-1 flex h-8 items-center justify-between rounded-lg border-t border-line px-2.5 pt-1 text-[12.5px] font-semibold text-ink-2 transition hover:text-ink">
+                      All employees<ChevronRight className="size-3.5" />
                     </Link>
-                  </li>
-                ))}
-                {mine.map((e) => (
-                  <li key={e.id}>
-                    <Link href={customHref(e.id)} aria-label={`${e.name}, ${e.job}`} data-tip={e.name} data-tip-hint={e.job} aria-current={path === customHref(e.id) ? "page" : undefined}
-                      className={cn("group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", path === customHref(e.id) && "bg-soft")}>
-                      <CustomGhost look={e.look} name={e.name} still className="size-8 transition duration-200 group-hover:scale-110" />
-                      {appSkills(e.skills).some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
-                    </Link>
-                  </li>
-                ))}
-              </Fragment>
+                  </div>
+                </div>
+              </li>
             ) : icon(n))}
           </Fragment>
         ))}
@@ -310,12 +323,12 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
   );
 }
 
-/** The app's name at the top: a quiet grey M and "Maxxe". */
+/** The app's name at the top: the purple M and "Maxxe". */
 function StudioLockup({ mark = true }: { mark?: boolean }) {
   return (
     <span dir="ltr" className="inline-flex items-center gap-2 whitespace-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
-      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-6 select-none object-contain opacity-60 grayscale" />}
+      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-6 select-none object-contain" />}
       <span className="text-[18px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>
     </span>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, Lock } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { SHOW } from "@/lib/marketing/team-show";
 import { memberById } from "@/lib/employees/roster";
 
@@ -143,31 +143,11 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
 
         <a href={redesignHref} className="mh-rise mt-7 text-[16px] font-medium text-[#6c47ff] hover:underline [animation-delay:280ms]">Already have a website? Let Maxxe redesign it</a>
 
-        <a href="#see" className="mh-rise mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium shadow-[0_8px_30px_-12px_rgba(15,23,42,.25)] transition hover:shadow-[0_12px_36px_-12px_rgba(15,23,42,.35)] [animation-delay:340ms]">
+        <a href="#team" className="mh-rise mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium shadow-[0_8px_30px_-12px_rgba(15,23,42,.25)] transition hover:shadow-[0_12px_36px_-12px_rgba(15,23,42,.35)] [animation-delay:340ms]">
           Learn more<ArrowDown className="mh-nudge size-4" />
         </a>
       </div>
 
-      {/* A real website Maxxe made, changing with the example in the box */}
-      <div id="see" className="relative mx-auto max-w-5xl scroll-mt-24 px-4 pb-20 sm:px-8 sm:pb-24">
-        <div className="mh-window relative overflow-hidden rounded-[18px] bg-white ring-1 ring-black/[.08] shadow-[0_40px_90px_-40px_rgba(15,23,42,.45)] sm:rounded-[22px]">
-          <div className="flex items-center gap-3 border-b border-black/[.06] bg-[#fafafa] px-4 py-3">
-            <span aria-hidden className="flex gap-1.5"><i className="size-2.5 rounded-full bg-black/10" /><i className="size-2.5 rounded-full bg-black/10" /><i className="size-2.5 rounded-full bg-black/10" /></span>
-            <span className="mx-auto inline-flex min-w-0 max-w-[70%] items-center gap-1.5 truncate rounded-lg bg-black/[.04] px-3 py-1 text-[12.5px] text-[#55555f]">
-              <Lock aria-hidden className="size-3 shrink-0" /><span key={s.address} className="mh-fade truncate">{s.address}</span>
-            </span>
-            <span className="w-[42px]" />
-          </div>
-          <div className="relative aspect-[16/10] bg-white">
-            {slides.map((sl, k) => (
-              <div key={sl.word} aria-hidden={k !== e} className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${k === e ? "scale-100 opacity-100" : "pointer-events-none scale-[1.02] opacity-0"}`}>
-                {sl.preview}
-              </div>
-            ))}
-          </div>
-        </div>
-        <p className="mt-4 text-center text-[14px] text-[#6b6b76]">A real website Maxxe made for a {s.word}.</p>
-      </div>
     </section>
   );
 }
