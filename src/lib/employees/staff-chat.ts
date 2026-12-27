@@ -12,6 +12,8 @@ import { marketingTurn } from "./marketing-chat";
 
 type Site = { id: string; name: string } | null;
 export type StaffReply = { body: string; card: ChatCard | null };
+/** A built-in employee, or one the owner made (their id is "c_<uuid>"). */
+export type StaffLike = Omit<Staff, "id"> & { id: string; personality?: string };
 
 /** Words that point at each app. */
 const APP_WORDS: Record<string, RegExp> = {
@@ -33,7 +35,7 @@ const APP_WORDS: Record<string, RegExp> = {
 const DO_IT = /\b(switch on|turn on|add|set up|setup|start|make|create|post|list|put|install|enable)\b/;
 const HELP = /\b(what can you do|what do you do|help|who are you)\b/;
 
-function appsIn(t: string) {
+export function appsIn(t: string) {
   return Object.keys(APP_WORDS).filter((id) => APP_WORDS[id].test(t));
 }
 
@@ -52,7 +54,7 @@ async function switchOn(appId: string, site: { id: string; name: string }): Prom
 }
 
 /** One message to an AI employee, and their replies. Free on every plan, like the apps. */
-export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, s: Staff, text: string, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[]> {
+export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, s: StaffLike, text: string, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[]> {
   if (!site) return [{ body: `I work on your website, so let's make that first. Maxxe can build it in about a minute, then come back and I'll get started.`, card: { type: "links", links: [{ label: "Make my website with Maxxe", href: "/app?new=1" }] } }];
   // Scout runs no app: an expert to ask anything, who knows the business.
   if (!s.apps.length) return marketingTurn(supabase, ctx, site, text, history);
@@ -94,7 +96,7 @@ export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site:
   }];
 }
 
-async function aiReply(supabase: SupabaseClient, ctx: AppContext, site: { id: string; name: string }, s: Staff, status: Map<string, boolean>, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[] | null> {
+async function aiReply(supabase: SupabaseClient, ctx: AppContext, site: { id: string; name: string }, s: StaffLike, status: Map<string, boolean>, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[] | null> {
   const apps = s.apps.map((a) => appById(a)!).filter(Boolean);
   const team = STAFF.filter((x) => x.id !== s.id).map((x) => `${x.name} (${x.job}: ${x.apps.map((a) => appById(a)?.name).join(", ")})`).join("; ");
   const system = `You are ${s.name}, the ${s.job} at Maxxe, an AI website builder for UK small businesses. You're chatting with the owner of the website "${site.name}" in a chat app.
@@ -102,7 +104,7 @@ What you look after:
 ${apps.map((a) => `- ${a.name} (${status.has(a.id) ? "switched on" : "not switched on yet"}): ${a.description}`).join("\n")}
 You can switch these on with the switch_on tool when the owner wants one. Once on, the owner changes the details in its page, which appears as a button under your message.
 The rest of the team: Maxxe (web designer: builds and changes the website); ${team}. For anything outside your job, say who does it.
-How you write: like a text message. 1 to 3 short sentences, warm, British English, plain text, no markdown, no em dashes. Never invent prices, reviews, numbers or features. Never say you sent, posted or published anything.`;
+${s.personality ? `Your personality, as the owner described it: ${s.personality}.\n` : ""}How you write: like a text message. 1 to 3 short sentences, warm, British English, plain text, no markdown, no em dashes. Never invent prices, reviews, numbers or features. Never say you sent, posted or published anything.`;
   const cards: ChatCard[] = [];
   const { model } = await getAiSettings(supabase);
   const r = await claudeChat({

@@ -1048,3 +1048,10 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 }
 .btn-night:hover { background: #1d4ed8; }
 .btn-night:active { transform: scale(.98); }
+
+/* Employees the owner makes (CustomGhost): a gentle float and a blink now and then. */
+@keyframes cg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@keyframes cg-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.cg-float { animation: cg-float 3.6s ease-in-out infinite; }
+.cg-blink { animation: cg-blink 5.2s infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .cg-float, .cg-blink { animation: none; } }

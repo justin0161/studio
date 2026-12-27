@@ -17,6 +17,9 @@ import { type SidebarInstall } from "./SidebarApps";
 import { SidebarStaffList, staffOpen } from "./SidebarStaff";
 import { MoreSheet } from "./MoreSheet";
 import { STAFF, staffHref } from "@/lib/employees/staff";
+import { CustomGhost } from "@/components/employees/CustomGhost";
+import { useCustomStaff } from "@/components/employees/CustomStaffProvider";
+import { appSkills, customHref } from "@/lib/employees/custom";
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
@@ -178,6 +181,7 @@ function Rail(props: SidebarProps) {
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
   const working = new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id));
   const openStaff = staffOpen(path);
+  const mine = useCustomStaff();
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -215,6 +219,15 @@ function Rail(props: SidebarProps) {
                       className={cn("emp-host group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", openStaff?.id === st.id && "bg-soft")}>
                       <EmployeeAvatar id={st.id} still className="size-8 transition duration-200 group-hover:scale-110" />
                       {st.apps.some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
+                    </Link>
+                  </li>
+                ))}
+                {mine.map((e) => (
+                  <li key={e.id}>
+                    <Link href={customHref(e.id)} aria-label={`${e.name}, ${e.job}`} data-tip={e.name} data-tip-hint={e.job} aria-current={path === customHref(e.id) ? "page" : undefined}
+                      className={cn("group relative flex size-9 items-center justify-center rounded-lg transition hover:bg-soft", path === customHref(e.id) && "bg-soft")}>
+                      <CustomGhost look={e.look} still className="size-8 transition duration-200 group-hover:scale-110" />
+                      {appSkills(e.skills).some((x) => working.has(x)) && <span aria-hidden className="absolute end-0.5 top-0.5 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
                     </Link>
                   </li>
                 ))}

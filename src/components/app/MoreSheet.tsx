@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { BarChart3, Images, LayoutGrid, Menu, Newspaper, Pencil, Settings, X } from "lucide-react";
+import { BarChart3, Images, LayoutGrid, Menu, Newspaper, Pencil, Plus, Settings, X } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { memberById } from "@/lib/employees/roster";
 import { STAFF, staffHref } from "@/lib/employees/staff";
+import { CustomGhost } from "@/components/employees/CustomGhost";
+import { useCustomStaff } from "@/components/employees/CustomStaffProvider";
+import { COLORS, appSkills, customHref } from "@/lib/employees/custom";
 import { cn } from "@/lib/utils";
 
 const QUICK = [
@@ -19,6 +22,7 @@ const QUICK = [
 
 /** Phones: "More" in the tab bar slides this up from the bottom: your employees first, then shortcuts and the full menu. */
 export function MoreSheet({ open, path, working, onClose, onMenu }: { open: boolean; path: string; working: Set<string>; onClose: () => void; onMenu: () => void }) {
+  const mine = useCustomStaff();
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -64,6 +68,30 @@ export function MoreSheet({ open, path, working, onClose, onMenu }: { open: bool
               </li>
             );
           })}
+          {mine.map((e) => {
+            const c = COLORS[e.look.color];
+            const href = customHref(e.id);
+            const on = appSkills(e.skills).some((a) => working.has(a));
+            return (
+              <li key={e.id}>
+                <Link href={href} onClick={onClose} tabIndex={open ? 0 : -1} aria-current={path === href ? "page" : undefined}
+                  className={cn("relative flex flex-col items-center rounded-2xl px-1 pb-2.5 pt-2 text-center transition active:scale-[.97]", path === href ? "ring-2 ring-accent/40" : "ring-1 ring-line")}
+                  style={{ background: `linear-gradient(170deg, ${c.soft}, transparent 85%)` }}>
+                  <CustomGhost look={e.look} still className="size-14" />
+                  <span className="mt-1 text-[13.5px] font-semibold leading-tight text-ink">{e.name}</span>
+                  <span className="mt-0.5 line-clamp-1 text-[11px] font-medium leading-tight" style={{ color: c.rim }}>{e.job}</span>
+                  {on && <span aria-label="Working" className="absolute end-2 top-2 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <Link href="/app/staff/new" onClick={onClose} tabIndex={open ? 0 : -1}
+              className="flex h-full min-h-[7.25rem] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line px-1 text-center transition active:scale-[.97]">
+              <span className="grid size-10 place-items-center rounded-full bg-ink text-on-ink"><Plus className="size-5" /></span>
+              <span className="text-[12.5px] font-semibold leading-tight text-ink">Create your own</span>
+            </Link>
+          </li>
         </ul>
 
         <div className="mt-5 px-4">

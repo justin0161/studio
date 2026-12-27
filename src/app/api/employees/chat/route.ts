@@ -6,20 +6,24 @@ import { getCurrentSite, rememberSite } from "@/lib/current-site";
 import { isChatMember } from "@/lib/employees/chat";
 import { chatTurn, loadChats } from "@/lib/employees/chat-run";
 import { publishFromChat, runBuild, tryTheme, undoCard } from "@/lib/employees/chat-site-actions";
+import { customIdOf, isCustomKey } from "@/lib/employees/custom";
+import { getCustom } from "@/lib/employees/custom-load";
+import { customChatTurn } from "@/lib/employees/custom-chat";
+import type { MemberId } from "@/lib/employees/roster";
 
 export const maxDuration = 300;
 
 /** The current website's Maxxe conversation, for the chat panel that slides in from the side. */
 export async function GET(req: Request) {
   const member = new URL(req.url).searchParams.get("member");
-  if (!isChatMember(member)) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
+  if (!isChatMember(member) && !isCustomKey(member)) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const ctx = await getContext();
   const supabase = await createClient();
   // The editor asks for the website it has open, which may not be the one the dashboard shows.
   const asked = new URL(req.url).searchParams.get("site");
   const site = asked ? await ownSite(supabase, ctx.workspace.id, asked) : await getCurrentSite();
   if (asked && !site) return NextResponse.json({ error: "Website not found." }, { status: 404 });
-  const messages = await loadChats(supabase, ctx, site?.id ?? null, member);
+  const messages = await loadChats(supabase, ctx, site?.id ?? null, member as MemberId);
   return NextResponse.json({ messages }, { headers: { "cache-control": "no-store" } });
 }
 
@@ -30,8 +34,12 @@ export async function POST(req: Request) {
   if (!canEdit(ctx.role)) return NextResponse.json({ error: "You have view-only access." }, { status: 403 });
   let b: Record<string, unknown>;
   try { b = (await req.json()) ?? {}; } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
-  if (!isChatMember(b.member)) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
+  const custom = isCustomKey(b.member);
+  if (!isChatMember(b.member) && !custom) return NextResponse.json({ error: "Unknown team member." }, { status: 400 });
   const supabase = await createClient();
+  // An employee the owner made: they must be one of this workspace's.
+  const mine = custom ? await getCustom(supabase, ctx.workspace.id, customIdOf(b.member as string)) : null;
+  if (custom && !mine) return NextResponse.json({ error: "That employee has left." }, { status: 404 });
   // "draft": the chat that makes a new website, kept apart from every website's own chat.
   const site = b.draft === true ? null : await getCurrentSite();
 
@@ -70,7 +78,9 @@ export async function POST(req: Request) {
 
   const text = typeof b.text === "string" ? b.text.trim().slice(0, 4000) : "";
   if (!text) return NextResponse.json({ error: "Write a message first." }, { status: 400 });
-  const out = await chatTurn(supabase, ctx, site ? { id: site.id, name: site.name } : null, b.member, text, new URL(req.url).origin);
+  const where = site ? { id: site.id, name: site.name } : null;
+  if (mine) return NextResponse.json(await customChatTurn(supabase, ctx, where, mine, text));
+  const out = await chatTurn(supabase, ctx, where, b.member as MemberId, text, new URL(req.url).origin);
   return NextResponse.json(out);
 }
 
