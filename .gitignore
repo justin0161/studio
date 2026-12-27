@@ -45,3 +45,4 @@ next-env.d.ts
 # Marketing renders made in a session (sent to the owner, not part of the app)
 /quinn-tiktok.mp4
 /quinn-tiktok-cover.jpg
+/quinn-slide-*.png
