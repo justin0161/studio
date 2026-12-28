@@ -5,7 +5,6 @@ import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const PEOPLE = [
-  ["caspa", "morgan", "Morgan", "AI business manager", "Plans your next steps and hands jobs to your AI team", "#9b6bff", "#7428ea", "#f3edff", "#4c1d95"],
   ["pip", "pip", "Pip", "AI enquiry assistant", "Replies to every enquiry from your website", "#34d399", "#059669", "#ecfdf5", "#0b6b4b"],
   ["bruno", "bruno", "Bruno", "AI operations assistant", "Runs your follow-ups and workflows on their own", "#fbbf24", "#d97706", "#fffbeb", "#92400e"],
   ["millie", "millie", "Millie", "AI review reply assistant", "Writes a caring reply to every customer review", "#fb923c", "#ea580c", "#fff7ed", "#9a3412"],
@@ -49,7 +48,7 @@ async function hub() {
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#0b0b0f">Meet your AI team</text>
     <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#6b6b76">Eleven AI employees for UK businesses · Maxxe</text>
   </svg>`;
-  const order = ["pip", "millie", "ace", "scout", "penny", "maxxe", "dot", "ziggy", "quinn", "poppy", "bruno", "caspa"];
+  const order = ["pip", "millie", "ace", "scout", "penny", "maxxe", "dot", "ziggy", "quinn", "poppy", "bruno"];
   const comps = [];
   const small = 92, big = 208;
   let x = (W - (small * (order.length - 1) + big)) / 2;

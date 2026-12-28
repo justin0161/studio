@@ -1,5 +1,7 @@
 "use client";
 
+import { SidebarTone } from "@/components/app/SidebarTone";
+import type { SbTone } from "@/lib/sidebar-tone";
 import { NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,16 +13,13 @@ import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
-import { AccountIc, BlogIc, ChartIc, CrownIc, DashboardIc, EditIc, FlowIc, GhostIc, GlobeIc, HomeIc, InboxIc, LearnIc, MediaIc, NotesIc, PlusIc, SettingsIc, ShieldIc, SitesIc, StudioIc, TeamIc, ThemesIc } from "@/components/app/NavIcons";
+import { AccountIc, ChartIc, CrownIc, DashboardIc, EditIc, FlowIc, GhostIc, GlobeIc, HomeIc, InboxIc, LearnIc, MediaIc, NotesIc, PlusIc, SettingsIc, ShieldIc, SitesIc, StudioIc, TeamIc, ThemesIc } from "@/components/app/NavIcons";
 import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { type SidebarInstall } from "./SidebarApps";
 import { SidebarStaffList, TeamPicker, staffOpen } from "./SidebarStaff";
 import { MoreSheet } from "./MoreSheet";
 import { STAFF, staffHref } from "@/lib/employees/staff";
-import { CustomGhost } from "@/components/employees/CustomGhost";
-import { useCustomStaff } from "@/components/employees/CustomStaffProvider";
-import { appSkills, customHref } from "@/lib/employees/custom";
 import { memberAt } from "./SidebarAgent";
 import { WebsiteTabs } from "./WebsiteTabs";
 import { CommandPalette, type PaletteSite, type PaletteTemplate } from "./CommandPalette";
@@ -37,6 +36,8 @@ import { MaxxePanel, openMaxxe } from "@/components/app/MaxxePanel";
 type Props = {
   children: ReactNode;
   collapsed: boolean;
+  /** The sidebar colour the person picked. */
+  sbTone?: SbTone;
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string; planId: string; maxWebsites: number };
   unreadLeads: number;
@@ -91,7 +92,7 @@ const WEBSITE_ITEMS: Group["items"] = [
   { href: "/app/website", label: "Overview", icon: GlobeIc, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
   // The AI employees: each runs one or two of the website's apps (their pages live under /app/apps).
-  { href: "/app/staff", label: "Employees", icon: TeamIc, match: ["/app/staff", "/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
+  { href: "/app/staff", label: "Employees", icon: TeamIc, match: ["/app/staff", "/app/apps"] },
 ];
 /** The whole team sits behind one menu item; each teammate's page is a click from there. */
 const TEAM_ITEMS: Group["items"] = [
@@ -100,7 +101,6 @@ const TEAM_ITEMS: Group["items"] = [
 ];
 /** The blog and the enquiries inbox get their own items while there's no AI team to hold them. */
 /** The website on its own, as big as it gets, the way it looks online. */
-const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: BlogIc, match: ["/app/blog", "/app/apps/blog"] };
 const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: InboxIc, match: ["/app/leads"] };
 const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: ChartIc, match: ["/app/analytics"] };
 const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: NotesIc, match: ["/app/notes"] };
@@ -134,7 +134,7 @@ function useNav(props: Props) {
   const groups: Group[] = [
     // With no website yet, "Make my website" stands in for "My website" (they'd open the same page).
     ...(ONE_WEBSITE
-      ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(props.sites.length ? [MEDIA] : []), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
+      ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(props.sites.length ? [MEDIA] : []), ...(TEAM_ON ? [] : [ENQUIRIES]), WEBSITE_ITEMS[1]] }]
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
         { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: GhostIc, feature: true }] },
@@ -149,7 +149,7 @@ function useNav(props: Props) {
               { href: `/app/hosting/${current(props)!.id}`, label: "Domain & hosting", icon: GlobeIc, match: ["/app/hosting", "/app/domains"] },
               THEMES,
             ] },
-            { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG, WORKFLOWS]), WEBSITE_ITEMS[1]] },
+            { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, WORKFLOWS]), WEBSITE_ITEMS[1]] },
           ]
           : []),
       ]),
@@ -182,7 +182,6 @@ function Rail(props: SidebarProps) {
   const settingsOn = settings.some((n) => isActive(path, n.match, n.exclude));
   const working = new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id));
   const openStaff = staffOpen(path);
-  const mine = useCustomStaff();
   const icon = (n: NavItem) => {
     const active = isActive(path, n.match, n.exclude);
     const I = n.icon;
@@ -231,12 +230,6 @@ function Rail(props: SidebarProps) {
                           <EmployeeAvatar id={st.id} still className="size-7" />
                           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">{st.name}</span><span className="block truncate text-[11px] text-ink-3">{st.job}</span></span>
                           {st.apps.some((x) => working.has(x)) && <span aria-label="Working" className="size-1.5 shrink-0 rounded-full bg-[#10b981]" />}
-                        </Link>
-                      ))}
-                      {mine.map((e) => (
-                        <Link key={e.id} role="menuitem" href={customHref(e.id)} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-soft", path === customHref(e.id) && "bg-soft")}>
-                          <CustomGhost look={e.look} name={e.name} still className="size-7" />
-                          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">{e.name}</span><span className="block truncate text-[11px] text-ink-3">{e.job}</span></span>
                         </Link>
                       ))}
                     </div>
@@ -325,13 +318,9 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
 }
 
 /** The app's name at the top: the purple M and "Maxxe". */
-function StudioLockup({ mark = true }: { mark?: boolean }) {
+function StudioLockup() {
   return (
-    <span dir="ltr" className="inline-flex items-center gap-2 whitespace-nowrap">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
-      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-6 select-none object-contain" />}
-      <span className="text-[18px] font-bold leading-none tracking-[-0.04em] text-ink">Maxxe</span>
-    </span>
+    <Logo className="text-[15.5px] text-ink" />
   );
 }
 
@@ -408,12 +397,15 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="shrink-0 border-b border-line/70 pb-3">
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup /></Link>
+        <div className="flex items-center">
+        <SidebarTone initial={props.sbTone ?? "mist"} />
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
             <PanelLeftClose className="size-[18px]" />
           </button>
         )}
+        </div>
       </div>
 
       <div className="px-3">
@@ -647,12 +639,12 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div data-sb={props.sbTone && props.sbTone !== "mist" ? props.sbTone : undefined} className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <HoverPrefetch />
       <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
+      <aside className={cn("app-sb fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
         {rail
           ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
@@ -674,7 +666,7 @@ export function AppShell(props: Props) {
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
+          <div className="app-sb absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
             <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>

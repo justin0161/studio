@@ -50,12 +50,14 @@ export const loadPublicSite = cache(async (slug: string) => {
     reviews,
     apps: {
       store: STORE_ENABLED && a.store ? normalizeStore(a.store) : null,
-      directory: a.directory ? normalizeDirectory(a.directory) : null,
-      properties: a.properties ? normalizeProperties(a.properties) : null,
+      // Listings (directory and properties) are switched off: live websites show none.
+      directory: null as ReturnType<typeof normalizeDirectory> | null,
+      properties: null as ReturnType<typeof normalizeProperties> | null,
       saas: SAAS_ENABLED && a.saas ? normalizeSaas(a.saas) : null,
       events: a.events ? normalizeEvents(a.events) : null,
       jobs: a.jobs ? normalizeJobs(a.jobs) : null,
-      blog: a.blog ? normalizeBlog(a.blog) : null,
+      // The blog is switched off for now: live websites show no blog pages, menu link or feed.
+      blog: null as ReturnType<typeof normalizeBlog> | null,
     } satisfies PublicApps,
   };
 });

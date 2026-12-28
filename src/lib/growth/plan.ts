@@ -68,18 +68,16 @@ const STEPS: Record<string, Def> = {
     result: (s) => (s.counts.subscribers ? plural(s.counts.subscribers, "subscriber") : "Collecting sign-ups") },
   qr: { id: "qr", app: "qr", who: "ace", title: "Put your website on tables and windows", benefit: "A QR code for menus, flyers and your window, so walk-ins find you online.", how: "Ace makes a QR code ready to print.",
     result: () => "Ready to print" },
-  blog: { id: "blog", app: "blog", who: "ziggy", title: "Answer customers' questions with posts", benefit: "Helpful posts bring people in from Google and show you know your stuff.", how: "Ziggy starts your blog, ready for your first post.",
-    result: () => "Blog started" },
   announcement: { id: "announcement", app: "announcement", who: "ziggy", title: "Shout about offers", benefit: "A bar across the top of your website for sales, news and new opening times.", how: "Ziggy adds the bar. Change the words any time.",
     result: () => "Showing on your website" },
 };
 
 const ORDER: Record<BusinessKind, string[]> = {
-  trade: ["seo", "quotes", "reviews", "whatsapp", "blog"],
+  trade: ["seo", "quotes", "reviews", "whatsapp", "signups"],
   appointments: ["seo", "bookings", "reviews", "whatsapp", "signups"],
   food: ["seo", "bookings", "reviews", "qr", "signups"],
   retail: ["seo", "signups", "reviews", "whatsapp", "announcement"],
-  general: ["seo", "whatsapp", "reviews", "signups", "blog"],
+  general: ["seo", "whatsapp", "reviews", "signups", "announcement"],
 };
 
 /** The plan for this business: online first, then the jobs that bring in customers. */

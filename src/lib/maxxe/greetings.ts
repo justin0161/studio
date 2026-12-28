@@ -15,7 +15,6 @@ export const GREETINGS = [
   "I've got my builder's cap on. Ready when you are.",
   "Want your headline to really pop? Let's give it a go.",
   "Friday feeling or not, I'm here to help.",
-  "Fancy writing a quick blog post together?",
   "You run the business, I'll handle the website bits.",
   "New offer or opening hours? Tell me and I'll add them.",
   "Hi there! Wishing you a calm and productive day.",

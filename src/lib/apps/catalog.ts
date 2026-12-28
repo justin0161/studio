@@ -198,60 +198,8 @@ const LISTED: AppDef[] = [
     ],
     permissions: ["Doesn't change your website", "Keeps the QR codes you save for this website"],
   },
-  {
-    id: "directory",
-    name: "Directory",
-    tagline: "Build a searchable directory of businesses, places or people, and let them ask to be listed.",
-    description:
-      "Directory turns your website into a guide people come back to. Add listings with a logo, description, contact details, opening hours and tags, sort them into your own categories and pick a few to feature. Visitors search, filter by category and open a page for each listing with buttons to call, email, visit the website or get directions. Switch on submissions and businesses can ask to be listed; nothing appears until you approve it.",
-    category: "build",
-    colors: ["#38bdf8", "#0369a1"],
-    icon: "directory",
-    price: "Free",
-    developer: "Maxxe",
-    features: [
-      { title: "Search and filter", text: "Instant search across names, descriptions and tags, plus category filters." },
-      { title: "A page for every listing", text: "Photos, about, hours, and one-tap call, email, website and directions buttons." },
-      { title: "Your categories", text: "Organise listings your way, from Food & drink to Trades." },
-      { title: "Featured listings", text: "Highlight sponsors or favourites at the top." },
-      { title: "Submissions you approve", text: "Let businesses ask to be listed. Nothing goes live until you say so." },
-      { title: "Found on Google", text: "Each listing has its own address, included in your sitemap." },
-    ],
-    permissions: ["Adds a Directory page, and a page for each listing, to your website", "Stores the details businesses send when they ask to be listed"],
-    connects: [
-      { app: "contacts", text: "Businesses that ask to be listed are added to Contacts." },
-      { app: "automations", text: "Get a Slack or email alert when a new listing needs approving." },
-      { app: "seo", text: "Listing pages are added to your sitemap." },
-    ],
-    starter: { label: "Create a new directory website", prompt: "A local directory of " },
-  },
-  {
-    id: "properties",
-    name: "Property Listings",
-    tagline: "A real estate website: homes for sale and to let, with search, galleries and viewing requests.",
-    description:
-      "Property Listings gives your website everything an estate or letting agent needs. Add properties with photo galleries, floor plans, price labels like Guide price or Offers over, bedrooms, bathrooms, floor area, tenure, EPC rating and key features. Visitors switch between buying and renting, filter by price, bedrooms and type, and open a full page for each home with a gallery, the key facts, a mortgage estimate and a form to request a viewing. Requests land in your Enquiries.",
-    category: "build",
-    colors: ["#fb923c", "#c2410c"],
-    icon: "home",
-    price: "Free",
-    developer: "Maxxe",
-    features: [
-      { title: "Sale and rent", text: "Prices per month or week for lets, Guide price and Offers over for sales." },
-      { title: "Search that works", text: "Filter by price, bedrooms, type and area. Sort by newest or price." },
-      { title: "Gallery and floor plans", text: "Big photo galleries with full-screen viewing, plus floor plans and video tours." },
-      { title: "Status labels", text: "Under offer, Sold STC, Let agreed: shown on every photo so buyers know at a glance." },
-      { title: "Viewing requests", text: "A request form on every property, landing in Enquiries with the property attached." },
-      { title: "Mortgage estimate", text: "A simple repayment calculator buyers can adjust, clearly marked as an estimate." },
-    ],
-    permissions: ["Adds a Properties page, and a page for each property, to your website", "Stores viewing requests in your Enquiries"],
-    connects: [
-      { app: "contacts", text: "Everyone who asks for a viewing is added to Contacts." },
-      { app: "automations", text: "Alert your team the moment a viewing is requested." },
-      { app: "qr", text: "Put a QR code on window cards that opens the property." },
-    ],
-    starter: { label: "Create a new real estate website", prompt: "An estate agent in " },
-  },
+
+
   {
     id: "events",
     name: "Events",
@@ -276,30 +224,6 @@ const LISTED: AppDef[] = [
     connects: [
       { app: "contacts", text: "Everyone who RSVPs is added to Contacts." },
       { app: "automations", text: "Post new RSVPs to Slack or your team chat." },
-    ],
-  },
-  {
-    id: "blog",
-    name: "Blog",
-    tagline: "Write posts for your website as easily as writing an email. Each one gets its own page Google can find.",
-    description:
-      "Blog adds a blog to your website. Write in a simple editor that works like a word processor: type, add headings, lists, quotes, links and photos, and see exactly how it will look. Save drafts as you go and publish when you're ready. Every post gets its own page with a cover photo, reading time, a contents list and related posts, plus a title and description for Google, sharing cards for social media and an RSS feed. Visitors can browse by category and search your posts.",
-    category: "marketing",
-    colors: ["#fb923c", "#ea580c"],
-    icon: "pen",
-    price: "Free",
-    developer: "Maxxe",
-    features: [
-      { title: "As easy as email", text: "Type and format with simple buttons. No code, no layouts to fight with." },
-      { title: "Drafts are saved for you", text: "Your writing saves itself while you work. Publish when you're ready." },
-      { title: "Photos anywhere", text: "Add a cover photo and drop pictures into the post itself." },
-      { title: "Made for Google", text: "Each post has its own address, title, description and article details search engines understand." },
-      { title: "Easy to read", text: "Reading time, a contents list for longer posts and related posts at the end." },
-      { title: "Categories and search", text: "Visitors browse by topic and search everything you've written." },
-    ],
-    permissions: ["Adds a Blog page, and a page for each post, to your website", "Adds the Blog to your website's menu (you can turn this off)", "Adds an RSS feed at /rss.xml"],
-    connects: [
-      { app: "seo", text: "Posts appear in your sitemap with your other pages, so Google finds them." },
     ],
   },
   {

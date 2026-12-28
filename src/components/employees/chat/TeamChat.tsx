@@ -14,8 +14,6 @@ import { CHIPS, INTRO, NEW_SITE_CHIP, NEW_SITE_START, memberOf, websiteWant, typ
 import { BuildCard, SiteCard, ThemesCard, WorkingCard, type ChatAct } from "./SiteCards";
 import { FORMAT_LABEL } from "@/lib/employees/social";
 import { staffById } from "@/lib/employees/staff";
-import { CustomGhost } from "@/components/employees/CustomGhost";
-import { COLORS, type CustomLook } from "@/lib/employees/custom";
 import { cn } from "@/lib/utils";
 import { POINTS_ON } from "@/lib/features";
 
@@ -34,18 +32,11 @@ type Props = {
   autoSend?: boolean;
   /** The chat that makes a new website: kept apart from every website's own chat until it's built. */
   draft?: boolean;
-  /** An employee the owner made: who they are and how they look (member is then ignored). */
-  custom?: CustomFace;
 };
-export type CustomFace = { key: string; name: string; job: string; look: CustomLook; lead: string; intro: string; chips: string[]; placeholder: string; editHref?: string };
-type FaceColors = { soft: string; from: string; to: string; rim: string; body: string; face: string };
-/** The face shown in the chat: a custom employee's drawn ghost, or one of the 3D team. */
-const FaceCtx = createContext<{ look: CustomLook; name?: string; colors: FaceColors } | null>(null);
+/** The face shown in the chat: the teammate's 3D mascot. */
 function Face({ id, mood, className, still }: { id: MemberId; mood?: "idle" | "working" | "happy"; className?: string; still?: boolean }) {
-  const f = use(FaceCtx);
-  return f ? <CustomGhost look={f.look} name={f.name} still={still} className={className} /> : <EmployeeAvatar id={id} mood={mood} still={still} className={className} />;
+  return <EmployeeAvatar id={id} mood={mood} still={still} className={className} />;
 }
-const customColors = (look: CustomLook): FaceColors => { const c = COLORS[look.color]; return { soft: c.soft, from: c.from, to: c.to, rim: c.rim, body: c.body, face: c.line }; };
 
 const ME = "#f23c57";
 const FOLD_KEY = "ghozio-chat-folded";
@@ -99,12 +90,8 @@ function faceTile(c: { soft: string; from: string; to: string }, big = false): R
 }
 
 export function TeamChat(props: Props) {
-  return <FaceCtx value={props.custom ? { look: props.custom.look, name: props.custom.name, colors: customColors(props.custom.look) } : null}><TeamChatInner {...props} /></FaceCtx>;
-}
-
-function TeamChatInner(props: Props) {
   const router = useRouter();
-  const open = (props.custom?.key ?? props.member) as MemberId;
+  const open = props.member;
   const desk = props.variant === "desk";
   const [messages, setMessages] = useState(() => props.messages.filter((m) => m.member === open));
   const [text, setText] = useState(props.autoSend ? "" : (props.start ?? ""));
@@ -207,17 +194,14 @@ function TeamChatInner(props: Props) {
   const lastMine = [...thread].reverse().find((x) => x.role === "user");
   const working = busy && open === "maxxe" && lastMine ? websiteWant(lastMine.body.toLowerCase()) : null;
 
-  const cu = props.custom;
-  const lockedChat = !cu && !isAlwaysOn(open) && !props.unlocked && !staffById(open);
-  const m = cu ? { ...memberOf("scout"), name: cu.name, title: cu.job, colors: customColors(cu.look) } : memberOf(open);
+  const lockedChat = !isAlwaysOn(open) && !props.unlocked && !staffById(open);
+  const m = memberOf(open);
   const grad = `linear-gradient(135deg, ${m.colors.from}, ${m.colors.to})`;
   const iconBtn = "flex size-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition hover:bg-soft hover:text-ink";
   // With the team off, the full-page chat is just you and one helper: Maxxe, or an AI employee.
   const simple = !desk && !TEAM_ON;
   const st = staffById(open);
-  const face = cu
-    ? { job: cu.job, lead: cu.lead, intro: cu.intro, chips: cu.chips, placeholder: cu.placeholder, checks: ["Made by you", "Free on every plan"] }
-    : st
+  const face = st
     ? { job: st.job, lead: st.lead, intro: st.intro, chips: st.chips, placeholder: st.placeholder, checks: st.apps.length ? ["Free on every plan", "Set up from your website"] : ["Knows your website", "Free on every plan"] }
     : { job: "Web Designer", lead: "I create your website.", intro: "I'm Maxxe. Ask me any time to make an edit.", chips: CHIPS[open].slice(0, 3), placeholder: "A website for my bakery in Leeds…", checks: ["No coding needed", "Free to start"] };
   const pick = (c: string) => {
@@ -244,9 +228,6 @@ function TeamChatInner(props: Props) {
               <span className="block truncate text-[15.5px] font-semibold tracking-[-0.01em]">{m.name}</span>
               <span className="block truncate text-[12.5px] text-ink-3">{face.job}<span aria-hidden> · </span><span className={busy ? "font-medium text-accent" : ""}>{status}</span></span>
             </span>
-            {cu?.editHref && props.canEdit && (
-              <Link href={cu.editHref} aria-label={`Change ${cu.name}`} title={`Change ${cu.name}`} className={iconBtn}><Pencil className="size-4" /></Link>
-            )}
             {thread.length > 0 && props.canEdit && (
               <button type="button" onClick={clear} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-2 ring-1 ring-line transition hover:bg-soft hover:text-ink">
                 <Plus className="size-4" />New chat
@@ -390,7 +371,7 @@ function TeamChatInner(props: Props) {
         <div className={cn("px-3 pt-2 sm:px-4", simple ? "pb-3 lg:pb-5" : "pb-3", !folded && !simple && "border-t border-line")}>
           {error && <p role="alert" className="mb-2 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-800 ring-1 ring-red-200">{error}</p>}
           {(!simple || !thread.length) && <div className={cn(simple ? "mb-3 flex flex-wrap justify-center gap-2 max-lg:hidden" : "-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]")}>
-            {(cu ? cu.chips : simple ? (st ? st.chips : CHIPS[open].slice(0, 6)) : CHIPS[open]).map((c) => (
+            {(simple ? (st ? st.chips : CHIPS[open].slice(0, 6)) : CHIPS[open]).map((c) => (
               <button key={c} type="button" onClick={() => pick(c)} disabled={busy || !props.canEdit}
                 className={cn("shrink-0 rounded-full font-semibold transition disabled:opacity-50", simple ? "bg-panel px-3.5 py-2 text-[13.5px] text-ink-2 shadow-card hover:text-accent" : "bg-soft px-3 py-1.5 text-[12.5px] text-ink-2 ring-1 ring-inset ring-line/60 hover:text-ink")}>{c}</button>
             ))}
@@ -406,7 +387,7 @@ function TeamChatInner(props: Props) {
               <ArrowUp className="size-5" />
             </button>
           </form>
-          {simple && <p className="mt-2 text-center text-[12px] leading-snug text-ink-3 lg:hidden">{`${m.name} is an AI ${st || cu ? "employee" : "web designer"} and can make mistakes, so check anything important.`}</p>}
+          {simple && <p className="mt-2 text-center text-[12px] leading-snug text-ink-3 lg:hidden">{`${m.name} is an AI ${st ? "employee" : "web designer"} and can make mistakes, so check anything important.`}</p>}
         </div>
       )}
     </section>
@@ -420,7 +401,6 @@ function TeamChatInner(props: Props) {
 const WIDE = new Set(["build", "site", "themes"]);
 
 function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatMessage[]; props: Props; act: ChatAct }) {
-  const fc = use(FaceCtx);
   return (
     <div>
       {items.map((msg, i) => {
@@ -430,7 +410,7 @@ function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatM
         const gap = i === 0 ? "" : items[i - 1]?.role === msg.role ? "mt-1.5" : "mt-5";
         return (
           <div key={msg.id} className={cn("chat-rise flex flex-wrap", gap, mine ? "justify-end" : "justify-start")}>
-            {!mine && <span className="me-2.5 mt-0.5 w-10 shrink-0">{first && <span className="grid size-10 place-items-center rounded-[13px]" style={faceTile(fc?.colors ?? memberOf(member).colors)}><Face id={member} still className="size-9 translate-y-0.5" /></span>}</span>}
+            {!mine && <span className="me-2.5 mt-0.5 w-10 shrink-0">{first && <span className="grid size-10 place-items-center rounded-[13px]" style={faceTile(memberOf(member).colors)}><Face id={member} still className="size-9 translate-y-0.5" /></span>}</span>}
             <div className={cn("max-w-[85%] sm:max-w-[80%]", mine ? "items-end" : "min-w-0 flex-1 items-start")}>
               {msg.body && (() => {
                 // A photo sent from the Media suite shows as the photo, not its long address.

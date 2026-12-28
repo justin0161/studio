@@ -345,7 +345,7 @@ const PAGES: Omit<TeamPage, "updated">[] = [
       { q: "Do I need to know anything about web design?", a: "No. Say what you want in your own words. You can also click any text or photo on your website and change it yourself." },
     ],
     where: "My website, and Maxxe's chat in the AI team",
-    related: ["caspa", "ace", "ziggy"],
+    related: ["pip", "ace", "ziggy"],
   },
   {
     id: "scout", slug: "scout", role: "AI marketing expert",
@@ -448,16 +448,17 @@ const PAGES: Omit<TeamPage, "updated">[] = [
   },
 ];
 
-export const TEAM_PAGES: TeamPage[] = PAGES.map((p) => ({ ...p, updated: UPDATED }));
+// Morgan (listings) has left the team: no public page for him.
+export const TEAM_PAGES: TeamPage[] = PAGES.filter((p) => p.id !== "caspa").map((p) => ({ ...p, updated: UPDATED }));
 
 export const teamPage = (slug: string) => TEAM_PAGES.find((p) => p.slug === slug);
 export const teamPageFor = (id: MemberId) => TEAM_PAGES.find((p) => p.id === id)!;
 export const teamPath = (id: MemberId) => `/ai-team/${teamPageFor(id).slug}`;
 
 /** Maxxe first, then the team in their usual order. */
-export const TEAM_ORDER: Member[] = [CASPA, ...TEAM, ...EXTRA];
+export const TEAM_ORDER: Member[] = [...TEAM, ...EXTRA];
 
 export const TEAM_HUB = {
   title: "Your AI team: AI employees for small businesses",
-  description: "Meet Maxxe and eleven AI employees for UK small businesses. Bookings, reviews, quotes, popups, posts, emails, marketing advice and getting found on Google.",
+  description: "Meet Maxxe and ten AI employees for UK small businesses. Bookings, reviews, quotes, popups, posts, emails, marketing advice and getting found on Google.",
 };

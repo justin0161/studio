@@ -201,19 +201,34 @@ export function BrandTile({ className }: { className?: string; light?: boolean }
   );
 }
 
+/** The purple folded-ribbon M, drawn so it stays sharp at any size. Sized to the text's capital height. */
+export function MaxxeM({ className }: { className?: string }) {
+  // Flat colours (no gradients), so many copies on one page never clash and it works in server and client code.
+  return (
+    <svg viewBox="0 0 120 97" aria-hidden className={className}>
+      <g strokeLinejoin="round" strokeWidth="3">
+        <path d="M1.5 1.5H34.5V95.5H1.5Z M85.5 1.5H118.5V95.5H85.5Z" fill="#5d3af3" stroke="#5d3af3" />
+        <path d="M1.5 26 L34.5 59 V68 L1.5 35Z M118.5 26 L85.5 59 V68 L118.5 35Z" fill="#3f1fc4" opacity=".4" />
+        <path d="M118.5 1.5 H94 L60 33 V85 L118.5 26.5Z" fill="#6f52ff" stroke="#6f52ff" />
+        <path d="M1.5 1.5 H26 L60 33 V85 L1.5 26.5Z" fill="#8a6fff" stroke="#8a6fff" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The Maxxe wordmark: the purple M is the first letter, followed by "axxe", so it reads as one word.
+ * `stacked` is the M on its own, for narrow spaces like the icon rail.
+ */
 export function Logo({ className, light, stacked, noIcon, mark }: { className?: string; light?: boolean; stacked?: boolean; noIcon?: boolean; mark?: boolean }) {
   const tone = light ? "text-white" : "text-black dark:text-white";
-  // The logo is the name alone. Narrow spaces (the app's icon rail) get the M mark, the same as the favicon.
-  void noIcon;
-  if (stacked) return (
-    // eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark
-    <img src="/maxxe-mark.png" alt="Maxxe" width={128} height={128} draggable={false} className={cn("caspa-logo size-[2.6em] shrink-0 select-none object-contain", className)} />
-  );
+  void noIcon; void mark;
+  if (stacked) return <span role="img" aria-label="Maxxe" className={cn("caspa-logo inline-grid size-[2.6em] shrink-0 place-items-center", className)}><MaxxeM className="w-[1.9em]" /></span>;
   return (
-    <span dir="ltr" className={cn("caspa-logo inline-flex items-center gap-[.4em] whitespace-nowrap", tone, className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static brand mark */}
-      {mark && <img src="/maxxe-mark.png" alt="" width={128} height={128} draggable={false} className="size-[1.7em] shrink-0 select-none object-contain" />}
-      <span className="caspa-word text-[1.18em] font-bold leading-none tracking-[-0.04em]">Maxxe</span>
+    <span dir="ltr" role="img" aria-label="Maxxe" className={cn("caspa-logo inline-flex items-baseline whitespace-nowrap", tone, className)}>
+      <span aria-hidden className="caspa-word inline-flex items-baseline text-[1.18em] font-extrabold leading-none tracking-[-0.045em]">
+        <MaxxeM className="me-[0.035em] h-[0.715em] w-[0.885em] shrink-0 self-baseline" />axxe
+      </span>
     </span>
   );
 }

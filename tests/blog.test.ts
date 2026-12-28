@@ -107,6 +107,7 @@ describe("blog posts", () => {
   it("has settings defaults and a catalog listing", () => {
     expect(defaultBlog("Bramble").intro).toContain("Bramble");
     expect(normalizeBlog({ navLabel: "x".repeat(50), showAuthor: false })).toMatchObject({ navLabel: "x".repeat(24), showAuthor: false, title: "Blog", nav: true });
-    expect(appById("blog")?.name).toBe("Blog");
+    // The blog is switched off for now: it is not in the app store.
+    expect(appById("blog")).toBeUndefined();
   });
 });

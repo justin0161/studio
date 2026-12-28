@@ -18,7 +18,6 @@ export const SHOW: { id: MemberId; name: string; job: string; does: string; icon
   { id: "quinn", name: "Quinn", job: "Quotes Manager", does: "sends your quotes", icon: FileText },
   { id: "poppy", name: "Poppy", job: "Popups Manager", does: "wins you leads", icon: MousePointerClick },
   { id: "bruno", name: "Bruno", job: "Office Manager", does: "chases your leads", icon: Users },
-  { id: "caspa", name: "Morgan", job: "Listings Manager", does: "lists your homes", icon: House },
 ];
 
 export const showFor = (id: MemberId) => SHOW.find((s) => s.id === id)!;

@@ -6,7 +6,6 @@ const SUGGESTED = [
   "How does Maxxe work?",
   "What does each AI teammate do?",
   "How do I get more customers?",
-  "What should I post this week?",
   "How do I reply to an enquiry?",
   "How do I put my website online?",
   "How do I teach Morgan about my business?",

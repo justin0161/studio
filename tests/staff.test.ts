@@ -18,7 +18,7 @@ describe("AI employees", () => {
   it("finds who runs an app", () => {
     expect(staffForApp("bookings")?.name).toBe("Pip");
     expect(staffForApp("seo")?.name).toBe("Ace");
-    expect(staffById("caspa")?.job).toBe("Listings Manager");
+    expect(staffById("caspa")).toBeUndefined();
   });
 });
 

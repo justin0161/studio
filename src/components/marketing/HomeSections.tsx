@@ -370,61 +370,6 @@ export function FinalCta({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The blog, on the homepage: what it does, shown as a post being written next to the page it makes. */
-export function BlogSection() {
-  const points = [
-    { icon: PenLine, t: "Write it like an email", d: "A title, your words and a photo. Bold, lists and links with one click. No code, no layout to fight." },
-    { icon: Menu, t: "On your menu by itself", d: "Start your blog and a Blog page is added to your website and its menu, ready for your first post." },
-    { icon: Search, t: "Ready for Google", d: "Every post gets its own address, title and description, and goes into your sitemap so search engines find it." },
-    { icon: Rss, t: "Readers can follow along", d: "An RSS feed is made for you, and each post shows its date, reading time and photo." },
-  ];
-  return (
-    <section id="blog" className="scroll-mt-24 bg-[#f3f6fc] py-24 sm:py-32">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.05fr]">
-        <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#64748b]">Blog</p>
-          <h2 className="mt-4 text-[2.5rem] font-semibold leading-[1.03] tracking-[-0.04em] text-balance sm:text-[3.4rem]">A blog in one click. Posts as easy as an email.</h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#475569]">Share news, tips and offers so customers keep coming back, and give Google more reasons to show your website.</p>
-          <ul className="mt-9 grid gap-5 sm:grid-cols-2">
-            {points.map((p) => (
-              <li key={p.t} className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#5a35e8] shadow-sm ring-1 ring-black/[.05]"><p.icon className="size-[18px]" /></span>
-                <span><span className="block text-[15.5px] font-semibold">{p.t}</span><span className="mt-1 block text-[14.5px] leading-snug text-[#475569]">{p.d}</span></span>
-              </li>
-            ))}
-          </ul>
-          <a href={appHref("/app/blog")} className="mt-10 inline-flex h-12 items-center gap-2 rounded-full btn-night px-6 text-[15px] font-semibold text-white">Start my blog<ArrowRight className="size-4" /></a>
-        </div>
-
-        {/* A drawn example of the post editor: labelled, so it never looks like a real customer's post */}
-        <div aria-hidden className="relative">
-          <div className="rounded-[26px] bg-white p-6 shadow-[0_40px_90px_-40px_rgba(23,37,84,.55)] ring-1 ring-black/[.05] sm:p-8">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-[12px] font-semibold text-[#5a35e8]">New post</span>
-              <span className="text-[12px] text-[#64748b]">Example</span>
-            </div>
-            <p className="mt-6 text-[1.7rem] font-semibold leading-tight tracking-[-0.03em]">5 ways to keep your dog calm at the groomer</p>
-            <div className="mt-5 flex gap-1.5 border-y border-black/[.06] py-2 text-[13px] font-semibold text-[#475569]">
-              {["B", "I", "H2", "List", "Link", "Photo"].map((b) => <span key={b} className="rounded-md px-2 py-1 ring-1 ring-black/[.06]">{b}</span>)}
-            </div>
-            <div className="mt-5 space-y-2.5">
-              {[100, 94, 97, 62].map((w, i) => <div key={i} className="h-2.5 rounded-full bg-[#ecebf3]" style={{ width: `${w}%` }} />)}
-            </div>
-            <div className="mt-6 h-36 rounded-2xl bg-[linear-gradient(135deg,#ffe8d6,#ffd1e0)]" />
-            <div className="mt-6 flex items-center justify-between gap-3">
-              <span className="text-[13px] text-[#64748b]">3 min read · Saved</span>
-              <span className="inline-flex h-10 items-center gap-1.5 rounded-full btn-night px-5 text-[14px] font-semibold text-white"><Check className="size-4" />Publish</span>
-            </div>
-          </div>
-          <div className="absolute -bottom-6 end-4 rounded-2xl bg-white px-4 py-3 text-[13px] shadow-[0_20px_50px_-24px_rgba(23,37,84,.6)] ring-1 ring-black/[.05] sm:-end-6">
-            <span className="block font-semibold text-[#0f172a]">yourbusiness.caspa.website/blog</span>
-            <span className="block text-[#64748b]">Added to your menu and sitemap</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /**
  * The hero picture: a website Maxxe made, large in a browser window, with two more tilted

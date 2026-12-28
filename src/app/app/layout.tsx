@@ -1,4 +1,5 @@
 import { BRAIN_ON } from "@/lib/features";
+import { isSbTone, type SbTone } from "@/lib/sidebar-tone";
 import { siteHost } from "@/lib/connect";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/app/AppShell";
@@ -11,8 +12,6 @@ import { loadFired } from "@/lib/employees/hires";
 import { hasAiTeam } from "@/lib/employees/roster";
 import { cleanPortraits } from "@/lib/employees/portraits";
 import { PortraitsProvider } from "@/components/employees/PortraitsProvider";
-import { CustomStaffProvider } from "@/components/employees/CustomStaffProvider";
-import { listCustom } from "@/lib/employees/custom-load";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getContext();
@@ -20,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // The whole dashboard is about one website at a time, chosen with the switcher in the sidebar.
   const [sites, current, cards] = await Promise.all([getWorkspaceSites(), getCurrentSite(), getWorkspaceCards()]);
   const currentId = current?.id ?? "00000000-0000-0000-0000-000000000000";
-  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }, fired, { data: portraitData }, customStaff] = await Promise.all([
+  const [{ count }, jar, { data: points }, { data: installs }, { count: brainCount }, fired, { data: portraitData }] = await Promise.all([
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id).eq("site_id", currentId).is("read_at", null),
     cookies(),
     supabase.from("point_events").select("id,points,note").eq("user_id", ctx.userId).order("created_at", { ascending: false }).limit(500),
@@ -28,7 +27,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     BRAIN_ON ? supabase.from("business_brain").select("id", { count: "exact", head: true }).eq("workspace_id", ctx.workspace.id) : Promise.resolve({ count: 0 }),
     loadFired(supabase, ctx.workspace.id),
     supabase.rpc("team_portraits"),
-    listCustom(supabase, ctx.workspace.id),
   ]);
   const portraits = cleanPortraits(portraitData);
   const balance = (points ?? []).reduce((n, e) => n + Number(e.points), 0);
@@ -40,9 +38,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const appInstalls = (installs ?? []).map((r) => ({ id: r.app_id as string, siteId: r.site_id as string, on: Boolean(r.enabled) }));
   return (
     <PortraitsProvider portraits={portraits}>
-    <CustomStaffProvider staff={customStaff}>
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
+      sbTone={isSbTone(jar.get("sbtone")?.value) ? (jar.get("sbtone")!.value as SbTone) : "mist"}
       user={{ name: ctx.profile.full_name ?? "", photo: ctx.profile.avatar_url, email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, planId: ctx.plan.id, maxWebsites: ctx.plan.max_websites }}
       unreadLeads={count ?? 0}
@@ -64,7 +62,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
-    </CustomStaffProvider>
     </PortraitsProvider>
   );
 }

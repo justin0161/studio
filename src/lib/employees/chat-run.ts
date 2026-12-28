@@ -289,7 +289,7 @@ async function websiteAction(supabase: SupabaseClient, ctx: AppContext, site: Si
   const live = row?.status === "published";
   const view: ChatCard = { type: "site", siteId: site.id, name: row?.name ?? site.name, slug: row?.slug ?? "" };
   if (a.want === "visits") return reply("Here's who visits your website and how they found you.", [link("See your visitors", "/app/analytics")], "Shown the owner their analytics.");
-  if (a.want === "apps") return reply("Your AI employees add things like bookings, reviews, a blog or a WhatsApp button to your website. Chat with one and they'll switch it on.", [link("Meet your employees", "/app/staff")], "Shown the owner the AI employees.");
+  if (a.want === "apps") return reply("Your AI employees add things like bookings, reviews, popups or a WhatsApp button to your website. Chat with one and they'll switch it on.", [link("Meet your employees", "/app/staff")], "Shown the owner the AI employees.");
   if (a.want === "domain") return connected
     ? reply("Your website lives at its own address, where it was made, so your domain is looked after there.", [link("Your website", "/app/website")], "The website is connected from elsewhere.")
     : reply("You can use your own web address, like yourname.com. Here's where to set it up.", [link("Your web address", `/app/hosting/${site.id}`)], "Shown the owner where to set up a domain.");

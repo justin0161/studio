@@ -72,7 +72,7 @@ export const CHIPS: Record<MemberId, string[]> = {
   // Without the team, Maxxe's chat is Home, so its quick replies cover the whole dashboard.
   maxxe: TEAM_ON
     ? [NEW_SITE_CHIP, "Change my website's headline", "Try a new look", "Add a booking form"]
-    : [NEW_SITE_CHIP, "Show me some themes", "Show me my website", "Change my website's headline", "Make it look more premium", "Put my website online", "Show my enquiries", "Write a blog post"],
+    : [NEW_SITE_CHIP, "Show me some themes", "Show me my website", "Change my website's headline", "Make it look more premium", "Put my website online", "Show my enquiries"],
 };
 
 /** What each teammate says when you open their chat for the first time. */
@@ -90,7 +90,7 @@ export const INTRO: Record<MemberId, string> = {
   poppy: "Hi, I'm Poppy! I make friendly popups for your website that turn visitors into leads. Shall I make you one?",
   scout: "Hi, I'm Scout, your marketing expert. Ask me anything about getting more customers and I'll answer for your business, not everyone's.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
-  maxxe: "Hi, I'm Maxxe! I create your website. Tell me about your business to start, or ask me any time to make an edit." + (TEAM_ON ? "" : " I can take you to your blog, enquiries or visitors too."),
+  maxxe: "Hi, I'm Maxxe! I create your website. Tell me about your business to start, or ask me any time to make an edit." + (TEAM_ON ? "" : " I can take you to your enquiries or visitors too."),
 };
 
 /** What each teammate can do, said in their own words. */
@@ -224,7 +224,7 @@ const go = (label: string, href: string): ChatCard => ({ type: "links", links: [
 export function maxxeShortcut(raw: string, site: { id: string } | null): { body: string; card: ChatCard | null } | null {
   const t = raw.trim().toLowerCase();
   if (!t) return null;
-  if (/\bblog\b/.test(t)) return { body: "Your blog lives under Blog. Write a post there and it goes straight onto your website, set up for Google.", card: go("Open the blog", "/app/blog") };
+  if (/\bblog\b/.test(t)) return { body: "Blogs aren't part of Maxxe right now. Your homepage and service pages are what Google finds, and I can make those better for you.", card: null };
   if (/\b(my websites|all (my )?websites|other websites?|switch (web ?site|site)|another website i (made|have))\b/.test(t)) return { body: "Here are all your websites. Open one to work on it.", card: go("My websites", "/app/sites") };
   if (websiteWant(t)) return null;
   if (/\b(enquir\w*|inquir\w*|messages?|leads?|contact form)\b/.test(t)) return { body: "Messages from your website's contact form are in Enquiries.", card: go("Open Enquiries", "/app/leads") };

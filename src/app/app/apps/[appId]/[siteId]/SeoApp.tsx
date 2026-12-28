@@ -8,8 +8,7 @@ import {
   Loader2, Search, Share2, Sparkles, Trash2, X,
 } from "lucide-react";
 import { Alert, Button, Card, Input, Label, Select, Textarea } from "@/components/ui";
-import { AppIcon } from "@/components/app/AppIcon";
-import { appById } from "@/lib/apps/catalog";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import {
   auditSeo, BUSINESS_TYPES, DESC_MAX, DESC_MIN, pageUrl, resolvePageMeta, siteImages, TITLE_MAX, TITLE_MIN, validHours,
   type CheckStatus, type SeoCheck, type SeoPage, type SeoSettings,
@@ -20,17 +19,48 @@ import { cn } from "@/lib/utils";
 import { ScoreRing } from "../ScoreRing";
 import { useLiftHelper } from "@/components/helper/CaspaHelper";
 
-const APP = appById("seo")!;
 const BLANK_PAGE: SeoPage = { title: "", description: "", noindex: false, keyword: "" };
 type Tab = "overview" | "pages" | "business" | "social" | "images" | "search";
-const TABS: { id: Tab; label: string; icon: typeof Search }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "pages", label: "Pages", icon: FileText },
-  { id: "business", label: "Business info", icon: Building2 },
-  { id: "social", label: "Social sharing", icon: Share2 },
-  { id: "images", label: "Images", icon: ImageIcon },
-  { id: "search", label: "Search engines", icon: Search },
+const TABS: { id: Tab; label: string; icon: typeof Search; sub: string }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard, sub: "Your score and what to fix" },
+  { id: "pages", label: "Google listing", icon: FileText, sub: "What people see before they click" },
+  { id: "business", label: "Business details", icon: Building2, sub: "Phone, address and hours for Google" },
+  { id: "social", label: "Sharing", icon: Share2, sub: "How links look on WhatsApp and Facebook" },
+  { id: "images", label: "Photos", icon: ImageIcon, sub: "Descriptions Google can read" },
+  { id: "search", label: "Google & Bing", icon: Search, sub: "Sitemap and Search Console" },
 ];
+
+/** Plain-English notes for each part: what it is, and what it does for the business. */
+const EXPLAIN: Record<Exclude<Tab, "overview">, { what: string; why: string }> = {
+  pages: {
+    what: "Every page has a search title (the blue link in Google) and a search description (the grey lines under it). They're like the sign above your shop: the first thing a customer reads.",
+    why: "A clear title with what you do and where you are tells Google when to show you, and a helpful description makes people pick you over the next result.",
+  },
+  business: {
+    what: "Your name, phone, address, opening hours and type of business, written in a special code (called structured data) that search engines read but visitors don't see.",
+    why: "Google can show your phone number, hours and map pin, and is surer of who you are and where. That matters most for “near me” searches.",
+  },
+  social: {
+    what: "The picture, title and words that appear when someone shares your website link on WhatsApp, Facebook, LinkedIn or X.",
+    why: "A link with a good photo gets noticed and tapped. Without one, it's a plain line of text that's easy to scroll past.",
+  },
+  images: {
+    what: "A short description of each photo, called alt text. It isn't shown on the page; Google and screen readers use it.",
+    why: "Google can't see pictures, so this is how your photos turn up in Google Images. It also makes your website usable for people who are blind or partially sighted.",
+  },
+  search: {
+    what: "A sitemap is a list of all your pages for search engines. Google Search Console and Bing Webmaster Tools are free tools from Google and Microsoft.",
+    why: "The sitemap helps search engines find every page quickly. Connecting Search Console shows you which searches bring people to you, and tells you if Google has a problem with your website.",
+  },
+};
+
+/** What each group in the health check is about. */
+const GROUP_NOTE: Record<SeoCheck["group"], string> = {
+  "Search engines": "Can Google find and list your website at all?",
+  Pages: "Does each page tell Google, and searchers, what it's about?",
+  Business: "Does Google know who you are, where you are and when you're open?",
+  Content: "Are your words and photos easy for Google to understand?",
+};
 
 type Props = {
   siteId: string; siteName: string; doc: SiteDoc; initial: SeoSettings; enabled: boolean;
@@ -102,10 +132,10 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <AppIcon app={APP} size={48} />
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-soft"><EmployeeAvatar id="ace" still className="size-12 translate-y-0.5" /></span>
           <div className="min-w-0">
-            <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.03em]">SEO Booster</h1>
-            <p className="truncate text-[13.5px] text-ink-3">for <span className="font-medium text-ink-2">{siteName}</span></p>
+            <h1 className="text-[1.6rem] font-bold leading-tight tracking-[-0.03em]">SEO Booster</h1>
+            <p className="text-[13.5px] text-ink-3">Helps local customers find <span className="font-medium text-ink-2">{siteName}</span> on Google. Looked after by Ace.</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -127,19 +157,60 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
       {notice && <Alert tone={notice.tone} className="mb-5">{notice.text}</Alert>}
 
       {/* Tabs */}
-      <div className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div role="tablist" className="inline-flex gap-1 rounded-xl bg-soft p-1">
+      <div className="-mx-4 mb-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" className="grid min-w-[880px] grid-cols-6 gap-2">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-              className={cn("inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium transition",
-                tab === t.id ? "bg-panel text-ink shadow-card" : "text-ink-3 hover:text-ink")}>
-              <t.icon className="size-4" />{t.label}
-              {t.id === "overview" && issues > 0 && <span className="rounded-full bg-warn-soft px-1.5 text-[11px] font-semibold text-warn">{issues}</span>}
+              className={cn("relative flex flex-col items-start rounded-2xl px-3.5 py-3 text-start ring-1 transition",
+                tab === t.id ? "bg-panel shadow-card ring-accent/45" : "bg-transparent ring-line hover:bg-panel hover:ring-line-2")}>
+              <span className={cn("flex items-center gap-1.5 text-[13.5px] font-semibold", tab === t.id ? "text-ink" : "text-ink-2")}>
+                <t.icon className={cn("size-4", tab === t.id ? "text-accent" : "text-ink-3")} />{t.label}
+                {t.id === "overview" && issues > 0 && <span className="rounded-full bg-warn-soft px-1.5 text-[11px] font-semibold tabular-nums text-warn">{issues}</span>}
+              </span>
+              <span className="mt-0.5 text-[11.5px] leading-snug text-ink-3">{t.sub}</span>
             </button>
           ))}
         </div>
       </div>
+      {tab !== "overview" && <Explain {...EXPLAIN[tab]} />}
 
+      {tab === "overview" && (
+        <div className="mb-5 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+          <Card className="p-5 sm:p-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">SEO in plain English</p>
+            <p className="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.01em]">SEO (search engine optimisation) means making your website easy for Google to understand, so it shows you to people searching for what you do.</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">{settings.pages[doc.pages[0]?.id ?? ""]?.keyword ? `When someone types “${settings.pages[doc.pages[0]?.id ?? ""]?.keyword}”, Google picks` : "When someone searches for what you do in your area, Google picks"} the websites it trusts to answer. SEO Booster fills in everything Google looks for, checks it as you edit, and tells you what to fix.</p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[
+                { t: "Show up in local searches", d: "Each page gets a title and description that say what you do and where." },
+                { t: "Get more clicks", d: "A clear listing with your phone, hours and a good description stands out." },
+                { t: "Look right everywhere", d: "Google, Google Maps, WhatsApp and Facebook all show the right details and photo." },
+              ].map((x) => (
+                <li key={x.t} className="rounded-xl bg-soft/70 p-3.5">
+                  <p className="flex items-center gap-1.5 text-[13.5px] font-semibold"><Check className="size-4 text-good" strokeWidth={2.5} />{x.t}</p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">{x.d}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card className="p-5 sm:p-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">What happens next</p>
+            <ol className="mt-3 space-y-3.5">
+              {[
+                { t: "Fix what the health check finds", d: "Start with the red items. “Optimise everything” does most of it in one click.", done: audit.score >= 85 },
+                { t: "Put your website online", d: "Google can only list a website that's published.", done: published },
+                { t: "Connect Google Search Console", d: "Free, and it tells Google your website exists. See the Google & Bing tab.", done: Boolean(settings.search.google) },
+                { t: "Give it time", d: "Google usually takes a few days to a few weeks to visit and list new pages. Nobody can promise first place, but every box ticked here helps.", done: false },
+              ].map((x, i) => (
+                <li key={x.t} className="flex gap-3">
+                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-bold", x.done ? "bg-good text-white" : "bg-soft text-ink-2 ring-1 ring-line")}>{x.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}</span>
+                  <span className="min-w-0"><span className="block text-[13.5px] font-semibold">{x.t}</span><span className="block text-[12.5px] leading-relaxed text-ink-3">{x.d}</span></span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </div>
+      )}
       {tab === "overview" && (
         <div className="grid gap-5 xl:grid-cols-[340px_1fr]">
           <div className="space-y-5">
@@ -166,11 +237,11 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
           <Card className="overflow-hidden">
             <div className="border-b border-line px-5 py-4">
               <p className="text-[15px] font-semibold">Health check</p>
-              <p className="mt-0.5 text-[13px] text-ink-3">Updates as you edit. {settings.optimisedAt && `Last optimised ${new Date(settings.optimisedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`}</p>
+              <p className="mt-0.5 text-[13px] text-ink-3">Everything Google looks at, checked live as you edit. {settings.optimisedAt && `Last optimised ${new Date(settings.optimisedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`}</p>
             </div>
             {(["Search engines", "Pages", "Business", "Content"] as SeoCheck["group"][]).map((g) => (
               <div key={g}>
-                <p className="bg-soft/60 px-5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{g}</p>
+                <p className="bg-soft/60 px-5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">{g}<span className="ms-2 font-normal normal-case tracking-normal">{GROUP_NOTE[g]}</span></p>
                 <ul className="divide-y divide-line">
                   {audit.checks.filter((c) => c.group === g).sort((a, b) => order(a.status) - order(b.status)).map((c) => (
                     <li key={c.id} className="flex items-start gap-3 px-5 py-3.5">
@@ -191,7 +262,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
 
       {tab === "pages" && (
         <div className="space-y-5">
-          <Hint>Your title and description are what people see in Google before they click. Leave a box empty to use the website&apos;s own.</Hint>
+          <Hint>Leave a box empty and we&apos;ll use one made from your page. Aim for the green part of each bar: long enough to be useful, short enough that Google doesn&apos;t cut it off.</Hint>
           {doc.pages.map((page) => {
             const own = (settings.pages[page.id] as SeoPage | undefined) ?? BLANK_PAGE;
             const meta = resolvePageMeta(doc, page, settings);
@@ -240,7 +311,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
       {tab === "business" && (
         <Card className="p-5 sm:p-6">
           <p className="text-[15.5px] font-semibold">Business details</p>
-          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">Shared with search engines as structured data, so Google can show your phone number, address, opening hours and map pin, and understand what you do.</p>
+          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">Fill in what applies. Use the same name, address and phone as on your Google Business Profile and other listings, so Google knows they&apos;re all you.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div><Label htmlFor="b-type">Type of business</Label>
               <Select id="b-type" value={settings.business.type} disabled={ro} onChange={(e) => setBiz({ type: e.target.value })}>
@@ -460,6 +531,15 @@ function Row({ title, text, extra, children }: { title: string; text: string; ex
     <div className="flex items-start justify-between gap-6 p-5 sm:p-6">
       <div className="min-w-0"><p className="text-[15px] font-semibold">{title}</p><p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-3">{text}</p>{extra}</div>
       <div className="pt-0.5">{children}</div>
+    </div>
+  );
+}
+
+function Explain({ what, why }: { what: string; why: string }) {
+  return (
+    <div className="mb-5 grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2">
+      <div className="bg-panel p-4 sm:p-5"><p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">What is this?</p><p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{what}</p></div>
+      <div className="bg-panel p-4 sm:p-5"><p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">What it does for you</p><p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{why}</p></div>
     </div>
   );
 }

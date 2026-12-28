@@ -13,12 +13,7 @@ const ALL_ARTICLES: Article[] = [
     answer: "Press **New website** and pick how to start: describe your business in a sentence or two, paste the address of a website you'd like redesigned, or upload a screenshot for inspiration. Maxxe builds a full website in about a minute, and you can change anything afterwards.",
     links: [{ label: "Make a website", href: "/app/website/new" }],
   },
-  {
-    id: "blog", title: "Add a blog and write posts",
-    words: "blog blogs post posts article articles write writing news journal publish rss feed seo google menu",
-    answer: "Open **Blog** in the menu and press **Start my blog**. A Blog page is added to your website and its menu, and your first post opens. Give it a title, write it like an email (the buttons add headings, lists, links and photos), add a cover photo, then press **Publish**. Every post gets its own page with a title and description for Google, and it's added to your sitemap and RSS feed. You can rename the Blog page or take it off the menu under the blog's **Settings**.",
-    links: [{ label: "Open Blog", href: "/app/blog" }],
-  },
+
   {
     id: "templates", title: "Start from a template",
     words: "template templates design theme pick choose browse gallery industry style start from",

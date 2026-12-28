@@ -34,7 +34,6 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
   { title: "Your website", items: [
     ["Can I edit my website after it's made?", "Yes, as much as you like. Click on any text or photo to change it, add or remove sections and pages, or ask the AI to make changes for you. Your work is saved as you go, and earlier versions are kept so you can go back."],
     ["Will my website work on phones?", "Yes. Every website is designed to look right on phones, tablets and computers."],
-    ["Can I add a blog?", "Yes. Open Blog in your dashboard and press Start my blog. Maxxe adds a Blog page to your website and its menu. Write a post like you'd write an email, add a photo, and press Publish. Every post gets its own page with a title and description for search engines, and it's added to your sitemap and RSS feed."],
     ["Will my website show up on Google?", "Each published website has page titles, descriptions and a sitemap that search engines can read, and the SEO Booster app helps you improve them. No one can guarantee a ranking, but the basics are done for you."],
     ["Can I use my own domain name?", "Every website gets a free address like yourbusiness.caspa.website straight away, and you choose the name. Connecting your own domain is coming soon on paid plans."],
     ["Is my website secure?", "Yes. Every website on caspa.website is served over HTTPS, and your data is kept private to your account."],

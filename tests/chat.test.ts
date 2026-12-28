@@ -99,7 +99,7 @@ describe("what's waiting", () => {
 describe("Maxxe, the one place to ask", () => {
   it("sends dashboard questions to the right page and leaves website changes alone", () => {
     expect(maxxeShortcut("Show my enquiries", null)?.card).toEqual({ type: "links", links: [{ label: "Open Enquiries", href: "/app/leads" }] });
-    expect(maxxeShortcut("Write a blog post", null)?.card).toEqual({ type: "links", links: [{ label: "Open the blog", href: "/app/blog" }] });
+    expect(maxxeShortcut("Write a blog post", null)?.card).toBeNull();
     expect(maxxeShortcut("change my password", null)?.card).toEqual({ type: "links", links: [{ label: "Account settings", href: "/app/settings" }] });
     expect(maxxeShortcut("Add a booking form", null)).toBeNull();
     expect(maxxeShortcut("Change my website's headline", null)).toBeNull();

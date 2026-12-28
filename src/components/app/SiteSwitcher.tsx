@@ -363,7 +363,7 @@ function WorkspaceSwitcher({ workspaces, currentWorkspaceId, sites, currentId, v
 
 /**
  * The website you're working on, as a dropdown: pick another one to switch to it, or make a new one.
- * Everything under it in the menu (overview, editor, blog, enquiries, apps) is for the one chosen.
+ * Everything under it in the menu (overview, editor, enquiries, apps) is for the one chosen.
  */
 export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
   sites: SwitcherSite[]; currentId: string | null; compact?: boolean; onNavigate?: () => void;

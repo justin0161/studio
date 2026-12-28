@@ -15,7 +15,7 @@ describe("growth plan", () => {
   });
   it("starts with going online and picks steps for the business", () => {
     const p = growthPlan("trade", base);
-    expect(p.map((s) => s.id)).toEqual(["online", "seo", "quotes", "reviews", "whatsapp", "blog"]);
+    expect(p.map((s) => s.id)).toEqual(["online", "seo", "quotes", "reviews", "whatsapp", "signups"]);
     expect(p.every((s) => !s.done)).toBe(true);
     expect(growthPlan("appointments", base)[2].id).toBe("bookings");
   });
