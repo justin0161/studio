@@ -243,9 +243,22 @@ function Announcement({ a, b }: C) {
   );
 }
 
+function Popups({ a, b }: C) {
+  return (
+    <div className="relative w-[84%]">
+      <div className={cn(card, "space-y-1.5 p-3 opacity-70")}>{line("30%", "#cbd5e1", "h-2")}<span className="block h-10 rounded-md bg-slate-100" />{line("80%")}{line("60%")}</div>
+      <div className={cn(card, "absolute left-1/2 top-1/2 w-[58%] -translate-x-1/2 -translate-y-1/2 space-y-1.5 p-2.5 text-center shadow-lg")}>
+        <span className="mx-auto block h-2 w-[70%] rounded-full" style={{ background: b }} />
+        <span className="block h-4 rounded-md bg-slate-100" />
+        <span className="block h-4 rounded-full" style={{ background: a }} />
+      </div>
+    </div>
+  );
+}
+
 const ART: Partial<Record<string, (c: C) => React.ReactNode>> = {
   seo: Seo, bookings: Bookings, reviews: Reviews, signups: Signups, contacts: Contacts, qr: Qr,
-  directory: Directory, properties: Properties, events: Events, blog: Blog, jobs: Jobs, whatsapp: WhatsApp, announcement: Announcement,
+  directory: Directory, properties: Properties, events: Events, blog: Blog, jobs: Jobs, whatsapp: WhatsApp, announcement: Announcement, popups: Popups,
 };
 
 export function AppThumb({ app, className }: { app: Pick<AppDef, "id" | "colors" | "icon">; className?: string }) {

@@ -1,6 +1,8 @@
 import { WhatsAppApp } from "./WhatsAppApp";
 import { AnnouncementApp } from "./AnnouncementApp";
 import { QuotesApp } from "./QuotesApp";
+import { PopupsApp, type PopupLead } from "./PopupsApp";
+import { normalizePopups } from "@/lib/apps/popups";
 import { normalizeQuoteSettings } from "@/lib/apps/quotes";
 import type { QuoteRow } from "@/app/actions/quotes";
 import { mailReady } from "@/lib/mail/send";
@@ -126,6 +128,13 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
       .eq("site_id", siteId).order("created_at", { ascending: false }).limit(500);
     return <QuotesApp {...common} initial={normalizeQuoteSettings(install.settings)} quotes={(data ?? []) as QuoteRow[]} services={factsFromDoc(doc).services}
       emailReady={mailReady()} origin={await requestOrigin()} business={doc.brand.name || site.name} />;
+  }
+  if (app.id === "popups") {
+    const { data } = await supabase.from("leads").select("id,name,email,phone,created_at,data").eq("site_id", siteId).eq("data->>source", "popup")
+      .order("created_at", { ascending: false }).limit(500);
+    const leads: PopupLead[] = (data ?? []).map((l) => ({ id: l.id, name: l.name, email: l.email, phone: l.phone, created_at: l.created_at, popup: String((l.data as Record<string, unknown> | null)?.popup ?? "") }));
+    return <PopupsApp {...common} liveUrl={liveUrl} initial={normalizePopups(install.settings)} primary={doc.theme.primary} brand={doc.brand.name || site.name}
+      pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} leads={leads} />;
   }
   if (app.id === "whatsapp") return <WhatsAppApp {...common} liveUrl={liveUrl} initial={normalizeWhatsApp(install.settings)} />;
   if (app.id === "announcement") {

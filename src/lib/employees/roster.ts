@@ -4,7 +4,7 @@
 
 /** A job someone on the team can do. Also the address of its desk: /app/employees/{id}. */
 export type EmployeeId = "enquiry" | "review" | "social" | "seo" | "email" | "competitors" | "reception" | "ads";
-export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny" | "maxxe" | "scout" | "quinn";
+export type MemberId = "caspa" | "pip" | "bruno" | "millie" | "ziggy" | "dot" | "ace" | "penny" | "maxxe" | "scout" | "quinn" | "poppy";
 
 type Colors = { body: string; rim: string; face: string; from: string; to: string; soft: string };
 
@@ -151,8 +151,19 @@ export const QUINN: Member = {
   short: "Sends quotes, takes deposits",
   today: "Sends quotes your customers accept in one tap, then takes the deposit and confirms the job.",
 };
+/** Poppy, the popups manager: one of the AI employees (see staff.ts), like Scout. */
+export const POPPY: Member = {
+  id: "poppy", name: "Poppy", title: "Popups Manager", nickname: "The one who turns visitors into leads",
+  traits: "Warm, cheerful, thoughtful and never pushy.",
+  about: "Poppy makes friendly popups for your website, offers, call-backs, free quotes and sign-ups, shows them at just the right moment and sends every answer to your Enquiries.",
+  catchphrase: "Ooh, a new lead!",
+  colors: { body: "#fbe3ea", rim: "#db2777", face: "#831843", from: "#f9a8d4", to: "#db2777", soft: "#fdf2f8" },
+  jobs: [],
+  short: "Popups that win you leads",
+  today: "Makes friendly popups for your website that turn visitors into leads, and sends every answer to your Enquiries.",
+};
 /** The AI employees who aren't part of the old AI team. */
-export const EXTRA: Member[] = [SCOUT, QUINN];
+export const EXTRA: Member[] = [SCOUT, QUINN, POPPY];
 
 /** Teammates who help on every plan, because they look after the basics: Maxxe and the website. */
 export const ALWAYS_ON: MemberId[] = ["caspa", "maxxe"];
@@ -162,7 +173,7 @@ export const isAlwaysOn = (id: MemberId) => ALWAYS_ON.includes(id);
 export const AI_TEAM_PLAN = "Business";
 export const hasAiTeam = (plan: { app_level?: number | null }) => (plan.app_level ?? 0) >= 2;
 
-export const memberById = (id: string): Member | undefined => (id === "caspa" ? CASPA : id === "scout" ? SCOUT : id === "quinn" ? QUINN : TEAM.find((m) => m.id === id));
+export const memberById = (id: string): Member | undefined => (id === "caspa" ? CASPA : id === "scout" ? SCOUT : id === "quinn" ? QUINN : id === "poppy" ? POPPY : TEAM.find((m) => m.id === id));
 
 /** One job, done by one teammate. Their name, title and colours come from the teammate. */
 export type Employee = {

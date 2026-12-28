@@ -131,6 +131,18 @@ const SCENES: Record<MemberId, (c: C) => ReactNode[]> = {
     <div key="e" className={cn(card, "w-[170px]")}><p className="font-semibold">New job booked</p><p className="text-[#6b6b76]">Flat roof, next Monday</p></div>,
     <span key="f" className={cn(pill, "font-bold")} style={{ color: c.rim }}>£</span>,
   ],
+  poppy: (c) => [
+    <div key="a" className={cn(card, "relative w-[200px] text-center")}>
+      <p className="font-semibold">10% off your first order</p>
+      <span className="mt-2 block rounded-lg bg-black/[.04] px-2.5 py-1.5 text-start text-[11px] text-[#8b8b96]">Your email</span>
+      <span className="mt-1.5 block rounded-full py-1.5 text-[11px] font-semibold text-white" style={{ background: c.rim }}>Get my code</span>
+    </div>,
+    <span key="b" className={pill}><Bell className="size-3.5" style={{ color: c.rim }} />New lead</span>,
+    <span key="c" className="relative block h-20 w-16">{[0, 1, 2].map((k) => <Heart key={k} className="hs-rise absolute size-5" style={{ left: `${k * 30}%`, bottom: 0, animationDelay: `${k * 650}ms`, color: c.rim, fill: c.rim }} />)}</span>,
+    <Orb key="d" c={c}><MousePointer2 className="size-6" /></Orb>,
+    <div key="e" className={cn(card, "w-[176px]")}><p className="font-semibold">Call me back</p><p className="text-[#6b6b76]">Shown halfway down the page</p></div>,
+    <span key="f" className={pill}><Tick c={c} />Sent to Enquiries</span>,
+  ],
   bruno: (c) => [
     <div key="a" className="relative h-[92px] w-[190px]">{[0, 1, 2].map((k) => (
       <div key={k} className={cn(card, "absolute flex w-[170px] items-center gap-2 py-2")} style={{ top: k * 14, left: k * 10, zIndex: 3 - k, opacity: 1 - k * 0.25 }}>

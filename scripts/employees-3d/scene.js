@@ -82,6 +82,12 @@ export const CAST = {
     eye: { e: 0.22, th: 0.235, y: 0.1, up: 1.3, low: 0.66 },
     brows: null, mouth: "smirk", arms: [[0.25, -0.55, 1], [1, -0.2]],
   },
+  poppy: {
+    R: 1, H: 1.42, sx: 1, flare: 0.16, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.17, rotY: 0.16, tilt: 0.07,
+    body: "#f7d3de", sheen: "#fff2f6", iris: "#be185d", deep: "#831843", line: "#db2777",
+    eye: { e: 0.27, th: 0.28, y: 0.12, up: 0.8, low: 0.5 },
+    brows: [[0.04, 0.16], [-0.04, 0.16]], mouth: "smile", arms: [[-0.85, -0.55], [0.7, 0.35, 0.9]],
+  },
   penny: {
     R: 0.97, H: 1.45, sx: 1, flare: 0.13, lean: 0.12, sweep: -0.12, lobes: 8, amp: 0.16, rotY: 0.18, tilt: 0.05,
     body: "#b5d6bf", sheen: "#ebf5ee", iris: "#166534", deep: "#14532d", line: "#15803d",
@@ -105,6 +111,7 @@ export const ACTS = {
   dot: { arms: [[-0.9, 0.85], [0.12, 1, 0.25]], prop: { at: [0.95, -0.06, 0.42], rot: [0.05, 0.75, -0.2] } },
   quinn: { mouth: "open", arms: [[-0.85, -0.55], [0.75, 0.75, 0.6]], prop: { at: [1.02, 0.3, 0.55], rot: [0.05, 0.45, -0.12] } },
   maxxe: { mouth: "open", arms: [[0.25, -0.55, 1], [0.45, 1, 0.3]], arms2: [[0.25, -0.55, 1], [1, 0.62, 0.3]] },
+  poppy: { mouth: "open", eye: { wink: "left" }, pop: true, arms: [[-0.6, 0.9, 0.6], [0.8, 0.45, 0.6]], prop: { at: [1.12, 0.02, 0.78], rot: [-0.05, -0.42, -0.14] } },
   penny: { mouth: "open", trail: true, arms: [[-0.85, -0.55], [0.55, 0.95, 0.5]], prop: { at: [1.02, 0.4, 0.75], rot: [0.75, -0.55, 0.6] } },
 };
 
@@ -374,6 +381,16 @@ export function build(id, { blink = false, act = 0 } = {}) {
     lidUp.rotation.z = side * ({ caspa: -0.06, bruno: -0.08, ziggy: 0.08, scout: -0.14, quinn: -0.06, dot: 0.06, ace: -0.14 }[id] ?? 0.02);
     g.add(lidUp, lidLow);
     group.add(g);
+    if (id === "poppy") {
+      // three soft lashes curling out from the top of each eye
+      [0.25, 0.62, 1.0].forEach((a, k) => {
+        const r0 = e * 0.86 / c.R, len = 0.13 + (2 - k) * 0.015;
+        const t0 = th + side * Math.cos(a) * r0, y0 = y + Math.sin(a) * e * 0.5;
+        const dx = side * Math.cos(a - 0.25), dy = Math.sin(a - 0.25);
+        const curve = curveOn([[t0, y0], [t0 + dx * len * 0.55, y0 + dy * len * 0.6], [t0 + dx * len, y0 + dy * len * 0.75 - 0.015]], e * 0.5);
+        group.add(new THREE.Mesh(strokeGeometry(curve, 0.021 * c.R, 0.5), ink));
+      });
+    }
   }
 
   /* brows */
@@ -412,7 +429,7 @@ export function build(id, { blink = false, act = 0 } = {}) {
   }
 
   /* cheeks */
-  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture("rgba(200,120,90,.16)"), transparent: true, depthWrite: false });
+  const blushMat = new THREE.MeshBasicMaterial({ map: softTexture(id === "poppy" ? "rgba(236,72,120,.26)" : "rgba(200,120,90,.16)"), transparent: true, depthWrite: false });
   for (const side of id === "caspa" || id === "maxxe" ? [] : [-1, 1]) {
     const geo = new THREE.PlaneGeometry(0.34, 0.2, 8, 6);
     group.add(new THREE.Mesh(conform(geo, side * (E.th + 0.25), (E.y - 0.24) * c.R, 0.004), blushMat));
@@ -725,9 +742,35 @@ export function build(id, { blink = false, act = 0 } = {}) {
     }
   }
 
+  if (id === "poppy") {
+    // a website popup in her hand: a picture strip, a heading, an email box and a big button
+    const pop = new THREE.Group(); put(pop, hands[1], [0.06, 0.24, 0.14], [-0.08, -0.38, -0.1]);
+    const white = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.15 });
+    const rose = new THREE.MeshPhysicalMaterial({ color: "#ec4899", roughness: 0.35, clearcoat: 0.8, sheen: 0.4, sheenColor: new THREE.Color("#ffd1e6") });
+    const card = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.56, 0.66, 0.07), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3 }), white));
+    pop.add(card);
+    const band = new THREE.Mesh(new THREE.ShapeGeometry(roundRectShape(0.46, 0.17, 0.04), 12), new THREE.MeshBasicMaterial({ color: "#fce7f3" })); band.position.set(0, 0.2, 0.044); pop.add(band);
+    const heart = new THREE.Shape(); heart.moveTo(0, -0.05); heart.bezierCurveTo(-0.09, 0.01, -0.05, 0.075, 0, 0.035); heart.bezierCurveTo(0.05, 0.075, 0.09, 0.01, 0, -0.05);
+    const hm = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 }), rose)); hm.position.set(0, 0.2, 0.05); pop.add(hm);
+    const grey = new THREE.MeshBasicMaterial({ color: "#cbd5e1" });
+    [[0.05, 0.3], [-0.01, 0.2]].forEach(([y, w]) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.032), grey); l.position.set(0, y, 0.045); pop.add(l); });
+    const field = new THREE.Mesh(new THREE.ShapeGeometry(roundRectShape(0.42, 0.08, 0.025), 8), new THREE.MeshBasicMaterial({ color: "#f1f5f9" })); field.position.set(0, -0.1, 0.045); pop.add(field);
+    const btn = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(roundRectShape(0.42, 0.09, 0.045), { depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }), rose)); btn.position.set(0, -0.22, 0.04); pop.add(btn);
+    const x = new THREE.MeshBasicMaterial({ color: "#94a3b8" });
+    for (const r of [0.78, -0.78]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.01), x); b.position.set(0.22, 0.29, 0.046); b.rotation.z = r; pop.add(b); }
+    group.add(pop);
+    if (A?.pop) {
+      // ...and a new lead arrives: little hearts float up
+      [[1.42, 0.62, 0.7, 1.1], [1.62, 0.9, 0.55, 0.78], [1.3, 0.98, 0.62, 0.6]].forEach(([hx, hy, hz, sc]) => {
+        const h = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4 }), rose));
+        h.position.set(hx, hy, hz); h.scale.setScalar(sc * 1.6); h.rotation.set(0, -0.3, (hx - 1.42) * -0.8); group.add(h);
+      });
+    }
+  }
+
   /* everyone wears a baseball cap: Maxxe's has the M logo, the rest have their first letter, in their own colour */
   const HATS = { maxxe: { cloth: BRAND }, caspa: { letter: "M" }, pip: { letter: "P" }, bruno: { letter: "B", size: 1.04 }, ziggy: { letter: "Z" }, quinn: { letter: "Q" },
-    millie: { letter: "M" }, scout: { letter: "S" }, dot: { letter: "D" }, ace: { letter: "A" }, penny: { letter: "P" } };
+    millie: { letter: "M" }, scout: { letter: "S" }, dot: { letter: "D" }, ace: { letter: "A" }, penny: { letter: "P" }, poppy: { letter: "P" } };
   if (HATS[id]) {
     const h = HATS[id];
     const look = { ...h, cloth: h.cloth ?? c.line, badge: h.letter ? letterBadgeTexture(h.letter, c.line) : capBadgeTexture() };
@@ -759,6 +802,21 @@ export function build(id, { blink = false, act = 0 } = {}) {
     const badge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 48, 24, Math.PI / 2 - bw / 2, bw, bth - bw * 0.45, bw * 0.9),
       new THREE.MeshPhysicalMaterial({ map: look.badge, transparent: true, roughness: 0.5, clearcoat: 0.2, polygonOffset: true, polygonOffsetFactor: -2 }));
     badge.scale.y = CAP.tall; capG.add(badge);
+    if (id === "poppy") {
+      // a poppy tucked on the side of her cap
+      const petal = new THREE.MeshPhysicalMaterial({ color: "#f43f5e", roughness: 0.42, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color("#ffc2cf"), clearcoat: 0.25, side: THREE.DoubleSide });
+      const fl = new THREE.Group(); fl.position.set(R * 0.74, R * 0.52, R * 0.5); fl.lookAt(V(R * 2.2, R * 1.3, R * 1.9)); fl.scale.setScalar(1.4);
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2;
+        const pm = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.14, 32, 16), petal));
+        pm.scale.set(1, 0.82, 0.28); pm.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, Math.sin(k * 2.1) * 0.015); pm.rotation.z = a; fl.add(pm);
+      }
+      const core = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16), new THREE.MeshPhysicalMaterial({ color: "#3b0a1a", roughness: 0.5, clearcoat: 0.3 })));
+      core.scale.z = 0.6; core.position.z = 0.04; fl.add(core);
+      const gold = new THREE.MeshPhysicalMaterial({ color: "#facc15", roughness: 0.4 });
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const d = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), gold); d.position.set(Math.cos(a) * 0.075, Math.sin(a) * 0.075, 0.055); fl.add(d); }
+      capG.add(fl);
+    }
     group.add(capG);
     }
   }
@@ -806,7 +864,7 @@ export function render(id, opts = {}) {
   cam.position.set(mid.x + 0.3, mid.y + 0.5, mid.z + span / 2 / Math.tan((12 * Math.PI) / 180) + dim.z / 2);
   cam.lookAt(mid);
   // eyes look just past the camera, as if at the person reading
-  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), maxxe: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), quinn: V(-0.5, 0.3, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), penny: V(0.5, 0.4, 0) }[id];
+  const look = { pip: V(0.6, 0.4, 0), bruno: V(-0.3, 0.2, 0), ziggy: V(1.2, 0.8, 0), dex: V(1.4, 1.2, 0), millie: V(0.2, 0, 0), caspa: V(0.3, 0.3, 0), maxxe: V(0.3, 0.3, 0), scout: V(-0.4, 0.2, 0), quinn: V(-0.5, 0.3, 0), dot: V(0.5, 0.4, 0), ace: V(0.3, 0.3, 0), penny: V(0.5, 0.4, 0), poppy: V(0.4, 0.4, 0) }[id];
   for (const ball of eyes) ball.lookAt(cam.position.clone().add(look));
 
   renderer.render(scene, cam);

@@ -8,6 +8,7 @@ import type { Page } from "@/lib/site/schema";
 import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
 import { AnnouncementBar, WhatsAppButton } from "@/components/site/apps/SiteExtras";
+import { SitePopups } from "@/components/site/apps/Popups";
 import { announcementShowing } from "@/lib/apps/announcement";
 import { loadAppItems, loadPublicSite, requestOrigin, requestTime, siteBaseUrl, sitePathBase } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
@@ -93,6 +94,7 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
       {(site.bookings || site.reviews || site.signups) && (
         <SiteApps slug={site.slug} path={pagePath} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
       )}
+      {site.popups && site.popups.popups.some((p) => p.on) && <SitePopups slug={site.slug} path={pagePath} s={site.popups} primary={site.doc.theme.primary} />}
       {wa && <WhatsAppButton s={wa} stacked={Boolean(site.bookings && (site.bookings.position ?? "right") === wa.side)} />}
     </>
   );

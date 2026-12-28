@@ -413,6 +413,39 @@ const PAGES: Omit<TeamPage, "updated">[] = [
     where: "Quotes, and Quinn's chat in Employees",
     related: ["bruno", "dot", "pip"],
   },
+  {
+    id: "poppy", slug: "poppy", role: "AI popups assistant",
+    seoTitle: "Poppy: website popups that turn visitors into leads",
+    description: "Poppy makes friendly website popups for UK small businesses: welcome offers, call-backs, free quotes and email sign-ups, with every answer sent to your inbox.",
+    h1: "Meet Poppy, who turns your website visitors into leads",
+    lede: "Poppy makes friendly popups for your website. Pick what you want, a welcome offer, a call-back, a free quote or more email sign-ups, and Poppy writes it, shows it at the right moment and sends every answer to your Enquiries.",
+    without: ["People look at your website and leave without getting in touch", "Popup tools are fiddly and look nothing like your website", "Pushy popups that appear on every page annoy your customers"],
+    with: ["A ready-made popup for what you want, written for your business", "Shown at the right moment: after a few seconds, part-way down, or as they leave", "One popup per visit, and never again for days once it's closed"],
+    steps: [
+      { title: "Pick what it's for", text: "A welcome offer, a call-back, a free quote or your email list. Poppy writes it for your business." },
+      { title: "Choose when it shows", text: "After a few seconds, part-way down the page, or as someone is about to leave. On every page or just one." },
+      { title: "Get the leads", text: "Every answer lands in Enquiries, like your contact form, and can be emailed to you." },
+    ],
+    gets: ["Ready-made popups for offers, call-backs, quotes and sign-ups", "A live preview that looks exactly like your website", "Smart timing, including when someone is about to leave", "Discount codes shown the moment someone signs up", "Leads in your Enquiries, counted for each popup"],
+    example: {
+      business: "Bloom & Stem, a florist in Leeds (an example business)",
+      askLabel: "What you tell Poppy",
+      ask: "Make a popup that gives new visitors 10% off their first bouquet",
+      answerLabel: "Poppy's popup",
+      answer: ["Headline: 10% off your first bouquet", "Asks for: just an email", "Shows: after 8 seconds, on every page", "Reward code: WELCOME10"],
+    },
+    goodFor: ["Shops, florists and cafés with offers", "Trades who want call-backs and quote requests", "Salons, gyms and studios growing their list"],
+    notYet: ["Popups show on websites made with Maxxe, not on connected websites built elsewhere", "Poppy doesn't send emails to the people who sign up: Penny writes those", "Like any AI, Poppy can get the wording wrong, so check it before you switch it on"],
+    faq: [
+      { q: "What does Poppy do?", a: "Poppy makes popups for your website that ask visitors for their details, shows them at the right moment and sends every answer to your Enquiries." },
+      { q: "Will popups annoy my customers?", a: "Poppy is polite by design. Each visitor sees at most one popup per visit, and once they close it they won't see it again for as long as you choose." },
+      { q: "Where do the leads go?", a: "Straight into Enquiries with your contact form messages, marked with the popup they came from. You can have them emailed to you too." },
+      { q: "Can I show a popup on just one page?", a: "Yes. Show it on every page or pick one, like your prices page." },
+      { q: "Which plan includes Poppy?", a: "Poppy is part of the AI team, which comes with the Business plan. You can build your website free first." },
+    ],
+    where: "Popups, and Poppy's chat in Employees",
+    related: ["penny", "pip", "scout"],
+  },
 ];
 
 export const TEAM_PAGES: TeamPage[] = PAGES.map((p) => ({ ...p, updated: UPDATED }));
@@ -426,5 +459,5 @@ export const TEAM_ORDER: Member[] = [CASPA, ...TEAM, ...EXTRA];
 
 export const TEAM_HUB = {
   title: "Your AI team: AI employees for small businesses",
-  description: "Meet Maxxe and ten AI employees for UK small businesses. Bookings, reviews, quotes, posts, emails, marketing advice and getting found on Google.",
+  description: "Meet Maxxe and eleven AI employees for UK small businesses. Bookings, reviews, quotes, popups, posts, emails, marketing advice and getting found on Google.",
 };

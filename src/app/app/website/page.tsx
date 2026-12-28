@@ -3,7 +3,6 @@ import { ArticleGlyph, ChartGlyph, ChatGlyph, FacesGlyph } from "@/components/ap
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Code2, Eye, Globe, Inbox, Link2, Pencil } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
-import { greetingFor } from "@/lib/maxxe/greetings";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -132,7 +131,6 @@ export default async function WebsiteHome() {
   const btn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-semibold transition";
 
   const today = daysAgo(0).toISOString().slice(0, 10);
-  const greeting = greetingFor(daysAgo(0));
   const todayVisitors = days.get(today)?.visitors.size ?? 0;
   return (
     <div className="mx-auto max-w-[1240px] pb-6">
@@ -146,17 +144,6 @@ export default async function WebsiteHome() {
             <OnlineTag online={live} />
           </p>
         </div>
-        {/* Maxxe, saying something different every day. Click to chat. */}
-        <Link href="/app" aria-label={`Maxxe says: ${greeting} Chat with Maxxe`} className="group emp-host flex shrink-0 items-end gap-1.5 sm:gap-2">
-          <span className="relative hidden max-w-[260px] rounded-2xl rounded-br-md bg-panel px-3.5 py-2.5 text-start shadow-card ring-1 ring-line transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lift group-hover:ring-accent/30 sm:block rtl:rounded-br-2xl rtl:rounded-bl-md">
-            <span className="block text-[13.5px] font-medium leading-snug text-ink">{greeting}</span>
-            <span className="mt-1 flex items-center gap-1.5 text-[11.5px] font-semibold text-accent"><span className="size-1.5 rounded-full bg-emerald-500" />Chat with Maxxe<ArrowRight className="size-3 transition group-hover:translate-x-0.5 rtl:rotate-180" /></span>
-          </span>
-          <span className="relative grid place-items-center">
-            <span aria-hidden className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_30%,transparent),transparent)] blur-md transition duration-300 group-hover:scale-110" />
-            <EmployeeAvatar id="maxxe" mood="happy" className="relative -my-3 size-[72px] transition duration-300 group-hover:-translate-y-1 sm:-my-4 sm:size-24" />
-          </span>
-        </Link>
       </header>
 
       {/* The plan comes first until the whole team is working */}

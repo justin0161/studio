@@ -5,6 +5,7 @@ import { Box, Eye, Heart, LayoutTemplate, SearchX, Star } from "lucide-react";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { ButtonLink, PageHeader } from "@/components/ui";
+import { ThemesGlyph } from "@/components/app/Glyphs";
 import { getContext } from "@/lib/data";
 import {
   LOOK_FILTERS, MOTION_FILTERS, PAGE_FILTERS, TEMPLATES, TEMPLATE_CATEGORIES, buildTemplate, categoryLabel, industryOf, pageCount,
@@ -54,7 +55,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<LayoutTemplate />} title="Themes Library" description="Ready-made websites for every kind of business. Find one you like, preview it, then make it yours." />
+      <PageHeader art={<ThemesGlyph size={60} />} title="Themes Library" description="Ready-made websites for every kind of business. Find one you like, preview it, then make it yours." />
 
       <TemplateFilters categories={categories} pages={pages} looks={looks} motions={motions} colours={colours} sorts={SORTS.map((x) => ({ key: x.key, label: labelFor(SORT_LABELS, x.key, x.label) }))}
         suggestions={suggestionIndex()} popular={popular} />

@@ -14,6 +14,7 @@ import type { PublicApps } from "./site-pages";
 import { SAAS_ENABLED, STORE_ENABLED } from "./catalog";
 import { normalizeWhatsApp } from "./whatsapp";
 import { normalizeAnnouncement } from "./announcement";
+import { normalizePopups } from "./popups";
 
 /** A published site plus the settings of its switched-on apps, loaded once per request. */
 export const loadPublicSite = cache(async (slug: string) => {
@@ -45,6 +46,7 @@ export const loadPublicSite = cache(async (slug: string) => {
     signups: a.signups ? normalizeSignups(a.signups) : null,
     whatsapp: a.whatsapp ? normalizeWhatsApp(a.whatsapp) : null,
     announcement: a.announcement ? normalizeAnnouncement(a.announcement) : null,
+    popups: a.popups ? normalizePopups(a.popups) : null,
     reviews,
     apps: {
       store: STORE_ENABLED && a.store ? normalizeStore(a.store) : null,

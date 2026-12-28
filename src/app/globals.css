@@ -1237,3 +1237,73 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @media (prefers-reduced-motion: reduce) {
   :is(button, a, [role="button"]):is(.bg-ink, .bg-accent):hover, :is(button, a, [role="button"]):is(.bg-ink, .bg-accent):active { transform: none !important; }
 }
+
+/* Homepage menu: roomy, confident words. A short purple line draws in under the one you point at
+   (or the open menu), so it feels alive without boxes and pills everywhere. */
+.mnav {
+  position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px;
+  font-size: 14.5px; font-weight: 550; color: #3a3d4a; letter-spacing: -.003em;
+  border-radius: 10px; transition: color .2s ease;
+}
+.mnav::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px;
+  background: var(--color-accent, #6c47ff); transform: scaleX(0); transform-origin: center;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.mnav:hover, details[open] > .mnav { color: #0c0e14; }
+.mnav:hover::after, details[open] > .mnav::after { transform: scaleX(1); }
+.mnav:focus-visible { outline: 2px solid var(--color-accent, #6c47ff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mnav::after { transition: none; } }
+
+/* The homepage's main button. A rich, saturated violet from the brand: the strongest contrast
+   against the soft blue-lavender page, so the eye goes straight to it, without the alarm of red or
+   the clash of orange with the purple logo. White text passes WCAG AA (about 6:1). Rounded and
+   soft-shadowed so it feels friendly, not pushy; the arrow nudges forward on hover. */
+.cta-main {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 58px; padding: 0 10px 0 28px; border-radius: 9999px;
+  font-size: 17.5px; font-weight: 650; letter-spacing: -.01em; color: #fff;
+  background: linear-gradient(180deg, #7a5cff 0%, #6340fb 55%, #5630ee 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(40,10,140,.22),
+    0 1px 2px rgba(60,30,180,.25), 0 10px 24px -8px rgba(99,64,251,.55), 0 22px 44px -22px rgba(99,64,251,.5);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, filter .2s ease;
+}
+.cta-main::before { /* a soft sheen across the top half */
+  content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 9999px 9999px 40% 40% / 9999px 9999px 18px 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); pointer-events: none;
+}
+.cta-main > span:first-child { margin-left: auto; }
+.cta-main-arrow {
+  margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px;
+  background: #fff; color: #5630ee; box-shadow: 0 2px 6px rgba(40,10,140,.25);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.cta-main:hover { transform: translateY(-1px); filter: saturate(1.08) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(40,10,140,.22), 0 1px 2px rgba(60,30,180,.25), 0 14px 30px -8px rgba(99,64,251,.6), 0 28px 54px -22px rgba(99,64,251,.55); }
+.cta-main:hover .cta-main-arrow { transform: translateX(3px); }
+.cta-main:active { transform: translateY(0) scale(.985); }
+.cta-main:focus-visible { outline: 3px solid rgba(99,64,251,.45); outline-offset: 3px; }
+.cta-main:disabled { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .cta-main, .cta-main-arrow { transition: none; } .cta-main:hover { transform: none; } .cta-main:hover .cta-main-arrow { transform: none; } }
+
+/* Online / Offline chips (OnlineTag). */
+.status-chip {
+  background: var(--color-panel, #fff);
+  box-shadow: 0 0 0 1px rgba(12,14,20,.08), 0 1px 2px rgba(12,14,20,.06), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.status-chip[data-on] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--good) 28%, transparent), 0 1px 2px rgba(12,14,20,.06), 0 2px 8px -3px color-mix(in srgb, var(--good) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.7); }
+[data-theme="dark"] .status-chip { box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 1px 2px rgba(0,0,0,.3); }
+[data-theme="dark"] .status-chip[data-on] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--good) 40%, transparent), 0 1px 2px rgba(0,0,0,.3); }
+.status-light { position: relative; width: 8px; height: 8px; border-radius: 9999px; flex: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.status-light-sm { width: 7px; height: 7px; }
+.status-chip[data-on] .status-light {
+  background: radial-gradient(circle at 35% 30%, #a7f3d0 0, #34d399 35%, #059669 100%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #10b981 18%, transparent), 0 0 6px rgba(16,185,129,.6);
+}
+.status-chip[data-on] .status-light::after {
+  content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 1.5px solid rgba(16,185,129,.55);
+  animation: status-ripple 2.4s cubic-bezier(.2,.7,.3,1) infinite;
+}
+@keyframes status-ripple { 0% { transform: scale(.6); opacity: .9 } 70%, 100% { transform: scale(1.9); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .status-chip[data-on] .status-light::after { animation: none; opacity: 0; } }

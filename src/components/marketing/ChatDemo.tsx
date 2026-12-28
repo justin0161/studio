@@ -217,6 +217,18 @@ function Card({ card }: { card: DemoCard }) {
           <span className="cd-glow mt-2 block rounded-full bg-[#6c47ff] py-1.5 text-center text-[12px] font-semibold text-white">Accept quote · {card.deposit}</span>
         </div>
       );
+    case "popup":
+      return (
+        <div className={`${box} relative overflow-hidden bg-[#f4f4f6] !p-3`}>
+          <div className="cd-rise mx-auto max-w-[230px] rounded-2xl bg-white p-3.5 text-center shadow-[0_12px_30px_-14px_rgba(0,0,0,.35)] ring-1 ring-black/[.05]">
+            <p className="text-[14px] font-semibold leading-tight">{card.headline}</p>
+            <p className="mt-1 text-[11.5px] text-[#6b6b76]">{card.text}</p>
+            <span className="mt-2 block rounded-lg bg-[#f3f4f6] px-2.5 py-1.5 text-start text-[11px] text-[#9ca3af]">{card.field}</span>
+            <span className="cd-glow mt-1.5 block rounded-full py-1.5 text-[12px] font-semibold text-white" style={{ background: card.tone }}>{card.button}</span>
+          </div>
+          <p className="mt-2 text-center text-[10.5px] font-medium text-[#6b6b76]">{card.when}</p>
+        </div>
+      );
     case "contacts":
       return (
         <ul className={`${box} divide-y divide-black/[.05] !py-1`}>

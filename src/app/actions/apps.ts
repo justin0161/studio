@@ -12,6 +12,7 @@ import { emptySeo, normalizeSeo, optimiseSeo, type SeoSettings } from "@/lib/app
 import { defaultBookings, normalizeBookings } from "@/lib/apps/bookings";
 import { defaultReviews, normalizeReviews } from "@/lib/apps/reviews";
 import { defaultSignups, normalizeSignups } from "@/lib/apps/signups";
+import { defaultPopups, normalizePopups } from "@/lib/apps/popups";
 import { normalizeAutomations } from "@/lib/apps/automations";
 import { normalizeQr } from "@/lib/apps/qr";
 import { defaultBlog, defaultDirectory, normalizeBlog, defaultEvents, defaultJobs, defaultProperties, defaultSaas, defaultStore, normalizeDirectory, normalizeEvents, normalizeJobs, normalizeProperties, normalizeSaas, normalizeStore } from "@/lib/apps/collections";
@@ -65,6 +66,7 @@ export async function installApp(appId: string, siteId: string): Promise<ActionR
     : appId === "blog" ? defaultBlog(doc.brand.name)
     : appId === "whatsapp" ? defaultWhatsApp(doc.brand.name)
     : appId === "announcement" ? defaultAnnouncement()
+    : appId === "popups" ? defaultPopups(doc.brand.name || "us")
     : appId === "quotes" ? normalizeQuoteSettings({ ...defaultQuoteSettings(), phone: doc.footer.phone, email: doc.footer.email })
     : {};
   const { error } = await supabase.from("site_apps").upsert(
@@ -138,6 +140,7 @@ const NORMALIZE: Record<string, (raw: unknown) => object> = {
   blog: normalizeBlog,
   whatsapp: normalizeWhatsApp,
   announcement: normalizeAnnouncement,
+  popups: normalizePopups,
   quotes: normalizeQuoteSettings,
 };
 

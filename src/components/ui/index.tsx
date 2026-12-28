@@ -82,12 +82,13 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("mb-1.5 block text-[13px] font-medium text-ink-2", className)} {...props} />;
 }
 
-export function PageHeader({ title, description, actions, sub, icon, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean; icon?: ReactNode; eyebrow?: string }) {
+export function PageHeader({ title, description, actions, sub, icon, art, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; sub?: boolean; icon?: ReactNode; /** A drawn picture shown as it is, in place of an icon tile. */ art?: ReactNode; eyebrow?: string }) {
   const H = sub ? "h2" : "h1";
   return (
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between", sub ? "mb-6" : "mb-6 sm:mb-8")}>
       <div className="flex items-center gap-3.5 sm:gap-4">
-        {icon && !sub && (
+        {art && !sub && <span className="group shrink-0">{art}</span>}
+        {icon && !art && !sub && (
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-accent-soft to-accent-soft/40 text-accent shadow-[inset_0_0_0_1px_rgba(108,71,255,.12)] sm:size-12 [&>svg]:size-5 sm:[&>svg]:size-[22px]">{icon}</span>
         )}
         <div>

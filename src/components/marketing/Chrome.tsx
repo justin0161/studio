@@ -12,7 +12,7 @@ export function TeamMenu({ className = "", align = "center" }: { className?: str
   const [boss, ...team] = TEAM_ORDER;
   return (
     <details name="mk-nav" className={`group relative ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#0f172a] [&::-webkit-details-marker]:hidden">
+      <summary className="mnav cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden">
         AI team<ChevronDown className="size-3.5 transition group-open:rotate-180" />
       </summary>
       <div className={`absolute top-11 z-40 w-[min(700px,calc(100vw-2rem))] rounded-3xl ${align === "start" ? "start-0" : "left-1/2 -translate-x-1/2"} bg-white p-2.5 text-start shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]`}>
@@ -68,10 +68,10 @@ export function TeamMenuList() {
 export function ResourcesMenu({ className = "" }: { className?: string }) {
   return (
     <details name="mk-nav" className={`group relative ${className}`}>
-      <summary className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)] group-open:bg-white group-open:text-[#0c0e14] group-open:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)] [&::-webkit-details-marker]:hidden">
-        Resources<ChevronDown className="size-3.5 opacity-60 transition group-open:rotate-180" />
+      <summary className="mnav cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden">
+        Resources<ChevronDown className="size-3.5 opacity-50 transition duration-200 group-open:rotate-180" />
       </summary>
-      <div className="absolute end-0 top-11 z-40 w-[min(30rem,calc(100vw-2rem))] whitespace-normal rounded-[20px] bg-white p-2 shadow-[0_0_0_1px_rgba(12,14,20,.06),0_24px_48px_-16px_rgba(19,16,41,.28),0_2px_6px_rgba(19,16,41,.05)]">
+      <div className="absolute end-0 top-12 z-40 w-[min(30rem,calc(100vw-2rem))] whitespace-normal rounded-[20px] bg-white p-2 shadow-[0_0_0_1px_rgba(12,14,20,.06),0_24px_48px_-16px_rgba(19,16,41,.28),0_2px_6px_rgba(19,16,41,.05)]">
         <ul className="grid grid-cols-2 gap-0.5">
           {RESOURCES.map((r) => (
             <li key={r.label}>

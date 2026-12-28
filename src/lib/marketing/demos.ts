@@ -17,7 +17,8 @@ export type DemoCard =
   | { kind: "post"; handle: string; caption: string; picture: string; tone: string }
   | { kind: "quote"; ref: string; rows: [string, string][]; total: string; deposit: string }
   | { kind: "contacts"; rows: { name: string; note: string; tag: string }[] }
-  | { kind: "listing"; title: string; price: string; facts: string[]; tone: string };
+  | { kind: "listing"; title: string; price: string; facts: string[]; tone: string }
+  | { kind: "popup"; headline: string; text: string; field: string; button: string; when: string; tone: string };
 
 export type Demo = {
   id: MemberId;
@@ -136,6 +137,18 @@ export const DEMOS: Demo[] = [
     ],
     card: { kind: "quote", ref: "Quote Q-0142", rows: [["Strip old felt roof", "£350"], ["Fit new EPDM rubber roof", "£1,300"], ["New fascia and trims", "£200"]], total: "£1,850", deposit: "£370 deposit to book" },
     after: [{ t: "Mrs Patel accepted your quote." }],
+  },
+  {
+    id: "poppy", business: "Bloom & Stem, a florist in Leeds",
+    heading: "Popups that turn visitors into leads",
+    text: "Tell Poppy what you want, a welcome offer, a call-back or a free quote. Poppy writes a friendly popup, shows it at the right moment and sends every answer to your Enquiries.",
+    status: "Making a popup",
+    chat: [
+      { me: true, t: "Give new visitors 10% off their first bouquet" },
+      { t: "Here's your popup. It shows after 8 seconds, once per visit." },
+    ],
+    card: { kind: "popup", headline: "10% off your first bouquet", text: "Pop your email in for a welcome code.", field: "Your email", button: "Get my code", when: "Shows after 8 seconds", tone: "#db2777" },
+    after: [{ t: "New lead: someone just joined from your popup." }],
   },
   {
     id: "bruno", business: "Mercer & Lane Accountants, London",

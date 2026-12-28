@@ -387,6 +387,30 @@ const LISTED: AppDef[] = [
     permissions: ["Gives each quote a private link your customer can open", "Nothing is added to your website's pages"],
     notes: ["Deposits are paid through your own payment link or by bank transfer, and you mark them as paid. Taking card payments inside Maxxe is coming soon."],
   },
+  {
+    id: "popups",
+    name: "Popups",
+    tagline: "Friendly popups that turn visitors into leads: offers, call-backs, quotes and sign-ups.",
+    description:
+      "Popups puts a well-timed, friendly popup on your website that asks visitors for their details. Pick what it's for (a welcome offer, a call-back, a free quote or your email list) and it's written for you. Choose when it shows: after a few seconds, part-way down the page, or as someone is about to leave. Everything people send lands in Enquiries, like your contact form, and it never nags: one popup per visit, and once someone closes it they aren't asked again for a while.",
+    category: "marketing",
+    colors: ["#f9a8d4", "#db2777"],
+    icon: "megaphone",
+    price: "Free",
+    developer: "Maxxe",
+    features: [
+      { title: "Ready-made in one tap", text: "Offer, call me back, free quote or join the list, already written for your business." },
+      { title: "Perfect timing", text: "After a few seconds, part-way down the page, or as someone is about to leave." },
+      { title: "Leads straight to you", text: "Every answer lands in Enquiries and can be emailed to you." },
+      { title: "Never pushy", text: "One popup per visit. Closed it? They won't see it again for days." },
+      { title: "Looks like your website", text: "Your colours, a centred popup or a small one in the corner, made for phones." },
+      { title: "Rewards", text: "Show a discount code the moment someone sends their details." },
+    ],
+    permissions: ["Shows a popup on your website", "Stores the details visitors enter, in Enquiries"],
+    connects: [
+      { app: "contacts", text: "Everyone who answers a popup is added to Contacts." },
+    ],
+  },
 ];
 
 /**

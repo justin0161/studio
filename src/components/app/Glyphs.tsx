@@ -110,3 +110,28 @@ export function SpotGlyph({ spot, className }: { spot: "banner" | "about" | "gal
     </span>
   );
 }
+
+/** A tiny website in a theme's colours: a menu bar, a coloured banner with a button, and a few lines. */
+function MiniSite({ hue, dark = false }: { hue: string; dark?: boolean }) {
+  return (
+    <span className={cn("flex size-full flex-col gap-[7%] rounded-[16%] p-[9%]", dark ? "bg-[#17171c]" : "bg-white")}>
+      <span className="flex items-center gap-[6%]"><i className="block size-[12%] rounded-full" style={{ background: hue }} /><i className={cn("ms-auto block h-[6%] w-[34%] rounded-full", dark ? "bg-white/25" : "bg-black/12")} /></span>
+      <span className="relative block flex-[1.3] rounded-[14%]" style={{ background: `linear-gradient(140deg, ${hue}, color-mix(in srgb, ${hue} 60%, #000))` }}>
+        <i className="absolute bottom-[16%] start-[12%] block h-[18%] w-[38%] rounded-full bg-white/90" />
+      </span>
+      <span className="grid flex-1 grid-cols-3 gap-[7%]">{[0, 1, 2].map((k) => <i key={k} className="block rounded-[18%]" style={{ background: `color-mix(in srgb, ${hue} ${dark ? 45 : 22}%, ${dark ? "#17171c" : "#fff"})` }} />)}</span>
+    </span>
+  );
+}
+
+/** The Themes Library: three ready-made websites fanned out like cards, each in its own colours. */
+export function ThemesGlyph({ className, size = 56 }: { className?: string; size?: number }) {
+  const card = "absolute inset-[12%] overflow-hidden rounded-[18%] shadow-[0_8px_18px_-10px_rgba(12,14,20,.5)] ring-1 ring-black/[.07] transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]";
+  return (
+    <span aria-hidden className={cn("relative block shrink-0", className)} style={{ width: size, height: size }}>
+      <span className={cn(card, "-rotate-[13deg] -translate-x-[17%] translate-y-[3%] group-hover:-translate-x-[24%] group-hover:-rotate-[18deg]")}><MiniSite hue="#f97316" /></span>
+      <span className={cn(card, "rotate-[13deg] translate-x-[17%] translate-y-[3%] group-hover:translate-x-[24%] group-hover:rotate-[18deg]")}><MiniSite hue="#10b981" dark /></span>
+      <span className={cn(card, "z-10 group-hover:-translate-y-[6%]")}><MiniSite hue="#6c47ff" /></span>
+    </span>
+  );
+}

@@ -1,3 +1,4 @@
+import { OnlineTag } from "@/components/app/OnlineTag";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Cloud, Globe, Lock, Sparkles, Zap } from "lucide-react";
@@ -59,10 +60,7 @@ export default async function HostingPage() {
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-3">
                     <p className="truncate text-[16px] font-semibold">{s.name}</p>
-                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ${online ? "bg-good-soft text-good" : "bg-soft text-ink-3"}`}>
-                      <span className="relative flex size-2">{online && <span className="absolute inline-flex size-full animate-ping rounded-full bg-good opacity-60" />}<span className={`relative inline-flex size-2 rounded-full ${online ? "bg-good" : "bg-ink-3"}`} /></span>
-                      {online ? "Online" : "Offline"}
-                    </span>
+                    <OnlineTag online={online} />
                   </div>
                   <p className="mt-1 truncate text-[13px] text-ink-3">{siteDomains[0]?.hostname ?? `Free address · ${siteAddress(s.slug)}`}</p>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">

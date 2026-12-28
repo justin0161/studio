@@ -16,6 +16,7 @@ const PEOPLE = [
   ["maxxe", "maxxe", "Maxxe", "AI web designer", "Builds and updates your website", "#60a5fa", "#2563eb", "#eff6ff", "#1e3a8a"],
   ["scout", "scout", "Scout", "AI marketing expert", "Marketing advice made for your business", "#b3b07a", "#6b6a2a", "#f6f5ea", "#34340f"],
   ["quinn", "quinn", "Quinn", "AI quotes assistant", "Sends quotes customers accept in one tap", "#6fb8ae", "#0f766e", "#ecf6f4", "#134e4a"],
+  ["poppy", "poppy", "Poppy", "AI popups assistant", "Popups that turn your visitors into leads", "#f9a8d4", "#db2777", "#fdf2f8", "#831843"],
 ];
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const W = 1200, H = 630;
@@ -48,7 +49,7 @@ async function hub() {
     <text x="600" y="132" text-anchor="middle" font-family="Inter Display, Inter" font-weight="700" font-size="76" letter-spacing="-3" fill="#0b0b0f">Meet your AI team</text>
     <text x="600" y="186" text-anchor="middle" font-family="Inter" font-weight="500" font-size="28" fill="#6b6b76">Eleven AI employees for UK businesses · Maxxe</text>
   </svg>`;
-  const order = ["pip", "millie", "ace", "scout", "penny", "maxxe", "dot", "ziggy", "quinn", "bruno", "caspa"];
+  const order = ["pip", "millie", "ace", "scout", "penny", "maxxe", "dot", "ziggy", "quinn", "poppy", "bruno", "caspa"];
   const comps = [];
   const small = 92, big = 208;
   let x = (W - (small * (order.length - 1) + big)) / 2;

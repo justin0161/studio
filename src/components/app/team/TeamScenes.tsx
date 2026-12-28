@@ -175,10 +175,25 @@ function Maxxe({ name, host }: SceneProps) {
   );
 }
 
+/** Poppy: a popup slides in, someone types their email, a new lead arrives. */
+function Poppy({ name }: SceneProps) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4">
+      <div className={cn(card, "tw-s1 w-[78%] px-3 py-2.5 text-center")}>
+        <p className="text-[11px] font-semibold text-ink">10% off at {name}</p>
+        <p className="tw-s2 mt-1.5 rounded-md bg-soft px-2 py-1 text-start text-[9.5px] text-ink-3">sam@example.com</p>
+        <p className="mt-1.5 rounded-full bg-[var(--c2)] py-1 text-[9.5px] font-semibold text-white">Get my code</p>
+      </div>
+      <span className={cn(chip, "tw-s4")}><Heart className="size-3" />New lead in Enquiries</span>
+    </div>
+  );
+}
+
 // Scout joined after the team scenes were made: they use Ace's marketing scene.
 const SCENES: Record<Exclude<MemberId, "caspa">, (p: SceneProps) => ReactNode> = {
   scout: Ace,
   quinn: Bruno,
+  poppy: Poppy,
   pip: Pip, bruno: Bruno, millie: Millie, ziggy: Ziggy, dot: Dot, ace: Ace, penny: Penny, maxxe: Maxxe,
 };
 

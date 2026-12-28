@@ -66,6 +66,7 @@ export const CHIPS: Record<MemberId, string[]> = {
   dot: ["Draft my missed-call text", "What can you do?"],
   ace: ["Check my website in Google", "Compare me with a competitor", "Make a Google ad", "Make Facebook and Google ads"],
   quinn: ["Send a quote", "Show my quotes", "How do deposits work?"],
+  poppy: ["Make me a popup", "Which popup gets the most leads?", "What can you do?"],
   scout: ["What should I do first to get more customers?", "Check my website's marketing", "Compare me with a competitor"],
   penny: ["Write a newsletter email", "Write an email about a special offer", "Set up a welcome email series", "Win back old customers"],
   // Without the team, Maxxe's chat is Home, so its quick replies cover the whole dashboard.
@@ -86,6 +87,7 @@ export const INTRO: Record<MemberId, string> = {
   dot: "Hi, I'm Dot, your receptionist! Paste a customer's text and I'll draft a quick reply, ask the right questions and sum up the job. Nothing goes to a customer until you approve it.",
   ace: "Ace here, your marketing guy! I check how your website looks in Google, compare you with your competitors and write your Google, Facebook and Instagram ads. Tell me what you want more of and I'll get you found.",
   quinn: "Hi, I'm Quinn. I send your quotes and take the deposit.",
+  poppy: "Hi, I'm Poppy! I make friendly popups for your website that turn visitors into leads. Shall I make you one?",
   scout: "Hi, I'm Scout, your marketing expert. Ask me anything about getting more customers and I'll answer for your business, not everyone's.",
   penny: "Hi, I'm Penny! I write your emails: newsletters, offers and invites, plus automatic series that welcome new subscribers, thank customers after a visit and win back the ones you haven't seen for a while. What shall we send?",
   maxxe: "Hi, I'm Maxxe! I create your website. Tell me about your business to start, or ask me any time to make an edit." + (TEAM_ON ? "" : " I can take you to your blog, enquiries or visitors too."),
@@ -104,6 +106,7 @@ export const CAN_DO: Record<MemberId, string> = {
   ace: "I check your website for Google and write better titles and descriptions (say \"check my website\"), compare you with up to three competitors (send me their website addresses), and write paid ads: three Facebook and Instagram ads and a Google search ad with keywords, plus who to show them to and how to split your budget. Say \"make Facebook and Google ads\", or \"make a Google ad for\" and what you want to promote. I don't connect to your ad accounts yet, so you copy the ads in.",
   maxxe: "I create your website and make any edit you ask for, like \"change the headline to Fresh bread every morning\". One tap undoes it. I can also show you themes, publish your website and help with your web address.",
   quinn: "I send quotes by WhatsApp, text or email. Customers accept in one tap and pay the deposit.",
+  poppy: "I make popups: a welcome offer, a call-back, a free quote or your email list. I show them at the right moment, never more than once a visit, and every answer goes to your Enquiries.",
   scout: "Ask me any marketing question. I know your website, so my advice is made for you. Send me a competitor's web address and I'll compare you with them.",
   penny: "I write emails: a newsletter, an offer, an event invite or big news. I also write automatic series: a welcome series for new subscribers, an after-visit series that thanks customers and asks for a review, and a win-back series. Say \"write a newsletter about\" and your news. I don't send emails yet, so you paste them into your email tool.",
 };

@@ -102,7 +102,7 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
         {/* Said straight away: this is made for UK businesses */}
         <p className="mh-rise inline-flex items-center gap-2 rounded-full bg-white/90 py-1.5 ps-1.5 pe-3.5 text-[13px] font-semibold text-[#0b0b0f] shadow-[0_8px_24px_-14px_rgba(15,23,42,.35)] ring-1 ring-black/[.06] backdrop-blur sm:text-[14px]">
           <UnionFlag />
-          Built for UK businesses
+          Your AI team for UK businesses
         </p>
         {/* Always two lines: "Pip (face), AI that" then what they do. Each line keeps to one line. */}
         <h1 id="hero-title" className="mh-rise mt-5 text-[clamp(1.55rem,8vw,2.35rem)] font-bold leading-[1.12] tracking-[-0.04em] [animation-delay:80ms] sm:text-[4rem]">
@@ -144,8 +144,9 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
               </span>
             )}
           </div>
-          <button className="mt-3 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#6c47ff] text-[17px] font-semibold text-white transition hover:bg-[#5a35e8]">
-            Build my free website<ArrowRight className="size-4" />
+          <button className="cta-main group mt-3 w-full">
+            <span>Build my free website</span>
+            <span aria-hidden className="cta-main-arrow"><ArrowRight className="size-[18px]" strokeWidth={2.4} /></span>
           </button>
           <p className="mt-3 text-center text-[13px] text-[#8b8b96]">Free to start · No card needed</p>
         </form>
@@ -161,7 +162,7 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
   );
 }
 
-/** The Union Flag, drawn small and round for the "Built for UK businesses" label. */
+/** The Union Flag, drawn small and round for the "Your AI team for UK businesses" label. */
 function UnionFlag() {
   return (
     <svg viewBox="0 0 60 30" aria-hidden className="h-5 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10">

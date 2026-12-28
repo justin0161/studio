@@ -100,6 +100,14 @@ export const STAFF: Staff[] = [
     placeholder: "List my flats to rent…",
   },
   {
+    id: "poppy", name: "Poppy", job: "Popups Manager", apps: ["popups"],
+    short: "Popups that win you leads",
+    lead: "I turn visitors into leads.",
+    intro: "I'm Poppy. I make friendly popups for your website, offers, call-backs and free quotes, and every answer lands in your Enquiries.",
+    chips: ["Make me a popup", "Show my popup leads", "What can you do?"],
+    placeholder: "Make a 10% off popup…",
+  },
+  {
     id: "quinn", name: "Quinn", job: "Quotes Manager", apps: ["quotes"],
     short: "Sends quotes, takes deposits",
     lead: "I send your quotes.",

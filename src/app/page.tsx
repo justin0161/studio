@@ -110,17 +110,17 @@ export default async function Home() {
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/[.88] shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_8px_24px_-18px_rgba(19,16,41,.18)] backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
-          {/* The menu: one quiet pill, each link lifting to white on hover */}
-          <nav aria-label="Main" className="hidden items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f3f3f6] p-1 ring-1 ring-inset ring-black/[.04] lg:flex">
+          {/* The menu: clear, roomy words; a purple line draws in under the one you point at */}
+          <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="mnav">{l}</a>)}
+            <Link href={marketingHref("/about")} className="mnav">About</Link>
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             {/* Just log in and sign up, kept minimal */}
-            <a href={loginHref} className="inline-flex h-9 items-center rounded-full px-3 text-[13.5px] font-medium text-[#3f4350] transition hover:text-[#0c0e14] sm:px-3.5">Log in</a>
-            <a href={appHref("/signup")} className="inline-flex h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0c0e14] ring-1 ring-inset ring-black/[.12] transition hover:bg-black/[.03] hover:ring-black/[.2] sm:px-4">Sign up</a>
+            <a href={loginHref} className="mnav !px-3 sm:!px-3.5">Log in</a>
+            <a href={appHref("/signup")} className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-white sm:px-5">Sign up</a>
             <details className="group relative lg:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
