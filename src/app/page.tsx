@@ -115,17 +115,18 @@ export default async function Home() {
             <img src="/employees/maxxe.webp" alt="" width={96} height={96} draggable={false} className="size-11 shrink-0 select-none object-contain sm:size-12" />
             <Logo className="text-[17px] sm:text-[19px]" />
           </Link>
-          <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
+          {/* The menu: one quiet pill, each link lifting to white on hover */}
+          <nav aria-label="Main" className="hidden items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f3f3f6] p-1 ring-1 ring-inset ring-black/[.04] lg:flex">
             <TeamMenu align="start" />
-            {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}
-            <Link href={marketingHref("/about")} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">About</Link>
+            {NAV.map(([l, h]) => <a key={h} href={h} className="flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium tracking-[-0.01em] text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)]">{l}</a>)}
+            <Link href={marketingHref("/about")} className="flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium tracking-[-0.01em] text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)]">About</Link>
             <ResourcesMenu />
           </nav>
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
-            
-            <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-accent-strong">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
-            <details className="group relative xl:hidden">
+            {/* Just log in and sign up, kept minimal */}
+            <a href={loginHref} className="inline-flex h-9 items-center rounded-full px-3 text-[13.5px] font-medium tracking-[-0.01em] text-[#3f4350] transition hover:text-[#0c0e14] sm:px-3.5">Log in</a>
+            <a href={appHref("/signup")} className="inline-flex h-9 items-center rounded-full px-3.5 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0c0e14] ring-1 ring-inset ring-black/[.12] transition hover:bg-black/[.03] hover:ring-black/[.2] sm:px-4">Sign up</a>
+            <details className="group relative lg:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
                 <TeamMenuList />
@@ -136,6 +137,7 @@ export default async function Home() {
                 {RESOURCES.map((r) => <a key={r.label} href={r.href()} className="block rounded-xl px-4 py-2.5 text-[15px] font-medium hover:bg-[#f4f2ee]">{r.label}</a>)}
                 <div className="my-1 border-t border-black/[.06]" />
                 <a href={loginHref} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Log in</a>
+                <a href={appHref("/signup")} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[#f4f2ee]">Sign up</a>
               </div>
             </details>
           </div>

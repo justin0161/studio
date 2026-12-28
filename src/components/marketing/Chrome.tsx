@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Menu } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { TEAM_ORDER, teamPageFor, teamPath } from "@/lib/content/ai-team";
@@ -68,16 +68,20 @@ export function TeamMenuList() {
 export function ResourcesMenu({ className = "" }: { className?: string }) {
   return (
     <details name="mk-nav" className={`group relative ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full px-3.5 py-2 transition hover:bg-black/[.05] hover:text-[#0f172a] [&::-webkit-details-marker]:hidden">
-        Resources<ChevronDown className="size-3.5 transition group-open:rotate-180" />
+      <summary className="flex h-8 cursor-pointer list-none items-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium tracking-[-0.01em] text-[#3f4350] transition hover:bg-white hover:text-[#0c0e14] hover:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)] group-open:bg-white group-open:text-[#0c0e14] group-open:shadow-[0_0_0_1px_rgba(12,14,20,.05),0_1px_3px_rgba(12,14,20,.08)] [&::-webkit-details-marker]:hidden">
+        Resources<ChevronDown className="size-3.5 opacity-60 transition group-open:rotate-180" />
       </summary>
-      <div className="absolute start-0 top-11 z-40 w-72 rounded-2xl bg-white p-2 shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
-        {RESOURCES.map((r) => (
-          <a key={r.label} href={r.href()} className="block rounded-xl px-3.5 py-2.5 hover:bg-[#f4f2ee]">
-            <span className="block text-[14.5px] font-semibold text-[#0f172a]">{r.label}</span>
-            <span className="block text-[13px] text-[#64748b]">{r.text}</span>
-          </a>
-        ))}
+      <div className="absolute end-0 top-11 z-40 w-[min(30rem,calc(100vw-2rem))] whitespace-normal rounded-[20px] bg-white p-2 shadow-[0_0_0_1px_rgba(12,14,20,.06),0_24px_48px_-16px_rgba(19,16,41,.28),0_2px_6px_rgba(19,16,41,.05)]">
+        <ul className="grid grid-cols-2 gap-0.5">
+          {RESOURCES.map((r) => (
+            <li key={r.label}>
+              <a href={r.href()} className="group/r block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f5f8]">
+                <span className="flex items-center gap-1 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0c0e14]">{r.label}<ChevronRight className="size-3.5 -translate-x-1 text-[#6c47ff] opacity-0 transition group-hover/r:translate-x-0 group-hover/r:opacity-100" /></span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-[#6b7080]">{r.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </details>
   );
