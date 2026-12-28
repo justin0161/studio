@@ -2,7 +2,16 @@ import { WhatsAppApp } from "./WhatsAppApp";
 import { AnnouncementApp } from "./AnnouncementApp";
 import { QuotesApp } from "./QuotesApp";
 import { PopupsApp, type PopupLead } from "./PopupsApp";
+import type { ChatQuestion } from "./PopupsChat";
 import { normalizePopups } from "@/lib/apps/popups";
+import { defaultChat } from "@/lib/apps/site-chat";
+
+/** Popups settings; a chat that was never set up starts named after the business. */
+function popupsWithChat(raw: unknown, brand: string) {
+  const s = normalizePopups(raw);
+  if (!(raw && typeof raw === "object" && "chat" in raw)) s.chat = defaultChat(brand);
+  return s;
+}
 import { normalizeQuoteSettings } from "@/lib/apps/quotes";
 import type { QuoteRow } from "@/app/actions/quotes";
 import { mailReady } from "@/lib/mail/send";
@@ -128,11 +137,17 @@ export default async function InstalledAppPage({ params }: { params: Promise<Par
       emailReady={mailReady()} origin={await requestOrigin()} business={doc.brand.name || site.name} />;
   }
   if (app.id === "popups") {
-    const { data } = await supabase.from("leads").select("id,name,email,phone,created_at,data").eq("site_id", siteId).eq("data->>source", "popup")
-      .order("created_at", { ascending: false }).limit(500);
-    const leads: PopupLead[] = (data ?? []).map((l) => ({ id: l.id, name: l.name, email: l.email, phone: l.phone, created_at: l.created_at, popup: String((l.data as Record<string, unknown> | null)?.popup ?? "") }));
-    return <PopupsApp {...common} liveUrl={liveUrl} initial={normalizePopups(install.settings)} primary={doc.theme.primary} brand={doc.brand.name || site.name}
-      pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} leads={leads} />;
+    const [{ data }, { data: qs }] = await Promise.all([
+      supabase.from("leads").select("id,name,email,phone,created_at,data").eq("site_id", siteId).in("data->>source", ["popup", "chat"])
+        .order("created_at", { ascending: false }).limit(500),
+      supabase.from("site_chat_questions").select("id,question,answered,created_at").eq("site_id", siteId).order("created_at", { ascending: false }).limit(300),
+    ]);
+    const leads: PopupLead[] = (data ?? []).map((l) => {
+      const d = (l.data as Record<string, unknown> | null) ?? {};
+      return { id: l.id, name: l.name, email: l.email, phone: l.phone, created_at: l.created_at, popup: d.source === "chat" ? "chat" : String(d.popup ?? "") };
+    });
+    return <PopupsApp {...common} liveUrl={liveUrl} initial={popupsWithChat(install.settings, doc.brand.name || site.name)} primary={doc.theme.primary} brand={doc.brand.name || site.name}
+      pages={doc.pages.map((p) => ({ slug: p.slug, title: p.title }))} leads={leads} doc={doc} questions={(qs ?? []) as ChatQuestion[]} />;
   }
   if (app.id === "whatsapp") return <WhatsAppApp {...common} liveUrl={liveUrl} initial={normalizeWhatsApp(install.settings)} />;
   if (app.id === "announcement") {

@@ -93,12 +93,12 @@ export const STAFF: Staff[] = [
   },
 
   {
-    id: "poppy", name: "Poppy", job: "Popups Manager", apps: ["popups"],
-    short: "Popups that win you leads",
+    id: "poppy", name: "Poppy", job: "Popups & Chat Manager", apps: ["popups"],
+    short: "Popups and a website chat",
     lead: "I turn visitors into leads.",
-    intro: "I'm Poppy. I make friendly popups for your website, offers, call-backs and free quotes, and every answer lands in your Enquiries.",
-    chips: ["Make me a popup", "Show my popup leads", "What can you do?"],
-    placeholder: "Make a 10% off popup…",
+    intro: "I'm Poppy. I make friendly popups for your website, and a chat that answers visitors' questions from your website. Anything it can't answer, and every popup reply, lands in your Enquiries.",
+    chips: ["Add a chat to my website", "Make me a popup", "How does the chat work?"],
+    placeholder: "Add a chat to my website…",
   },
   {
     id: "quinn", name: "Quinn", job: "Quotes Manager", apps: ["quotes"],

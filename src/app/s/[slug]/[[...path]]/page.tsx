@@ -9,6 +9,8 @@ import { Tracker } from "@/components/site/Tracker";
 import { SiteApps } from "@/components/site/apps/SiteApps";
 import { AnnouncementBar, WhatsAppButton } from "@/components/site/apps/SiteExtras";
 import { SitePopups } from "@/components/site/apps/Popups";
+import { SiteChat } from "@/components/site/apps/SiteChat";
+import { suggestedQuestions } from "@/lib/apps/site-chat";
 import { announcementShowing } from "@/lib/apps/announcement";
 import { loadAppItems, loadPublicSite, requestOrigin, requestTime, siteBaseUrl, sitePathBase } from "@/lib/apps/public";
 import { buildJsonLd, jsonLdScript, pageUrl, resolvePageMeta } from "@/lib/apps/seo";
@@ -89,12 +91,18 @@ export default async function PublicSite({ params, searchParams }: { params: Pro
   const extraLinks = appLinks(site.apps, site.doc.pages.map((p) => p.slug));
   const basket = site.apps.store ? <ShopBasket slug={site.slug} base={base} store={site.apps.store} /> : null;
   const wa = site.whatsapp?.number ? site.whatsapp : null;
+  const chat = site.popups?.chat.on ? site.popups.chat : null;
   const apps = (pagePath: string) => (
     <>
       {(site.bookings || site.reviews || site.signups) && (
         <SiteApps slug={site.slug} path={pagePath} theme={site.doc.theme} brand={site.doc.brand.name} bookings={site.bookings} reviews={site.reviews} signups={site.signups} />
       )}
       {site.popups && site.popups.popups.some((p) => p.on) && <SitePopups slug={site.slug} path={pagePath} s={site.popups} primary={site.doc.theme.primary} />}
+      {chat && (
+        <SiteChat slug={site.slug} path={pagePath} s={chat} brand={site.doc.brand.name || site.name} logo={site.doc.brand.logoUrl || undefined} primary={site.doc.theme.primary}
+          suggestions={suggestedQuestions(site.doc, chat)} base={base}
+          raise={(wa && wa.side === chat.side ? 1 : 0) + (site.bookings && (site.bookings.position ?? "right") === chat.side ? 1 : 0)} />
+      )}
       {wa && <WhatsAppButton s={wa} stacked={Boolean(site.bookings && (site.bookings.position ?? "right") === wa.side)} />}
     </>
   );

@@ -3,6 +3,7 @@
 // (after a few seconds, part-way down the page, or as someone is about to leave) and sends what
 // people enter to Enquiries, like the contact form. Pure, shared by the server, the owner's
 // screen and the live website.
+import { defaultChat, normalizeChat, type SiteChatSettings } from "./site-chat";
 
 const text = (v: unknown, max: number, d = "") => (typeof v === "string" ? v.trim().slice(0, max) : d);
 const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
@@ -38,7 +39,8 @@ export type Popup = {
   quiet: number;
 };
 
-export type PopupSettings = { popups: Popup[] };
+/** Popups, plus the chat assistant (see site-chat.ts), which lives in the same app. */
+export type PopupSettings = { popups: Popup[]; chat: SiteChatSettings };
 
 export const MAX_POPUPS = 6;
 
@@ -68,7 +70,7 @@ export function popupFromKind(kind: PopupKind, brand = "us", id = newPopupId()):
   }
 }
 
-export const defaultPopups = (brand = "us"): PopupSettings => ({ popups: [popupFromKind("offer", brand, "p1")] });
+export const defaultPopups = (brand = "us"): PopupSettings => ({ popups: [popupFromKind("offer", brand, "p1")], chat: defaultChat(brand) });
 
 export function newPopupId() {
   return `p${Math.random().toString(36).slice(2, 9)}`;
@@ -111,14 +113,14 @@ export function normalizePopups(raw: unknown): PopupSettings {
   // Ids must be unique, so each popup's leads are counted on the right one.
   const seen = new Set<string>();
   for (const p of list) { while (seen.has(p.id)) p.id = `${p.id.slice(0, 10)}x`; seen.add(p.id); }
-  return { popups: list };
+  return { popups: list, chat: normalizeChat(o.chat) };
 }
 
 /** The page a visitor is on, as a slug: "" for the home page. */
 export const pageSlug = (path: string) => path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
 
 /** The popup to show on a page: the first switched-on one meant for it. */
-export function popupFor(s: PopupSettings, path: string): Popup | null {
+export function popupFor(s: Pick<PopupSettings, "popups">, path: string): Popup | null {
   const slug = pageSlug(path);
   return s.popups.find((p) => p.on && (p.pages === "all" || p.pages.only === slug)) ?? null;
 }

@@ -13,6 +13,7 @@ import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeri
 import { Logo } from "@/components/ui";
 import { FinalCta } from "@/components/marketing/HomeSections";
 import { TeamShowcase } from "@/components/marketing/TeamShowcase";
+import { SecuritySection } from "@/components/marketing/SecuritySection";
 import { MotionHero } from "@/components/marketing/MotionHero";
 import { LEARN_ON, ONE_WEBSITE } from "@/lib/features";
 
@@ -36,7 +37,7 @@ const HOME_FAQ: { title: string; items: [string, string][] }[] = [
     ["Will my website work on phones?", "Yes. Every website is designed to look right on phones, tablets and computers."],
     ["Will my website show up on Google?", "Each published website has page titles, descriptions and a sitemap that search engines can read, and the SEO Booster app helps you improve them. No one can guarantee a ranking, but the basics are done for you."],
     ["Can I use my own domain name?", "Every website gets a free address like yourbusiness.caspa.website straight away, and you choose the name. Connecting your own domain is coming soon on paid plans."],
-    ["Is my website secure?", "Yes. Every website on caspa.website is served over HTTPS, and your data is kept private to your account."],
+    ["Is my website secure?", "Yes. Maxxe looks after security for you. Every website is served over HTTPS, there are no plugins for hackers to break in through, forms have spam and bot protection, and we keep everything up to date for every website at once. Your enquiries, bookings and customers are private to your account."],
     ["Who owns the content?", "You do. Your words, images and enquiries belong to you, and you can download a copy of your website and export your enquiries at any time."],
   ] },
   { title: "Bookings and enquiries", items: [
@@ -145,6 +146,7 @@ export default async function Home() {
         slides={hero.map(({ t, word, example }) => ({ word, example, address: `${slug(t.name)}.${SITES_LABEL}` }))}
       />
       <TeamShowcase />
+      <SecuritySection />
 
       {/* ------------------------------------------------------------ pricing */}
       <section id="pricing" className="group/bill bg-[#f0f0f4] py-24 sm:py-32">

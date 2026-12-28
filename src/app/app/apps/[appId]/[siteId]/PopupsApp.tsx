@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Copy, Inbox, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Copy, Inbox, MessageCircle, Plus, Settings2, Trash2 } from "lucide-react";
+import type { SiteDoc } from "@/lib/site/schema";
+import { PopupsChat, type ChatQuestion } from "./PopupsChat";
 import { Card, Input, Label, Select, Textarea } from "@/components/ui";
 import { PopupCard } from "@/components/site/apps/Popups";
 import { MAX_POPUPS, POPUP_KINDS, newPopupId, popupFromKind, reachable, triggerLabel, type Popup, type PopupKind, type PopupSettings } from "@/lib/apps/popups";
 import { cn } from "@/lib/utils";
 import { InstalledApp, SaveBar, Switch, useAppSettings, type TabDef } from "./InstalledApp";
 
-type Tab = "popups" | "leads";
+type Tab = "popups" | "chat" | "leads";
 export type PopupLead = { id: string; name: string | null; email: string | null; phone: string | null; created_at: string; popup: string };
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
@@ -17,7 +19,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric",
 /** Poppy's desk: make popups from ready-made ones, see exactly how they look, and see who answered. */
 export function PopupsApp(props: {
   siteId: string; siteName: string; enabled: boolean; editable: boolean; published: boolean; liveUrl: string; installed: string[];
-  initial: PopupSettings; primary: string; brand: string; pages: { slug: string; title: string }[]; leads: PopupLead[];
+  initial: PopupSettings; primary: string; brand: string; pages: { slug: string; title: string }[]; leads: PopupLead[]; doc: SiteDoc; questions: ChatQuestion[];
 }) {
   const { siteId, editable } = props;
   const s = useAppSettings("popups", siteId, props.initial);
@@ -27,7 +29,7 @@ export function PopupsApp(props: {
   const open = list.find((p) => p.id === openId) ?? null;
   const counts = new Map<string, number>();
   for (const l of props.leads) counts.set(l.popup, (counts.get(l.popup) ?? 0) + 1);
-  const tabs: TabDef<Tab>[] = [{ id: "popups", label: "Popups", icon: Settings2, count: list.length }, { id: "leads", label: "Leads", icon: Inbox, count: props.leads.length }];
+  const tabs: TabDef<Tab>[] = [{ id: "popups", label: "Popups", icon: Settings2, count: list.length }, { id: "chat", label: "Website chat", icon: MessageCircle }, { id: "leads", label: "Leads", icon: Inbox, count: props.leads.length }];
 
   const setList = (popups: Popup[]) => s.patch({ popups });
   const edit = (patch: Partial<Popup>) => open && setList(list.map((p) => (p.id === open.id ? { ...p, ...patch } : p)));
@@ -44,12 +46,15 @@ export function PopupsApp(props: {
     <InstalledApp appId="popups" siteId={siteId} siteName={props.siteName} enabled={props.enabled} editable={editable} published={props.published}
       liveUrl={props.liveUrl} installed={props.installed} tabs={tabs} tab={tab} onTab={setTab} notice={s.notice}
       removeText="Popups stop showing on your website. Leads you already have stay in Enquiries.">
-      {tab === "leads" ? (
+      {tab === "chat" ? (
+        <PopupsChat chat={s.settings.chat} onChange={(chat) => s.patch({ chat })} doc={props.doc} primary={props.primary} brand={props.brand}
+          questions={props.questions} editable={editable} published={props.published} />
+      ) : tab === "leads" ? (
         <Card className="overflow-hidden">
           {props.leads.length === 0 ? (
             <div className="p-10 text-center">
-              <p className="text-[15px] font-semibold">No leads from popups yet</p>
-              <p className="mt-1 text-[13.5px] text-ink-3">When someone answers a popup, they show up here and in Enquiries.</p>
+              <p className="text-[15px] font-semibold">No leads from popups or the chat yet</p>
+              <p className="mt-1 text-[13.5px] text-ink-3">When someone answers a popup or leaves their details in the chat, they show up here and in Enquiries.</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
@@ -60,7 +65,7 @@ export function PopupsApp(props: {
                     <p className="truncate text-[14px] font-medium">{l.name || l.email || l.phone}</p>
                     <p className="truncate text-[12.5px] text-ink-3">{[l.name ? l.email : null, l.phone].filter(Boolean).join(" · ") || " "}</p>
                   </div>
-                  <span className="hidden shrink-0 rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-2 sm:inline">{list.find((p) => p.id === l.popup)?.name ?? "Popup"}</span>
+                  <span className="hidden shrink-0 rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-medium text-ink-2 sm:inline">{l.popup === "chat" ? "Website chat" : list.find((p) => p.id === l.popup)?.name ?? "Popup"}</span>
                   <span className="shrink-0 text-[12px] text-ink-3">{when(l.created_at)}</span>
                 </li>
               ))}
@@ -180,7 +185,7 @@ export function PopupsApp(props: {
           {list.length === 0 && <Card className="p-8 text-center text-[14px] text-ink-3">Pick a ready-made popup above to start.</Card>}
         </fieldset>
       )}
-      {tab === "popups" && <SaveBar dirty={s.dirty} saving={s.saving} onSave={() => s.save()} onReset={s.reset} />}
+      {tab !== "leads" && <SaveBar dirty={s.dirty} saving={s.saving} onSave={() => s.save()} onReset={s.reset} />}
     </InstalledApp>
   );
 }

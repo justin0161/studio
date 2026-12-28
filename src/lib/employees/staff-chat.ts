@@ -5,11 +5,13 @@ import { aiLive } from "@/lib/config";
 import { checkAiAllowed, getAiSettings, LimitError, recordUsage } from "@/lib/ai/service";
 import { claudeChat } from "@/lib/ai/claude";
 import { appById } from "@/lib/apps/catalog";
-import { installApp } from "@/app/actions/apps";
+import { installApp, saveAppSettings } from "@/app/actions/apps";
 import { STAFF, staffForApp, staffHref, type Staff } from "./staff";
 import type { ChatCard } from "./chat";
 import { marketingTurn } from "./marketing-chat";
 import { normalizeDoc } from "@/lib/site/schema";
+import { normalizePopups } from "@/lib/apps/popups";
+import { defaultChat } from "@/lib/apps/site-chat";
 import { factsFromDoc } from "./work";
 import { asksSizes, makePost, wantsSocialDesign } from "@/lib/social/maker";
 import { PLATFORM_NAMES, platformsIn, sizesFor, type SizePlatform } from "@/lib/social/sizes";
@@ -57,6 +59,38 @@ async function switchOn(appId: string, site: { id: string; name: string }): Prom
   return { body: `Done! ${app.name} is switched on for ${site.name}. I've set it up from what your website already says. Open it to check it over or change anything.`, card: { type: "links", links: [openLink(appId, site.id)] } };
 }
 
+const WANTS_CHAT = /\b(chat ?bot|chat ?box|website chat|live chat|chat assistant|chat on (my|the) (website|site)|answers? (customers'?|visitors'?|people'?s?)? ?questions|answer questions|faq bot|ai assistant)\b/;
+
+/** Switches on the website chat (installing Popups first if needed), or explains it if it's on. */
+async function poppyChatTurn(supabase: SupabaseClient, site: { id: string; name: string }, t: string): Promise<StaffReply[]> {
+  const href = `/app/apps/popups/${site.id}`;
+  const card: ChatCard = { type: "links", links: [{ label: "Set up the chat", href }] };
+  const ask = /\b(how|what|does|can|will|explain)\b/.test(t) && !DO_IT.test(t);
+  let { data: row } = await supabase.from("site_apps").select("settings,enabled").eq("site_id", site.id).eq("app_id", "popups").maybeSingle();
+  if (ask) {
+    return [{ body: "I can put a chat on your website that answers visitors' questions for you. It reads every page of your site, plus anything you teach me, and only answers from that. If it doesn't know something, it says so and lets them leave their details, which land in your Enquiries. You can try it out before it goes live.", card }];
+  }
+  if (!row?.enabled) {
+    const r = await installApp("popups", site.id);
+    if (!r.ok) return [{ body: r.error, card: null }];
+    ({ data: row } = await supabase.from("site_apps").select("settings,enabled").eq("site_id", site.id).eq("app_id", "popups").maybeSingle());
+  }
+  const settings = normalizePopups(row?.settings);
+  const was = settings.chat.on;
+  if (!was) {
+    const { data: siteRow } = await supabase.from("sites").select("draft").eq("id", site.id).maybeSingle();
+    const brand = normalizeDoc(siteRow?.draft).brand.name || site.name;
+    const raw = row?.settings && typeof row.settings === "object" && "chat" in (row.settings as object);
+    settings.chat = { ...(raw ? settings.chat : defaultChat(brand)), on: true };
+    const saved = await saveAppSettings("popups", site.id, settings);
+    if (!saved.ok) return [{ body: "I couldn't switch the chat on just now. Open the chat settings and turn it on there.", card }];
+  }
+  return [{
+    body: `${was ? "Your website chat is already on." : "Done! Your website chat is switched on."} It's read your whole website, so it can already answer questions about what you do, your prices and how to reach you.\n\nTo make it even better, add the things your website doesn't say, like parking or how people can pay. Try it out on the same screen. Anything it can't answer comes to your Enquiries.`,
+    card,
+  }];
+}
+
 /** One message to an AI employee, and their replies. Free on every plan, like the apps. */
 export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site: Site, s: StaffLike, text: string, history: { role: "user" | "assistant"; text: string }[]): Promise<StaffReply[]> {
   if (!site) return [{ body: `I work on your website, so let's make that first. Maxxe can build it in about a minute, then come back and I'll get started.`, card: { type: "links", links: [{ label: "Make my website with Maxxe", href: "/app?new=1" }] } }];
@@ -68,6 +102,8 @@ export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site:
     const social = await ziggyTurn(supabase, ctx, site, text);
     if (social) return social;
   }
+  // Poppy also runs the chat assistant on the website.
+  if (s.id === "poppy" && WANTS_CHAT.test(t)) return poppyChatTurn(supabase, site, t);
   const status = await installed(supabase, site.id, s.apps);
   const mine = appsIn(t).filter((a) => s.apps.includes(a));
   const others = appsIn(t).filter((a) => !s.apps.includes(a));

@@ -245,10 +245,23 @@ function Overview({ data, online, goLive, pending, setTab, trend }: { data: Host
 
       {online && <HealthCheck data={data} />}
 
-      <p className="text-[13px] text-ink-3">
-        {`Your website is served over HTTPS and every change is saved, so you can go back to an earlier version any time. `}
-        <button onClick={() => setTab("backups")} className="font-medium text-ink underline-offset-4 hover:underline">See backups</button>
-      </p>
+      <Panel title="Protected by Maxxe" description="We look after your website's security, so you don't have to."
+        action={<span className="inline-flex items-center gap-1.5 rounded-full bg-good-soft px-2.5 py-1 text-[12px] font-semibold text-good"><Lock className="size-3.5" strokeWidth={2.4} />Secure</span>}>
+        <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          {[
+            ["Padlock on every page", "Served over a secure HTTPS connection."],
+            ["No plugins to hack", "Nothing out of date for anyone to break in through."],
+            ["Updates done for you", "We keep security up to date for every website."],
+            ["Spam kept out", "Hidden bot traps and message limits on your forms."],
+          ].map(([t, d]) => (
+            <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-good" strokeWidth={3} /><span><span className="block text-[13.5px] font-semibold">{t}</span><span className="block text-[12.5px] text-ink-3">{d}</span></span></li>
+          ))}
+        </ul>
+        <p className="mt-4 border-t border-line pt-3.5 text-[12.5px] text-ink-3">
+          {`Every change is saved too, so you can go back to an earlier version any time. `}
+          <button onClick={() => setTab("backups")} className="font-medium text-ink underline-offset-4 hover:underline">See backups</button>
+        </p>
+      </Panel>
     </div>
   );
 }

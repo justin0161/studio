@@ -80,7 +80,10 @@ export function SitePopups({ slug, path, s, primary }: { slug: string; path: str
       // Only one popup per visit, across the whole website.
       if (sessionStorage.getItem(`maxxe-popup-${slug}`)) return;
     } catch {}
-    const open = () => { setShow(true); try { sessionStorage.setItem(`maxxe-popup-${slug}`, "1"); } catch {} cleanup(); };
+    const open = () => {
+      // Someone already chatting (or shown a popup in another tab) isn't interrupted.
+      try { if (sessionStorage.getItem(`maxxe-popup-${slug}`)) { cleanup(); return; } } catch {}
+      setShow(true); try { sessionStorage.setItem(`maxxe-popup-${slug}`, "1"); } catch {} cleanup(); };
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (max > 0 && (window.scrollY / max) * 100 >= p.scroll) open();

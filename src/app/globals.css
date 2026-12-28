@@ -396,6 +396,8 @@ body {
 @keyframes a-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes a-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes a-down { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes c-in { 0% { opacity: 0; transform: translateY(10px) scale(.97); } 100% { opacity: 1; transform: none; } }
+@keyframes c-dot { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @keyframes a-pop { 0% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------- the Morgan ghost */
