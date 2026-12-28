@@ -149,8 +149,8 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  /* Inter's modern touches: single-storey a, open digits, straight-sided l. */
-  font-feature-settings: "cv11", "ss01", "cv02", "cv03", "cv04";
+  /* Plus Jakarta Sans sits a touch tight at small sizes, so give it a little air. */
+  letter-spacing: .006em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

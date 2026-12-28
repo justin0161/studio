@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Instrument_Serif, Inter } from "next/font/google";
+import { Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { InlineScript } from "@/i18n/InlineScript";
 import { themeBootScript } from "@/lib/theme";
 
-// Inter: the crisp, modern sans of today's best software, for everything people read and click.
-const geistSans = Inter({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
+// Plus Jakarta Sans: modern and friendly, with rounded, open letters, for everything people read and click.
+const geistSans = Plus_Jakarta_Sans({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap", weight: ["400", "500", "600", "700", "800"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
