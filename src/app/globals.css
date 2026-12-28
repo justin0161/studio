@@ -1196,20 +1196,3 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes led-flow { to { --led-a: 360deg; } }
 @keyframes led-run { to { --led-b: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .led-strip::before, .led-strip::after { animation: none; } }
-
-/* LED outline that traces the letters themselves: a copy of the word sits behind the real one,
-   painted with the flowing colours clipped to the text plus a wide see-through stroke, so only a
-   thin rim shows round each letter. --lt-w is the rim's width. Fades in once the letters land. */
-.led-text {
-  --lt-w: .035em;
-  color: transparent;
-  -webkit-text-stroke: calc(var(--lt-w) * 2) transparent;
-  background:
-    conic-gradient(from var(--led-b) at 50% 50%, transparent 0deg, rgba(255,255,255,.95) 14deg, transparent 34deg, transparent 360deg),
-    conic-gradient(from var(--led-a) at 50% 50%, #6c47ff, #d946ef, #f43f5e, #f59e0b, #10b981, #06b6d4, #6c47ff);
-  -webkit-background-clip: text; background-clip: text;
-  filter: drop-shadow(0 0 .1em rgb(108 71 255 / .35));
-  animation: lt-in .6s ease both, led-flow 6s linear infinite, led-run 2.6s linear infinite;
-}
-@keyframes lt-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .led-text { animation: none; } }
