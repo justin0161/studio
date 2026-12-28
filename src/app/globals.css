@@ -1308,21 +1308,10 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes status-ripple { 0% { transform: scale(.6); opacity: .9 } 70%, 100% { transform: scale(1.9); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .status-chip[data-on] .status-light::after { animation: none; opacity: 0; } }
 
-/* Sidebar colours (SidebarTone). The tints change the sidebar's fill, hover and lines only;
-   cards in it stay white. Midnight turns the whole sidebar dark. In dark mode the app is already
-   dark, so the light tints step aside. */
-:root:not([data-theme="dark"]) .app-ui[data-sb="white"] .app-sb { --bg: #ffffff; --soft: #f3f4f7; }
-:root:not([data-theme="dark"]) .app-ui[data-sb="lilac"] .app-sb { --bg: #f3f0ff; --soft: #e9e3ff; --line: #e3dbff; }
-:root:not([data-theme="dark"]) .app-ui[data-sb="sky"] .app-sb { --bg: #ecf4ff; --soft: #dfeafc; --line: #d7e4f8; }
-:root:not([data-theme="dark"]) .app-ui[data-sb="sage"] .app-sb { --bg: #edf4ef; --soft: #e0ebe3; --line: #d6e4da; }
-:root:not([data-theme="dark"]) .app-ui[data-sb="sand"] .app-sb { --bg: #f7f2e9; --soft: #eee6d7; --line: #e7dcc8; }
-:root:not([data-theme="dark"]) .app-ui[data-sb] .app-sb.bg-panel { background-color: var(--bg); }
-.app-ui[data-sb="midnight"] .app-sb {
-  --bg: #15151c; --panel: #20202a; --soft: #272732; --line: #2c2c37; --line-2: #3a3a46;
-  --ink: #f3f3f6; --ink-2: #c9c9d2; --ink-3: #8e8e9a; --accent: #a691ff; --accent-soft: #2a2350;
-  --on-ink: #0b0d12; --ink-hover: #e4e4ea; color-scheme: dark;
-  background-color: #15151c; color: #f3f3f6;
-}
+/* The sidebar: one calm, cool off-white that sits just behind the white workspace, with a
+   faint violet cast so it belongs with the colour wash at the top of each screen. */
+:root:not([data-theme="dark"]) .app-ui .app-sb { --bg: #f7f7fb; --soft: #eeeef5; --line: #e6e6ef; }
+:root:not([data-theme="dark"]) .app-ui .app-sb.bg-panel { background-color: var(--bg); }
 
 /* Icon tiles: a small raised white tile with a crisp edge and an ink icon, instead of the
    old tinted purple squares. The large one sits beside page titles. */

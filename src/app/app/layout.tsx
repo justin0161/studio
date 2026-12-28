@@ -1,5 +1,4 @@
 import { BRAIN_ON } from "@/lib/features";
-import { isSbTone, type SbTone } from "@/lib/sidebar-tone";
 import { siteHost } from "@/lib/connect";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/app/AppShell";
@@ -40,7 +39,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <PortraitsProvider portraits={portraits}>
     <AppShell
       collapsed={jar.get("sidebar")?.value === "rail"}
-      sbTone={isSbTone(jar.get("sbtone")?.value) ? (jar.get("sbtone")!.value as SbTone) : "mist"}
       user={{ name: ctx.profile.full_name ?? "", photo: ctx.profile.avatar_url, email: ctx.email, isAdmin: ctx.profile.is_admin, isGuest: ctx.isGuest }}
       workspace={{ id: ctx.workspace.id, name: ctx.workspace.name, plan: ctx.plan.name, planId: ctx.plan.id, maxWebsites: ctx.plan.max_websites }}
       unreadLeads={count ?? 0}

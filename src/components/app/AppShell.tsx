@@ -1,7 +1,5 @@
 "use client";
 
-import { SidebarTone } from "@/components/app/SidebarTone";
-import type { SbTone } from "@/lib/sidebar-tone";
 import { NO_WORKSPACES, ONE_WEBSITE } from "@/lib/features";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,7 +35,6 @@ type Props = {
   children: ReactNode;
   collapsed: boolean;
   /** The sidebar colour the person picked. */
-  sbTone?: SbTone;
   user: { name: string; photo?: string | null; email: string; isAdmin: boolean; isGuest: boolean };
   workspace: { id: string; name: string; plan: string; planId: string; maxWebsites: number };
   unreadLeads: number;
@@ -398,7 +395,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="flex h-14 items-center justify-between ps-4 pe-2.5">
         <Link href="/app" onClick={onNavigate} aria-label="Maxxe home" className="rounded-lg"><StudioLockup /></Link>
         <div className="flex items-center">
-        <SidebarTone initial={props.sbTone ?? "mist"} />
         {props.onToggle && (
           <button onClick={props.onToggle} aria-label="Collapse sidebar" data-tip="Collapse sidebar" data-tip-hint={"Ctrl + \\"} data-tip-side="bottom"
             className="flex size-8 items-center justify-center rounded-lg text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -639,7 +635,7 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div data-sb={props.sbTone && props.sbTone !== "mist" ? props.sbTone : undefined} className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <HoverPrefetch />
       <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
