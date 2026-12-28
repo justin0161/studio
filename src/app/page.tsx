@@ -11,7 +11,6 @@ import { createClient } from "@/lib/supabase/server";
 import { ENTERPRISE_HREF, FEATURED_PLAN, PLAN_FOR, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { Logo } from "@/components/ui";
-import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { FinalCta } from "@/components/marketing/HomeSections";
 import { TeamShowcase } from "@/components/marketing/TeamShowcase";
 import { MotionHero } from "@/components/marketing/MotionHero";
@@ -110,12 +109,10 @@ export default async function Home() {
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/[.88] shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_8px_24px_-18px_rgba(19,16,41,.18)] backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home" className="emp-host group -ms-1.5 flex items-center gap-1 rounded-full py-1 pe-2 ps-0.5 transition hover:bg-black/[.03]">
-            {/* Maxxe himself beside the name: floats, blinks, and waves when you hover */}
-            <span className="relative grid size-11 shrink-0 place-items-center sm:size-12">
-              <span aria-hidden className="absolute bottom-1 h-1.5 w-6 rounded-full bg-[#6c47ff]/20 blur-[3px]" />
-              <EmployeeAvatar id="maxxe" className="relative size-11 transition-transform duration-300 group-hover:-rotate-6 sm:size-12" />
-            </span>
+          <Link href={marketingHref("/")} aria-label="Maxxe home" className="-ms-1 flex items-center gap-1.5 rounded-full py-1 pe-2 ps-0.5">
+            {/* Maxxe beside the name: the still picture, no glow or movement */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static render */}
+            <img src="/employees/maxxe.webp" alt="" width={96} height={96} draggable={false} className="size-11 shrink-0 select-none object-contain sm:size-12" />
             <Logo className="text-[17px] sm:text-[19px]" />
           </Link>
           <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
