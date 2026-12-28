@@ -6,11 +6,12 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { BarChart3, Images, LayoutDashboard, LayoutTemplate, Workflow, ChevronDown, LayoutGrid, Inbox, Newspaper, Pencil, Plus, ChevronRight, Crown, Ghost, Globe, GraduationCap, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Shield, Sparkles, StickyNote, UserRound, Users, WandSparkles, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Crown, Home, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, Users, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils";
+import { AccountIc, BlogIc, ChartIc, CrownIc, DashboardIc, EditIc, FlowIc, GhostIc, GlobeIc, HomeIc, InboxIc, LearnIc, MediaIc, NotesIc, PlusIc, SettingsIc, ShieldIc, SitesIc, StudioIc, TeamIc, ThemesIc } from "@/components/app/NavIcons";
 import { FloatingTips } from "@/components/ui/FloatingTips";
 import { appById } from "@/lib/apps/catalog";
 import { type SidebarInstall } from "./SidebarApps";
@@ -64,7 +65,7 @@ type Props = {
   apps: SidebarInstall[];
 };
 
-type Icon = ComponentType<{ className?: string }>;
+type Icon = ComponentType<{ className?: string; strokeWidth?: number; "data-on"?: boolean }>;
 type NavItem = { href: string; label: string; icon: Icon; match: string[]; exclude?: string[]; badge?: number; hint?: string; feature?: boolean };
 
 const under = (path: string, m: string) => (m === "/app" ? path === "/app" : path === m || path.startsWith(m + "/"));
@@ -84,37 +85,37 @@ type Group = { title: string; items: Omit<NavItem, "badge" | "hint">[]; /** Show
  * Your website is underneath, because it's one of the things the team runs for you.
  */
 // The sidebar is mostly the team: everything else (enquiries, calendar, social media, workflows) lives with the teammate who does it.
-const HOME: NavItem = { href: "/app", label: "Home", icon: Home, match: ["/app"] };
+const HOME: NavItem = { href: "/app", label: "Home", icon: HomeIc, match: ["/app"] };
 /** Every website you've made or connected, to open, edit or start another. */
 const WEBSITE_ITEMS: Group["items"] = [
-  { href: "/app/website", label: "Overview", icon: Globe, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
+  { href: "/app/website", label: "Overview", icon: GlobeIc, match: ["/app/website", "/app/connect", "/app/hosting", "/app/domains", "/app/templates"], exclude: ["/app/website/new"] },
   // The blog has its own menu item while the AI team is off, so Apps doesn't light up for it too.
   // The AI employees: each runs one or two of the website's apps (their pages live under /app/apps).
-  { href: "/app/staff", label: "Employees", icon: Users, match: ["/app/staff", "/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
+  { href: "/app/staff", label: "Employees", icon: TeamIc, match: ["/app/staff", "/app/apps"], exclude: TEAM_ON ? [] : ["/app/apps/blog"] },
 ];
 /** The whole team sits behind one menu item; each teammate's page is a click from there. */
 const TEAM_ITEMS: Group["items"] = [
-  { href: "/app/employees", label: "AI team", icon: Users, match: ["/app/employees", "/app/morgan", "/app/leads", "/app/calendar", "/app/workflows", "/app/brain"] },
-  { href: "/app/studio", label: "AI Studio", icon: WandSparkles, match: ["/app/studio"] },
+  { href: "/app/employees", label: "AI team", icon: TeamIc, match: ["/app/employees", "/app/morgan", "/app/leads", "/app/calendar", "/app/workflows", "/app/brain"] },
+  { href: "/app/studio", label: "AI Studio", icon: StudioIc, match: ["/app/studio"] },
 ];
 /** The blog and the enquiries inbox get their own items while there's no AI team to hold them. */
 /** The website on its own, as big as it gets, the way it looks online. */
-const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: Newspaper, match: ["/app/blog", "/app/apps/blog"] };
-const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: Inbox, match: ["/app/leads"] };
-const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: BarChart3, match: ["/app/analytics"] };
-const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: StickyNote, match: ["/app/notes"] };
-const ALL_SITES: NavItem = { href: "/app/sites", label: "All websites", icon: LayoutGrid, match: ["/app/sites"] };
-const THEMES: NavItem = { href: "/app/templates", label: "Themes", icon: LayoutTemplate, match: ["/app/templates"] };
-const MEDIA: NavItem = { href: "/app/media", label: "Media suite", icon: Images, match: ["/app/media"] };
-const WORKFLOWS: NavItem = { href: "/app/workflows", label: "Workflows", icon: Workflow, match: ["/app/workflows"] };
+const BLOG: Group["items"][number] = { href: "/app/blog", label: "Blog", icon: BlogIc, match: ["/app/blog", "/app/apps/blog"] };
+const ENQUIRIES: Group["items"][number] = { href: "/app/leads", label: "Enquiries", icon: InboxIc, match: ["/app/leads"] };
+const VISITORS: Group["items"][number] = { href: "/app/analytics", label: "Visitors", icon: ChartIc, match: ["/app/analytics"] };
+const NOTES: NavItem = { href: "/app/notes", label: "My notes", icon: NotesIc, match: ["/app/notes"] };
+const ALL_SITES: NavItem = { href: "/app/sites", label: "All websites", icon: SitesIc, match: ["/app/sites"] };
+const THEMES: NavItem = { href: "/app/templates", label: "Themes", icon: ThemesIc, match: ["/app/templates"] };
+const MEDIA: NavItem = { href: "/app/media", label: "Media suite", icon: MediaIc, match: ["/app/media"] };
+const WORKFLOWS: NavItem = { href: "/app/workflows", label: "Workflows", icon: FlowIc, match: ["/app/workflows"] };
 /** Everything you set up once and come back to now and then lives under Settings. */
 const SETTINGS_ITEMS: NavItem[] = [
-  { href: "/app/settings", label: "Account", icon: UserRound, match: ["/app/settings"] },
-  { href: "/app/billing", label: "Upgrade & plan", icon: Crown, match: ["/app/billing"] },
+  { href: "/app/settings", label: "Account", icon: AccountIc, match: ["/app/settings"] },
+  { href: "/app/billing", label: "Upgrade & plan", icon: CrownIc, match: ["/app/billing"] },
 ];
-const POINTS: NavItem = { href: "/app/rewards", label: "Maxxe Points", icon: Ghost, match: ["/app/rewards"] };
-const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: GraduationCap, match: ["/app/learn"] };
-const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: Shield, match: ["/admin"] };
+const POINTS: NavItem = { href: "/app/rewards", label: "Maxxe Points", icon: GhostIc, match: ["/app/rewards"] };
+const LEARN: NavItem = { href: "/app/learn", label: "Learn", icon: LearnIc, match: ["/app/learn"] };
+const ADMIN: NavItem = { href: "/admin", label: "Platform admin", icon: ShieldIc, match: ["/admin"] };
 
 type SidebarProps = Props & { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void; onSearch: () => void };
 
@@ -124,8 +125,8 @@ const current = (props: Props) => props.sites.find((x) => x.id === props.current
 function websiteEdit(props: Props): Group["items"] {
   const site = current(props);
   return site
-    ? [{ href: site.host ? `/app/connect/${site.id}` : `/app/edit/${site.id}`, label: site.host ? "Set up your website" : "Edit website", icon: Pencil, match: [] }]
-    : props.canCreate ? [{ href: "/app/website/new", label: "Make my website", icon: Plus, match: ["/app/website/new", "/app/create"] }] : [];
+    ? [{ href: site.host ? `/app/connect/${site.id}` : `/app/edit/${site.id}`, label: site.host ? "Set up your website" : "Edit website", icon: EditIc, match: [] }]
+    : props.canCreate ? [{ href: "/app/website/new", label: "Make my website", icon: PlusIc, match: ["/app/website/new", "/app/create"] }] : [];
 }
 
 function useNav(props: Props) {
@@ -136,16 +137,16 @@ function useNav(props: Props) {
       ? [{ title: "", items: [HOME, ...(!props.sites.length ? [] : [{ ...WEBSITE_ITEMS[0], label: "My website" }]), ...websiteEdit(props), ...(props.sites.length ? [MEDIA] : []), ...(TEAM_ON ? [] : [BLOG, ENQUIRIES]), WEBSITE_ITEMS[1]] }]
       // Several websites: the list first, then the website you're working on, under its own name.
       : [
-        { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: Ghost, feature: true }] },
+        { title: "", items: [{ ...HOME, label: "Chat with Maxxe", icon: GhostIc, feature: true }] },
         // The website you're working on: pick it, then look after it, then grow it.
         ...(current(props)
           ? [
             // The website itself: its home page in the dashboard, the editor, and every website you have.
             { title: "Website", picker: true, items: [
-              { ...WEBSITE_ITEMS[0], label: "Dashboard", icon: LayoutDashboard, match: ["/app/website", "/app/view", "/app/connect"] },
+              { ...WEBSITE_ITEMS[0], label: "Dashboard", icon: DashboardIc, match: ["/app/website", "/app/view", "/app/connect"] },
               ...websiteEdit(props),
               MEDIA,
-              { href: `/app/hosting/${current(props)!.id}`, label: "Domain & hosting", icon: Globe, match: ["/app/hosting", "/app/domains"] },
+              { href: `/app/hosting/${current(props)!.id}`, label: "Domain & hosting", icon: GlobeIc, match: ["/app/hosting", "/app/domains"] },
               THEMES,
             ] },
             { title: "Grow", items: [...(TEAM_ON ? [] : [ENQUIRIES, VISITORS, BLOG, WORKFLOWS]), WEBSITE_ITEMS[1]] },
@@ -190,8 +191,8 @@ function Rail(props: SidebarProps) {
         <Link href={n.href} aria-current={active ? "page" : undefined} aria-label={n.label} data-tip={n.label} data-tip-hint={n.badge ? `${n.badge} new` : undefined}
           onClick={n.feature && !active ? (e) => { e.preventDefault(); openMaxxe(); } : undefined}
           className={cn("group emp-host relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
-            active ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-          {n.feature ? <EmployeeAvatar id="maxxe" className="size-8 transition-transform duration-200 group-hover:scale-110" /> : <I className={cn("size-[19px] transition-transform duration-200", !active && "group-hover:scale-110")} />}
+            active ? "bg-panel text-accent shadow-[0_0_0_1px_rgba(12,14,20,.06),0_1px_3px_rgba(12,14,20,.08)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
+          {n.feature ? <EmployeeAvatar id="maxxe" className="size-8 transition-transform duration-200 group-hover:scale-110" /> : <I className={cn("size-[20px] transition-transform duration-200", !active && "group-hover:scale-110")} data-on={active || undefined} />}
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
         </Link>
       </li>
@@ -214,7 +215,7 @@ function Rail(props: SidebarProps) {
               <li key={n.href} className="group/team relative">
                 <Link href="/app/staff" aria-label="All employees" aria-haspopup="menu" aria-current={path === "/app/staff" || openStaff ? "page" : undefined}
                   className={cn("emp-host flex size-10 items-center justify-center rounded-xl transition", path === "/app/staff" || openStaff ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-                  <Users className="size-[19px]" />
+                  <TeamIc className="size-[20px]" data-on={openStaff || undefined} />
                 </Link>
                 <div className="invisible fixed z-50 -translate-y-[calc(100%-2.75rem)] ps-2 opacity-0 transition duration-150 group-focus-within/team:visible group-focus-within/team:opacity-100 group-hover/team:visible group-hover/team:opacity-100" style={{ insetInlineStart: "3.5rem" }}>
                   <div role="menu" aria-label="Your AI team" className="w-60 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line">
@@ -256,7 +257,7 @@ function Rail(props: SidebarProps) {
         <li className="group/set relative">
           <Link href="/app/settings" aria-label="Settings" aria-current={settingsOn ? "page" : undefined} aria-haspopup="menu"
             className={cn("flex size-10 items-center justify-center rounded-xl transition", settingsOn ? "bg-soft text-ink" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-            <Settings className="size-[18px]" />
+            <SettingsIc className="size-[19px]" />
           </Link>
           <div className="invisible absolute bottom-0 start-full z-50 ps-2 opacity-0 transition duration-150 group-focus-within/set:visible group-focus-within/set:opacity-100 group-hover/set:visible group-hover/set:opacity-100">
             <div role="menu" aria-label="Settings" className="w-52 rounded-xl bg-panel p-1.5 shadow-pop ring-1 ring-line">
@@ -267,7 +268,7 @@ function Rail(props: SidebarProps) {
                 return (
                   <Link key={n.href} role="menuitem" href={n.href} aria-current={active ? "page" : undefined}
                     className={cn("flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition", active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
-                    <I className="size-[15px] text-ink-3" /><span className="flex-1 truncate">{n.label}</span>
+                    <I className={cn("size-[17px]", active ? "text-accent" : "text-ink-3")} data-on={active || undefined} /><span className="flex-1 truncate">{n.label}</span>
                   </Link>
                 );
               })}
@@ -291,10 +292,10 @@ function Rail(props: SidebarProps) {
 /** On phones: the four places people go most, one tap away at the bottom, plus the full menu. */
 function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: number; more: boolean; onMenu: () => void }) {
   const tabs = [
-    { href: "/app/website", label: "Dashboard", icon: LayoutDashboard, on: path === "/app/website" || path === "/app/view" },
+    { href: "/app/website", label: "Dashboard", icon: DashboardIc, on: path === "/app/website" || path === "/app/view" },
     { href: "/app", label: "Maxxe", icon: null, on: path === "/app" },
-    { href: "/app/leads", label: "Enquiries", icon: Inbox, on: path.startsWith("/app/leads"), badge: unread },
-    { href: "/app/staff", label: "Team", icon: Users, on: path.startsWith("/app/staff") || path.startsWith("/app/apps") },
+    { href: "/app/leads", label: "Enquiries", icon: InboxIc, on: path.startsWith("/app/leads"), badge: unread },
+    { href: "/app/staff", label: "Team", icon: TeamIc, on: path.startsWith("/app/staff") || path.startsWith("/app/apps") },
   ];
   return (
     <nav aria-label="Quick menu" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
@@ -304,7 +305,7 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
             <Link href={t.href} aria-current={t.on ? "page" : undefined}
               className={cn("emp-host relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition", t.on ? "text-accent" : "text-ink-3 active:text-ink")}>
               {t.icon ? (
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><t.icon className="size-[19px]" strokeWidth={t.on ? 2.4 : 2} /></span>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><t.icon className="size-[21px]" strokeWidth={t.on ? 2 : 1.75} data-on={t.on || undefined} /></span>
               ) : (
                 <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><EmployeeAvatar id="maxxe" className="size-7" /></span>
               )}
@@ -376,9 +377,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
           className={cn("group relative flex h-9 flex-1 items-center gap-2.5 overflow-hidden rounded-[10px] ps-2 pe-2.5 text-[13.5px] transition-all duration-200",
             active ? "bg-panel font-semibold text-ink shadow-[0_0_0_1px_rgba(12,14,20,.06),0_1px_3px_rgba(12,14,20,.08)] dark:shadow-[0_0_0_1px_rgba(255,255,255,.08)]" : "font-medium text-ink-2 hover:bg-ink/[.04] hover:text-ink")}>
-          <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md transition-colors duration-200",
-            active ? "bg-accent-soft text-accent" : "text-ink-3 group-hover:text-ink-2")}>
-            <I className="size-[15px]" />
+          <span className={cn("flex size-6 shrink-0 items-center justify-center transition-colors duration-200",
+            active ? "text-accent" : "text-ink-3 group-hover:text-ink")}>
+            <I className="size-[18px]" data-on={active || undefined} />
           </span>
           <span className="flex-1 truncate">{n.label}</span>
           {!!n.badge && <span className="min-w-5 rounded-full bg-ink px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-on-ink">{n.badge}</span>}
@@ -449,7 +450,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         {/* Settings opens in place, so the menu above stays short. */}
         <button type="button" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} aria-controls="sidebar-settings"
           className={cn("group flex h-8 w-full items-center gap-2 rounded-lg ps-1.5 pe-2 text-[13.5px] transition", inSettings && !settingsOpen ? "bg-soft font-semibold text-ink" : "font-medium text-ink-2 hover:bg-soft/70 hover:text-ink")}>
-          <span className="flex size-6 shrink-0 items-center justify-center text-ink-3 group-hover:text-ink-2"><Settings className="size-[15px]" /></span>
+          <span className={cn("flex size-6 shrink-0 items-center justify-center", inSettings ? "text-accent" : "text-ink-3 group-hover:text-ink-2")}><SettingsIc className="size-[18px]" data-on={inSettings || undefined} /></span>
           <span className="flex-1 text-start">Settings</span>
           <ChevronDown className={cn("size-4 text-ink-3 transition-transform duration-200", settingsOpen && "rotate-180")} />
         </button>

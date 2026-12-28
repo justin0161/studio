@@ -1196,3 +1196,44 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes led-flow { to { --led-a: 360deg; } }
 @keyframes led-run { to { --led-b: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .led-strip::before, .led-strip::after { animation: none; } }
+
+/* Menu icons (NavIcons.tsx): the soft filled layer is faint, and stronger on the open page. */
+.nav-ic .d { fill: currentColor; stroke: none; opacity: .14; transition: opacity .2s ease; }
+.group:hover .nav-ic .d { opacity: .2; }
+.nav-ic[data-on] .d { opacity: .28; }
+
+/* Buttons across the app: a solid colour with a soft top light, a crisp edge and a small
+   layered shadow, lifting a touch on hover and pressing in on click. Applies to the dark and
+   purple buttons wherever they're written, as well as <Button>. */
+:is(button, a, label, [role="button"]):is(.bg-ink, .bg-accent):not([role="tab"]):not([aria-selected]) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / 0) 60%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .16),
+    inset 0 -1px 0 rgb(0 0 0 / .14),
+    0 1px 2px rgb(12 14 20 / .14),
+    0 4px 12px -6px rgb(12 14 20 / .32);
+  transition-property: color, background-color, box-shadow, transform, opacity;
+  transition-duration: .16s;
+}
+:is(button, a, [role="button"]).bg-accent:not([role="tab"]):not([aria-selected]) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .22),
+    inset 0 -1px 0 rgb(40 10 140 / .25),
+    0 1px 2px rgb(60 30 170 / .2),
+    0 6px 14px -6px rgb(108 71 255 / .55);
+}
+:is(button, a, [role="button"]):is(.bg-ink, .bg-accent):not([role="tab"]):not([aria-selected]):not(:disabled):hover { transform: translateY(-1px); }
+:is(button, a, [role="button"]):is(.bg-ink, .bg-accent):not([role="tab"]):not([aria-selected]):not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: inset 0 1px 2px rgb(0 0 0 / .2); }
+
+/* Light buttons: white with a hairline edge and a soft shadow underneath. */
+.btn-soft {
+  background-color: var(--color-panel);
+  box-shadow: 0 0 0 1px rgb(12 14 20 / .08), 0 1px 2px rgb(12 14 20 / .06), inset 0 -1px 0 rgb(12 14 20 / .04);
+}
+.btn-soft:hover { box-shadow: 0 0 0 1px rgb(12 14 20 / .13), 0 2px 6px -2px rgb(12 14 20 / .12), inset 0 -1px 0 rgb(12 14 20 / .04); }
+[data-theme="dark"] .btn-soft { box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .3); }
+/* The shadows above replace Tailwind focus rings on these buttons, so show an outline instead. */
+:is(button, a, [role="button"]):is(.bg-ink, .bg-accent):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a, [role="button"]):is(.bg-ink, .bg-accent):hover, :is(button, a, [role="button"]):is(.bg-ink, .bg-accent):active { transform: none !important; }
+}

@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ENTERPRISE_HREF, FEATURED_PLAN, PLAN_FOR, freeMonths, planFeatures } from "@/lib/pricing";
 import { BillingPeriodSwitch, PlanPrice } from "@/components/pricing/BillingPeriod";
 import { Logo } from "@/components/ui";
+import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { FinalCta } from "@/components/marketing/HomeSections";
 import { TeamShowcase } from "@/components/marketing/TeamShowcase";
 import { MotionHero } from "@/components/marketing/MotionHero";
@@ -107,9 +108,16 @@ export default async function Home() {
       {/* Light or dark, as the visitor chose (or as their device is set), before anything paints */}
       <VisitBeacon />
       {/* ------------------------------------------------------------ header */}
-      <header className="sticky top-0 z-30 bg-[#f7f7f8]/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/[.88] shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_8px_24px_-18px_rgba(19,16,41,.18)] backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo className="text-[17px] sm:text-[19px]" /></Link>
+          <Link href={marketingHref("/")} aria-label="Maxxe home" className="emp-host group -ms-1.5 flex items-center gap-1 rounded-full py-1 pe-2 ps-0.5 transition hover:bg-black/[.03]">
+            {/* Maxxe himself beside the name: floats, blinks, and waves when you hover */}
+            <span className="relative grid size-11 shrink-0 place-items-center sm:size-12">
+              <span aria-hidden className="absolute bottom-1 h-1.5 w-6 rounded-full bg-[#6c47ff]/20 blur-[3px]" />
+              <EmployeeAvatar id="maxxe" className="relative size-11 transition-transform duration-300 group-hover:-rotate-6 sm:size-12" />
+            </span>
+            <Logo className="text-[17px] sm:text-[19px]" />
+          </Link>
           <nav className="hidden items-center gap-0 2xl:gap-0.5 whitespace-nowrap text-[14px] 2xl:text-[14.5px] text-[#475569] xl:flex">
             <TeamMenu align="start" />
             {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-full px-3 py-2 transition 2xl:px-3.5 hover:bg-black/[.05] hover:text-[#0f172a]">{l}</a>)}
@@ -119,7 +127,7 @@ export default async function Home() {
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             
             <a href={loginHref} className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-[#475569] hover:text-[#0f172a] sm:inline-flex">Log in</a>
-            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#6c47ff] px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-[#5a35e8]">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
+            <a href={startHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 sm:px-5 text-sm font-semibold text-white transition hover:bg-accent-strong">Start free<ArrowRight className="hidden size-3.5 sm:block" /></a>
             <details className="group relative xl:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">
