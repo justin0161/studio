@@ -36,7 +36,7 @@ export function WebsiteTabs({ path, edit }: { path: string; edit: { label: strin
   const on = (t: Tab) => path === t.href || (!!t.under && path.startsWith(t.href + "/"));
   return (
     <nav aria-label="Your website" className="mb-6 flex items-center gap-2 rounded-full bg-panel p-1.5 shadow-card ring-1 ring-line">
-      <Link href="/app/website" aria-label="Maxxe, your web designer" className="hidden shrink-0 ps-1 sm:block"><EmployeeAvatar id="maxxe" still className="size-10" /></Link>
+      <Link href="/app/website" aria-label="Maxxe, your web designer" className="hidden shrink-0 ps-1 sm:block"><EmployeeAvatar id="maxxe" still className="size-11" /></Link>
       <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,#000_88%,transparent)] [scrollbar-width:none] sm:[mask-image:none]">
         {tabs.map((t) => {
           const active = on(t);

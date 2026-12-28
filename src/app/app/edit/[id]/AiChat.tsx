@@ -134,8 +134,8 @@ const PAGE_IDEAS: { text: string; icon: typeof Sparkles }[] = [
 function Avatar({ busy, size = "md" }: { busy?: boolean; size?: "sm" | "md" }) {
   return (
     // Maxxe, the web designer, makes the changes.
-    <span className={cn("relative flex shrink-0 items-center justify-center bg-gradient-to-br from-[#eff5ff] to-[#e6dfff] ring-1 ring-inset ring-[#6c47ff]/20", size === "md" ? "size-14 rounded-[18px]" : "size-8 rounded-[11px]")}>
-      <EmployeeAvatar id="maxxe" mood={busy ? "happy" : "idle"} still={size === "sm"} className={size === "md" ? "size-[3.25rem]" : "size-[28px]"} />
+    <span className={cn("relative flex shrink-0 items-center justify-center bg-gradient-to-br from-[#eff5ff] to-[#e6dfff] ring-1 ring-inset ring-[#6c47ff]/20", size === "md" ? "size-16 rounded-[20px]" : "size-9 rounded-[12px]")}>
+      <EmployeeAvatar id="maxxe" mood={busy ? "happy" : "idle"} still={size === "sm"} className={size === "md" ? "size-[3.75rem]" : "size-8"} />
     </span>
   );
 }

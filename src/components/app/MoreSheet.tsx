@@ -55,7 +55,7 @@ export function MoreSheet({ open, path, working, onClose, onMenu }: { open: bool
                 <Link href={staffHref(s.id)} onClick={onClose} tabIndex={open ? 0 : -1} aria-current={active ? "page" : undefined}
                   className={cn("emp-host relative flex flex-col items-center rounded-2xl px-1 pb-2.5 pt-2 text-center transition active:scale-[.97]", active ? "ring-2 ring-accent/40" : "ring-1 ring-line")}
                   style={{ background: c ? `linear-gradient(170deg, ${c.soft}, transparent 85%)` : undefined }}>
-                  <EmployeeAvatar id={s.id} still className="size-16" />
+                  <EmployeeAvatar id={s.id} still className="size-20" />
                   <span className="mt-1 text-[13.5px] font-semibold leading-tight text-ink">{s.name}</span>
                   <span className="mt-0.5 line-clamp-1 text-[11px] font-medium leading-tight" style={{ color: c?.rim }}>{s.job}</span>
                   {on && <span aria-label="Working" className="absolute end-2 top-2 size-2 rounded-full bg-[#10b981] ring-2 ring-panel" />}

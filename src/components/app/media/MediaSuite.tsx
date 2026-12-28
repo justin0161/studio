@@ -284,7 +284,7 @@ function AskMaxxe({ onSend, photo }: { onSend: (text: string) => void; photo: bo
   const [v, setV] = useState("");
   return (
     <div className="mt-5 rounded-2xl bg-soft/70 p-3 ring-1 ring-inset ring-line">
-      <p className="flex items-center gap-2 text-[13px] font-semibold"><EmployeeAvatar id="maxxe" still className="size-9" />Ask Maxxe to use it</p>
+      <p className="flex items-center gap-2 text-[13px] font-semibold"><EmployeeAvatar id="maxxe" still className="size-10" />Ask Maxxe to use it</p>
       {photo && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ASKS.map((a) => <button key={a.label} type="button" onClick={() => onSend(a.text)} className="rounded-full bg-panel px-2.5 py-1 text-[12px] font-semibold text-ink-2 shadow-card transition hover:text-accent">{a.label}</button>)}

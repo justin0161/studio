@@ -336,7 +336,7 @@ export function SocialStudio(props: Props) {
       <section className="relative overflow-hidden rounded-[28px] px-4 py-5 ring-1 ring-line sm:px-6" style={{ background: `radial-gradient(120% 160% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 62%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 size-72 rounded-full blur-3xl" style={{ background: `${e.colors.from}2e` }} />
         <div className="relative flex items-start gap-3 sm:gap-5">
-          {!props.embedded && <EmployeeAvatar id={e.member} mood={busy ? "working" : made ? "happy" : "idle"} className="size-20 shrink-0 sm:size-28" />}
+          {!props.embedded && <EmployeeAvatar id={e.member} mood={busy ? "working" : made ? "happy" : "idle"} className="size-24 shrink-0 sm:size-32" />}
           <div className="min-w-0 flex-1">
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
@@ -585,7 +585,7 @@ export function SocialStudio(props: Props) {
             {canChat && selRow.id && (
               <button type="button" onClick={() => chatAbout?.({ row: selRow, piece: selPiece, index: selIndex, date: pieceDate(selRow.base, selPiece.day) })}
                 className="mx-4 mb-3 flex w-[calc(100%-2rem)] items-center gap-3 rounded-2xl p-2.5 pe-4 text-start ring-1 ring-line transition hover:bg-soft/60" style={{ background: e.colors.soft }}>
-                <EmployeeAvatar id="ziggy" className="size-14" />
+                <EmployeeAvatar id="ziggy" className="size-16" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-semibold">Chat with Ziggy about this post</span>
                   <span className="block text-[12.5px] text-ink-3">Tell me what to change and I&apos;ll do it.</span>

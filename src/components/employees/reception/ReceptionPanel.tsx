@@ -232,7 +232,7 @@ function Connections({ e }: { e: Employee }) {
   return (
     <Panel className="p-5">
       <div className="flex items-start gap-3">
-        <EmployeeAvatar id="dot" still className="size-14" />
+        <EmployeeAvatar id="dot" still className="size-16" />
         <div>
           <p className="text-[16px] font-semibold">Coming soon: Dot on your phone line</p>
           <p className="mt-0.5 text-[13.5px] leading-snug text-ink-3">Dot can&apos;t answer your phone or send texts yet. For now she drafts every reply here and in the team chat, and you send it from your own phone.</p>

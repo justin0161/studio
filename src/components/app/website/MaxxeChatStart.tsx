@@ -73,7 +73,7 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
     <section aria-label="Chat with Maxxe" className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-panel shadow-[0_40px_90px_-40px_rgba(30,64,175,.55)] ring-1 ring-line">
       {/* Who you're talking to */}
       <header className="flex items-center gap-3 border-b border-line bg-[linear-gradient(180deg,#eff5ff,transparent)] px-5 py-3.5 dark:bg-[linear-gradient(180deg,rgba(108,71,255,.18),transparent)]">
-        <EmployeeAvatar id="maxxe" mood="happy" className="size-14 shrink-0" />
+        <EmployeeAvatar id="maxxe" mood="happy" className="size-16 shrink-0" />
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-tight">Maxxe</p>
           <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-3"><span className="size-1.5 rounded-full bg-good" />Your web designer</p>
@@ -86,7 +86,7 @@ export function MaxxeChatStart({ firstName, disabled }: { firstName: string; dis
           const first = i === 0 || msgs[i - 1].from !== m.from;
           return m.from === "maxxe" ? (
             <div key={i} className="flex items-end gap-2 animate-fade-up">
-              <span className="w-7 shrink-0">{first && <EmployeeAvatar id="maxxe" className="size-9" />}</span>
+              <span className="w-7 shrink-0">{first && <EmployeeAvatar id="maxxe" className="size-10" />}</span>
               <p className="max-w-[85%] rounded-[20px] rounded-bl-md bg-soft px-4 py-2.5 text-[14.5px] leading-relaxed text-ink">{m.text}</p>
             </div>
           ) : (

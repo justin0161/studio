@@ -78,7 +78,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
 
         {/* Morgan asks */}
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <EmployeeAvatar id="maxxe" mood={reply ? "happy" : "idle"} className="size-28 sm:size-36" />
+          <EmployeeAvatar id="maxxe" mood={reply ? "happy" : "idle"} className="size-32 sm:size-40" />
           <p className="mt-1 text-[12.5px] font-medium text-ink-3">Maxxe</p>
           <div className="relative mt-3 rounded-2xl bg-panel px-5 py-3.5 shadow-card ring-1 ring-inset ring-line/60">
             <span aria-hidden className="absolute -top-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-panel ring-1 ring-line/60 [clip-path:polygon(0_0,100%_0,0_100%)] rtl:translate-x-1/2" />
@@ -162,7 +162,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
         {/* The team that's waiting to start */}
         {TEAM_ON && <Link href="/app/employees" className="group mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-3 rounded-2xl bg-panel/70 px-4 py-2.5 ring-1 ring-inset ring-line/50 transition hover:ring-accent/40">
           <span className="flex -space-x-2">
-            {TEAM.map((m) => <EmployeeAvatar key={m.id} id={m.id} still className="size-11 rounded-full bg-panel ring-2 ring-panel" />)}
+            {TEAM.map((m) => <EmployeeAvatar key={m.id} id={m.id} still className="size-12 rounded-full bg-panel ring-2 ring-panel" />)}
           </span>
           <span className="text-[13px] font-medium text-ink-2 group-hover:text-ink">Meet your AI team</span>
           <ArrowRight className="size-4 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-accent" />

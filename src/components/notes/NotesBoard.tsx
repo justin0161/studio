@@ -282,7 +282,7 @@ function AskMorgan({ notes, onFound }: { notes: PersonalNote[]; onFound: (ids: s
     <section aria-label="Ask Maxxe about your notes" className="relative mb-5 overflow-hidden rounded-[22px] bg-panel p-4 shadow-card ring-1 ring-inset ring-line sm:p-5">
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex items-center gap-3 sm:block">
-          <EmployeeAvatar id="maxxe" mood={answer?.hits.length ? "happy" : "idle"} className="size-16 shrink-0 sm:size-24" />
+          <EmployeeAvatar id="maxxe" mood={answer?.hits.length ? "happy" : "idle"} className="size-20 shrink-0 sm:size-28" />
           <p className="text-[12.5px] font-medium text-ink-3 sm:hidden">Maxxe</p>
         </div>
         <div className="min-w-0 flex-1">

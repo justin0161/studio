@@ -424,7 +424,7 @@ function DotKnows({ changes, weekly }: { changes: string[]; weekly: DayHours[] }
   return (
     <Card className="p-5">
       <div className="flex items-start gap-3">
-        <EmployeeAvatar id="dot" className="w-[4.5rem]" />
+        <EmployeeAvatar id="dot" className="w-20" />
         <div className="min-w-0">
           <p className="text-[15px] font-semibold">What Dot knows</p>
           <p className="text-[12.5px] text-ink-3">She reads this before every reply, so she never offers a day you&apos;re closed.</p>

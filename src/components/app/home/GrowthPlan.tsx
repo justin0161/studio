@@ -77,7 +77,7 @@ function Step({ n, s, open, isNext, onToggle, siteId, canEdit, connectHref }: {
           s.done ? "bg-[#10b981] text-white" : isNext ? "bg-accent text-white" : "bg-soft text-ink-3 ring-1 ring-line")}>
           {s.done ? <Check className="size-4" strokeWidth={3} /> : n}
         </span>
-        <span className="emp-host relative shrink-0"><EmployeeAvatar id={s.who} still className="size-11" /></span>
+        <span className="emp-host relative shrink-0"><EmployeeAvatar id={s.who} still className="size-12" /></span>
         <span className="min-w-0 flex-1">
           <span className={cn("block text-[15px] font-semibold leading-snug", s.done && "text-ink-2")}>{s.title}</span>
           <span className="block truncate text-[12.5px] text-ink-3">{s.done ? `${name} · ${s.result ?? "Working"}` : `${name} does this`}</span>

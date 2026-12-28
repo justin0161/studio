@@ -70,7 +70,7 @@ export function StudioHub({ mediaReady }: { mediaReady: boolean }) {
                     <span className="mt-3 text-[14.5px] font-semibold leading-snug">{t.name}</span>
                     <span className="mt-0.5 line-clamp-2 flex-1 text-[12.5px] text-ink-3">{t.short}</span>
                     <span className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-ink-3">
-                      <EmployeeAvatar id={t.member} still className="size-8" />{m.name}
+                      <EmployeeAvatar id={t.member} still className="size-9" />{m.name}
                     </span>
                     <ArrowUpRight className="absolute bottom-4 end-4 size-4 text-ink-3 opacity-0 transition group-hover:opacity-100" />
                   </Link>

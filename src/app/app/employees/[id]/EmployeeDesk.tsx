@@ -166,7 +166,7 @@ export function EmployeeDesk(props: Props) {
       <section className="relative overflow-hidden rounded-[28px] p-5 ring-1 ring-line sm:p-7" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 60%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full blur-3xl" style={{ background: `${e.colors.from}33` }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex shrink-0 justify-center"><EmployeeAvatar id={e.member} mood={mood} className="size-40 sm:size-44" /></div>
+          <div className="flex shrink-0 justify-center"><EmployeeAvatar id={e.member} mood={mood} className="size-44 sm:size-48" /></div>
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold uppercase tracking-[0.1em]" style={{ color: e.colors.rim }}>{e.role}</p>
             <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em]">{e.name}</h1>
@@ -547,7 +547,7 @@ function HistoryList({ e, rows, canEdit, sites, onDismiss }: { e: Employee; rows
   const [open, setOpen] = useState<string | null>(rows[0]?.id ?? null);
   if (!rows.length) return (
     <Panel className="p-8 text-center">
-      <EmployeeAvatar id={e.member} className="mx-auto size-24" />
+      <EmployeeAvatar id={e.member} className="mx-auto size-28" />
       <p className="mt-2 text-[15px] font-semibold">Nothing here yet</p>
       <p className="mt-1 text-[13.5px] text-ink-3">Everything I write for you is kept here, so you can come back to it any time.</p>
     </Panel>

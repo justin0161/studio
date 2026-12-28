@@ -17,7 +17,7 @@ export function AskMorganBar({ suggestions = [], className }: { suggestions?: st
     <div className={cn("flex flex-col gap-2.5", className)}>
       <form onSubmit={(e) => { e.preventDefault(); ask(q); }}
         className="flex items-center gap-2 rounded-2xl bg-soft p-1.5 ring-1 ring-inset ring-line/70 transition focus-within:bg-panel focus-within:ring-2 focus-within:ring-accent">
-        <EmployeeAvatar id="maxxe" still className="ms-1 size-10 shrink-0" />
+        <EmployeeAvatar id="maxxe" still className="ms-1 size-11 shrink-0" />
         <label htmlFor="ask-morgan" className="sr-only">Ask Morgan anything</label>
         <input id="ask-morgan" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500} autoComplete="off"
           placeholder="Ask Morgan anything…"

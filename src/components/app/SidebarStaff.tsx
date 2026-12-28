@@ -31,7 +31,7 @@ export function SidebarStaffList({ path, working, onNavigate }: { path: string; 
             <Link href={staffHref(s.id)} onClick={onNavigate} aria-current={active ? "page" : undefined} title={`${s.name}, ${s.job}`}
               className={cn("emp-host group relative flex h-9 items-center gap-2 rounded-lg ps-1 pe-2 text-[13px] transition-all",
                 active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
-              <EmployeeAvatar id={s.id} still className="size-9" />
+              <EmployeeAvatar id={s.id} still className="size-10" />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate">{s.name}</span>
                 <span className="block truncate text-[11px] font-normal text-ink-3">{s.job}</span>
@@ -74,7 +74,7 @@ export function TeamPicker({ path, working, onMaxxe, onNavigate }: { path: strin
           <ul className="max-h-[min(60vh,440px)] space-y-0.5 overflow-y-auto p-1.5 pt-0 [scrollbar-width:thin]">
             <li>
               <button type="button" onClick={() => { done(); onMaxxe(); }} className={cn(item, "w-full")}>
-                <EmployeeAvatar id="maxxe" still className="size-10" />
+                <EmployeeAvatar id="maxxe" still className="size-11" />
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-[13px] font-semibold text-ink">Maxxe</span>
                   <span className="block truncate text-[11.5px] text-ink-3">Web Designer · ask anything</span>
@@ -85,7 +85,7 @@ export function TeamPicker({ path, working, onMaxxe, onNavigate }: { path: strin
             {STAFF.map((s) => (
               <li key={s.id}>
                 <Link href={staffHref(s.id)} onClick={done} aria-current={current?.id === s.id ? "page" : undefined} className={cn(item, current?.id === s.id && "bg-soft")}>
-                  <EmployeeAvatar id={s.id} still className="size-10" />
+                  <EmployeeAvatar id={s.id} still className="size-11" />
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-[13px] font-semibold text-ink">{s.name}</span>
                     <span className="block truncate text-[11.5px] text-ink-3">{s.job}</span>
@@ -106,7 +106,7 @@ export function TeamPicker({ path, working, onMaxxe, onNavigate }: { path: strin
         <span className="flex shrink-0 -space-x-2.5">
           {faces.map((id, i) => (
             <span key={id} className="grid size-8 place-items-center rounded-full bg-soft ring-2 ring-panel" style={{ zIndex: faces.length - i }}>
-              <EmployeeAvatar id={id} still className="size-9" />
+              <EmployeeAvatar id={id} still className="size-10" />
             </span>
           ))}
         </span>
