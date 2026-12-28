@@ -295,7 +295,7 @@ export default async function AboutPage() {
       <section className="py-24 sm:py-32">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="max-w-2xl">
-            <p className={eyebrow}>What Morgan stands for</p>
+            <p className={eyebrow}>What Maxxe stands for</p>
             <h2 className={h2}>Six promises I built it around.</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-2">Every part of Maxxe gets checked against these. If something doesn&apos;t make building or running your website easier, it doesn&apos;t belong.</p>
           </div>

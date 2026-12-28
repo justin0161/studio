@@ -1,9 +1,10 @@
+import { SitesIc } from "@/components/app/NavIcons";
 import { redirect } from "next/navigation";
 import { CONNECT_ON, ONE_WEBSITE } from "@/lib/features";
 import { leaveIfHasWebsite } from "@/lib/one-website";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, LayoutGrid, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Eye, FileText, Globe, Inbox, Link2, Pencil, Plus, Sparkles, Users } from "lucide-react";
 import { SiteActions, type SiteRow } from "@/components/app/SiteActions";
 import { canManage, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -66,8 +67,8 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<LayoutGrid />} title="All websites"
-        description={`${liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."} Each website has its own dashboard, blog, enquiries and apps. Open one to work on it.`}
+      <PageHeader icon={<SitesIc />} title="All websites"
+        description={`${liveCount > 0 ? (counts.all === 1 ? "Your website is live." : `${liveCount} of ${counts.all} websites are live.`) : "Nothing is live yet."} Each website has its own dashboard, enquiries and employees. Open one to work on it.`}
         actions={<>
           {CONNECT_ON && <ButtonLink href="/app/connect" variant="secondary" size="sm" className="h-9 px-3.5"><Link2 className="size-4" />Connect a website</ButtonLink>}
           <ButtonLink href="/app/website/new" size="sm" className="h-10 px-4"><Plus className="size-4" strokeWidth={2.5} />New website</ButtonLink>
@@ -116,7 +117,7 @@ export default async function AllWebsites({ searchParams }: { searchParams: Prom
                 </div>
                 {ext
                   ? <div className="flex aspect-[1/0.56] flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#f6f5ff,#fff)] px-4 text-center dark:bg-none">
-                      <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
+                      <span className="flex size-11 items-center justify-center rounded-2xl ic-tile"><Link2 className="size-5" /></span>
                       <span className="max-w-full truncate text-[14px] font-semibold">{siteHost(ext)}</span>
                       <span className="text-[12px] text-ink-3">Your own website, connected to Maxxe</span>
                     </div>

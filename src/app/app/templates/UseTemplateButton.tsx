@@ -54,7 +54,7 @@ export function UseTemplateButton({ templateId, templateName, workspaceId, size 
             {error && <p role="alert" className="mt-4 text-[13px] text-bad">{error}</p>}
             <div className="mt-6 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" disabled={pending} onClick={() => create({ name: "", logo: "" })} className="text-[14px] font-medium text-ink-3 hover:text-ink">Skip, keep the sample name</button>
-              <Button type="submit" size="lg" variant="accent" disabled={pending}>
+              <Button type="submit" size="lg" variant="primary" disabled={pending}>
                 {pending ? <><Loader2 className="size-4 animate-spin" />Creating…</> : <><Sparkles className="size-4" />Create my website</>}
               </Button>
             </div>

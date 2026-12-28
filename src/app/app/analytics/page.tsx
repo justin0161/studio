@@ -1,6 +1,7 @@
+import { ChartIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Eye, Globe, Info, Mail, Monitor, Search, Share2, Smartphone, Tablet, Users } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Eye, Globe, Info, Mail, Monitor, Search, Share2, Smartphone, Tablet, Users } from "lucide-react";
 import { getContext } from "@/lib/data";
 import { getCurrentSite } from "@/lib/current-site";
 import { createClient } from "@/lib/supabase/server";
@@ -92,7 +93,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const header = (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-center gap-3.5 sm:gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-accent-soft to-accent-soft/40 text-accent shadow-[inset_0_0_0_1px_rgba(108,71,255,.12)] sm:size-12"><BarChart3 className="size-5 sm:size-[22px]" /></span>
+        <span className="ic-tile ic-tile-lg flex size-11 shrink-0 items-center justify-center rounded-2xl sm:size-12"><ChartIc className="size-[22px] sm:size-6" /></span>
         <div>
           <h1 className="text-[1.5rem] font-bold leading-tight tracking-[-0.025em] sm:text-[1.85rem]">Visitors</h1>
           <p className="mt-1 text-[14px] text-ink-3 sm:text-[15px]">{site ? `Who visits ${site.name}, and how they find it.` : "Who visits your website, and how they find it."}</p>
@@ -148,7 +149,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       <div className="animate-fade-up">
         {header}
         <div className="rounded-2xl bg-panel px-6 py-14 text-center shadow-card">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Users className="size-5" /></span>
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl ic-tile"><Users className="size-5" /></span>
           <p className="mt-4 text-[16px] font-semibold">{live ? `No visitors in the last ${days} days yet` : site.external ? `Add the install code to ${siteHost(site.external)}` : "Your website isn't live yet"}</p>
           <p className="mx-auto mt-1.5 max-w-md text-[14px] text-ink-3">
             {live ? "Share your link on social media, in emails and on Google so people can find you. Visits show up here within a minute." : site.external ? "Once the code is on your website, every visit is counted here, without cookies, so you don't need a cookie banner." : "Publish it and every visit will be counted here, without cookies, so you don't need a cookie banner."}

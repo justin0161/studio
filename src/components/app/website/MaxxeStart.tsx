@@ -34,10 +34,9 @@ export function MaxxeStart({ firstName, canCreate, manual }: { firstName: string
       </>}
       {/* 1. Ask Maxxe: the main way, big and first, with the box right here */}
       {manual && (
-        <section aria-labelledby="start-maxxe" className="emp-host relative mt-7 overflow-hidden rounded-[30px] bg-[linear-gradient(135deg,#5a35e8,#6c47ff_48%,#6366f1)] p-6 text-white shadow-[0_30px_60px_-28px_rgba(108,71,255,.75)] sm:p-9 lg:p-11">
+        <section aria-labelledby="start-maxxe" className="emp-host relative mt-7 overflow-hidden rounded-[30px] bg-[#5b3cf0] p-6 text-white shadow-[0_24px_48px_-30px_rgba(60,30,180,.6)] sm:p-9 lg:p-11">
           <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-white/10" />
           <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-white/[.06]" />
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_left,#000,transparent_55%)]" />
           <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
             <div className="min-w-0">
               <span className="flex flex-wrap items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[.08em]">

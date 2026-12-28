@@ -11,7 +11,7 @@ import { addDomain, deleteSite, publishSite, removeDomain, renameSite, restoreVe
 import { PublishAddressDialog, SiteNameField, useSiteNameCheck } from "@/components/app/SiteAddress";
 import { HandoverPanel, type PendingHandover } from "./HandoverPanel";
 import { changeSlug, checkDomainDns, checkHealth, deleteSiteFile, getBackup, listSiteFiles, type DnsRecordCheck, type HealthRow, type SiteFile } from "@/app/actions/hosting";
-import { SITES, siteHref, siteUrl } from "@/lib/domains";
+import { siteHref, siteUrl } from "@/lib/domains";
 
 type Tab = "overview" | "domains" | "files" | "backups" | "handover" | "settings";
 
@@ -540,7 +540,7 @@ function Backups({ data }: { data: HostingData }) {
         <ul className="divide-y divide-line rounded-2xl border border-line">
           {data.versions.map((v, i) => (
             <li key={v.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span className={cn("flex size-9 items-center justify-center rounded-xl", v.kind === "publish" ? "bg-good-soft text-good" : v.kind === "ai" || v.kind === "generate" ? "bg-accent-soft text-accent" : "bg-soft text-ink-2")}>
+              <span className={cn("flex size-9 items-center justify-center rounded-xl", v.kind === "publish" ? "bg-good-soft text-good" : v.kind === "ai" || v.kind === "generate" ? "ic-tile" : "bg-soft text-ink-2")}>
                 {v.kind === "publish" ? <Rocket className="size-4" /> : v.kind === "restore" ? <RotateCcw className="size-4" /> : v.kind === "ai" || v.kind === "generate" ? <Zap className="size-4" /> : <History className="size-4" />}
               </span>
               <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-medium">{versionLabel(v)}{i === 0 && <span className="ms-2 rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-ink-3">Latest</span>}</p><p className="text-[12.5px] text-ink-3">{formatDateTime(v.created_at)} · {timeAgo(v.created_at)}</p></div>

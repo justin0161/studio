@@ -119,7 +119,7 @@ export default async function Home() {
           <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
             {/* Just log in and sign up, kept minimal */}
             <a href={loginHref} className="mnav !px-3 sm:!px-3.5">Log in</a>
-            <a href={appHref("/signup")} className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-white sm:px-5">Sign up</a>
+            <a href={appHref("/signup")} className="mnav !font-semibold !text-ink">Sign up</a>
             <details className="group relative lg:hidden">
               <summary aria-label="Menu" className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full text-[#0f172a] hover:bg-black/[.05] [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
               <div className="absolute end-0 top-12 max-h-[80vh] w-72 overflow-y-auto rounded-2xl bg-white p-2 text-[#0f172a] shadow-[0_24px_60px_-20px_rgba(19,16,41,.35),0_0_0_1px_rgba(19,16,41,.06)]">

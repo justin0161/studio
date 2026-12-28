@@ -113,7 +113,7 @@ function List({ rows, tz, busy, editable, onStatus, empty }: { rows: BookingRow[
                   <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", BOOKING_STATUS[b.status].tone)}>{BOOKING_STATUS[b.status].label}</span>
                   {editable && (busy === b.id ? <Loader2 className="ms-2 size-4 animate-spin text-ink-3" /> : (
                     <>
-                      {b.status === "pending" && <Button size="sm" variant="accent" onClick={() => onStatus(b.id, "confirmed")}><Check className="size-3.5" />Confirm</Button>}
+                      {b.status === "pending" && <Button size="sm" variant="primary" onClick={() => onStatus(b.id, "confirmed")}><Check className="size-3.5" />Confirm</Button>}
                       {b.status === "confirmed" && Date.parse(b.starts_at) < Date.now() && <Button size="sm" variant="secondary" onClick={() => onStatus(b.id, "completed")}>Done</Button>}
                       {(b.status === "pending" || b.status === "confirmed") && <Button size="sm" variant="ghost" aria-label="Cancel booking" title="Cancel booking" onClick={() => confirm(`Cancel ${b.name}'s booking? The time becomes free again.`) && onStatus(b.id, "cancelled")}><X className="size-3.5" /></Button>}
                       {b.status === "cancelled" && <Button size="sm" variant="ghost" onClick={() => onStatus(b.id, "pending")}>Restore</Button>}

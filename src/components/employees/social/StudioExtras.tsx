@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Film, ImagePlus, Loader2, Plug, Star, Trash2, Trophy, Wand2 } from "lucide-react";
+import { Film, ImagePlus, Loader2, Star, Trash2, Trophy, Wand2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { addSocialPhoto, deleteSocialPhoto, setSocialPhotoNote, type SocialPhoto } from "@/app/actions/social";
 import { FORMAT_LABEL, LEARN_MIN, MAX_OWNER_PHOTOS, MAX_OWNER_VIDEOS, type Learnings, type ReviewQuote } from "@/lib/employees/social";

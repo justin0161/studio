@@ -30,7 +30,7 @@ export function WorkflowRow(p: { siteId: string; id: string; name: string; on: b
   };
   return (
     <div className="flex items-start gap-4 px-5 py-4">
-      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Icon className="size-5" /></span>
+      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl ic-tile"><Icon className="size-5" /></span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-[14.5px] font-semibold">{p.name}{p.site && <span className="text-[12.5px] font-normal text-ink-3">{p.site}</span>}</p>
         <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-2">{p.sentence}</p>

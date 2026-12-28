@@ -105,7 +105,7 @@ export function WorkflowBuilder(props: { sites: BuilderSite[]; plan: PlanInfo; i
             </div>
             {!picking ? (
               <button type="button" onClick={() => setPicking(true)} className="mt-4 flex w-full items-center gap-3 rounded-xl bg-soft p-3.5 text-start ring-1 ring-inset ring-line transition hover:ring-accent/40">
-                {(() => { const I = TRIGGER_ICON[rule.trigger]; return <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent"><I className="size-5" /></span>; })()}
+                {(() => { const I = TRIGGER_ICON[rule.trigger]; return <span className="flex size-10 items-center justify-center rounded-xl ic-tile"><I className="size-5" /></span>; })()}
                 <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{TRIGGERS[rule.trigger].label}</span><span className="block text-[12.5px] text-ink-3">{`From ${TRIGGERS[rule.trigger].app}`}</span></span>
                 <span className="inline-flex items-center gap-1 text-[13px] font-medium text-accent">Change<ChevronDown className="size-4" /></span>
               </button>
@@ -119,7 +119,7 @@ export function WorkflowBuilder(props: { sites: BuilderSite[]; plan: PlanInfo; i
                     <li key={t}>
                       <button type="button" onClick={() => chooseTrigger(t)} aria-pressed={t === rule.trigger}
                         className={cn("flex h-full w-full items-start gap-3 rounded-xl p-3.5 text-start ring-1 ring-inset transition", t === rule.trigger ? "bg-accent-soft ring-accent/40" : "bg-panel ring-line hover:bg-soft")}>
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent"><I className="size-[18px]" /></span>
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg ic-tile"><I className="size-[18px]" /></span>
                         <span className="min-w-0">
                           <span className="block text-[14px] font-semibold leading-snug">{TRIGGERS[t].label}</span>
                           <span className="mt-0.5 block text-[12px] text-ink-3">{has ? `From ${TRIGGERS[t].app}` : `Adds ${TRIGGERS[t].app} to your website`}</span>

@@ -104,7 +104,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
     { title: "Run things for you", ids: ["caspa", "bruno", "maxxe"] },
   ];
   const summary = !unlocked
-    ? `Morgan and Maxxe are on every plan. The rest of the team comes with the ${AI_TEAM_PLAN} plan.`
+    ? `Maxxe is on every plan. The rest of the team comes with the ${AI_TEAM_PLAN} plan.`
     : readyCount
       ? (readyCount === 1 ? "1 draft is ready for you to check." : `${readyCount} drafts are ready for you to check.`)
       : items.length

@@ -60,7 +60,7 @@ const SECTIONS: Section[] = [
   {
     id: "ai", title: "AI features",
     body: [
-      "When you use an AI feature, such as building a website from a description, asking Morgan for help or giving a job to one of your AI employees, the text needed for that job is sent to our AI provider, Anthropic, to produce the result. This can include your business details and, for jobs like replying to an enquiry or review, the message you asked for help with.",
+      "When you use an AI feature, such as building a website from a description, asking Maxxe for help or giving a job to one of your AI employees, the text needed for that job is sent to our AI provider, Anthropic, to produce the result. This can include your business details and, for jobs like replying to an enquiry or review, the message you asked for help with.",
       "AI drafts are only suggestions. Nothing written by AI is sent to your customers or posted publicly until you choose to do so.",
     ],
   },

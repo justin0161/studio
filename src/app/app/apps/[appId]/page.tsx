@@ -61,7 +61,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
           <p className="mt-6 max-w-3xl text-[15.5px] leading-relaxed text-ink-2">{app.description}</p>
           {app.starter && editor && !lockedPlan && (
             <Link href={`/app/create?app=${app.id}`} className="group mt-6 flex max-w-3xl items-center gap-4 rounded-2xl bg-accent-soft/60 p-4 ring-1 ring-inset ring-accent/15 transition hover:ring-accent/35">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white"><Sparkles className="size-5" /></span>
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl ic-tile"><Sparkles className="size-5" /></span>
               <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold">{app.starter.label}</span><span className="block text-[13px] text-ink-3">Describe it and Maxxe builds the website with {app.name} already installed.</span></span>
               <ArrowRight className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5" />
             </Link>
@@ -71,7 +71,7 @@ export default async function AppListingPage({ params }: { params: Promise<{ app
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {app.features.map((f) => (
               <div key={f.title} className="rounded-[22px] bg-panel p-5 shadow-card">
-                <span className="flex size-8 items-center justify-center rounded-[10px] text-white" style={{ background: `linear-gradient(180deg, ${app.colors[0]}, ${app.colors[1]})` }}><Check className="size-4" strokeWidth={2.8} /></span>
+                <span className="flex size-6 items-center justify-center rounded-full bg-ink text-on-ink"><Check className="size-3.5" strokeWidth={2.6} /></span>
                 <p className="mt-3 text-[14.5px] font-semibold">{f.title}</p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-ink-3">{f.text}</p>
               </div>

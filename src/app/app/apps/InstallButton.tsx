@@ -19,7 +19,7 @@ export function InstallButton({ appId, siteId, size = "sm", label = "Install", l
   );
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button size={size} variant="accent" disabled={pending} onClick={() => start(async () => {
+      <Button size={size} variant="primary" disabled={pending} onClick={() => start(async () => {
         setError(null);
         const r = await installApp(appId, siteId);
         if (!r.ok) return setError(r.error);

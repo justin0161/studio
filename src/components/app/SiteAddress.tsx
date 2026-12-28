@@ -121,7 +121,7 @@ export function PublishAddressDialog({ siteId, slug, onClose, publish }: {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]" onClick={busy ? undefined : onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="pick-address-title" className="relative w-full max-w-lg rounded-[24px] bg-panel p-6 shadow-[0_40px_120px_-20px_rgba(0,0,0,.45)] animate-fade-up sm:p-7" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} disabled={busy} className="absolute end-4 top-4 inline-flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close"><X className="size-4" /></button>
-        <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Globe className="size-5" /></span>
+        <span className="inline-flex size-11 items-center justify-center rounded-2xl ic-tile"><Globe className="size-5" /></span>
         <h2 id="pick-address-title" className="mt-4 text-[20px] font-semibold tracking-tight">Choose your web address</h2>
         <p className="mt-1 text-[14px] text-ink-3">This is where people will find your website. It&apos;s free and comes with a secure padlock (HTTPS). You can change it later in Settings.</p>
         <form className="mt-5" onSubmit={(e) => { e.preventDefault(); if (check.usable) go(); }}>

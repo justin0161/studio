@@ -144,7 +144,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
             {enabled ? "On" : "Off"}
           </label>
           {editable && (
-            <Button variant="accent" disabled={pending} onClick={optimise}>
+            <Button variant="primary" disabled={pending} onClick={optimise}>
               {busy === "optimise" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
               {busy === "optimise" ? "Optimising…" : "Optimise everything"}
             </Button>
@@ -453,7 +453,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
           <p className="text-[13.5px] font-medium"><span className="me-2 inline-block size-2 rounded-full bg-[#f59e0b]" />Unsaved changes</p>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" className="text-white/70 hover:bg-white/10 hover:text-white" disabled={pending} onClick={() => setSettings(JSON.parse(saved))}>Discard</Button>
-            <Button size="sm" variant="accent" disabled={pending} onClick={save}>{busy === "save" && <Loader2 className="size-3.5 animate-spin" />}Save changes</Button>
+            <Button size="sm" variant="primary" disabled={pending} onClick={save}>{busy === "save" && <Loader2 className="size-3.5 animate-spin" />}Save changes</Button>
           </div>
         </div>
       )}

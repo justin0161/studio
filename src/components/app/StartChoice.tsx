@@ -20,7 +20,7 @@ const IDEAS = [
 ];
 
 const HOW = [
-  { icon: MessageCircle, title: "Tell Morgan about your business", text: "One sentence is plenty." },
+  { icon: MessageCircle, title: "Tell Maxxe about your business", text: "One sentence is plenty." },
   { icon: Sparkles, title: "Your website is ready", text: "Maxxe builds one in under a minute." },
   { icon: Rocket, title: "Your AI team gets to work", text: "They learn your business and draft replies, posts and more for you to check." },
 ];
@@ -78,8 +78,8 @@ export function StartChoice({ firstName }: { firstName: string }) {
 
         {/* Morgan asks */}
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <EmployeeAvatar id="caspa" mood={reply ? "happy" : "idle"} className="size-24 sm:size-32" />
-          <p className="mt-1 text-[12.5px] font-medium text-ink-3">Morgan, your manager</p>
+          <EmployeeAvatar id="maxxe" mood={reply ? "happy" : "idle"} className="size-24 sm:size-32" />
+          <p className="mt-1 text-[12.5px] font-medium text-ink-3">Maxxe</p>
           <div className="relative mt-3 rounded-2xl bg-panel px-5 py-3.5 shadow-card ring-1 ring-inset ring-line/60">
             <span aria-hidden className="absolute -top-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-panel ring-1 ring-line/60 [clip-path:polygon(0_0,100%_0,0_100%)] rtl:translate-x-1/2" />
             <p className="text-[clamp(1.05rem,2.6vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em]">
@@ -93,7 +93,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
         <form onSubmit={submit} className="mx-auto mt-7 max-w-2xl">
           <div className="flex items-center gap-2 rounded-2xl bg-panel p-1.5 shadow-[0_0_0_1px_rgba(9,9,11,.09),0_1px_2px_rgba(9,9,11,.05),0_16px_40px_-18px_rgba(108,71,255,.45)] transition focus-within:shadow-[0_0_0_2px_rgba(108,71,255,.6),0_0_0_6px_rgba(108,71,255,.12),0_16px_40px_-18px_rgba(108,71,255,.5)]">
             <Sparkles className="ms-3 size-5 shrink-0 text-accent" />
-            <label htmlFor="start-box" className="sr-only">Tell Morgan about your business, or type your web address</label>
+            <label htmlFor="start-box" className="sr-only">Tell Maxxe about your business, or type your web address</label>
             <input id="start-box" ref={input} autoFocus value={text} maxLength={4000} autoComplete="off"
               onChange={(e) => { setText(e.target.value); if (reply?.kind === "short") setReply(null); }}
               placeholder="e.g. A florist in Bath, or yourbusiness.co.uk"
@@ -147,7 +147,7 @@ export function StartChoice({ firstName }: { firstName: string }) {
         <ol className="mx-auto mt-9 grid max-w-3xl gap-3 sm:grid-cols-3">
           {HOW.map((h, i) => (
             <li key={h.title} className="flex items-start gap-3 rounded-2xl bg-panel/70 p-3.5 ring-1 ring-inset ring-line/50">
-              <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl ic-tile">
                 <h.icon className="size-4" />
                 <span className="absolute -end-1.5 -top-1.5 flex size-4.5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-on-ink">{i + 1}</span>
               </span>

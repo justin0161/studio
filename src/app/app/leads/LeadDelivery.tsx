@@ -62,7 +62,7 @@ export function LeadDelivery({ siteId, initial, initialEmail, ready, canEdit }: 
       {canEdit && (
         <div className="mt-4 flex items-center gap-3">
           <button type="button" onClick={save} disabled={!dirty || pending}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white transition hover:bg-accent-strong disabled:opacity-50">
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50">
             {pending && <Loader2 className="size-4 animate-spin" />}Save
           </button>
           {!dirty && !pending && saved.delivery === delivery && <span className="inline-flex items-center gap-1 text-[13px] text-ink-3"><Check className="size-4 text-good" />Saved</span>}

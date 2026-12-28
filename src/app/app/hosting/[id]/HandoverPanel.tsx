@@ -58,7 +58,7 @@ export function HandoverPanel({ siteId, siteName, pending, canManage, isGuest }:
     <div className="space-y-4">
       <section className="rounded-[18px] bg-panel p-6 shadow-card">
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink"><Handshake className="size-5" /></span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl ic-tile"><Handshake className="size-5" /></span>
           <div>
             <h2 className="text-[16px] font-semibold tracking-[-0.01em]">Hand this website over to a client</h2>
             <p className="mt-0.5 text-[13.5px] leading-relaxed text-ink-3">{`Built ${siteName} for someone else? Give it to them properly: it moves into their own account, so they own it and can edit it without you.`}</p>

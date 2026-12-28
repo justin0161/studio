@@ -87,7 +87,7 @@ function SiteButtons({ siteId, act, extra }: { siteId: string; act: ChatAct; ext
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       <button type="button" disabled={busy} onClick={async () => { setBusy(true); await act("publish", { siteId }); setBusy(false); }}
-        className={cn(btn, "bg-accent text-white shadow-[0_8px_20px_-8px_rgba(108,71,255,.7)] hover:bg-accent-strong")}><Rocket className="size-4" />{busy ? "Publishing…" : "Publish"}</button>
+        className={cn(btn, "bg-ink text-on-ink hover:bg-ink-hover")}><Rocket className="size-4" />{busy ? "Publishing…" : "Publish"}</button>
       <Link href={`/app/edit/${siteId}`} className={cn(btn, "bg-soft text-ink hover:bg-black/[.06]")}><PenLine className="size-4" />Edit it myself</Link>
       {extra}
       <Link href="/app/website" className={cn(btn, "bg-soft text-ink hover:bg-black/[.06]")}><Globe className="size-4" />Dashboard</Link>

@@ -38,7 +38,6 @@ import { isCollectionApp, normalizeDirectory, normalizeEvents, normalizeItems, n
 import { APP_PATHS } from "@/lib/apps/site-pages";
 import { DirectoryApp, EventsApp, JobsApp, PropertiesApp, SaasApp, StoreApp, type LeadRow, type OrderRow, type RsvpRow, type WaitRow } from "./SiteBuilderApps";
 import { siteUrl } from "@/lib/domains";
-import { aiLive } from "@/lib/config";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Params = { appId: string; siteId: string };

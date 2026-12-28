@@ -833,9 +833,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 
 /* ------------------------------------------------------------ My notes: sticky notes on a board */
 .notes-board {
-  background-color: var(--color-panel);
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-ink) 9%, transparent) 1px, transparent 1.2px);
-  background-size: 20px 20px;
+  background-color: color-mix(in oklab, var(--soft) 55%, var(--panel));
 }
 .sticky-note {
   transform: rotate(var(--tilt, 0deg));
@@ -1323,3 +1321,22 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
   --on-ink: #0b0d12; --ink-hover: #e4e4ea; color-scheme: dark;
   background-color: #15151c; color: #f3f3f6;
 }
+
+/* Icon tiles: a small raised white tile with a crisp edge and an ink icon, instead of the
+   old tinted purple squares. The large one sits beside page titles. */
+.ic-tile {
+  background: var(--panel);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 1px rgba(12,14,20,.04), 0 3px 8px -4px rgba(12,14,20,.14);
+}
+.ic-tile-lg {
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffffff, #f7f7fa);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 -1px 0 rgba(12,14,20,.04), 0 1px 2px rgba(12,14,20,.05), 0 8px 18px -10px rgba(12,14,20,.22);
+}
+.ic-tile .nav-ic .d, .ic-tile-lg .nav-ic .d { fill: var(--accent); opacity: .2; stroke: none; }
+:root[data-theme="dark"] .ic-tile-lg { background: linear-gradient(180deg, #1d1d26, #17171f); }
+
+/* Finer line icons across the app: the default 2px stroke reads heavy and dated, 1.75px
+   matches the menu icons. Icons given their own weight keep it. */
+.app-ui svg.lucide[stroke-width="2"] { stroke-width: 1.75; }

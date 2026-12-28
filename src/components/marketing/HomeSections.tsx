@@ -1,7 +1,4 @@
-import {
-  ArrowRight, BarChart3, CalendarCheck, Check, CircleCheck, Globe, History, Inbox, Mail, MessageSquareText, MousePointerClick,
-  Search, Smartphone, Ticket, Sparkles, Star, Tag, Users, Workflow, Zap, PenLine, Rss, Menu,
-} from "lucide-react";
+import { ArrowRight, BarChart3, CalendarCheck, Check, CircleCheck, Globe, History, Inbox, Mail, MessageSquareText, MousePointerClick, Search, Smartphone, Ticket, Sparkles, Star, Tag, Users, Workflow, Zap } from "lucide-react";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { AppIcon } from "@/components/app/AppIcon";
@@ -369,7 +366,6 @@ export function FinalCta({ children }: { children: React.ReactNode }) {
     </section>
   );
 }
-
 
 /**
  * The hero picture: a website Maxxe made, large in a browser window, with two more tilted

@@ -1,6 +1,7 @@
+import { NotesIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
 import { Caveat } from "next/font/google";
-import { StickyNote } from "lucide-react";
+
 import { Alert, PageHeader } from "@/components/ui";
 import { NotesBoard } from "@/components/notes/NotesBoard";
 import { getContext } from "@/lib/data";
@@ -20,7 +21,7 @@ export default async function NotesPage() {
     .order("sort").order("created_at", { ascending: false }).limit(NOTE_MAX);
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<StickyNote />} title="My notes" description="Sticky notes just for you. Jot it down, stick it on, find it later." />
+      <PageHeader icon={<NotesIc />} title="My notes" description="Sticky notes just for you. Jot it down, stick it on, find it later." />
       {error ? <Alert tone="warn">Your notes couldn&apos;t be loaded just now. Refresh the page to try again.</Alert>
         : <NotesBoard initial={(data ?? []) as PersonalNote[]} hand={hand.className} />}
     </div>

@@ -1,6 +1,7 @@
+import { TeamIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { getContext } from "@/lib/data";
@@ -21,7 +22,7 @@ export default async function TeamPage() {
   const on = new Set(((data ?? []) as { app_id: string }[]).map((r) => r.app_id));
   return (
     <div className="mx-auto max-w-[1240px] animate-fade-up">
-      <PageHeader icon={<Users />} title="Employees" description="Each one does a job for your business. Tap anyone to chat. Free on every plan." />
+      <PageHeader icon={<TeamIc />} title="Employees" description="Each one does a job for your business. Tap anyone to chat. Free on every plan." />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {STAFF.map((s) => {
           const c = memberOf(s.id).colors;

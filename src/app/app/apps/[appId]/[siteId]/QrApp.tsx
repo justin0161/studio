@@ -81,7 +81,7 @@ export function QrApp(props: {
       removeText="Your saved codes are deleted from Maxxe. Codes you've already printed or shared keep working.">
       {tab === "saved" ? (
         codes.length === 0 ? (
-          <Empty icon={QrCode} title="No saved codes yet" text="Design a code and save it to keep it here, ready to download again any time." action={<Button variant="accent" onClick={() => setTab("create")}><Plus className="size-4" />Create a QR code</Button>} />
+          <Empty icon={QrCode} title="No saved codes yet" text="Design a code and save it to keep it here, ready to download again any time." action={<Button variant="primary" onClick={() => setTab("create")}><Plus className="size-4" />Create a QR code</Button>} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {codes.map((c) => <SavedCard key={c.id} code={c} siteBase={props.siteBase} editable={editable} onEdit={() => edit(c)} onDelete={() => remove(c)} />)}
@@ -205,7 +205,7 @@ export function QrApp(props: {
                     <Label>Name</Label>
                     <div className="flex gap-2">
                       <Input value={draft.name} maxLength={60} placeholder={defaultName()} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-                      <Button variant="accent" disabled={!("svg" in rendered) || s.saving || full} onClick={save}>{s.saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{draft.id ? "Update" : "Save"}</Button>
+                      <Button variant="primary" disabled={!("svg" in rendered) || s.saving || full} onClick={save}>{s.saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{draft.id ? "Update" : "Save"}</Button>
                     </div>
                     {full && <p className="mt-2 text-[12px] text-ink-3">You&apos;ve saved the most codes ({MAX_CODES}). Delete one to save another. You can still download this one.</p>}
                   </div>
@@ -463,7 +463,7 @@ function Downloads({ svgFor, name, disabled, compact }: { svgFor: (px?: number) 
   return (
     <div>
       <div className="flex gap-2">
-        <Button variant="accent" className="flex-1" disabled={disabled || busy} onClick={png}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PNG</Button>
+        <Button variant="primary" className="flex-1" disabled={disabled || busy} onClick={png}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Download PNG</Button>
         <Select aria-label="PNG size" value={px} onChange={(e) => setPx(Number(e.target.value))} className="w-[110px]">
           {[512, 1024, 2048].map((v) => <option key={v} value={v}>{v} px</option>)}
         </Select>

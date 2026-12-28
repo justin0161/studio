@@ -209,7 +209,7 @@ export function TemplateFilters({ categories, pages, looks, motions, colours, so
                     <li key={`${s.kind}-${s.id ?? s.label}`} id={`${listId}-${i}`} role="option" aria-selected={hi === i}
                       onPointerDown={(e) => e.preventDefault()} onClick={() => choose(s)} onPointerMove={() => setHi(i)}
                       className={cn("flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-[14px]", hi === i ? "bg-soft" : "")}>
-                      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", s.kind === "template" ? "bg-accent-soft text-accent" : "bg-soft text-ink-2")}>
+                      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", s.kind === "template" ? "ic-tile" : "bg-soft text-ink-2")}>
                         {s.kind === "colour" ? <span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: colours.find((c) => c.key === s.colour)?.swatch }} /> : <I className="size-4" />}
                       </span>
                       <span className="min-w-0 flex-1">

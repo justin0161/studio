@@ -9,7 +9,7 @@ export function GetPill({ open, light, solid, big, className }: { open?: boolean
     <span className={cn(
       "inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-[-0.01em] transition",
       big ? "h-9 min-w-[96px] px-5 text-[14.5px]" : "h-8 min-w-[72px] px-4 text-[13.5px]",
-      solid ? "bg-accent text-white group-hover:opacity-90" : light ? "bg-white/25 text-white backdrop-blur group-hover:bg-white/35" : "bg-soft text-accent ring-1 ring-inset ring-line group-hover:bg-accent group-hover:text-white",
+      solid ? "bg-ink text-on-ink group-hover:opacity-90" : light ? "bg-white/25 text-white backdrop-blur group-hover:bg-white/35" : "bg-soft text-accent ring-1 ring-inset ring-line group-hover:bg-accent group-hover:text-white",
       className,
     )}>{open ? "Open" : "Get"}</span>
   );

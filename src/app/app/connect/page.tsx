@@ -23,7 +23,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-3xl animate-fade-up">
       <div className="text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Link2 className="size-5" /></span>
+        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl ic-tile"><Link2 className="size-5" /></span>
         <h1 className="mt-4 text-[clamp(1.6rem,4vw,2.1rem)] font-semibold tracking-[-0.03em]">Connect your website</h1>
         <p className="mx-auto mt-2 max-w-lg text-[15px] text-ink-3">Keep the website you already have, wherever it was built, and run your business from here.</p>
       </div>
@@ -55,7 +55,7 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
       <p className="mt-4 text-[12.5px] text-ink-3">Your website keeps working exactly as it does now. You still change its pages wherever it was built.</p>
 
       <Link href="/app/create?mode=url" className="group mt-8 flex items-center gap-3 rounded-2xl p-4 ring-1 ring-inset ring-line transition hover:bg-panel">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Sparkles className="size-4" /></span>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl ic-tile"><Sparkles className="size-4" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-semibold">Want a fresh design instead?</span>
           <span className="block text-[13px] text-ink-3">We can rebuild your website from its address, then you edit it here.</span>

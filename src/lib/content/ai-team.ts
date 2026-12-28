@@ -9,7 +9,7 @@
 //   quotes, reviews or statistics.
 // - Pronouns: Morgan, Ziggy and Ace are "he"; Dot and Penny are "she"; everyone else
 //   (Maxxe included) is called by name.
-import { CASPA, EXTRA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
+import { EXTRA, TEAM, type Member, type MemberId } from "@/lib/employees/roster";
 import type { Faq } from "./types";
 
 export type TeamPage = {

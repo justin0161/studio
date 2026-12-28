@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Globe, ImageIcon, LayoutTemplate, Link2 } from "lucide-react";
-import { Showcase } from "@/components/app/Showcase";
+
 import { StartChoice } from "@/components/app/StartChoice";
 import { CONNECT_ON } from "@/lib/features";
 export { PromptBar } from "@/components/app/PromptBar";

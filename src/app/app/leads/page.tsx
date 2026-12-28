@@ -1,3 +1,4 @@
+import { InboxIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
 import { TEAM_ON } from "@/lib/features";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<Inbox />} title="Enquiries" description={site ? `Messages people send through the contact form on ${site.name}.` : "Messages people send through the contact form on your website."}
+      <PageHeader icon={<InboxIc />} title="Enquiries" description={site ? `Messages people send through the contact form on ${site.name}.` : "Messages people send through the contact form on your website."}
         actions={<a href={`/app/leads/export${qs({})}`} className={buttonClass("secondary")}><Download className="size-4" />Export CSV</a>} />
       {site && (
         <LeadDelivery siteId={site.id} initial={isDelivery(delivery?.delivery) ? delivery.delivery : "dashboard"} initialEmail={delivery?.email ?? ctx.email}

@@ -55,7 +55,7 @@ export function AutomationsApp(props: {
     <InstalledApp appId="automations" siteId={siteId} siteName={props.siteName} enabled={props.enabled} editable={editable} published={props.published}
       installed={installed} tabs={tabs} tab={tab} onTab={setTab} notice={s.notice}
       removeText="All your automations and their activity are deleted. Nothing else changes."
-      actions={editable ? <Button variant="accent" onClick={() => setEditing({ id: newId(), name: "", enabled: true, trigger: "enquiry", condition: {}, actions: [{ type: "tag", value: "" }] })}><Plus className="size-4" />New automation</Button> : undefined}>
+      actions={editable ? <Button variant="primary" onClick={() => setEditing({ id: newId(), name: "", enabled: true, trigger: "enquiry", condition: {}, actions: [{ type: "tag", value: "" }] })}><Plus className="size-4" />New automation</Button> : undefined}>
       {s.saving && <p className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] text-ink-3"><Loader2 className="size-3.5 animate-spin" />Saving…</p>}
 
       {tab === "rules" && (rules.length === 0 ? (
@@ -234,7 +234,7 @@ function Editor({ rule, services, onClose, onSave }: { rule: Rule; services: str
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line bg-panel px-6 py-4">
           {error ? <p role="alert" className="text-[12.5px] text-bad">{error}</p> : <span />}
-          <div className="flex shrink-0 gap-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="accent" onClick={save}>Save automation</Button></div>
+          <div className="flex shrink-0 gap-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save}>Save automation</Button></div>
         </div>
       </div>
     </div>

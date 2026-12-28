@@ -2,7 +2,7 @@ import { NO_WORKSPACES } from "@/lib/features";
 import type { Metadata } from "next";
 import { Card, PageHeader } from "@/components/ui";
 import { canManage, getContext } from "@/lib/data";
-import { aiLive } from "@/lib/config";
+
 import { ProfileForm, WorkspaceForm, PasswordForm } from "./SettingsForms";
 import { PhotoForm } from "./PhotoForm";
 

@@ -1,5 +1,5 @@
 import { StartCta, JsonLd } from "@/components/marketing/Chrome";
-import { CardGrid, ContentShell, IndexHero } from "@/components/marketing/ContentShell";
+import { ContentShell, IndexHero } from "@/components/marketing/ContentShell";
 import { pageHref } from "@/components/marketing/ArticleView";
 import { ALL_BLOG, HUB_TOPICS } from "@/lib/content/registry";
 import { indexMetadata } from "@/lib/content/meta";

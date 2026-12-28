@@ -207,3 +207,12 @@ export const StudioIc = (p: P) => (
     <path d="M18.5 16.5v4M16.5 18.5h4" />
   </Ic>
 );
+
+export const CalendarIc = (p: P) => (
+  <Ic {...p}>
+    <rect className="d" x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    <path d="M8 14h2M14 14h2M8 17h2" />
+  </Ic>
+);

@@ -651,7 +651,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
                 { icon: Rocket, title: "Publish when you're happy", text: "Your site goes live straight away with HTTPS.", go: () => setWelcome(false) },
               ].map((x, i) => (
                 <button key={x.title} onClick={x.go} className="flex w-full items-center gap-3.5 rounded-2xl p-3 text-start transition hover:bg-soft animate-build-in" style={{ animationDelay: `${200 + i * 90}ms` }}>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x.icon className="size-[18px]" /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl ic-tile"><x.icon className="size-[18px]" /></span>
                   <span><span className="block text-[14px] font-semibold">{x.title}</span><span className="block text-[13px] text-ink-3">{x.text}</span></span>
                 </button>
               ))}
@@ -684,7 +684,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
               <a href={published} target="_blank" rel="noopener" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-sm font-semibold text-white hover:bg-black"><ExternalLink className="size-4" />Visit site</a>
             </div>
             <Link href={`/app/hosting/${site.id}?tab=domains`} className="mt-3 flex items-center justify-between rounded-2xl border border-line p-3.5 text-start transition hover:border-accent/40 hover:bg-accent-soft/40">
-              <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it on your server</span></span></span>
+              <span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl ic-tile"><Globe className="size-4" /></span><span><span className="block text-[14px] font-semibold">Use your own domain</span><span className="block text-[12.5px] text-ink-3">Connect it on your server</span></span></span>
               <ArrowUpRight className="size-4 text-ink-3" />
             </Link>
             <button className="mt-5 inline-flex items-center gap-1 text-xs text-ink-3 hover:text-bad" onClick={() => start(async () => { const r = await unpublishSite(site.id); if (r.ok) { setStatus("draft"); setPublished(null); } })}><CloudOff className="size-3" />Take it offline</button>

@@ -59,7 +59,7 @@ export function HeroJobs() {
         ))}
       </ul>
       <p className="mt-4 text-center text-[13px] leading-relaxed text-[#64748b]">
-        {`The AI team comes with the ${AI_TEAM_PLAN} plan. Morgan answers your questions on every plan. AI can make mistakes, so you always check before anything goes out.`}{" "}
+        {`The AI team comes with the ${AI_TEAM_PLAN} plan. Maxxe helps on every plan. AI can make mistakes, so you always check before anything goes out.`}{" "}
         <a href="#pricing" className="font-semibold text-[#5a35e8] underline decoration-[#6c47ff]/30 underline-offset-4">See pricing</a>
       </p>
     </div>
@@ -123,7 +123,7 @@ export function TeamSection() {
             Create my free website<ArrowRight className="size-4" />
           </a>
           <p className="max-w-2xl text-center text-[13px] leading-relaxed text-white/55">
-            {`Your AI team comes with the ${AI_TEAM_PLAN} plan, and Morgan helps on every plan.`}{" "}
+            {`Your AI team comes with the ${AI_TEAM_PLAN} plan, and Maxxe helps on every plan.`}{" "}
             <a href="#pricing" className="font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">See pricing</a>
             {" "}AI can make mistakes, so you always check before anything goes out.
           </p>

@@ -121,7 +121,7 @@ export function RewardsView(props: Props) {
             <Card className="divide-y divide-line">
               {ways.map((w) => (
                 <div key={w.title} className="flex gap-4 p-4 sm:p-5">
-                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", w.done ? "bg-good-soft text-good" : "bg-accent-soft text-accent")}>{w.done ? <Check className="size-5" /> : <w.icon className="size-5" />}</span>
+                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", w.done ? "bg-good-soft text-good" : "ic-tile")}>{w.done ? <Check className="size-5" /> : <w.icon className="size-5" />}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <p className="text-[14.5px] font-semibold">{w.title}</p>
@@ -268,7 +268,7 @@ function FeedbackCard({ rewardReady, points, onEarned }: { rewardReady: boolean;
           {error && <p role="alert" className="text-[12.5px] text-bad">{error}</p>}
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11.5px] tabular-nums text-ink-3">{msg.trim().length < 20 && rewardReady ? `${Math.max(0, 20 - msg.trim().length)} more characters for points` : ""}</span>
-            <Button size="sm" variant="accent" disabled={pending || msg.trim().length < 10} onClick={send}>{pending ? <Loader2 className="size-3.5 animate-spin" /> : null}Send feedback</Button>
+            <Button size="sm" variant="primary" disabled={pending || msg.trim().length < 10} onClick={send}>{pending ? <Loader2 className="size-3.5 animate-spin" /> : null}Send feedback</Button>
           </div>
         </div>
       )}
@@ -311,7 +311,7 @@ function RewardCard(props: {
       {ok && <p className="mt-3 text-[12.5px] font-medium text-good">{props.doneText ?? "Unlocked! It’s ready to use."}</p>}
       <div className="mt-3 flex items-center justify-between gap-3">
         <span className="text-[13px] font-bold tabular-nums text-[#6c47ff] dark:text-[#b8cff9]">{fmtPoints(props.cost)} points</span>
-        <Button size="sm" variant="accent" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>
+        <Button size="sm" variant="primary" disabled={pending || short || props.maxed || !props.canRedeem} onClick={redeem}>
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : null}{props.maxed ? (props.maxedLabel ?? "Limit reached") : short ? `${fmtPoints(props.cost - props.balance)} to go` : "Unlock"}
         </Button>
       </div>

@@ -6,7 +6,7 @@ import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { STAFF, staffForApp, staffHref, type Staff } from "@/lib/employees/staff";
 import type { MemberId } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
-import { ChevronUp, MessageCircle, Plus } from "lucide-react";
+import { ChevronUp, MessageCircle } from "lucide-react";
 
 /** The employee whose page (or app) is open. */
 export function staffOpen(path: string): Staff | undefined {
@@ -20,7 +20,7 @@ export function staffOpen(path: string): Staff | undefined {
 export function SidebarStaffList({ path, working, onNavigate }: { path: string; working: Set<string>; onNavigate?: () => void }) {
   const open = staffOpen(path);
   const row = (active: boolean) => cn("emp-host group relative flex h-9 items-center gap-2 rounded-lg ps-1 pe-2 text-[13px] transition-all",
-    active ? "bg-soft font-semibold text-ink before:absolute before:-start-[9px] before:top-2.5 before:h-4 before:w-px before:bg-ink" : "text-ink-2 hover:bg-soft hover:text-ink");
+    active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink");
   return (
     <ul aria-label="Your AI employees" className="relative ms-[17px] mt-0.5 space-y-0.5 border-s border-line ps-2 animate-fade-in">
       {STAFF.map((s) => {
@@ -30,7 +30,7 @@ export function SidebarStaffList({ path, working, onNavigate }: { path: string; 
           <li key={s.id}>
             <Link href={staffHref(s.id)} onClick={onNavigate} aria-current={active ? "page" : undefined} title={`${s.name}, ${s.job}`}
               className={cn("emp-host group relative flex h-9 items-center gap-2 rounded-lg ps-1 pe-2 text-[13px] transition-all",
-                active ? "bg-soft font-semibold text-ink before:absolute before:-start-[9px] before:top-2.5 before:h-4 before:w-px before:bg-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
+                active ? "bg-soft font-semibold text-ink" : "text-ink-2 hover:bg-soft hover:text-ink")}>
               <EmployeeAvatar id={s.id} still className="size-7" />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate">{s.name}</span>

@@ -22,9 +22,9 @@ const LEVEL_TEXT: Record<Level, { title: string; text: string }> = {
 };
 
 const HOW = [
-  { icon: MessageCircle, title: "A friendly chat, not a manual", text: "Morgan, our teacher, explains one idea at a time. You tap a reply when you're ready for the next bit." },
+  { icon: MessageCircle, title: "A friendly chat, not a manual", text: "Maxxe, our teacher, explains one idea at a time. You tap a reply when you're ready for the next bit." },
   { icon: ImageIcon, title: "Real screens", text: "Every screenshot and clip is recorded from Maxxe itself, so what you see is exactly what you'll use." },
-  { icon: CheckCircle2, title: "Quick checks", text: "Short questions along the way make sure it's sunk in. Get one wrong and Morgan explains why." },
+  { icon: CheckCircle2, title: "Quick checks", text: "Short questions along the way make sure it's sunk in. Get one wrong and Maxxe explains why." },
   { icon: MousePointerClick, title: "Try it straight away", text: "Each lesson ends with a button that opens the real page, so you can do it on your own website there and then." },
 ];
 
@@ -56,7 +56,7 @@ export default async function LearnLandingPage() {
     { q: "Do I need an account?", a: "Yes, a free Maxxe account. It saves your progress and lets you try each step on your own website as you learn." },
     { q: "How long does it take?", a: `There are ${lessons} lessons, about ${minutes} minutes in total. Most lessons take a few minutes, and you can stop and pick up where you left off.` },
     { q: "Do I need to know how to code?", a: "No. The lessons are written for people who have never made a website before." },
-    { q: "Can I ask questions?", a: "Yes. You can ask Morgan a question at any point in a lesson, and the help guide is always one click away in the app." },
+    { q: "Can I ask questions?", a: "Yes. You can ask Maxxe a question at any point in a lesson, and the help guide is always one click away in the app." },
   ];
 
   return (
@@ -112,7 +112,7 @@ export default async function LearnLandingPage() {
               <div className="flex items-center gap-3 border-b border-line pb-4">
                 <span className="grid size-11 place-items-center rounded-full bg-accent-soft"><GhostCharacter mood="happy" look={{ x: 0.2, y: 0 }} className="size-8" /></span>
                 <div className="min-w-0">
-                  <p className="text-[14.5px] font-semibold">Morgan</p>
+                  <p className="text-[14.5px] font-semibold">Maxxe</p>
                   <p className="truncate text-[12.5px] text-ink-3">{`${first.title} · ${firstLesson.title}`}</p>
                 </div>
               </div>

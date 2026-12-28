@@ -97,10 +97,10 @@ function Step({ n, s, open, isNext, onToggle, siteId, canEdit, connectHref }: {
                 ? <Link href={appHref} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover">Open<ArrowRight className="size-4" /></Link>
                 : null
             ) : connectHref && !s.app ? (
-              <Link href={connectHref} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white transition hover:bg-accent-strong">Connect it<ArrowRight className="size-4" /></Link>
+              <Link href={connectHref} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover">Connect it<ArrowRight className="size-4" /></Link>
             ) : canEdit ? (
               <button type="button" onClick={go} disabled={pending}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-[13.5px] font-semibold text-white transition hover:bg-accent-strong disabled:opacity-60">
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-ink px-4 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-60">
                 {pending ? <Loader2 className="size-4 animate-spin" /> : s.app ? <Sparkles className="size-4" /> : <Rocket className="size-4" />}
                 {pending ? (s.app ? `${name} is setting it up…` : "Putting it online…") : s.app ? `Do it for me` : "Put it online"}
               </button>

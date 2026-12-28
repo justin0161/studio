@@ -1,9 +1,7 @@
 // How each AI teammate is introduced on the public website: what they do, in a few words,
 // and the icon that goes with it. Keep "does" short (about 19 letters at most): on the
 // homepage it has to fit on one line on a phone. Order is the order they're shown in.
-import {
-  CalendarCheck, FileText, MousePointerClick, Globe, House, Mail, MessageCircle, PenLine, Search, Star, TrendingUp, Users, type LucideIcon,
-} from "lucide-react";
+import { CalendarCheck, FileText, MousePointerClick, Globe, Mail, MessageCircle, PenLine, Search, Star, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import type { MemberId } from "@/lib/employees/roster";
 
 export const SHOW: { id: MemberId; name: string; job: string; does: string; icon: LucideIcon }[] = [

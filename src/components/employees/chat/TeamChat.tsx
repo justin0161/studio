@@ -4,7 +4,7 @@ import { TEAM_ON } from "@/lib/features";
 import { createContext, Fragment, use, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUp, CalendarRange, Check, ChevronDown, ChevronUp, Crown, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowUp, CalendarRange, Check, ChevronDown, ChevronUp, Crown, Plus, Sparkles, Trash2 } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { AdsOut } from "@/components/employees/ads/AdsOut";
 import { EmailOut } from "@/components/employees/email/EmailOut";
@@ -261,7 +261,7 @@ export function TeamChat(props: Props) {
                     {face.chips.map((c) => (
                       <button key={c} type="button" onClick={() => pick(c)} disabled={busy}
                         className="group flex items-center justify-between gap-3 rounded-2xl bg-panel px-4 py-3.5 text-start text-[14.5px] font-medium text-ink ring-1 ring-line transition hover:-translate-y-px hover:shadow-card hover:ring-black/10 active:scale-[.99] disabled:opacity-50">
-                        <span className="inline-flex items-center gap-2.5"><Sparkles className="size-4 shrink-0" style={{ color: m.colors.rim }} />{c}</span>
+                        <span className="inline-flex items-center gap-2.5"><span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: m.colors.rim }} />{c}</span>
                         <ArrowRight className="size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink" />
                       </button>
                     ))}
@@ -364,7 +364,7 @@ export function TeamChat(props: Props) {
           <p className="text-[14px] font-semibold">{`${m.name} works on the ${AI_TEAM_PLAN} plan.`}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold text-white" style={{ background: grad }}><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>
-            <Link href="/app/morgan" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">Chat with Morgan</Link>
+            <Link href="/app/employees" className="rounded-full bg-soft px-4 py-2 text-[13.5px] font-semibold">See your team</Link>
           </div>
         </div>
       ) : (

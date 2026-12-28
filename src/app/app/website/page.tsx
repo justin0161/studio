@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArticleGlyph, ChartGlyph, ChatGlyph, FacesGlyph } from "@/components/app/Glyphs";
+import { ChartGlyph, ChatGlyph, FacesGlyph } from "@/components/app/Glyphs";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Code2, Eye, Globe, Inbox, Link2, Pencil } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";

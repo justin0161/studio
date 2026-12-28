@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { BarChart3, Images, LayoutGrid, Menu, Newspaper, Pencil, Plus, Settings, X } from "lucide-react";
+import { BarChart3, Images, LayoutGrid, Menu, Pencil, Settings, X } from "lucide-react";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { memberById } from "@/lib/employees/roster";
 import { STAFF, staffHref } from "@/lib/employees/staff";

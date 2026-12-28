@@ -58,7 +58,7 @@ export function ContactsApp(props: {
       removeText="Your contact list, stages, tags and notes are deleted. Enquiries, bookings and reviews themselves are kept."
       actions={<>
         {rows.length > 0 && <Button variant="secondary" onClick={exportCsv}><Download className="size-4" />CSV</Button>}
-        {editable && <Button variant="accent" onClick={() => setAdding(true)}><UserPlus className="size-4" />Add contact</Button>}
+        {editable && <Button variant="primary" onClick={() => setAdding(true)}><UserPlus className="size-4" />Add contact</Button>}
       </>}>
       {missing.length > 0 && rows.length < 5 && (
         <div className="mb-5"><Hint href={`/app/apps/${missing[0]}`}>Contacts fills itself from your contact form and from Bookings, Reviews and Email Signups. Add <strong>{appById(missing[0])?.name}</strong> to bring in more people.</Hint></div>
@@ -205,7 +205,7 @@ function AddContact({ siteId, onClose, onAdded }: { siteId: string; onClose: () 
         <div><Label htmlFor="c-name">Name</Label><Input id="c-name" name="name" maxLength={200} /></div>
         <div><Label htmlFor="c-phone">Phone</Label><Input id="c-phone" name="phone" type="tel" maxLength={50} /></div>
         {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
-        <Button variant="accent" disabled={pending}>{pending ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}Add contact</Button>
+        <Button variant="primary" disabled={pending}>{pending ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}Add contact</Button>
       </form>
     </Drawer>
   );

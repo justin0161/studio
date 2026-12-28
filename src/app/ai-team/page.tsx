@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const FAQ = [
   { q: "What is an AI employee?", a: "An AI employee is an AI assistant with one clear job, like taking bookings, replying to reviews or sending quotes. On Maxxe each one learns your business from your website and does the work for you to check." },
   { q: "Do they send or post anything on their own?", a: "No. Every reply, post, email and quote waits for you. You read it, change it if you like, and send it yourself." },
-  { q: "Which plan includes the AI team?", a: `Maxxe, the web designer, and Morgan, who makes listing websites, help on every plan, including free. The rest of the team comes with the ${AI_TEAM_PLAN} plan.` },
+  { q: "Which plan includes the AI team?", a: `Maxxe, the web designer, helps on every plan, including free. The rest of the team comes with the ${AI_TEAM_PLAN} plan.` },
   { q: "Is it made for UK businesses?", a: "Yes. Prices are in pounds, the examples are UK businesses and the team writes in British English, for every kind of business from plumbers and hairdressers to dentists, solicitors and accountants." },
   { q: "How do they learn about my business?", a: "From your website and your business details. Build your website with Maxxe, or give Maxxe your current web address, and the whole team uses what's on it." },
   { q: "Will they replace my staff?", a: "They take on the repetitive writing and admin, like replies, posts, quotes and follow-ups, so you and your people have more time for customers." },

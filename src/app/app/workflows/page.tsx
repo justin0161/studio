@@ -1,6 +1,7 @@
+import { FlowIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Plus, Workflow } from "lucide-react";
+import { CircleAlert, CircleCheck, Plus } from "lucide-react";
 import { Card, PageHeader, buttonClass } from "@/components/ui";
 import { canEdit, getContext } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +35,7 @@ export default async function WorkflowsPage() {
   return (
     <div className="animate-fade-up">
       {TEAM_ON && <DeskChat member="bruno" />}
-      <PageHeader icon={<Workflow />} title="Workflows" description={`Let ${site?.name ?? "your website"} do the busywork. Pick what starts a workflow, add the steps, and it runs every time, even while you sleep.`}
+      <PageHeader icon={<FlowIc />} title="Workflows" description={`Let ${site?.name ?? "your website"} do the busywork. Pick what starts a workflow, add the steps, and it runs every time, even while you sleep.`}
         actions={editable ? <Link href="/app/workflows/new" className={buttonClass("primary")}><Plus className="size-4" />New workflow</Link> : undefined} />
 
       {workflows.length > 0 && (

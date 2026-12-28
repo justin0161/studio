@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Check, Globe, Heart, Mail, MapPin, Phone, PhoneMissed, Search, Star } from "lucide-react";
+import { Check, Globe, Heart, Mail, MapPin, Phone, PhoneMissed, Star } from "lucide-react";
 import type { MemberId } from "@/lib/employees/roster";
 import { cn } from "@/lib/utils";
 

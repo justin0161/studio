@@ -130,7 +130,7 @@ export function ReviewsApp(props: {
                     <div className="mt-3 space-y-2">
                       <Textarea autoFocus rows={2} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Thank them, or answer their concern. Shown under the review." />
                       <div className="flex gap-2">
-                        <Button size="sm" variant="accent" onClick={() => act(r.id, () => replyToReview(r.id, draft), () => { setRows((x) => x.map((y) => (y.id === r.id ? { ...y, reply: draft.trim() || null } : y))); setReplying(null); })}>Save reply</Button>
+                        <Button size="sm" variant="primary" onClick={() => act(r.id, () => replyToReview(r.id, draft), () => { setRows((x) => x.map((y) => (y.id === r.id ? { ...y, reply: draft.trim() || null } : y))); setReplying(null); })}>Save reply</Button>
                         <Button size="sm" variant="ghost" onClick={() => setReplying(null)}>Cancel</Button>
                       </div>
                     </div>
@@ -139,7 +139,7 @@ export function ReviewsApp(props: {
                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                       {busy === r.id ? <Loader2 className="size-4 animate-spin text-ink-3" /> : (
                         <>
-                          {r.status !== "approved" && <Button size="sm" variant="accent" onClick={() => setStatus(r.id, "approved")}><Check className="size-3.5" />Publish</Button>}
+                          {r.status !== "approved" && <Button size="sm" variant="primary" onClick={() => setStatus(r.id, "approved")}><Check className="size-3.5" />Publish</Button>}
                           {r.status !== "hidden" && <Button size="sm" variant="secondary" onClick={() => setStatus(r.id, "hidden")}><EyeOff className="size-3.5" />Hide</Button>}
                           {replying !== r.id && <Button size="sm" variant="ghost" onClick={() => { setReplying(r.id); setDraft(r.reply ?? ""); }}><MessageSquareReply className="size-3.5" />{r.reply ? "Edit reply" : "Reply"}</Button>}
                           {TEAM_ON && replying !== r.id && !r.reply && <Link href={`/app/employees/review?review=${r.id}`} className={buttonClass("ghost", "sm")}><Sparkles className="size-3.5 text-orange-600" />Ask Millie</Link>}

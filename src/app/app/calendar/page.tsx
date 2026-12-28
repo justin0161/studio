@@ -1,5 +1,6 @@
+import { CalendarIc } from "@/components/app/NavIcons";
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
+
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui";
 import { CalendarBoard } from "@/components/calendar/CalendarBoard";
 import { canEdit, getContext } from "@/lib/data";
@@ -20,8 +21,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   if (!site) {
     return (
       <div className="animate-fade-up">
-        <PageHeader icon={<CalendarDays />} title="Calendar" description="Your hours, days off and appointments, in one place." />
-        <EmptyState icon={<CalendarDays />} title="Make your website first" description="The calendar belongs to a website. Make one and come back to set your days." action={<ButtonLink href="/app/website/new">Make my website</ButtonLink>} />
+        <PageHeader icon={<CalendarIc />} title="Calendar" description="Your hours, days off and appointments, in one place." />
+        <EmptyState icon={<CalendarIc />} title="Make your website first" description="The calendar belongs to a website. Make one and come back to set your days." action={<ButtonLink href="/app/website/new">Make my website</ButtonLink>} />
       </div>
     );
   }
@@ -52,7 +53,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="animate-fade-up">
-      <PageHeader icon={<CalendarDays />} title="Calendar" description="Change any day, mark days closed or busy, and keep your appointments. Dot checks this before she replies to a customer." />
+      <PageHeader icon={<CalendarIc />} title="Calendar" description="Change any day, mark days closed or busy, and keep your appointments. Dot checks this before she replies to a customer." />
       <CalendarBoard
         key={`${site.id}-${month}`}
         siteId={site.id} siteName={site.name} month={month} today={today} timezone={tz} initialSelected={selected}

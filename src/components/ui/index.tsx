@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-strong",
+  primary: "bg-ink text-on-ink hover:bg-ink-hover",
   secondary: "btn-soft text-ink hover:bg-soft/60",
   ghost: "text-ink-2 hover:bg-soft hover:text-ink",
   danger: "bg-bad text-white hover:opacity-90",
@@ -89,7 +89,7 @@ export function PageHeader({ title, description, actions, sub, icon, art, eyebro
       <div className="flex items-center gap-3.5 sm:gap-4">
         {art && !sub && <span className="group shrink-0">{art}</span>}
         {icon && !art && !sub && (
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-accent-soft to-accent-soft/40 text-accent shadow-[inset_0_0_0_1px_rgba(108,71,255,.12)] sm:size-12 [&>svg]:size-5 sm:[&>svg]:size-[22px]">{icon}</span>
+          <span className="ic-tile ic-tile-lg flex size-11 shrink-0 items-center justify-center rounded-2xl sm:size-12 [&>svg]:size-[22px] sm:[&>svg]:size-6">{icon}</span>
         )}
         <div>
           {eyebrow && !sub && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>}
