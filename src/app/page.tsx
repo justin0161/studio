@@ -108,7 +108,7 @@ export default async function Home() {
       {/* ------------------------------------------------------------ header */}
       <header className="sticky top-0 z-30 border-b border-black/[.06] bg-white/[.88] shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_8px_24px_-18px_rgba(19,16,41,.18)] backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo mark className="text-[17px] sm:text-[19px]" /></Link>
+          <Link href={marketingHref("/")} aria-label="Maxxe home"><Logo plain className="text-[17px] sm:text-[19px]" /></Link>
           {/* The menu: clear, roomy words; a purple line draws in under the one you point at */}
           <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
             <TeamMenu align="start" />

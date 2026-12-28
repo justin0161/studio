@@ -220,10 +220,11 @@ export function MaxxeM({ className }: { className?: string }) {
  * The Maxxe wordmark: the purple M is the first letter, followed by "axxe", so it reads as one word.
  * `stacked` is the M on its own, for narrow spaces like the icon rail.
  */
-export function Logo({ className, light, stacked, noIcon, mark }: { className?: string; light?: boolean; stacked?: boolean; noIcon?: boolean; mark?: boolean }) {
+export function Logo({ className, light, stacked, noIcon, mark, plain }: { className?: string; light?: boolean; stacked?: boolean; noIcon?: boolean; mark?: boolean; /** The name in letters only, no purple M. */ plain?: boolean }) {
   const tone = light ? "text-white" : "text-black dark:text-white";
   void noIcon; void mark;
   if (stacked) return <span role="img" aria-label="Maxxe" className={cn("caspa-logo inline-grid size-[2.6em] shrink-0 place-items-center", className)}><MaxxeM className="w-[1.9em]" /></span>;
+  if (plain) return <span dir="ltr" className={cn("caspa-logo inline-flex whitespace-nowrap", tone, className)}><span className="caspa-word text-[1.18em] font-extrabold leading-none tracking-[-0.045em]">Maxxe</span></span>;
   return (
     <span dir="ltr" role="img" aria-label="Maxxe" className={cn("caspa-logo inline-flex items-baseline whitespace-nowrap", tone, className)}>
       <span aria-hidden className="caspa-word inline-flex items-baseline text-[1.18em] font-extrabold leading-none tracking-[-0.045em]">
