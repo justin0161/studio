@@ -12,7 +12,7 @@ export const SHOW: { id: MemberId; name: string; job: string; does: string; icon
   { id: "scout", name: "Scout", job: "Marketing Expert", does: "finds you customers", icon: TrendingUp },
   { id: "penny", name: "Penny", job: "Email Marketer", does: "writes your emails", icon: Mail },
   { id: "dot", name: "Dot", job: "Receptionist", does: "never misses a call", icon: MessageCircle },
-  { id: "ziggy", name: "Ziggy", job: "Content Writer", does: "writes your posts", icon: PenLine },
+  { id: "ziggy", name: "Ziggy", job: "Social Media Designer", does: "designs your social posts", icon: PenLine },
   { id: "quinn", name: "Quinn", job: "Quotes Manager", does: "sends your quotes", icon: FileText },
   { id: "poppy", name: "Poppy", job: "Popups Manager", does: "wins you leads", icon: MousePointerClick },
   { id: "bruno", name: "Bruno", job: "Office Manager", does: "chases your leads", icon: Users },

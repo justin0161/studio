@@ -199,7 +199,7 @@ function Rail(props: SidebarProps) {
   };
   return (
     <div className="flex h-full w-16 shrink-0 flex-col items-center pb-3 animate-fade-in">
-      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo stacked className="text-[12.5px]" /></Link>
+      <Link href="/app" aria-label="Maxxe home" className="flex h-16 shrink-0 items-center justify-center"><Logo plain className="text-[13px] text-ink" /></Link>
       {!ONE_WEBSITE && props.sites.length > 0 && <div className="mb-1"><SitePicker compact sites={props.sites} currentId={props.currentSiteId} /></div>}
       <div className="mb-1.5"><SiteSwitcher variant="rail" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} /></div>
       <button onClick={props.onSearch} aria-label="Search" data-tip="Search" data-tip-hint="Pages, settings and help" className="group relative mb-2 flex size-10 items-center justify-center rounded-xl text-ink-3 transition hover:bg-soft hover:text-ink">
@@ -320,7 +320,7 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
 /** The app's name at the top: the purple M and "Maxxe". */
 function StudioLockup() {
   return (
-    <Logo className="text-[15.5px] text-ink" />
+    <Logo plain className="text-[16px] text-ink" />
   );
 }
 

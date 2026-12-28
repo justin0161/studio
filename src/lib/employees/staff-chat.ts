@@ -9,6 +9,10 @@ import { installApp } from "@/app/actions/apps";
 import { STAFF, staffForApp, staffHref, type Staff } from "./staff";
 import type { ChatCard } from "./chat";
 import { marketingTurn } from "./marketing-chat";
+import { normalizeDoc } from "@/lib/site/schema";
+import { factsFromDoc } from "./work";
+import { asksSizes, makePost, wantsSocialDesign } from "@/lib/social/maker";
+import { PLATFORM_NAMES, platformsIn, sizesFor, type SizePlatform } from "@/lib/social/sizes";
 
 type Site = { id: string; name: string } | null;
 export type StaffReply = { body: string; card: ChatCard | null };
@@ -59,6 +63,11 @@ export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site:
   // Scout runs no app: an expert to ask anything, who knows the business.
   if (!s.apps.length) return marketingTurn(supabase, ctx, site, text, history);
   const t = text.toLowerCase();
+  // Ziggy designs social media posts at each platform's exact size.
+  if (s.id === "ziggy") {
+    const social = await ziggyTurn(supabase, ctx, site, text);
+    if (social) return social;
+  }
   const status = await installed(supabase, site.id, s.apps);
   const mine = appsIn(t).filter((a) => s.apps.includes(a));
   const others = appsIn(t).filter((a) => !s.apps.includes(a));
@@ -124,3 +133,26 @@ ${s.personality ? `Your personality, as the owner described it: ${s.personality}
   const links = cards.flatMap((c) => (c.type === "links" ? c.links : []));
   return [{ body: r.text, card: links.length ? { type: "links", links } : null }];
 }
+
+/** Ziggy's own job: sizes for every platform, and finished posts at those sizes. */
+async function ziggyTurn(supabase: SupabaseClient, ctx: AppContext, site: { id: string; name: string }, text: string): Promise<StaffReply[] | null> {
+  const named = platformsIn(text);
+  if (asksSizes(text) && !/\b(make|create|design|do me|give me)\b/i.test(text)) {
+    const list: SizePlatform[] = named.length ? named : ["instagram", "facebook", "tiktok", "linkedin"];
+    const body = list.map((p) => `**${PLATFORM_NAMES[p]}**\n${sizesFor(p).map((z) => `${z.name}: ${z.w} × ${z.h}`).join("\n")}`).join("\n\n");
+    return [{ body: `Here are the sizes I design at:\n\n${body}\n\nJust ask for a post and I'll make it at exactly the right size, like "an Instagram story for our weekend offer".`, card: null }];
+  }
+  if (!wantsSocialDesign(text)) return null;
+  const { data } = await supabase.from("sites").select("draft").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  if (!data) return null;
+  const f = factsFromDoc(normalizeDoc(data.draft));
+  const post = makePost(text, { name: f.name, tagline: f.tagline, services: f.services, phone: f.phone, hours: f.hours, url: "" });
+  const slides = post.frames.length;
+  const intro = slides > 1
+    ? `Here's your ${slides}-slide carousel, sized for ${PLATFORM_NAMES[sizesPlatform(post.size)]}.`
+    : `Here it is, made at exactly the right size.`;
+  const tail = post.blanks ? " Tap Edit words to add your tips, then save." : " Change the look or size below, then save it to your phone or computer.";
+  return [{ body: `${intro}${tail}`, card: { type: "social", post } }];
+}
+
+const sizesPlatform = (id: string): SizePlatform => (Object.keys(PLATFORM_NAMES) as SizePlatform[]).find((p) => sizesFor(p).some((z) => z.id === id)) ?? "instagram";

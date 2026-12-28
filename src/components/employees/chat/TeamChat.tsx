@@ -1,4 +1,6 @@
 "use client";
+import { MadePostCard } from "@/components/employees/social/MadePostCard";
+import type { BrandKit } from "@/lib/employees/social";
 import { TEAM_ON } from "@/lib/features";
 
 import { createContext, Fragment, use, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -23,6 +25,8 @@ type Props = {
   messages: ChatMessage[];
   unlocked: boolean; canEdit: boolean; guest: boolean;
   siteId: string | null;
+  /** The business's look, for designs Ziggy makes in the chat. */
+  kit?: BrandKit | null;
   /** "desk": a compact chat at the top of a teammate's page, which can be folded away. */
   variant?: "page" | "desk";
   className?: string;
@@ -472,6 +476,7 @@ function Card({ card, msgId, props, act }: { card: ChatCard; msgId: string; prop
   if (card.type === "build") return <BuildCard card={card} msgId={msgId} act={act} />;
   if (card.type === "site") return <SiteCard card={card} msgId={msgId} act={act} />;
   if (card.type === "themes") return <ThemesCard card={card} act={act} />;
+  if (card.type === "social") return <MadePostCard post={card.post} kit={props.kit ?? null} />;
   if (card.type === "upgrade") return (
     <div className="flex flex-wrap gap-2">
       <Link href="/app/billing#plans" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13.5px] font-semibold text-white"><Crown className="size-4" />{`See the ${AI_TEAM_PLAN} plan`}</Link>

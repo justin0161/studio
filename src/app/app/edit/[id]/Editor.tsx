@@ -424,15 +424,14 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   /** One panel, three plain choices: ask the AI, edit what you clicked, or change the look. */
   const panel = (
     <div className="flex h-full flex-col">
-      <div className="p-3 pb-0">
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-soft p-1">
-          {TABS.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              className={cn("flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13.5px] font-medium transition", tab === t.id ? "bg-white text-ink shadow-sm" : "text-ink-3 hover:text-ink")}>
-              <t.icon className={cn("size-4", tab === t.id && t.id === "ai" && "text-accent")} />{t.label}
-            </button>
-          ))}
-        </div>
+      <div role="tablist" aria-label="Editor tools" className="flex h-12 shrink-0 items-stretch gap-5 border-b border-line px-5">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+            className={cn("relative -mb-px inline-flex items-center gap-1.5 border-b-2 text-[13.5px] font-semibold transition",
+              tab === t.id ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink")}>
+            {t.label}
+          </button>
+        ))}
       </div>
       <div className={cn("min-h-0 flex-1 flex-col", tab === "ai" ? "flex" : "hidden")}>{aiChat}</div>
       <div className={cn("min-h-0 flex-1 overflow-y-auto", tab !== "edit" && "hidden")}>
@@ -457,7 +456,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   const iconBtn = "size-9 items-center justify-center rounded-xl text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
   return (
-    <div className="theme-light flex h-[calc(100dvh-var(--app-top))] flex-col overflow-clip bg-[#eeeef1] text-ink">
+    <div className="theme-light flex h-[calc(100dvh-var(--app-top))] flex-col overflow-clip bg-[#f0f0f3] text-ink">
       {/* top bar */}
       <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-4">
         <Link href="/app/website" className={cn(iconBtn, "inline-flex")} title="Back to My website" aria-label="Back to My website"><ArrowLeft className="size-[18px]" /></Link>
@@ -538,10 +537,10 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       {!canEdit && <div className="bg-warn-soft px-4 py-1.5 text-center text-xs text-warn">You have view-only access to this workspace.</div>}
 
       <div className="relative flex min-h-0 flex-1">
-        <main className={`relative min-w-0 flex-1 overflow-auto bg-[radial-gradient(rgba(9,9,11,.07)_1px,transparent_1px)] bg-[size:18px_18px] px-3 pt-4 sm:px-8 sm:pt-6 lg:pb-10 ${sheet ? "pb-[calc(50dvh+1rem)]" : "pb-24"}`} ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
+        <main className={`relative min-w-0 flex-1 overflow-auto bg-[#f0f0f3] px-3 pt-4 sm:px-8 sm:pt-6 lg:pb-10 ${sheet ? "pb-[calc(50dvh+1rem)]" : "pb-24"}`} ref={mainRef} onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           {proposal && (
             <div className="sticky top-0 z-40 mx-auto mb-4 flex max-w-2xl flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] animate-fade-up">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-[#a594ff]"><Sparkles className="size-4" /></span>
+              <span className="flex size-8 items-center justify-center rounded-xl bg-white/10"><Eye className="size-4" /></span>
               <span className="min-w-0 flex-1 font-medium">{compare ? "This is your page before" : "This is a preview"}</span>
               <button onClick={() => setCompare((c) => !c)} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">{compare ? "Show the change" : "Show before"}</button>
               <button onClick={discardProposal} className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-white/70 hover:bg-white/10 hover:text-white">Discard</button>
@@ -557,7 +556,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
         {/* phones and tablets: a bottom bar that opens the same panel as a sheet */}
         <div className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 gap-1 rounded-2xl bg-ink p-1.5 shadow-2xl lg:hidden">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium", t.id === "ai" ? "bg-gradient-to-br from-accent to-[#a594ff] text-white" : "text-white/75")}>
+            <button key={t.id} onClick={() => openTab(t.id)} className={cn("flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition", sheet && tab === t.id ? "bg-white text-ink" : "text-white/80 hover:bg-white/10")}>
               <t.icon className="size-4" />{t.label}
             </button>
           ))}
@@ -699,7 +698,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
 
 function PagesPanel({ doc, pageId, setPageId, commit, canEdit }: { doc: SiteDoc; pageId: string; setPageId: (id: string) => void; commit: (fn: (d: SiteDoc) => SiteDoc, key?: string) => void; canEdit: boolean }) {
   const current = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0];
-  const input = "w-full rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-[13.5px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15";
+  const input = "w-full rounded-xl bg-soft px-3 py-2.5 text-[13.5px] outline-none ring-1 ring-inset ring-transparent transition hover:ring-line-2 focus:bg-panel focus:ring-2 focus:ring-ink";
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const addPage = () => {
@@ -752,7 +751,7 @@ function PagesPanel({ doc, pageId, setPageId, commit, canEdit }: { doc: SiteDoc;
 }
 
 function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit: (fn: (d: SiteDoc) => SiteDoc, key?: string) => void; canEdit: boolean; fieldCtx: FieldCtx }) {
-  const input = "w-full rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-[13.5px] outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15";
+  const input = "w-full rounded-xl bg-soft px-3 py-2.5 text-[13.5px] outline-none ring-1 ring-inset ring-transparent transition hover:ring-line-2 focus:bg-panel focus:ring-2 focus:ring-ink";
   const set = (fn: (d: SiteDoc) => void, key?: string) => commit((d) => { fn(d); return d; }, key);
   const colours: [keyof SiteDoc["theme"], string][] = [["primary", "Brand colour"], ["background", "Background"], ["surface", "Soft background"], ["text", "Text"]];
   const PRESETS = [
@@ -764,7 +763,7 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
     { name: "Rose", primary: "#a45d6e", background: "#fdf8f6", surface: "#f5ebe7", text: "#2a1d21" },
   ];
   return (
-    <fieldset disabled={!canEdit} className="space-y-3">
+    <fieldset disabled={!canEdit} className="-mt-1">
       <Group title="Brand" text="Your name, tagline and logo" open>
         <FieldEditor field={{ key: "name", label: "Business name", kind: "text" }} value={doc.brand.name} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.name = String(v); }, "brand.name")} />
         <FieldEditor field={{ key: "tagline", label: "Tagline", kind: "text" }} value={doc.brand.tagline} ctx={fieldCtx} onChange={(v) => set((d) => { d.brand.tagline = String(v); }, "brand.tagline")} />
@@ -776,7 +775,7 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
             const on = doc.theme.primary === p.primary && doc.theme.background === p.background;
             return (
               <button key={p.name} type="button" onClick={() => set((d) => { Object.assign(d.theme, { primary: p.primary, background: p.background, surface: p.surface, text: p.text }); })}
-                className={cn("rounded-xl border p-1.5 text-start transition", on ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-accent/40")}>
+                className={cn("rounded-xl p-1.5 text-start ring-1 ring-inset transition", on ? "ring-2 ring-ink" : "ring-line hover:ring-line-2")}>
                 <div className="flex h-6 overflow-hidden rounded-lg"><span className="flex-1" style={{ background: p.background }} /><span className="flex-1" style={{ background: p.primary }} /><span className="flex-1" style={{ background: p.text }} /></div>
                 <p className="mt-1 truncate text-[11.5px] font-medium text-ink-2">{p.name}</p>
               </button>
@@ -785,7 +784,7 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
         </div>
         <div className="grid grid-cols-2 gap-2">
           {colours.map(([k, label]) => (
-            <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line p-2 text-[12.5px] transition hover:border-ink/20">
+            <label key={k} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-soft p-2 text-[12.5px] transition hover:bg-black/[.05]">
               <input type="color" value={String(doc.theme[k])} onChange={(e) => set((d) => { (d.theme as Record<string, unknown>)[k] = e.target.value; }, "theme." + k)} className="size-7 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
               <span className="min-w-0"><span className="block truncate font-medium text-ink-2">{label}</span><span className="block font-mono text-[10.5px] uppercase text-ink-3">{String(doc.theme[k])}</span></span>
             </label>
@@ -840,12 +839,12 @@ function DesignPanel({ doc, commit, canEdit, fieldCtx }: { doc: SiteDoc; commit:
 function Group({ title, text, open: initial = false, children }: { title: string; text: string; open?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(initial);
   return (
-    <div className="rounded-2xl border border-line bg-panel">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-start">
+    <div className="border-b border-line last:border-b-0">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 py-3.5 text-start">
         <span><span className="block text-[13.5px] font-semibold">{title}</span><span className="block text-[12px] text-ink-3">{text}</span></span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-3 transition", open && "rotate-180")} />
       </button>
-      {open && <div className="space-y-3.5 border-t border-line p-3.5">{children}</div>}
+      {open && <div className="space-y-4 pb-5">{children}</div>}
     </div>
   );
 }
@@ -885,28 +884,32 @@ function HistoryPanel({ siteId, onRestore, canEdit }: { siteId: string; onRestor
 /** Every section on the current page, in order: the map of the page. */
 function Outline({ page, canEdit, onPick, onAdd }: { page: Page; canEdit: boolean; onPick: (id: string) => void; onAdd: (at: number) => void }) {
   return (
-    <div className="p-4">
-      <p className="mb-3 px-1 text-[13.5px] text-ink-2">Click any part of the page to change it, or pick one here.</p>
-      <ol className="space-y-1">
-        {page.sections.map((s) => {
+    <div className="px-3 py-4">
+      <div className="mb-2 flex items-baseline justify-between px-2">
+        <p className="text-[13px] font-semibold">Sections <span className="font-medium text-ink-3">{page.sections.length}</span></p>
+        <p className="text-[12px] text-ink-3">Click one, or click the page</p>
+      </div>
+      <ol>
+        {page.sections.map((s, i) => {
           const m = SECTION_ICON[s.type];
           const summary = sectionSummary(s);
           return (
             <li key={s.id}>
-              <button onClick={() => onPick(s.id)} className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start transition hover:bg-soft">
-                <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>
+              <button onClick={() => onPick(s.id)} className="group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start transition hover:bg-soft">
+                <span className="w-5 shrink-0 text-end text-[11.5px] font-medium tabular-nums text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                <span className="ic-tile flex size-9 shrink-0 items-center justify-center rounded-[10px]"><m.icon className="size-[17px]" strokeWidth={1.75} /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-medium">{SECTION_LIBRARY[s.type].label}</span>
-                  <span className="block truncate text-[12.5px] text-ink-3">{summary || SECTION_LIBRARY[s.type].description}</span>
+                  <span className="block text-[13.5px] font-semibold leading-tight">{SECTION_LIBRARY[s.type].label}</span>
+                  <span className="mt-0.5 block truncate text-[12.5px] text-ink-3">{summary || SECTION_LIBRARY[s.type].description}</span>
                 </span>
-                <ChevronRight className="size-4 text-ink-3 opacity-0 transition group-hover:opacity-100" />
+                <ChevronRight className="size-4 shrink-0 text-ink-3 transition group-hover:translate-x-0.5 group-hover:text-ink" />
               </button>
             </li>
           );
         })}
       </ol>
       {canEdit && (
-        <button onClick={() => onAdd(page.sections.length)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-2 py-3 text-[13.5px] font-medium text-ink-2 transition hover:border-accent/50 hover:bg-accent-soft/40 hover:text-accent">
+        <button onClick={() => onAdd(page.sections.length)} className="mx-2 mt-3 flex w-[calc(100%-1rem)] items-center justify-center gap-1.5 rounded-xl bg-ink py-2.5 text-[13.5px] font-semibold text-on-ink transition hover:bg-ink-hover">
           <Plus className="size-4" />Add a section
         </button>
       )}
@@ -922,39 +925,42 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
   const m = SECTION_ICON[section.type];
   const [styleOpen, setStyleOpen] = useState(false);
   const seg = (active: boolean) => cn("rounded-[9px] py-1.5 text-[12.5px] font-medium transition", active ? "bg-panel text-ink shadow-card" : "text-ink-3 hover:text-ink");
-  const tool = "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30";
+  const tool = "grid size-8 place-items-center rounded-lg text-ink-2 transition hover:bg-soft hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
   return (
     <div>
-      <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 pb-2.5 pt-2 backdrop-blur lg:pb-3 lg:pt-3">
-        <button type="button" onClick={onDone} className="-ms-1 inline-flex items-center gap-1 rounded-lg px-1 py-0.5 text-[12.5px] font-medium text-ink-3 hover:text-ink"><ChevronLeft className="size-3.5" />All sections</button>
-        <div className="mt-1.5 flex items-center gap-3 lg:mt-2">
-          <span className={cn("flex size-8 shrink-0 lg:size-10 items-center justify-center rounded-xl", m.tint)}><m.icon className="size-5" /></span>
-          <div className="min-w-0"><p className="text-[16px] font-semibold leading-tight">{lib.label}</p><p className="hidden truncate text-[12.5px] text-ink-3 lg:block">{lib.description}</p></div>
-        </div>
-        {!disabled && (
-          <div className="mt-2 flex items-center gap-0.5 rounded-xl bg-soft p-0.5 lg:mt-3">
-            <button type="button" className={tool} disabled={index === 0} onClick={() => onMove(-1)} title="Move up"><ArrowUp className="size-3.5" /><span className="sr-only sm:not-sr-only">Up</span></button>
-            <button type="button" className={tool} disabled={index === count - 1} onClick={() => onMove(1)} title="Move down"><ArrowDown className="size-3.5" /><span className="sr-only sm:not-sr-only">Down</span></button>
-            <button type="button" className={tool} onClick={onDuplicate} title="Duplicate"><Copy className="size-3.5" />Copy</button>
-            <button type="button" className={cn(tool, "ms-auto hover:text-bad")} onClick={() => { if (confirm(`Delete this ${lib.label.toLowerCase()} section?`)) onDelete(); }} title="Delete"><Trash2 className="size-3.5" />Delete</button>
+      <div className="sticky top-0 z-10 border-b border-line bg-panel/95 px-4 py-3 backdrop-blur">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={onDone} aria-label="All sections" title="All sections" className="-ms-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition hover:bg-soft hover:text-ink"><ChevronLeft className="size-4" /></button>
+          <span className="ic-tile hidden size-9 shrink-0 items-center justify-center rounded-[10px] lg:flex"><m.icon className="size-[17px]" strokeWidth={1.75} /></span>
+          <div className="min-w-0 flex-1 ps-0.5">
+            <p className="truncate text-[15px] font-semibold leading-tight">{lib.label}</p>
+            <p className="truncate text-[12px] text-ink-3">{`Section ${index + 1} of ${count}`}</p>
           </div>
-        )}
+          {!disabled && (
+            <div className="flex shrink-0 items-center">
+              <button type="button" className={tool} disabled={index === 0} onClick={() => onMove(-1)} title="Move up" aria-label="Move up"><ArrowUp className="size-4" /></button>
+              <button type="button" className={tool} disabled={index === count - 1} onClick={() => onMove(1)} title="Move down" aria-label="Move down"><ArrowDown className="size-4" /></button>
+              <button type="button" className={tool} onClick={onDuplicate} title="Duplicate" aria-label="Duplicate"><Copy className="size-4" /></button>
+              <button type="button" className={cn(tool, "hover:bg-bad-soft hover:text-bad")} onClick={() => { if (confirm(`Delete this ${lib.label.toLowerCase()} section?`)) onDelete(); }} title="Delete" aria-label="Delete"><Trash2 className="size-4" /></button>
+            </div>
+          )}
+        </div>
       </div>
-      <fieldset disabled={disabled} className="space-y-5 p-4">
-        <p className="hidden items-center gap-2 rounded-xl bg-soft px-3 py-2 text-[12.5px] text-ink-2 lg:flex"><Type className="size-3.5 shrink-0 text-accent" />Tip: double-click text on the page to type over it.</p>
+      <fieldset disabled={disabled} className="space-y-6 px-4 pb-6 pt-4">
+        <p className="hidden items-center gap-1.5 text-[12px] text-ink-3 lg:flex"><Type className="size-3.5 shrink-0" />Double-click any words on the page to type over them.</p>
         <div>
-          <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Content</p>
+          <p className="mb-3 text-[13px] font-semibold">Content</p>
           <div className="space-y-4">
             {lib.fields.map((f) => <FieldEditor key={f.key} field={f} value={(section.props as Record<string, unknown>)[f.key]} ctx={ctx} onChange={(v) => onProps(f.key, v)} />)}
           </div>
         </div>
-        <div className="rounded-2xl border border-line">
-          <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between px-3.5 py-3 text-start">
+        <div className="border-t border-line pt-1">
+          <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between py-3 text-start">
             <span><span className="block text-[13.5px] font-semibold">Look &amp; spacing</span><span className="block text-[12px] text-ink-3">Background, space around it and alignment</span></span>
             <ChevronDown className={cn("size-4 text-ink-3 transition", styleOpen && "rotate-180")} />
           </button>
           {styleOpen && (
-            <div className="space-y-3.5 border-t border-line p-3.5">
+            <div className="space-y-4 pb-1">
               <div><p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Background</p>
                 <div className="grid grid-cols-4 gap-0.5 rounded-xl bg-soft p-0.5">
                   {(["default", "muted", "primary", "dark"] as const).map((t) => <button key={t} type="button" className={seg(section.style.tone === t)} onClick={() => onStyle("tone", t)}>{{ default: "Plain", muted: "Soft", primary: "Brand", dark: "Dark" }[t]}</button>)}

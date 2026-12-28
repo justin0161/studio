@@ -1,3 +1,4 @@
+import type { MadePost } from "@/lib/social/maker";
 // Chatting with the AI team: who can do what, the quick replies shown under each chat, and
 // how a plain message is understood when live AI isn't available. Pure, shared by the
 // server and the browser.
@@ -18,7 +19,9 @@ export type ChatCard =
   /** The website, live in the chat. After a change it lists what changed, with one tap to undo. */
   | { type: "site"; siteId: string; name: string; slug: string; changes?: string[]; undo?: string | null; undone?: boolean; rev?: number }
   /** Themes to try, in a row the owner can swipe. */
-  | { type: "themes"; themes: { id: string; name: string; style: string }[]; hasSite: boolean };
+  | { type: "themes"; themes: { id: string; name: string; style: string }[]; hasSite: boolean }
+  /** A social media post Ziggy designed, at the platform's exact size. */
+  | { type: "social"; post: MadePost };
 export type ChatMessage = { id: string; member: MemberId; role: ChatRole; body: string; card: ChatCard | null; created_at: string };
 
 export const CHAT_MEMBERS: MemberId[] = ["caspa", ...TEAM.map((m) => m.id), ...EXTRA.map((m) => m.id)];

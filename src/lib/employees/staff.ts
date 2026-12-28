@@ -84,12 +84,12 @@ export const STAFF: Staff[] = [
     placeholder: "Add WhatsApp to my site…",
   },
   {
-    id: "ziggy", name: "Ziggy", job: "Content Writer", apps: ["announcement"],
-    short: "Announcements",
-    lead: "I write your news and offers.",
-    intro: "I'm Ziggy. I run the bar across the top of your website for offers and news.",
-    chips: ["Add an announcement bar", "Write a sale message", "What can you do?"],
-    placeholder: "Announce a weekend sale…",
+    id: "ziggy", name: "Ziggy", job: "Social Media Designer", apps: ["announcement"],
+    short: "Social media posts",
+    lead: "I design your social media posts.",
+    intro: "I'm Ziggy. Ask for a post for any social media site and I'll design it at exactly the right size, ready to save. I also run the announcement bar on your website.",
+    chips: ["Instagram post for a weekend offer", "Carousel: 3 tips for my customers", "Facebook cover photo", "What sizes do I need?"],
+    placeholder: "An Instagram story for 20% off this weekend…",
   },
 
   {
