@@ -566,7 +566,7 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
   const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
   const shortcut = useShortcutLabel();
   return (
-    <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/80 bg-canvas/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
+    <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/60 bg-canvas/55 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           {/* The website this page belongs to, quietly; it's picked at the top of the side menu. */}
@@ -675,11 +675,12 @@ export function AppShell(props: Props) {
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
         <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
+          {!path.startsWith("/app/edit/") && <div aria-hidden className="app-aura"><i /><i /><i /><i /></div>}
           {!bare && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
             // Chats (Maxxe and the employees) fill the screen edge to edge, so the conversation gets every pixel.
-            <main className={cn("relative mx-auto", !TEAM_ON && (path === "/app" || path.startsWith("/app/staff/")) ? "max-w-none pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : "max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10")}>
+            <main key={path} className={cn("page-in relative mx-auto", !TEAM_ON && (path === "/app" || path.startsWith("/app/staff/")) ? "max-w-none pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : "max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10")}>
               {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>

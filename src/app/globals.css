@@ -1342,3 +1342,39 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 /* Finer line icons across the app: the default 2px stroke reads heavy and dated, 1.75px
    matches the menu icons. Icons given their own weight keep it. */
 .app-ui svg.lucide[stroke-width="2"] { stroke-width: 1.75; }
+
+/* ---------------------------------------------------------------- app ambience
+   A soft wash of Maxxe's colours across the top of every app screen. It drifts very slowly,
+   fades out before the content gets busy, and stands still for people who prefer less motion. */
+.app-aura {
+  position: absolute; inset: 0 0 auto 0; height: 620px; overflow: hidden; pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 35%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 35%, transparent 100%);
+}
+.app-aura i {
+  position: absolute; display: block; border-radius: 9999px; filter: blur(90px); will-change: transform;
+  animation: aura-drift 38s ease-in-out infinite alternate;
+}
+.app-aura i:nth-child(1) { width: 46vw; height: 360px; left: -6vw; top: -170px; background: #8b6dff; opacity: .32; }
+.app-aura i:nth-child(2) { width: 38vw; height: 320px; left: 32vw; top: -200px; background: #6fa8ff; opacity: .27; animation-duration: 46s; animation-delay: -12s; }
+.app-aura i:nth-child(3) { width: 34vw; height: 300px; right: -8vw; top: -150px; background: #f3a6ff; opacity: .24; animation-duration: 52s; animation-delay: -24s; }
+.app-aura i:nth-child(4) { width: 26vw; height: 220px; left: 18vw; top: 40px; background: #ffc9a8; opacity: .2; animation-duration: 60s; animation-delay: -6s; }
+@keyframes aura-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(4vw, 30px, 0) scale(1.08); }
+  100% { transform: translate3d(-3vw, 10px, 0) scale(.96); }
+}
+[data-theme="dark"] .app-aura i { mix-blend-mode: screen; }
+[data-theme="dark"] .app-aura i:nth-child(1) { opacity: .2; }
+[data-theme="dark"] .app-aura i:nth-child(2) { opacity: .14; }
+[data-theme="dark"] .app-aura i:nth-child(3) { opacity: .12; }
+[data-theme="dark"] .app-aura i:nth-child(4) { opacity: .06; }
+
+/* Each new page settles in gently. */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .45s cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-aura i { animation: none; }
+  .page-in { animation: none; }
+}
