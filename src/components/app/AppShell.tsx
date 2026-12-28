@@ -597,9 +597,6 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
       </nav>
 
       <div className="flex flex-1 items-center justify-end gap-1">
-        {user.isGuest && (
-          <Link href="/signup" className="me-1 inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-line transition hover:bg-soft">Save your work</Link>
-        )}
         {!user.isGuest && workspace.planId === "free" && (
           <Link href="/app/billing" className="me-1 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
         )}

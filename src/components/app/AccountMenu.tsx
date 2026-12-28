@@ -57,7 +57,7 @@ export function AccountMenu({ user, workspace, demo, onSearch, shortcut }: Props
             <Initial name={avatarName} big />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13.5px] font-semibold text-ink">{name}</p>
-              <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Not saved to an account yet" : user.email}</p>
+              <p className="truncate text-[12px] text-ink-3">{user.isGuest ? "Saves automatically on this device" : user.email}</p>
             </div>
           </div>
 

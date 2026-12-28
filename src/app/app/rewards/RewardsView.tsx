@@ -84,7 +84,7 @@ export function RewardsView(props: Props) {
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Maxxe Points" description="Earn points for building and sharing. Spend them on Business, extra websites and AI." />
 
-      {props.isGuest && <Alert tone="accent" className="mb-6">Your points are saved to this guest session. <Link href="/signup" className="font-semibold underline">Save your work</Link> to keep them for good.</Alert>}
+      {props.isGuest && <Alert tone="accent" className="mb-6">Your points are saved to this guest session. <Link href="/signup" className="font-semibold underline">Create a free account</Link> to keep them for good.</Alert>}
 
       {/* Balance */}
       <section className="relative mb-8 overflow-hidden rounded-[24px] bg-[#100e29] p-6 text-white shadow-lift sm:p-8">

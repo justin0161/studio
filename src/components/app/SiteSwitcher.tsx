@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowRight, Check, ChevronsUpDown, LayoutGrid, Loader2, Plus, Search, Settings2, X } from "lucide-react";
+import { ArrowRight, Check, ChevronsUpDown, Loader2, Plus, Search, Settings2, X } from "lucide-react";
 import { switchSite } from "@/app/actions/current-site";
 import { createWorkspace, switchWorkspace } from "@/app/actions/workspace";
 import { siteAddress } from "@/lib/domains";
 import { cn } from "@/lib/utils";
+import { PlusIc, SitesIc } from "@/components/app/NavIcons";
 import { NO_WORKSPACES } from "@/lib/features";
 import { OnlineTag } from "@/components/app/OnlineTag";
 
@@ -76,12 +77,6 @@ function Status({ live }: { live: boolean; connected?: boolean }) {
   );
 }
 
-/** Online / Offline as a small pill. */
-function StatusPill({ live }: { live: boolean; connected?: boolean }) {
-  return (
-    <OnlineTag online={live} size="sm" />
-  );
-}
 
 /** A workspace in the switcher, with the website that stands for it. */
 export type SwitcherWorkspace = {
@@ -422,8 +417,8 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
         className={cn("group flex items-center text-start transition",
           top === "mark" ? cn("h-10 gap-1 rounded-xl ps-1 pe-1.5 ring-1 ring-line hover:bg-soft", open && "bg-soft ring-accent/40")
           : top === "full" ? cn("h-10 max-w-[18rem] gap-2.5 rounded-xl bg-panel ps-1.5 pe-2.5 shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45")
-          : compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-2.5 shadow-card ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45"))}>
-        <SiteMark site={current} size={top ? 28 : compact ? 30 : 38} />
+          : compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-1.5 shadow-[0_0_0_1px_rgba(12,14,20,.07),0_1px_2px_rgba(12,14,20,.05),0_4px_12px_-8px_rgba(12,14,20,.2)] transition-shadow hover:shadow-[0_0_0_1px_rgba(12,14,20,.12),0_2px_4px_rgba(12,14,20,.06),0_8px_20px_-10px_rgba(12,14,20,.25)]", open && "shadow-[0_0_0_1.5px_var(--color-accent),0_8px_20px_-10px_rgba(108,71,255,.35)]"))}>
+        <MarkDot live={current.status === "published"}><SiteMark site={current} size={top ? 28 : compact ? 30 : 38} /></MarkDot>
         {top === "mark" && (pending ? <Loader2 className="size-3.5 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-3.5 text-ink-3" />)}
         {top === "full" && (
           <>
@@ -437,13 +432,14 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
         {!compact && !top && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-semibold leading-tight">{current.name}</span>
+              <span className="block truncate text-[14px] font-semibold leading-tight tracking-[-0.01em]">{current.name}</span>
               <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] leading-tight text-ink-3">
-                <StatusPill live={current.status === "published"} connected={Boolean(current.host)} />
+                <span className={cn("font-medium", current.status === "published" ? "text-good" : "text-ink-3")}>{current.status === "published" ? "Online" : "Offline"}</span>
+                <span aria-hidden className="text-line-2">·</span>
                 <span className="truncate">{current.host ?? siteAddress(current.slug)}</span>
               </span>
             </span>
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-soft text-ink-3 transition group-hover:text-ink">
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition group-hover:bg-soft group-hover:text-ink">
               {pending ? <Loader2 className="size-4 animate-spin" /> : <ChevronsUpDown className="size-4" />}
             </span>
           </>
@@ -452,40 +448,63 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
       {error && <p role="alert" className="mt-1 px-1 text-[12px] text-bad">{error}</p>}
       {open && (
         <div style={compact && at ? { top: at.top, left: at.left } : undefined}
-          className={cn("z-50 overflow-hidden rounded-2xl bg-panel p-1.5 shadow-lift ring-1 ring-line animate-fade-in",
-            top ? cn("absolute top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))]", top === "mark" ? "end-0" : "start-0") : compact ? "fixed w-[17rem]" : "absolute inset-x-0 mt-1.5")}>
-          <p className="flex items-center justify-between px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-ink-3">Your websites<span className="font-medium normal-case tracking-normal">{sites.length}</span></p>
+          className={cn("z-50 overflow-hidden rounded-[18px] bg-panel p-1.5 shadow-[0_0_0_1px_rgba(12,14,20,.07),0_12px_32px_-8px_rgba(12,14,20,.22),0_2px_6px_rgba(12,14,20,.06)] animate-palette",
+            top ? cn("absolute top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))]", top === "mark" ? "end-0" : "start-0") : compact ? "fixed w-[18rem]" : "absolute inset-x-0 mt-2")}>
+          <div className="flex items-baseline justify-between px-2.5 pb-1.5 pt-2">
+            <p className="text-[12.5px] font-semibold text-ink">Switch website</p>
+            <p className="text-[11.5px] tabular-nums text-ink-3">{sites.length === 1 ? "1 website" : `${sites.length} websites`}</p>
+          </div>
           {sites.length > 5 && (
-            <label className="mx-1 mb-1.5 flex items-center gap-2 rounded-xl bg-soft px-2.5 py-2 text-[13px]">
+            <label className="mx-1 mb-1.5 flex h-9 items-center gap-2 rounded-xl bg-soft px-2.5 text-[13px] ring-1 ring-inset ring-transparent focus-within:bg-panel focus-within:ring-accent/40">
               <Search className="size-3.5 shrink-0 text-ink-3" />
               <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a website" aria-label="Find a website" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
             </label>
           )}
           <ul id={listId} role="listbox" aria-label="Your websites" className="max-h-80 space-y-0.5 overflow-y-auto">
-            {shown.map((s) => (
-              <li key={s.id} role="option" aria-selected={s.id === current.id}>
-                <button type="button" onClick={() => pick(s.id)} className={cn("flex w-full items-center gap-3 rounded-xl p-2 text-start transition hover:bg-soft", s.id === current.id && "bg-accent-soft/60 hover:bg-accent-soft")}>
-                  <SiteMark site={s} size={36} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold">{s.name}</span>
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11.5px] text-ink-3"><StatusPill live={s.status === "published"} connected={Boolean(s.host)} /><span className="truncate">{s.host ?? siteAddress(s.slug)}</span></span>
-                  </span>
-                  {s.id === current.id && <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-white"><Check className="size-3" strokeWidth={3} /></span>}
-                </button>
-              </li>
-            ))}
+            {shown.map((s) => {
+              const on = s.id === current.id;
+              return (
+                <li key={s.id} role="option" aria-selected={on}>
+                  <button type="button" onClick={() => pick(s.id)}
+                    className={cn("group/row relative flex w-full items-center gap-3 rounded-xl p-2 text-start transition", on ? "bg-soft" : "hover:bg-soft/70")}>
+                    {on && <span aria-hidden className="absolute inset-y-2.5 start-0 w-[3px] rounded-full bg-accent" />}
+                    <MarkDot live={s.status === "published"}><SiteMark site={s} size={36} /></MarkDot>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-semibold tracking-[-0.01em]">{s.name}</span>
+                      <span className="mt-0.5 block truncate text-[11.5px] text-ink-3">{s.host ?? siteAddress(s.slug)}</span>
+                    </span>
+                    {on
+                      ? <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} />
+                      : <ArrowRight className="size-3.5 shrink-0 -translate-x-1 text-ink-3 opacity-0 transition group-hover/row:translate-x-0 group-hover/row:opacity-100 rtl:-scale-x-100" />}
+                  </button>
+                </li>
+              );
+            })}
             {!shown.length && <li className="px-3 py-4 text-center text-[13px] text-ink-3">No websites match</li>}
           </ul>
-          <div className="mt-1.5 space-y-1 border-t border-line pt-1.5">
-            <Link href="/app/sites" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-ink-2 transition hover:bg-soft hover:text-ink">
-              <LayoutGrid className="size-4 text-ink-3" />All websites
+          <div className="mt-1.5 space-y-0.5 border-t border-line/70 pt-1.5">
+            <Link href="/app/sites" onClick={() => { setOpen(false); onNavigate?.(); }}
+              className="group/t flex items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold text-ink-2 transition hover:bg-soft hover:text-ink">
+              <SitesIc className="size-[18px] text-ink-3 group-hover/t:text-ink" />All websites
             </Link>
-            <Link href="/app/website/new" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-accent transition hover:bg-accent-soft">
-              <Plus className="size-4" strokeWidth={2.5} />New website
+            <Link href="/app/website/new" onClick={() => { setOpen(false); onNavigate?.(); }}
+              className="group/t flex items-center gap-2.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-semibold text-accent transition hover:bg-accent-soft">
+              <PlusIc className="size-[18px]" data-on />New website
             </Link>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** A website's picture with a small status dot on its corner: green when online, grey when not. */
+function MarkDot({ live, children }: { live: boolean; children: React.ReactNode }) {
+  return (
+    <span className="relative shrink-0">
+      {children}
+      <span aria-hidden title={live ? "Online" : "Offline"}
+        className={cn("absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full ring-2 ring-panel", live ? "bg-good" : "bg-[#c4c7cf]")} />
+    </span>
   );
 }

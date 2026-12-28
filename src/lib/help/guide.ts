@@ -167,7 +167,7 @@ const ALL_ARTICLES: Article[] = [
   {
     id: "account", title: "Your account and password",
     words: "account profile password email name change sign out log out delete account workspace name settings guest save your work",
-    answer: "Open **Settings** to change your name, password and workspace name. If you're using a guest session, press **Save your work** at the top to create an account so you don't lose anything.",
+    answer: "Open **Settings** to change your name, password and workspace name. If you're using a guest session, your work saves automatically. To keep it on any device, open your account menu at the top and choose **Create a free account** so you don't lose anything.",
     links: [{ label: "Settings", href: "/app/settings" }],
   },
   {
