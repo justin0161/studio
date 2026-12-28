@@ -92,7 +92,6 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
   const t = useCycle(TEAM.length, 3800);
   const e = useCycle(slides.length, 4200);
   const m = TEAM[t], s = slides[e];
-  const Icon = m.icon;
   const [value, setValue] = useState("");
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-[#f7f7f8] text-[#0b0b0f]">
@@ -116,11 +115,7 @@ export function MotionHero({ slides, appHref, redesignHref }: { slides: HeroSlid
             <span> AI that</span>
           </span>
           <span aria-hidden className="block whitespace-nowrap">
-            <Letters text={m.does} tail={
-              <span key={`i-${m.id}`} className="mh-pop ms-[.22em] inline-grid size-[.95em] place-items-center rounded-[.28em] bg-[#6c47ff] align-[-.08em] text-white shadow-[0_8px_20px_-8px_rgba(108,71,255,.7)]">
-                <Icon className="size-[.55em]" strokeWidth={2.4} />
-              </span>
-            } />
+            <Letters text={m.does} />
           </span>
         </h1>
 
