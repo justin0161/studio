@@ -188,7 +188,7 @@ function Rail(props: SidebarProps) {
           onClick={n.feature && !active ? (e) => { e.preventDefault(); openMaxxe(); } : undefined}
           className={cn("group emp-host relative flex size-10 items-center justify-center rounded-xl transition-all duration-200",
             active ? "bg-panel text-accent shadow-[0_0_0_1px_rgba(12,14,20,.06),0_1px_3px_rgba(12,14,20,.08)]" : "text-ink-3 hover:bg-soft hover:text-ink")}>
-          {n.feature ? <EmployeeAvatar id="maxxe" className="size-8 transition-transform duration-200 group-hover:scale-110" /> : <I className={cn("size-[20px] transition-transform duration-200", !active && "group-hover:scale-110")} data-on={active || undefined} />}
+          {n.feature ? <EmployeeAvatar id="maxxe" className="size-10 transition-transform duration-200 group-hover:scale-110" /> : <I className={cn("size-[20px] transition-transform duration-200", !active && "group-hover:scale-110")} data-on={active || undefined} />}
           {!!n.badge && <span className="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-white" />}
         </Link>
       </li>
@@ -218,13 +218,13 @@ function Rail(props: SidebarProps) {
                     <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-ink-3">Your AI team</p>
                     <div className="max-h-[min(55vh,420px)] overflow-y-auto [scrollbar-width:thin]">
                       <button type="button" role="menuitem" onClick={() => openMaxxe()} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition hover:bg-soft">
-                        <EmployeeAvatar id="maxxe" still className="size-7" />
+                        <EmployeeAvatar id="maxxe" still className="size-9" />
                         <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">Maxxe</span><span className="block truncate text-[11px] text-ink-3">Web Designer</span></span>
                       </button>
                       {STAFF.map((st) => (
                         <Link key={st.id} role="menuitem" href={staffHref(st.id)} aria-current={openStaff?.id === st.id ? "page" : undefined}
                           className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition hover:bg-soft", openStaff?.id === st.id && "bg-soft")}>
-                          <EmployeeAvatar id={st.id} still className="size-7" />
+                          <EmployeeAvatar id={st.id} still className="size-9" />
                           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-semibold text-ink">{st.name}</span><span className="block truncate text-[11px] text-ink-3">{st.job}</span></span>
                           {st.apps.some((x) => working.has(x)) && <span aria-label="Working" className="size-1.5 shrink-0 rounded-full bg-[#10b981]" />}
                         </Link>
@@ -297,7 +297,7 @@ function MobileTabs({ path, unread, more, onMenu }: { path: string; unread: numb
               {t.icon ? (
                 <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><t.icon className="size-[21px]" strokeWidth={t.on ? 2 : 1.75} data-on={t.on || undefined} /></span>
               ) : (
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><EmployeeAvatar id="maxxe" className="size-7" /></span>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition", t.on && "bg-accent-soft")}><EmployeeAvatar id="maxxe" className="size-9" /></span>
               )}
               {t.label}
               {!!t.badge && <span className="absolute end-[22%] top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bad px-1 text-[10px] font-bold text-white ring-2 ring-panel">{t.badge > 9 ? "9+" : t.badge}</span>}
@@ -331,7 +331,7 @@ function ChatButton({ item, active, onNavigate }: { item: NavItem; active: boole
           ? "bg-[linear-gradient(135deg,var(--accent-soft),var(--panel)_75%)] ring-accent/35 shadow-[0_8px_22px_-14px_rgba(108,71,255,.55)]"
           : "bg-panel ring-line shadow-card hover:-translate-y-px hover:ring-accent/35 hover:shadow-[0_10px_26px_-14px_rgba(108,71,255,.5)]")}>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[radial-gradient(circle_at_50%_35%,var(--panel),var(--accent-soft))]">
-        <EmployeeAvatar id="maxxe" className="size-10" />
+        <EmployeeAvatar id="maxxe" className="size-12" />
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate text-[13.5px] font-semibold text-ink">{item.label}</span>

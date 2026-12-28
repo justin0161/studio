@@ -132,7 +132,7 @@ export function SeoApp({ siteId, siteName, doc, initial, enabled: initialEnabled
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-soft"><EmployeeAvatar id="ace" still className="size-12 translate-y-0.5" /></span>
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-soft"><EmployeeAvatar id="ace" still className="size-14 translate-y-0.5" /></span>
           <div className="min-w-0">
             <h1 className="text-[1.6rem] font-bold leading-tight tracking-[-0.03em]">SEO Booster</h1>
             <p className="text-[13.5px] text-ink-3">Helps local customers find <span className="font-medium text-ink-2">{siteName}</span> on Google. Looked after by Ace.</p>

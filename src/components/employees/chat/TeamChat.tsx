@@ -224,8 +224,8 @@ export function TeamChat(props: Props) {
         {/* Who you're talking to: always in view */}
         <header className="relative z-10 shrink-0 border-b border-line/70 bg-panel/85 backdrop-blur-xl">
           <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:px-6">
-            <span className="relative grid size-[3.25rem] shrink-0 place-items-center rounded-[16px]" style={faceTile(m.colors)}>
-              <Face id={open} mood={busy ? "working" : "idle"} className="size-12 translate-y-0.5" />
+            <span className="relative grid size-16 shrink-0 place-items-center rounded-[18px]" style={faceTile(m.colors)}>
+              <Face id={open} mood={busy ? "working" : "idle"} className="size-[3.75rem] translate-y-1" />
               <span aria-hidden className={cn("absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full ring-[2.5px] ring-panel", busy ? "animate-pulse bg-accent" : "bg-good")} />
             </span>
             <span className="min-w-0 flex-1 leading-tight">
@@ -248,7 +248,7 @@ export function TeamChat(props: Props) {
                 {/* A friendly hello at the top */}
                 <div className="flex items-center gap-4">
                   <span className="relative grid size-20 shrink-0 place-items-center rounded-[24px] sm:size-24 sm:rounded-[28px]" style={faceTile(m.colors, true)}>
-                    <Face id={open} mood="happy" className="size-[4.5rem] translate-y-1 sm:size-[5.5rem]" />
+                    <Face id={open} mood="happy" className="size-[5.5rem] translate-y-1 sm:size-[6.75rem]" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[1.6rem] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[2rem]">{`Hi, I'm ${m.name}`}</span>
@@ -276,7 +276,7 @@ export function TeamChat(props: Props) {
             <Bubbles member={open} items={thread} props={props} act={act} />
             {working && (working === "edit" || working === "look" || working === "show" || working === "create") ? <div className="mt-3"><WorkingCard what={working} /></div> : busy && (
               <div className="mt-4 flex items-center gap-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-[13px]" style={faceTile(m.colors)}><Face id={open} mood="working" className="size-9 translate-y-0.5" /></span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-[15px]" style={faceTile(m.colors)}><Face id={open} mood="working" className="size-11 translate-y-0.5" /></span>
                 <span className="inline-flex gap-1 rounded-full bg-soft px-3.5 py-3">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-ink-3" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
               </div>
             )}
@@ -317,7 +317,7 @@ export function TeamChat(props: Props) {
       <header className={cn("flex items-center gap-3 px-3 py-2.5 sm:px-4", !folded && "border-b border-line")}>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full p-[2.5px]" style={{ background: grad }}>
           <span className="flex size-full items-center justify-center overflow-hidden rounded-full" style={{ background: m.colors.soft }}>
-            <Face id={open} still className="size-9 translate-y-0.5" />
+            <Face id={open} still className="size-11 translate-y-0.5" />
           </span>
         </span>
         <span className="min-w-0 flex-1">
@@ -339,7 +339,7 @@ export function TeamChat(props: Props) {
           className={cn("min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6", desk ? "max-h-[min(380px,50dvh)]" : simple && !thread.length ? "flex-1 lg:flex-none" : "flex-1", simple && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}>
           {!desk && (
             <div className="flex flex-col items-center pb-4 pt-2 text-center">
-              <Face id={open} mood={busy ? "working" : "idle"} className="size-24" />
+              <Face id={open} mood={busy ? "working" : "idle"} className="size-32" />
               <p className="mt-1 text-[15px] font-bold">{m.name}</p>
               <p className="text-[12.5px] text-ink-3">{TEAM_ON ? `${m.title} · ${m.nickname}` : "Your website helper. Ask me anything."}</p>
             </div>
@@ -354,7 +354,7 @@ export function TeamChat(props: Props) {
             <div className="mt-4">
               <p className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: m.colors.rim }}>{m.name}</p>
               <div className="mt-1 flex items-center gap-2 border-s-[3px] ps-3" style={{ borderColor: m.colors.rim }}>
-                <Face id={open} mood="working" className="size-10" />
+                <Face id={open} mood="working" className="size-12" />
                 <span className="inline-flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full" style={{ background: m.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>
               </div>
             </div>
@@ -414,7 +414,7 @@ function Bubbles({ member, items, props, act }: { member: MemberId; items: ChatM
         const gap = i === 0 ? "" : items[i - 1]?.role === msg.role ? "mt-1.5" : "mt-5";
         return (
           <div key={msg.id} className={cn("chat-rise flex flex-wrap", gap, mine ? "justify-end" : "justify-start")}>
-            {!mine && <span className="me-2.5 mt-0.5 w-10 shrink-0">{first && <span className="grid size-10 place-items-center rounded-[13px]" style={faceTile(memberOf(member).colors)}><Face id={member} still className="size-9 translate-y-0.5" /></span>}</span>}
+            {!mine && <span className="me-2.5 mt-0.5 w-12 shrink-0">{first && <span className="grid size-12 place-items-center rounded-[15px]" style={faceTile(memberOf(member).colors)}><Face id={member} still className="size-11 translate-y-0.5" /></span>}</span>}
             <div className={cn("max-w-[85%] sm:max-w-[80%]", mine ? "items-end" : "min-w-0 flex-1 items-start")}>
               {msg.body && (() => {
                 // A photo sent from the Media suite shows as the photo, not its long address.

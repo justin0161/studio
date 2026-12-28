@@ -46,7 +46,7 @@ export default async function MorganPage({ searchParams }: { searchParams: Promi
       <header className="relative mb-5 overflow-hidden rounded-[24px] p-5 ring-1 ring-inset ring-accent/10 sm:p-6" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${c.soft}, var(--color-panel, #fff) 65%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-10 -top-16 size-56 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-          <EmployeeAvatar id="caspa" className="size-20 shrink-0 sm:size-24" />
+          <EmployeeAvatar id="caspa" className="size-24 shrink-0 sm:size-28" />
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold text-accent">{`${CASPA.name} · ${CASPA.title}`}</p>
             <h1 className="mt-0.5 text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.035em]">Ask me anything</h1>

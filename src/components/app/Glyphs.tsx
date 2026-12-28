@@ -42,7 +42,7 @@ export function FacesGlyph({ ids = ["pip", "millie", "ace"] as MemberId[], class
       {ids.slice(0, 3).map((id, k) => (
         <span key={id} className="absolute grid size-8 place-items-center rounded-full bg-soft ring-2 ring-panel transition-transform duration-300 group-hover:-translate-y-0.5"
           style={{ left: k * 10, top: k % 2 ? 10 : 2, zIndex: 3 - k, transitionDelay: `${k * 40}ms` }}>
-          <EmployeeAvatar id={id} still className="size-7" />
+          <EmployeeAvatar id={id} still className="size-9" />
         </span>
       ))}
     </span>
@@ -54,7 +54,7 @@ export function ChatGlyph({ id = "maxxe" as MemberId, className }: { id?: Member
   return (
     <span aria-hidden className={cn("relative block size-11 shrink-0", className)}>
       <span className="absolute inset-0 rounded-[14px] rounded-bl-[4px] bg-accent-soft ring-1 ring-accent/15" />
-      <EmployeeAvatar id={id} still className="absolute inset-0.5 size-10 transition-transform duration-300 group-hover:scale-110" />
+      <EmployeeAvatar id={id} still className="absolute inset-0.5 size-12 transition-transform duration-300 group-hover:scale-110" />
       <span className="absolute -end-1 -top-1 flex gap-[2px] rounded-full bg-panel px-1 py-[3px] shadow-sm ring-1 ring-line">
         {[0, 1, 2].map((k) => <i key={k} className="size-[3px] rounded-full bg-accent" />)}
       </span>

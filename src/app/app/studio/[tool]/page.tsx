@@ -40,7 +40,7 @@ export default async function StudioToolPage({ params }: { params: Promise<{ too
           <p className="mt-0.5 text-[14px] text-ink-3">{t.short}</p>
         </div>
         <Link href={deskFor(t.member)} className="inline-flex items-center gap-2 rounded-full bg-panel py-1 pe-3.5 ps-1 text-[13px] font-medium shadow-card ring-1 ring-line hover:bg-soft">
-          <EmployeeAvatar id={t.member} still className="size-8" /><span>Made by <strong className="font-semibold">{m.name}</strong></span>
+          <EmployeeAvatar id={t.member} still className="size-10" /><span>Made by <strong className="font-semibold">{m.name}</strong></span>
         </Link>
       </header>
 
@@ -53,7 +53,7 @@ export default async function StudioToolPage({ params }: { params: Promise<{ too
           <div className="relative overflow-hidden rounded-[28px] bg-panel px-6 py-14 text-center shadow-card ring-1 ring-line">
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={{ background: `radial-gradient(60% 80% at 50% 0%, ${t.color}26, transparent 70%)` }} />
             <div className="relative">
-              <EmployeeAvatar id={t.member} className="mx-auto size-24" />
+              <EmployeeAvatar id={t.member} className="mx-auto size-28" />
               <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-[12.5px] font-semibold text-ink-2 ring-1 ring-inset ring-line"><Clock className="size-3.5" />Coming soon</p>
               <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-ink-2">{t.detail}</p>
               <Link href="/app/studio/posts" className="mt-6 inline-flex h-11 items-center rounded-2xl bg-ink px-5 text-[14px] font-semibold text-on-ink hover:bg-ink-hover">Make designed posts with {m.name} now</Link>

@@ -290,7 +290,7 @@ export function ReceptionOut({ e, data, workId, canEdit = true }: { e: Employee;
         </dl>
         {data.handoff ? (
           <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200/70">
-            <EmployeeAvatar id="bruno" className="size-9" still />
+            <EmployeeAvatar id="bruno" className="size-11" still />
             <p className="text-[13px] leading-snug text-amber-950"><span className="font-semibold">Ready for Bruno to book in.</span> Pick a time with them, then add it to your calendar.</p>
           </div>
         ) : data.missing.length > 0 ? (

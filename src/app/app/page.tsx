@@ -196,7 +196,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               <li key={m.id}>
                 <Link href={lockedOut ? "/app/billing" : deskFor(m.id)} className="group flex items-center gap-3 rounded-2xl p-2.5 ring-1 ring-inset ring-line/70 transition hover:bg-soft hover:ring-line">
                   <span className="relative shrink-0">
-                    <EmployeeAvatar id={m.id} still className={cn("size-11 transition-transform duration-200 group-hover:scale-105", lockedOut && "opacity-60")} />
+                    <EmployeeAvatar id={m.id} still className={cn("size-14 transition-transform duration-200 group-hover:scale-105", lockedOut && "opacity-60")} />
                     {ready > 0 && !lockedOut && <span className="absolute -end-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-panel">{ready}</span>}
                   </span>
                   <span className="min-w-0">

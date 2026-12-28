@@ -162,7 +162,7 @@ export default async function WebsiteHome() {
             <li key={m.id} className="snap-start">
               <Link href={m.href} className="emp-host group flex w-[232px] items-center gap-3 rounded-2xl bg-panel py-2.5 ps-2.5 pe-3 shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift">
                 <span className="relative grid size-12 shrink-0 place-items-center rounded-[14px] bg-soft">
-                  <EmployeeAvatar id={m.id} still className="size-11 translate-y-0.5" />
+                  <EmployeeAvatar id={m.id} still className="size-14 translate-y-0.5" />
                   <span aria-label="Working" className="absolute -bottom-0.5 -end-0.5 size-3 rounded-full bg-[#10b981] ring-[2.5px] ring-panel" />
                 </span>
                 <span className="min-w-0 flex-1 leading-tight">
@@ -216,7 +216,7 @@ export default async function WebsiteHome() {
               {crew.map(({ st, line }) => (
                 <li key={st.id}>
                   <Link href={staffHref(st.id)} className="emp-host flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-soft">
-                    <EmployeeAvatar id={st.id} still className="size-9" />
+                    <EmployeeAvatar id={st.id} still className="size-11" />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[14px] font-semibold">{st.name}</span>
                       <span className="block truncate text-[12.5px] text-ink-3">{line}</span>

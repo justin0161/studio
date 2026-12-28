@@ -20,7 +20,7 @@ export function FiredDesk({ member, canEdit }: { member: Member; canEdit: boolea
   });
   return (
     <div className="mx-auto max-w-lg animate-fade-up py-10 text-center">
-      <EmployeeAvatar id={member.id} still className="mx-auto size-28 opacity-70 grayscale" />
+      <EmployeeAvatar id={member.id} still className="mx-auto size-32 opacity-70 grayscale" />
       <h1 className="mt-4 text-[1.6rem] font-semibold tracking-[-0.03em]">{`${member.name} is off the team`}</h1>
       <p className="mx-auto mt-2 max-w-sm text-[14.5px] text-ink-3">{`This desk is closed. Hire ${member.name} back and the desk opens again, with everything just as it was.`}</p>
       {error && <p role="alert" className="mt-4 text-[13px] text-bad">{error}</p>}

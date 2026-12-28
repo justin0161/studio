@@ -96,7 +96,7 @@ export function ZiggyHub(props: Props) {
       <header className="relative mb-5 overflow-hidden rounded-[26px] px-4 pb-3 pt-4 ring-1 ring-line sm:px-6" style={{ background: `radial-gradient(120% 160% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 62%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-24 size-72 rounded-full blur-3xl" style={{ background: `${e.colors.from}2e` }} />
         <div className="relative flex flex-wrap items-center gap-3 sm:gap-4">
-          <EmployeeAvatar id={e.member} className="size-14 shrink-0 sm:size-16" />
+          <EmployeeAvatar id={e.member} className="size-16 shrink-0 sm:size-20" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[1.45rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[1.7rem]">{e.name}</h1>
             <p className="text-[13px] font-semibold" style={{ color: e.colors.rim }}>{e.role}</p>

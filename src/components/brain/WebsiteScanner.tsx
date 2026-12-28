@@ -119,7 +119,7 @@ export function WebsiteScanner({ siteId, defaultUrl, autoUrl, onSaved, onSee }: 
     <section id="scan" className="scroll-mt-24 overflow-hidden rounded-[24px] bg-panel shadow-card">
       {/* Ask for the address */}
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
-        <EmployeeAvatar id="maxxe" mood={phase === "fetching" || phase === "reveal" ? "working" : phase === "done" ? "happy" : "idle"} className="size-16 sm:size-20" />
+        <EmployeeAvatar id="maxxe" mood={phase === "fetching" || phase === "reveal" ? "working" : phase === "done" ? "happy" : "idle"} className="size-20 sm:size-24" />
         <div className="min-w-0 flex-1">
           <p className="text-[17px] font-semibold tracking-[-0.01em]">{phase === "done" ? "Maxxe has read your website" : "Let Maxxe read your website"}</p>
           <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-ink-3">

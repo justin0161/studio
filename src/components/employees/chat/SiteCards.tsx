@@ -179,7 +179,7 @@ export function BuildCard({ card, msgId, act }: { card: Extract<ChatCard, { type
   return (
     <div className="w-full overflow-hidden rounded-[22px] bg-gradient-to-br from-[#eff5ff] via-panel to-[#f5f0ff] p-4 ring-1 ring-[#6c47ff]/15 dark:from-[#0f1a33] dark:to-[#1a1233] sm:p-5" role="status" aria-label="Building your website">
       <div className="flex items-center gap-3">
-        <EmployeeAvatar id="maxxe" mood="working" className="size-14 shrink-0" />
+        <EmployeeAvatar id="maxxe" mood="working" className="size-16 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-bold">Building your website…</p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/[.06] dark:bg-white/10">
@@ -265,7 +265,7 @@ export function WorkingCard({ what }: { what: "edit" | "look" | "show" | "create
   useEffect(() => { const t = setInterval(() => setI((n) => Math.min(lines.length - 1, n + 1)), 1600); return () => clearInterval(t); }, [lines.length]);
   return (
     <div className="mt-3 flex items-center gap-3 rounded-[20px] rounded-bl-md bg-gradient-to-r from-[#eff5ff] to-panel px-3 py-2.5 ring-1 ring-[#6c47ff]/15 dark:from-[#0f1a33]" role="status">
-      <EmployeeAvatar id="maxxe" mood="working" className="size-10 shrink-0" />
+      <EmployeeAvatar id="maxxe" mood="working" className="size-12 shrink-0" />
       <div className="min-w-0">
         <p key={i} className="animate-fade-up text-[14px] font-semibold">{lines[i]}…</p>
         <div className="chat-shimmer relative mt-1.5 h-1.5 w-40 overflow-hidden rounded-full bg-accent/20" />

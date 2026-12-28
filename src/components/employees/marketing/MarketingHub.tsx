@@ -85,7 +85,7 @@ export function MarketingHub(props: Props) {
       <section className="relative overflow-hidden rounded-[28px] p-5 ring-1 ring-line sm:p-7" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${e.colors.soft}, var(--color-panel, #fff) 60%)` }}>
         <div aria-hidden className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full blur-3xl" style={{ background: `${e.colors.from}40` }} />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex shrink-0 justify-center"><EmployeeAvatar id="ace" className="size-36 sm:size-40" /></div>
+          <div className="flex shrink-0 justify-center"><EmployeeAvatar id="ace" className="size-40 sm:size-44" /></div>
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-semibold uppercase tracking-[0.1em]" style={{ color: e.colors.rim }}>{ace.title}</p>
             <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em]">{ace.name}</h1>
@@ -227,7 +227,7 @@ function ReachPanel({ e }: { e: Employee }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {mates.map((m) => (
           <Link key={m.id} href={m.href} className="group flex gap-3 rounded-2xl p-4 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card">
-            <EmployeeAvatar id={m.id} className="size-16" />
+            <EmployeeAvatar id={m.id} className="size-20" />
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-[15px] font-semibold">{m.icon}{m.title}</span>
               <span className="mt-0.5 block text-[13px] leading-snug text-ink-3">{m.text}</span>

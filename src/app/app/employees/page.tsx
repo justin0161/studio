@@ -145,7 +145,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
               {items.slice(0, 6).map((it) => (
                 <li key={it.key}>
                   <Link href={it.href} className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-soft/60 sm:gap-4 sm:px-5">
-                    <EmployeeAvatar id={it.e.member} still className="size-10 shrink-0" />
+                    <EmployeeAvatar id={it.e.member} still className="size-12 shrink-0" />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="truncate text-[14.5px] font-semibold">{it.title}</span>

@@ -163,7 +163,7 @@ export function ZiggyChat(p: Props) {
       <button type="button" aria-label="Close" onClick={p.onClose} className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
       <div className="relative flex h-[88dvh] w-full flex-col overflow-hidden rounded-t-[26px] bg-panel shadow-2xl sm:h-auto sm:max-w-[26rem] sm:rounded-none sm:rounded-s-[26px]">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3" style={{ background: `linear-gradient(90deg, ${p.e.colors.soft}, transparent)` }}>
-          <EmployeeAvatar id="ziggy" mood={typing ? "working" : "idle"} className="size-11" />
+          <EmployeeAvatar id="ziggy" mood={typing ? "working" : "idle"} className="size-14" />
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold leading-tight">Ziggy</p>
             <p className="text-[12px] text-ink-3">{typing ? "Typing…" : "Your social media manager"}</p>
@@ -185,14 +185,14 @@ export function ZiggyChat(p: Props) {
         <div ref={list} className="flex-1 space-y-2.5 overflow-y-auto px-4 py-4" aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={cn("flex items-end gap-2", m.from === "me" && "justify-end")}>
-              {m.from === "ziggy" && <EmployeeAvatar id="ziggy" still className="size-7" />}
+              {m.from === "ziggy" && <EmployeeAvatar id="ziggy" still className="size-9" />}
               <p className={cn("max-w-[80%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-[14px] leading-snug", m.from === "me" ? "rounded-br-md text-white" : "rounded-bl-md bg-soft text-ink")}
                 style={m.from === "me" ? { background: p.e.colors.rim } : undefined}>{m.text}</p>
             </div>
           ))}
           {typing && (
             <div className="flex items-end gap-2">
-              <EmployeeAvatar id="ziggy" still className="size-7" />
+              <EmployeeAvatar id="ziggy" still className="size-9" />
               <span className="inline-flex gap-1 rounded-2xl rounded-bl-md bg-soft px-3.5 py-3">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full" style={{ background: p.e.colors.rim, animationDelay: `${i * 0.15}s` }} />)}</span>
             </div>
           )}
