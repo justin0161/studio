@@ -156,9 +156,10 @@ export default async function WebsiteHome() {
       </header>
 
       {/* Who is working on this website right now: Maxxe, plus every employee with a job switched on */}
-      <TeamRow siteName={current.name} canAdd={crew.length < STAFF.length}
+      <TeamRow siteName={current.name}
         cards={[{ id: "maxxe", name: "Maxxe", job: "Web Designer", line: live ? "Looking after your website" : "Building your website", href: `/app/edit/${id}` },
-          ...crew.map(({ st, line }) => ({ id: st.id, name: st.name, job: st.job, line, href: staffHref(st.id) }))]} />
+          ...crew.map(({ st, line }) => ({ id: st.id, name: st.name, job: st.job, line, href: staffHref(st.id) })),
+          ...STAFF.filter((st) => !crew.some((c) => c.st.id === st.id)).map((st) => ({ id: st.id, name: st.name, job: st.job, line: st.short, href: staffHref(st.id), idle: true }))]} />
 
       {/* The plan comes first until the whole team is working */}
       {!planDone && <div className="mt-5 sm:mt-6"><GrowthPlan steps={plan} siteId={id} siteName={current.name} kindLabel={KIND_LABEL[kind]} canEdit={canEdit(ctx.role)} connectHref={ext ? setup : null} /></div>}
