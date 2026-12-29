@@ -4,7 +4,7 @@
 // Honest by design: no phone line, SMS, WhatsApp or calendar is connected yet. Dot drafts every
 // reply for the owner to approve, and nothing is ever sent to a customer from here.
 import type { BusinessFacts } from "./work";
-import { cleanText, type ReceptionLead, type ReceptionResult } from "./roster";
+import { cleanText, type ReceptionBucket, type ReceptionLead, type ReceptionResult, type ReceptionRoute } from "./roster";
 
 export type DayHours = { open: boolean; from: string; to: string };
 export type ReceptionSettings = {
@@ -20,6 +20,10 @@ export type ReceptionSettings = {
   autoFaq: boolean;
   /** Hand ready-to-book jobs to Bruno (operations). */
   handoff: boolean;
+  /** The owner's direct number, given to customers with an emergency. */
+  escalation: string;
+  /** Off by default. When on (and a line is connected), the simple missed-call opener goes out on its own; nothing else ever does. */
+  autoOpener: boolean;
 };
 
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
@@ -33,6 +37,8 @@ export const DEFAULT_RECEPTION: ReceptionSettings = {
   questions: ["What's your name?", "What's your postcode?", "What do you need help with?"],
   autoFaq: false,
   handoff: true,
+  escalation: "",
+  autoOpener: false,
 };
 
 /** Things Dot will connect to later. None of them is connected yet, so the desk shows them as coming soon. */
@@ -44,6 +50,13 @@ export const CHANNELS = [
   { id: "spam", label: "Spam and robocall filtering", note: "Keeps sales calls and robots out of your inbox." },
 ] as const;
 export const CALENDARS = ["Google Calendar", "Outlook", "Calendly", "Cliniko", "Fresha"] as const;
+
+/** A UK phone number as the owner typed it, or "" if it doesn't look like one. */
+export function cleanPhone(v: unknown): string {
+  const t = typeof v === "string" ? v.replace(/[^\d+ ()-]/g, "").replace(/\s+/g, " ").trim().slice(0, 20) : "";
+  const digits = t.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 13 ? t : "";
+}
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\u0000/g, "").trim().slice(0, max) : "");
@@ -67,6 +80,8 @@ export function cleanSettings(raw: unknown): ReceptionSettings {
     questions: questions.length ? questions : [...DEFAULT_RECEPTION.questions],
     autoFaq: o.autoFaq === true,
     handoff: o.handoff !== false,
+    escalation: cleanPhone(o.escalation),
+    autoOpener: o.autoOpener === true,
   };
 }
 
@@ -123,7 +138,7 @@ export function readName(text: string): string {
     return cap(m[1]) + last;
   }
   // signed off at the end, like "Thanks, Sarah" or "- Sarah J"
-  const sign = text.trim().match(/(?:^|\n|[,.!-]\s*)(?:thanks|thank you|cheers|regards|best)?[,!\s-]*([A-Z][a-z'-]+(?:\s[A-Z][a-z'-]*)?)\.?\s*$/);
+  const sign = text.trim().match(/(?:^|\n|[,.!?-]\s*)(?:thanks|thank you|cheers|regards|best)?[,!\s-]*([A-Z][a-z'-]+(?:\s[A-Z][a-z'-]*)?)\.?\s*$/);
   if (sign && !NOT_NAMES.has(sign[1].split(" ")[0].toLowerCase()) && text.trim().split(/\s+/).length > 2) return sign[1];
   return "";
 }
@@ -178,6 +193,66 @@ export function leadLine(l: ReceptionLead): string {
   return [l.name, l.postcode, l.need, l.when && `Wants ${l.when}`].filter(Boolean).join(" · ");
 }
 
+/* ------------------------------------------------------------ triage */
+
+// Danger now: gas, water pouring in, electrics, or an urgent health or safety problem.
+const EMERGENCY = /\b(smell(s|ing)? (of )?gas|gas (smell|leak)|carbon monoxide|co alarm|burst (pipe|main|water)|pipe(s)? (has |have )?burst|water (is )?(pouring|gushing|coming through)|flood(ing|ed)?|leak(ing)? (through|from|into) (the |my |our )?(ceiling|roof|light)|leak(ing)? (everywhere|badly|won'?t stop)|active leak|sparks?|sparking|burning smell|smell of burning|smoke|on fire|electric(al)? shock|exposed wires?|chest pains?|can'?t breathe|cannot breathe|struggling to breathe|bleeding (heavily|badly|a lot|won'?t stop)|unconscious|collapsed|seizure|swallowed|severe (pain|bleeding|swelling|allergic)|choking)\b/i;
+// Where a life could be at risk, so the reply tells them to call 999 first.
+const LIFE = /\b(gas|carbon monoxide|co alarm|smoke|fire|sparking|burning|shock|exposed wires?|chest|breathe|bleeding|unconscious|collapsed|seizure|swallowed|choking|allergic)\b/i;
+const GAS = /\b(gas|carbon monoxide|co alarm)\b/i;
+/** A short name for the emergency, for the owner's card. */
+export function emergencyLabel(text: string): string {
+  if (/\b(carbon monoxide|co alarm)\b/i.test(text)) return "Carbon monoxide alarm";
+  if (GAS.test(text)) return "Gas smell";
+  if (/\bburst\b/i.test(text)) return "Burst pipe";
+  if (/\b(leak|flood|water|ceiling)/i.test(text)) return "Water leak";
+  if (/\b(spark|burning|smoke|fire|shock|wires?)\b/i.test(text)) return "Electrical or fire danger";
+  return "Urgent health or safety issue";
+}
+const BOOKING = /\b(book(ing|ed)?|appointments?|slots?|availability|available|any space|fit me in|squeeze me in|reschedule|haircut|hair ?cut|trim|blow ?dry|colour|highlights|fade|beard|groom(ing)?|nails?|massage|facial|check[- ]?up|scale and polish|eye test|consultation|lesson|table for)\b/i;
+const QUOTE = /\b(quotes?|quotation|estimate|how much (would|will|to|for|is it to)|price (for|to)|cost (of|to)|repair|fix(ing)?|install(ation|ing)?|fit(ting)? (a|an|new)|replace(ment)?|survey|rewire|extension|renovat\w*|refurb\w*|custom|bespoke|made to measure|photos?|pictures?|come (and|to) (look|see)|take a look)\b/i;
+const SERVICE_WORD = /\b(hair ?cut|trim|blow ?dry|colour|highlights|fade|beard trim|groom(ing)?|nails|manicure|pedicure|massage|facial|check[- ]?up|scale and polish|eye test|consultation|lesson|table)\b/i;
+const STRONG_QUOTE = /\b(quotes?|quotation|estimate|how much (would|will|to|for|is it to))\b/i;
+const PHOTO_SENT = /\b(photo|picture|pic)s? (attached|below|above|sent)|(attached|sent|here'?s) (a |the )?(photo|picture|pic)/i;
+
+/** Which of Dot's four buckets a customer's message belongs in. */
+export function triage(text: string): ReceptionBucket {
+  if (!text.trim()) return "FAQ";
+  if (EMERGENCY.test(text)) return "EMERGENCY";
+  const book = BOOKING.test(text), quote = QUOTE.test(text);
+  if (quote && (!book || STRONG_QUOTE.test(text))) return "QUOTE";
+  if (book) return "BOOKING";
+  return "FAQ";
+}
+
+const ROUTE: Record<ReceptionBucket, ReceptionRoute> = { EMERGENCY: "Owner", QUOTE: "Quinn", BOOKING: "Pip", FAQ: "Owner" };
+export const SMS_MAX = 320;
+
+/** Fits a text into one SMS-sized reply, dropping whole sentences from the end rather than cutting one in half. */
+export function fitSms(text: string, max = SMS_MAX): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const parts = t.match(/[^.!?]+[.!?]+/g) ?? [t];
+  let out = "";
+  for (const p of parts) { if ((out + p).trim().length > max) break; out += p; }
+  return (out.trim() || t.slice(0, max - 1).trim() + "…");
+}
+
+const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
+
+/* ------------------------------------------------------------ what the owner pasted */
+
+// "A customer texted: ...", "Customer: ...", "text back: ...", or a quoted message.
+const LEAD_IN = /^\s*(?:(?:a |my )?customer(?:'s)?(?: (?:just )?(?:texted|messaged|wrote|said|sent|asked|left|whatsapped))?(?: me)?(?: (?:about|saying|that))?|text back|reply to(?: this)?|draft a reply(?: to)?|try)\s*[:,-]?\s*/i;
+
+/** What the customer actually wrote, from however the owner pasted it. "" means a missed call with no message. */
+export function customerText(text: string): string {
+  const quoted = text.match(/["“]([^"”]{3,})["”]/);
+  if (quoted) return quoted[1].trim();
+  if (/\b(missed[- ]call|text[- ]back)\b/i.test(text) && text.trim().split(/\s+/).length <= 6) return "";
+  return text.replace(LEAD_IN, "").trim();
+}
+
 /* ------------------------------------------------------------ Dot's draft */
 
 export type ReceptionInput = { name: string; message: string; afterHours: boolean };
@@ -190,39 +265,94 @@ export function draftReception(f: BusinessFacts, m: ReceptionInput, s: Reception
     need: readNeed(text, f.services),
     when: readWhen(text),
   };
-  const urgent = URGENT.test(text);
-  // A missed call with no message: the owner's own text-back.
-  if (!text) {
-    const reply = fillTemplate(m.afterHours ? s.afterHours : s.inHours, f.name, lead.name);
-    return { reply, lead, missing: ["name", "postcode", "need"], faq: "", urgent: false, handoff: "" };
-  }
-  const missing = (["name", "postcode", "need"] as const).filter((k) => !lead[k]);
-  const faq = readFaq(text, f, s);
   const first = lead.name.split(" ")[0];
-  const ask: Record<(typeof missing)[number], string> = { name: "your name", postcode: "your postcode", need: "what you need help with" };
-  const askList = missing.map((k) => ask[k]);
-  const askLine = askList.length ? `Could you send me ${askList.length > 1 ? `${askList.slice(0, -1).join(", ")} and ${askList.at(-1)}` : askList[0]}?` : "";
-  const next = missing.length
-    ? askLine
-    : m.afterHours
-      ? `Thanks, that's everything we need. We'll text you first thing to confirm a time${lead.when ? ` for ${lead.when}` : ""}.`
-      : `Thanks, that's everything we need. We'll text you shortly to confirm a time${lead.when ? ` for ${lead.when}` : ""}.`;
-  const lines = [
-    `Hi ${first || "there"}, thanks for getting in touch with ${f.name}!`,
-    urgent ? "Sorry to hear that, we'll treat it as urgent." : "",
-    faq ? faq.answer : "",
-    next,
-  ].filter(Boolean);
-  const handoff = !missing.length ? `${leadLine(lead)}. Ready to book in.` : "";
-  return { reply: lines.join(" "), lead, missing: [...missing], faq: faq?.topic ?? "", urgent, handoff };
+  const hi = `Hi ${first || "there"},`;
+  const who = lead.name || "a customer";
+  const pc = lead.postcode ? ` (${lead.postcode})` : "";
+
+  // A missed call with no message: the owner's own opener. The only reply that may ever go out on its own.
+  if (!text) {
+    const reply = fitSms(fillTemplate(m.afterHours ? s.afterHours : s.inHours, f.name, lead.name));
+    return { summary: "Missed call, no message left", bucket: "FAQ", route: "None", auto: s.autoOpener, reply, lead, missing: ["name", "postcode", "need"], faq: "", urgent: false, handoff: "" };
+  }
+
+  const bucket = triage(text);
+  const route = ROUTE[bucket];
+  let summary = "", reply = "", missing: ("name" | "postcode" | "need")[] = [], faqTopic = "";
+  let finalRoute: ReceptionRoute = route;
+
+  if (bucket === "EMERGENCY") {
+    const life = LIFE.test(text);
+    const danger = life
+      ? GAS.test(text)
+        ? "If you can smell gas, leave the property and call 0800 111 999, or 999 if anyone's in danger."
+        : "If anyone's in danger, call 999 now."
+      : "";
+    const reach = s.escalation ? `You can reach the team directly on ${s.escalation}.` : "Someone will call you back as soon as possible.";
+    // With a risk to life, the safety line comes first and we don't hold them up with questions.
+    const ask = life || lead.postcode ? "" : " What's your postcode?";
+    reply = fitSms(`${hi} I've flagged this as urgent. ${danger} ${reach}${ask}`);
+    lead.need = emergencyLabel(text);
+    summary = `URGENT: ${lead.need} reported by ${who}${pc}`;
+    missing = lead.postcode ? [] : ["postcode"];
+  } else if (bucket === "QUOTE") {
+    const want = [!lead.postcode && "your postcode", !lead.need && "a quick description of the job", !PHOTO_SENT.test(text) && "a photo if you have one"].filter(Boolean) as string[];
+    reply = want.length
+      ? fitSms(`${hi} thanks for getting in touch with ${f.name}. Could you send ${list(want)}? The team will put a quote together for you.`)
+      : fitSms(`${hi} thanks, that's everything we need. The team will look it over and send you a quote shortly.`);
+    summary = `Quote request from ${who}${pc}: ${lead.need || "job details to follow"}`;
+    missing = [!lead.postcode && "postcode", !lead.need && "need"].filter(Boolean) as ("postcode" | "need")[];
+  } else if (bucket === "BOOKING") {
+    // The service they asked for, in a word, if it isn't one from the website.
+    const svc = f.services.find((x) => lead.need === x) ? lead.need : (text.match(SERVICE_WORD)?.[0] ?? "").toLowerCase().replace(/^hair ?cut$/, "haircut");
+    lead.need = svc;
+    const want = [!lead.need && "which service you'd like", !lead.when && "what day and time suits you best"].filter(Boolean) as string[];
+    reply = want.length
+      ? fitSms(`${hi} happy to help get you booked in with ${f.name}. Could you let us know ${list(want)}? We'll check the diary and confirm a time.`)
+      : fitSms(`${hi} thanks! That's ${lead.need} ${lead.when}. We'll check the diary and confirm a time with you shortly.`);
+    summary = `Booking request from ${who}: ${lead.need || "service to confirm"}${lead.when ? `, ${lead.when}` : ""}`;
+    missing = lead.need ? [] : ["need"];
+  } else {
+    const faq = readFaq(text, f, s);
+    // Prices, availability and anything the website doesn't say always go to the owner.
+    const known = faq && !/\[/.test(faq.answer) && !/\b(price|cost|how much|charge|fee)\b/i.test(text);
+    faqTopic = faq?.topic ?? (/\b(price|cost|how much|charge|fee)\b/i.test(text) ? "Prices" : "");
+    reply = known
+      ? fitSms(`Hi ${first || "there"}! ${faq!.answer} Is there anything else we can help with?`)
+      : fitSms(`${hi} thanks for your message. I'll check with the team and get back to you shortly.`);
+    finalRoute = known ? "None" : "Owner";
+    summary = faqTopic ? `Question from ${who} about ${faqTopic.toLowerCase()}` : `Message from ${who}${pc}: ${lead.need || "needs a reply"}`;
+  }
+
+  const handoff = finalRoute === "None" ? "" : `${finalRoute}: ${leadLine(lead) || summary}`;
+  return { summary, bucket, route: finalRoute, auto: false, reply, lead, missing, faq: faqTopic, urgent: bucket === "EMERGENCY" || URGENT.test(text), handoff };
 }
+
+/** The owner's approval card, as plain lines. */
+export function approvalLines(r: ReceptionResult): { label: string; value: string }[] {
+  const ps = [r.lead.postcode, r.lead.need].filter(Boolean).join(" · ") || "Unknown";
+  return [
+    { label: "Summary", value: r.summary },
+    { label: "Bucket", value: r.bucket },
+    { label: "Postcode & Service", value: ps },
+    { label: "Draft reply", value: r.reply },
+    { label: "Handoff", value: r.route },
+  ];
+}
+
+const BUCKETS: ReceptionBucket[] = ["EMERGENCY", "QUOTE", "BOOKING", "FAQ"];
+const ROUTES: ReceptionRoute[] = ["Quinn", "Pip", "Owner", "None"];
 
 export function checkReception(raw: unknown): ReceptionResult | null {
   const o = (raw ?? {}) as Record<string, unknown>;
-  const reply = cleanText(o.reply, 480);
+  const reply = fitSms(cleanText(o.reply, 600));
   if (!reply) return null;
   const l = (o.lead ?? {}) as Record<string, unknown>;
   const lead: ReceptionLead = { name: cleanText(l.name, 60), postcode: cleanText(l.postcode, 12).toUpperCase(), need: cleanText(l.need, 80), when: cleanText(l.when, 40) };
   const missing = (Array.isArray(o.missing) ? o.missing : []).filter((k): k is "name" | "postcode" | "need" => k === "name" || k === "postcode" || k === "need");
-  return { reply, lead, missing: [...new Set(missing)], faq: cleanText(o.faq, 40), urgent: o.urgent === true, handoff: cleanText(o.handoff, 200) };
+  const bucket = BUCKETS.includes(o.bucket as ReceptionBucket) ? (o.bucket as ReceptionBucket) : "FAQ";
+  // An emergency always goes to the owner, whatever the model said.
+  const route = bucket === "EMERGENCY" ? "Owner" : ROUTES.includes(o.route as ReceptionRoute) ? (o.route as ReceptionRoute) : ROUTE[bucket];
+  const summary = cleanText(o.summary, 140) || leadLine(lead) || "New message";
+  return { summary, bucket, route, auto: false, reply, lead, missing: [...new Set(missing)], faq: cleanText(o.faq, 40), urgent: bucket === "EMERGENCY" || o.urgent === true, handoff: cleanText(o.handoff, 200) };
 }

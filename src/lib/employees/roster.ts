@@ -331,7 +331,17 @@ export type CompetitorsResult = {
 
 /** Dot's text back, the questions she still needs answered and a one-line lead summary. */
 export type ReceptionLead = { name: string; postcode: string; need: string; when: string };
+/** Dot sorts every enquiry into one of these. */
+export type ReceptionBucket = "EMERGENCY" | "QUOTE" | "BOOKING" | "FAQ";
+/** Who picks it up next: Quinn (quotes), Pip (bookings), the owner, or nobody. */
+export type ReceptionRoute = "Quinn" | "Pip" | "Owner" | "None";
 export type ReceptionResult = {
+  /** One line for the owner's approval inbox. */
+  summary: string;
+  bucket: ReceptionBucket;
+  route: ReceptionRoute;
+  /** Only the simple missed-call opener, and only when the owner switched auto-send on. Everything else waits for approval. */
+  auto: boolean;
   reply: string;
   lead: ReceptionLead;
   /** What Dot still needs to know, asked in the reply. */

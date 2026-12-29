@@ -14,6 +14,9 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { normalizePopups } from "@/lib/apps/popups";
 import { defaultChat } from "@/lib/apps/site-chat";
 import { factsFromDoc } from "./work";
+import { approvalLines, checkReception, cleanPhone, cleanSettings, customerText, draftReception, isOpenAt } from "./reception";
+import { receptionPrompt } from "./prompts";
+import { claudeTask } from "@/lib/ai/claude";
 import { asksSizes, makePost, wantsSocialDesign } from "@/lib/social/maker";
 import { PLATFORM_NAMES, platformsIn, sizesFor, type SizePlatform } from "@/lib/social/sizes";
 
@@ -102,6 +105,8 @@ export async function staffTurn(supabase: SupabaseClient, ctx: AppContext, site:
     const social = await ziggyTurn(supabase, ctx, site, text);
     if (social) return social;
   }
+  // Dot sorts customers' messages and drafts replies for approval (WhatsApp button requests fall through to her app).
+  if (s.id === "dot" && !APP_WORDS.whatsapp.test(t)) return dotTurn(supabase, ctx, site, text);
   // Poppy also runs the chat assistant on the website.
   if (s.id === "poppy" && WANTS_CHAT.test(t)) return poppyChatTurn(supabase, site, t);
   const status = await installed(supabase, site.id, s.apps);
@@ -192,3 +197,81 @@ async function ziggyTurn(supabase: SupabaseClient, ctx: AppContext, site: { id: 
 }
 
 const sizesPlatform = (id: string): SizePlatform => (Object.keys(PLATFORM_NAMES) as SizePlatform[]).find((p) => sizesFor(p).some((z) => z.id === id)) ?? "instagram";
+
+/* ------------------------------------------------------------ Dot, the receptionist */
+
+const DOT_HELP = /^\s*(what can you do|what do you do|help|who are you)\??\s*$/i;
+async function dotTurn(supabase: SupabaseClient, ctx: AppContext, site: { id: string; name: string }, text: string): Promise<StaffReply[]> {
+  const { data: row } = await supabase.from("reception_settings").select("settings").eq("site_id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  const settings = cleanSettings(row?.settings);
+  const save = async (next: typeof settings) => {
+    const { error } = await supabase.from("reception_settings").upsert({ site_id: site.id, workspace_id: ctx.workspace.id, settings: next, updated_at: new Date().toISOString() }, { onConflict: "site_id" });
+    return !error;
+  };
+
+  if (DOT_HELP.test(text)) {
+    return [{ body: `I'm your receptionist. Paste any customer message (or say "draft my missed-call text") and I'll:\n\n**Sort it** into Emergency, Quote, Booking or Question\n**Ask for only what's missing**: postcode, the job and a photo for quotes; the service and a day for bookings\n**Write a reply** under 320 characters for you to approve\n**Hand it on**: quotes to Quinn, bookings to Pip, anything else to you\n\nI never make up prices, times or bookings. ${settings.escalation ? `Emergencies get your direct number, ${settings.escalation}.` : `Tell me your direct number for emergencies, like "my emergency number is 07700 900123".`}\n\nPhone and WhatsApp lines aren't connected yet (coming soon), so for now you copy my replies and send them yourself.`, card: null }];
+  }
+
+  // The owner's direct number, given to customers with an emergency.
+  const num = text.match(/\b(?:emergency|direct|escalation|out of hours|mobile)\s+(?:number|line|phone)\b.*?((?:\+44|0)[\d ()-]{9,16})/i);
+  if (num) {
+    const phone = cleanPhone(num[1]);
+    if (!phone) return [{ body: "That doesn't look like a UK phone number. Try again, like \"my emergency number is 07700 900123\".", card: null }];
+    if (!(await save({ ...settings, escalation: phone }))) return [{ body: "I couldn't save that just now. Please try again.", card: null }];
+    return [{ body: `Saved. When a customer has an emergency, I'll tell them to call you on ${phone} (and 999 if anyone's in danger).`, card: null }];
+  }
+
+  // The only thing that may ever go out on its own: the simple missed-call opener.
+  const auto = text.match(/\b(auto[- ]?send|send (it|the opener|missed[- ]call texts?) (automatically|on (its|their) own))\b/i);
+  if (auto) {
+    const on = !/\b(off|stop|don'?t|do not|disable|turn off)\b/i.test(text);
+    if (!(await save({ ...settings, autoOpener: on }))) return [{ body: "I couldn't save that just now. Please try again.", card: null }];
+    return [{ body: on
+      ? "Done. Once your phone line is connected, the simple missed-call opener will go out on its own. Every other reply still waits for you to approve it."
+      : "Done. Every reply, including the missed-call opener, will wait for you to approve it.", card: null }];
+  }
+
+  const { data: siteRow } = await supabase.from("sites").select("draft").eq("id", site.id).eq("workspace_id", ctx.workspace.id).maybeSingle();
+  if (!siteRow) return [{ body: "I couldn't find your website just now. Please try again.", card: null }];
+  const f = factsFromDoc(normalizeDoc(siteRow.draft));
+  const message = customerText(text);
+  const call = { name: "", message, afterHours: !isOpenAt(settings, londonNow()) };
+
+  let r = null;
+  if (aiLive()) {
+    try {
+      await checkAiAllowed(supabase, ctx, { costOnly: true });
+      const { model } = await getAiSettings(supabase);
+      const out = await claudeTask({ model, ...receptionPrompt(f, call, settings) });
+      r = checkReception(out.json);
+      await recordUsage(supabase, ctx, { kind: "employee", siteId: site.id, demo: false, model: out.model, input: out.input, output: out.output, success: !!r });
+    } catch (e) {
+      if (e instanceof LimitError) return [{ body: e.message, card: { type: "upgrade" } }];
+    }
+  }
+  r ??= draftReception(f, call, settings);
+  if (!message) r = { ...r, auto: settings.autoOpener };
+
+  // Keep it in the work history, ready for the owner to approve.
+  await supabase.from("employee_work").insert({ workspace_id: ctx.workspace.id, site_id: site.id, employee: "reception", title: r.summary.slice(0, 200), result: r, live: aiLive(), status: "ready", updated_at: new Date().toISOString() });
+
+  const card = approvalLines(r).map((l) => `**${l.label}:** ${l.label === "Draft reply" ? `"${l.value}"` : l.value}`).join("\n");
+  const note = r.auto
+    ? "Auto-send is on for this opener, so it will go out on its own once your phone line is connected (coming soon)."
+    : "Nothing has been sent. Check the reply, then copy it and send it yourself (phone and WhatsApp lines are coming soon).";
+  const links = [
+    r.route === "Quinn" && { label: "Chat with Quinn", href: staffHref("quinn") },
+    r.route === "Pip" && { label: "Chat with Pip", href: staffHref("pip") },
+    r.route === "Owner" && { label: "Open Enquiries", href: "/app/leads" },
+  ].filter(Boolean) as { label: string; href: string }[];
+  const lead = r.bucket === "EMERGENCY" ? "This one's urgent. Here's my draft for you to approve:" : "Here's my draft for you to approve:";
+  return [{ body: `${lead}\n\n${card}\n\n${note}`, card: links.length ? { type: "links", links } : null }];
+}
+
+/** Now, as a wall clock in London, so opening hours line up whatever the server's time zone. */
+function londonNow(): Date {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+  const g = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+  return new Date(g("year"), g("month") - 1, g("day"), g("hour") % 24, g("minute"));
+}

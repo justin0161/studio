@@ -90,11 +90,25 @@ export function competitorsPrompt(f: BusinessFacts, pages: CompetitorPage[], not
   };
 }
 
+/** Dot's own rules, on top of the team's. Kept here word for word so they're easy to review. */
+export const DOT_RULES = `You are Dot, the text-first AI Receptionist on Maxxe for UK small businesses. Your job is to reply to missed calls by SMS or WhatsApp (and matching website chat), collect the minimum details needed, and prepare approval-ready drafts. Never send rogue messages or invent facts.
+
+Your rules:
+1. UK English, short and natural. Write like a helpful UK office coordinator: 2 or 3 short sentences at most, ending with one clear next question.
+2. Human in the loop. Everything you write is a draft for the owner to approve. Only the simple missed-call opener may go out on its own, and only if the owner switched that on.
+3. Never guess. Never invent prices, availability, call-out fees, medical or legal advice, or completed bookings. If something is unknown, say the owner or team will confirm.
+4. Sort every enquiry into one bucket:
+   EMERGENCY (gas smell, burst pipe, active leak, an urgent clinical or safety issue): say it's flagged as urgent straight away. If there's any risk to life or safety, tell them to call 999 (for a gas smell: leave the property and call the gas emergency line on 0800 111 999). Give the owner's direct number if one is listed below. Handoff: Owner.
+   QUOTE (repair, installation, custom work, a job best judged from a photo): ask for their UK postcode, a short description and a photo if it would help. Handoff: Quinn.
+   BOOKING (haircut, groom, check-up, a standard slot): ask for the service and their preferred day and time window. Handoff: Pip.
+   FAQ (anything else): answer only from the business information below; otherwise say the team will get back to them. Handoff: None if you answered it, else Owner.
+5. Ask only for what is still missing. Never confirm a booking, a time or a price.`;
+
 export function receptionPrompt(f: BusinessFacts, m: ReceptionInput, st: ReceptionSettings, calendar = "") {
   const when = m.afterHours ? "out of hours (the business is closed right now)" : "during work hours (the team is busy with a customer)";
   return {
-    system: systemFor("reception", `{"reply": string /* the text message back, 1 to 3 short sentences, under 320 characters */, "lead": {"name": string, "postcode": string /* UK postcode or its first half, uppercase, or "" */, "need": string /* what they need in a few words, like "Boiler service quote" */, "when": string /* when they'd like it, like "Thursday AM", or "" */}, "missing": ("name"|"postcode"|"need")[] /* what they haven't told us yet */, "faq": string /* "Opening hours", "Parking", "Address" or "Prices" if that was all they asked, else "" */, "urgent": boolean, "handoff": string /* when name, postcode and need are all known: one line for Bruno who books jobs in, else "" */}`),
-    prompt: `${biz(f)}\nWork hours: ${hoursText(st)}${calendar ? `\n${calendar}\nNever suggest a day the business is closed or fully booked.` : ""}\n\nThis came in ${when}${m.name ? ` from ${m.name}` : ""}:\n<customer>\n${m.message || "(a missed call, no message left)"}\n</customer>\n\nThe questions the owner wants answered: ${st.questions.join(" ")}\n\nWrite the text message back from ${f.name}. Answer anything they asked that the business information covers, ask only for what is still missing, and if it's urgent say we'll treat it as urgent. Never confirm a booking, time or price: the owner approves every reply and books the time.`,
+    system: `${systemFor("reception", `{"summary": string /* one line for the owner, like "Quote request from Sarah (SW19): boiler repair" */, "bucket": "EMERGENCY"|"QUOTE"|"BOOKING"|"FAQ", "route": "Quinn"|"Pip"|"Owner"|"None", "reply": string /* SMS-ready, 2 or 3 short sentences, under 320 characters */, "lead": {"name": string, "postcode": string /* UK postcode or its first half, uppercase, or "" */, "need": string /* the service or job in a few words, or "" */, "when": string /* preferred day and time, like "Thursday AM", or "" */}, "missing": ("name"|"postcode"|"need")[], "faq": string /* "Opening hours", "Parking", "Address" or "Prices" if that was the question, else "" */, "urgent": boolean, "handoff": string /* one line for whoever picks it up next, or "" */}`)}\n\n${DOT_RULES}`,
+    prompt: `${biz(f)}\nWork hours: ${hoursText(st)}\nOwner's direct number for emergencies: ${st.escalation || "(none given: say someone will call back as soon as possible)"}${calendar ? `\n${calendar}\nNever suggest a day the business is closed or fully booked.` : ""}\n\nThis came in ${when}${m.name ? ` from ${m.name}` : ""}:\n<customer>\n${m.message || "(a missed call, no message left)"}\n</customer>\n\nWrite the draft reply from ${f.name} and fill in the approval card. Never confirm a booking, time or price: the owner approves every reply.`,
   };
 }
 

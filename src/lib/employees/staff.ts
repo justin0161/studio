@@ -77,11 +77,11 @@ export const STAFF: Staff[] = [
   },
   {
     id: "dot", name: "Dot", job: "Receptionist", apps: ["whatsapp"],
-    short: "WhatsApp messages",
-    lead: "I add WhatsApp to your website.",
-    intro: "I'm Dot. Customers message you in one tap. Ask me to switch it on.",
-    chips: ["Add a WhatsApp button", "Change my greeting", "What can you do?"],
-    placeholder: "Add WhatsApp to my site…",
+    short: "Missed calls and texts",
+    lead: "I reply to the customers you miss.",
+    intro: "I'm Dot. Paste a customer's text or a missed call and I'll sort it (emergency, quote, booking or question), ask for just what's missing, and write a reply for you to approve. Nothing goes out without you.",
+    chips: ["A customer texted: my pipe has burst!", "Customer: can I book a haircut Saturday?", "Draft my missed-call text", "What can you do?"],
+    placeholder: "Paste a customer's message…",
   },
   {
     id: "ziggy", name: "Ziggy", job: "Social Media Designer", apps: ["announcement"],
