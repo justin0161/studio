@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { employeeById } from "@/lib/employees/roster";
 import { studioTool } from "@/lib/studio/tools";
-import { ChevronDown, ChevronRight, Crown, Menu, PanelLeftClose, PanelLeftOpen, Search, Sparkles, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { EmployeeAvatar } from "@/components/employees/EmployeeAvatar";
 import { ThemeScope } from "@/components/theme/ThemeToggle";
@@ -26,7 +26,6 @@ import { CreateNew, SitePicker, SiteSwitcher, type SwitcherWorkspace } from "./S
 import { AccountMenu } from "./AccountMenu";
 import { BrainArt } from "@/components/brain/BrainArt";
 import { findCourse } from "@/lib/learn/courses";
-import { WEBSITE_LIMIT_ENABLED, websiteLimitReached } from "@/lib/limits";
 import { BRAIN_ON, LEARN_ON, POINTS_ON, TEAM_ON } from "@/lib/features";
 import { HoverPrefetch } from "@/components/app/HoverPrefetch";
 import { MaxxePanel, openMaxxe } from "@/components/app/MaxxePanel";
@@ -173,6 +172,7 @@ function useSettings(props: Props): NavItem[] {
 
 /** The narrow icon column: the ghost, one icon per page, and the account avatar at the foot. */
 function Rail(props: SidebarProps) {
+  const rshortcut = useShortcutLabel();
   const path = usePathname();
   const groups = useNav(props);
   const settings = useSettings(props);
@@ -265,6 +265,7 @@ function Rail(props: SidebarProps) {
             </div>
           </div>
         </li>
+        <li><AccountMenu variant="rail" user={props.user} workspace={props.workspace} demo={props.demo} onSearch={props.onSearch ?? (() => {})} shortcut={rshortcut} /></li>
         {props.onToggle && (
           <li>
             <button onClick={props.onToggle} aria-label="Expand sidebar" data-tip="Expand sidebar" data-tip-hint={"Ctrl + \\"}
@@ -348,6 +349,7 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
   const groups = useNav(props);
   const chat = groups.flatMap((g) => g.items).find((n) => n.feature);
   const settings = useSettings(props);
+  const shortcut = useShortcutLabel();
   const working = new Set(props.apps.filter((i) => i.on && i.siteId === props.currentSiteId).map((i) => i.id));
   const [appsOpen, setAppsOpen] = useState(true);
   const inSettings = settings.some((n) => isActive(path, n.match, n.exclude));
@@ -384,9 +386,6 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
 
   const heading = (title: string) => <p className="px-2.5 pb-1.5 pt-5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">{title}</p>;
 
-  const used = sites.length;
-  const full = websiteLimitReached(used, workspace.maxWebsites);
-  const pct = Math.min(100, Math.round((used / Math.max(1, workspace.maxWebsites)) * 100));
 
   return (
     <div className="flex h-full w-full flex-col">
@@ -463,18 +462,10 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
         {chat && (props.mobile
           ? <div className="mt-2"><ChatButton item={chat} active={isActive(path, chat.match, chat.exclude)} onNavigate={onNavigate} /></div>
           : <div className="mt-2"><TeamPicker path={path} working={working} onMaxxe={openMaxxe} onNavigate={onNavigate} /></div>)}
-        <Link href="/app/billing" onClick={onNavigate} className="group mt-1.5 block rounded-xl px-2.5 py-2 ring-1 ring-inset ring-line transition hover:bg-soft hover:ring-line-2">
-          <div className="flex items-center gap-2 text-[12px]">
-            <span className="inline-flex items-center gap-1 rounded-md bg-soft px-1.5 py-px text-[11px] font-semibold capitalize text-ink-2"><Sparkles className="size-3" />{workspace.plan}</span>
-            <span className="flex-1 truncate text-ink-3">{ONE_WEBSITE ? "Your plan" : WEBSITE_LIMIT_ENABLED ? `${used} of ${workspace.maxWebsites} websites` : used === 1 ? "1 website" : `${used} websites`}</span>
-            <span className={cn("inline-flex items-center font-medium", full || workspace.planId === "free" ? "font-semibold text-ink" : "text-ink-3 group-hover:text-ink")}>{full || workspace.planId === "free" ? "Upgrade" : "Manage"}<ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
-          </div>
-          {WEBSITE_LIMIT_ENABLED && (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-soft" aria-hidden>
-              <div className="h-full rounded-full bg-ink-3" style={{ width: `${Math.max(4, pct)}%` }} />
-            </div>
-          )}
-        </Link>
+        {/* You: account, plan, appearance and signing out, opening upwards. */}
+        <div className="mt-2 border-t border-line/70 pt-2">
+          <AccountMenu user={props.user} workspace={workspace} demo={props.demo} onSearch={props.onSearch ?? (() => {})} shortcut={shortcut} onNavigate={onNavigate} />
+        </div>
       </div>
     </div>
   );
@@ -554,14 +545,13 @@ function BrainButton({ count, compact }: { count: number; compact?: boolean }) {
   );
 }
 
-function ContentHeader({ sites, templates, brainCount, demo, user, workspace, currentSiteId, onSearch }: Pick<Props, "sites" | "templates" | "unreadLeads" | "brainCount" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
+function ContentHeader({ sites, templates, brainCount, workspace, currentSiteId }: Pick<Props, "sites" | "templates" | "unreadLeads" | "brainCount" | "demo" | "user" | "workspace" | "currentSiteId"> & { onSearch: () => void }) {
   const crumbs = useCrumbs(sites, templates);
   const path = usePathname();
   // Website pages start the trail with the website they're about; account pages with the workspace.
   const accountPage = /^\/app\/(sites|create|templates|learn|rewards|settings|billing|team|brain)(\/|$)/.test(path);
   const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
-  const shortcut = useShortcutLabel();
-  return (
+    return (
     <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/60 bg-canvas/55 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
@@ -585,11 +575,7 @@ function ContentHeader({ sites, templates, brainCount, demo, user, workspace, cu
       </nav>
 
       <div className="flex flex-1 items-center justify-end gap-1">
-        {!user.isGuest && workspace.planId === "free" && (
-          <Link href="/app/billing" className="me-1 inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-3 text-[12.5px] font-semibold text-on-ink transition hover:bg-ink-hover"><Crown className="size-3.5" />Upgrade</Link>
-        )}
         {BRAIN_ON && <BrainButton count={brainCount} />}
-        <AccountMenu user={user} workspace={workspace} demo={demo} onSearch={onSearch} shortcut={shortcut} />
       </div>
     </header>
   );
@@ -601,7 +587,6 @@ export function AppShell(props: Props) {
   const [more, setMore] = useState(false);
   const closeMore = useCallback(() => setMore(false), []);
   const [palette, setPalette] = useState(false);
-  const shortcut = useShortcutLabel();
   const path = usePathname();
   // The editor and the create screen use the whole height: no breadcrumb bar on top (the phone bar stays, for the menu).
   const bare = path.startsWith("/app/edit/") || path === "/app/create";
@@ -642,7 +627,7 @@ export function AppShell(props: Props) {
       <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
       {/* Desktop sidebar: the full menu, or collapsed to a slim icon rail. Only one shows at a time. */}
-      <aside className={cn("app-sb fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
+      <aside data-theme="dark" className={cn("app-sb fixed inset-y-0 start-0 z-40 hidden w-[var(--sb)] border-e border-line transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", rail ? "bg-panel" : "overflow-hidden bg-bg")}>
         {rail
           ? <Rail {...props} collapsed onToggle={toggleRail} onSearch={() => setPalette(true)} />
           : <div className="h-full w-64 shrink-0 animate-fade-in"><Panel {...props} collapsed={false} onToggle={toggleRail} onSearch={() => setPalette(true)} /></div>}
@@ -657,14 +642,13 @@ export function AppShell(props: Props) {
         <div className="ms-auto flex shrink-0 items-center gap-1.5">
           {/* No website picker up here on phones: switch websites from the side menu. */}
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
-          <AccountMenu user={props.user} workspace={props.workspace} demo={props.demo} onSearch={() => setPalette(true)} shortcut={shortcut} />
         </div>
       </header>
 
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px] animate-fade-in" onClick={() => setDrawer(false)} />
-          <div className="app-sb absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
+          <div data-theme="dark" className="app-sb absolute inset-y-0 start-0 w-[min(288px,86vw)] bg-panel shadow-2xl animate-slide-in-left">
             <button onClick={() => setDrawer(false)} className="absolute end-2.5 top-4 z-10 rounded-lg p-1.5 text-ink-3 hover:bg-soft hover:text-ink" aria-label="Close menu"><X className="size-5" /></button>
             <Panel {...props} collapsed={false} mobile onNavigate={() => setDrawer(false)} onSearch={() => { setDrawer(false); setPalette(true); }} />
           </div>

@@ -214,35 +214,22 @@ export function TeamChat(props: Props) {
     void send(c);
   };
 
-  // The full-page chat: a slim header with who you're talking to, the conversation filling the
-  // screen in a centred column, and the message box at the foot.
+  // The full-page chat: the conversation filling the screen in a centred column, and the
+  // message box at the foot.
   if (simple) {
-    const status = busy ? (working ? "Working on it…" : "Typing…") : "Online";
     return (
       <SayCtx value={{ say: (t) => void send(t), lastId }}>
       <section aria-label={`Chat with ${m.name}`} id="chat" className={cn("relative flex flex-col overflow-hidden", props.className)}>
-        {/* Who you're talking to: always in view */}
-        <header className="relative z-10 shrink-0 border-b border-line/70 bg-panel/85 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:px-6">
-            <span className="relative grid size-[4.5rem] shrink-0 place-items-center rounded-[20px]" style={faceTile(m.colors)}>
-              <Face id={open} mood={busy ? "working" : "idle"} className="size-[4.25rem] translate-y-1" />
-              <span aria-hidden className={cn("absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full ring-[2.5px] ring-panel", busy ? "animate-pulse bg-accent" : "bg-good")} />
-            </span>
-            <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-[15.5px] font-semibold tracking-[-0.01em]">{m.name}</span>
-              <span className="block truncate text-[12.5px] text-ink-3">{face.job}<span aria-hidden> · </span><span className={busy ? "font-medium text-accent" : ""}>{status}</span></span>
-            </span>
-            {thread.length > 0 && props.canEdit && (
-              <button type="button" onClick={clear} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-2 ring-1 ring-line transition hover:bg-soft hover:text-ink">
-                <Plus className="size-4" />New chat
-              </button>
-            )}
-          </div>
-        </header>
+        {/* No header bar: the mascot appears once, in the hello at the top. "New chat" floats in the corner. */}
+        {thread.length > 0 && props.canEdit && (
+          <button type="button" onClick={clear} className="absolute end-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-panel/90 px-3 text-[13px] font-medium text-ink-2 shadow-card ring-1 ring-line backdrop-blur transition hover:bg-soft hover:text-ink sm:end-5 sm:top-4">
+            <Plus className="size-4" />New chat
+          </button>
+        )}
 
         {/* The conversation: everything else on the screen */}
         <div id={`chat-log-${open}`} ref={scroller} aria-live="polite" className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-          <div ref={content} className="mx-auto max-w-3xl px-4 pb-6 pt-5 sm:px-6 sm:pt-8">
+          <div ref={content} className={cn("mx-auto max-w-3xl px-4 pb-6 sm:px-6", thread.length ? "pt-16 sm:pt-[4.5rem]" : "pt-5 sm:pt-8")}>
             {!thread.length && (
               <div className="chat-rise">
                 {/* A friendly hello at the top */}
