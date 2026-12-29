@@ -407,9 +407,9 @@ function Panel(props: SidebarProps & { mobile?: boolean }) {
       <div className="px-3">
         {/* The website you're working on: pick another, or start a new one, from here. */}
         {!ONE_WEBSITE && sites.length > 0 ? (
-          <div className="space-y-2">
-            <SitePicker sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />
-            {props.canCreate && <CreateNew variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1"><SitePicker sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} /></div>
+            {props.canCreate && <CreateNew variant="icon" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
           </div>
         ) : <SiteSwitcher variant="panel" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={sites} currentId={props.currentSiteId} onNavigate={onNavigate} />}
       </div>
@@ -605,6 +605,8 @@ export function AppShell(props: Props) {
   const path = usePathname();
   // The editor and the create screen use the whole height: no breadcrumb bar on top (the phone bar stays, for the menu).
   const bare = path.startsWith("/app/edit/") || path === "/app/create";
+  // Chatting with Maxxe or an employee: no top bar, so the conversation has the whole screen.
+  const chat = !TEAM_ON && (path === "/app" || path.startsWith("/app/staff/"));
   const toggleRail = useCallback(() => setRail((r) => !r), []);
   // Remember the choice so the next page load renders the same width straight away.
   useEffect(() => {
@@ -635,7 +637,7 @@ export function AppShell(props: Props) {
   }, [drawer]);
 
   return (
-    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
+    <div className={cn("app-ui relative isolate min-h-dvh bg-canvas [--app-top:3.5rem]", path.startsWith("/app/edit/") || chat ? "[--app-top:0px]" : bare ? "lg:[--app-top:0px]" : "lg:[--app-top:4rem]")} style={{ "--sb": rail ? "64px" : "256px" } as React.CSSProperties}>
       <HoverPrefetch />
       <MaxxePanel canEdit={props.canCreate} guest={props.user.isGuest} siteId={props.currentSiteId} />
       <ThemeScope />
@@ -647,7 +649,7 @@ export function AppShell(props: Props) {
       </aside>
 
       {/* Phone and tablet top bar */}
-      <header className={cn("sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden", path.startsWith("/app/edit/") && "hidden")}>
+      <header className={cn("sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden", (path.startsWith("/app/edit/") || chat) && "hidden")}>
         {/* The editor has its own header (with a back button), so phones get the whole screen for the page. */}
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
@@ -670,13 +672,13 @@ export function AppShell(props: Props) {
       )}
 
       <div className="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:ps-[var(--sb)]">
-        <div className="relative min-h-[calc(100dvh-3.5rem)] bg-canvas lg:min-h-dvh">
+        <div className={cn("relative bg-canvas lg:min-h-dvh", chat ? "min-h-dvh" : "min-h-[calc(100dvh-3.5rem)]")}>
           {!path.startsWith("/app/edit/") && <div aria-hidden className="app-aura"><i /><i /><i /><i /></div>}
-          {!bare && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
+          {!bare && !chat && <ContentHeader sites={props.sites} currentSiteId={props.currentSiteId} templates={props.templates} unreadLeads={props.unreadLeads} brainCount={props.brainCount} demo={props.demo} user={props.user} workspace={props.workspace} onSearch={() => setPalette(true)} />}
           {/* The website editor fills the space beside the menu, so you never leave the dashboard. */}
           {path.startsWith("/app/edit/") ? <main className="relative">{props.children}</main> : (
             // Chats (Maxxe and the employees) fill the screen edge to edge, so the conversation gets every pixel.
-            <main key={path} className={cn("page-in relative mx-auto", !TEAM_ON && (path === "/app" || path.startsWith("/app/staff/")) ? "max-w-none pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : "max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10")}>
+            <main key={path} className={cn("page-in relative mx-auto", chat ? "max-w-none pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0" : "max-w-[1160px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-10 lg:pb-24 lg:pt-10")}>
               {TEAM_ON && props.sites.length > 0 && memberAt(path) === "maxxe" && <WebsiteTabs path={path} edit={websiteEdit(props)[0] ?? null} />}
               {props.children}
             </main>

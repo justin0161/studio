@@ -108,8 +108,8 @@ type Props = {
   /** The websites in the current workspace, to switch between when there's more than one. */
   sites: SwitcherSite[];
   currentId: string | null;
-  /** "panel": the full sidebar. "rail": the icon column. "bar": the phone top bar. */
-  variant: "panel" | "rail" | "bar";
+  /** "panel": the full sidebar. "rail": the icon column. "bar": the phone top bar. "icon": a square + beside the website. */
+  variant: "panel" | "rail" | "bar" | "icon";
   /** The plan a new workspace gets: the same as this one when you own it, otherwise Free. */
   newPlan: string;
   onNavigate?: () => void;
@@ -126,16 +126,19 @@ export function SiteSwitcher(props: Props) {
 /** A quiet button to start a new website yourself: from a theme or from scratch. Asking Maxxe to make one is in the chat. */
 function CreateNew({ variant, onNavigate }: Props) {
   return (
-    <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" ? "New website" : undefined}
+    <Link href="/app/website/new" onClick={onNavigate} aria-label="New website" data-tip={variant === "rail" || variant === "icon" ? "New website" : undefined}
       className={cn("group inline-flex shrink-0 items-center justify-center gap-2 font-semibold text-ink-2 transition active:scale-[.98]",
         "bg-panel ring-1 ring-line hover:text-ink hover:ring-line-2 hover:shadow-[0_4px_14px_-10px_rgba(12,14,20,.35)]",
         variant === "rail" && "size-8 rounded-xl",
         variant === "panel" && "h-9 w-full rounded-xl px-3 text-[13px]",
-        variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]")}>
+        variant === "bar" && "h-8 rounded-lg px-2.5 text-[12.5px]",
+        variant === "icon" && "size-[52px] rounded-[14px] text-ink-2 shadow-[0_1px_2px_rgba(12,14,20,.05)] hover:bg-soft/60")}
+      data-tip-side={variant === "icon" ? "bottom" : undefined}>
+      {variant === "icon" ? <Plus className="size-[19px]" strokeWidth={2} aria-hidden /> : <>
       <span className={cn("grid place-items-center rounded-full bg-ink text-on-ink transition group-hover:bg-accent group-hover:text-white", "size-[18px]")}>
         <Plus className="size-3" strokeWidth={3} aria-hidden />
       </span>
-      {variant !== "rail" && <span>New website</span>}
+      {variant !== "rail" && <span>New website</span>}</>}
     </Link>
   );
 }
@@ -417,8 +420,8 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
         className={cn("group flex items-center text-start transition",
           top === "mark" ? cn("h-10 gap-1 rounded-xl ps-1 pe-1.5 ring-1 ring-line hover:bg-soft", open && "bg-soft ring-accent/40")
           : top === "full" ? cn("h-10 max-w-[18rem] gap-2.5 rounded-xl bg-panel ps-1.5 pe-2.5 shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-line hover:ring-accent/35", open && "ring-accent/45")
-          : compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("w-full gap-3 rounded-2xl bg-panel p-2 pe-1.5 shadow-[0_0_0_1px_rgba(12,14,20,.07),0_1px_2px_rgba(12,14,20,.05),0_4px_12px_-8px_rgba(12,14,20,.2)] transition-shadow hover:shadow-[0_0_0_1px_rgba(12,14,20,.12),0_2px_4px_rgba(12,14,20,.06),0_8px_20px_-10px_rgba(12,14,20,.25)]", open && "shadow-[0_0_0_1.5px_var(--color-accent),0_8px_20px_-10px_rgba(108,71,255,.35)]"))}>
-        <MarkDot live={current.status === "published"}><SiteMark site={current} size={top ? 28 : compact ? 30 : 38} /></MarkDot>
+          : compact ? "size-10 justify-center rounded-xl hover:bg-soft" : cn("h-[52px] w-full gap-2.5 rounded-[14px] bg-panel ps-[7px] pe-2 shadow-[0_1px_2px_rgba(12,14,20,.05)] ring-1 ring-line hover:bg-soft/60", open && "ring-ink/25"))}>
+        <MarkDot live={current.status === "published"}><SiteMark site={current} size={top ? 28 : compact ? 30 : 36} /></MarkDot>
         {top === "mark" && (pending ? <Loader2 className="size-3.5 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-3.5 text-ink-3" />)}
         {top === "full" && (
           <>
@@ -432,16 +435,10 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
         {!compact && !top && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-semibold leading-tight tracking-[-0.01em]">{current.name}</span>
-              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[11.5px] leading-tight text-ink-3">
-                <span className={cn("font-medium", current.status === "published" ? "text-good" : "text-ink-3")}>{current.status === "published" ? "Online" : "Offline"}</span>
-                <span aria-hidden className="text-line-2">·</span>
-                <span className="truncate">{current.host ?? siteAddress(current.slug)}</span>
-              </span>
+              <span className="block truncate text-[13.5px] font-semibold leading-tight tracking-[-0.01em] text-ink">{current.name}</span>
+              <span className="mt-[3px] block truncate text-[11.5px] leading-tight text-ink-3">{current.host ?? siteAddress(current.slug)}</span>
             </span>
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg text-ink-3 transition group-hover:bg-soft group-hover:text-ink">
-              {pending ? <Loader2 className="size-4 animate-spin" /> : <ChevronsUpDown className="size-4" />}
-            </span>
+            {pending ? <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" /> : <ChevronsUpDown className="size-[15px] shrink-0 text-ink-3 transition group-hover:text-ink-2" />}
           </>
         )}
       </button>
@@ -449,7 +446,7 @@ export function SitePicker({ sites, currentId, compact, top, onNavigate }: {
       {open && (
         <div style={compact && at ? { top: at.top, left: at.left } : undefined}
           className={cn("z-50 overflow-hidden rounded-[18px] bg-panel p-1.5 shadow-[0_0_0_1px_rgba(12,14,20,.07),0_12px_32px_-8px_rgba(12,14,20,.22),0_2px_6px_rgba(12,14,20,.06)] animate-palette",
-            top ? cn("absolute top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))]", top === "mark" ? "end-0" : "start-0") : compact ? "fixed w-[18rem]" : "absolute inset-x-0 mt-2")}>
+            top ? cn("absolute top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))]", top === "mark" ? "end-0" : "start-0") : compact ? "fixed w-[18rem]" : "absolute start-0 mt-2 w-[232px] max-w-[calc(100vw-2rem)]")}>
           <div className="flex items-baseline justify-between px-2.5 pb-1.5 pt-2">
             <p className="text-[12.5px] font-semibold text-ink">Switch website</p>
             <p className="text-[11.5px] tabular-nums text-ink-3">{sites.length === 1 ? "1 website" : `${sites.length} websites`}</p>

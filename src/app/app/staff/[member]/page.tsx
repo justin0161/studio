@@ -36,7 +36,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ membe
     if (data) kit = kitWithExtras(brandKit(normalizeDoc(data.draft)), await loadSocialExtras(supabase, ctx.workspace.id, site.id));
   }
   return (
-    <div className="h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] w-full animate-fade-up lg:h-[calc(100dvh-4rem)]">
+    <div className="h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full animate-fade-up lg:h-dvh">
       <h1 className="sr-only">{`Chat with ${s.name}, ${s.job}`}</h1>
       <div className="h-full min-h-0 w-full">
         <TeamChat key={`${s.id}-${site?.id ?? "none"}`} member={s.id as MemberId} messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={site?.id ?? null} kit={kit}

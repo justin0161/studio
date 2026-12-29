@@ -52,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     if (!current && !fresh && !made && !chats.length) redirect("/app/website/new");
     return (
       // The chat, full width, sized to the screen so only the messages scroll. On a phone -mb-24 cancels the page's bottom padding.
-      <div className="h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] w-full animate-fade-up lg:h-[calc(100dvh-4rem)]">
+      <div className="h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full animate-fade-up lg:h-dvh">
         <h1 className="sr-only">Chat with Maxxe</h1>
         <div className="h-full min-h-0 w-full">
           <TeamChat key={fresh ? "new" : ask && !made ? `ask-${ask.slice(0, 40)}` : "chat"} start={ask ? ask.slice(0, 1500) : fresh ? "Make me a new website for " : undefined} autoSend={!!made} draft={draft} member="maxxe" messages={chats} unlocked={hasAiTeam(ctx.plan)} canEdit={canEdit(ctx.role)} guest={ctx.isGuest} siteId={current?.id ?? null}

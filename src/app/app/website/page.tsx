@@ -21,6 +21,7 @@ import { canEdit } from "@/lib/data";
 import { SitePreview, CopyLink } from "@/components/app/website/MaxxeBits";
 import { OnlineTag } from "@/components/app/OnlineTag";
 import { GrowthPlan } from "@/components/app/home/GrowthPlan";
+import { TeamRow } from "@/components/app/home/TeamRow";
 import { businessKind, growthPlan, KIND_LABEL } from "@/lib/growth/plan";
 import { STAFF, staffHref } from "@/lib/employees/staff";
 
@@ -147,41 +148,9 @@ export default async function WebsiteHome() {
       </header>
 
       {/* Who is working on this website right now: Maxxe, plus every employee with a job switched on */}
-      <section aria-labelledby="crew-title" className="dash-in mt-5 sm:mt-6">
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <h2 id="crew-title" className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
-            <span aria-hidden className="size-2 rounded-full bg-[#10b981] shadow-[0_0_0_3px_rgba(16,185,129,.18)]" />
-            {`Working on ${current.name} now`}
-            <span className="rounded-full bg-soft px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-ink-3">{crew.length + 1}</span>
-          </h2>
-          <Link href="/app/staff" className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 transition hover:text-ink">Add an employee<ArrowRight className="size-3.5" /></Link>
-        </div>
-        <ul className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[{ id: "maxxe" as const, name: "Maxxe", job: "Web Designer", line: live ? "Looking after your website" : "Building your website", href: `/app/edit/${id}` },
-            ...crew.map(({ st, line }) => ({ id: st.id, name: st.name, job: st.job, line, href: staffHref(st.id) }))].map((m) => (
-            <li key={m.id} className="snap-start">
-              <Link href={m.href} className="emp-host group flex w-[232px] items-center gap-3 rounded-2xl bg-panel py-2.5 ps-2.5 pe-3 shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lift">
-                <span className="relative grid size-12 shrink-0 place-items-center rounded-[14px] bg-soft">
-                  <EmployeeAvatar id={m.id} still className="size-16 translate-y-0.5" />
-                  <span aria-label="Working" className="absolute -bottom-0.5 -end-0.5 size-3 rounded-full bg-[#10b981] ring-[2.5px] ring-panel" />
-                </span>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="flex items-baseline gap-1.5"><span className="truncate text-[14px] font-semibold text-ink">{m.name}</span><span className="truncate text-[11.5px] text-ink-3">{m.job}</span></span>
-                  <span className="mt-1 block truncate text-[12.5px] font-medium text-good">{m.line}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-          {crew.length < 3 && (
-            <li className="snap-start">
-              <Link href="/app/staff" className="flex h-full w-[200px] items-center gap-3 rounded-2xl border border-dashed border-line-2 px-3 py-2.5 text-ink-3 transition hover:border-ink-3 hover:text-ink">
-                <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-soft text-[20px] leading-none">+</span>
-                <span className="text-[13px] font-medium leading-snug">Give someone else a job</span>
-              </Link>
-            </li>
-          )}
-        </ul>
-      </section>
+      <TeamRow siteName={current.name} canAdd={crew.length < STAFF.length}
+        cards={[{ id: "maxxe", name: "Maxxe", job: "Web Designer", line: live ? "Looking after your website" : "Building your website", href: `/app/edit/${id}` },
+          ...crew.map(({ st, line }) => ({ id: st.id, name: st.name, job: st.job, line, href: staffHref(st.id) }))]} />
 
       {/* The plan comes first until the whole team is working */}
       {!planDone && <div className="mt-5 sm:mt-6"><GrowthPlan steps={plan} siteId={id} siteName={current.name} kindLabel={KIND_LABEL[kind]} canEdit={canEdit(ctx.role)} connectHref={ext ? setup : null} /></div>}
