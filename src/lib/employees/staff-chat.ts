@@ -16,6 +16,7 @@ import { defaultChat } from "@/lib/apps/site-chat";
 import { factsFromDoc } from "./work";
 import { approvalLines, checkReception, cleanPhone, cleanSettings, customerText, draftReception, isOpenAt } from "./reception";
 import { receptionPrompt } from "./prompts";
+import { phoneReady } from "@/lib/phone/twilio";
 import { claudeTask } from "@/lib/ai/claude";
 import { asksSizes, makePost, wantsSocialDesign } from "@/lib/social/maker";
 import { PLATFORM_NAMES, platformsIn, sizesFor, type SizePlatform } from "@/lib/social/sizes";
@@ -209,8 +210,19 @@ async function dotTurn(supabase: SupabaseClient, ctx: AppContext, site: { id: st
     return !error;
   };
 
+  // Her phone line: connect a number so she texts every missed call back.
+  if (/\b(connect|set ?up|add|get)\b.*\b(phone|number|line)\b|\bphone line\b|\bforward(ing)?\b|\bmissed calls?\b.*\b(automatic|instantly|myself|by yourself)\b/i.test(text)) {
+    const { data: line } = await supabase.from("phone_lines").select("dot_number,status").eq("site_id", site.id).maybeSingle();
+    return [{ body: line?.dot_number
+      ? `Your Dot number is ${line.dot_number.replace(/^\+44/, "0")}${line.status === "paused" ? ", but I'm paused at the moment" : ""}. Every call you forward to it gets a text back from me within seconds, and the conversation lands in your Enquiries.`
+      : !phoneReady()
+        ? "Phone lines are coming soon. Once they're on, you'll get your own Dot number to forward missed calls to, and I'll text every caller you miss within seconds. Until then, paste any customer's message here and I'll write the reply."
+        : "Give me your business number and I'll get you your own Dot number. Then forward your missed calls to it, and every caller you miss gets a text from me within seconds. I'll find out what they need and tell them someone will get back to them soon.",
+      card: { type: "links", links: [{ label: line?.dot_number ? "Open my phone line" : "Connect my phone number", href: "/app/phone" }] } }];
+  }
+
   if (DOT_HELP.test(text)) {
-    return [{ body: `I'm your receptionist. Paste any customer message (or say "draft my missed-call text") and I'll:\n\n**Sort it** into Emergency, Quote, Booking or Question\n**Ask for only what's missing**: postcode, the job and a photo for quotes; the service and a day for bookings\n**Write a reply** under 320 characters for you to approve\n**Hand it on**: quotes to Quinn, bookings to Pip, anything else to you\n\nI never make up prices, times or bookings. ${settings.escalation ? `Emergencies get your direct number, ${settings.escalation}.` : `Tell me your direct number for emergencies, like "my emergency number is 07700 900123".`}\n\nPhone and WhatsApp lines aren't connected yet (coming soon), so for now you copy my replies and send them yourself.`, card: null }];
+    return [{ body: `I'm your receptionist. Paste any customer message (or say "draft my missed-call text") and I'll:\n\n**Sort it** into Emergency, Quote, Booking or Question\n**Ask for only what's missing**: postcode, the job and a photo for quotes; the service and a day for bookings\n**Write a reply** under 320 characters for you to approve\n**Hand it on**: quotes to Quinn, bookings to Pip, anything else to you\n\nI never make up prices, times or bookings. ${settings.escalation ? `Emergencies get your direct number, ${settings.escalation}.` : `Tell me your direct number for emergencies, like "my emergency number is 07700 900123".`}\n\nConnect your phone number and I'll also text everyone you miss within seconds, by myself.`, card: { type: "links", links: [{ label: "Connect my phone number", href: "/app/phone" }] } }];
   }
 
   // The owner's direct number, given to customers with an emergency.
@@ -259,7 +271,7 @@ async function dotTurn(supabase: SupabaseClient, ctx: AppContext, site: { id: st
   const card = approvalLines(r).map((l) => `**${l.label}:** ${l.label === "Draft reply" ? `"${l.value}"` : l.value}`).join("\n");
   const note = r.auto
     ? "Auto-send is on for this opener, so it will go out on its own once your phone line is connected (coming soon)."
-    : "Nothing has been sent. Check the reply, then copy it and send it yourself (phone and WhatsApp lines are coming soon).";
+    : "Nothing has been sent. Check the reply, then copy it and send it yourself, or connect your phone number and I'll text missed callers by myself.";
   const links = [
     r.route === "Quinn" && { label: "Chat with Quinn", href: staffHref("quinn") },
     r.route === "Pip" && { label: "Chat with Pip", href: staffHref("pip") },

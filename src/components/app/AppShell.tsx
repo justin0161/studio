@@ -504,6 +504,8 @@ function useCrumbs(sites: PaletteSite[], templates: PaletteTemplate[]) {
     crumbs.push({ label: "Employees", href: parts[2] ? "/app/staff" : undefined });
     const who = staffOpen(path);
     if (who) crumbs.push({ label: `${who.name} · ${who.job}` });
+  } else if (top === "phone") {
+    crumbs.push({ label: "Employees", href: "/app/staff" }, { label: "Dot", href: staffHref("dot") }, { label: "Phone line" });
   } else if (top === "employees" && parts[2] === "social") crumbs.push({ label: "Social media" });
   else if (top === "employees") {
     crumbs.push({ label: "AI team", href: parts[2] ? "/app/employees" : undefined });

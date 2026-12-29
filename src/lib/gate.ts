@@ -21,8 +21,9 @@ export async function gateToken(password: string): Promise<string> {
 export function gateOpenPath(path: string): boolean {
   // The install code on connected websites (built elsewhere) must keep working while the gate is on:
   // it only counts visits and passes on enquiries, and shows nothing private.
-  // The scheduler that posts Ziggy's posts proves itself with its own secret instead.
-  return path === "/gate" || path.startsWith("/gate/") || path === "/favicon.ico" || path === "/robots.txt" || path === "/connect.js" || path.startsWith("/api/connect/") || path === "/api/social/cron";
+  // The scheduler that posts Ziggy's posts proves itself with its own secret instead, and
+  // Twilio's calls to Dot's phone line with its signature.
+  return path.startsWith("/api/phone/") || path === "/gate" || path.startsWith("/gate/") || path === "/favicon.ico" || path === "/robots.txt" || path === "/connect.js" || path.startsWith("/api/connect/") || path === "/api/social/cron";
 }
 
 /** Only same-site paths are allowed as the page to return to after unlocking. */

@@ -79,8 +79,8 @@ export const STAFF: Staff[] = [
     id: "dot", name: "Dot", job: "Receptionist", apps: ["whatsapp"],
     short: "Missed calls and texts",
     lead: "I reply to the customers you miss.",
-    intro: "I'm Dot. Paste a customer's text or a missed call and I'll sort it (emergency, quote, booking or question), ask for just what's missing, and write a reply for you to approve. Nothing goes out without you.",
-    chips: ["A customer texted: my pipe has burst!", "Customer: can I book a haircut Saturday?", "Draft my missed-call text", "What can you do?"],
+    intro: "I'm Dot. Connect your phone number and I'll text everyone you miss within seconds, find out what they need, and tell them someone will get back to them soon. You can also paste any customer's message and I'll write the reply.",
+    chips: ["Connect my phone number", "A customer texted: my pipe has burst!", "Customer: can I book a haircut Saturday?", "What can you do?"],
     placeholder: "Paste a customer's message…",
   },
   {

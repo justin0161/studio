@@ -166,16 +166,22 @@ export function readWhen(text: string): string {
 /** What they need, in a few words: a service from the website if they mention one, otherwise their own words. */
 export function readNeed(text: string, services: string[]): string {
   const t = text.toLowerCase();
+  // A service from the website counts only if every main word of it is mentioned (word stems, so
+  // "service my boiler" finds "Boiler servicing" but not "Boiler installation").
   const hit = services.find((sv) => {
     const words = sv.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3);
-    return words.length > 0 && words.some((w) => t.includes(w.replace(/s$/, "")));
+    return words.length > 0 && words.every((w) => t.includes(w.slice(0, 5)));
   });
   if (hit) return hit;
   const clause = text
     .replace(/\b(hi|hello|hey)\b[,!.]?\s*/gi, "")
     .replace(/\b(?:i'?m|i am|my name is|this is|it'?s)\s+[A-Z][a-z'-]+[,.]?\s*/g, "")
     .split(/[.!?\n]/).map((x) => x.trim()).find((x) => x.split(/\s+/).length >= 3) ?? "";
-  const short = clause.replace(/^(can you|could you|do you|are you able to|i need|i'd like|i would like|looking for|i'm looking for|wondering if you)\s+/i, "");
+  const short = clause
+    .replace(/^(can i|could i|can we|could we)\s+(book|get|have|arrange)(\s+in)?(\s+for)?\s+/i, "")
+    .replace(/^(i'?d like to|i would like to|i want to|i need to)\s+(book|get|arrange)(\s+in)?(\s+for)?\s+/i, "")
+    .replace(/^(can you|could you|do you|are you able to|i need|i'd like|i would like|looking for|i'm looking for|wondering if you)\s+/i, "")
+    .replace(/^(a|an|some)\s+/i, "");
   return short ? (short.length > 60 ? `${short.slice(0, 57).trim()}…` : cap(short.charAt(0)) + short.slice(1)) : "";
 }
 
@@ -196,7 +202,7 @@ export function leadLine(l: ReceptionLead): string {
 /* ------------------------------------------------------------ triage */
 
 // Danger now: gas, water pouring in, electrics, or an urgent health or safety problem.
-const EMERGENCY = /\b(smell(s|ing)? (of )?gas|gas (smell|leak)|carbon monoxide|co alarm|burst (pipe|main|water)|pipe(s)? (has |have )?burst|water (is )?(pouring|gushing|coming through)|flood(ing|ed)?|leak(ing)? (through|from|into) (the |my |our )?(ceiling|roof|light)|leak(ing)? (everywhere|badly|won'?t stop)|active leak|sparks?|sparking|burning smell|smell of burning|smoke|on fire|electric(al)? shock|exposed wires?|chest pains?|can'?t breathe|cannot breathe|struggling to breathe|bleeding (heavily|badly|a lot|won'?t stop)|unconscious|collapsed|seizure|swallowed|severe (pain|bleeding|swelling|allergic)|choking)\b/i;
+const EMERGENCY = /\b(smell(s|ing)? (of )?gas|gas (smell|leak)|carbon monoxide|co alarm|burst (pipe|main|water)|pipe(s)? (has |have )?(just )?burst|water (is )?(pouring|gushing|coming through)|flood(ing|ed)?|leak(ing)? (through|from|into) (the |my |our )?(ceiling|roof|light)|leak(ing)? (everywhere|badly|won'?t stop)|active leak|sparks?|sparking|burning smell|smell of burning|smoke|on fire|electric(al)? shock|exposed wires?|chest pains?|can'?t breathe|cannot breathe|struggling to breathe|bleeding (heavily|badly|a lot|won'?t stop)|unconscious|collapsed|seizure|swallowed|severe (pain|bleeding|swelling|allergic)|choking)\b/i;
 // Where a life could be at risk, so the reply tells them to call 999 first.
 const LIFE = /\b(gas|carbon monoxide|co alarm|smoke|fire|sparking|burning|shock|exposed wires?|chest|breathe|bleeding|unconscious|collapsed|seizure|swallowed|choking|allergic)\b/i;
 const GAS = /\b(gas|carbon monoxide|co alarm)\b/i;
