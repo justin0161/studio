@@ -1308,10 +1308,17 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
 @keyframes status-ripple { 0% { transform: scale(.6); opacity: .9 } 70%, 100% { transform: scale(1.9); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .status-chip[data-on] .status-light::after { animation: none; opacity: 0; } }
 
-/* The sidebar: one calm, cool off-white that sits just behind the white workspace, with a
-   faint violet cast so it belongs with the colour wash at the top of each screen. */
-:root:not([data-theme="dark"]) .app-ui .app-sb { --bg: #f7f7fb; --soft: #eeeef5; --line: #e6e6ef; }
-:root:not([data-theme="dark"]) .app-ui .app-sb.bg-panel { background-color: var(--bg); }
+/* The sidebar: a soft lavender that drifts to periwinkle blue down its length, the same family
+   as the colour wash at the top of each screen. White cards in it (the website, the page you're
+   on) sit crisply on top; hovers and lines are tinted to match so nothing looks grey. */
+:root:not([data-theme="dark"]) .app-ui .app-sb {
+  --bg: #f1effd; --soft: #e5e3fa; --line: #dfdcf4; --line-2: #cfcbec;
+  background-color: #f1effd;
+  background-image:
+    radial-gradient(120% 40% at 0% 0%, rgba(139,109,255,.10), transparent 70%),
+    linear-gradient(180deg, #f3f0ff 0%, #eff0ff 45%, #ecf1ff 100%);
+}
+:root:not([data-theme="dark"]) .app-ui aside.app-sb { box-shadow: inset -1px 0 0 #e3e0f7; border-color: transparent; }
 
 /* Icon tiles: a small raised white tile with a crisp edge and an ink icon, instead of the
    old tinted purple squares. The large one sits beside page titles. */
