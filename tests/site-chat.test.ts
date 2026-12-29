@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeDoc } from "@/lib/site/schema";
-import { answerLocally, cleanHistory, contactFrom, knowledge, knowledgeText, normalizeChat, suggestedQuestions } from "@/lib/apps/site-chat";
+import { answerLocally, cleanHistory, contactFrom, knowledge, knowledgeText, normalizeChat, suggestedQuestions, WANTS_CHAT } from "@/lib/apps/site-chat";
 import { normalizePopups } from "@/lib/apps/popups";
 
 const style = { tone: "default", padding: "md", align: "left" };
@@ -86,5 +86,16 @@ describe("website chat", () => {
   it("lives inside the Popups settings, off by default", () => {
     expect(normalizePopups({}).chat.on).toBe(false);
     expect(normalizePopups({ chat: { on: true } }).chat.on).toBe(true);
+  });
+});
+
+describe("WANTS_CHAT", () => {
+  it("hears every way of asking Poppy for the website chat", () => {
+    for (const t of ["add a chat to my website", "how does the chat work?", "i want a chatbot", "can you put a live chat on my site", "turn on the website chat", "something to answer customers questions"])
+      expect(WANTS_CHAT.test(t), t).toBe(true);
+  });
+  it("leaves other popup requests alone", () => {
+    for (const t of ["make me a popup", "can i chat with you about offers", "a discount popup for new visitors"])
+      expect(WANTS_CHAT.test(t), t).toBe(false);
   });
 });

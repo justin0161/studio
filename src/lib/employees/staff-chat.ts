@@ -1,4 +1,5 @@
 import "server-only";
+import { WANTS_CHAT } from "@/lib/apps/site-chat";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppContext } from "@/lib/data";
 import { aiLive } from "@/lib/config";
@@ -59,7 +60,6 @@ async function switchOn(appId: string, site: { id: string; name: string }): Prom
   return { body: `Done! ${app.name} is switched on for ${site.name}. I've set it up from what your website already says. Open it to check it over or change anything.`, card: { type: "links", links: [openLink(appId, site.id)] } };
 }
 
-const WANTS_CHAT = /\b(chat ?bot|chat ?box|website chat|live chat|chat assistant|chat on (my|the) (website|site)|answers? (customers'?|visitors'?|people'?s?)? ?questions|answer questions|faq bot|ai assistant)\b/;
 
 /** Switches on the website chat (installing Popups first if needed), or explains it if it's on. */
 async function poppyChatTurn(supabase: SupabaseClient, site: { id: string; name: string }, t: string): Promise<StaffReply[]> {

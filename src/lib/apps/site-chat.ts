@@ -296,3 +296,7 @@ export function cleanHistory(raw: unknown): { role: "user" | "assistant"; text: 
     return { role: o.role === "assistant" ? "assistant" as const : "user" as const, text: text(o.text, 700) };
   }).filter((m) => m.text);
 }
+
+/** Does a message to Poppy ask about, or for, the chat on the website? ("Add a chat to my
+ *  website", "How does the chat work?", "I want a chatbot"), but not "can I chat with you". */
+export const WANTS_CHAT = /\b(chat ?bot|chat ?box|website chat|live chat|chat assistant|chat (on|to|for) (my|the|our) (website|site)|(a|the|my|our|website's) chat\b(?! with)|answers? (customers'?|visitors'?|people'?s?)? ?questions|answer questions|faq bot|ai assistant)/;

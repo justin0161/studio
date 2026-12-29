@@ -1341,13 +1341,15 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
           mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 35%, transparent 100%);
 }
 .app-aura i {
-  position: absolute; display: block; border-radius: 9999px; filter: blur(90px); will-change: transform;
+  position: absolute; display: block; will-change: transform;
+  /* Soft-edged gradients instead of a blur filter: the same glow, far lighter on phones. */
+  background: radial-gradient(closest-side, var(--c) 0%, var(--c) 30%, transparent 100%);
   animation: aura-drift 38s ease-in-out infinite alternate;
 }
-.app-aura i:nth-child(1) { width: 46vw; height: 360px; left: -6vw; top: -170px; background: #8b6dff; opacity: .32; }
-.app-aura i:nth-child(2) { width: 38vw; height: 320px; left: 32vw; top: -200px; background: #6fa8ff; opacity: .27; animation-duration: 46s; animation-delay: -12s; }
-.app-aura i:nth-child(3) { width: 34vw; height: 300px; right: -8vw; top: -150px; background: #f3a6ff; opacity: .24; animation-duration: 52s; animation-delay: -24s; }
-.app-aura i:nth-child(4) { width: 26vw; height: 220px; left: 18vw; top: 40px; background: #ffc9a8; opacity: .2; animation-duration: 60s; animation-delay: -6s; }
+.app-aura i:nth-child(1) { width: calc(46vw + 200px); height: 560px; left: calc(-6vw - 100px); top: -270px; --c: #8b6dff; opacity: .32; }
+.app-aura i:nth-child(2) { width: calc(38vw + 200px); height: 520px; left: calc(32vw - 100px); top: -300px; --c: #6fa8ff; opacity: .27; animation-duration: 46s; animation-delay: -12s; }
+.app-aura i:nth-child(3) { width: calc(34vw + 200px); height: 500px; right: calc(-8vw - 100px); top: -250px; --c: #f3a6ff; opacity: .24; animation-duration: 52s; animation-delay: -24s; }
+.app-aura i:nth-child(4) { width: calc(26vw + 200px); height: 420px; left: calc(18vw - 100px); top: -60px; --c: #ffc9a8; opacity: .2; animation-duration: 60s; animation-delay: -6s; }
 @keyframes aura-drift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
   50%  { transform: translate3d(4vw, 30px, 0) scale(1.08); }
