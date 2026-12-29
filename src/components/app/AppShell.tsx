@@ -551,8 +551,10 @@ function ContentHeader({ sites, templates, brainCount, workspace, currentSiteId 
   // Website pages start the trail with the website they're about; account pages with the workspace.
   const accountPage = /^\/app\/(sites|create|templates|learn|rewards|settings|billing|team|brain)(\/|$)/.test(path);
   const site = accountPage ? null : sites.find((s) => s.id === currentSiteId);
-    return (
-    <header className="sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/60 bg-canvas/55 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
+  // The dashboard's bar is glossy black like the sidebar, with the website's numbers in it.
+  const dash = path === "/app/website" && !!site;
+  return (
+    <header data-theme={dash ? "dark" : undefined} className={cn("sticky top-0 z-30 hidden h-16 has-[[data-account-open]]:z-[46] items-center gap-4 border-b border-line/60 bg-canvas/55 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex", dash && "app-topbar")}>
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
         <ol className="flex items-center gap-1 text-[13px]">
           {/* The website this page belongs to, quietly; it's picked at the top of the side menu. */}
@@ -575,6 +577,7 @@ function ContentHeader({ sites, templates, brainCount, workspace, currentSiteId 
       </nav>
 
       <div className="flex flex-1 items-center justify-end gap-1">
+        {dash && <div id="app-top-stats" className="flex min-w-0 justify-end" />}
         {BRAIN_ON && <BrainButton count={brainCount} />}
       </div>
     </header>
@@ -634,13 +637,14 @@ export function AppShell(props: Props) {
       </aside>
 
       {/* Phone and tablet top bar */}
-      <header className={cn("sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden", (path.startsWith("/app/edit/") || chat) && "hidden")}>
+      <header data-theme={path === "/app/website" && props.currentSiteId ? "dark" : undefined} className={cn("sticky top-0 z-40 flex h-14 has-[[data-account-open]]:z-[46] items-center gap-2 border-b border-line bg-canvas/85 px-3 backdrop-blur-xl lg:hidden", (path.startsWith("/app/edit/") || chat) && "hidden", path === "/app/website" && props.currentSiteId && "app-topbar")}>
         {/* The editor has its own header (with a back button), so phones get the whole screen for the page. */}
         <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-ink-2 hover:bg-soft" aria-label="Open menu" aria-expanded={drawer}><Menu className="size-5" /></button>
         {/* New website lives in the side menu only; with workspaces on, the top bar keeps the workspace switcher. */}
         <div className="min-w-0 flex-1">{NO_WORKSPACES ? <Link href="/app" aria-label="Maxxe home" className="inline-flex rounded-lg"><StudioLockup /></Link> : <SiteSwitcher variant="bar" workspaces={props.workspaces} currentWorkspaceId={props.workspace.id} newPlan={props.newWorkspacePlan} sites={props.sites} currentId={props.currentSiteId} />}</div>
         <div className="ms-auto flex shrink-0 items-center gap-1.5">
           {/* No website picker up here on phones: switch websites from the side menu. */}
+          {path === "/app/website" && props.currentSiteId && <div id="app-top-stats-m" />}
           {BRAIN_ON && <BrainButton count={props.brainCount} compact />}
         </div>
       </header>

@@ -1312,7 +1312,7 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
    It carries its own dark palette (and data-theme="dark", so dark: styles apply inside it):
    bright white for the page you're on, soft greys for the rest, and a faint sheen at the top
    with a hairline highlight down the edge so it reads as polished glass, not a flat block. */
-.app-ui .app-sb {
+.app-ui .app-sb, .app-ui .app-topbar {
   color-scheme: dark;
   --bg: #0c0c10; --panel: #1b1b22; --canvas: #0c0c10; --soft: #1f1f27;
   --ink: #f6f6f9; --ink-2: #c9c9d3; --ink-3: #8b8b98;
@@ -1329,6 +1329,14 @@ html[data-savebar] .caspa-helper:not(.caspa-docked) { bottom: 6.5rem; }
     linear-gradient(180deg, #17171d 0%, #0e0e12 38%, #0a0a0d 100%);
 }
 .app-ui .app-sb.bg-panel, .app-ui .app-sb.bg-bg { background-color: #0c0c10; }
+/* The dashboard's top bar: the same black, running on from the sidebar, with a soft sheen along the top. */
+.app-ui header.app-topbar {
+  background-color: #0e0e12;
+  background-image: radial-gradient(60% 140% at 50% -40%, rgba(255,255,255,.07), transparent 70%), linear-gradient(180deg, #16161c, #0c0c10);
+  border-color: rgba(255,255,255,.06);
+  box-shadow: 0 1px 0 rgba(12,14,20,.08), 0 8px 24px -16px rgba(12,14,20,.5);
+  backdrop-filter: none;
+}
 .app-ui aside.app-sb { border-color: transparent; box-shadow: inset -1px 0 0 rgba(255,255,255,.07), 1px 0 0 rgba(12,14,20,.06); }
 /* The page you're on: a lit glass pill rather than a white card. */
 .app-ui .app-sb [aria-current="page"].bg-panel { background-color: rgba(255,255,255,.09); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.05); }

@@ -11,6 +11,7 @@ import { normalizeDoc } from "@/lib/site/schema";
 import { SiteRenderer } from "@/components/site/SiteRenderer";
 import { StatsBoard } from "@/components/app/website/StatsBoard";
 import { LiveGlobe } from "@/components/app/website/LiveGlobe";
+import { TopStats } from "@/components/app/website/TopStats";
 import { summariseLive, type ViewRow } from "@/lib/analytics/live";
 import { SiteMark } from "@/components/app/SiteSwitcher";
 import { MaxxeStart } from "@/components/app/website/MaxxeStart";
@@ -135,6 +136,13 @@ export default async function WebsiteHome() {
   const todayVisitors = days.get(today)?.visitors.size ?? 0;
   return (
     <div className="mx-auto max-w-[1240px] pb-6">
+      {/* The numbers that matter, up in the black top bar */}
+      <TopStats siteId={id} live={live && !ext} online={liveNow.online} stats={[
+        { label: "visitors today", value: todayVisitors, href: "/app/analytics" },
+        { label: "visitors · 30 days", value: visitors, delta: delta(visitors, prevVisitors), href: "/app/analytics" },
+        { label: "page views · 30 days", value: views.length, href: "/app/analytics" },
+        { label: unread === 1 ? "new enquiry" : "new enquiries", value: unread, href: "/app/leads" },
+      ]} />
       {/* Hello, and what's new */}
       <header className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
