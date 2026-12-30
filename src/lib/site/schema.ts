@@ -22,6 +22,12 @@ export const SECTION_TYPES = [
   "orbit",
   "depth",
   "space",
+  "banner",
+  "slider",
+  "compare",
+  "steps",
+  "panels",
+  "reveal",
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
@@ -62,7 +68,13 @@ export type Link = { label: string; href: string };
 export type Tone = "default" | "muted" | "primary" | "dark";
 export type Padding = "sm" | "md" | "lg";
 
-export type SectionStyle = { tone: Tone; padding: Padding; align: "left" | "center" };
+/** How a section arrives as visitors scroll to it (on the live site and in Preview). */
+export const EFFECTS = ["none", "fade", "rise", "zoom", "blur", "slide", "tilt"] as const;
+export type Effect = (typeof EFFECTS)[number];
+/** A decorative layer behind a section's content. */
+export const BACKDROPS = ["none", "mesh", "glow", "dots", "grid", "grain"] as const;
+export type Backdrop = (typeof BACKDROPS)[number];
+export type SectionStyle = { tone: Tone; padding: Padding; align: "left" | "center"; effect?: Effect; bg?: Backdrop };
 
 export type HeroProps = {
   eyebrow: string; heading: string; subheading: string;
@@ -80,7 +92,8 @@ export type TextImageProps = {
   bullets: string[]; cta: Link;
 };
 export type StatsProps = { heading: string; items: { value: string; label: string }[] };
-export type GalleryProps = { heading: string; subheading: string; images: { src: string; caption: string }[] };
+/** grid: a mosaic with one large photo · masonry: photos of mixed heights in columns · filmstrip: two rows that glide past */
+export type GalleryProps = { heading: string; subheading: string; variant: "grid" | "masonry" | "filmstrip"; images: { src: string; caption: string }[] };
 export type TestimonialsProps = { heading: string; variant: "cards" | "spotlight"; items: { quote: string; name: string; role: string }[] };
 /** A moving ticker of short phrases (services, promises, places). */
 export type MarqueeProps = { items: string[] };
@@ -106,6 +119,18 @@ export type SpaceProps = {
   eyebrow: string; heading: string; text: string; cta: Link; variant: SpaceVariant;
   items: { title: string; text: string; image: string }[];
 };
+/** A big photo moment: text over a full-width photo, a giant word filled with the photo, or a framed photo with a floating card. */
+export type BannerProps = { eyebrow: string; heading: string; text: string; image: string; cta: Link; variant: "overlay" | "cutout" | "framed" };
+/** Big photo cards in a row that visitors swipe or click through. */
+export type SliderProps = { eyebrow: string; heading: string; subheading: string; items: { image: string; title: string; text: string; tag: string }[] };
+/** Before and after photos with a handle visitors drag to compare them. */
+export type CompareProps = { eyebrow: string; heading: string; text: string; beforeLabel: string; afterLabel: string; items: { before: string; after: string; caption: string }[] };
+/** How it works, step by step: a zig-zag of photos and steps, or a numbered row. */
+export type StepsProps = { eyebrow: string; heading: string; subheading: string; variant: "timeline" | "row"; items: { title: string; text: string; image: string }[] };
+/** Tall photo panels side by side; the one under the pointer opens wide to show its words. */
+export type PanelsProps = { eyebrow: string; heading: string; items: { image: string; title: string; text: string }[] };
+/** A list of big lines (services, rooms, products); hovering one shows its photo. */
+export type RevealProps = { eyebrow: string; heading: string; cta: Link; items: { title: string; text: string; tag: string; image: string }[] };
 export type PricingProps = {
   heading: string; subheading: string;
   plans: { name: string; price: string; period: string; description: string; features: string[]; cta: Link; highlighted: boolean }[];
@@ -123,6 +148,7 @@ export type SectionPropsMap = {
   gallery: GalleryProps; testimonials: TestimonialsProps; pricing: PricingProps; team: TeamProps;
   faq: FaqProps; cta: CtaProps; contact: ContactProps; marquee: MarqueeProps;
   story: StoryProps; showcase: ShowcaseProps; orbit: OrbitProps; depth: DepthProps; space: SpaceProps;
+  banner: BannerProps; slider: SliderProps; compare: CompareProps; steps: StepsProps; panels: PanelsProps; reveal: RevealProps;
 };
 
 export type Section<T extends SectionType = SectionType> = {
@@ -256,6 +282,8 @@ function normalizeStyle(v: unknown, type: SectionType): SectionStyle {
     tone: oneOf(o.tone, ["default", "muted", "primary", "dark"] as const, "default"),
     padding: oneOf(o.padding, ["sm", "md", "lg"] as const, "md"),
     align: oneOf(o.align, ["left", "center"] as const, defaultAlign),
+    effect: oneOf(o.effect, EFFECTS, "none"),
+    bg: oneOf(o.bg, BACKDROPS, "none"),
   };
 }
 
@@ -289,6 +317,7 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
       case "gallery":
         return {
           heading: str(p.heading, 160), subheading: str(p.subheading, 400),
+          variant: oneOf(p.variant, ["grid", "masonry", "filmstrip"] as const, "grid"),
           images: arr(p.images, 24, (x) => { const o = obj(x); const src = safeImage(o.src); return src ? { src, caption: str(o.caption, 120) } : null; }),
         } satisfies GalleryProps;
       case "testimonials":
@@ -338,6 +367,38 @@ export function normalizeProps<T extends SectionType>(type: T, raw: unknown): Se
           variant: oneOf(p.variant, SPACE_VARIANTS, "cube"),
           items: arr(p.items, 12, (x) => { const o = obj(x); const image = safeImage(o.image); return image ? { title: str(o.title, 60), text: str(o.text, 300), image } : null; }),
         } satisfies SpaceProps;
+      case "banner":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400), image: safeImage(p.image), cta: link(p.cta),
+          variant: oneOf(p.variant, ["overlay", "cutout", "framed"] as const, "overlay"),
+        } satisfies BannerProps;
+      case "slider":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), subheading: str(p.subheading, 400),
+          items: arr(p.items, 12, (x) => { const o = obj(x); return { image: safeImage(o.image), title: str(o.title, 80), text: str(o.text, 300), tag: str(o.tag, 40) }; }),
+        } satisfies SliderProps;
+      case "compare":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), text: str(p.text, 400),
+          beforeLabel: str(p.beforeLabel, 24, "Before"), afterLabel: str(p.afterLabel, 24, "After"),
+          items: arr(p.items, 4, (x) => { const o = obj(x); const before = safeImage(o.before), after = safeImage(o.after); return before && after ? { before, after, caption: str(o.caption, 120) } : null; }),
+        } satisfies CompareProps;
+      case "steps":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), subheading: str(p.subheading, 400),
+          variant: oneOf(p.variant, ["timeline", "row"] as const, "timeline"),
+          items: arr(p.items, 8, (x) => { const o = obj(x); return { title: str(o.title, 80), text: str(o.text, 400), image: safeImage(o.image) }; }),
+        } satisfies StepsProps;
+      case "panels":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160),
+          items: arr(p.items, 6, (x) => { const o = obj(x); return { image: safeImage(o.image), title: str(o.title, 60), text: str(o.text, 300) }; }),
+        } satisfies PanelsProps;
+      case "reveal":
+        return {
+          eyebrow: str(p.eyebrow, 80), heading: str(p.heading, 160), cta: link(p.cta),
+          items: arr(p.items, 10, (x) => { const o = obj(x); return { title: str(o.title, 60), text: str(o.text, 200), tag: str(o.tag, 30), image: safeImage(o.image) }; }),
+        } satisfies RevealProps;
       case "contact":
         return {
           heading: str(p.heading, 160, "Get in touch"), text: str(p.text, 600), email: str(p.email, 254), phone: str(p.phone, 40),

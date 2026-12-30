@@ -8,12 +8,13 @@ import {
   ShieldCheck, AlertTriangle, CircleCheck, CircleX, Globe, ArrowUpRight, ChevronLeft, ChevronRight, MoreHorizontal,
   ChevronUp,
 } from "lucide-react";
+import { SectionPicker } from "./SectionPicker";
 import { AiChat, useAiChat, type ChatTarget, type Proposal } from "./AiChat";
 import { SECTION_ICON, sectionSummary } from "./sectionMeta";
 import { assessSite, polishSite, type QualityReport } from "@/lib/site/quality";
 import { SectionView, SiteShell, type RenderCtx } from "@/components/site/SiteRenderer";
 import { SECTION_LIBRARY, createSection } from "@/lib/site/sections";
-import { FONT_KEYS, SECTION_TYPES, newId, type Page, type Section, type SectionType, type SiteDoc } from "@/lib/site/schema";
+import { BACKDROPS, EFFECTS, FONT_KEYS, newId, type Backdrop, type Effect, type Page, type Section, type SiteDoc } from "@/lib/site/schema";
 import { FONTS } from "@/lib/site/theme";
 import { PublishAddressDialog } from "@/components/app/SiteAddress";
 import { listVersions, publishSite, restoreVersion, saveDraft, unpublishSite } from "@/app/actions/sites";
@@ -222,8 +223,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
   const moveSection = (from: number, to: number) => updatePage((p) => { if (to < 0 || to >= p.sections.length) return; const [s] = p.sections.splice(from, 1); p.sections.splice(to, 0, s); });
   const removeSection = (id: string) => { updatePage((p) => { p.sections = p.sections.filter((s) => s.id !== id); }); if (selected === id) setSelected(null); };
   const duplicateSection = (id: string) => updatePage((p) => { const i = p.sections.findIndex((s) => s.id === id); if (i >= 0) p.sections.splice(i + 1, 0, { ...structuredClone(p.sections[i]), id: newId("s") }); });
-  const addSection = (type: SectionType, at: number) => {
-    const s = createSection(type, undefined, type === "cta" ? { tone: "primary" } : {});
+  const insertSection = (s: Section, at: number) => {
     updatePage((p) => { p.sections.splice(at, 0, s); });
     setSelected(s.id); setTab("edit"); setAdding(null);
   };
@@ -441,7 +441,7 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
             onMove={(d) => { const i = page.sections.findIndex((x) => x.id === section.id); moveSection(i, i + d); }}
             onDuplicate={() => duplicateSection(section.id)} onDelete={() => removeSection(section.id)}
             onProps={(key, v) => updateSection(section.id, (s) => { (s.props as Record<string, unknown>)[key] = v; }, `${section.id}.${key}`)}
-            onStyle={(key, v) => updateSection(section.id, (s) => { (s.style as Record<string, unknown>)[key] = v; })} />
+            onStyle={(key, v) => { updateSection(section.id, (s) => { (s.style as Record<string, unknown>)[key] = v; }); if (key === "effect") setRemount((r) => ({ ...r, [section.id]: (r[section.id] ?? 0) + 1 })); }} />
         ) : (
           <Outline page={page} canEdit={canEdit && !proposal} onPick={focusSection} onAdd={(at) => setAdding(at)} />
         )}
@@ -581,22 +581,8 @@ export function Editor({ site, initialDoc, canEdit, live, isNew, showBranding, a
       </div>
 
       {adding !== null && (
-        <Modal onClose={() => setAdding(null)} className="max-w-3xl p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <div><p className="text-lg font-semibold">Add a section</p><p className="text-[13px] text-ink-3">Pick a block. You can change everything in it afterwards.</p></div>
-            <button onClick={() => setAdding(null)} className={cn(iconBtn, "inline-flex")} aria-label="Close"><X className="size-4" /></button>
-          </div>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {SECTION_TYPES.map((t) => (
-              <button key={t} onClick={() => addSection(t, adding)} className="group flex items-start gap-3 rounded-2xl border border-line p-3.5 text-start transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_12px_30px_-14px_rgba(90,53,232,.4)]">
-                {(() => { const m = SECTION_ICON[t]; return <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", m.tint)}><m.icon className="size-[18px]" /></span>; })()}
-                <span>
-                  <span className="block text-[14px] font-semibold group-hover:text-accent">{SECTION_LIBRARY[t].label}</span>
-                  <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">{SECTION_LIBRARY[t].description}</span>
-                </span>
-              </button>
-            ))}
-          </div>
+        <Modal onClose={() => setAdding(null)} className="max-w-6xl overflow-hidden p-0">
+          <SectionPicker doc={doc} onClose={() => setAdding(null)} onPick={(sec) => insertSection(sec, adding)} />
         </Modal>
       )}
 
@@ -954,6 +940,7 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
             {lib.fields.map((f) => <FieldEditor key={f.key} field={f} value={(section.props as Record<string, unknown>)[f.key]} ctx={ctx} onChange={(v) => onProps(f.key, v)} />)}
           </div>
         </div>
+        <EffectsPicker section={section} onStyle={onStyle} />
         <div className="border-t border-line pt-1">
           <button type="button" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen} className="flex w-full items-center justify-between py-3 text-start">
             <span><span className="block text-[13.5px] font-semibold">Look &amp; spacing</span><span className="block text-[12px] text-ink-3">Background, space around it and alignment</span></span>
@@ -980,6 +967,48 @@ function SectionInspector({ section, ctx, onProps, onStyle, disabled, onDone, in
           )}
         </div>
       </fieldset>
+    </div>
+  );
+}
+
+const EFFECT_LABEL: Record<Effect, string> = { none: "None", fade: "Fade in", rise: "Rise up", zoom: "Zoom in", blur: "Blur in", slide: "Slide in", tilt: "Tilt up" };
+const BACKDROP_LABEL: Record<Backdrop, string> = { none: "None", mesh: "Colour mesh", glow: "Soft glow", dots: "Dots", grid: "Grid", grain: "Film grain" };
+const PINNED = ["story", "showcase", "orbit", "depth", "space"];
+
+/** Entrance animation and decorative background for one section, picked from small visual tiles. */
+function EffectsPicker({ section, onStyle }: { section: Section; onStyle: (k: string, v: unknown) => void }) {
+  const effect = section.style.effect ?? "none", bg = section.style.bg ?? "none";
+  const tile = (on: boolean) => cn("group flex flex-col items-center gap-1.5 rounded-xl p-1.5 text-[11.5px] font-medium transition", on ? "bg-accent/10 text-accent ring-2 ring-accent" : "text-ink-2 ring-1 ring-line hover:ring-line-2");
+  return (
+    <div className="border-t border-line pt-4">
+      <p className="text-[13.5px] font-semibold">Effects</p>
+      <p className="mb-3 text-[12px] text-ink-3">Plays on your live site and in Preview.</p>
+      {!PINNED.includes(section.type) && (
+        <>
+          <p className="mb-1.5 text-[12.5px] font-medium text-ink-2">How it appears</p>
+          <div className="mb-4 grid grid-cols-4 gap-1.5">
+            {EFFECTS.map((e) => (
+              <button key={e} type="button" onClick={() => onStyle("effect", e)} className={tile(effect === e)} aria-pressed={effect === e}>
+                <span className="relative grid h-9 w-full place-items-center overflow-hidden rounded-lg bg-soft">
+                  <span className={cn("block h-4 w-7 rounded-[5px] bg-current opacity-70", e !== "none" && `fx-demo fx-demo-${e}`)} />
+                </span>
+                {EFFECT_LABEL[e]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="mb-1.5 text-[12.5px] font-medium text-ink-2">Background</p>
+      <div className="grid grid-cols-3 gap-1.5">
+        {BACKDROPS.map((b) => (
+          <button key={b} type="button" onClick={() => onStyle("bg", b)} className={tile(bg === b)} aria-pressed={bg === b}>
+            <span className="relative h-10 w-full overflow-hidden rounded-lg bg-panel ring-1 ring-line" style={{ ["--s-primary" as string]: "var(--accent)", ["--t-fg" as string]: "var(--ink)" }}>
+              {b !== "none" && <span className={`s-bg-${b} absolute inset-0`} />}
+            </span>
+            {BACKDROP_LABEL[b]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

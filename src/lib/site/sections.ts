@@ -83,10 +83,11 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     fields: [
       { key: "heading", label: "Heading", kind: "text" },
       { key: "subheading", label: "Intro", kind: "textarea" },
+      { key: "variant", label: "Style", kind: "select", options: [{ value: "grid", label: "Mosaic with one big photo" }, { value: "masonry", label: "Masonry (mixed heights)" }, { value: "filmstrip", label: "Filmstrip (photos glide past)" }] },
       { key: "images", label: "Images", kind: "list", itemLabel: "Image", newItem: { src: img("g-" + Date.now()), caption: "" }, fields: [
         { key: "src", label: "Image", kind: "image" }, { key: "caption", label: "Caption", kind: "text" } ] },
     ],
-    defaults: () => ({ heading: "Our work", subheading: "", images: [1, 2, 3, 4, 5].map((n) => ({ src: img("gallery-" + n + newId(""), 900, 700), caption: "" })) }),
+    defaults: () => ({ heading: "Our work", subheading: "", variant: "grid", images: [1, 2, 3, 4, 5].map((n) => ({ src: img("gallery-" + n + newId(""), 900, 700), caption: "" })) }),
   },
   testimonials: {
     label: "Testimonials",
@@ -230,6 +231,85 @@ export const SECTION_LIBRARY: Record<SectionType, { label: string; description: 
     ],
     defaults: () => ({ eyebrow: "Take a look", heading: "Everything we do, from every side", text: "", cta: { label: "", href: "/contact" }, variant: "cube", items: ["One", "Two", "Three", "Four"].map((title, n) => ({ title, text: "", image: img("space-" + n + newId(""), 900, 900) })) }),
   },
+  banner: {
+    label: "Photo banner",
+    description: "A big photo moment: words over a full-width photo, a giant word filled with your photo, or a framed photo",
+    fields: [
+      { key: "variant", label: "Style", kind: "select", options: [
+        { value: "overlay", label: "Words over a full-width photo" }, { value: "cutout", label: "Giant word filled with the photo" }, { value: "framed", label: "Framed photo with a floating card" } ] },
+      { key: "image", label: "Photo", kind: "image" },
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Headline (keep it short for the giant word style)", kind: "text" },
+      { key: "text", label: "Text", kind: "textarea" },
+      { key: "cta", label: "Button", kind: "link" },
+    ],
+    defaults: () => ({ eyebrow: "", heading: "Made for moments like this", text: "", image: img("banner-" + newId(""), 2200, 1300), cta: { label: "Book now", href: "/contact" }, variant: "overlay" }),
+  },
+  slider: {
+    label: "Photo slider",
+    description: "Big photo cards in a row that visitors swipe or click through",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "subheading", label: "Intro", kind: "textarea" },
+      { key: "items", label: "Cards", kind: "list", itemLabel: "Card", newItem: { image: img("slide-" + Date.now(), 900, 1100), title: "New card", text: "", tag: "" }, fields: [
+        { key: "image", label: "Photo", kind: "image" }, { key: "tag", label: "Small tag (e.g. a price)", kind: "text" }, { key: "title", label: "Title", kind: "text" }, { key: "text", label: "Text", kind: "textarea" } ] },
+    ],
+    defaults: () => ({ eyebrow: "Featured", heading: "Have a look around", subheading: "", items: ["Signature", "Seasonal", "Classic", "New in", "Favourite"].map((title, n) => ({ image: img("slide-" + n + newId(""), 900, 1100), title, text: "A sentence or two about this one.", tag: "" })) }),
+  },
+  compare: {
+    label: "Before & after",
+    description: "Two photos with a handle visitors drag to compare them",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "text", label: "Intro", kind: "textarea" },
+      { key: "beforeLabel", label: "Before label", kind: "text" },
+      { key: "afterLabel", label: "After label", kind: "text" },
+      { key: "items", label: "Comparisons", kind: "list", itemLabel: "Comparison", newItem: (() => { const ph = img("compare-" + Date.now(), 1400, 1000); return { before: ph, after: ph, caption: "" }; })(), fields: [
+        { key: "before", label: "Before photo", kind: "image" }, { key: "after", label: "After photo", kind: "image" }, { key: "caption", label: "Caption", kind: "text" } ] },
+    ],
+    defaults: () => ({ eyebrow: "The difference", heading: "See the difference for yourself", text: "Drag the handle to compare.", beforeLabel: "Before", afterLabel: "After", items: [(() => { const ph = img("compare-" + newId(""), 1400, 1000); return { before: ph, after: ph, caption: "" }; })()] }),
+  },
+  steps: {
+    label: "Steps",
+    description: "How it works, step by step, with photos or as a numbered row",
+    fields: [
+      { key: "variant", label: "Style", kind: "select", options: [{ value: "timeline", label: "Zig-zag with photos" }, { value: "row", label: "Numbered row" }] },
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "subheading", label: "Intro", kind: "textarea" },
+      { key: "items", label: "Steps", kind: "list", itemLabel: "Step", newItem: { title: "Next step", text: "", image: img("step-" + Date.now(), 1200, 900) }, fields: [
+        { key: "title", label: "Title", kind: "text" }, { key: "text", label: "Text", kind: "textarea" }, { key: "image", label: "Photo (zig-zag style)", kind: "image" } ] },
+    ],
+    defaults: () => ({ eyebrow: "How it works", heading: "Simple from start to finish", subheading: "", variant: "timeline", items: [
+      { title: "Get in touch", text: "Tell us what you need. It only takes a minute.", image: img("step-a" + newId(""), 1200, 900) },
+      { title: "We plan it with you", text: "We agree the details, the time and the price before anything starts.", image: img("step-b" + newId(""), 1200, 900) },
+      { title: "Sit back", text: "We take care of the rest and keep you updated along the way.", image: img("step-c" + newId(""), 1200, 900) } ] }),
+  },
+  panels: {
+    label: "Expanding photos",
+    description: "Tall photo panels side by side; the one under the pointer opens wide",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "items", label: "Panels", kind: "list", itemLabel: "Panel", newItem: { image: img("panel-" + Date.now(), 1200, 1500), title: "New panel", text: "" }, fields: [
+        { key: "image", label: "Photo", kind: "image" }, { key: "title", label: "Title", kind: "text" }, { key: "text", label: "Text", kind: "textarea" } ] },
+    ],
+    defaults: () => ({ eyebrow: "Explore", heading: "Find what you're looking for", items: ["Inside", "Outside", "Details", "People"].map((title, n) => ({ image: img("panel-" + n + newId(""), 1200, 1500), title, text: "A short line about this." })) }),
+  },
+  reveal: {
+    label: "Hover list",
+    description: "A list of big bold lines; hovering one shows its photo",
+    fields: [
+      { key: "eyebrow", label: "Small label", kind: "text" },
+      { key: "heading", label: "Heading", kind: "text" },
+      { key: "items", label: "Lines", kind: "list", itemLabel: "Line", newItem: { title: "New line", text: "", tag: "", image: img("reveal-" + Date.now(), 900, 1100) }, fields: [
+        { key: "title", label: "Title", kind: "text" }, { key: "tag", label: "Right-hand label (e.g. a price)", kind: "text" }, { key: "text", label: "Short description", kind: "text" }, { key: "image", label: "Photo", kind: "image" } ] },
+      { key: "cta", label: "Button", kind: "link" },
+    ],
+    defaults: () => ({ eyebrow: "What we do", heading: "Everything we offer", cta: { label: "", href: "/contact" }, items: ["Consultations", "Full service", "Repairs", "Aftercare"].map((title, n) => ({ title, text: "One line about it.", tag: "", image: img("reveal-" + n + newId(""), 900, 1100) })) }),
+  },
   contact: {
     label: "Contact form",
     description: "Enquiry form and contact details",
@@ -254,6 +334,6 @@ export function createSection(type: SectionType, overrides?: Record<string, unkn
     id: newId("s"),
     type,
     props,
-    style: { tone: "default", padding: "md", align: type === "hero" || type === "cta" || type === "stats" || type === "marquee" ? "center" : "left", ...(style ?? {}) },
+    style: { tone: "default", padding: "md", effect: "none", bg: "none", align: type === "hero" || type === "cta" || type === "stats" || type === "marquee" ? "center" : "left", ...(style ?? {}) },
   } as Section;
 }

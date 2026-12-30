@@ -1,5 +1,5 @@
 import {
-  BarChart3, Box, Boxes, CircleHelp, Clapperboard, Orbit, Rocket, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
+  BarChart3, Box, GalleryHorizontal, SplitSquareHorizontal, ListOrdered, Columns4, ListCollapse, Image as ImageIc, Boxes, CircleHelp, Clapperboard, Orbit, Rocket, Columns2, Images, LayoutGrid, Mail, Megaphone, MoveHorizontal, PanelTop, Quote, Tag, Users, type LucideIcon,
 } from "lucide-react";
 import type { Section, SectionType } from "@/lib/site/schema";
 
@@ -22,6 +22,12 @@ export const SECTION_ICON: Record<SectionType, { icon: LucideIcon; tint: string 
   orbit: { icon: Orbit, tint: "bg-[#082f49] text-[#7dd3fc]" },
   depth: { icon: Rocket, tint: "bg-[#2e1065] text-[#e9d5ff]" },
   space: { icon: Boxes, tint: "bg-[#0f172a] text-[#99f6e4]" },
+  banner: { icon: ImageIc, tint: "bg-[#fef3c7] text-[#b45309]" },
+  slider: { icon: GalleryHorizontal, tint: "bg-[#fae8ff] text-[#a21caf]" },
+  compare: { icon: SplitSquareHorizontal, tint: "bg-[#ecfeff] text-[#0e7490]" },
+  steps: { icon: ListOrdered, tint: "bg-[#eef2ff] text-[#4338ca]" },
+  panels: { icon: Columns4, tint: "bg-[#ffe4e6] text-[#be123c]" },
+  reveal: { icon: ListCollapse, tint: "bg-[#f0fdfa] text-[#0f766e]" },
 };
 
 /** A one-line reminder of what a section says, e.g. its headline. */

@@ -1,5 +1,6 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type {
+  BannerProps, CompareProps, PanelsProps, RevealProps, SliderProps, StepsProps,
   ContactProps, CtaProps, DepthProps, FaqProps, FeaturesProps, GalleryProps, HeroProps, Link, MarqueeProps, OrbitProps, Page, PricingProps, Section,
   ShowcaseProps, SiteDoc, SpaceProps, StatsProps, StoryProps, TeamProps, TestimonialsProps, TextImageProps, Tone,
 } from "@/lib/site/schema";
@@ -7,6 +8,7 @@ import { contrastText, fontHref, mix, themeVars } from "@/lib/site/theme";
 import { ScrollStage } from "./ScrollStage";
 import { SITE_ICONS } from "./icons";
 import { ContactForm } from "./ContactForm";
+import { CompareSlider, SnapRail } from "./Interactive";
 import { Check, Quote } from "lucide-react";
 
 export type RenderMode = "public" | "preview" | "editor" | "thumb";
@@ -343,6 +345,8 @@ function Stats({ p, s }: { p: StatsProps; s: Section }) {
 }
 
 function Gallery({ p, s, ctx }: { p: GalleryProps; s: Section; ctx: Ctx }) {
+  if (p.variant === "masonry") return <GalleryMasonry p={p} s={s} ctx={ctx} />;
+  if (p.variant === "filmstrip") return <GalleryFilmstrip p={p} s={s} ctx={ctx} />;
   return (
     <div className={`${WRAP} ${PAD[s.style.padding]}`}>
       <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
@@ -1049,6 +1053,239 @@ function Space({ p, s, ctx }: { p: SpaceProps; s: Section; ctx: Ctx }) {
   );
 }
 
+// ------------------------------------------------------------------ modern photo sections
+
+function Banner({ p, s, ctx }: { p: BannerProps; s: Section; ctx: Ctx }) {
+  const btn = p.cta.label ? <SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={{ background: "#fff", color: "#111" }} /> : null;
+  if (p.variant === "cutout") {
+    // A giant word filled with the photo, which drifts slowly behind the letters.
+    return (
+      <div className={`${WRAP} ${PAD[s.style.padding]} ${s.style.align === "center" ? "text-center" : ""}`}>
+        {p.eyebrow && <Eyebrow>{p.eyebrow}</Eyebrow>}
+        <h2 className="s-cutout [font-family:var(--s-heading)] font-extrabold uppercase leading-[0.86] tracking-[-0.05em] text-[var(--t-fg)]"
+          style={{ fontSize: `clamp(3.2rem, ${Math.max(9, Math.min(22, 150 / Math.max(4, p.heading.length)))}cqw, 17rem)`, backgroundImage: p.image ? `url("${p.image}")` : undefined }}>
+          {p.heading}
+        </h2>
+        {(p.text || p.cta.label) && (
+          <div className={`mt-10 flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between ${s.style.align === "center" ? "items-center @3xl:justify-center" : "items-start"}`}>
+            {p.text && <p className="max-w-xl text-lg leading-relaxed text-[var(--t-muted)] @3xl:text-xl">{p.text}</p>}
+            {p.cta.label && <SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} />}
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (p.variant === "framed") {
+    return (
+      <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+        <div className="relative overflow-hidden rounded-[calc(var(--s-radius)*1.8)]">
+          <Img src={p.image} alt={alt(ctx, p.image, p.heading)} className="s-banner-img aspect-[4/5] w-full @3xl:aspect-[21/9]" />
+          <div className="absolute inset-x-3 bottom-3 rounded-[calc(var(--s-radius)*1.2)] bg-white/80 p-6 text-[#111] shadow-[0_30px_70px_-30px_rgba(0,0,0,.6)] backdrop-blur-xl @3xl:inset-x-auto @3xl:bottom-8 @3xl:start-8 @3xl:max-w-md @3xl:p-8">
+            {p.eyebrow && <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-black/60">{p.eyebrow}</p>}
+            <h2 className={`${DISPLAY} text-[1.9rem] leading-[1.05] @3xl:text-[2.4rem]`}>{p.heading}</h2>
+            {p.text && <p className="mt-3 text-[15px] leading-relaxed text-black/70">{p.text}</p>}
+            {p.cta.label && <div className="mt-6"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={{ background: "var(--s-primary)", color: "var(--s-on-primary)" }} /></div>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative isolate flex min-h-[520px] items-center overflow-hidden @3xl:min-h-[680px]">
+      <Img src={p.image} alt={alt(ctx, p.image, p.heading)} className="s-banner-img absolute inset-0 -z-10 h-full w-full" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15)_70%),linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.5))]" />
+      <div className={`${WRAP} py-24 text-white ${s.style.align === "center" ? "text-center" : ""}`}>
+        <div className={s.style.align === "center" ? "mx-auto max-w-4xl" : "max-w-3xl"}>
+          {p.eyebrow && <Eyebrow light>{p.eyebrow}</Eyebrow>}
+          <h2 className={`${DISPLAY} text-[2.6rem] leading-[1.02] @3xl:text-[4.6rem] @5xl:text-[5.4rem]`}><Accented text={p.heading} light /></h2>
+          {p.text && <p className="mt-6 text-lg leading-relaxed text-white/85 @3xl:text-xl">{p.text}</p>}
+          {btn && <div className="mt-9">{btn}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Slider({ p, s, ctx }: { p: SliderProps; s: Section; ctx: Ctx }) {
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} sub={p.subheading} align={s.style.align} eyebrow={p.eyebrow} />
+      <SnapRail still={!live(ctx)}>
+        {p.items.map((it, i) => (
+          <article key={i} className="s-card group relative w-[78%] shrink-0 snap-start overflow-hidden rounded-[calc(var(--s-radius)*1.4)] @2xl:w-[46%] @4xl:w-[31%]">
+            <Img src={it.image} alt={alt(ctx, it.image, it.title)} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.06]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(0,0,0,.72))]" />
+            {it.tag && <span className="absolute start-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[13px] font-semibold text-black backdrop-blur">{it.tag}</span>}
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+              <h3 className="[font-family:var(--s-heading)] text-2xl font-semibold tracking-[-0.02em]">{it.title}</h3>
+              {it.text && <p className="mt-1.5 text-[15px] leading-snug text-white/80">{it.text}</p>}
+            </div>
+          </article>
+        ))}
+      </SnapRail>
+    </div>
+  );
+}
+
+function Compare({ p, s, ctx }: { p: CompareProps; s: Section; ctx: Ctx }) {
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} sub={p.text} align={s.style.align} eyebrow={p.eyebrow} />
+      <div className={`grid gap-8 ${p.items.length > 1 ? "@3xl:grid-cols-2" : "mx-auto max-w-5xl"}`}>
+        {p.items.map((it, i) => (
+          <figure key={i}>
+            <CompareSlider still={!live(ctx)} beforeLabel={p.beforeLabel || "Before"} afterLabel={p.afterLabel || "After"}
+              after={<Img src={it.after} alt={alt(ctx, it.after, `${p.afterLabel}: ${it.caption}`)} className="h-full w-full" />}
+              // The starter content uses one photo for both, so "before" is shown faded until real photos are added.
+              before={<Img src={it.before} alt={alt(ctx, it.before, `${p.beforeLabel}: ${it.caption}`)} className={`h-full w-full ${it.before === it.after ? "grayscale contrast-75 brightness-90" : ""}`} />} />
+            {it.caption && <figcaption className="mt-3 text-[15px] text-[var(--t-muted)]">{it.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Steps({ p, s, ctx }: { p: StepsProps; s: Section; ctx: Ctx }) {
+  if (p.variant === "row") {
+    return (
+      <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+        <Heading title={p.heading} sub={p.subheading} align={s.style.align} eyebrow={p.eyebrow} />
+        <ol className={`s-stagger relative grid gap-10 ${p.items.length >= 4 ? "@3xl:grid-cols-4" : p.items.length === 2 ? "@3xl:grid-cols-2" : "@3xl:grid-cols-3"}`}>
+          {p.items.map((it, i) => (
+            <li key={i} className="relative">
+              {i < p.items.length - 1 && <span aria-hidden className="absolute -end-6 start-[4.5rem] top-7 hidden h-px bg-[var(--t-border)] @3xl:block" />}
+              <span className="relative grid size-14 place-items-center rounded-full bg-[var(--t-accent)] [font-family:var(--s-heading)] text-xl font-semibold text-[var(--t-bg)] shadow-[0_0_0_8px_var(--t-bg)]">{i + 1}</span>
+              <h3 className="mt-6 [font-family:var(--s-heading)] text-xl font-semibold tracking-[-0.02em]">{it.title}</h3>
+              {it.text && <p className="mt-2 leading-relaxed text-[var(--t-muted)]">{it.text}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} sub={p.subheading} align={s.style.align} eyebrow={p.eyebrow} />
+      <ol className="relative space-y-14 @3xl:space-y-24">
+        <span aria-hidden className="absolute bottom-6 start-7 top-6 w-px bg-[var(--t-border)] @3xl:start-1/2" />
+        {p.items.map((it, i) => (
+          <li key={i} className="relative grid items-center gap-8 ps-20 @3xl:grid-cols-2 @3xl:gap-24 @3xl:ps-0">
+            <span className="absolute start-0 top-0 grid size-14 place-items-center rounded-full bg-[var(--t-accent)] [font-family:var(--s-heading)] text-xl font-semibold text-[var(--t-bg)] shadow-[0_0_0_8px_var(--t-bg)] @3xl:start-1/2 @3xl:top-1/2 @3xl:-translate-x-1/2 @3xl:-translate-y-1/2">{pad2(i + 1)}</span>
+            <div className={i % 2 ? "@3xl:order-2" : "@3xl:text-end"}>
+              <h3 className={`${DISPLAY} text-[1.8rem] leading-tight @3xl:text-[2.3rem]`}>{it.title}</h3>
+              {it.text && <p className="mt-3 text-lg leading-relaxed text-[var(--t-muted)]">{it.text}</p>}
+            </div>
+            {it.image ? (
+              <div className="s-frame overflow-hidden rounded-[calc(var(--s-radius)*1.4)] shadow-[0_30px_70px_-35px_rgba(0,0,0,.45)]">
+                <Img src={it.image} alt={alt(ctx, it.image, it.title)} className="s-parallax aspect-[4/3] w-full" />
+              </div>
+            ) : <div className="hidden @3xl:block" />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Panels({ p, s, ctx }: { p: PanelsProps; s: Section; ctx: Ctx }) {
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} align={s.style.align} eyebrow={p.eyebrow} />
+      <div className="s-panels flex flex-col gap-3 @3xl:h-[600px] @3xl:flex-row">
+        {p.items.map((it, i) => (
+          <figure key={i} tabIndex={live(ctx) ? 0 : undefined} className="s-panel group relative h-72 overflow-hidden rounded-[calc(var(--s-radius)*1.4)] @3xl:h-auto @3xl:min-w-0">
+            <Img src={it.image} alt={alt(ctx, it.image, it.title)} className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.04]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.7))]" />
+            <figcaption className="absolute inset-x-0 bottom-0 p-6 text-white">
+              <h3 className="s-panel-title [font-family:var(--s-heading)] text-2xl font-semibold tracking-[-0.02em] @3xl:text-3xl">{it.title}</h3>
+              {it.text && <p className="s-panel-text mt-2 max-w-sm text-[15px] leading-snug text-white/85">{it.text}</p>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Reveal({ p, s, ctx }: { p: RevealProps; s: Section; ctx: Ctx }) {
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} align={s.style.align} eyebrow={p.eyebrow} />
+      <ul className="border-t border-[var(--t-border)]">
+        {p.items.map((it, i) => (
+          <li key={i} className="s-reveal-row group relative flex items-center gap-5 border-b border-[var(--t-border)] py-6 @3xl:py-9">
+            <Img src={it.image} alt={alt(ctx, it.image, it.title)} className="size-16 shrink-0 rounded-[calc(var(--s-radius)*0.8)] @3xl:hidden" />
+            <span className="hidden w-14 shrink-0 text-[14px] font-medium tabular-nums text-[var(--t-muted)] @3xl:block">{pad2(i + 1)}</span>
+            <div className="min-w-0 flex-1">
+              <h3 className={`${DISPLAY} text-[1.7rem] leading-tight transition duration-500 group-hover:translate-x-3 @3xl:text-[3.2rem]`}>{it.title}</h3>
+              {it.text && <p className="mt-1 text-[15px] text-[var(--t-muted)] @3xl:text-base">{it.text}</p>}
+            </div>
+            {it.tag ? <span className="shrink-0 text-[15px] font-semibold @3xl:text-lg">{it.tag}</span>
+              : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-[var(--t-border)] transition duration-500 group-hover:rotate-45 group-hover:bg-[var(--t-accent)] group-hover:text-[var(--t-bg)] @3xl:size-12"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>}
+            {/* The photo pops up beside the line under the pointer. */}
+            {it.image && (
+              <span aria-hidden className="s-reveal-img pointer-events-none absolute end-[18%] top-1/2 z-10 hidden w-56 -translate-y-1/2 overflow-hidden rounded-[calc(var(--s-radius)*1.2)] shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)] @3xl:block">
+                <Img src={it.image} alt="" className="aspect-[4/5] w-full" />
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {p.cta.label && <div className="mt-12"><SiteLink link={p.cta} ctx={ctx} className={btnPrimary} style={primaryBtnStyle(s.style.tone)} /></div>}
+    </div>
+  );
+}
+
+function GalleryMasonry({ p, s, ctx }: { p: GalleryProps; s: Section; ctx: Ctx }) {
+  // Photos are dealt into columns that always end level, each photo taking a different share of the height.
+  const weights = [1.25, 0.9, 1.1, 0.8, 1.2, 1];
+  const columns = (n: number) => Array.from({ length: n }, (_, c) => p.images.map((im, i) => ({ im, i })).filter(({ i }) => i % n === c));
+  const layout = (n: number, cls: string) => (
+    <div className={`gap-3 @3xl:gap-5 ${cls}`} style={{ height: `${Math.max(2, Math.ceil(p.images.length / n)) * (n === 2 ? 15 : 16)}rem` }}>
+      {columns(n).map((col, c) => (
+        <div key={c} className="flex min-h-0 flex-1 flex-col gap-3 @3xl:gap-5">
+          {col.map(({ im, i }) => (
+            <figure key={i} className="group relative min-h-0 overflow-hidden rounded-[calc(var(--s-radius)*1.1)]" style={{ flexGrow: weights[(i + c) % weights.length], flexBasis: 0 }}>
+              <Img src={im.src} alt={alt(ctx, im.src, im.caption)} className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.05]" />
+              {im.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-sm font-medium text-white">{im.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className={`${WRAP} ${PAD[s.style.padding]}`}>
+      <Heading title={p.heading} sub={p.subheading} align={s.style.align} />
+      {layout(2, "flex @3xl:hidden")}
+      {layout(3, "hidden @3xl:flex")}
+    </div>
+  );
+}
+
+function GalleryFilmstrip({ p, s, ctx }: { p: GalleryProps; s: Section; ctx: Ctx }) {
+  const half = Math.ceil(p.images.length / 2);
+  const rows = p.images.length >= 6 ? [p.images.slice(0, half), p.images.slice(half)] : [p.images];
+  return (
+    <div className={PAD[s.style.padding]}>
+      <div className={WRAP}><Heading title={p.heading} sub={p.subheading} align={s.style.align} /></div>
+      <div className="space-y-4 overflow-hidden">
+        {rows.map((row, r) => (
+          <div key={r} className={`flex w-max gap-4 ${live(ctx) ? `s-film ${r % 2 ? "s-film-rev" : ""}` : ""}`}>
+            {[...row, ...(live(ctx) ? row : [])].map((im, i) => (
+              <figure key={i} aria-hidden={i >= row.length || undefined} className="relative h-56 w-80 shrink-0 overflow-hidden rounded-[calc(var(--s-radius)*1.1)] @3xl:h-80 @3xl:w-[30rem]">
+                <Img src={im.src} alt={i >= row.length ? "" : alt(ctx, im.src, im.caption)} className="h-full w-full" />
+                {im.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-sm font-medium text-white">{im.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SectionView({ section, ctx, anchor }: { section: Section; ctx: Ctx; anchor?: string }) {
   const s = section;
   const bannerCta = s.type === "cta" && (s.style.tone === "primary" || s.style.tone === "dark");
@@ -1071,11 +1308,23 @@ export function SectionView({ section, ctx, anchor }: { section: Section; ctx: C
     case "orbit": body = <Orbit p={s.props as OrbitProps} s={s} ctx={ctx} />; break;
     case "depth": body = <Depth p={s.props as DepthProps} s={s} ctx={ctx} />; break;
     case "space": body = <Space p={s.props as SpaceProps} s={s} ctx={ctx} />; break;
+    case "banner": body = <Banner p={s.props as BannerProps} s={s} ctx={ctx} />; break;
+    case "slider": body = <Slider p={s.props as SliderProps} s={s} ctx={ctx} />; break;
+    case "compare": body = <Compare p={s.props as CompareProps} s={s} ctx={ctx} />; break;
+    case "steps": body = <Steps p={s.props as StepsProps} s={s} ctx={ctx} />; break;
+    case "panels": body = <Panels p={s.props as PanelsProps} s={s} ctx={ctx} />; break;
+    case "reveal": body = <Reveal p={s.props as RevealProps} s={s} ctx={ctx} />; break;
   }
   // Sections ease into view as visitors scroll (CSS only; off in thumbnails and for reduced motion).
-  const reveal = live(ctx) && !["hero", "marquee", "story", "showcase", "orbit", "depth", "space"].includes(s.type);
+  const pinned = ["story", "showcase", "orbit", "depth", "space"].includes(s.type);
+  const effect = s.style.effect && s.style.effect !== "none" && !pinned ? s.style.effect : null;
+  const reveal = live(ctx) && !effect && !pinned && !["hero", "marquee"].includes(s.type);
+  // A chosen entrance effect plays as visitors scroll to it; in the editor it plays once so the owner can see it.
+  const fx = effect ? (live(ctx) ? `s-fx s-fx-${effect}` : ctx.mode === "editor" ? `s-fx-play s-fx-${effect}` : "") : "";
+  const bg = s.style.bg && s.style.bg !== "none" ? s.style.bg : null;
   return (
-    <section id={anchor} data-type={s.type} data-tone={s.style.tone} className={`s-sec relative scroll-mt-24 ${reveal ? "s-reveal" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
+    <section id={anchor} data-type={s.type} data-tone={s.style.tone} className={`s-sec relative scroll-mt-24 ${reveal ? "s-reveal" : ""} ${fx} ${bg ? "isolate overflow-clip" : ""}`} style={{ ...TONE_VARS[s.style.tone], background: bannerCta ? "var(--s-bg)" : "var(--t-bg)", color: "var(--t-fg)" } as CSSProperties}>
+      {bg && <div aria-hidden className={`s-bgfx s-bg-${bg} pointer-events-none absolute inset-0 -z-10`} />}
       {body}
     </section>
   );
@@ -1410,6 +1659,18 @@ export function SiteShell({
       <main>{children}</main>
       <SiteFooter doc={doc} ctx={ctx} list={listPages} showBranding={showBranding} />
       {after}
+    </div>
+  );
+}
+
+/** A website's colours, fonts and design kit without its top bar or footer, for previews of single sections. */
+export function SiteFrame({ doc, children }: { doc: SiteDoc; children: ReactNode }) {
+  const kit = doc.theme.kit;
+  return (
+    <div className="s-site @container relative w-full antialiased [font-family:var(--s-body)]" data-motion="off" data-mood={kit.mood} data-btn={kit.buttons} data-cards={kit.cards} data-head={kit.headings}
+      style={{ ...themeVars(doc.theme), background: "var(--s-bg)", color: "var(--s-text)" } as CSSProperties}>
+      <link rel="stylesheet" href={fontHref(doc.theme)} precedence="default" />
+      {children}
     </div>
   );
 }
